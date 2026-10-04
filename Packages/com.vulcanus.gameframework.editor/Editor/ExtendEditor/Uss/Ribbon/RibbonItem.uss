@@ -1,0 +1,163 @@
+.RibbonItem {
+    align-items: center;
+    width: auto;
+    flex-direction: column;
+    align-self: center;
+    justify-content: flex-start;
+    min-width: 60px;
+    max-width: 82px;
+    height: 54px;
+    min-height: 54px;
+    max-height: 54px;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+    padding-left: 2px;
+    padding-right: 2px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.small .RibbonItem {
+    align-items: flex-start;
+    align-self: flex-start;
+    justify-content: center;
+    flex-direction: row;
+    width: 100%;
+    max-width: 100%;
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+}
+
+.active .RibbonItem {
+    background-color: var(--secondary-default);
+}
+
+.active.small .RibbonItem {
+    background-color: var(--secondary-default);
+}
+
+.RibbonItem:hover {
+    background-color: var(--primary-hover);
+}
+
+.RibbonItem > #BackGround {
+    flex-direction: column;
+    align-self: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+    padding: 0;
+}
+
+.small .RibbonItem > #BackGround {
+    flex-direction: row;
+    flex-grow: 1;
+    justify-content: flex-start;
+}
+
+.RibbonItem > #BackGround > #Icon {
+    flex-grow: 0;
+    width: 32px;
+    height: 32px;
+    align-self: center;
+    align-items: center;
+    margin: 1px;
+}
+
+.small .RibbonItem > #BackGround > #Icon {
+    flex-grow: 0;
+    height: 16px;
+    width: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    max-height: 16px;
+    max-width: 16px;
+    margin-right: 6px;
+}
+
+.RibbonItem > #BackGround > #Name {
+    -unity-text-align: upper-center;
+    align-items: center;
+    align-self: center;
+    font-size: 11px;
+    flex-direction: column;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+
+.small .RibbonItem > #BackGround > #Name {
+    visibility: visible;
+    display: flex;
+}
+
+.simple .RibbonItem {
+    width: 24px;
+    max-width: 24px;
+    height: 24px;
+    max-height: 24px;
+    min-height: 24px;
+    min-width: 24px;
+    margin: 0.5px;
+}
+
+.simple .RibbonItem > #BackGround {
+}
+
+.simple .RibbonItem > #BackGround > #Name {
+    visibility: hidden;
+    display: none;
+}
+
+.simple .RibbonItem > #BackGround > #Icon {
+    height: 16px;
+    min-height: 16px;
+    max-height: 16px;
+    width: 16px;
+    min-width: 16px;
+    max-width: 16px;
+    margin: 0;
+}
+
+.RibbonItem > #BackGround > #Icon {
+    translate: 0 0;
+    scale: 1 1;
+    transition-property: translate, scale;
+    transition-duration: 0.1s, 0.08s;
+    transition-timing-function: ease-out;
+}
+
+.RibbonItem > #BackGround > #Name {
+    translate: 0 0;
+    scale: 1 1;
+    transition-property: translate, scale;
+    transition-duration: 0.1s, 0.08s;
+    transition-timing-function: ease-out;
+}
+
+.RibbonItem:hover > #BackGround > #Icon {
+    translate: 0 1px;
+}
+
+.RibbonItem:hover > #BackGround > #Name {
+    translate: 0 1px;
+}
+
+.RibbonItem:hover:active:focus > #BackGround > #Icon {
+    translate: 0 1px;
+    scale: 0.96 0.96;
+    transition-duration: 0.1s, 0.06s;
+}
+
+.RibbonItem:hover:active:focus > #BackGround > #Name {
+    translate: 0 1px;
+    scale: 0.96 0.96;
+    transition-duration: 0.1s, 0.06s;
+}

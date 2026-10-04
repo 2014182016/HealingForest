@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <ui:VisualElement name="Top" style="height: 100%; margin-top: 6px; margin-right: 6px; margin-bottom: 6px; margin-left: 6px;">
+        <ui:VisualElement name="Content" style="flex-direction: row; flex-grow: 1; align-items: center; justify-content: center;">
+            <ui:VisualElement name="ContentLayout" picking-mode="Ignore" style="justify-content: space-between; flex-grow: 1;">
+                <ui:VisualElement name="Head" style="flex-direction: row; align-items: stretch; justify-content: flex-start; font-size: 11px; margin-left: 6px;">
+                    <VulcanusEditor.ExtendEditor.VLabel display-tooltip-when-elided="true" name="ArrowText" picking-mode="Ignore" style="width: 11px; margin-top: 0; margin-right: 5px; margin-left: 5px; display: none;" />
+                    <VulcanusEditor.ExtendEditor.VLabel text="editor.window.label.game_setting_editor.character_list" display-tooltip-when-elided="true" name="CategoryName" picking-mode="Ignore" style="flex-shrink: 1; overflow: hidden;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="Body" style="overflow: visible; justify-content: space-between; flex-grow: 1; margin-top: 6px; margin-right: 6px; margin-bottom: 6px; margin-left: 6px;">
+                    <GlobalCustomUI.VScrollView name="BodyContent" horizontal-scroller-visibility="Hidden" style="flex-grow: 1; padding-top: 3px; padding-right: 3px; padding-bottom: 3px; padding-left: 3px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <VulcanusEditor.ExtendEditor.VButton text="editor.window.button.add_character" name="AddItem" />
+    </ui:VisualElement>
+</ui:UXML>

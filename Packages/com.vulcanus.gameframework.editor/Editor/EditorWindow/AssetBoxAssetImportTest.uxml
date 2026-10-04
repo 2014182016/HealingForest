@@ -1,0 +1,43 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <uie:Toolbar>
+        <uie:ToolbarButton name="refresh-button" text="Refresh" class="refresh-button" />
+        <uie:ToolbarSpacer />
+        <ui:Label text="Category" class="toolbar-label" />
+        <ui:DropdownField name="category-dropdown" class="category-dropdown" />
+        <ui:Label text="Managed" class="toolbar-label" />
+        <ui:DropdownField name="managed-dropdown" class="managed-dropdown" />
+        <uie:ToolbarSpacer flex="true" />
+        <uie:ToolbarSearchField name="search-field" class="search-field" />
+        <uie:ToolbarButton name="resource-status-button" text="Resource Status" class="resource-status-button" />
+        <!-- 임시 테스트용: Assets/Vulcanus 정리 버튼 -->
+        <uie:ToolbarButton name="test-clear-button" text="TestClear" class="test-clear-button" />
+    </uie:Toolbar>
+
+    <ui:VisualElement name="root-row" class="root-row">
+        <ui:Label text="External Asset Root" class="root-label" />
+        <ui:TextField name="external-root-field" class="external-root-field" />
+        <ui:Button name="browse-button" text="Browse" class="browse-button" />
+    </ui:VisualElement>
+
+    <ui:Label name="path-label" class="path-label" />
+    <ui:Label name="summary-label" class="summary-label" />
+
+    <ui:MultiColumnListView name="list-view" class="list-view"
+                            fixed-item-height="28"
+                            selection-type="Single"
+                            show-alternating-row-backgrounds="ContentOnly">
+        <ui:Columns>
+            <ui:Column name="thumbnail" title="" width="36" />
+            <ui:Column name="name" title="Name" width="220" min-width="120" />
+            <ui:Column name="category" title="Category" width="130" min-width="80" />
+            <ui:Column name="managed" title="Managed" width="80" min-width="60" max-width="100" />
+            <ui:Column name="path" title="Path" stretchable="true" min-width="150" />
+            <ui:Column name="guid" title="Guid" width="240" min-width="90" />
+            <ui:Column name="hash" title="Hash" width="130" min-width="90" />
+            <ui:Column name="metaHash" title="MetaHash" width="130" min-width="90" />
+            <ui:Column name="actions" title="" width="190" min-width="190" max-width="210" />
+        </ui:Columns>
+    </ui:MultiColumnListView>
+
+    <ui:HelpBox name="empty-help" message-type="Info" class="empty-help" text="표시할 항목이 없습니다." />
+</ui:UXML>

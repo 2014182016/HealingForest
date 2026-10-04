@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/InputSetting_Action.uss?fileID=7433441132597879392&amp;guid=47248085bda5d324f8fd312ffdc7b1c2&amp;type=3#InputSetting_Action" />
+    <ui:VisualElement name="BackGround" class="input-action-item" style="padding-left: 6px; padding-right: 6px; flex-direction: row; justify-content: space-between; margin-right: 0; margin-top: 0; margin-bottom: 2px; padding-top: 2px; padding-bottom: 2px; align-items: center;">
+        <VulcanusEditor.ExtendEditor.VLabel text="Label" name="Name" style="flex-grow: 1;" />
+        <ui:VisualElement name="More" style="width: 15px; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/window_more.png?fileID=2800000&amp;guid=3bc599e16a094eb46b6aa9512032ac22&amp;type=3#window_more&quot;); height: 15px;" />
+    </ui:VisualElement>
+</ui:UXML>

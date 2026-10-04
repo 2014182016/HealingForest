@@ -1,0 +1,17 @@
+.VLabel {
+    color: var(--text-primary-default);
+    text-overflow: ellipsis;
+    margin: 0;
+    overflow: hidden;
+}
+
+.child .VLabel > Label {
+    padding-left: 6px;
+    text-overflow: ellipsis;
+    margin: 0;
+    overflow: hidden;
+}
+
+.overlay .VLabel > Label {
+    color: var(--secondary-default);
+}

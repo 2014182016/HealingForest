@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="TextKeySearchWindow.uss" />
+    <ui:VisualElement class="key-input-container">
+        <VulcanusEditor.ExtendEditor.VTextSearch name="key-search" class="key-search" />
+    </ui:VisualElement>
+    <VulcanusEditor.ExtendEditor.VTab name="result-tab" class="tab-container" />
+    <ui:VisualElement name="result-container" class="result-container">
+        <VulcanusEditor.ExtendEditor.VLabel name="no-results-label" text="editor.window.label.text_key_search.no_result" class="no-results-label" />
+    </ui:VisualElement>
+</ui:UXML>

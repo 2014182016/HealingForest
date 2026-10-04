@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1254786822, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: HumanoidMaleMotionProfileDataList
+  m_EditorClassIdentifier: 
+  profiles:
+  - ProfileKey: Bat
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Wait_Bat
+    - StateKey: RunFront
+      MotionKey: Run_Bat
+  - ProfileKey: Fishing
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Wait
+    - StateKey: RunFront
+      MotionKey: Fishing_Run
+  - ProfileKey: Thrown
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Wait_Bomb
+    - StateKey: RunFront
+      MotionKey: Run_Bomb
+  - ProfileKey: Swing
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Shovel_Idle
+    - StateKey: RunFront
+      MotionKey: Run_Shovel
+  - ProfileKey: Sword
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Wait_Sword
+    - StateKey: RunFront
+      MotionKey: Run_Sword
+  - ProfileKey: Hammer
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Wait_Hammer
+    - StateKey: RunFront
+      MotionKey: Run_Hammer
+  - ProfileKey: Spear
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Wait_Spear
+    - StateKey: RunFront
+      MotionKey: Run_Spear
+  - ProfileKey: Bow
+    MotionStates:
+    - StateKey: Wait
+      MotionKey: Wait_Bow
+    - StateKey: RunFront
+      MotionKey: Run_Bow

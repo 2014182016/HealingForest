@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -21852688, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: Project.GlobalVolume
+  m_EditorClassIdentifier: 
+  _authoringDisplayName: 
+  _threshold: 1.5
+  _intensity: 1
+  _scatter: 0.7
+  _tint: {r: 1, g: 0.7019608, b: 0.61960787, a: 0}
+  _contrast: 20
+  _saturation: 40
+  _sharedHighProfile: {fileID: 11400000, guid: c0a24c72257e70742953e40da23bacc8, type: 2}
+  _sharedMediumProfile: {fileID: 11400000, guid: 14116a21b196b2542b5af3607f77c0b9, type: 2}
+  _sharedLowProfile: {fileID: 11400000, guid: 57da4b79bb25c6348b7e8818c0622054, type: 2}

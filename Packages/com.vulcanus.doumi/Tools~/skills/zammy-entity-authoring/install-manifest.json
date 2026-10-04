@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "skill": {
+    "name": "zammy-entity-authoring",
+    "sourceRoot": ".",
+    "resources": [
+      "SKILL.md",
+      "agents/openai.yaml",
+      "references/entity-authoring-workflow.md"
+    ]
+  },
+  "sharedProjectRules": [
+    {
+      "source": "../AGENTS.md",
+      "destination": "AGENTS.md",
+      "kind": "project_instruction",
+      "preferred": true,
+      "conflictPolicy": "canonical-overwrite"
+    }
+  ],
+  "agents": {
+    "codex": {
+      "skill": {
+        "destination": ".agents/skills/zammy-entity-authoring",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "agents/openai.yaml",
+          "references/entity-authoring-workflow.md"
+        ]
+      },
+      "projectFiles": []
+    },
+    "claude_code": {
+      "skill": {
+        "destination": ".claude/skills/zammy-entity-authoring",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "references/entity-authoring-workflow.md"
+        ]
+      },
+      "projectFiles": [
+        {
+          "source": "../CLAUDE.md",
+          "destination": "CLAUDE.md",
+          "kind": "fallback_adapter",
+          "preferred": false,
+          "conflictPolicy": "canonical-overwrite"
+        }
+      ]
+    },
+    "github_copilot": {
+      "skill": {
+        "destination": ".github/skills/zammy-entity-authoring",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "references/entity-authoring-workflow.md"
+        ]
+      },
+      "projectFiles": [
+        {
+          "source": "../.github/copilot-instructions.md",
+          "destination": ".github/copilot-instructions.md",
+          "kind": "fallback_adapter",
+          "preferred": false,
+          "conflictPolicy": "canonical-overwrite"
+        }
+      ]
+    },
+    "cursor": {
+      "skill": {
+        "destination": ".agents/skills/zammy-entity-authoring",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "references/entity-authoring-workflow.md"
+        ]
+      },
+      "projectFiles": [
+        {
+          "source": "../.cursor/rules/zammy-agent.mdc",
+          "destination": ".cursor/rules/zammy-agent.mdc",
+          "kind": "project_rule",
+          "preferred": true,
+          "conflictPolicy": "canonical-overwrite"
+        }
+      ]
+    }
+  },
+  "runtime": {
+    "mcpRoleResolution": "fixed-configured-names",
+    "requiredRoles": {
+      "editor": [
+        "gameframework.create_entity",
+        "gameframework.duplicate_entity",
+        "gameframework.move_entity",
+        "gameframework.delete_entity",
+        "gameframework.set_rect_transform",
+        "gameframework.set_local_transform",
+        "gameframework.set_world_transform",
+        "gameframework.instantiate_prefab",
+        "gameframework.destroy_prefab_instance",
+        "editor.list_tool_executions",
+        "editor.get_tool_execution"
+      ]
+    },
+    "configuredMcpNames": {
+      "docs": "zammy_docs",
+      "editor": "zammy_editor"
+    }
+  },
+  "validation": {
+    "commands": [
+      "uv run --project tools/zammy-agent agent-skills-validate-skill --skill zammy-entity-authoring",
+      "uv run --project tools/zammy-agent agent-skills-validate-snapshots --skill zammy-entity-authoring",
+      "uv run --project tools/zammy-agent agent-skills-validate-catalog --skill zammy-entity-authoring",
+      "uv run --project tools/zammy-agent agent-skills-validate-install-manifest --skill zammy-entity-authoring",
+      "uv run --project tools/zammy-agent agent-skills-test"
+    ],
+    "discovery": {
+      "codex": "Confirm the Skill is listed from .agents/skills/zammy-entity-authoring/.",
+      "claude_code": "Confirm the Skill is listed from .claude/skills/zammy-entity-authoring/.",
+      "github_copilot": "Confirm the Skill is listed from .github/skills/zammy-entity-authoring/.",
+      "cursor": "Confirm the native Skill is loaded from .agents/skills/zammy-entity-authoring/ and the project rule from .cursor/rules/zammy-agent.mdc."
+    }
+  },
+  "exclude": [
+    "@manager/docs-mcp-tools.snapshot.json",
+    "@manager/editor-mcp-tools.snapshot.json",
+    "@manager/contracts/mcp-server-runtime.json",
+    "install-manifest.json",
+    "scripts/",
+    "tests/"
+  ],
+  "package": {
+    "name": "com.vulcanus.doumi",
+    "version": "0.22.0",
+    "bundlePath": "Tools~/skills/zammy-entity-authoring"
+  }
+}

@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editorExtensionMode="True" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/DataTableEditorWindow.uss?fileID=7433441132597879392&amp;guid=511e71a837da5f74a9c2a3ac0d10e4c6&amp;type=3#DataTableEditorWindow" />
+    <ui:VisualElement name="root-editor" class="root-editor">
+        <uie:Toolbar name="toolbar-0" class="toolbar">
+            <VulcanusEditor.ExtendEditor.VButton name="button-load" text="editor.common.load" class="button-load" />
+            <VulcanusEditor.ExtendEditor.VButton name="button-show-in-explorer" class="button-show-in-explorer" />
+            <GlobalCustomUI.VLabel name="label-path" class="label-path" />
+        </uie:Toolbar>
+        <uie:Toolbar name="toolbar-1" class="toolbar">
+            <VulcanusEditor.ExtendEditor.VTextSearch name="search-field" class="search-field" />
+            <ui:VisualElement name="line" style="height: 80%; width: 1px; background-color: rgb(59, 59, 67); margin-left: 2px; margin-right: 2px; min-width: 1px; max-width: 1px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="button-resize-fit" class="button-resize-fit" />
+            <ui:VisualElement name="line" style="height: 80%; width: 1px; background-color: rgb(59, 59, 67); margin-left: 2px; margin-right: 2px; min-width: 1px; max-width: 1px;" />
+            <GlobalCustomUI.VLabel name="label-edit" text="editor.common.datatable.batch_fill" class="label-edit" />
+            <ui:TextField name="text-field-edit" class="text-field-edit" />
+            <VulcanusEditor.ExtendEditor.VButton name="button-apply-edit" text="editor.common.apply" class="button-apply-edit" />
+        </uie:Toolbar>
+        <ui:VisualElement class="table-container">
+            <ui:MultiColumnListView name="table-list-view" class="table-list-view" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,59 @@
+.VColorField {
+    height: 20px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VColorField > Label {
+    width: 35%;
+    min-width: 35%;
+    font-size: 12px;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    margin: 0;
+    padding: 0;
+}
+
+.child .VColorField > Label {
+    padding-left: 6px;
+    font-size: 12px;
+    width: 35%;
+    min-width: 35%;
+}
+
+.VColorField > #unity-internal-color-field {
+    width: 65%;
+    height: 18px;
+    justify-content: flex-start;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-radius: 3px;
+    border-width: 1px;
+    font-size: 12px;
+    color: var(--text-primary-default);
+    min-width: 65%;
+}
+
+.VColorField:hover > #unity-internal-color-field {
+    border-color: var(--primary-hover);
+}
+
+.override .VColorField {
+    border-color: var(--secondary-hover);
+}
+
+.VColorField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VColorField:focus > #unity-internal-color-field {
+    border-color: var(--secondary-hover);
+}

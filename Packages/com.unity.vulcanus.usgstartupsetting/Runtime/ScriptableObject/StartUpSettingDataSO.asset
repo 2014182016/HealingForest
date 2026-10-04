@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1899014717, guid: 0267815ba90128542b3d476d843fd2d6, type: 3}
+  m_Name: StartUpSettingDataSO
+  m_EditorClassIdentifier: 
+  CurrentSettingData:
+    NetworkMode: 3
+    ZoneGuid: 0
+    ZoneServerAddress: localhost
+    ZoneServerPort: 7777
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    ZoneGFCommonPath: 
+    CacheSlot: -1
+    ZoneServerDatas: 
+    IsSubPlatform: 0
+    FramewoMode: 0
+  SettingDatas:
+  - NetworkMode: 3
+    ZoneGuid: 0
+    ZoneServerAddress: localhost
+    ZoneServerPort: 7777
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    ZoneGFCommonPath: 
+    CacheSlot: -1
+    ZoneServerDatas: 
+    IsSubPlatform: 0
+    FramewoMode: 0
+  - NetworkMode: 3
+    ZoneGuid: 0
+    ZoneServerAddress: localhost
+    ZoneServerPort: 7777
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    ZoneGFCommonPath: 
+    CacheSlot: -1
+    ZoneServerDatas: 
+    IsSubPlatform: 0
+    FramewoMode: 0
+  - NetworkMode: 3
+    ZoneGuid: 0
+    ZoneServerAddress: localhost
+    ZoneServerPort: 7777
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    ZoneGFCommonPath: 
+    CacheSlot: -1
+    ZoneServerDatas: 
+    IsSubPlatform: 0
+    FramewoMode: 0
+  ZoneServerDatas:
+  - ZoneGuid: 0
+    ZoneServerPort: 7777
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    EnableOptimizeServer: 1
+  - ZoneGuid: 1
+    ZoneServerPort: 7778
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    EnableOptimizeServer: 1
+  - ZoneGuid: 2
+    ZoneServerPort: 7779
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    EnableOptimizeServer: 1
+  - ZoneGuid: 3
+    ZoneServerPort: 7780
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    EnableOptimizeServer: 1
+  - ZoneGuid: 4
+    ZoneServerPort: 7781
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+    EnableOptimizeServer: 1
+  ZoneServerDatasIndex: 1
+  ZoneClientDatas:
+  - ZoneGuid: 0
+    ZoneServerAddress: localhost
+    ZoneServerPort: 7777
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+  - ZoneGuid: 1
+    ZoneServerAddress: localhost
+    ZoneServerPort: 7778
+    ZoneAssetBundlePath: 
+    ZoneFirstScenePath: 
+  ZoneClientDatasIndex: 1

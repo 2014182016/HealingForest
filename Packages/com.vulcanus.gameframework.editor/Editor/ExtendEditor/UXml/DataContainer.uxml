@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="CustomMemberLayout" style="flex-grow: 1; background-color: rgb(30, 30, 30); min-height: 50px;">
+        <ui:VisualElement name="VisualElement" style="flex-grow: 1; background-color: rgb(48, 48, 51); min-height: 20px; max-height: 20px; flex-direction: row; -unity-text-align: middle-center; font-size: 11px;">
+            <VulcanusEditor.ExtendEditor.VLabel name="Type" text="editor.common.type" style="min-width: 100px; width: 100px; justify-content: flex-start; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(30, 30, 30); border-right-color: rgb(30, 30, 30); border-top-color: rgb(30, 30, 30); border-bottom-color: rgb(30, 30, 30);" />
+            <VulcanusEditor.ExtendEditor.VLabel name="Name" text="editor.common.name" style="flex-grow: 1; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(30, 30, 30); border-right-color: rgb(30, 30, 30); border-top-color: rgb(30, 30, 30); border-bottom-color: rgb(30, 30, 30);" />
+            <VulcanusEditor.ExtendEditor.VLabel name="Value" text="editor.common.value" style="flex-grow: 1; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(30, 30, 30); border-right-color: rgb(30, 30, 30); border-top-color: rgb(30, 30, 30); border-bottom-color: rgb(30, 30, 30);" />
+            <VulcanusEditor.ExtendEditor.VLabel name="More" text="..." style="width: 24px; min-width: 24px; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(30, 30, 30); border-right-color: rgb(30, 30, 30); border-top-color: rgb(30, 30, 30); border-bottom-color: rgb(30, 30, 30); align-items: center;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="CustomMember" style="flex-grow: 1;" />
+    </ui:VisualElement>
+    <VulcanusEditor.ExtendEditor.VButton text="editor.window.button.add_data" name="AddData" style="width: 50%; align-self: center;" />
+</ui:UXML>

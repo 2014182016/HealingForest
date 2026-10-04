@@ -1,0 +1,21 @@
+{
+	"roots": [
+		"Assets",
+		"Packages"
+	],
+	"includes": [
+		"Assets/Vulcanus/",
+		"Packages/com.v.common.resources/",
+		"Packages/com.v.gameframework.resources/",
+		"Packages/com.vulcanus.gameframework/Templates/"
+	],
+	"excludes": [],
+	"options": {
+		"types": false,
+		"properties": false,
+		"extended": false,
+		"dependencies": true
+	},
+	"baseScore": 9999,
+	"packages": true
+}

@@ -1,0 +1,57 @@
+{
+  "name": "com.vulcanus.template.basic",
+  "displayName": "Basic",
+  "type": "template",
+  "description": "Create a new game freely on the basic stage.",
+  "version": "1.0.209",
+  "updateRequired": false,
+  "isTemplate": false,
+  "unityPackages": [],
+  "commonPackages": [
+    {
+      "name": "com.usg.common-packages",
+      "type": "common-packages",
+      "description": "Vulcanus common packages",
+      "version": "1.0.333",
+      "updateRequired": false,
+      "isTemplate": false,
+      "unityPackages": [
+        "com.alelievr.node-graph-processor",
+        "com.cysharp.unitask",
+        "com.miragenet.mirage",
+        "com.scripteditor.exp",
+        "com.unity.addressables",
+        "com.unity.china.commonframework",
+        "com.unity.china.commonframework.editor",
+        "com.unity.china.luaframework",
+        "com.unity.china.luaframework.editor",
+        "com.unity.china.usgframework",
+        "com.unity.china.usgframework.editor",
+        "com.unity.china.usgwebservices",
+        "com.unity.cinemachine",
+        "com.unity.vulcanus.renderpipeline",
+        "com.unity.vulcanus.usgdatabaseservice",
+        "com.unity.vulcanus.usgeditorproxy",
+        "com.unity.vulcanus.usgstartupsetting",
+        "com.v.gameframework.resources",
+        "com.vulcanus.doumi",
+        "com.vulcanus.doumi.contracts",
+        "com.vulcanus.gameframework.editor",
+        "com.vulcanus.royalframework.common",
+        "jp.co.cyberagent.smartaddresser",
+        "moonsharp"
+      ]
+    },
+    {
+      "name": "com.vulcanus.game-packages",
+      "type": "game-packages",
+      "description": "Vulcanus game packages",
+      "version": "1.0.336",
+      "updateRequired": false,
+      "isTemplate": false,
+      "unityPackages": [
+        "com.vulcanus.gameframework"
+      ]
+    }
+  ]
+}

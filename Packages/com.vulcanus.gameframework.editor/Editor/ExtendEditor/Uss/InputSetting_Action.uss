@@ -1,0 +1,43 @@
+.input-action-item {
+    background-color: var(--background-default);
+    margin: 0;
+    max-width: 100%;
+    min-width: 0;
+    border-width: 0.5px;
+    border-radius: 3px;
+    border-color: var(--background-default);
+    overflow: hidden;
+}
+
+.input-action-item:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.input-action-item.selected {
+    background-color: var(--primary-default);
+    border-color: var(--primary-border);
+
+}
+
+.input-action-item.selected:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-border);
+
+}
+.input-action-item > #Name {
+    translate: 0 0;
+    scale: 1 1;
+    transition-property: translate, scale;
+    transition-duration: 0.10s, 0.06s;
+    transition-timing-function: ease-out;
+}
+
+.input-action-item:hover > #Name {
+    translate: 0 1px;
+}
+
+.input-action-item.pressed > #Name {
+    translate: 0 1px;
+    scale: 0.96 0.96;
+}

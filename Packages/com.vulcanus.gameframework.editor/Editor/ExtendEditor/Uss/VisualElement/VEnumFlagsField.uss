@@ -1,0 +1,49 @@
+.VEnumFlagsField {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VEnumFlagsField > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.VEnumFlagsField > VisualElement {
+    width: 65%;
+    height: 18px;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-radius: 2px;
+    border-width: 1px;
+    min-width: 65%;
+}
+
+.VEnumFlagsField:hover> VisualElement {
+    border-color: var(--primary-hover);
+}
+
+.override .VEnumFlagsField {
+    border-color: var(--primary-focus);
+}
+
+.VEnumFlagsField:focus> Label {
+    color: var(--secondary-focus);
+}
+
+.VEnumFlagsField:focus> VisualElement {
+    border-color: var(--secondary-hover);
+}

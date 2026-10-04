@@ -1,0 +1,28 @@
+.RibbonRoot {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    margin-left: 10px;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-top: 0;
+    flex-shrink: 1;
+    flex-grow: 1;
+    background-color: var(--surface-default);
+}
+
+.usg.RibbonRoot {
+    background-color: rgb(9, 13, 32);
+}
+
+.Mode {
+    align-self: flex-end;
+    position: absolute;
+    flex-grow: 1;
+}
+
+.Mode > Label {
+    position: absolute;
+    color: rgb(255, 255, 255);
+    background-color: rgb(56, 56, 56);
+}

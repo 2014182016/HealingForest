@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VisualElement/VButton.uss?fileID=7433441132597879392&amp;guid=94bb43e18b526ab4691e06d7d6df8b6f&amp;type=3#VButton" />
+    <ui:Button name="Button" class="VButton" text="">
+        <ui:VisualElement name="Icon" />
+        <ui:Label text="Button" name="Label" />
+    </ui:Button>
+</ui:UXML>

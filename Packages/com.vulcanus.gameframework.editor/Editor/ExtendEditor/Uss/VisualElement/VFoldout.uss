@@ -1,0 +1,135 @@
+.VFoldout {
+    font-size: 12px;
+    margin-top: 0;
+    width: 100%;
+}
+
+.VFoldout > Toggle {
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.medium .VFoldout > Toggle {
+    height: 18px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    margin-top: 2px;
+    margin-bottom: 0;
+    border-radius: 0;
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.medium .VFoldout > #unity-content {
+}
+
+.medium .VFoldout > Toggle > VisualElement {
+    flex-direction: row;
+    align-items: center;
+}
+
+.medium .VFoldout > Toggle > VisualElement > Label {
+    width: auto;
+    height: 16px;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    padding-left: 0;
+}
+
+.medium .VFoldout > Toggle > VisualElement > #unity-checkmark {
+    width: 16px;
+    height: 16px;
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/arrow-right.png?fileID=2800000&guid=128b0fd9e1957f645b5b31e24a7e00bb&type=3#arrow-right");
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0;
+    max-width: 16px;
+    max-height: 16px;
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-right: 3px;
+}
+
+.medium .VFoldout:checked > Toggle > VisualElement > #unity-checkmark {
+    width: 16px;
+    height: 16px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/arrow-down.png?fileID=2800000&guid=1be3471fb2371414eacf7e0743b15598&type=3#arrow-down");
+    -unity-slice-scale: 1px;
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0;
+    max-width: 16px;
+    max-height: 16px;
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-right: 3px;
+}
+
+.large .VFoldout > Toggle {
+    height: 22px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0;
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.large .VFoldout > #unity-content {
+    font-size: 14px;
+}
+
+.large .VFoldout > Toggle > VisualElement {
+    flex-direction: row;
+    align-items: center;
+    font-size: 14px;
+}
+
+.large .VFoldout > Toggle > VisualElement > Label {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--text-primary-default);
+    padding: 0;
+    -unity-text-align: middle-left;
+    padding-left: 0;
+}
+
+.large .VFoldout > Toggle > VisualElement > #unity-checkmark {
+    width: 16px;
+    height: 16px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/arrow-right.png?fileID=2800000&guid=128b0fd9e1957f645b5b31e24a7e00bb&type=3#arrow-right");
+    -unity-slice-scale: 1px;
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0;
+    max-width: 16px;
+    max-height: 16px;
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.large .VFoldout:checked > Toggle > VisualElement > #unity-checkmark {
+    width: 16px;
+    height: 16px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/arrow-down.png?fileID=2800000&guid=1be3471fb2371414eacf7e0743b15598&type=3#arrow-down");
+    -unity-slice-scale: 1px;
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0;
+    max-width: 16px;
+    max-height: 16px;
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}

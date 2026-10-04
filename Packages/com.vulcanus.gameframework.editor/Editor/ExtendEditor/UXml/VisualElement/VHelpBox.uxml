@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VisualElement/VHelpBox.uss?fileID=7433441132597879392&amp;guid=dab62b7bf23f4b35bbd7639349f18bed&amp;type=3#VHelpBox" />
+    <ui:HelpBox text="HelpBox" message-type="Info" class="VHelpBox" />
+</ui:UXML>

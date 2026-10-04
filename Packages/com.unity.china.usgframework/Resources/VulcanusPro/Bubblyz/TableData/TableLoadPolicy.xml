@@ -1,0 +1,573 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TableLoadPolicy formatVersion="2">
+    <DefaultTables>
+        <Table>AgeBasedContentTable_AgeBasedContentTable</Table>
+        <Table>ModInfoTable_ModGenreInfoTable</Table>
+        <Table>ModInfoTable_ModTabTable</Table>
+        <Table>ModInfoTable_StageInfoTable</Table>
+        <Table>Option_LanguageCode</Table>
+        <Table>Option_OptionLanguage</Table>
+        <Table>ReturnCode_Notify_Type</Table>
+        <Table>ReturnCode_Popup_Type</Table>
+        <Table>ReturnCode_ReturnCode_Data</Table>
+        <Table>TextTable_TextTable</Table>
+    </DefaultTables>
+    <ServerTables>
+        <Table>Achievement_ACategory</Table>
+        <Table>Achievement_Achievement</Table>
+        <Table>Achievement_AchievementMain</Table>
+        <Table>AttendanceTable_AttendanceRewardTable</Table>
+        <Table>AttendanceTable_AttendanceTable</Table>
+        <Table>BareSkinInfoTable_BareSkinInfoTable</Table>
+        <Table>BotNameTable_BotNameTable</Table>
+        <Table>BuffInfoTable_BuffInfoTable</Table>
+        <Table>BuffInfoTable_EffectInfo</Table>
+        <Table>BuffInfoTable_Prefab</Table>
+        <Table>CharacterTable_AttackDash</Table>
+        <Table>CharacterTable_MovePropertys</Table>
+        <Table>CommonItemTable_CommonItemTable</Table>
+        <Table>CouponTable_CouponTable</Table>
+        <Table>CurrencyTable_CurrencyTable</Table>
+        <Table>EmotionInfoTable_EmojiInfoTable</Table>
+        <Table>EmotionInfoTable_EmotionInfoTable</Table>
+        <Table>GoodsTable_GoodsTable</Table>
+        <Table>ItemInfoTable_EpicInfo</Table>
+        <Table>ItemInfoTable_IndicatorInfo</Table>
+        <Table>ItemInfoTable_ItemInfoTable</Table>
+        <Table>ItemInfoTable_ItemInfoTownShop</Table>
+        <Table>ItemInfoTable_SkinInfo</Table>
+        <Table>ItemInfoTable_WeaponInfo</Table>
+        <Table>MailgaintextTable_MailgaintextTable</Table>
+        <Table>MannequinTable_MannequinTable</Table>
+        <Table>ModInfoTable_ModGenreInfoTable</Table>
+        <Table>NonPlayerCharacterTable_Npc</Table>
+        <Table>NonPlayerCharacterTable_SkinPreset</Table>
+        <Table>PackageBoxTable_PackageBoxInfoTable</Table>
+        <Table>Pet_Pet</Table>
+        <Table>Pet_PetCollection</Table>
+        <Table>Pet_PetDrawInfo</Table>
+        <Table>Pet_PetGacha</Table>
+        <Table>Pet_PetGachaMachine</Table>
+        <Table>Pet_PetStats</Table>
+        <Table>PetStandSlot_TownPetStandDurationTable</Table>
+        <Table>PetStandSlot_TownPetStandSlotTable</Table>
+        <Table>PlayRewardTable_CoinTable</Table>
+        <Table>PlayRewardTable_ExpTable</Table>
+        <Table>PlayRewardTable_ModeBonusTable</Table>
+        <Table>ProductTable_ProductCurrency</Table>
+        <Table>ProductTable_ProductPackage</Table>
+        <Table>ProductTable_ProductPass</Table>
+        <Table>ProductTable_ProductTable</Table>
+        <Table>ProfileInfoTable_ProfileInfo</Table>
+        <Table>RandomBoxTable_RandomBoxItemRateTable</Table>
+        <Table>RandomBoxTable_RandomBoxTabTable</Table>
+        <Table>RandomBoxTable_TownRandomBoxCardDrawType</Table>
+        <Table>RandomBoxTable_TownRandomBoxInfoTable</Table>
+        <Table>RewardTable_RewardTable</Table>
+        <Table>RewardTable_RouteText</Table>
+        <Table>SeasonPassTable_PassMissionTable</Table>
+        <Table>SeasonPassTable_PassRewardTable</Table>
+        <Table>SeasonPassTable_SeasonTable</Table>
+        <Table>SeasonPassTable_UnlockItemInfoTable</Table>
+        <Table>ShopTable_ShopTable</Table>
+        <Table>SkillTable_SkillTable</Table>
+        <Table>SkillTable_ProjectileTable</Table>
+        <Table>UserAutoNicknamePoolTable_UserAutoNicknamePoolTable</Table>
+    </ServerTables>
+    <ClientTables>
+        <Table>Achievement_ACategory</Table>
+        <Table>Achievement_Achievement</Table>
+        <Table>Achievement_AchievementMain</Table>
+        <Table>AdminContentsControlTable_AdminControlContents</Table>
+        <Table>AdRewardTable_InStream</Table>
+        <Table>AdRewardTable_InStreamInfo</Table>
+        <Table>AdRewardTable_RVClear</Table>
+        <Table>AdRewardTable_RVType</Table>
+        <Table>AgeBasedContentTable_AgeBasedContentTable</Table>
+        <Table>AttendanceTable_AttendanceRewardTable</Table>
+        <Table>AttendanceTable_AttendanceTable</Table>
+        <Table>BareSkinInfoTable_BareSkinInfoTable</Table>
+        <Table>BotNameTable_BotNameTable</Table>
+        <Table>BuffInfoTable_BuffInfoTable</Table>
+        <Table>BuffInfoTable_EffectInfo</Table>
+        <Table>BuffInfoTable_Prefab</Table>
+        <Table>CharacterTable_AttackDash</Table>
+        <Table>CharacterTable_MovePropertys</Table>
+        <Table>CommonItemTable_CommonItemTable</Table>
+        <Table>Constants_Constants</Table>
+        <Table>CouponTable_CouponTable</Table>
+        <Table>CurrencyTable_CurrencyTable</Table>
+        <Table>EmotionInfoTable_EmojiInfoTable</Table>
+        <Table>EmotionInfoTable_EmotionInfoTable</Table>
+        <Table>EventPopupTable_EventPopupTable</Table>
+        <Table>FishBalanceTable_FishCastBonus</Table>
+        <Table>FishBalanceTable_FishGlobalValue</Table>
+        <Table>FishBalanceTable_FishGradeBaseWeight</Table>
+        <Table>FishBalanceTable_FishGradeLuckpow</Table>
+        <Table>FishBalanceTable_FishGradeXP</Table>
+        <Table>FishBalanceTable_FishLevelTable</Table>
+        <Table>FishBalanceTable_FishStartGear</Table>
+        <Table>FishBalanceTable_GoldGradeMult</Table>
+        <Table>FishBalanceTable_GoldWeightMult</Table>
+        <Table>FishBalanceTable_GradeStrength</Table>
+        <Table>FishInfoTable_FishInfoTable</Table>
+        <Table>FishSpotInfoTable_FishCollectionTable</Table>
+        <Table>FishSpotInfoTable_FishSiteTable</Table>
+        <Table>FishSpotInfoTable_FishSpotInfoTable</Table>
+        <Table>FishSpotInfoTable_SiteInfoTable</Table>
+        <Table>GoodsTable_GoodsTable</Table>
+        <Table>ItemInfoTable_BaitInfo</Table>
+        <Table>ItemInfoTable_EpicInfo</Table>
+        <Table>ItemInfoTable_FishInfo</Table>
+        <Table>ItemInfoTable_IndicatorInfo</Table>
+        <Table>ItemInfoTable_ItemInfoTable</Table>
+        <Table>ItemInfoTable_ItemInfoTownShop</Table>
+        <Table>ItemInfoTable_LureInfo</Table>
+        <Table>ItemInfoTable_RodInfo</Table>
+        <Table>ItemInfoTable_RodskinInfo</Table>
+        <Table>ItemInfoTable_SkinInfo</Table>
+        <Table>ItemInfoTable_StandInfo</Table>
+        <Table>ItemInfoTable_WeaponInfo</Table>
+        <Table>MailgaintextTable_MailgaintextTable</Table>
+        <Table>MannequinTable_MannequinTable</Table>
+        <Table>ModInfoTable_ModGenreInfoTable</Table>
+        <Table>ModInfoTable_ModTabTable</Table>
+        <Table>ModInfoTable_StageInfoTable</Table>
+        <Table>NonPlayerCharacterTable_Npc</Table>
+        <Table>NonPlayerCharacterTable_SkinPreset</Table>
+        <Table>Option_LanguageCode</Table>
+        <Table>Option_OptionLanguage</Table>
+        <Table>PackageBoxTable_PackageBoxInfoTable</Table>
+        <Table>ParticleInfoTable_ParticleInfoTable</Table>
+        <Table>ParticleInfoTable_ScreenEffectInfoTable</Table>
+        <Table>Pet_Pet</Table>
+        <Table>Pet_PetCollection</Table>
+        <Table>Pet_PetDrawInfo</Table>
+        <Table>Pet_PetGacha</Table>
+        <Table>Pet_PetGachaMachine</Table>
+        <Table>Pet_PetStats</Table>
+        <Table>PetStandSlot_TownPetStandDurationTable</Table>
+        <Table>PetStandSlot_TownPetStandSlotTable</Table>
+        <Table>PlayRewardTable_CoinTable</Table>
+        <Table>PlayRewardTable_ExpTable</Table>
+        <Table>PlayRewardTable_ModeBonusTable</Table>
+        <Table>ProductTable_ProductBareSkin</Table>
+        <Table>ProductTable_ProductCostume</Table>
+        <Table>ProductTable_ProductCurrency</Table>
+        <Table>ProductTable_ProductEmote</Table>
+        <Table>ProductTable_ProductFishBait</Table>
+        <Table>ProductTable_ProductFishLure</Table>
+        <Table>ProductTable_ProductFishRod</Table>
+        <Table>ProductTable_ProductPackage</Table>
+        <Table>ProductTable_ProductPass</Table>
+        <Table>ProductTable_ProductRandombox</Table>
+        <Table>ProductTable_ProductStand</Table>
+        <Table>ProductTable_ProductTable</Table>
+        <Table>ProfileInfoTable_ProfileInfo</Table>
+        <Table>QuestTable_QuestGlobalValue</Table>
+        <Table>QuestTable_QuestTable</Table>
+        <Table>QuestTable_StartQuest</Table>
+        <Table>QuickChatTable_QuickChatTable</Table>
+        <Table>RandomBoxTable_PortraitNameInfo</Table>
+        <Table>RandomBoxTable_RandomBoxItemRateTable</Table>
+        <Table>RandomBoxTable_RandomBoxTabTable</Table>
+        <Table>RandomBoxTable_RVTypeMatchTable</Table>
+        <Table>RandomBoxTable_TownRandomBoxCardDrawType</Table>
+        <Table>RandomBoxTable_TownRandomBoxInfoTable</Table>
+        <Table>ReturnCode_Notify_Type</Table>
+        <Table>ReturnCode_Popup_Type</Table>
+        <Table>ReturnCode_ReturnCode_Data</Table>
+        <Table>RewardTable_RewardTable</Table>
+        <Table>RewardTable_RouteText</Table>
+        <Table>SeasonPassTable_PassMissionTable</Table>
+        <Table>SeasonPassTable_PassRewardTable</Table>
+        <Table>SeasonPassTable_SeasonTable</Table>
+        <Table>SeasonPassTable_UnlockItemInfoTable</Table>
+        <Table>ShopTable_ShopTable</Table>
+        <Table>SkillTable_ProjectileTable</Table>
+        <Table>SkillTable_SkillTable</Table>
+        <Table>SoundInfoTable_ClipNames</Table>
+        <Table>SoundInfoTable_DuckingTargets</Table>
+        <Table>SoundInfoTable_FadeIn</Table>
+        <Table>SoundInfoTable_FadeOut</Table>
+        <Table>SoundInfoTable_PreloadSoundInfoTable</Table>
+        <Table>SoundInfoTable_SoundInfoTable</Table>
+        <Table>TextTable_TextTable</Table>
+        <Table>UIHotkeyButton_KeyAppearance</Table>
+        <Table>UIManager_UIManager</Table>
+        <Table>UserAutoNicknamePoolTable_UserAutoNicknamePoolTable</Table>
+        <Table>UserReport_ReportTable</Table>
+        <Table>Leaderboard_LeaderboardValue</Table>
+    </ClientTables>
+    <FileManifest hashAlgorithm="SHA256">
+        <Table name="Achievement_ACategory">
+            <Bytes file="Achievement_ACategory.bytes" size="155" hash="6d7330cc018214f0248301ee1f6a61282aaf87105022c66e396dd5001e2cc70b" />
+        </Table>
+        <Table name="Achievement_Achievement">
+            <Bytes file="Achievement_Achievement.bytes" size="2062" hash="f5c4b9723a741640a62f7d57d6d9013145cbab3b99ca3ff66dd8515fe70dd172" />
+        </Table>
+        <Table name="Achievement_AchievementMain">
+            <Bytes file="Achievement_AchievementMain.bytes" size="150" hash="feb2217f4d50f25ed02f3929850e880052d9371b5716bbb14b1b4a6030494930" />
+        </Table>
+        <Table name="AdminContentsControlTable_AdminControlContents">
+            <Bytes file="AdminContentsControlTable_AdminControlContents.bytes" size="84" hash="bb069050d23d7a0b8f71919e1c4241e7142eb906f51ac2a57c4e21258c50b210" />
+        </Table>
+        <Table name="AdRewardTable_InStream">
+            <Bytes file="AdRewardTable_InStream.bytes" size="30" hash="296a1205c87612e77193c5bbd7ac732b2eff97803b07d51b6afe685f134db8c1" />
+        </Table>
+        <Table name="AdRewardTable_InStreamInfo">
+            <Bytes file="AdRewardTable_InStreamInfo.bytes" size="21" hash="5a67d31b5722347ff4ad9121df22b9e65024b3737f794ca574391c74b69ef9fd" />
+        </Table>
+        <Table name="AdRewardTable_RVClear">
+            <Bytes file="AdRewardTable_RVClear.bytes" size="15" hash="991e3e710600b8267fd9bda45c7a16c248cbbe2b78dd474ec3433a709c489ce4" />
+        </Table>
+        <Table name="AdRewardTable_RVType">
+            <Bytes file="AdRewardTable_RVType.bytes" size="26" hash="116778db85ae847191ebe5cb4789a92c123c119c125baf4911d1580b7cc34e5c" />
+        </Table>
+        <Table name="AgeBasedContentTable_AgeBasedContentTable">
+            <Bytes file="AgeBasedContentTable_AgeBasedContentTable.bytes" size="116" hash="689a82e859c9f43b942e89f91ee29ef6dd0763fef520b675e40e951fc2d1a861" />
+        </Table>
+        <Table name="AttendanceTable_AttendanceRewardTable">
+            <Bytes file="AttendanceTable_AttendanceRewardTable.bytes" size="680" hash="9fcedfbbdc338900b38fbefbad952d2a79fb450b4043b17947d006a805ae08a3" />
+        </Table>
+        <Table name="AttendanceTable_AttendanceTable">
+            <Bytes file="AttendanceTable_AttendanceTable.bytes" size="58" hash="eb107c6d0164bc506346a7fd1514a9b018ff5d3621ce03046005ddbe0c957963" />
+        </Table>
+        <Table name="BareSkinInfoTable_BareSkinInfoTable">
+            <Bytes file="BareSkinInfoTable_BareSkinInfoTable.bytes" size="1353" hash="2087f2b5df313d62d2c8eee0699c7df20f95838c4ee22b9907f5c19fe2e30f72" />
+        </Table>
+        <Table name="BotNameTable_BotNameTable">
+            <Bytes file="BotNameTable_BotNameTable.bytes" size="356" hash="35448e887f17acb697d3be9c2200750228700e7453ffc0d0f2a60253fa8ccfa4" />
+        </Table>
+        <Table name="BuffInfoTable_BuffInfoTable">
+            <Bytes file="BuffInfoTable_BuffInfoTable.bytes" size="271" hash="51ba7fda82397d098e9e6c045ad0db13d66bd494fd1800668b6024e6047c2c79" />
+        </Table>
+        <Table name="BuffInfoTable_EffectInfo">
+            <Bytes file="BuffInfoTable_EffectInfo.bytes" size="159" hash="7464d3c5636bec757441a4bf1d3a1160fdd3f9f0a6e300b93a3534ce6a3cdc4c" />
+        </Table>
+        <Table name="BuffInfoTable_Prefab">
+            <Bytes file="BuffInfoTable_Prefab.bytes" size="224" hash="31469cdd6449aa1d5a91caf0fdd129b94479c86a61b9b4d68c13969e5fbe4545" />
+        </Table>
+        <Table name="CharacterTable_AttackDash">
+            <Bytes file="CharacterTable_AttackDash.bytes" size="105" hash="7c4de18a5479d9ca585da4deac2543dd3f7b0d76b20247a005ab061aec02f510" />
+        </Table>
+        <Table name="CharacterTable_MovePropertys">
+            <Bytes file="CharacterTable_MovePropertys.bytes" size="142" hash="a846c70539d11527b4f8bdc90eb781589d876f392c82ae22e4c646e3518f74da" />
+        </Table>
+        <Table name="CommonItemTable_CommonItemTable">
+            <Bytes file="CommonItemTable_CommonItemTable.bytes" size="2849" hash="fb816a13576b0301a144751082342a5d4ce1e96fa90e679c1abc1ed613623b16" />
+        </Table>
+        <Table name="Constants_Constants">
+            <Bytes file="Constants_Constants.bytes" size="45" hash="04386b68b22917e6f91f443689d3daecbd8f4cebd3074df5b07a9af17a939479" />
+        </Table>
+        <Table name="CouponTable_CouponTable">
+            <Bytes file="CouponTable_CouponTable.bytes" size="952" hash="ef2224fc6fc066e888786887ac3eb5a85c9baf26892e4859736e3a814d0e1c91" />
+        </Table>
+        <Table name="CurrencyTable_CurrencyTable">
+            <Bytes file="CurrencyTable_CurrencyTable.bytes" size="215" hash="c34c66abb28964834dd61936030ce9ea5674aa822b9e47cc265584dfe2e235fd" />
+        </Table>
+        <Table name="EmotionInfoTable_EmojiInfoTable">
+            <Bytes file="EmotionInfoTable_EmojiInfoTable.bytes" size="1392" hash="9f5ddae787e94368262c69cc941f8b82235eb475af055445f922b100cef1191b" />
+        </Table>
+        <Table name="EmotionInfoTable_EmotionInfoTable">
+            <Bytes file="EmotionInfoTable_EmotionInfoTable.bytes" size="1452" hash="8d58938676fdc9e61f027633f8062b3154cf19f451fdb1c01e4c5194c2f94b36" />
+        </Table>
+        <Table name="EventPopupTable_EventPopupTable">
+            <Bytes file="EventPopupTable_EventPopupTable.bytes" size="204" hash="3f14ba67609ba26a8ed21c9e4242b274621631de132a47a6e51d0af86dfe6693" />
+        </Table>
+        <Table name="FishBalanceTable_FishCastBonus">
+            <Bytes file="FishBalanceTable_FishCastBonus.bytes" size="41" hash="2efd664c19b36135ccc9a5ac394bea868794c9c67df33ca635df43762db055ba" />
+        </Table>
+        <Table name="FishBalanceTable_FishGlobalValue">
+            <Bytes file="FishBalanceTable_FishGlobalValue.bytes" size="152" hash="d5130f982f907dd26f812fbdb9d8592ba789f0e19c28c7906ec3b017914a9f71" />
+        </Table>
+        <Table name="FishBalanceTable_FishGradeBaseWeight">
+            <Bytes file="FishBalanceTable_FishGradeBaseWeight.bytes" size="172" hash="5770ffc39b55798aaa833a35dc2e194a26bb9bdecb9f37865125744c10dcacd1" />
+        </Table>
+        <Table name="FishBalanceTable_FishGradeLuckpow">
+            <Bytes file="FishBalanceTable_FishGradeLuckpow.bytes" size="47" hash="631527b9daa30a3c2d5851f5d56facfba6bdf673edd8c58028ef1253717a8644" />
+        </Table>
+        <Table name="FishBalanceTable_FishGradeXP">
+            <Bytes file="FishBalanceTable_FishGradeXP.bytes" size="42" hash="efea57b7c392595b1369a4ecca78f628f3757ee199a56b9bb7d61c95a54469ae" />
+        </Table>
+        <Table name="FishBalanceTable_FishLevelTable">
+            <Bytes file="FishBalanceTable_FishLevelTable.bytes" size="1420" hash="70ce93ebd7913f74f8a19c77e95efd5d513921ada9c3844c27e08a076f869c4c" />
+        </Table>
+        <Table name="FishBalanceTable_FishStartGear">
+            <Bytes file="FishBalanceTable_FishStartGear.bytes" size="14" hash="9292fa187736263449afcc9da35ee4e09b374a7ba97f3d0f5793254e6bd8ad6d" />
+        </Table>
+        <Table name="FishBalanceTable_GoldGradeMult">
+            <Bytes file="FishBalanceTable_GoldGradeMult.bytes" size="41" hash="9ed156a4d4663e1ea42699ebc41bfbe4e18ee88a30687b2e6b714df74a0566ee" />
+        </Table>
+        <Table name="FishBalanceTable_GoldWeightMult">
+            <Bytes file="FishBalanceTable_GoldWeightMult.bytes" size="66" hash="4ec206e1f9e713b177949ba2b474afa6defa31e39a864232a0cf30af482ab284" />
+        </Table>
+        <Table name="FishBalanceTable_GradeStrength">
+            <Bytes file="FishBalanceTable_GradeStrength.bytes" size="160" hash="6f9aec5ff80b19aff333305e27da9dabfc35c9d08b7c324118ff08bcea704093" />
+        </Table>
+        <Table name="FishInfoTable_FishInfoTable">
+            <Bytes file="FishInfoTable_FishInfoTable.bytes" size="126" hash="80f9f12aa290ced799b83ed3f065af9f428841c24ed095e20d5eef64165aa1cf" />
+        </Table>
+        <Table name="FishSpotInfoTable_FishCollectionTable">
+            <Bytes file="FishSpotInfoTable_FishCollectionTable.bytes" size="50" hash="fd56b797ffd5ce7e6c6d13e1a262893bed7e88122e0b422585d94a13c4dbb12d" />
+        </Table>
+        <Table name="FishSpotInfoTable_FishSiteTable">
+            <Bytes file="FishSpotInfoTable_FishSiteTable.bytes" size="756" hash="2c5ef303cdd80e01d3a1e40df8ef8d7f12540c8e01dbcafdde700fbb6b23d9fb" />
+        </Table>
+        <Table name="FishSpotInfoTable_FishSpotInfoTable">
+            <Bytes file="FishSpotInfoTable_FishSpotInfoTable.bytes" size="236" hash="33bcc4db482a97e85e84d450e85ce60d39ccbc6e007af216efb17c48fce6ed81" />
+        </Table>
+        <Table name="FishSpotInfoTable_SiteInfoTable">
+            <Bytes file="FishSpotInfoTable_SiteInfoTable.bytes" size="637" hash="99cd824a69a58888f6ce7417dbc9c4e7e50e2c39a0f78f70303a3bf87b95d4c9" />
+        </Table>
+        <Table name="GoodsTable_GoodsTable">
+            <Bytes file="GoodsTable_GoodsTable.bytes" size="1572" hash="937dd5e0676a8753d2cdbe1ba98a9c0f0a692e6f458c7735f0e92e4f85630ef1" />
+        </Table>
+        <Table name="ItemInfoTable_BaitInfo">
+            <Bytes file="ItemInfoTable_BaitInfo.bytes" size="314" hash="5e76a7937eb1d105e054a761835420424f547edfd7a3e1a612c27c50cfdb31fd" />
+        </Table>
+        <Table name="ItemInfoTable_EpicInfo">
+            <Bytes file="ItemInfoTable_EpicInfo.bytes" size="564" hash="0e9b35dd77af395fc775d35fa9654bf6dbc226355281651a9a9fda1243b690c2" />
+        </Table>
+        <Table name="ItemInfoTable_FishInfo">
+            <Bytes file="ItemInfoTable_FishInfo.bytes" size="2281" hash="b014db0311004e42da5a20439f65eea82d70ead943b8f94b24f3cc85e2612348" />
+        </Table>
+        <Table name="ItemInfoTable_IndicatorInfo">
+            <Bytes file="ItemInfoTable_IndicatorInfo.bytes" size="149" hash="59c9f4129a020b6407f26f5e50a42a2617397639e116336fa77ebd24bfbe5b9a" />
+        </Table>
+        <Table name="ItemInfoTable_ItemInfoTable">
+            <Bytes file="ItemInfoTable_ItemInfoTable.bytes" size="7478" hash="a1176ce3a8a5263d9a7baa42150a65c53529d02237fbe56c74aa751ae93b1f87" />
+        </Table>
+        <Table name="ItemInfoTable_ItemInfoTownShop">
+            <Bytes file="ItemInfoTable_ItemInfoTownShop.bytes" size="3031" hash="2b8f6ed20b61f5b2e09d19f481374d800f5a058a75cfa3d1fa87461e274e45ff" />
+        </Table>
+        <Table name="ItemInfoTable_LureInfo">
+            <Bytes file="ItemInfoTable_LureInfo.bytes" size="227" hash="19571c5683b5bd673dd3f9220a98efa6cb4324d16f0f6d7a3229002f953581bc" />
+        </Table>
+        <Table name="ItemInfoTable_RodInfo">
+            <Bytes file="ItemInfoTable_RodInfo.bytes" size="445" hash="5229c46d7d1f92b8f376278c7ce45eab5918e9bf116d8851f5ab956994d53329" />
+        </Table>
+        <Table name="ItemInfoTable_RodskinInfo">
+            <Bytes file="ItemInfoTable_RodskinInfo.bytes" size="119" hash="850cea077cf4a0dd2dce6b37d92bc8b81cafe74333966ab790c7ea7b72ac205f" />
+        </Table>
+        <Table name="ItemInfoTable_SkinInfo">
+            <Bytes file="ItemInfoTable_SkinInfo.bytes" size="10903" hash="ffa5d021e3e9b4bd06afad14b8c214cfbb3e46c16abebd10aabd31d5be45d218" />
+        </Table>
+        <Table name="ItemInfoTable_StandInfo">
+            <Bytes file="ItemInfoTable_StandInfo.bytes" size="94" hash="0024baa599ceee5dcf3a3206282b5225e0f543dd7be31a2cb884ecf5037310ac" />
+        </Table>
+        <Table name="ItemInfoTable_WeaponInfo">
+            <Bytes file="ItemInfoTable_WeaponInfo.bytes" size="1414" hash="7707b15cbb2c8fa70db6f3607793240a185a210fe56d4386bafb2d4b65b0997a" />
+        </Table>
+        <Table name="MailgaintextTable_MailgaintextTable">
+            <Bytes file="MailgaintextTable_MailgaintextTable.bytes" size="82" hash="3f6170bca832ca8e868e21abf832de887d98042464fb709b93f1e61a311214f1" />
+        </Table>
+        <Table name="MannequinTable_MannequinTable">
+            <Bytes file="MannequinTable_MannequinTable.bytes" size="79" hash="97f99be2faa9eab19f0d478a4e3032b16cdbbce7bc2c26441eb09461600ac579" />
+        </Table>
+        <Table name="ModInfoTable_ModGenreInfoTable">
+            <Bytes file="ModInfoTable_ModGenreInfoTable.bytes" size="419" hash="57bf1ab6912065a110a793426feec524d2130b2e1312fddfc3dd4d6e4d5855bc" />
+        </Table>
+        <Table name="ModInfoTable_ModTabTable">
+            <Bytes file="ModInfoTable_ModTabTable.bytes" size="17" hash="b873eefdddf45f11554567aa28b79469f3a5dae8740c434ece072afe956f554b" />
+        </Table>
+        <Table name="ModInfoTable_StageInfoTable">
+            <Bytes file="ModInfoTable_StageInfoTable.bytes" size="132" hash="4f60d60a86edf39e38464209d5339367190e642ec0dc81cc969d56a966e9af05" />
+        </Table>
+        <Table name="NonPlayerCharacterTable_Npc">
+            <Bytes file="NonPlayerCharacterTable_Npc.bytes" size="324" hash="2b33731e02a87876e2bd4f746a58d2031448bd95378c8b67cd935f362f5dd8ac" />
+        </Table>
+        <Table name="NonPlayerCharacterTable_SkinPreset">
+            <Bytes file="NonPlayerCharacterTable_SkinPreset.bytes" size="173" hash="eca26fb83b2856c8f3ba1626b4c260959818135897d0822ec19d9128c25b923d" />
+        </Table>
+        <Table name="Option_LanguageCode">
+            <Bytes file="Option_LanguageCode.bytes" size="104" hash="b0ad2da5ec1b25e776df81195e00bab071babc6bad8d37d19cf4d6034fab55fb" />
+        </Table>
+        <Table name="Option_OptionLanguage">
+            <Bytes file="Option_OptionLanguage.bytes" size="118" hash="9b2d4a8c3526d1a3751988093276f7db0321a200f3e969d26a6fb4bbe7a9c0b1" />
+        </Table>
+        <Table name="PackageBoxTable_PackageBoxInfoTable">
+            <Bytes file="PackageBoxTable_PackageBoxInfoTable.bytes" size="873" hash="2404862375159a4d0dc7a0a272da117a35516edeca5aa3c43fc6ab8d7d702a3b" />
+        </Table>
+        <Table name="ParticleInfoTable_ParticleInfoTable">
+            <Bytes file="ParticleInfoTable_ParticleInfoTable.bytes" size="11199" hash="7dcb679bdb2575150ebd54b8c47c0bf48c14267dc4cfcf06d699075bab235c69" />
+        </Table>
+        <Table name="ParticleInfoTable_ScreenEffectInfoTable">
+            <Bytes file="ParticleInfoTable_ScreenEffectInfoTable.bytes" size="61" hash="0807ced47a4bc28d60eca2a9a72c66b1489c9493cb531ed1abd9be084db3c9c7" />
+        </Table>
+        <Table name="Pet_Pet">
+            <Bytes file="Pet_Pet.bytes" size="2525" hash="b3459c5101f409aba56bb49ea66512277321cddca3cc57ffebb82d817b6443ca" />
+        </Table>
+        <Table name="Pet_PetCollection">
+            <Bytes file="Pet_PetCollection.bytes" size="44" hash="e29051e4004612399107ddcdb1d49b67aa65c9376eeff18564ce987b17d54ebd" />
+        </Table>
+        <Table name="Pet_PetDrawInfo">
+            <Bytes file="Pet_PetDrawInfo.bytes" size="34" hash="ac9d801353077ed0c8b5473488f418a994481893f2ee5bc5b8ad9d292d5c736c" />
+        </Table>
+        <Table name="Pet_PetGacha">
+            <Bytes file="Pet_PetGacha.bytes" size="103" hash="713eb874231a5b1907c74e0533a9211227a7512e1fd82be60abbea404916aa27" />
+        </Table>
+        <Table name="Pet_PetGachaMachine">
+            <Bytes file="Pet_PetGachaMachine.bytes" size="75" hash="2583d40aaa7bff5f69aeef634bcfd70639819a59f7ce580dbb563caff7dc542f" />
+        </Table>
+        <Table name="Pet_PetStats">
+            <Bytes file="Pet_PetStats.bytes" size="2807" hash="84172e1eb543b30373847a65c7ad3115a730638a8cf3df2469f6fcc16e661116" />
+        </Table>
+        <Table name="PetStandSlot_TownPetStandDurationTable">
+            <Bytes file="PetStandSlot_TownPetStandDurationTable.bytes" size="51" hash="1631dda56b75c9c7d4969926d7df7467b349d1d529d4a2d135aa14b5e28b7739" />
+        </Table>
+        <Table name="PetStandSlot_TownPetStandSlotTable">
+            <Bytes file="PetStandSlot_TownPetStandSlotTable.bytes" size="331" hash="a9453dc391162cfa264044353f5eb8d57af6f556e96d6cf6a1c369be7110a158" />
+        </Table>
+        <Table name="PlayRewardTable_CoinTable">
+            <Bytes file="PlayRewardTable_CoinTable.bytes" size="52" hash="5aeebc648c6af1bc27705663cbb2c3f501945b6ee636e4701f8a916beb38b4dc" />
+        </Table>
+        <Table name="PlayRewardTable_ExpTable">
+            <Bytes file="PlayRewardTable_ExpTable.bytes" size="36" hash="5fd4917c7dcdba2b166cd7254548d5d8bbbcac9b8dcc6d6ed44b4771d234391d" />
+        </Table>
+        <Table name="PlayRewardTable_ModeBonusTable">
+            <Bytes file="PlayRewardTable_ModeBonusTable.bytes" size="42" hash="e072fb89092f768941069bffc72cccf5d7602e83a4559b0836e77bd8e7a2d891" />
+        </Table>
+        <Table name="ProductTable_ProductBareSkin">
+            <Bytes file="ProductTable_ProductBareSkin.bytes" size="385" hash="8545065e872470b4174f3d5fd2a900438447168661bee2ecea1d8805cff1eacb" />
+        </Table>
+        <Table name="ProductTable_ProductCostume">
+            <Bytes file="ProductTable_ProductCostume.bytes" size="1710" hash="6717801cf35ad90b49478833882cd3ff31ed7168216179147d24666dc9b2623e" />
+        </Table>
+        <Table name="ProductTable_ProductCurrency">
+            <Bytes file="ProductTable_ProductCurrency.bytes" size="288" hash="a69221b9aff9f7dcdd082cc6003e5fb9939b61db29cbd2d2831014578088dcfe" />
+        </Table>
+        <Table name="ProductTable_ProductEmote">
+            <Bytes file="ProductTable_ProductEmote.bytes" size="668" hash="de43c9e08f29b085d0fa0f6dc1bc1dafaa551155d8e2d999e9ca1777b2398872" />
+        </Table>
+        <Table name="ProductTable_ProductFishBait">
+            <Bytes file="ProductTable_ProductFishBait.bytes" size="315" hash="91824ad64da42010bca0f56ba026da2e0353e009dfe34caa6d6c3a6152b36994" />
+        </Table>
+        <Table name="ProductTable_ProductFishLure">
+            <Bytes file="ProductTable_ProductFishLure.bytes" size="273" hash="81a05c2bc9320a1bbfc65611387ff1932bdbf852e01f537c89be22c99a761e65" />
+        </Table>
+        <Table name="ProductTable_ProductFishRod">
+            <Bytes file="ProductTable_ProductFishRod.bytes" size="403" hash="1bf9e95cbe9032f08ee12e8edef977504e0affd752ef4eb635131ea9fd519d3e" />
+        </Table>
+        <Table name="ProductTable_ProductPackage">
+            <Bytes file="ProductTable_ProductPackage.bytes" size="529" hash="f52054a2605006abff2ab420d276b1e9ef5f567a7b20057efa3494cf0a5b9dfe" />
+        </Table>
+        <Table name="ProductTable_ProductPass">
+            <Bytes file="ProductTable_ProductPass.bytes" size="124" hash="d24a5b0184fc3838bcc4e40ded20e5ccc91f0115474eee4ffc8cfcdd1cfffcb9" />
+        </Table>
+        <Table name="ProductTable_ProductRandombox">
+            <Bytes file="ProductTable_ProductRandombox.bytes" size="84" hash="e786802fc0b55287044f89bdba0b2f7fc02e0c25ac11d442394fdc3b42d65af5" />
+        </Table>
+        <Table name="ProductTable_ProductStand">
+            <Bytes file="ProductTable_ProductStand.bytes" size="119" hash="652b47a800eab89397328cb372dd9c8afa07ae7427c3bce048fe3149b4ed5059" />
+        </Table>
+        <Table name="ProductTable_ProductTable">
+            <Bytes file="ProductTable_ProductTable.bytes" size="437" hash="3414f3ddd23554abe502577e1c613d8c9d9c5aa1517ae8526bd88df076a5e4e9" />
+        </Table>
+        <Table name="ProfileInfoTable_ProfileInfo">
+            <Bytes file="ProfileInfoTable_ProfileInfo.bytes" size="2274" hash="b20716dc5be7cf59a950a30011ef576ef0a32c3d7bf5b913fec2b8b0ac7bd4a6" />
+        </Table>
+        <Table name="QuestTable_QuestGlobalValue">
+            <Bytes file="QuestTable_QuestGlobalValue.bytes" size="84" hash="df8c0c9b879d2ea49e42eb02d9ba6acb4cfad592a8ddf40ac46f001115d64a7e" />
+        </Table>
+        <Table name="QuestTable_QuestTable">
+            <Bytes file="QuestTable_QuestTable.bytes" size="4696" hash="eeb84e63b2dd1e6bae532059b82015657b705b6bb3ab97282cae7fea88c915eb" />
+        </Table>
+        <Table name="QuestTable_StartQuest">
+            <Bytes file="QuestTable_StartQuest.bytes" size="14" hash="afae401475e613da6f5e7cf176bf4c791b609655dbdfd354efb43c43abb4d14c" />
+        </Table>
+        <Table name="QuickChatTable_QuickChatTable">
+            <Bytes file="QuickChatTable_QuickChatTable.bytes" size="92" hash="d95b8a76552855063a07f9917db0bc9453c941fbbfa57fa538a11f8a210c556c" />
+        </Table>
+        <Table name="RandomBoxTable_PortraitNameInfo">
+            <Bytes file="RandomBoxTable_PortraitNameInfo.bytes" size="266" hash="b4ebdbee4fc036e6c9cddd462a562e0cb89895f5268699d9e37b09b79dcf1545" />
+        </Table>
+        <Table name="RandomBoxTable_RandomBoxItemRateTable">
+            <Bytes file="RandomBoxTable_RandomBoxItemRateTable.bytes" size="1956" hash="6cedcd4f1dc1e156354ef96b14471041afa984909ba390f32570052e8a12ad5e" />
+        </Table>
+        <Table name="RandomBoxTable_RandomBoxTabTable">
+            <Bytes file="RandomBoxTable_RandomBoxTabTable.bytes" size="30" hash="3deb8e539a3a2fae4ec91af6417587183a76ae2b13adc61132416ad5b65d649f" />
+        </Table>
+        <Table name="RandomBoxTable_RVTypeMatchTable">
+            <Bytes file="RandomBoxTable_RVTypeMatchTable.bytes" size="18" hash="fcc742b1d58dd316813fcba8ff3a51b3b93aa63ee0b581ba5d24a7a137799706" />
+        </Table>
+        <Table name="RandomBoxTable_TownRandomBoxCardDrawType">
+            <Bytes file="RandomBoxTable_TownRandomBoxCardDrawType.bytes" size="25" hash="c30875c43a8587a9053a84f59fbdfef23ea8265b8d93dec68d2f7939538d6616" />
+        </Table>
+        <Table name="RandomBoxTable_TownRandomBoxInfoTable">
+            <Bytes file="RandomBoxTable_TownRandomBoxInfoTable.bytes" size="143" hash="a8e257f6319b429b4234a032138afc922c61347eb7940be18d646e4942b6267f" />
+        </Table>
+        <Table name="ReturnCode_Notify_Type">
+            <Bytes file="ReturnCode_Notify_Type.bytes" size="82" hash="800bf1bdce1d9302409dafa468d9ca43d2a56eb0198a6da71436c043d479fa32" />
+        </Table>
+        <Table name="ReturnCode_Popup_Type">
+            <Bytes file="ReturnCode_Popup_Type.bytes" size="33" hash="484a9cecbe543bd7987da6003a55a88e35e40d491b6e5ac4a5b05cac68e14186" />
+        </Table>
+        <Table name="ReturnCode_ReturnCode_Data">
+            <Bytes file="ReturnCode_ReturnCode_Data.bytes" size="4912" hash="0fe1ffe389a383c37a4791a76a9199309c1c9ac7d93a0eb9e63de516d790fb69" />
+        </Table>
+        <Table name="RewardTable_RewardTable">
+            <Bytes file="RewardTable_RewardTable.bytes" size="4366" hash="52c03897c86141af6b04f8396aeca369276ba5d2abca1704b17e3f069d91d15f" />
+        </Table>
+        <Table name="RewardTable_RouteText">
+            <Bytes file="RewardTable_RouteText.bytes" size="75" hash="1e710ab51591f1c051ce5c2b34ee7a161b852f02ce7ca71457309b20736a400b" />
+        </Table>
+        <Table name="SeasonPassTable_PassMissionTable">
+            <Bytes file="SeasonPassTable_PassMissionTable.bytes" size="3300" hash="d473d55b848760686ea50ca8bb7722d983f824e169542ebaeee91e64132e470c" />
+        </Table>
+        <Table name="SeasonPassTable_PassRewardTable">
+            <Bytes file="SeasonPassTable_PassRewardTable.bytes" size="2045" hash="154e94fe293e371700e1e5cfd6e16600aa6499e7fa6c869cf7314b13acc0e582" />
+        </Table>
+        <Table name="SeasonPassTable_SeasonTable">
+            <Bytes file="SeasonPassTable_SeasonTable.bytes" size="214" hash="44b2c7aa9e5f2352788ca7fbf60be12bc707f2b468773e48640c3fb6e7ae1a97" />
+        </Table>
+        <Table name="SeasonPassTable_UnlockItemInfoTable">
+            <Bytes file="SeasonPassTable_UnlockItemInfoTable.bytes" size="101" hash="d9cfb7d648d40ca6311b8fb79cb711a4540077fa3ffcb9f40d20c040e49bdd7b" />
+        </Table>
+        <Table name="ShopTable_ShopTable">
+            <Bytes file="ShopTable_ShopTable.bytes" size="98" hash="ce858ca444c89dbb03da770e221cfbd3d27c292a0fb20f22e0b6a307fe58a7dd" />
+        </Table>
+        <Table name="SkillTable_ProjectileTable">
+            <Bytes file="SkillTable_ProjectileTable.bytes" size="318" hash="e14e2c49686c70cc0f7e4ef8b1d536247cdf824f79c10e71c50ea264c5ef8f78" />
+        </Table>
+        <Table name="SkillTable_SkillTable">
+            <Bytes file="SkillTable_SkillTable.bytes" size="696" hash="012184393acfcd86abe7a6abe73c0cddd016312d2715a8f0f0df431eac67cb2c" />
+        </Table>
+        <Table name="SoundInfoTable_ClipNames">
+            <Bytes file="SoundInfoTable_ClipNames.bytes" size="10137" hash="519e6987df8cfee3ac6f1d7d19fb3b788efb08f0935d6769a31c15bc30970b51" />
+        </Table>
+        <Table name="SoundInfoTable_DuckingTargets">
+            <Bytes file="SoundInfoTable_DuckingTargets.bytes" size="165" hash="a7ad70a387ebc0da914187b39334b9a1698fa7a1575c706aa928930eac8190e2" />
+        </Table>
+        <Table name="SoundInfoTable_FadeIn">
+            <Bytes file="SoundInfoTable_FadeIn.bytes" size="34" hash="1cbd16cf158906f45b57bb0279eb8b91db534131ab6246b91428895b397be9de" />
+        </Table>
+        <Table name="SoundInfoTable_FadeOut">
+            <Bytes file="SoundInfoTable_FadeOut.bytes" size="36" hash="181c0187b520231c75c63355ef68c676c6df614241d08ef5b25dbd23d3a081fa" />
+        </Table>
+        <Table name="SoundInfoTable_PreloadSoundInfoTable">
+            <Bytes file="SoundInfoTable_PreloadSoundInfoTable.bytes" size="81" hash="080eeacec7c5dc0e26025edb3d37f89607e44869dd8d44cc541a9ba5606a8520" />
+        </Table>
+        <Table name="SoundInfoTable_SoundInfoTable">
+            <Bytes file="SoundInfoTable_SoundInfoTable.bytes" size="6093" hash="20efa7dea37081d0d8fc4a4f6457234e5ba16d80bd9fc10b6ef1c06f3519f37f" />
+        </Table>
+        <Table name="TextTable_TextTable">
+            <Bytes file="TextTable_TextTable.bytes" size="875255" hash="65ea66900b04510a840f57dc1f5924bf75eebfc04e2fa6178d7acd7e20a22231" />
+        </Table>
+        <Table name="UIHotkeyButton_KeyAppearance">
+            <Bytes file="UIHotkeyButton_KeyAppearance.bytes" size="1193" hash="d9d2693c3585c29998b88bad7469c38d121b2330023d7204a302c0ab7757175e" />
+        </Table>
+        <Table name="UIManager_UIManager">
+            <Bytes file="UIManager_UIManager.bytes" size="53" hash="db728a11d6c84bdd1ff7ad6d66cf8a0907f78e99d87a9b80bff3620334b54245" />
+        </Table>
+        <Table name="UserAutoNicknamePoolTable_UserAutoNicknamePoolTable">
+            <Bytes file="UserAutoNicknamePoolTable_UserAutoNicknamePoolTable.bytes" size="362" hash="6830761916672af62381440c8a41cb0f6293d5ef73242591e52dfe280810dc6e" />
+        </Table>
+        <Table name="UserReport_ReportTable">
+            <Bytes file="UserReport_ReportTable.bytes" size="92" hash="097b74db29449b5eab6777325f309065877a742a4b95528763dc23d979d8da4c" />
+        </Table>
+        <Table name="Leaderboard_LeaderboardValue">
+            <Bytes file="Leaderboard_LeaderboardValue.bytes" size="97" hash="5e21b4d7c0ea5123cfe237c4f662d0753551de5b41063daee44484d4fee9b280" />
+        </Table>
+    </FileManifest>
+</TableLoadPolicy>

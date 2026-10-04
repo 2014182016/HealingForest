@@ -1,0 +1,82 @@
+.VTextField {
+    height: 20px;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VTextField > Label {
+    width: 35%;
+    min-width: 35%;
+    font-size: 12px;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    padding: 0;
+    margin: 0;
+}
+
+.child .VTextField > Label {
+    padding-left: 6px;
+    width: 35%;
+    min-width: 35%;
+}
+
+.VTextField > #unity-text-input {
+    width: 65%;
+    min-width: 65%;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    height: 18px;
+    justify-content: flex-start;
+    border-radius: 2px;
+    border-width: 1px;
+}
+
+.error .VTextField > #unity-text-input {
+    border-color: var(--error);
+    border-width: 0.5px;
+}
+
+.VTextField > #unity-text-input > TextElement {
+    font-size: 12px;
+    color: var(--text-primary-default);
+    height: auto;
+}
+
+.VTextField:hover > #unity-text-input {
+    border-color: var(--primary-hover);
+}
+
+.override .VTextField {
+    border-color: var(--secondary-hover);
+}
+
+.VTextField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VTextField:focus > #unity-text-input {
+    border-color: var(--secondary-hover);
+}
+
+
+.hide-label .VTextField {
+    padding: 0;
+    border-width: 0;
+}
+
+.hide-label .VTextField > Label {
+    display: none;
+}
+
+.hide-label .VTextField > #unity-text-input {
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+}

@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/PackingWindow.uss?fileID=7433441132597879392&amp;guid=5c1f903813049a44fb32a9f2346060ee&amp;type=3#PackingWindow" />
+    <ui:VisualElement name="Top" class="background" style="flex-grow: 1; height: 100%; min-height: 100%;">
+        <VulcanusEditor.ExtendEditor.VLabel tabindex="-1" name="HeadText" text="Item to Import" class="HeadText" style="display: none;" />
+        <ui:VisualElement name="Head" class="HeadBackground" style="flex-direction: row; height: 36px; padding-top: 6px; padding-bottom: 6px; min-height: 36px;">
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.all" name="All" style="margin-right: 6px;" />
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.none" pname="None" name="None" />
+        </ui:VisualElement>
+        <ui:VisualElement name="VisualElement" style="flex-grow: 1; height: 100%;">
+            <ui:ScrollView name="Custom" class="ScrollView" style="visibility: visible; overflow: visible; min-height: 10%; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="VisualElement" class="RunButtonBackground" style="flex-direction: row; justify-content: flex-end; min-height: 35px; max-height: 35px; height: 35px; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px;">
+            <ui:VisualElement name="VisualElement" style="flex-grow: 1; justify-content: center;">
+                <VulcanusEditor.ExtendEditor.VLabel tabindex="-1" name="Version" />
+            </ui:VisualElement>
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.cancel" name="CancelBT" style="margin-right: 6px;" />
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.import" name="RunBT" class="Secondary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

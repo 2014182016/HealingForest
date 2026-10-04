@@ -1,0 +1,21 @@
+﻿{
+  "schemaVersion": 1,
+  "excludedLuaTypes": [
+    "VFramework",
+    "VObject",
+    "VObjectBase",
+    "VService",
+    "UIWidget",
+    "ExposeVariableNotifier",
+    "sg.ScriptObject.ExposeVariableNotifier"
+  ],
+  "excludedMembers": [
+    "__CREATOR__.decorate",
+    "sg.DataTableSheet.LoadRecordFieldAsync",
+    "sg.ScriptObject.ExposeVariableNotifier.Add",
+    "sg.ScriptObject.ExposeVariableNotifier.Remove",
+    "sg.ScriptObject.ExposeVariableNotifier.Clear",
+    "sg.ScriptObject.ExposeVariableNotifier.Notify"
+  ],
+  "excludedApiIds": []
+}

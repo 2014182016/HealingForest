@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="RoomCardRoot" class="group-test-list-item">
+        <ui:VisualElement class="group-test-list-header" style="background-color: rgba(0, 0, 0, 0);">
+            <ui:Label name="GroupTitleLabel" text="Group" class="group-test-list-title" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; font-size: 12px; -unity-font-style: bold; -unity-text-outline-color: rgba(59, 59, 67, 0);" />
+        </ui:VisualElement>
+        <ui:Label name="ProjectLabel" text="Project" class="group-test-list-meta" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 2px; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+        <ui:VisualElement style="flex-grow: 1; flex-direction: row; padding-top: 2px; flex-wrap: nowrap; justify-content: space-between;">
+            <ui:Label name="OwnerLabel" text="Owner" class="group-test-list-meta" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+            <ui:Label name="PlayersLabel" text="Players" class="group-test-list-meta" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 10px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="JoinButton" text="Join" class="Secondary group-test-inline-button" style="flex-wrap: nowrap; align-self: auto;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

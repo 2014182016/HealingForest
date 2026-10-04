@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/InputSetting_Binding.uss?fileID=7433441132597879392&amp;guid=61b04fbce42b56d4db67f37fbe4ebeef&amp;type=3#InputSetting_Binding" />
+    <ui:VisualElement style="flex-direction: row; width: 100%; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; border-left-color: rgb(67, 67, 72); border-right-color: rgb(67, 67, 72); border-top-color: rgb(67, 67, 72); border-bottom-color: rgb(67, 67, 72); align-items: center; background-color: rgb(30, 30, 30); margin-top: 2px; margin-bottom: 2px; font-size: 12px;">
+        <ui:VisualElement style="width: auto; flex-grow: 1;">
+            <VulcanusEditor.ExtendEditor.VTextField picking-mode="Ignore" label="editor.inputsetting.bindingname" value="filler text" name="Name" is-delayed="true" style="margin-bottom: 6px;" />
+            <ui:VisualElement name="VisualElement" class="wasd">
+                <VulcanusEditor.ExtendEditor.VLabel text="Up" style="padding-top: 2px; padding-right: 2px; padding-bottom: 2px; padding-left: 2px; -unity-font-style: bold;" />
+                <VulcanusEditor.ExtendEditor.VTextField picking-mode="Ignore" value="filler text" text="filler text" label="Binding Name" name="UpName" class="child" />
+                <ui:VisualElement style="flex-direction: row; align-items: center;">
+                    <VulcanusEditor.ExtendEditor.VLabel text="editor.inputsetting.path" style="width: 35%; padding-left: 21px;" />
+                    <VulcanusEditor.ExtendEditor.VButton text="Button" name="UpKind" style="width: 65%; padding-left: 11px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="VisualElement" class="wasd">
+                <VulcanusEditor.ExtendEditor.VLabel text="Down" style="padding-top: 2px; padding-right: 2px; padding-bottom: 2px; padding-left: 2px; -unity-font-style: bold;" />
+                <VulcanusEditor.ExtendEditor.VTextField picking-mode="Ignore" value="filler text" text="filler text" label="Binding Name" name="DownName" class="child" />
+                <ui:VisualElement style="flex-direction: row; align-items: center;">
+                    <VulcanusEditor.ExtendEditor.VLabel text="editor.inputsetting.path" class="child" style="width: 35%; padding-left: 21px;" />
+                    <VulcanusEditor.ExtendEditor.VButton text="Button" name="DownKind" style="width: 65%; padding-left: 11px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="wasd">
+                <VulcanusEditor.ExtendEditor.VLabel text="Left" style="padding-top: 2px; padding-right: 2px; padding-bottom: 2px; padding-left: 2px; -unity-font-style: bold;" />
+                <VulcanusEditor.ExtendEditor.VTextField picking-mode="Ignore" value="filler text" text="filler text" name="LeftName" label="Binding Name" class="child" />
+                <ui:VisualElement style="flex-direction: row; align-items: center;">
+                    <VulcanusEditor.ExtendEditor.VLabel text="editor.inputsetting.path" class="child" style="width: 35%; padding-left: 21px;" />
+                    <VulcanusEditor.ExtendEditor.VButton text="Button" name="LeftKind" style="width: 65%; padding-left: 11px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="wasd">
+                <VulcanusEditor.ExtendEditor.VLabel text="Right" style="padding-top: 2px; padding-right: 2px; padding-bottom: 2px; padding-left: 2px; -unity-font-style: bold;" />
+                <VulcanusEditor.ExtendEditor.VTextField picking-mode="Ignore" value="filler text" text="filler text" name="RightName" label="Binding Name" class="child" />
+                <ui:VisualElement style="flex-direction: row; align-items: center;">
+                    <VulcanusEditor.ExtendEditor.VLabel text="editor.inputsetting.path" class="child" style="width: 35%; padding-left: 21px;" />
+                    <VulcanusEditor.ExtendEditor.VButton text="Button" name="RightKind" style="width: 65%; padding-left: 11px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement style="flex-grow: 0; height: 98%; width: 1px; margin-left: 6px; margin-right: 6px; background-color: rgb(68, 68, 74); min-width: 1px;" />
+        <ui:VisualElement style="align-items: flex-end; justify-content: center;">
+            <ui:VisualElement name="Delete" style="width: 16px; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/delete.png?fileID=2800000&amp;guid=5b572d3c6466dde4ea17512d09af835b&amp;type=3#delete&quot;); height: 15px; justify-content: center;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,36 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="assetbox-root" class="assetbox-root">
+        <ui:VisualElement name="assetbox-main" class="assetbox-main">
+            <ui:VisualElement name="assetbox-category-panel" class="assetbox-category-panel">
+                <ui:Label text="Category" class="assetbox-category-panel-title" />
+                <ui:ScrollView name="assetbox-category-tree" class="assetbox-category-tree" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
+            <ui:VisualElement name="assetbox-split-handle" class="assetbox-split-handle" />
+            <ui:VisualElement name="assetbox-content-panel" class="assetbox-content-panel">
+                <ui:VisualElement name="assetbox-toolbar" class="assetbox-toolbar">
+                    <ui:VisualElement class="assetbox-toolbar__row">
+                        <uie:ToolbarSearchField name="assetbox-search-field" class="assetbox-search-field" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="assetbox-category-header"
+                                      class="assetbox-toolbar__row assetbox-category-header">
+                        <ui:Label name="assetbox-category-title" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="assetbox-toolbar__row">
+                        <uie:ToolbarButton name="assetbox-sort-button" class="assetbox-sort" />
+                        <uie:ToolbarButton name="assetbox-labels-button" text="Labels" class="assetbox-label-filter">
+                            <ui:VisualElement name="assetbox-labels-arrow" class="assetbox-label-filter__arrow" />
+                        </uie:ToolbarButton>
+                        <ui:VisualElement class="assetbox-toolbar-spacer" />
+                        <ui:SliderInt name="assetbox-thumbnail-size-slider" low-value="1" high-value="3" focusable="false"
+                                      show-input-field="false" class="assetbox-thumbnail-size-slider" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="assetbox-selected-labels" class="assetbox-selected-labels assetbox-label-chip-row" />
+                <ui:ScrollView name="assetbox-content-scroll-view" class="assetbox-content-scroll-view" horizontal-scroller-visibility="Hidden">
+                    <ui:VisualElement name="assetbox-content-grid" class="assetbox-content-grid assetbox-content-grid--large" />
+                </ui:ScrollView>
+                <ui:Label name="assetbox-empty-state-message" class="assetbox-empty-state__message" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

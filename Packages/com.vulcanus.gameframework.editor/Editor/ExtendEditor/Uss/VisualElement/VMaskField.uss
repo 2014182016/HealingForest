@@ -1,0 +1,52 @@
+.VMaskField {
+    height: 18px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VMaskField > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    min-width: 35%;
+    margin: 0;
+    padding: 0;
+}
+
+.child .VMaskField > Label {
+    padding-left: 6px;
+}
+
+.VMaskField > VisualElement {
+    width: 65%;
+    height: 18px;
+    justify-content: flex-start;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-radius: 2px;
+    border-width: 1px;
+    min-width: 65%;
+}
+
+.VMaskField:hover > #unity-text-input  {
+    border-color: var(--primary-hover);
+}
+
+.override .VMaskField {
+    border-color: var(--secondary-hover);
+}
+
+.VMaskField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VMaskField:focus > #unity-text-input  {
+    border-color: var(--secondary-hover);
+}

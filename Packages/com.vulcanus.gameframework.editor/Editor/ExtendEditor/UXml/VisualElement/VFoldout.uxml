@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VisualElement/VFoldout.uss?fileID=7433441132597879392&amp;guid=1979de5ef0df43ddbf99884ba94c57ed&amp;type=3#VFoldout" />
+    <ui:Foldout text="Foldout" class="VFoldout" style="font-size: 12px;" />
+</ui:UXML>

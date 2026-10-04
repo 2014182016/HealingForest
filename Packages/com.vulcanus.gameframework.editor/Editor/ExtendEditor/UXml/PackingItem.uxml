@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/PackingWindow.uss?fileID=7433441132597879392&amp;guid=5c1f903813049a44fb32a9f2346060ee&amp;type=3#PackingWindow" />
+    <ui:VisualElement name="CategoryItem" style="flex-direction: row; align-items: center; opacity: 1; min-height: 18px; max-height: 18px; height: 18px; justify-content: flex-start; -unity-text-align: middle-left; font-size: 11px;">
+        <ui:VisualElement name="Space" style="height: auto; background-color: rgba(0, 0, 0, 0); flex-direction: row; align-items: center;" />
+        <VulcanusEditor.ExtendEditor.VLabel display-tooltip-when-elided="true" name="ArrowIcon" class="OnWindowContainerText" style="width: 16px; min-width: 16px; max-width: 16px; flex-direction: row; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/arrow-right@2x.png?fileID=2800000&amp;guid=4f8299463706a024a91d16c223c890ec&amp;type=3#arrow-right@2x&quot;); height: 16px; max-height: 16px; min-height: 16px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; align-items: center;" />
+        <ui:VisualElement name="Active" class="Active">
+            <ui:VisualElement name="ActiveIcon" picking-mode="Ignore" style="width: 16px; min-width: 16px; max-width: 16px; height: 16px; min-height: 16px; max-height: 16px; align-self: center; justify-content: center;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="FoldIcon" class="OnWindowContainerText" style="min-width: 16px; min-height: 16px; flex-direction: row; width: 16px; height: 16px; margin-right: 4px; margin-left: 4px; align-items: center; max-width: 16px; max-height: 16px;" />
+        <VulcanusEditor.ExtendEditor.VLabel text="CategoryName" display-tooltip-when-elided="true" name="Name" class="OnWindowContainerText" style="align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0); flex-direction: row; flex-basis: auto; flex-shrink: 0; flex-grow: 0; height: 18px; min-height: 18px; max-height: 18px;" />
+        <ui:VisualElement style="flex-grow: 1; flex-direction: row; justify-content: flex-end; right: 0; padding-right: 5px;">
+            <ui:VisualElement name="Warning" style="flex-grow: 0; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/warning.png?fileID=2800000&amp;guid=367f06c95b2e9b9438a2153b8cb94f83&amp;type=3#warning&quot;); min-height: 16px; min-width: 16px; width: 16px; height: 16px; margin-right: 5px; display: none; max-width: 16px; max-height: 16px;" />
+            <ui:VisualElement name="PackageBadgeNew" style="flex-grow: 0; width: 32px; height: 16px; min-width: 32px; min-height: 16px; color: rgb(255, 255, 255);" />
+            <VulcanusEditor.ExtendEditor.VLabel tabindex="-1" text="Rename" parse-escape-sequences="true" display-tooltip-when-elided="true" name="message" style="-unity-text-align: middle-center; justify-content: flex-start; background-color: rgb(192, 144, 34); -unity-font-style: bold; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; border-bottom-left-radius: 5px; margin-right: 0; padding-top: 0; padding-right: 10px; padding-bottom: 0; padding-left: 10px; display: none; color: rgb(255, 255, 255); width: 100px; min-width: 100px;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,78 @@
+.VVector3FlagField {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    padding-left: 14px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VVector3FlagField > .vv3b-label {
+    width: 35%;
+    min-width: 35%;
+    color: var(--text-primary-default);
+    margin: 0;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+
+.child .VVector3FlagField > .vv3b-label {
+    padding-left: 6px;
+    width: 35%;
+    min-width: 35%;
+    margin: 0;
+    text-overflow: ellipsis;
+}
+
+.VVector3FlagField > .vv3b-container {
+    width: 65%;
+    min-width: 65%;
+    flex-direction: row;
+}
+
+.VVector3FlagField > .vv3b-container > .vv3b-toggle {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin: 0;
+}
+
+.VVector3FlagField > .vv3b-container > .vv3b-toggle > Label {
+    font-size: 12px;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    width: auto;
+    min-width: auto;
+    flex-grow: 0;
+    margin: 0;
+    padding-left: 2px;
+    padding-right: 0;
+}
+
+.VVector3FlagField > .vv3b-container > .vv3b-toggle > VisualElement {
+    margin-left: 0;
+    margin-right: 2px;
+    width: auto;
+    min-width: auto;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+}
+
+.override .VVector3FlagField {
+    border-color: var(--secondary-hover);
+}
+
+.VVector3FlagField:focus > .vv3b-label {
+    color: var(--secondary-focus);
+}

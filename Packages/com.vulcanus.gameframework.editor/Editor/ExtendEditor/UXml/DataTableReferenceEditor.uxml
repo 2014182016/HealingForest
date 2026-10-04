@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/DataTableReferenceEditor.uss?fileID=7433441132597879392&amp;guid=d987aa5d2a08ec14b8ff2b458525ea40&amp;type=3#DataTableReferenceEditor" />
+    <ui:VisualElement name="DataTableReference" class="DataTableReference" style="flex-grow: 1;">
+        <VulcanusEditor.ExtendEditor.VTextField />
+        <ui:VisualElement />
+        <VulcanusEditor.ExtendEditor.VObjectField />
+    </ui:VisualElement>
+</ui:UXML>

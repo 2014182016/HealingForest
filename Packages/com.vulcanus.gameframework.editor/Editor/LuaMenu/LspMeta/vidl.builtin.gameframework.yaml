@@ -1,0 +1,619 @@
+# 참고
+# - http://vulcanus-ci.smilegate.net:88/doc/main/luascript-expose-list.html#expose-variable-alias
+# - Vulcanus IDL(VIDL) 명세(https://wiki.smilegate.net/pages/viewpage.action?pageId=441368304)
+version: 0.1
+types:
+  MetaTables:
+    codeType: class
+    members:
+      serviceApi:
+        type: sg.ServiceApi
+      scriptObject:
+        type: sg.ScriptObject
+      "[string]":
+        type: any
+    methods:
+      - name: OnEnable
+        static: true
+      - name: OnDisable
+        static: true
+      - name: OnStart
+        static: true
+      - name: OnDestroy
+        static: true
+      - name: OnUpdate
+        static: true
+        parameters:
+          deltaTime:
+            type: number
+      - name: OnLateUpdate
+        static: true
+      - name: OnFixedUpdate
+        static: true
+      - name: OnTriggerEnter
+        static: true
+      - name: OnTriggerExit
+        static: true
+      - name: OnCollisionEnter
+        static: true
+      - name: OnCollisionExit
+        static: true
+      - name: OnClick
+        static: true
+      - name: Watch
+        parameters:
+          key:
+            type: string
+          listener:
+            type: function
+      - name: Unwatch
+        parameters:
+          key:
+            type: string
+  __CREATOR__:
+    codeType: class
+    methods:
+      - name: new
+        static: true
+        return:
+          type: MetaTables
+  __EX_VARIABLE__:
+    codeType: class
+    members:
+      component:
+        type: _VCOMPONENT_
+      asset:
+        type: _VASSET_
+    methods:
+      - name: int
+        static: true
+        return:
+          type: integer
+      - name: int
+        static: true
+        parameters:
+          default:
+            type: integer
+        return:
+          type: integer
+      - name: long
+        static: true
+        return:
+          type: integer
+      - name: long
+        static: true
+        parameters:
+          default:
+            type: integer
+        return:
+          type: integer
+      - name: float
+        static: true
+        return:
+          type: number
+      - name: float
+        static: true
+        parameters:
+          default:
+            type: number
+        return:
+          type: number
+      - name: double
+        static: true
+        return:
+          type: number
+      - name: double
+        static: true
+        parameters:
+          default:
+            type: number
+        return:
+          type: number
+      - name: bool
+        static: true
+        return:
+          type: boolean
+      - name: bool
+        static: true
+        parameters:
+          default:
+            type: boolean
+        return:
+          type: boolean
+      - name: string
+        static: true
+        return:
+          type: string
+      - name: string
+        static: true
+        parameters:
+          default:
+            type: string
+        return:
+          type: string
+      - name: vector2
+        static: true
+        return:
+          type: sg.Vector2
+      - name: vector2
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+        return:
+          type: sg.Vector2
+      - name: vector3
+        static: true
+        return:
+          type: sg.Vector3
+      - name: vector3
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: vector4
+        static: true
+        return:
+          type: sg.Vector4
+      - name: vector4
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+          w:
+            type: number
+        return:
+          type: sg.Vector4
+      - name: color
+        static: true
+        return:
+          type: sg.Color
+      - name: color
+        static: true
+        parameters:
+          hex:
+            type: string
+        return:
+          type: sg.Color
+      - name: list
+        static: true
+        parameters:
+          spec:
+            type: any
+        return:
+          type: any[]
+      - name: hdrColor
+        static: true
+        return:
+          type: sg.Color
+      - name: hdrColor
+        static: true
+        parameters:
+          hex:
+            type: string
+        return:
+          type: sg.Color
+      - name: gradient
+        static: true
+        return:
+          type: sg.Gradient
+      - name: hdrGradient
+        static: true
+        return:
+          type: sg.Gradient
+      - name: entity
+        static: true
+        return:
+          type: sg.Entity
+      - name: gameEntity
+        static: true
+        return:
+          type: sg.GameEntity
+      - name: worldEntity
+        static: true
+        return:
+          type: sg.WorldEntity
+      - name: uiEntity
+        static: true
+        return:
+          type: sg.UI.UIEntity
+      - name: script
+        static: true
+        return:
+          type: sg.ScriptObject
+      - name: clientScript
+        static: true
+        return:
+          type: sg.ClientScriptObject
+      - name: serverScript
+        static: true
+        return:
+          type: sg.ServerScriptObject
+      - name: playerCameraController
+        static: true
+        return:
+          type: sg.PlayerCameraController
+      - name: freeCameraController
+        static: true
+        return:
+          type: sg.FreeCameraController
+      - name: gameCamera
+        static: true
+        return:
+          type: sg.GameCamera
+      - name: secondaryCamera
+        static: true
+        return:
+          type: sg.SecondaryCamera
+      - name: buff
+        static: true
+        return:
+          type: sg.Buff
+      - name: cameraController
+        static: true
+        return:
+          type: sg.CameraController
+      - name: character
+        static: true
+        return:
+          type: sg.Character
+      - name: assembly
+        static: true
+        return:
+          type: sg.Assembly
+      - name: piece
+        static: true
+        return:
+          type: sg.Piece
+      - name: meshPiece
+        static: true
+        return:
+          type: sg.MeshPiece
+      - name: figurePart
+        static: true
+        return:
+          type: sg.FigurePart
+      - name: penguinFigure
+        static: true
+        return:
+          type: sg.PenguinFigure
+      - name: humanoidFigure
+        static: true
+        return:
+          type: sg.HumanoidFigure
+      - name: mountPoint
+        static: true
+        return:
+          type: sg.MountPoint
+      - name: globalVolume
+        static: true
+        return:
+          type: any
+      - name: inventory
+        static: true
+        return:
+          type: sg.Inventory
+      - name: item
+        static: true
+        return:
+          type: sg.Item
+      - name: playerSpawnPoint
+        static: true
+        return:
+          type: sg.PlayerSpawnPoint
+      - name: player
+        static: true
+        return:
+          type: sg.Player
+      - name: renderSetting
+        static: true
+        return:
+          type: sg.RenderSetting
+      - name: uiGameObject
+        static: true
+        return:
+          type: sg.UI.UIObject
+      - name: joyStick
+        static: true
+        return:
+          type: sg.UI.Joystick
+      - name: worldGameObject
+        static: true
+        return:
+          type: sg.WorldObject
+      - name: interactPrompt
+        static: true
+        return:
+          type: sg.InteractPrompt
+      - name: targetTracker
+        static: true
+        return:
+          type: sg.UI.TargetTracker
+  _VCOMPONENT_:
+    codeType: class
+    methods:
+      - name: button
+        static: true
+        return:
+          type: sg.UI.Button
+      - name: image
+        static: true
+        return:
+          type: sg.UI.Image
+      - name: canvas
+        static: true
+        return:
+          type: sg.Canvas
+      - name: slider
+        static: true
+        return:
+          type: sg.UI.Slider
+      - name: text
+        static: true
+        return:
+          type: sg.TextMeshProUGUI
+      - name: animation
+        static: true
+        return:
+          type: sg.Animation
+      - name: animator
+        static: true
+        return:
+          type: sg.Animator
+      - name: transform
+        static: true
+        return:
+          type: sg.Transform
+      - name: renderer
+        static: true
+        return:
+          type: sg.Renderer
+      - name: collider
+        static: true
+        return:
+          type: sg.Collider
+      - name: boxCollider
+        static: true
+        return:
+          type: sg.BoxCollider
+      - name: rigidbody
+        static: true
+        return:
+          type: sg.Rigidbody
+      - name: particleSystem
+        static: true
+        return:
+          type: sg.ParticleSystem
+      - name: audioSource
+        static: true
+        return:
+          type: sg.AudioSource
+  _VASSET_:
+    codeType: class
+    methods:
+      - name: audioClip
+        static: true
+        return:
+          type: sg.AudioClip
+      - name: animationClip
+        static: true
+        return:
+          type: sg.AnimationClip
+      - name: sprite
+        static: true
+        return:
+          type: sg.Sprite
+      - name: texture
+        static: true
+        return:
+          type: sg.Texture
+      - name: texture2D
+        static: true
+        return:
+          type: sg.Texture2D
+      - name: material
+        static: true
+        return:
+          type: sg.Material
+  GlobalFunctions:
+    codeType: function
+    methods:
+      - name: typeof
+        parameters:
+          genericType:
+            type: T
+            generic: generic
+        return:
+          type: System.Type
+  # Runtime-registered type handle returned by typeof; not an sg.Type RPC token.
+  System.Type:
+    codeType: class
+  sg.TypeToken:
+    codeType: class
+    members:
+      id:
+        type: string
+  sg.Type:
+    codeType: class
+    members:
+      int:
+        type: sg.TypeToken
+      long:
+        type: sg.TypeToken
+      float:
+        type: sg.TypeToken
+      double:
+        type: sg.TypeToken
+      bool:
+        type: sg.TypeToken
+      string:
+        type: sg.TypeToken
+      vector2:
+        type: sg.TypeToken
+      vector3:
+        type: sg.TypeToken
+      vector4:
+        type: sg.TypeToken
+      color:
+        type: sg.TypeToken
+      gradient:
+        type: sg.TypeToken
+      hdrGradient:
+        type: sg.TypeToken
+      entity:
+        type: sg.TypeToken
+      gameEntity:
+        type: sg.TypeToken
+      worldEntity:
+        type: sg.TypeToken
+      uiEntity:
+        type: sg.TypeToken
+      player:
+        type: sg.TypeToken
+      item:
+        type: sg.TypeToken
+      script:
+        type: sg.TypeToken
+      clientScript:
+        type: sg.TypeToken
+      serverScript:
+        type: sg.TypeToken
+  sg.Event:
+    codeType: class
+    methods:
+      - name: new
+        static: true
+        parameters:
+          ...:
+            type: sg.TypeToken
+        return:
+          type: sg.RuntimeEvent
+  sg.RuntimeEvent:
+    codeType: class
+    methods:
+      - name: AddListener
+        parameters:
+          listener:
+            type: function
+      - name: RemoveListener
+        parameters:
+          listener:
+            type: function
+      - name: Call
+        parameters:
+          ...:
+            type: any
+  sg.AnimatorStateInfo:
+    codeType: class
+    members:
+      fullPathHash:
+        type: integer
+      length:
+        type: number
+      loop:
+        type: boolean
+      normalizedTime:
+        type: number
+      shortNameHash:
+        type: integer
+      speed:
+        type: number
+      speedMultiplier:
+        type: number
+      tagHash:
+        type: integer
+    methods:
+      - name: New
+        static: true
+        return:
+          type: sg.AnimatorStateInfo
+      - name: IsTag
+        parameters:
+          tagName:
+            type: string
+        return:
+          type: boolean
+      - name: IsName
+        parameters:
+          name:
+            type: string
+        return:
+          type: boolean
+  sg.ContactPoint:
+    codeType: class
+    members:
+      point:
+        type: sg.Vector3
+      normal:
+        type: sg.Vector3
+      separation:
+        type: number
+  sg.Touch:
+    codeType: class
+    members:
+      fingerId:
+        type: integer
+      position:
+        type: sg.Vector2
+      rawPosition:
+        type: sg.Vector2
+      deltaPosition:
+        type: sg.Vector2
+      deltaTime:
+        type: number
+      tapCount:
+        type: integer
+  sg.LayerMask:
+    codeType: class
+    members:
+      value:
+        type: integer
+  sg.Rect:
+    codeType: class
+    members:
+      x:
+        type: number
+      y:
+        type: number
+      width:
+        type: number
+      height:
+        type: number
+      position:
+        type: sg.Vector2
+      center:
+        type: sg.Vector2
+      size:
+        type: sg.Vector2
+    methods:
+      - name: New
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          width:
+            type: number
+          height:
+            type: number
+        return:
+          type: sg.Rect
+      - name: Get
+        return:
+          type: number
+          type2: number
+          type3: number
+          type4: number

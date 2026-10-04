@@ -1,0 +1,111 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/GameSetting/DataView.uss?fileID=7433441132597879392&amp;guid=980e51a8938c2a44bb620626a17e7035&amp;type=3#DataView" />
+    <ui:VisualElement name="Top" style="flex-grow: 1; font-size: 11px;">
+        <ui:VisualElement name="TitleView" class="TitleBackGroundColor">
+            <ui:VisualElement name="TitleItem">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.title" parse-escape-sequences="true" display-tooltip-when-elided="true" name="TitleLabel" class="titleItem" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="LeaderboardMenuView" class="contentLayout" style="flex-direction: row; justify-content: flex-start;">
+            <ui:VisualElement style="align-self: flex-start; justify-content: center; width: 200px; min-width: 200px; max-width: 200px;">
+                <VulcanusEditor.ExtendEditor.VButton name="ActivateButton" text="editor.window.button.game_setting_editor.leaderboard_data.activate" class="Secondary" style="overflow: hidden;" />
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-direction: row; align-self: auto; justify-content: flex-start; align-items: stretch;">
+                <VulcanusEditor.ExtendEditor.VButton name="ShowPreviewButton" text="editor.window.button.game_setting_editor.leaderboard_data.show_preview" style="overflow: hidden; margin-right: 6px;" />
+                <VulcanusEditor.ExtendEditor.VButton text="editor.window.button.game_setting_editor.leaderboard_data.delete_leaderboard" name="DeleteButton" style="overflow: hidden;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="LeaderboardInfoView">
+            <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.leaderboard_info" parse-escape-sequences="true" display-tooltip-when-elided="true" name="LeaderboardInfoLabel" class="titleItem" />
+            <ui:VisualElement class="contentLayout" style="flex-grow: 1;">
+                <ui:VisualElement name="LeaderboardTitleItem" class="small" style="flex-direction: row; align-items: center;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.leaderboard_title" parse-escape-sequences="true" display-tooltip-when-elided="true" name="LeaderboardTitleLabel" style="margin-left: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 30%; overflow: hidden;" />
+                    <ui:TextField picking-mode="Ignore" name="LeaderboardTitleField" usage-hints="None" style="margin-left: 4px; width: auto; max-width: none; flex-shrink: 1; flex-direction: row; align-self: center; margin-top: 0; margin-right: 4px; margin-bottom: 0; flex-grow: 1;">
+                        <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.leaderboard_title.placeholder" parse-escape-sequences="true" display-tooltip-when-elided="true" picking-mode="Ignore" name="PlaceHolder" enable-rich-text="true" style="font-size: 12px; width: auto; -unity-text-align: middle-left; flex-shrink: 1; flex-grow: 1; position: absolute; opacity: 0.5; height: 100%;" />
+                    </ui:TextField>
+                    <VulcanusEditor.ExtendEditor.VButton name="LanguageButton" icon="language-setting" class="small" style="width: 10%;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="LeaderboardDescriptionItem" style="flex-direction: row; align-items: center;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.leaderboard_description" parse-escape-sequences="true" display-tooltip-when-elided="true" name="LeaderboardDescriptionLabel" style="margin-left: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; width: 30%; overflow: hidden; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                    <ui:TextField picking-mode="Ignore" name="LeaderboardDescriptionField" style="margin-left: 4px; width: auto; max-width: none; align-self: center; flex-shrink: 1; flex-grow: 1; margin-top: 0; margin-right: 4px; margin-bottom: 0;">
+                        <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.leaderboard_description.placeholder" parse-escape-sequences="true" display-tooltip-when-elided="true" picking-mode="Ignore" name="PlaceHolder" style="-unity-font-style: normal; font-size: 12px; height: 100%; width: auto; -unity-text-align: middle-left; flex-shrink: 1; flex-grow: 1; position: absolute; opacity: 0.5;" />
+                    </ui:TextField>
+                    <VulcanusEditor.ExtendEditor.VButton name="LanguageButton" icon="language-setting" class="small" style="width: 10%;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="ScoreSettingView">
+            <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.main_score_setting" parse-escape-sequences="true" display-tooltip-when-elided="true" name="MainScoreSettingLabel" class="titleItem" />
+            <ui:VisualElement name="MainScoreItem" class="contentLayout" style="flex-grow: 1; background-color: rgba(0, 0, 0, 0); border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; flex-direction: column; height: auto; align-self: stretch; align-items: stretch; justify-content: flex-start;">
+                <ui:VisualElement name="VisualElement" style="flex-grow: 0; flex-direction: row; align-items: center; align-self: auto; height: 26px; padding-top: 2px; padding-bottom: 2px;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.main_score_name" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ScoreNameLabel" style="width: 30%; overflow: hidden; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                    <ui:TextField picking-mode="Ignore" name="ScoreNameField" usage-hints="None" style="margin-left: 4px; width: auto; max-width: none; flex-shrink: 1; flex-direction: row; align-self: center; margin-top: 0; margin-right: 4px; margin-bottom: 0; font-size: 12px; flex-grow: 1; background-color: rgba(0, 0, 0, 0);">
+                        <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.main_score_name.placeholder" parse-escape-sequences="true" display-tooltip-when-elided="true" picking-mode="Ignore" name="PlaceHolder" style="font-size: 12px; width: auto; -unity-text-align: middle-left; flex-shrink: 1; flex-grow: 1; position: absolute; opacity: 0.5; height: 100%;" />
+                    </ui:TextField>
+                    <VulcanusEditor.ExtendEditor.VButton name="LanguageButton" icon="language-setting" class="small" style="width: 10%;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; align-self: auto;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.main_score_type" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ScoreTypeLabel" style="width: 30%; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardScoreType, USGFramework.Runtime" name="ScoreTypeField" class="DefaultTextColor" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1; font-size: 12px;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; align-self: auto;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.score_update_type" parse-escape-sequences="true" display-tooltip-when-elided="true" name="UpdateTypeLabel" style="margin-left: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 30%; overflow: hidden;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardScoreUpdateType, USGFramework.Runtime" name="UpdateTypeField" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1; font-size: 12px;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; align-self: auto;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.score_order_type" parse-escape-sequences="true" display-tooltip-when-elided="true" name="OrderTypeLabel" style="margin-left: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 30%; overflow: hidden;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardScoreOrderType, USGFramework.Runtime" name="OrderTypeField" class="DefaultTextColor" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1; font-size: 12px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.sub_score_setting" parse-escape-sequences="true" display-tooltip-when-elided="true" name="SubScoreSettingLabel" class="titleItem" />
+            <ui:VisualElement class="contentLayout" style="flex-grow: 1; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; border-left-color: rgb(52, 52, 54); border-right-color: rgb(52, 52, 54); border-top-color: rgb(52, 52, 54); border-bottom-color: rgb(52, 52, 54); border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; margin-left: 6px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; margin-top: 6px; margin-right: 6px; margin-bottom: 0;">
+                <ui:VisualElement name="SubScoreSetting" style="flex-grow: 1; height: 24px; min-height: 24px; max-height: 24px; border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0); border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0); background-color: rgb(54, 54, 54); flex-direction: row;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.sub_score_name" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ScoreNameLabel" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 10px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; width: auto; min-width: 260px; max-width: none; flex-shrink: 1; flex-grow: 1; overflow: hidden; -unity-text-align: middle-left;" />
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.sub_score_type" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ScoreTypeLabel" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; min-width: 205px; max-width: 205px; overflow: hidden; width: 205px; -unity-text-align: middle-left;" />
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.score_update_type" parse-escape-sequences="true" display-tooltip-when-elided="true" name="UpdateTypeLabel" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; min-width: 205px; max-width: 205px; overflow: hidden; width: 205px; -unity-text-align: middle-left;" />
+                </ui:VisualElement>
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.empty_sub_score" parse-escape-sequences="true" display-tooltip-when-elided="true" name="EmptySubScoreLabel" class="child Vlabel" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 10px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; flex-shrink: 1; flex-grow: 1; overflow: hidden; min-height: 30px; -unity-text-align: middle-left;" />
+                <ui:VisualElement name="SubScore1Item" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0); border-top-left-radius: 15px; border-top-right-radius: 15px; border-bottom-right-radius: 15px; border-bottom-left-radius: 15px; margin-top: 5px; margin-right: 6px; margin-bottom: 5px; margin-left: 6px; flex-direction: row; height: 24px; min-height: 24px; max-height: 24px; display: none; min-width: 200px;">
+                    <ui:TextField picking-mode="Ignore" name="ScoreNameField" class="DisableTextColor DefaultTextColor" style="margin-left: 0; width: auto; max-width: none; flex-shrink: 1; justify-content: space-between; align-self: auto; margin-top: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; flex-grow: 1; min-width: 200px;">
+                        <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.sub_score_name.placeholder" parse-escape-sequences="true" display-tooltip-when-elided="true" picking-mode="Ignore" name="PlaceHolder" class="DisableTextColor" style="margin-left: 4px; -unity-font-style: normal; margin-top: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; font-size: 12px; height: 24px; min-height: 24px; max-height: 24px; width: auto; -unity-text-align: middle-left; flex-shrink: 1; flex-grow: 1; position: absolute; opacity: 0.5;" />
+                    </ui:TextField>
+                    <VulcanusEditor.ExtendEditor.VButton name="LanguageButton" icon="language-setting" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardScoreType, USGFramework.Runtime" name="ScoreTypeField" class="DefaultTextColor" style="margin-right: 0; justify-content: space-between; align-self: auto; width: 200px; height: 24px; min-height: 24px; max-height: 24px; flex-shrink: 1; flex-grow: 1; margin-top: 0; margin-bottom: 0; margin-left: 3px; min-width: 200px; max-width: 200px;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardScoreUpdateType, USGFramework.Runtime" name="UpdateTypeField" class="DefaultTextColor" style="margin-right: 0; align-self: auto; justify-content: space-between; width: 200px; height: 24px; min-height: 24px; max-height: 24px; flex-shrink: 1; flex-grow: 1; margin-top: 0; margin-bottom: 0; margin-left: 3px; min-width: 200px; max-width: 200px;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="SubScore2Item" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0); border-top-left-radius: 15px; border-top-right-radius: 15px; border-bottom-right-radius: 15px; border-bottom-left-radius: 15px; margin-top: 0; margin-right: 6px; margin-bottom: 5px; margin-left: 6px; flex-direction: row; height: 24px; min-height: 24px; max-height: 24px; display: none; overflow: visible;">
+                    <ui:TextField picking-mode="Ignore" name="ScoreNameField" class="DisableTextColor DefaultTextColor" style="margin-left: 0; width: auto; max-width: none; flex-shrink: 1; justify-content: space-between; align-self: auto; margin-top: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; flex-grow: 1; min-width: 200px;">
+                        <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.sub_score_name.placeholder" parse-escape-sequences="true" display-tooltip-when-elided="true" picking-mode="Ignore" name="PlaceHolder" class="DisableTextColor" style="margin-left: 4px; -unity-font-style: normal; margin-top: 0; margin-right: 0; margin-bottom: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; font-size: 12px; height: 24px; min-height: 24px; max-height: 24px; width: auto; -unity-text-align: middle-left; flex-shrink: 1; flex-grow: 1; position: absolute; opacity: 0.5;" />
+                    </ui:TextField>
+                    <VulcanusEditor.ExtendEditor.VButton name="LanguageButton" icon="language-setting" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardScoreType, USGFramework.Runtime" name="ScoreTypeField" class="DefaultTextColor" style="margin-right: 0; justify-content: space-between; align-self: auto; width: 200px; height: 24px; min-height: 24px; max-height: 24px; flex-shrink: 1; flex-grow: 1; margin-top: 0; margin-bottom: 0; margin-left: 3px; min-width: 200px; max-width: 200px;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardScoreUpdateType, USGFramework.Runtime" name="UpdateTypeField" class="DefaultTextColor" style="margin-right: 0; align-self: auto; justify-content: space-between; width: 200px; height: 24px; min-height: 24px; max-height: 24px; flex-shrink: 1; flex-grow: 1; margin-top: 0; margin-bottom: 0; margin-left: 3px; min-width: 200px; max-width: 200px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-direction: row; justify-content: flex-end; margin-right: 6px; margin-left: 6px; padding-right: 6px; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(52, 52, 52); border-right-color: rgb(52, 52, 52); border-top-color: rgb(52, 52, 52); border-bottom-color: rgb(52, 52, 52); top: -1px; width: 72px; align-self: flex-end; background-color: rgb(54, 54, 54);">
+                <VulcanusEditor.ExtendEditor.VButton name="AddSubScoreDataButton" text="+" />
+                <VulcanusEditor.ExtendEditor.VButton name="RemoveSubScoreDataButton" text="-" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="RenewalAndSignView">
+            <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.renewal_and_sign" parse-escape-sequences="true" display-tooltip-when-elided="true" name="RenewalAndSignLabel" class="titleItem" />
+            <ui:VisualElement name="RenewalAndSignItem" class="contentLayout" style="flex-grow: 0; flex-direction: column; height: auto;">
+                <ui:VisualElement style="flex-grow: 0; flex-direction: row; align-items: center; align-self: auto;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.lift_sign" parse-escape-sequences="true" display-tooltip-when-elided="true" name="LiftSignLabel" class="DefaultTextColor" style="overflow: hidden; width: 30%;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardLiftSign, USGFramework.Runtime" name="LiftSignField" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1; font-size: 12px;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-grow: 0; flex-direction: row; align-items: center; align-self: auto;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.renewal_cycle" parse-escape-sequences="true" display-tooltip-when-elided="true" name="RenewalCycleLabel" class="DefaultTextColor" style="overflow: hidden; width: 30%;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardRenewalCycle, USGFramework.Runtime" name="RenewalCycleField" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1; font-size: 12px;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="RenewalTimeItem" style="flex-grow: 0; flex-direction: row; align-items: center; align-self: auto;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.leaderboard_data.renewal_time" parse-escape-sequences="true" display-tooltip-when-elided="true" name="RenewalTimeLabel" class="DefaultTextColor" style="overflow: hidden; width: 30%;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardRenewalDay, USGFramework.Runtime" name="RenewalDayField" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardRenewalWeek, USGFramework.Runtime" name="RenewalWeekField" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1;" />
+                    <ui:EnumField type="USGFramework.Runtime.Elements.LeaderboardRenewalTime, USGFramework.Runtime" name="RenewalTimeField" style="justify-content: space-between; align-self: center; flex-shrink: 1; flex-grow: 1;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

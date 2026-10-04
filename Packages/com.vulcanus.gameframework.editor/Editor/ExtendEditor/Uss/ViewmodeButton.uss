@@ -1,0 +1,39 @@
+.ViewModeButton {
+    width: 160px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: var(--primary-default);
+    color: var(--text-primary-default);
+    -unity-font-style: bold;
+    font-size: 11px;
+    height: 18px;
+}
+
+.ViewModeButton:hover {
+    background-color: var(--primary-hover);
+}
+
+.ViewModeButton.Server:hover {
+    background-color: var(--primary-hover);
+}
+
+.ViewModeButton.Server.selected {
+    background-color: var(--server-view-default);
+}
+
+.ViewModeButton.Server.selected:hover {
+    background-color: var(--server-view-hover);
+}
+
+.ViewModeButton.Client:hover {
+    background-color: var(--primary-hover);
+}
+
+.ViewModeButton.Client.selected {
+    background-color: var(--client-view-default);
+}
+
+.ViewModeButton.Client.selected:hover {
+    background-color: var(--client-view-hover);
+}

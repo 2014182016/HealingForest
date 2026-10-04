@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VulcanusProjectSetting/VulcanusProjectSetting.uss?fileID=7433441132597879392&amp;guid=bfdd2f52af9ae6d408d8480035dc226f&amp;type=3#VulcanusProjectSetting" />
+    <ui:VisualElement name="Top" style="flex-grow: 1; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; flex-direction: row; height: 100%; width: 100%;">
+        <VulcanusEditor.ExtendEditor.VTab name="DataTab" isHorizontal="false" class="VTab" style="width: 200px; min-width: 200px;" />
+        <ui:VisualElement name="content" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px; width: auto; min-width: auto;">
+            <ui:VisualElement name="VisualElement" style="height: 24px; justify-content: center; border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; border-bottom-left-radius: 3px; background-color: rgb(59, 59, 67); padding-left: 6px; display: none;">
+                <ui:Label tabindex="-1" text="Chat" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ChatTitle" style="-unity-font-style: Normal;" />
+            </ui:VisualElement>
+            <VulcanusEditor.ExtendEditor.VDropdownField name="dropdown" style="margin-left: 10px; display: none;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

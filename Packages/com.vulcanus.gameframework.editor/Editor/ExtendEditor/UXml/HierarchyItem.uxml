@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="HierarchyItem" focusable="true" style="height: 18px; max-height: 18px; min-height: 18px; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;">
+        <ui:VisualElement name="Center" style="flex-direction: row; align-items: center; justify-content: space-between; height: 18px; max-height: 18px; min-height: 18px; padding-top: 0; padding-bottom: 0; background-color: rgba(0, 0, 0, 0); margin-top: 0; margin-bottom: 0; padding-right: 0; padding-left: 0; margin-right: 0; margin-left: 0; border-top-width: 0; border-bottom-width: 0; border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0); border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0); border-right-width: 0; border-left-width: 0;">
+            <ui:VisualElement name="PrefabBar" picking-mode="Ignore" style="position: absolute; left: 32px; top: 1px; bottom: 1px; width: 2px; background-color: rgba(0, 0, 0, 0);" />
+            <ui:VisualElement name="VisibilityLayout" picking-mode="Ignore" style="width: 32px; height: 18px; max-height: 18px; min-height: 18px; flex-direction: row; align-items: center; display: flex; min-width: 32px; max-width: 32px;">
+                <ui:VisualElement name="Visibility" style="width: 16px; height: 16px; max-width: 16px; min-width: 16px; max-height: 16px; min-height: 16px;" />
+                <ui:VisualElement name="Pickability" style="width: 16px; height: 16px; min-width: 16px; max-height: 16px; min-height: 16px; max-width: 16px;" />
+            </ui:VisualElement>
+            <ui:VisualElement name="LeftVE" style="flex-direction: row; align-items: center; flex-grow: 1; height: 18px; white-space: nowrap; min-width: 150px;">
+                <ui:VisualElement name="DepthVE" style="width: 10px; height: 18px;" />
+                <ui:VisualElement name="FoldIcon" class="OnWindowContainerText" style="flex-direction: row; height: 18px; width: 18px; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/arrow-down.png?fileID=2800000&amp;guid=1be3471fb2371414eacf7e0743b15598&amp;type=3#arrow-down&quot;); align-items: center; -unity-background-scale-mode: scale-to-fit; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; min-width: 18px; min-height: 18px; rotate: 0; max-height: 18px; max-width: 18px; background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: rgb(198, 210, 229);" />
+                <ui:VisualElement name="DeviceIcon" style="flex-direction: row; height: 16px; width: 16px; align-items: center; min-width: 16px; min-height: 16px; max-width: 16px; max-height: 18px; -unity-background-scale-mode: stretch-to-fill; rotate: 0; -unity-background-image-tint-color: rgb(255, 255, 255);">
+                    <ui:VisualElement name="OverlayIcon" style="flex-direction: row; height: 16px; width: 16px; align-items: center; min-width: 16px; min-height: 16px; max-width: 18px; max-height: 16px; -unity-background-scale-mode: stretch-to-fill; rotate: 0; -unity-background-image-tint-color: rgb(255, 255, 255);" />
+                </ui:VisualElement>
+                <ui:Label text="Label" display-tooltip-when-elided="true" name="ObjectName" style="font-size: 12px; padding-left: 6px; padding-right: 6px; -unity-font-style: normal; -unity-text-align: middle-left; height: 14px; width: auto;" />
+            </ui:VisualElement>
+            <ui:VisualElement name="RightVE" style="flex-direction: row; height: 18px; width: auto; align-items: center; min-width: 24px; justify-content: flex-end;">
+                <ui:VisualElement name="ButtonVE" style="height: 18px; flex-direction: row-reverse; display: none; align-items: center; flex-shrink: 1; flex-grow: 0; align-self: auto; width: auto; visibility: visible;">
+                    <VulcanusEditor.ExtendEditor.VButton name="EditButton" text="UI Edit" icon="Icon_Edit_36" class="EditButton" style="display: none; min-width: 80px;" />
+                    <VulcanusEditor.ExtendEditor.VButton name="DoneButton" text="Exit UI Edit" icon="check_48" class="DoneButton" style="display: none; min-width: 110px;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="NetworkedIcon" style="height: 16px; width: 16px; max-width: 16px; min-width: 16px; max-height: 16px; min-height: 16px; margin-right: 0; -unity-background-scale-mode: scale-to-fit; display: none; margin-top: 0; margin-bottom: 0; margin-left: 0; visibility: visible; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/networked-object.png?fileID=2800000&amp;guid=b203c238da78aa84a84880fe9196a95b&amp;type=3#networked-object&quot;);" />
+                <ui:VisualElement name="EditIcon" style="height: 18px; width: 18px; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/enter_tooledit.png?fileID=2800000&amp;guid=07044c96be812b040a308aeb650c503b&amp;type=3#enter_tooledit&quot;); max-width: 18px; min-width: 18px; max-height: 18px; min-height: 18px; color: rgb(198, 210, 229); -unity-background-image-tint-color: rgb(198, 210, 229); flex-direction: row; display: flex; flex-shrink: 1;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <VulcanusEditor.ExtendEditor.VFoldout text="editor.window.label.game_setting_editor.matching" name="MatchingTitleText" class="medium">
+        <VulcanusEditor.ExtendEditor.VDropdownField name="RoomStartType" label="editor.common.matching.start_type" />
+        <ui:VisualElement style="flex-grow: 1; margin-left: 20px;">
+            <VulcanusEditor.ExtendEditor.VIntegerField name="MinimumPlayersRequired" label="editor.window.label.game_setting.game.MinPlayerCount" value="1" />
+            <VulcanusEditor.ExtendEditor.VIntegerField name="MinPlayerCount" label="editor.window.label.game_setting.game.MinPlayerCount" />
+            <VulcanusEditor.ExtendEditor.VIntegerField name="MaxPlayerCount" label="editor.window.label.game_setting.game.MaxPlayerCount" />
+            <VulcanusEditor.ExtendEditor.VFloatField name="WaitGameTime" label="editor.window.label.game_setting_editor.WaitGameTime" style="display: none;" />
+            <VulcanusEditor.ExtendEditor.VFloatField name="PlayerWaitTime" label="editor.window.label.game_setting.game.MatchPlayerJoinTimeout" style="display: none;" />
+        </ui:VisualElement>
+    </VulcanusEditor.ExtendEditor.VFoldout>
+</ui:UXML>

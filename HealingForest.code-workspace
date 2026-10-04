@@ -1,0 +1,58 @@
+﻿{
+  "folders": [
+    {
+      "name": "Project",
+      "path": ".\\Assets\\Vulcanus"
+    },
+    {
+      "name": "LuaMeta",
+      "path": "C:\\ProgramData\\ZAMMYSMITH\\review2\\Templates\\node_modules\\com.vulcanus.game-packages\\com.vulcanus.gameframework\\lsp-meta\\ko"
+    }
+  ],
+  "settings": {},
+  "extensions": {
+    "recommendations": [
+      "tangzx.emmylua"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "type": "emmylua_new",
+        "request": "launch",
+        "name": "ZAMMYSMITH Server",
+        "host": "127.0.0.1",
+        "port": 9966,
+        "ext": [
+          ".lua",
+          ".lua.txt",
+          ".lua.bytes"
+        ],
+        "ideConnectDebugger": false
+      },
+      {
+        "type": "emmylua_new",
+        "request": "launch",
+        "name": "ZAMMYSMITH Client",
+        "host": "127.0.0.1",
+        "port": 9967,
+        "ext": [
+          ".lua",
+          ".lua.txt",
+          ".lua.bytes"
+        ],
+        "ideConnectDebugger": false
+      }
+    ],
+    "compounds": [
+      {
+        "name": "ZAMMYSMITH Server + Client",
+        "configurations": [
+          "ZAMMYSMITH Server",
+          "ZAMMYSMITH Client"
+        ]
+      }
+    ]
+  }
+}

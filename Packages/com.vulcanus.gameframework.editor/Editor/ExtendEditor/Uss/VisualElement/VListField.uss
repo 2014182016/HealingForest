@@ -1,0 +1,128 @@
+.VListField {
+    font-size: 11px;
+    margin-top: 4px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    margin-left: 4px;
+}
+
+.VListField > #Head {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    height: 24px;
+    background-color: var(--surface-default);
+    border-color: var(--border-default);
+    border-width: 1px;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-width: 0;
+}
+
+.VListField > #Head > #Title {
+    width: 80%;
+    padding-left: 6px;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-right: 0;
+    color: var(--text-primary-default);
+}
+
+.VListField > #ListView {
+    padding: 0;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-top-width: 0;
+    border-left-width: 1px;
+    border-bottom-width: 0;
+    border-right-width: 1px;
+    min-height: 30px;
+}
+
+.VListField > .v-list-column-headers {
+    flex-direction: row;
+    min-height: 22px;
+    align-items: center;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-left-width: 1px;
+    border-right-width: 1px;
+}
+
+.v-list-column-header-spacer {
+    width: 20px;
+    flex-shrink: 0;
+}
+
+.v-list-column-header-label {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    -unity-text-align: middle-center;
+    color: var(--text-primary-default);
+}
+
+.VListField.has-error > .v-list-column-headers {
+    display: none;
+}
+
+.VListField > #Bottom {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding-right: 6px;
+    background-color: var(--surface-default);
+    border-color: var(--border-default);
+    border-top-width: 0;
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+.VListField > #Bottom > #Add {
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin: 2px;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.VListField > #Bottom > #Remove {
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin: 2px;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.VListField > #Bottom > #Add > #Icon {
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/icons/add.png?fileID=21300000&guid=cc61db9dbcdcf534f833928717d5a300&type=3#add");
+    height: 16px;
+    width: 16px;
+}
+
+.VListField > #Bottom > #Remove > #Icon {
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/icons/remove.png?fileID=21300000&guid=bfe0574207fd2bd4bb8c4e9b617ce4f6&type=3#remove");
+    height: 16px;
+    width: 16px;
+}
+
+.VListField.has-error > #ListView {
+    display: none;
+}
+
+.VListField.has-error > #Bottom {
+    display: none;
+}

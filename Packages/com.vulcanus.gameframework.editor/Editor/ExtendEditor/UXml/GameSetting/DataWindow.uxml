@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/GameSetting/DataWindow.uss?fileID=7433441132597879392&amp;guid=1471c6c67fead5e49a45c9bad2a711a7&amp;type=3#DataWindow" />
+    <ui:VisualElement name="Top" style="flex-grow: 1; flex-direction: row;">
+        <VulcanusEditor.ExtendEditor.VTab Text="Leader board,In-Mod Shop,Data Store,Project" name="DataTab" ItemWidth="160" ItemHeight="30" ItemHorizontal="true" ItemAlignl="FlexStart" isHorizontal="false" style="flex-grow: 0; height: 100%; width: 200px; max-width: 180px; min-width: 180px;" />
+        <GameFramework.Editor.ExtendEditor.GameSetting.CategoryTable name="DataTable" CategoryName="StarCrafting System" AddButtonName="+ Add Data" style="opacity: 1; visibility: visible; display: none;" />
+        <GlobalCustomUI.VScrollView name="ItemContent" style="flex-grow: 1;" />
+    </ui:VisualElement>
+</ui:UXML>

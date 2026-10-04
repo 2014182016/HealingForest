@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1798526277, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: Project.Environment
+  m_EditorClassIdentifier: 
+  _authoringDisplayName: 
+  _skyboxMaterial: {fileID: 2100000, guid: 202144ff0ee84e04784703d523fb201a, type: 2}
+  _ambientLight: {r: 1, g: 1, b: 1, a: 1}
+  _fog: 1
+  _fogColor: {r: 0.627451, g: 0.8745099, b: 0.97647065, a: 1}
+  _fogMode: 1
+  _fogStartDistance: 100
+  _fogEndDistance: 500
+  _threshold: 0
+  _intensity: 0
+  _scatter: 0
+  _contrast: 0
+  _saturation: 0

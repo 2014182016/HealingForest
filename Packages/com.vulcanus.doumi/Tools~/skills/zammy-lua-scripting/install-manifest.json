@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "skill": {
+    "name": "zammy-lua-scripting",
+    "sourceRoot": ".",
+    "resources": [
+      "SKILL.md",
+      "agents/openai.yaml",
+      "references/lua-authoring-workflow.md",
+      "references/lua-type-annotations.md"
+    ]
+  },
+  "sharedProjectRules": [
+    {
+      "source": "../AGENTS.md",
+      "destination": "AGENTS.md",
+      "kind": "project_instruction",
+      "preferred": true,
+      "conflictPolicy": "canonical-overwrite"
+    }
+  ],
+  "agents": {
+    "codex": {
+      "skill": {
+        "destination": ".agents/skills/zammy-lua-scripting",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "agents/openai.yaml",
+          "references/lua-authoring-workflow.md",
+          "references/lua-type-annotations.md"
+        ]
+      },
+      "projectFiles": []
+    },
+    "claude_code": {
+      "skill": {
+        "destination": ".claude/skills/zammy-lua-scripting",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "references/lua-authoring-workflow.md",
+          "references/lua-type-annotations.md"
+        ]
+      },
+      "projectFiles": [
+        {
+          "source": "../CLAUDE.md",
+          "destination": "CLAUDE.md",
+          "kind": "fallback_adapter",
+          "preferred": false,
+          "conflictPolicy": "canonical-overwrite"
+        }
+      ]
+    },
+    "github_copilot": {
+      "skill": {
+        "destination": ".github/skills/zammy-lua-scripting",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "references/lua-authoring-workflow.md",
+          "references/lua-type-annotations.md"
+        ]
+      },
+      "projectFiles": [
+        {
+          "source": "../.github/copilot-instructions.md",
+          "destination": ".github/copilot-instructions.md",
+          "kind": "fallback_adapter",
+          "preferred": false,
+          "conflictPolicy": "canonical-overwrite"
+        }
+      ]
+    },
+    "cursor": {
+      "skill": {
+        "destination": ".agents/skills/zammy-lua-scripting",
+        "conflictPolicy": "canonical-overwrite",
+        "resources": [
+          "SKILL.md",
+          "references/lua-authoring-workflow.md",
+          "references/lua-type-annotations.md"
+        ]
+      },
+      "projectFiles": [
+        {
+          "source": "../.cursor/rules/zammy-agent.mdc",
+          "destination": ".cursor/rules/zammy-agent.mdc",
+          "kind": "project_rule",
+          "preferred": true,
+          "conflictPolicy": "canonical-overwrite"
+        }
+      ]
+    }
+  },
+  "runtime": {
+    "mcpRoleResolution": "fixed-configured-names",
+    "requiredRoles": {
+      "docs": [
+        "docs.search",
+        "docs.search_lua_api"
+      ],
+      "editor": [
+        "lua.check_syntax",
+        "gameframework.read_lua_script",
+        "gameframework.create_lua_script",
+        "gameframework.patch_lua_script",
+        "gameframework.write_lua_script",
+        "gameframework.delete_lua_script",
+        "gameframework.assign_lua_script",
+        "gameframework.get_script_object_context",
+        "gameframework.get_exposed_variables",
+        "gameframework.set_exposed_variable",
+        "gameframework.edit_exposed_list",
+        "editor.list_tool_executions",
+        "editor.get_tool_execution"
+      ]
+    },
+    "configuredMcpNames": {
+      "docs": "zammy_docs",
+      "editor": "zammy_editor"
+    }
+  },
+  "validation": {
+    "commands": [
+      "uv run --project tools/zammy-agent agent-skills-validate-install-manifest",
+      "uv run --project tools/zammy-agent agent-skills-validate-skill",
+      "uv run --project tools/zammy-agent agent-skills-validate-install-manifest --agent codex --project-root <user-project> --check-installed"
+    ],
+    "discovery": {
+      "codex": "Confirm the Skill is listed from .agents/skills/zammy-lua-scripting/.",
+      "claude_code": "Confirm the Skill is listed from .claude/skills/zammy-lua-scripting/.",
+      "github_copilot": "Confirm the Skill is listed from .github/skills/zammy-lua-scripting/.",
+      "cursor": "Confirm the native Skill is loaded from .agents/skills/zammy-lua-scripting/ and the project rule from .cursor/rules/zammy-agent.mdc."
+    }
+  },
+  "exclude": [
+    "@manager/docs-mcp-tools.snapshot.json",
+    "@manager/editor-mcp-tools.snapshot.json",
+    "@manager/contracts/mcp-server-runtime.json",
+    "install-manifest.json",
+    "scripts/",
+    "tests/"
+  ],
+  "package": {
+    "name": "com.vulcanus.doumi",
+    "version": "0.25.0",
+    "bundlePath": "Tools~/skills/zammy-lua-scripting"
+  }
+}

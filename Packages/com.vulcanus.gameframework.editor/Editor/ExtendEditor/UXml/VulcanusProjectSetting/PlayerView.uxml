@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <VulcanusEditor.ExtendEditor.VFoldout text="editor.window.label.projectsettings.custom_data" name="CustomDataTitle" class="medium">
+        <ui:ScrollView name="CustomScroll" />
+    </VulcanusEditor.ExtendEditor.VFoldout>
+</ui:UXML>

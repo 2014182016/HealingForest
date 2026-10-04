@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <ui:VisualElement name="Root" style="padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; flex-grow: 1;">
+        <VulcanusEditor.ExtendEditor.VFoldout text="editor.window.label.language_setting.editor_language" class="medium">
+            <VulcanusEditor.ExtendEditor.VDropdownField name="EditorLangDF" label="editor.window.label.language_setting.editor_language" tooltip="editor.window.label.language_setting.editor_language" />
+        </VulcanusEditor.ExtendEditor.VFoldout>
+        <ui:VisualElement style="height: 10px;" />
+        <VulcanusEditor.ExtendEditor.VFoldout text="editor.window.label.language_setting.game_language" class="medium">
+            <VulcanusEditor.ExtendEditor.VDropdownField name="AssetLangDF" label="editor.window.label.language_setting.native_language" tooltip="editor.window.label.language_setting.native_language" />
+            <VulcanusEditor.ExtendEditor.VEnumField name="AssetLangEF" label="editor.window.label.language_setting.native_language" style="display: none;" />
+        </VulcanusEditor.ExtendEditor.VFoldout>
+        <ui:VisualElement style="height: 10px;" />
+        <ui:VisualElement style="flex-direction: row; padding-left: 0; margin-left: 30px;">
+            <VulcanusEditor.ExtendEditor.VLabel text="editor.window.label.language_setting.support_Language" style="width: 35%; height: 24px; min-height: 24px; font-size: 12px;" />
+            <ui:VisualElement name="ItemListVE" style="flex-grow: 1; flex-basis: 0; width: 65%; min-width: 65%;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

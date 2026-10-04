@@ -1,0 +1,60 @@
+.VDropdownField {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    font-size: 12px;
+    padding-right: 10px;
+    padding-left: 13px;
+    margin-left: 4px;
+    width: 100%;
+}
+
+.VDropdownField > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    min-width: 35%;
+    margin: 0;
+    padding: 0;
+}
+
+.child .VDropdownField > Label {
+    padding-left: 6px;
+    width: 35%;
+    min-width: 35%;
+}
+
+.VDropdownField > VisualElement {
+    width: 65%;
+    height: 18px;
+    padding-left: 4px;
+    margin-left: 0;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-radius: 3px;
+    border-width: 1px;
+    min-width: 65%;
+}
+
+.VDropdownField > VisualElement > .unity-base-popup-field__text {
+}
+
+.VDropdownField > VisualElement > VisualElement {
+}
+
+
+.VDropdownField:hover > VisualElement {
+    border-color: var(--primary-hover);
+}
+
+.override .VDropdownField {
+    border-left-width: 2px;
+    border-color: var(--secondary-hover);
+}
+
+.VDropdownField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VDropdownField:focus > VisualElement {
+    border-color: var(--secondary-hover);
+}

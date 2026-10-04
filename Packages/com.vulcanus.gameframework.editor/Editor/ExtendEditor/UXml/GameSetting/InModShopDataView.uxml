@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:Template name="ProductListItem" src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/UXml/GameSetting/ProductListItem.uxml?fileID=9197481963319205126&amp;guid=564b49a0897f7be468389adb55502044&amp;type=3#ProductListItem" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/GameSetting/DataView.uss?fileID=7433441132597879392&amp;guid=980e51a8938c2a44bb620626a17e7035&amp;type=3#DataView" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VisualElement/VTab.uss?fileID=7433441132597879392&amp;guid=2dcf82c7115b8084e896041c6994e2c9&amp;type=3#VTab" />
+    <ui:VisualElement name="Top" style="font-size: 11px;">
+        <ui:VisualElement name="TitleView" style="flex-grow: 1; background-color: rgba(59, 59, 67, 0);">
+            <ui:VisualElement name="TitleItem">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.title" parse-escape-sequences="true" display-tooltip-when-elided="true" name="TitleLabel" class="titleItem" />
+            </ui:VisualElement>
+            <ui:VisualElement name="DescriptionItem" style="visibility: visible; display: flex;">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.description" parse-escape-sequences="true" display-tooltip-when-elided="true" name="DescriptionLabel" style="-unity-text-align: middle-left; overflow: hidden;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="ContentsView">
+            <ui:VisualElement style="align-self: flex-start;">
+                <VulcanusEditor.ExtendEditor.VButton name="CreateButton" text="editor.window.button.game_setting_editor.inmodshop.create" style="align-self: flex-start; overflow: hidden;" />
+            </ui:VisualElement>
+            <ui:VisualElement style="height: 10px;" />
+            <ui:VisualElement name="ProductTitleView" style="flex-direction: row; align-items: center;">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.product_title" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ProductTitleLabel" class="titleItem" style="margin-left: 6px; margin-top: 0; margin-bottom: 0; margin-right: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; overflow: hidden;" />
+                <VulcanusEditor.ExtendEditor.VButton name="RefreshButton" icon="d_refresh@2x" style="margin-top: 6px; margin-right: 6px; margin-bottom: 6px; margin-left: 6px;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="VTab--horizontal">
+                <VulcanusEditor.ExtendEditor.VButton name="ItemTabButton" text="editor.window.button.game_setting_editor.inmodshop.item" />
+                <VulcanusEditor.ExtendEditor.VButton name="PassTabButton" text="editor.window.button.game_setting_editor.inmodshop.pass" />
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-grow: 0; border-left-color: rgb(54, 54, 54); border-right-color: rgb(54, 54, 54); border-top-color: rgb(54, 54, 54); border-bottom-color: rgb(54, 54, 54); border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px;">
+                <ui:VisualElement style="flex-grow: 1; height: 24px; min-height: 24px; max-height: 24px; background-color: rgb(30, 30, 30); flex-direction: row;">
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.product_id" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ProductIdLabel" class="DefaultTextColor" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 10px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; -unity-text-align: middle-left; width: 160px; min-width: 160px; max-width: 160px; overflow: hidden;" />
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.product_name" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ProductNameLabel" class="DefaultTextColor" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; -unity-text-align: middle-left; width: auto; min-width: auto; max-width: none; flex-shrink: 1; flex-grow: 1; overflow: hidden;" />
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.product_price" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ProductPriceLabel" class="DefaultTextColor" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; -unity-text-align: middle-left; width: 160px; min-width: 160px; max-width: 160px; overflow: hidden;" />
+                    <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.product_value" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ProductValueLabel" class="DefaultTextColor" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 24px; min-height: 24px; max-height: 24px; -unity-text-align: middle-left; width: 160px; min-width: 160px; max-width: 160px; overflow: hidden;" />
+                    <ui:VisualElement style="flex-grow: 1; width: 38px; min-width: 38px; max-width: 38px;" />
+                </ui:VisualElement>
+                <ui:ListView name="ProductListView" fixed-item-height="30" virtualization-method="FixedHeight" selection-type="None" style="max-height: none; min-height: auto; margin-top: 0; visibility: visible; display: none;" />
+                <ui:Instance template="ProductListItem" name="ProductListItem" style="display: none; flex-grow: 1;" />
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.inmodshop.placeholder" parse-escape-sequences="true" display-tooltip-when-elided="true" name="PlaceHolderLabel" class="DefaultTextColor" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 10px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; min-height: 30px; -unity-text-align: middle-left; display: flex;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

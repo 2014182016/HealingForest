@@ -1,0 +1,215 @@
+.background {
+    background-color: var(--surface-default);
+}
+
+.PaletteToolbar {
+    min-height: 28px;
+    height: 28px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+.PaletteToolbarLeftRoot {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    flex-shrink: 1;
+    min-width: 64px;
+    overflow: hidden;
+    max-width: 220px;
+}
+
+.PaletteToolbarRightRoot {
+    flex-grow: 1;
+    flex-shrink: 0;
+    min-width: 166px;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    overflow: hidden;
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+.PaletteToolbarButton {
+    margin-left: 4px;
+    margin-right: 0;
+}
+
+.PaletteToolbarActionButton {
+    flex-shrink: 1;
+    min-width: 28px;
+    overflow: hidden;
+}
+
+.PaletteToolbarActionButton #Icon {
+    flex-shrink: 0;
+}
+
+.PaletteToolbarActionButton #Label {
+    flex-grow: 0;
+    flex-shrink: 999;
+    min-width: 0.1px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+}
+
+.PaletteFileParent {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.FolderView {
+    position: relative;
+    border-top-color: rgb(30, 30, 30);
+    border-top-width: 1px;
+}
+
+.ContentView {
+    min-width: 160px;
+}
+
+.ResizeHandle {
+    width: 2px;
+    min-width: 2px;
+    max-width: 2px;
+    height: 100%;
+    background-color: rgb(30, 30, 30);
+}
+
+.ResizeHandle:hover {
+    background-color: rgb(50, 50, 50);
+}
+
+.cursor-resize-h {
+    cursor: resize-horizontal;
+}
+
+.cursor-resize-v {
+    cursor: resize-vertical;
+}
+
+.FolderScrollView {
+    flex-grow: 1;
+}
+
+.FolderScrollView.FolderAutoScrollActive {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    min-height: 0;
+}
+
+.FolderAutoScrollZone {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 24px;
+    display: none;
+}
+
+.FolderAutoScrollUpZone {
+    top: 0;
+}
+
+.FolderAutoScrollDownZone {
+    bottom: 0;
+}
+
+.ContentScrollView {
+    flex-grow: 1;
+    flex-wrap: wrap;
+}
+
+.StateVar {
+    min-height: 25px;
+    flex-direction: row;
+    padding-right: 6px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgb(30, 30, 30);
+}
+
+.ContentPathVar {
+    min-height: 20px;
+    flex-direction: row;
+    max-height: 20px;
+}
+
+.ContentPathIcon {
+    min-height: 20px;
+    padding: 2.5px;
+    max-height: 20px;
+    height: 20px;
+    width: 20px;
+    min-width: 20px;
+    max-width: 20px;
+    justify-content: center;
+    align-items: center;
+}
+
+.ContentPath {
+    min-height: 20px;
+    flex-grow: 1;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-left;
+}
+
+.StateNavigation {
+    width: 90%;
+}
+
+.PaletteNavigationItem {
+    color: var(--text-primary-default);
+    -unity-background-image-tint-color: var(--text-primary-default);
+}
+
+.PaletteFileSearch {
+    min-width: 60px;
+    max-width: 300px;
+    height: 20px;
+    max-height: 20px;
+    margin-left: 6px;
+    margin-right: 4px;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.PaletteSearchButton {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    max-width: 20px;
+    max-height: 20px;
+    margin-left: 2px;
+    margin-right: 2px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: var(--primary-default);
+    border-radius: 3px;
+    border-width: 0.5px;
+    border-color: var(--primary-default);
+}
+
+.PaletteSearchFilterButton {
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/search-filter.png?fileID=21300000&guid=02184a244f32df74ba549261a9315ba2&type=3#search-filter");
+    background-color: var(--primary-default);
+}
+
+.PaletteSearchLabelButton {
+    background-image: url("project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/tag.png?fileID=21300000&guid=e57950c56482dde41b94b29345957d99&type=3#tag");
+    background-color: var(--primary-default);
+}
+
+.StateFileScale {
+}
+
+#unity-tracker {
+    background-color: rgb(30, 30, 30);
+    height: 3px;
+    min-height: 3px;
+}

@@ -1,0 +1,99 @@
+.VVector2Field {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    padding-left: 14px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VVector2Field > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+
+.child .VVector2Field > Label {
+    padding-left: 6px;
+    width: 35%;
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    text-overflow: ellipsis;
+}
+
+.VVector2Field > VisualElement {
+    width: 65%;
+    flex-direction: row;
+    min-width: 65%;
+}
+
+.VVector2Field > VisualElement > #unity-x-input > Label {
+    color: var(--Vector-x-color);
+    font-size: 12px;
+    -unity-text-align: middle-left;
+}
+
+.VVector2Field > VisualElement > #unity-x-input > #unity-text-input {
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    height: 18px;
+}
+
+.VVector2Field > VisualElement > #unity-x-input > #unity-text-input > TextElement {
+    font-size: 12px;
+    color: var(--text-primary-default);
+}
+
+.VVector2Field > VisualElement > #unity-x-input:hover > #unity-text-input {
+    border-color: var(--primary-hover);
+}
+
+.VVector2Field > VisualElement > #unity-y-input > Label {
+    font-size: 12px;
+    color: var(--Vector-y-color);
+    -unity-text-align: middle-left;
+}
+
+.VVector2Field > VisualElement > #unity-y-input > #unity-text-input {
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    height: 18px;
+}
+
+.VVector2Field > VisualElement > #unity-y-input > #unity-text-input > TextElement {
+    font-size: 12px;
+    color: var(--text-primary-default);
+}
+
+.VVector2Field > VisualElement > #unity-y-input:hover > #unity-text-input {
+    border-color: var(--primary-hover);
+}
+
+.override .VVector2Field {
+    border-color: var(--secondary-hover);
+}
+
+.focus .VVector2Field > Label {
+    color: var(--secondary-focus);
+}
+
+.VVector2Field > VisualElement > #unity-x-input:focus > #unity-text-input {
+    border-color: var(--secondary-hover);
+}
+
+.VVector2Field > VisualElement > #unity-y-input:focus > #unity-text-input {
+    border-color: var(--secondary-hover);

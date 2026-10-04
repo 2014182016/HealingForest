@@ -1,0 +1,17 @@
+.stripe-row-even {
+    background-color: var(--background-container-01);
+}
+
+.stripe-row-odd {
+    background-color: var(--background-container-02);
+}
+
+.stripe-row-even:hover,
+.stripe-row-odd:hover {
+    background-color: var(--background-container-03);
+}
+
+.stripe-row-selected,
+.stripe-row-selected:hover {
+    background-color: var(--background-container-03);
+}

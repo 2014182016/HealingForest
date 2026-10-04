@@ -1,0 +1,74 @@
+.window {
+    padding-top: 6px;
+    padding-right: 6px;
+    padding-bottom: 6px;
+    padding-left: 6px;
+    font-size: 11px;
+}
+
+.VTab .VButtonRoot {
+    flex-shrink: 0;
+    margin-top: 2px;
+    margin-right: 2px;
+    margin-bottom: 2px;
+    margin-left: 2px;
+}
+
+.VTab .selected.VButton {
+    background-color: var(--secondary-default);
+}
+
+.contentLayout {
+    padding-top: 6px;
+    padding-right: 6px;
+    padding-bottom: 6px;
+    padding-left: 6px;
+}
+
+.title {
+    height: 30px;
+    min-height: 30px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    -unity-font-style: bold;
+    font-size: 11px;
+    -unity-text-align: middle-left;
+}
+
+.elementGroup {
+    height: 140px;
+    min-height: 140px;
+}
+
+.target-stage-radio-button-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.target-stage-radio-button {
+    margin-right: 4px;
+}
+
+#unity-text-input {
+    background-color: rgb(30, 30, 30);
+}
+
+#unity-content-viewport {
+    padding-top: 6px;
+    padding-right: 6px;
+    padding-bottom: 6px;
+    padding-left: 6px;
+}
+
+#ButtonLayout {
+    flex-grow: 1;
+    width: 100%;
+    flex-shrink: 1;
+    padding-top: 10px;
+    padding-right: 10px;
+    padding-bottom: 10px;
+    padding-left: 10px;
+    justify-content: center;
+    align-items: center;
+}

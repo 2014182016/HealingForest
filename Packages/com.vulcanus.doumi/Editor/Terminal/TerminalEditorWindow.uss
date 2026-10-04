@@ -1,0 +1,133 @@
+/* TerminalEditorWindow UI Toolkit layout and state styles. */
+
+.terminal-root {
+    flex-grow: 1;
+    flex-direction: column;
+}
+
+.terminal-toolbar {
+    flex-direction: row;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 4px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.terminal-icon-button {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    margin-right: 6px;
+    padding: 2px;
+    background-color: transparent;
+    border-width: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.terminal-icon-button:focus {
+    background-color: transparent;
+}
+
+.terminal-icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.terminal-icon-button:active {
+    background-color: rgb(79, 101, 127);
+}
+
+.terminal-settings-button {
+    margin-left: 2px;
+}
+
+.terminal-status {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 20px;
+}
+
+.terminal-status-indicator {
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    border-radius: 6px;
+    display: none;
+}
+
+.terminal-status-indicator--running {
+    display: flex;
+    background-color: rgb(106, 156, 248);
+}
+
+.terminal-status-indicator--error {
+    display: flex;
+    background-color: rgb(240, 91, 97);
+}
+
+.terminal-status-label {
+    color: rgb(128, 128, 128);
+}
+
+.terminal-status-label--error {
+    color: rgb(255, 0, 0);
+}
+
+.terminal-notice {
+    flex-grow: 1;
+    margin-left: 8px;
+    color: rgb(255, 204, 76);
+}
+
+.terminal-viewport {
+    flex-grow: 1;
+    background-color: rgb(31, 31, 31);
+    border-top-width: 1px;
+    border-top-color: rgb(128, 128, 128);
+}
+
+.terminal-error-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 12px;
+    background-color: rgba(31, 13, 13, 0.96);
+    display: none;
+}
+
+.terminal-error-overlay--visible {
+    display: flex;
+}
+
+.terminal-error-summary {
+    color: white;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.terminal-error-detail {
+    color: rgb(217, 217, 217);
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.terminal-error-remediation {
+    color: rgb(179, 217, 255);
+    white-space: normal;
+    margin-bottom: 12px;
+}
+
+.terminal-error-actions {
+    flex-direction: row;
+}
+
+.terminal-error-actions .unity-button {
+    margin-right: 6px;
+}

@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/GameSetting/DataView.uss?fileID=7433441132597879392&amp;guid=980e51a8938c2a44bb620626a17e7035&amp;type=3#DataView" />
+    <ui:VisualElement name="Top">
+        <ui:VisualElement name="TitleView" style="background-color: rgba(59, 59, 67, 0);">
+            <ui:VisualElement name="DescriptionItem" class="contentLayout titleItem" style="visibility: visible; display: flex; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.project.description" parse-escape-sequences="true" display-tooltip-when-elided="true" name="DescriptionLabel" style="-unity-text-align: middle-left; overflow: hidden; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="ContentsView" class="contentLayout" style="flex-direction: column; flex-shrink: 1; align-items: auto; justify-content: flex-start; flex-wrap: nowrap; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;">
+            <VulcanusEditor.ExtendEditor.VButton name="CreateButton" text="editor.window.button.game_setting_editor.project.create" class="Secondary" style="overflow: hidden; align-self: flex-start; width: 200px; min-width: 200px; max-width: 200px;" />
+            <ui:VisualElement style="flex-grow: 1; height: 10px;" />
+            <ui:VisualElement name="ProjectView" style="flex-grow: 0; flex-direction: row; height: auto; flex-shrink: 0; align-self: flex-start; align-items: center;">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.project.project_id" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ProjectIdLabel" style="width: 120px; margin-left: 0; font-size: 12px; -unity-text-align: middle-left; margin-top: 0; margin-bottom: 0; margin-right: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; text-overflow: clip; height: 30px; overflow: hidden;" />
+                <ui:Label tabindex="-1" text="None" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ProjectIdValueLabel" style="width: auto; margin-left: 2px; font-size: 12px; -unity-text-align: middle-right; margin-top: 0; margin-bottom: 0; margin-right: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; height: 30px;" />
+                <VulcanusEditor.ExtendEditor.VButton name="DeleteButton" text="editor.window.button.game_setting_editor.project.delete" style="overflow: hidden; margin-left: 10px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

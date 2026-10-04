@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="LanguageItem" style="flex-direction: row; align-items: center;">
+        <VulcanusEditor.ExtendEditor.VToggle name="LangCheck" />
+        <VulcanusEditor.ExtendEditor.VLabel name="LangName" text="label" />
+    </ui:VisualElement>
+</ui:UXML>

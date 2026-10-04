@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Bat
+  m_Shader: {fileID: 4800000, guid: a4b70ac9f1695434dbce6617ba4741f0, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _SPECULAR_COLOR
+  - _UBERMAP
+  m_InvalidKeywords:
+  - _ABEDOCHANNELMODE_TRANSPARENCY
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: b71dd07df22fcf14d9e0695b500df815, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DyeingMaskMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: b71dd07df22fcf14d9e0695b500df815, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _UberMap:
+        m_Texture: {fileID: 2800000, guid: 853905b4e77dfb4428562238b415fd69, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _UtilityMap:
+        m_Texture: {fileID: 2800000, guid: a93569b7e7f144948bf4c4d92e9fb18b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AbedoChannelMode: 0
+    - _AlphaClip: 0
+    - _BdrfFersnelRatio: 1
+    - _Blend: 0
+    - _BumpScale: 1
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _Dissolve: 0
+    - _DitherAlpha: 1
+    - _DstBlend: 0
+    - _DyeingMaskToggle: 0
+    - _EmissionPower: 0
+    - _FailOperation: 0
+    - _Fog: 0
+    - _GlossinessSource: 0
+    - _MeshXBounds: 0
+    - _PassOperation: 2
+    - _QueueOffset: 0
+    - _ReceiveDecal: 1
+    - _ReceiveShadows: 1
+    - _ReceiveSilhouette: 0
+    - _RimPower: 3.5
+    - _Shininess: 0
+    - _Smoothness: 0.5
+    - _SmoothnessSource: 0
+    - _SpecSource: 0
+    - _SpecularHighlights: 1
+    - _SrcBlend: 1
+    - _StencilComp: 8
+    - _StencilReadMask: 255
+    - _StencilRef: 1
+    - _SubRimPower: 10
+    - _Surface: 0
+    - _SwapObjectRatio: 0
+    - _SwapObjectSign: 0
+    - _ZFailOperation: 0
+    - _ZWrite: 1
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _ClippingArea: {r: -9999999, g: 9999999, b: -9999999, a: 9999999}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _DissolveColorThickness: {r: 0, g: 5, b: 5, a: 0.2}
+    - _Dyeing_Color_A: {r: 1, g: 1, b: 1, a: 1}
+    - _Dyeing_Color_B: {r: 1, g: 1, b: 1, a: 1}
+    - _Dyeing_Color_G: {r: 1, g: 1, b: 1, a: 1}
+    - _Dyeing_Color_R: {r: 1, g: 1, b: 1, a: 1}
+    - _MaskColor: {r: 1, g: 1, b: 1, a: 1}
+    - _RimColor: {r: 1, g: 1, b: 1, a: 0}
+    - _SSClipVariables: {r: 0, g: 0, b: 0, a: 0}
+    - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+    - _SubRimColor: {r: 22.894424, g: 22.894424, b: 22.894424, a: 0}
+  m_BuildTextureStacks: []

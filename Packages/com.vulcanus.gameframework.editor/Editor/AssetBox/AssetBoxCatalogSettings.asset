@@ -1,0 +1,223 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1952097405, guid: 6645f35736772dc418932d3b0515bf07, type: 3}
+  m_Name: AssetBoxCatalogSettings
+  m_EditorClassIdentifier: 
+  categories:
+  - id: Character
+    parentId: 
+    displayName: Character
+    icon: {fileID: 2800000, guid: 2003cc2281fa85141a3cee0853785750, type: 3}
+  - id: Character_NPC
+    parentId: Character
+    displayName: NPC
+    icon: {fileID: 0}
+  - id: Character_Player
+    parentId: Character
+    displayName: Player
+    icon: {fileID: 0}
+  - id: Character_Buff
+    parentId: Character
+    displayName: Buff
+    icon: {fileID: 0}
+  - id: Character_Buff_Buff Core
+    parentId: Character_Buff
+    displayName: Buff Core
+    icon: {fileID: 0}
+  - id: World Gimmick
+    parentId: 
+    displayName: World Gimmick
+    icon: {fileID: 2800000, guid: 634f004e15077ca41a40d91abe29533a, type: 3}
+  - id: World Gimmick_Attraction
+    parentId: World Gimmick
+    displayName: Attraction
+    icon: {fileID: 0}
+  - id: World Gimmick_Trap
+    parentId: World Gimmick
+    displayName: Trap
+    icon: {fileID: 0}
+  - id: World Gimmick_Traversal
+    parentId: World Gimmick
+    displayName: Traversal
+    icon: {fileID: 0}
+  - id: World Gimmick_Items
+    parentId: World Gimmick
+    displayName: Items
+    icon: {fileID: 0}
+  - id: World Gimmick_Item_ItemCore
+    parentId: World Gimmick_Items
+    displayName: Item Core
+    icon: {fileID: 0}
+  - id: Gameplay
+    parentId: 
+    displayName: Gameplay
+    icon: {fileID: 2800000, guid: 4a90a0d3c7709e947b37a8579dfb010c, type: 3}
+  - id: Gameplay_Logic
+    parentId: Gameplay
+    displayName: Logic
+    icon: {fileID: 0}
+  - id: Gameplay_System
+    parentId: Gameplay
+    displayName: System
+    icon: {fileID: 0}
+  - id: Ambience
+    parentId: 
+    displayName: Ambience
+    icon: {fileID: 2800000, guid: 73e80e4a107f417429fbd4b8f8d306f2, type: 3}
+  - id: Ambience_Environment
+    parentId: Ambience
+    displayName: Environment
+    icon: {fileID: 0}
+  - id: Module Script
+    parentId: 
+    displayName: Module Script
+    icon: {fileID: 2800000, guid: 3c59a451bdb0bd04e8d519b795c092eb, type: 3}
+  - id: UI
+    parentId: 
+    displayName: UI
+    icon: {fileID: 2800000, guid: 95cfbc6c8847eb64badca4041cce03de, type: 3}
+  - id: UI_Controls
+    parentId: UI
+    displayName: Controls
+    icon: {fileID: 0}
+  - id: UI_Feedback
+    parentId: UI
+    displayName: Feedback
+    icon: {fileID: 0}
+  - id: UI_Features
+    parentId: UI
+    displayName: Features
+    icon: {fileID: 0}
+  - id: UI_Effects
+    parentId: UI
+    displayName: Effects
+    icon: {fileID: 0}
+  - id: UI_Elements
+    parentId: UI
+    displayName: Elements
+    icon: {fileID: 0}
+  - id: UI_World_UI
+    parentId: UI
+    displayName: World UI
+    icon: {fileID: 0}
+  - id: Prop
+    parentId: 
+    displayName: Prop
+    icon: {fileID: 2800000, guid: e895e887677f0344784d41097b8c057b, type: 3}
+  - id: Prop_Basic Shapes
+    parentId: Prop
+    displayName: Basic Shape
+    icon: {fileID: 0}
+  - id: Prop_Architecture
+    parentId: Prop
+    displayName: Architecture
+    icon: {fileID: 0}
+  - id: Prop_Nature
+    parentId: Prop
+    displayName: Nature
+    icon: {fileID: 0}
+  - id: Prop_Items
+    parentId: Prop
+    displayName: Items
+    icon: {fileID: 0}
+  - id: Prop_Animals
+    parentId: Prop
+    displayName: Animals
+    icon: {fileID: 0}
+  - id: Prop_Characters
+    parentId: Prop
+    displayName: Characters
+    icon: {fileID: 0}
+  - id: VFX
+    parentId: 
+    displayName: VFX
+    icon: {fileID: 2800000, guid: 4fc048751c2fef64a96d5fffcf193cc1, type: 3}
+  - id: Materials
+    parentId: 
+    displayName: Materials
+    icon: {fileID: 2800000, guid: 8ceab5991127a5e4e91c84ba1d6e8140, type: 3}
+  - id: Raw Resource
+    parentId: 
+    displayName: Raw Resource
+    icon: {fileID: 2800000, guid: 0347c0d066154814ab718e2b055bfb2c, type: 3}
+  - id: Raw Resource_Animation Cilps
+    parentId: Raw Resource
+    displayName: Animation Clips
+    icon: {fileID: 0}
+  - id: Raw Resource_Animation Cilps_Animals
+    parentId: Raw Resource_Animation Cilps
+    displayName: Animals
+    icon: {fileID: 0}
+  - id: Raw Resource_Animation Cilps_Human
+    parentId: Raw Resource_Animation Cilps
+    displayName: Human
+    icon: {fileID: 0}
+  - id: Raw Resource_Animation Cilps_Penguin
+    parentId: Raw Resource_Animation Cilps
+    displayName: Penguin
+    icon: {fileID: 0}
+  - id: Raw Resource_Animation Cilps_Models
+    parentId: Raw Resource_Animation Cilps
+    displayName: Models
+    icon: {fileID: 0}
+  - id: Raw Resource_Animation Cilps_UI
+    parentId: Raw Resource_Animation Cilps
+    displayName: UI
+    icon: {fileID: 0}
+  - id: Raw Resource_Animator
+    parentId: Raw Resource
+    displayName: Animator
+    icon: {fileID: 0}
+  - id: Raw Resource_Audio
+    parentId: Raw Resource
+    displayName: Audio
+    icon: {fileID: 0}
+  - id: Raw Resource_Audio_BGM
+    parentId: Raw Resource_Audio
+    displayName: BGM
+    icon: {fileID: 0}
+  - id: Raw Resource_Audio_SFX
+    parentId: Raw Resource_Audio
+    displayName: SFX
+    icon: {fileID: 0}
+  - id: Raw Resource_Sprites
+    parentId: Raw Resource
+    displayName: Sprites
+    icon: {fileID: 0}
+  - id: Raw Resource_Sprites_Stickers
+    parentId: Raw Resource_Sprites
+    displayName: Stickers
+    icon: {fileID: 0}
+  - id: Raw Resource_Sprites_UI
+    parentId: Raw Resource_Sprites
+    displayName: UI
+    icon: {fileID: 0}
+  - id: Raw Resource_Textures
+    parentId: Raw Resource
+    displayName: Textures
+    icon: {fileID: 0}
+  - id: Raw Resource_Textures_Patterns
+    parentId: Raw Resource_Textures
+    displayName: Patterns
+    icon: {fileID: 0}
+  - id: Script
+    parentId: 
+    displayName: Script
+    icon: {fileID: 0}
+  - id: FBX
+    parentId: 
+    displayName: FBX
+    icon: {fileID: 0}
+  assets: []
+  informationButtonIcon: {fileID: 2800000, guid: 1454f9936c0bc874c9898939078cf2a8, type: 3}
+  downloadPendingIcon: {fileID: 2800000, guid: f8600d7b26d100045933642c54065d5f, type: 3}
+  downloadCompletedIcon: {fileID: 2800000, guid: 2aca9bdb6b4a12f4eb4c6eeba57689d3, type: 3}

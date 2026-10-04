@@ -1,0 +1,256 @@
+.AppToolbar{ 
+	background-color : rgb(38, 38, 38);
+}
+.Toolbar{
+	background-color : rgb(38, 38, 38);
+	border-bottom-color : rgb(0, 0, 0);
+}
+.toolbarbutton{
+	background-color : rgb(38, 38, 38);
+	border-color : rgb(0, 0, 0);
+}
+.toolbarbuttonLeft{
+	background-color : rgb(38, 38, 38);
+}
+.toolbarbuttonRight{
+	background-color : rgb(38, 38, 38);
+}
+.toolbarPopup{
+	background-color : rgb(38, 38, 38);
+}
+.toolbarPopupLeft{
+	background-color : rgb(38, 38, 38);
+}
+.dockHeader{
+	background-color : rgb(30, 30, 30);
+	border-bottom-width: 0.5px;
+	border-bottom-color: black;
+}
+.dragtab{
+	background-color : rgb(38, 38, 38);
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+.dragtab:checked{
+	background-color : rgb(38, 38, 38);
+}
+.dragtab:active{
+	background-color : rgb(38, 38, 38);
+	border-top-color: rgb(48,93,177);
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+.dragtab-first{
+	background-color : rgb(38, 38, 38);
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+.dragtab-first:checked{
+	background-color : rgb(38, 38, 38);
+}
+.dragtab-first:active{
+	background-color : rgb(38, 38, 38);
+	border-top-color: rgb(48,93,177);
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+.TabWindowBackground{
+	background-color : rgb(38, 38, 38);
+}
+.CN-EntryBackEven{
+	background-color : rgb(43, 43, 43);
+}
+.CN-EntryBackEven:checked{
+	background-color : rgb(48, 93, 177);
+}
+.CN-Message{
+	background-color : rgb(43, 43, 43);
+}
+.CN-StatusInfo{
+}
+.AppBackground{ 
+	background-color : rgb(89, 89, 89);
+}
+.OnAppBackgroundIcon{ 
+	background-color : rgb(187, 192, 255);
+}
+.OnAppBackgroundText{ 
+	background-color : rgb(187, 192, 255);
+}
+.WindowBackground{ 
+	background-color : rgb(72, 72, 72);
+}
+.OnWindowBackgroundIcon{ 
+	background-color : rgb(187, 192, 255);
+}
+.WindowContainer{ 
+	background-color : rgb(38, 38, 38);
+}
+.OnWindowContainerText{ 
+	color : rgb(255, 255, 255);
+}
+.OnWindowContainerTextSub{ 
+	color : rgb(208, 213, 231);
+}
+.TabBackground{ 
+	background-color : rgb(83, 83, 83);
+}
+.OnTabText{ 
+	color : rgb(246, 247, 255);
+}
+.OnTabIcon{ 
+	-unity-background-image-tint-color : rgb(246, 247, 255);
+}
+.InspectorComponentBackground{ 
+	background-color : rgb(54, 54, 54);
+}
+.OnInspectorComponentText{ 
+	background-color : rgb(255, 255, 255);
+}
+.OnInspectorComponentIcon{ 
+	-unity-background-image-tint-color : rgb(255, 255, 255);
+}
+.DivideBorder{ 
+	background-color : rgb(96, 96, 96);
+}
+.FieldBackground{ 
+	background-color : rgb(80, 80, 80);
+}
+.FieldBorder{ 
+	border-left-color : rgb(67, 67, 67);
+	border-right-color : rgb(67, 67, 67);
+	border-top-color : rgb(67, 67, 67);
+	border-bottom-color : rgb(67, 67, 67);
+	border-top-width : 0.5px;
+	border-right-width : 0.5px;
+	border-bottom-width : 0.5px;
+	border-left-width : 0.5px;
+}
+.OnFieldText{ 
+	color : rgb(255, 255, 255);
+}
+.OnFieldIcon{ 
+	-unity-background-image-tint-color : rgb(255, 255, 255);
+}
+.AddButtonBackground{ 
+	background-color : rgb(90, 90, 90);
+}
+.OnAddButtonText{ 
+	background-color : rgb(255, 255, 255);
+}
+.OnAddButtonIcon{ 
+	background-color : rgb(255, 255, 255);
+}
+.CommonButton{ 
+	background-color : rgb(103, 103, 103);
+}
+.OnCommonButtonIcon{ 
+	background-color : rgb(201, 201, 201);
+}
+.OnCommonButtonDisabled{ 
+	background-color : rgb(152, 152, 152);
+}
+.FocusActive{ 
+	background-color : rgb(59, 108, 196);
+}
+.OnFocusActiveText{ 
+	background-color : rgb(255, 255, 255);
+}
+.OnFocusActiveIcon{ 
+	background-color : rgb(255, 255, 255);
+}
+.LayoutSlider{ 
+	background-color : rgb(96, 96, 96);
+}
+.LayoutSliderHandle{ 
+	background-color : rgb(141, 141, 141);
+}
+.Scrollbar{ 
+	background-color : rgb(95, 95, 95);
+}
+.ScrollbarArrow{ 
+	background-color : rgb(232, 232, 232);
+}
+.ToggleBackground{ 
+	background-color : rgb(96, 96, 96);
+}
+.ToggleSelected{ 
+	background-color : rgb(119, 119, 119);
+}
+.OnToggleText{ 
+	color : rgb(255, 255, 255);
+}
+.OnToggleIcon{ 
+	background-color : rgb(255, 255, 255);
+}
+.DropdownBackground{ 
+	background-color : rgb(80, 80, 80);
+}
+.DropdownBorder{ 
+	border-left-color : rgb(67, 67, 67);
+	border-right-color : rgb(67, 67, 67);
+	border-top-color : rgb(67, 67, 67);
+}
+.OnDropdownText{ 
+	background-color : rgb(255, 255, 255);
+}
+.OnDropdownIcon{ 
+	background-color : rgb(255, 255, 255);
+}
+.SceneItemBackground{ 
+	background-color : rgb(40, 40, 40);
+}
+.SceneItemText{ 
+	color : rgb(255, 255, 255);
+}
+.SceneItemIcon{ 
+	-unity-background-image-tint-color : rgb(255, 255, 255);
+}
+.SettingsMenuBackground{ 
+	background-color : rgb(99, 99, 99);
+}
+.SettingsMenuSelected{ 
+	background-color : rgb(119, 119, 119);
+}
+.OnSettingsMenuText{ 
+	color : rgb(255, 255, 255);
+}
+.MessageBackground{ 
+	background-color : rgb(99, 99, 99);
+}
+.SettingsCategoryBackground{ 
+	background-color : rgb(99, 99, 99);
+}
+.SettingsCategoryListBackground{ 
+	background-color : rgb(90, 90, 90);
+}
+.OnSettingsCategoryText{ 
+	color : rgb(255, 255, 255);
+}
+.OnSettingsCategoryIcon{ 
+	-unity-background-image-tint-color : rgb(255, 255, 255);
+}
+.ListHover{ 
+	background-color : rgb(96, 96, 96);
+}
+.TooltipBackground{ 
+	color : rgb(71, 71, 71);
+}
+.TooltipBorder{ 
+	color : rgb(42, 42, 42);
+}
+.OnTooltip{ 
+	color : rgb(255, 255, 255);
+}
+.OnTooltipInfo{ 
+	color : rgb(71, 71, 71);
+}
+.OnTooltipInfoBorder{ 
+	color : rgb(255, 255, 255);
+}
+.TitleBackground{ 
+	color : rgb(57, 57, 57);
+}
+.ListInnerBox{ 
+	color : rgb(78, 78, 78);
+}

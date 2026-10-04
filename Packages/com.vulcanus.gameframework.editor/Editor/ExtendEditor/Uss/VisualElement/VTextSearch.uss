@@ -1,0 +1,20 @@
+.field {
+    border-width: 1px;
+    border-radius: 3px;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-width: 0.5px;
+    border-radius: 3px;
+    border-color: rgb(49, 49, 52);
+}
+.field :hover{
+    border-color: var(--background-container-04);
+}
+
+#unity-text-input {
+    margin: 0;
+    background-color: var(--background-default);
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    border-width: 0;
+}

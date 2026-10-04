@@ -1,0 +1,92 @@
+ManifestFileVersion: 0
+CRC: 3093767648
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: e948a2d9fd3565b658b86a004a4b45f7
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: a8c0667b798d49c1dbe4f801fe763d8d
+  IncrementalBuildHash:
+    serializedVersion: 2
+    Hash: e948a2d9fd3565b658b86a004a4b45f7
+HashAppended: 0
+ClassTypes:
+- Class: 114
+  Script: {fileID: 11500000, guid: 75e623af83940d34e95340ae177d03be, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/Injection/InjectionBridgeInfo.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/bcsave.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/mbox.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/p.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_mips.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/LayerMask.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/tp.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_mips64.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Vector2.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/type_checkers.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/zone.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/listener.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dump.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/text_format.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/url.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/tolua.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/slot.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_mips64el.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/v.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Mathf.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/RaycastHit.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_arm64.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Bounds.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/event.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/AnimatorStateInfo.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/misc/functions.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_mipsel.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/empty.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/wire_format.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/Timer.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/ftp.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Profiler.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/cjson/util.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/vmdef.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/containers.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/lpeg/re.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/mime.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/decoder.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/headers.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Plane.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/ContactPoint.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/Injection/LuaInjectionStation.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Touch.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Vector4.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_ppc.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/list.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Color.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/typeof.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/lpeg/test.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/protobuf.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Quaternion.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/smtp.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_arm64be.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/misc/strict.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/misc/utf8.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Ray.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/coroutine.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Time.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/encoder.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/ValueType.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/bc.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/ltn12.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_x64.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_arm.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/Injection/LuaInjectionBus.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/Reflection/BindingFlags.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/descriptor.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/http.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Vector3.lua
+- Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_x86.lua
+Dependencies: []

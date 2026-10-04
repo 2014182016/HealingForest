@@ -1,0 +1,63 @@
+.VEnumField {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 12px;
+    -unity-text-align: middle-left;
+    justify-content: space-around;
+    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VEnumField > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.child .VEnumField > Label {
+    padding-left: 6px;
+    -unity-text-align: middle-left;
+    width: 35%;
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.VEnumField > VisualElement {
+    width: 65%;
+    height: 18px;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-radius: 2px;
+    border-width: 1px;
+    min-width: 65%;
+}
+
+.VEnumField:hover > VisualElement {
+    border-color: var(--primary-hover);
+}
+
+.override .VEnumField {
+    border-color: var(--primary-focus);
+}
+
+.VEnumField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VEnumField:focus > VisualElement {
+    border-color: var(--secondary-hover);
+}

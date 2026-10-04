@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <VulcanusEditor.ExtendEditor.VFoldout text="Character Setting" name="CustomDataTitle" class="medium">
+        <ui:ScrollView name="CustomScroll" />
+        <VulcanusEditor.ExtendEditor.VToggle label="Use Default Character" name="UseDefaultCharacter" />
+        <VulcanusEditor.ExtendEditor.VFoldout text="Character Stats" name="CharacterStats" />
+    </VulcanusEditor.ExtendEditor.VFoldout>
+    <VulcanusEditor.ExtendEditor.VFoldout text="Start Character" name="StartCharacter" class="medium">
+        <ui:ScrollView name="CustomScroll" />
+        <VulcanusEditor.ExtendEditor.VIntegerField label="Start Character index" name="StartCharacterIndex" />
+        <VulcanusEditor.ExtendEditor.VListField name="StartCharacterList" />
+        <VulcanusEditor.ExtendEditor.VToggle label="Spawn Character On Player Join" name="SpawnCharacterOnPlayerJoin" />
+        <VulcanusEditor.ExtendEditor.VToggle label="Respawn Character when Died" name="RespawnCharacterWhenDied" />
+    </VulcanusEditor.ExtendEditor.VFoldout>
+</ui:UXML>

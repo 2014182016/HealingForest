@@ -1,0 +1,226 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: GF_User_Lua
+  m_EditorClassIdentifier: 
+  m_GroupName: GF_User_Lua
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 021742dfcb280a0429b9a28db5b85e31
+  m_SerializeEntries:
+  - m_GUID: 060123d0a7a715546a542c62d9d138fb
+    m_Address: Assets/Vulcanus/MyAssets/Module Script/InventoryQuickSlotUIScipt.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0cb5bf15cf5c00440ac3dfd916a5b91c
+    m_Address: Assets/Vulcanus/MyAssets/Script/BuffGiantServerScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 13447b5c8a81de240a779e7ee67f42d3
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemSpawner.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1866b2bc40f094d48abe78d46f9cf765
+    m_Address: Assets/Vulcanus/MyAssets/Script/StatueClient.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 187907e437e30ab498f6bf685eac7b9b
+    m_Address: Assets/Vulcanus/MyAssets/Script/BuffGiantClientScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1dc890b4aa740c241a9e86a6baf4a35e
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBlockClientScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1e65e6516c72a9e4f98255e3921f7e49
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBomb.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 20733a9eac7361d47a932a8a16a19f72
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBat.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 28278a621a3d675469ecbb43660c0daa
+    m_Address: Assets/Vulcanus/MyAssets/Script/StatueServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2b996470a2779c944afc873d74585275
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemStatueServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2d0ab05fe9374bc4398934f47cece965
+    m_Address: Assets/Vulcanus/MyAssets/Module Script/InventoryManagerServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2f24d330dafc2f94b9b9ef8163181193
+    m_Address: Assets/Vulcanus/MyAssets/Script/Respawn_S.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 38f05dd00970fce44a9026ac93f0bd58
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemSlotUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e695bd96b3377f488beea1fbad3dc8d
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemFlyUp.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 53dd198749dc1f74e9f7f5f9774ae202
+    m_Address: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 604cdab7c6f6b284aba23adbfc24b175
+    m_Address: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/InputController.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6c7eef8eaef209445b99f2a9ee52faa4
+    m_Address: Assets/Vulcanus/MyAssets/Module Script/InventoryManagerClient.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 71aa303bfc65f6c4682be42af362da2d
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBombClientScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 73b330a9827c01844b09363db2b78f7e
+    m_Address: Assets/Vulcanus/MyAssets/Script/ThrownBomb.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7e4e3965ff90bbc47a31c6e0107182a5
+    m_Address: Assets/Vulcanus/MyAssets/Module Script/InventorySlotScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7e83c430f3d233d45a03447606b98ac0
+    m_Address: Assets/Vulcanus/MyAssets/Script/HotKeyScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8bad06f9d70812a4fa0193a4e942911e
+    m_Address: Assets/Vulcanus/MyAssets/Script/QuickSlotBarUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 908e7aa7d4e74524eb302e4c667477f5
+    m_Address: Assets/Vulcanus/MyAssets/Module Script/InventorySystemUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 93e864dbcd94aaa48849698dd320de26
+    m_Address: Assets/Vulcanus/MyAssets/Script/SelfDestroy.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c30a40b2be4c1143b8c695d1d66c0f6
+    m_Address: Assets/Vulcanus/MyAssets/Script/ControlButtonUI.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a89c379b506312649b5b0d0fbcb936e9
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBatClientScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ae2acaa8e4f558a4a8c24172756a81e1
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemShovelServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b4dde8b174f98f64c9d2ee4cc517f9c7
+    m_Address: Assets/Vulcanus/MyAssets/Script/DragItemSlotUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bc4d94a4585d36d48a84c28f9cdb0c87
+    m_Address: Assets/Vulcanus/MyAssets/Script/FlyUpClient.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ca5032038b7e39a4d94f8aa4f9378fc8
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemSprintServerScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cbd4cd2c620a09f47b21a4a467508376
+    m_Address: Assets/Vulcanus/MyAssets/Script/SprintServerScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce15a7e3a889b6c49a4c59e7a16ee720
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBlockServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dabf155736d030342a8fe6f843d4b25c
+    m_Address: Assets/Vulcanus/MyAssets/Script/QuickSlotUIScipt.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dac483ed8a92d444b9fd87789f99527e
+    m_Address: Assets/Vulcanus/MyAssets/Module Script/InventoryUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de3e1fe3316967d4089e75925864af07
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemShovelClient.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e1584950fa7e4f9f8653a0780ff809d9
+    m_Address: Assets/Vulcanus/MyAssets/Script/UIObjectLayoutModifier.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e234d7c3c47b5fd49ab9e77083b2c6da
+    m_Address: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/ItemUseSystem.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3b9728e06471b34ca6f64b2945caede
+    m_Address: Assets/Vulcanus/MyAssets/Script/ScrollUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e7ffbcf62f1a813449c2aeb0c4e02ac9
+    m_Address: Assets/Vulcanus/MyAssets/Script/FlyUpServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ed72b73deef4c5a4e8b7ac151d513aaf
+    m_Address: Assets/Vulcanus/MyAssets/Script/ItemGiantServerScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 452f2d086f433b14389eb3dbe85a43aa, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f3025b9894407ba4ababceb6ae8c67ce, type: 2}
+    - {fileID: 11400000, guid: 78ad2944f930fba44b2e49e7bce899f5, type: 2}
+    - {fileID: 11400000, guid: e23cdef4ca057f3479ca13a5018b2239, type: 2}

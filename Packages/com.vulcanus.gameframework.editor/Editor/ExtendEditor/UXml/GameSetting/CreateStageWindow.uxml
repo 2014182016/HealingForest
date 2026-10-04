@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/CreateStageWindow.uss?fileID=7433441132597879392&amp;guid=361dcd914ef0e3b44a2a0217da08f8c5&amp;type=3#CreateStageWindow" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <ui:VisualElement name="Top" style="flex-grow: 1; font-size: 11px; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px;">
+        <ui:VisualElement style="justify-content: center; align-items: flex-start; color: rgb(255, 255, 255); -unity-font-style: bold;">
+            <VulcanusEditor.ExtendEditor.VLabel name="title" text="editor.window.label.newscene.start_from_new_scene" class="titleItem" style="height: 24px; min-height: 24px; max-height: 24px;" />
+        </ui:VisualElement>
+        <ui:VisualElement class="contentLayout" style="align-items: flex-start; color: rgb(196, 196, 196);">
+            <VulcanusEditor.ExtendEditor.VLabel name="subtitle" text="editor.window.label.newscene.desc" style="height: 24px; min-height: 24px; max-height: 24px;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ContentGroup" class="contentLayout" style="flex-grow: 1;">
+            <VulcanusEditor.ExtendEditor.VTab contentText="All,Game,Theme" style="height: 30px; justify-content: center; min-height: 30px; margin-bottom: 6px; display: none;" />
+            <ui:ScrollView name="Content" horizontal-page-size="4" horizontal-scroller-visibility="Hidden" style="flex-grow: 1; flex-direction: row;" />
+        </ui:VisualElement>
+        <ui:VisualElement style="align-self: center; margin-bottom: 10px; margin-top: 10px; width: 100%;">
+            <VulcanusEditor.ExtendEditor.VButton name="createBT" text="editor.window.context.palette.create_scene" class="Secondary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,19 @@
+.VToolbar {
+    background-color: var(--surface-default);
+    height: 32px;
+    padding: 8px;
+    padding-top: 6px;
+    padding-right: 6px;
+    padding-bottom: 6px;
+    padding-left: 6px;
+}
+
+.horizontal .VToolbar {
+    flex-direction: row;
+    align-items: center;
+}
+
+.vertical .VToolbar {
+    flex-direction: column;
+    align-items: flex-start;
+}

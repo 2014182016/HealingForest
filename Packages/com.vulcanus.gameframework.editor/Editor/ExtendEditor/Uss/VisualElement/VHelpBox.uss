@@ -1,0 +1,33 @@
+.VHelpBox {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.04);
+    border-width: 1px;
+    border-color: rgb(48, 48, 51);
+    border-radius: 3px;
+    padding: 6px 8px;
+    margin: 2px 0;
+    width: 100%;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    border-left-color: rgba(0, 0, 0, 0.12);
+    border-right-color: rgba(0, 0, 0, 0.12);
+    border-top-color: rgba(0, 0, 0, 0.12);
+    border-bottom-color: rgba(0, 0, 0, 0.12);
+}
+
+.VHelpBox > VisualElement {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    margin-right: 6px;
+}
+
+.VHelpBox > Label {
+    flex-grow: 1;
+    font-size: 11px;
+    color: var(--text-primary-default);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}

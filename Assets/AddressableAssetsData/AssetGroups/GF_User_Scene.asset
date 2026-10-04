@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: GF_User_Scene
+  m_EditorClassIdentifier: 
+  m_GroupName: GF_User_Scene
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 45668aece8624f546943b9d932ecc637
+  m_SerializeEntries:
+  - m_GUID: 427a672eb57aeec48be4a85cca048a7d
+    m_Address: Assets/Vulcanus/MyAssets/Scenes/Base.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 452f2d086f433b14389eb3dbe85a43aa, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 7422f135bee193a408e306ad83aa1aa3, type: 2}
+    - {fileID: 11400000, guid: 436c45b628db9e849a950ae33070bec4, type: 2}
+    - {fileID: 11400000, guid: 2be3cde01ec9a504986967c6faa1f2f2, type: 2}

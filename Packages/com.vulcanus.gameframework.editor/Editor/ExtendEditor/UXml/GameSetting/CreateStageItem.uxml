@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <ui:VisualElement name="Top" style="padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; background-color: rgb(50, 50, 50); width: 260px; height: 210px;">
+        <ui:VisualElement name="titleImage" style="width: 260px; height: 130px; flex-grow: 0; align-self: stretch; padding-top: 8px; padding-right: 8px; padding-bottom: 8px; padding-left: 8px; border-top-left-radius: 10px; border-top-right-radius: 10px;" />
+        <ui:VisualElement name="title" style="display: flex;">
+            <ui:Label text="Parkour" display-tooltip-when-elided="true" name="titleText" style="align-items: center; -unity-text-align: middle-left; font-size: 18px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;" />
+        </ui:VisualElement>
+        <ui:VisualElement style="flex-grow: 1; height: 100%;">
+            <ui:Label text="ㅁㄹㄷㄴㄹㄴㅁㄷㄹㄴㅁㄷㄹㄴㄷㄻㄴㄷㄹㄴㄷㄹㄴㅁㄷㄹㄷㄴㄹ" display-tooltip-when-elided="true" name="subtitleText" style="padding-top: 0; padding-right: 10px; padding-bottom: 10px; padding-left: 10px; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; flex-grow: 1; flex-wrap: nowrap; flex-direction: column; white-space: normal; font-size: 12px; color: rgb(189, 189, 189);" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

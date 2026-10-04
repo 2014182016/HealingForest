@@ -1,0 +1,58 @@
+.VCurveField {
+    height: 20px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VCurveField > Label {
+    width: 35%;
+    min-width: 35%;
+    font-size: 12px;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    margin: 0;
+    padding: 0;
+    }
+
+.child .VCurveField > Label {
+    padding-left: 6px;
+    font-size: 12px;
+    width: 40%;
+    min-width: 40%;
+}
+
+.VCurveField > VisualElement {
+    width: 65%;
+    min-width: 65%;
+    height: 18px;
+    justify-content: flex-start;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-radius: 3px;
+    border-width: 1px;
+    font-size: 12px;
+    color: var(--text-primary-default);
+}
+
+VCurveField:hover > VisualElement {
+    border-color: var(--primary-hover);
+}
+
+.override .VCurveField {
+    border-color: var(--secondary-hover);
+}
+
+VCurveField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+VCurveField:focus > VisualElement {
+    border-color: var(--secondary-hover);
+}

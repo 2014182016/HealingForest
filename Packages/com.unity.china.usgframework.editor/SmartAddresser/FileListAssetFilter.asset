@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1632805034, guid: 44a8260e2fc8dc44895c012b0a35722e, type: 3}
+  m_Name: FileListAssetFilter
+  m_EditorClassIdentifier: 
+  _entries:
+  - Key: 17aee48eefaaab9458803a8fee3d753f
+    AssetPaths:
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/PaletteIcons/ItemE_Bat.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/PaletteIcons/ItemE_Sprint_Royal.png
+  - Key: c103250218bb5d942ac6cedbebf6c948
+    AssetPaths:
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Item_Rod_01_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Item_Rod_02_No_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Item_Rod_03_Un_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Item_Rod_04_Un_Icon.png
+    - Packages/com.vulcanus.gameframework/Templates/Fishing/MyAssets/Sprite/UI_Icon_Goods_Fish.png
+  - Key: 2923c43221dbebd4ab3295d94d95bbf7
+    AssetPaths:
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_Carp.prefab
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_Clownfish.prefab
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_Mackerel.prefab
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_Runner.prefab
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_Snakeshark.prefab
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_Squid.prefab
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_Whitebass.prefab
+    - Packages/com.v.assetbox.resources/General/Props/ModelProps/Animals/Fish_YellowJack.prefab
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S1_Co_Carp_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S1_Co_Whitebass_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S1_Ra_Runner_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S1_Un_Mackere_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S1_Un_Squid_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S2_Ep_Snakeshark_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S2_Ra_Clownfish_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/S2_Ra_YellowJack_Icon.png
+  - Key: aa2c3d5448ab644478f16a4202851df2
+    AssetPaths:
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Audios/BGM/BGM_PenguinFish_A.wav
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Audios/BGM/BGM_PenguinFish_B.wav
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Audios/BGM/BGM_PenguinFish_C.wav
+  - Key: fc3c41b41eb4a674ba4dc05ea5192956
+    AssetPaths:
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/AnimalSnackSyrup_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Bow_Bronze_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Bow_Iron_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/TwoHSpear_Bronze_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/TwoHSpear_Iron_Icon.png
+  - Key: d51955282984dae4bbdc72aecd605629
+    AssetPaths:
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/AnimalSnackSyrup_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Bow_Bronze_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/Bow_Iron_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/TwoHSpear_Bronze_Icon.png
+    - Packages/com.v.assetbox.resources/Official/Rawresources/Sprites/UI/TwoHSpear_Iron_Icon.png

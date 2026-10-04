@@ -1,0 +1,22 @@
+---@class #SCRIPTNAME#: MetaTables
+local this = __CREATOR__.new()
+
+---@type sg.ServiceApi
+local serviceApi
+---@type sg.ScriptObject
+local scriptObject
+
+this.AutoStart = __EX_VARIABLE__.bool(true)
+
+function this.OnStart()
+    serviceApi = this.serviceApi
+    scriptObject = this.scriptObject
+end
+
+---@param deltaTime number
+function this.OnUpdate(deltaTime)
+end
+
+function this.OnDestroy()
+end
+

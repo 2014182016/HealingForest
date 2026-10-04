@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/PackingWindow.uss?fileID=7433441132597879392&amp;guid=5c1f903813049a44fb32a9f2346060ee&amp;type=3#PackingWindow" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <ui:VisualElement name="Top" class="background" style="flex-grow: 1; height: 100%; min-height: 100%;">
+        <VulcanusEditor.ExtendEditor.VLabel tabindex="-1" text="Label" name="HeadText" class="HeadText" />
+        <ui:VisualElement name="Head" class="HeadBackground" style="flex-direction: row;">
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.all" name="All" style="margin-right: 6px;" />
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.none" name="Noen" />
+        </ui:VisualElement>
+        <ui:VisualElement name="VisualElement" style="flex-grow: 1; height: 100%;">
+            <ui:ScrollView name="Custom" class="ScrollView" style="visibility: visible; overflow: visible; min-height: 10%; height: 100%;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="VisualElement" class="RunButtonBackground" style="flex-direction: row; justify-content: flex-end; min-height: 35px;">
+            <ui:VisualElement name="VisualElement" style="flex-grow: 1;">
+                <VulcanusEditor.ExtendEditor.VLabel tabindex="-1" text="Label" name="Version" />
+            </ui:VisualElement>
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.cancel" name="CancelBT" style="margin-right: 6px;" />
+            <VulcanusEditor.ExtendEditor.VButton text="editor.common.import" name="RunBT" class="Secondary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/DataTableEditorWindow.uss?fileID=7433441132597879392&amp;guid=511e71a837da5f74a9c2a3ac0d10e4c6&amp;type=3#DataTableEditorWindow" />
+    <ui:VisualElement class="datatable-add-popup-content">
+        <VulcanusEditor.ExtendEditor.VIntegerField name="count-field" value="1" class="datatable-add-popup-count" />
+        <VulcanusEditor.ExtendEditor.VButton name="btn-add" text="Add" class="datatable-add-popup-button" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,1606 @@
+version: 0.1
+types:
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/Mathf.lua
+  Mathf:
+    codeType: class
+    members:
+      PI:
+        type: number
+      Deg2Rad:
+        type: number
+      Rad2Deg:
+        type: number
+      Infinity:
+        type: number
+      NegativeInfinity:
+        type: number
+      Epsilon:
+        type: number
+    methods:
+      - name: Abs
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Acos
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Asin
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Atan
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+        return:
+          type: number
+      - name: Atan2
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+        return:
+          type: number
+      - name: Ceil
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: integer
+      - name: Cos
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Sin
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Exp
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Floor
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: integer
+      - name: Max
+        static: true
+        parameters:
+          x:
+            type: number
+          ...:
+            type: number
+        return:
+          type: number
+      - name: Min
+        static: true
+        parameters:
+          x:
+            type: number
+          ...:
+            type: number
+        return:
+          type: number
+      - name: Pow
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+        return:
+          type: number
+      - name: Sqrt
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Tan
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Deg
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Rad
+        static: true
+        parameters:
+          x:
+            type: number
+        return:
+          type: number
+      - name: Random
+        static: true
+        parameters:
+          m:
+            type: integer
+          n:
+            type: integer
+        return:
+          type: integer
+      - name: Approximately
+        static: true
+        parameters:
+          a:
+            type: number
+          b:
+            type: number
+        return:
+          type: boolean
+      - name: Clamp
+        static: true
+        parameters:
+          value:
+            type: number
+          min:
+            type: number
+          max:
+            type: number
+        return:
+          type: number
+      - name: Clamp01
+        static: true
+        parameters:
+          value:
+            type: number
+        return:
+          type: number
+      - name: DeltaAngle
+        static: true
+        parameters:
+          current:
+            type: number
+          target:
+            type: number
+        return:
+          type: number
+      - name: Gamma
+        static: true
+        parameters:
+          value:
+            type: number
+          absmax:
+            type: number
+          gamma:
+            type: number
+        return:
+          type: number
+      - name: InverseLerp
+        static: true
+        parameters:
+          from:
+            type: number
+          to:
+            type: number
+          value:
+            type: number
+        return:
+          type: number
+      - name: Lerp
+        static: true
+        parameters:
+          from:
+            type: number
+          to:
+            type: number
+          t:
+            type: number
+        return:
+          type: number
+      - name: LerpAngle
+        static: true
+        parameters:
+          a:
+            type: number
+          b:
+            type: number
+          t:
+            type: number
+        return:
+          type: number
+      - name: LerpUnclamped
+        static: true
+        parameters:
+          a:
+            type: number
+          b:
+            type: number
+          t:
+            type: number
+        return:
+          type: number
+      - name: MoveTowards
+        static: true
+        parameters:
+          current:
+            type: number
+          target:
+            type: number
+          maxDelta:
+            type: number
+        return:
+          type: number
+      - name: MoveTowardsAngle
+        static: true
+        parameters:
+          current:
+            type: number
+          target:
+            type: number
+          maxDelta:
+            type: number
+        return:
+          type: number
+      - name: PingPong
+        static: true
+        parameters:
+          t:
+            type: number
+          length:
+            type: number
+        return:
+          type: number
+      - name: Round
+        static: true
+        parameters:
+          num:
+            type: number
+        return:
+          type: integer
+      - name: Sign
+        static: true
+        parameters:
+          num:
+            type: number
+        return:
+          type: integer
+      - name: SmoothStep
+        static: true
+        parameters:
+          from:
+            type: number
+          to:
+            type: number
+          t:
+            type: number
+        return:
+          type: number
+      - name: HorizontalAngle
+        static: true
+        parameters:
+          dir:
+            type: sg.Vector3
+        return:
+          type: number
+      - name: IsNan
+        static: true
+        parameters:
+          number:
+            type: number
+        return:
+          type: boolean
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/Time.lua
+  Time:
+    codeType: class
+    members:
+      deltaTime:
+        type: number
+        description: 현재 Lua 시간 갱신의 배율 적용 간격입니다.
+      unscaledDeltaTime:
+        type: number
+        description: 시간 배율을 제외한 Lua 프레임 갱신 간격입니다.
+      fixedDeltaTime:
+        type: number
+        description: 고정 시간 갱신의 간격입니다.
+      maximumDeltaTime:
+        type: number
+        description: Unity 시간 갱신에 적용하는 최대 프레임 간격 설정입니다.
+      time:
+        type: number
+        description: Lua 시간 갱신에서 누적한 배율 적용 시간입니다.
+      unscaledTime:
+        type: number
+        description: Lua 시간 갱신에서 누적한 배율 미적용 시간입니다.
+      fixedTime:
+        type: number
+        description: Lua 고정 시간 갱신에서 누적한 시간입니다.
+      realtimeSinceStartup:
+        type: number
+        description: 시작 시 Unity 값으로 초기화하고 배율 미적용 간격으로 갱신하는 경과 시간입니다.
+      timeSinceLevelLoad:
+        type: number
+        description: Lua 시간 캐시에 저장된 레벨 로드 기준 경과 시간입니다.
+      timeScale:
+        type: number
+        description: 현재 앱의 Unity 시간 진행 배율 설정입니다.
+      frameCount:
+        type: number
+        description: Lua 시간 갱신에 맞춰 증가하는 프레임 수입니다.
+      captureFramerate:
+        type: number
+        description: Unity 캡처 프레임률 설정입니다. 실제 FPS 측정값이 아닙니다.
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Ray.lua
+  sg.Ray:
+    codeType: class
+    members:
+      origin:
+        type: sg.Vector3
+      direction:
+        type: sg.Vector3
+    methods:
+      - name: New
+        static: true
+        parameters:
+          direction:
+            type: sg.Vector3
+          origin:
+            type: sg.Vector3
+        return:
+          type: sg.Ray
+      - name: GetPoint
+        return:
+          type: sg.Vector3
+      - name: Get
+        return:
+          type: number
+          type2: number
+          type3: number
+          type4: number
+          type5: number
+          type6: number
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.RaycastHit.lua
+  sg.RaycastHit:
+    codeType: class
+    members:
+      collider:
+        type: sg.Collider
+      distance:
+        type: number
+      normal:
+        type: sg.Vector3
+      point:
+        type: sg.Vector3
+      rigidbody:
+        type: sg.Rigidbody
+      transform:
+        type: sg.Transform
+    methods:
+      - name: New
+        static: true
+        parameters:
+          collider:
+            type: sg.Collider
+          distance:
+            type: number
+          normal:
+            type: sg.Vector3
+          point:
+            type: sg.Vector3
+          rigidbody:
+            type: sg.Rigidbody
+          transform:
+            type: sg.Transform
+        return:
+          type: sg.RaycastHit
+      - name: Init
+        parameters:
+          collider:
+            type: sg.Collider
+          distance:
+            type: number
+          normal:
+            type: sg.Vector3
+          point:
+            type: sg.Vector3
+          rigidbody:
+            type: sg.Rigidbody
+          transform:
+            type: sg.Transform
+      - name: Get
+        return:
+          type: sg.Collider
+          type2: number
+          type3: sg.Vector3
+          type4: sg.Vector3
+          type5: sg.Rigidbody
+          type6: sg.Transform
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/Plane.lua
+  Plane:
+    codeType: class
+    members:
+      normal:
+        type: sg.Vector3
+      distance:
+        type: number
+    methods:
+      - name: New
+        static: true
+        parameters:
+          normal:
+            type: sg.Vector3
+          distance:
+            type: number
+        return:
+          type: Plane
+      - name: Get
+        return:
+          type: sg.Vector3
+          type2: number
+      - name: Raycast
+        parameters:
+          ray:
+            type: sg.Ray
+        return:
+          type: boolean
+          type2: number
+      - name: SetNormalAndPosition
+        parameters:
+          inNormal:
+            type: sg.Vector3
+          inPoint:
+            type: sg.Vector3
+      - name: Set3Points
+        parameters:
+          a:
+            type: sg.Vector3
+          b:
+            type: sg.Vector3
+          v:
+            type: sg.Vector3
+      - name: GetDistanceToPoint
+        parameters:
+          inPt:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: GetSide
+        parameters:
+          inPt:
+            type: sg.Vector3
+        return:
+          type: boolean
+      - name: SameSize
+        parameters:
+          inPt0:
+            type: sg.Vector3
+          inPt1:
+            type: sg.Vector3
+        return:
+          type: boolean
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Bounds.lua
+  sg.Bounds:
+    codeType: class
+    members:
+      center:
+        type: sg.Vector3
+      extents:
+        type: sg.Vector3
+      size:
+        type: sg.Vector3
+      min:
+        type: sg.Vector3
+      max:
+        type: sg.Vector3
+    methods:
+      - name: New
+        static: true
+        parameters:
+          center:
+            type: sg.Vector3
+          size:
+            type: sg.Vector3
+        return:
+          type: sg.Bounds
+      - name: Get
+        return:
+          type: sg.Vector3
+          type2: sg.Vector3
+      - name: GetSize
+        return:
+          type: sg.Vector3
+      - name: SetSize
+        parameters:
+          value:
+            type: sg.Vector3
+      - name: GetMin
+        return:
+          type: sg.Vector3
+      - name: SetMin
+        parameters:
+          value:
+            type: sg.Vector3
+      - name: GetMax
+        return:
+          type: sg.Vector3
+      - name: SetMax
+        parameters:
+          value:
+            type: sg.Vector3
+      - name: SetMinMax
+        parameters:
+          min:
+            type: sg.Vector3
+          max:
+            type: sg.Vector3
+      - name: Encapsulate
+        parameters:
+          point:
+            type: sg.Vector3
+      - name: Expand
+        parameters:
+          amount:
+            type: number
+      - name: Expand
+        parameters:
+          amount:
+            type: sg.Vector3
+      - name: Intersects
+        parameters:
+          bounds:
+            type: sg.Bounds
+        return:
+          type: boolean
+      - name: Contains
+        parameters:
+          p:
+            type: sg.Vector3
+        return:
+          type: boolean
+      - name: IntersectRay
+        parameters:
+          ray:
+            type: sg.Ray
+        return:
+          type: boolean
+          type2: number
+      - name: ClosestPoint
+        parameters:
+          point:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+          type2: number
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Color.lua
+  sg.Color:
+    codeType: class
+    members:
+      "[1]":
+        type: number
+      "[2]":
+        type: number
+      "[3]":
+        type: number
+      "[4]":
+        type: number
+      r:
+        type: number
+      g:
+        type: number
+      b:
+        type: number
+      a:
+        type: number
+      red:
+        type: sg.Color
+      green:
+        type: sg.Color
+      blue:
+        type: sg.Color
+      white:
+        type: sg.Color
+      black:
+        type: sg.Color
+      yellow:
+        type: sg.Color
+      cyan:
+        type: sg.Color
+      magenta:
+        type: sg.Color
+      gray:
+        type: sg.Color
+      clear:
+        type: sg.Color
+    methods:
+      - name: New
+        static: true
+        parameters:
+          r:
+            type: number
+          g:
+            type: number
+          b:
+            type: number
+          a:
+            type: number
+        return:
+          type: sg.Color
+      - name: Set
+        parameters:
+          r:
+            type: number
+          g:
+            type: number
+          b:
+            type: number
+          a:
+            type: number
+      - name: Get
+        return:
+          type: number
+          type2: number
+          type3: number
+          type4: number
+      - name: Equals
+        parameters:
+          other:
+            type: sg.Color
+        return:
+          type: boolean
+      - name: Lerp
+        static: true
+        parameters:
+          a:
+            type: sg.Color
+          b:
+            type: sg.Color
+          t:
+            type: number
+        return:
+          type: sg.Color
+      - name: LerpUnclamped
+        static: true
+        parameters:
+          a:
+            type: sg.Color
+          b:
+            type: sg.Color
+          t:
+            type: number
+        return:
+          type: sg.Color
+      - name: HSVToRGB
+        static: true
+        parameters:
+          H:
+            type: number
+          S:
+            type: number
+          V:
+            type: number
+          hdr:
+            type: boolean
+        return:
+          type: sg.Color
+      - name: GrayScale
+        static: true
+        parameters:
+          a:
+            type: sg.Color
+        return:
+          type: sg.Color
+
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Vector2.lua
+  sg.Vector2:
+    codeType: class
+    members:
+      "[1]":
+        type: number
+      "[2]":
+        type: number
+      x:
+        type: number
+      y:
+        type: number
+      up:
+        type: sg.Vector2
+      right:
+        type: sg.Vector2
+      zero:
+        type: sg.Vector2
+      one:
+        type: sg.Vector2
+      magnitude:
+        type: number
+      sqrMagnitude:
+        type: number
+      normalized:
+        type: sg.Vector2
+    methods:
+      - name: New
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+        return:
+          type: sg.Vector2
+      - name: Set
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+      - name: Get
+        return:
+          type: number
+          type2: number
+      - name: Clone
+        return:
+          type: sg.Vector2
+      - name: SqrMagnitude
+        return:
+          type: number
+      - name: Normalize
+        static: true
+        parameters:
+          v:
+            type: sg.Vector2
+        return:
+          type: sg.Vector2
+      - name: SetNormalize
+        return:
+          type: sg.Vector2
+      - name: Dot
+        static: true
+        parameters:
+          lhs:
+            type: sg.Vector2
+          rhs:
+            type: sg.Vector2
+        return:
+          type: number
+      - name: Angle
+        static: true
+        parameters:
+          from:
+            type: sg.Vector2
+          to:
+            type: sg.Vector2
+        return:
+          type: number
+      - name: Magnitude
+        static: true
+        parameters:
+          v:
+            type: sg.Vector2
+        return:
+          type: number
+      - name: Reflect
+        static: true
+        parameters:
+          dir:
+            type: sg.Vector2
+          normal:
+            type: sg.Vector2
+        return:
+          type: sg.Vector2
+      - name: Distance
+        static: true
+        parameters:
+          a:
+            type: sg.Vector2
+          b:
+            type: sg.Vector2
+        return:
+          type: number
+      - name: Lerp
+        static: true
+        parameters:
+          a:
+            type: sg.Vector2
+          b:
+            type: sg.Vector2
+          t:
+            type: number
+        return:
+          type: sg.Vector2
+      - name: LerpUnclamped
+        static: true
+        parameters:
+          a:
+            type: sg.Vector2
+          b:
+            type: sg.Vector2
+          t:
+            type: number
+      - name: MoveTowards
+        static: true
+        parameters:
+          current:
+            type: sg.Vector2
+          target:
+            type: sg.Vector2
+          maxDistanceDelta:
+            type: number
+      - name: ClampMagnitude
+        static: true
+        parameters:
+          v:
+            type: sg.Vector2
+          maxLength:
+            type: number
+      - name: SmoothDamp
+        static: true
+        parameters:
+          current:
+            type: sg.Vector2
+          target:
+            type: sg.Vector2
+          Velocity:
+            type: sg.Vector2
+          smoothTime:
+            type: number
+          maxSpeed:
+            type: number
+          deltaTime:
+            type: number
+        return:
+          type: sg.Vector2
+          type2: number
+      - name: Max
+        static: true
+        parameters:
+          a:
+            type: sg.Vector2
+          b:
+            type: sg.Vector2
+      - name: Min
+        static: true
+        parameters:
+          a:
+            type: sg.Vector2
+          b:
+            type: sg.Vector2
+      - name: Scale
+        static: true
+        parameters:
+          a:
+            type: sg.Vector2
+          b:
+            type: sg.Vector2
+      - name: Div
+        parameters:
+          d:
+            type: number
+        return:
+          type: sg.Vector2
+      - name: Mul
+        parameters:
+          d:
+            type: number
+        return:
+          type: sg.Vector2
+      - name: Add
+        parameters:
+          b:
+            type: sg.Vector2
+        return:
+          type: sg.Vector2
+      - name: Sub
+        parameters:
+          b:
+            type: sg.Vector2
+        return:
+          type: sg.Vector2
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Vector3.lua
+  sg.Vector3:
+    codeType: class
+    members:
+      "[1]":
+        type: number
+      "[2]":
+        type: number
+      "[3]":
+        type: number
+      x:
+        type: number
+      y:
+        type: number
+      z:
+        type: number
+      up:
+        type: sg.Vector3
+      down:
+        type: sg.Vector3
+      right:
+        type: sg.Vector3
+      left:
+        type: sg.Vector3
+      forward:
+        type: sg.Vector3
+      back:
+        type: sg.Vector3
+      zero:
+        type: sg.Vector3
+      one:
+        type: sg.Vector3
+      magnitude:
+        type: number
+      normalized:
+        type: sg.Vector3
+      sqrMagnitude:
+        type: number
+    methods:
+      - name: New
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: Set
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+      - name: Get
+        return:
+          type: number
+          type2: number
+          type3: number
+      - name: Clone
+        return:
+          type: sg.Vector3
+      - name: Distance
+        static: true
+        parameters:
+          va:
+            type: sg.Vector3
+          vb:
+            type: sg.Vector3
+        return:
+          type: number
+      - name: Dot
+        static: true
+        parameters:
+          lhs:
+            type: sg.Vector3
+          rhs:
+            type: sg.Vector3
+        return:
+          type: number
+      - name: Lerp
+        static: true
+        parameters:
+          from:
+            type: sg.Vector3
+          to:
+            type: sg.Vector3
+          t:
+            type: number
+      - name: Magnitude
+        return:
+          type: number
+      - name: Max
+        static: true
+        parameters:
+          lhs:
+            type: sg.Vector3
+          rhs:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: Min
+        static: true
+        parameters:
+          lhs:
+            type: sg.Vector3
+          rhs:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: Normalize
+        static: true
+        parameters:
+          v:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: SetNormalize
+        return:
+          type: sg.Vector3
+      - name: SqrMagnitude
+        return:
+          type: number
+      - name: Angle
+        static: true
+        parameters:
+          from:
+            type: sg.Vector3
+          to:
+            type: sg.Vector3
+        return:
+          type: number
+      - name: ClampMagnitude
+        parameters:
+          maxLength:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: OrthoNormalize
+        parameters:
+          va:
+            type: sg.Vector3
+          vb:
+            type: sg.Vector3
+          vc:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+          type2: sg.Vector3
+          type3: sg.Vector3
+      - name: MoveTowards
+        static: true
+        parameters:
+          current:
+            type: sg.Vector3
+          target:
+            type: sg.Vector3
+          maxDistanceDelta:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: RotateTowards
+        static: true
+        parameters:
+          current:
+            type: sg.Vector3
+          target:
+            type: sg.Vector3
+          maxRadiansDelta:
+            type: number
+          maxMagnitudeDelta:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: SmoothDamp
+        static: true
+        parameters:
+          current:
+            type: sg.Vector3
+          target:
+            type: sg.Vector3
+          currentVelocity:
+            type: sg.Vector3
+          smoothTime:
+            type: number
+        return:
+          type: sg.Vector3
+          type2: sg.Vector3
+      - name: Scale
+        static: true
+        parameters:
+          a:
+            type: sg.Vector3
+          b:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: Cross
+        static: true
+        parameters:
+          lhs:
+            type: sg.Vector3
+          rhs:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: Equals
+        parameters:
+          other:
+            type: sg.Vector3
+        return:
+          type: boolean
+      - name: Reflect
+        static: true
+        parameters:
+          inDirection:
+            type: sg.Vector3
+          inNormal:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: Project
+        static: true
+        parameters:
+          vector:
+            type: sg.Vector3
+          onNormal:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: ProjectOnPlane
+        static: true
+        parameters:
+          vector:
+            type: sg.Vector3
+          planeNormal:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: Slerp
+        static: true
+        parameters:
+          from:
+            type: sg.Vector3
+          to:
+            type: sg.Vector3
+          t:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: Mul
+        parameters:
+          q:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: Div
+        parameters:
+          d:
+            type: number
+        return:
+          type: sg.Vector3
+      - name: Add
+        parameters:
+          vb:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: Sub
+        parameters:
+          vb:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3
+      - name: MulQuat
+        parameters:
+          quat:
+            type: sg.Quaternion
+        return:
+          type: sg.Vector3
+      - name: AngleAroundAxis
+        static: true
+        parameters:
+          from:
+            type: sg.Vector3
+          to:
+            type: sg.Vector3
+          axis:
+            type: sg.Vector3
+        return:
+          type: number
+
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Vector4.lua
+  sg.Vector4:
+    codeType: class
+    members:
+      "[1]":
+        type: number
+      "[2]":
+        type: number
+      "[3]":
+        type: number
+      "[4]":
+        type: number
+      x:
+        type: number
+      y:
+        type: number
+      z:
+        type: number
+      w:
+        type: number
+      zero:
+        type: sg.Vector4
+      one:
+        type: sg.Vector4
+      magnitude:
+        type: number
+      sqrMagnitude:
+        type: number
+      normalized:
+        type: sg.Vector4
+    methods:
+      - name: New
+        static: true
+        parameters:
+          w:
+            type: number
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+        return:
+          type: sg.Vector4
+      - name: Set
+        parameters:
+          w:
+            type: number
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+      - name: Get
+        return:
+          type: number
+          type2: number
+          type3: number
+          type4: number
+      - name: Lerp
+        static: true
+        parameters:
+          from:
+            type: sg.Vector4
+          to:
+            type: sg.Vector4
+          t:
+            type: number
+        return:
+          type: sg.Vector4
+      - name: MoveTowards
+        static: true
+        parameters:
+          current:
+            type: sg.Vector4
+          target:
+            type: sg.Vector4
+          maxDistanceDelta:
+            type: number
+        return:
+          type: sg.Vector4
+      - name: Scale
+        static: true
+        parameters:
+          a:
+            type: sg.Vector4
+          b:
+            type: sg.Vector4
+        return:
+          type: sg.Vector4
+      - name: SetScale
+        parameters:
+          scale:
+            type: sg.Vector4
+      - name: Normalize
+        static: true
+        parameters:
+          v:
+            type: sg.Vector4
+        return:
+          type: sg.Vector4
+      - name: SetNormalize
+        return:
+          type: sg.Vector4
+      - name: Div
+        parameters:
+          d:
+            type: number
+        return:
+          type: sg.Vector4
+      - name: Mul
+        parameters:
+          d:
+            type: number
+        return:
+          type: sg.Vector4
+      - name: Add
+        parameters:
+          b:
+            type: sg.Vector4
+        return:
+          type: sg.Vector4
+      - name: Sub
+        parameters:
+          b:
+            type: sg.Vector4
+        return:
+          type: sg.Vector4
+      - name: Dot
+        static: true
+        parameters:
+          a:
+            type: sg.Vector4
+          b:
+            type: sg.Vector4
+        return:
+          type: number
+      - name: Project
+        static: true
+        parameters:
+          a:
+            type: sg.Vector4
+          b:
+            type: sg.Vector4
+        return:
+          type: sg.Vector4
+      - name: Distance
+        static: true
+        parameters:
+          a:
+            type: sg.Vector4
+          b:
+            type: sg.Vector4
+        return:
+          type: number
+      - name: Magnitude
+        static: true
+        parameters:
+          a:
+            type: sg.Vector4
+        return:
+          type: number
+      - name: SqrMagnitude
+        static: true
+        parameters:
+          a:
+            type: sg.Vector4
+        return:
+          type: number
+      - name: Min
+        static: true
+        parameters:
+          lhs:
+            type: sg.Vector4
+          rhs:
+            type: sg.Vector4
+        return:
+          type: sg.Vector4
+      - name: Max
+        static: true
+        parameters:
+          lhs:
+            type: sg.Vector4
+          rhs:
+            type: sg.Vector4
+        return:
+          type: sg.Vector4
+
+  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Quaternion.lua
+  sg.Quaternion:
+    codeType: class
+    members:
+      "[1]":
+        type: number
+      "[2]":
+        type: number
+      "[3]":
+        type: number
+      "[4]":
+        type: number
+      x:
+        type: number
+      y:
+        type: number
+      z:
+        type: number
+      w:
+        type: number
+      identity:
+        type: sg.Quaternion
+      eulerAngles:
+        type: sg.Vector3
+    methods:
+      - name: New
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+          w:
+            type: number
+        return:
+          type: sg.Quaternion
+      - name: Set
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+          w:
+            type: number
+      - name: Clone
+        return:
+          type: sg.Quaternion
+      - name: Get
+        return:
+          type: number
+          type2: number
+          type3: number
+          type4: number
+      - name: Dot
+        static: true
+        parameters:
+          a:
+            type: sg.Quaternion
+          b:
+            type: sg.Quaternion
+        return:
+          type: number
+      - name: Angle
+        static: true
+        parameters:
+          a:
+            type: sg.Quaternion
+          b:
+            type: sg.Quaternion
+        return:
+          type: number
+      - name: AngleAxis
+        static: true
+        parameters:
+          angle:
+            type: number
+          axis:
+            type: sg.Vector3
+        return:
+          type: sg.Quaternion
+      - name: Equals
+        static: true
+        parameters:
+          a:
+            type: sg.Quaternion
+          b:
+            type: sg.Quaternion
+        return:
+          type: boolean
+      - name: Euler
+        static: true
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+        return:
+          type: sg.Quaternion
+      - name: SetEuler
+        parameters:
+          x:
+            type: number
+          y:
+            type: number
+          z:
+            type: number
+        return:
+          type: sg.Quaternion
+      - name: Normalize
+        static: true
+        return:
+          type: sg.Quaternion
+      - name: SetNormalize
+      - name: FromToRotation
+        static: true
+        parameters:
+          from:
+            type: sg.Vector3
+          to:
+            type: sg.Vector3
+        return:
+          type: sg.Quaternion
+      - name: SetFromToRotation
+        parameters:
+          from:
+            type: sg.Vector3
+          tp:
+            type: sg.Vector3
+        return:
+          type: sg.Quaternion
+      - name: Inverse
+        return:
+          type: sg.Quaternion
+      - name: Lerp
+        static: true
+        parameters:
+          q1:
+            type: sg.Quaternion
+          q2:
+            type: sg.Quaternion
+          t:
+            type: number
+        return:
+          type: sg.Quaternion
+      - name: LookRotation
+        static: true
+        parameters:
+          forward:
+            type: sg.Vector3
+          up:
+            type: sg.Vector3
+        return:
+          type: sg.Quaternion
+      - name: SetIdentity
+      - name: Slerp
+        static: true
+        parameters:
+          from:
+            type: sg.Quaternion
+          to:
+            type: sg.Quaternion
+          t:
+            type: number
+        return:
+          type: sg.Quaternion
+      - name: RotateTowards
+        static: true
+        parameters:
+          from:
+            type: sg.Quaternion
+          to:
+            type: sg.Quaternion
+          maxDegreesDelta:
+            type: number
+        return:
+          type: sg.Quaternion
+      - name: ToAngleAxis
+        static: true
+        return:
+          type: number
+          type2: sg.Vector3
+      - name: ToEulerAngles
+        return:
+          type: sg.Vector3
+      - name: Forward
+        return:
+          type: sg.Vector3
+      - name: MulVec3
+        parameters:
+          point:
+            type: sg.Vector3
+        return:
+          type: sg.Vector3

@@ -1,0 +1,53 @@
+.VToggle {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    width: auto;
+    font-size: 12px;
+    padding: 0;
+    margin: 0;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.VToggle > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    min-width: 35%;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin: 0;
+}
+
+.child .VToggle > Label {
+    padding-left: 21px;
+    width: 35%;
+    min-width: 35%;
+    padding: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 4px;
+}
+
+.VToggle > VisualElement {
+    width: 65%;
+    min-width: 65%;
+}
+
+.VToggle > VisualElement > #unity-checkmark {
+    margin-left: 10px;
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.override .VToggle {
+    border-color: var(--secondary-hover);
+}
+
+.VToggle:focus > Label {
+    color: var(--text-primary-default);
+}

@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="VisualElement" style="flex-direction: row; width: 100%; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; border-left-color: rgb(67, 67, 72); border-right-color: rgb(67, 67, 72); border-top-color: rgb(67, 67, 72); border-bottom-color: rgb(67, 67, 72); background-color: rgb(30, 30, 30); margin-top: 2px; margin-right: 0; margin-bottom: 2px; margin-left: 0; font-size: 12px; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px;">
+        <ui:VisualElement style="padding-top: 2px; padding-right: 2px; padding-bottom: 2px; padding-left: 2px; flex-grow: 1;">
+            <ui:VisualElement style="flex-direction: row; flex-grow: 1;">
+                <VulcanusEditor.ExtendEditor.VTextField picking-mode="Ignore" value="filler text" text="filler text" name="Name" label="editor.inputsetting.bindingname" style="flex-grow: 1;" />
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-direction: row; align-items: center;">
+                <VulcanusEditor.ExtendEditor.VLabel text="editor.inputsetting.path" style="width: 35%; padding-left: 16px;" />
+                <VulcanusEditor.ExtendEditor.VButton text="Button" name="Kind" style="width: 65%; padding-left: 11px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement style="flex-grow: 0; margin-left: 6px; margin-right: 6px; height: 95%; min-height: 95%; width: 1px; min-width: 1px; background-color: rgb(68, 68, 74);" />
+        <ui:VisualElement style="align-items: flex-end; justify-content: center;">
+            <ui:VisualElement name="Delete" style="width: 15px; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/delete.png?fileID=2800000&amp;guid=5b572d3c6466dde4ea17512d09af835b&amp;type=3#delete&quot;); align-items: auto; justify-content: flex-start; height: 15px;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

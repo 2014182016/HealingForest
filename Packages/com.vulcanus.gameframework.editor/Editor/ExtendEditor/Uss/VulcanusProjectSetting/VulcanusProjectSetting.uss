@@ -1,0 +1,25 @@
+#DataTab {
+    padding-top: 10px;
+    padding-left: 4px;
+    padding-right: 4px;
+    border-color: rgb(68, 68, 74);
+    border-right-width: 1px;
+}
+
+.VTab .VButton {
+    background-color: var(--surface-default);
+    margin: 0;
+    border-color: var(--surface-default);
+}
+
+.VTab .selected.VButton {
+    background-color: var(--primary-focus);
+    border-width: 0.5px;
+    border-color: var(--primary-border);
+}
+
+.VTab .VButton > #Label {
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+    flex-direction: row;
+}

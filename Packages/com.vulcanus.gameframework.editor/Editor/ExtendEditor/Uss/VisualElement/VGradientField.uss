@@ -1,0 +1,54 @@
+.VGradientField {
+    height: 20px;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VGradientField > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    min-width: 35%;
+    margin: 0;
+}
+
+.child .VGradientField > Label {
+    padding-left: 6px;
+    width: 35%;
+    min-width: 35%;
+    margin: 0;
+}
+
+.VGradientField > #unity-gradient-field__input {
+    width: 65%;
+    min-width: 65%;
+    height: 18px;
+    justify-content: flex-start;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-width: 1px;
+    border-radius: 2px;
+}
+
+.VGradientField:hover > #unity-gradient-field__input {
+    border-color: var(--primary-hover);
+}
+
+.override .VGradientField {
+    border-color: var(--primary-focushover);
+}
+
+.VGradientField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VGradientField:focus > #unity-gradient-field__input {
+    border-color: var(--secondary-hover);
+}

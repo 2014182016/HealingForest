@@ -1,0 +1,46 @@
+.titleItem {
+    flex-direction: row;
+    align-items: center;
+    -unity-font-style: bold;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 10px;
+    margin-bottom: 2px;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 18px;
+}
+
+.contentLayout {
+    padding-top: 6px;
+    padding-right: 6px;
+    padding-bottom: 15px;
+    padding-left: 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(54, 54, 54);
+}
+
+.small .VButton {
+    height: 18px;
+    min-height: 18px;
+    max-height: 18px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 1px;
+    margin-bottom: 1px;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    justify-content: center;
+}
+
+.VButtonRoot {
+    margin-right: 6px;
+}
+
+#unity-text-input {
+    background-color: rgb(30, 30, 30);
+}

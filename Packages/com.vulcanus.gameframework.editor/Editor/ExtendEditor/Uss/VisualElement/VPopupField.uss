@@ -1,0 +1,65 @@
+.VPopupField {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 12px;
+    width: 100%;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+    background-color: var(--tertiary-default);
+}
+
+.VPopupField > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    font-size: 12px;
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.child .VPopupField > Label {
+    padding-left: 6px;
+    width: 35%;
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.VPopupField > VisualElement {
+    width: 65%;
+    height: 18px;
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    border-radius: 10px;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+    border-bottom-left-radius: 2px;
+    min-width: 65%;
+}
+
+.VPopupField:hover > VisualElement {
+    border-color: var(--primary-hover);
+}
+
+.override .VPopupField {
+    border-color: var(--secondary-hover);
+}
+
+.VPopupField:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VPopupField:focus > VisualElement {
+    border-color: var(--secondary-hover);
+}

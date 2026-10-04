@@ -1,0 +1,12 @@
+/* ==================================
+ 윈도우에 들어가는 타이틀의 기본 디자인 스타일
+ 아래 속성값을 복사해서 사용
+===================================== */
+.titleItem {
+    flex-direction: row;
+    align-items: center;
+    height: 24px;
+    min-height: 24px;
+    font-size: 11px;
+    -unity-font-style: bold;
+}

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1687762474, guid: 6645f35736772dc418932d3b0515bf07, type: 3}
+  m_Name: LegacyGameModeToDefinitionApi
+  m_EditorClassIdentifier:
+  _sourceContractVersion: 0
+  _targetContractVersion: 1
+  _rules:
+  - _sourceSymbol: __EX_EVENT__
+    _replacementSymbol: sg.Event.new(...)
+    _message: 예전 이벤트 선언 API는 현재 런타임에서 제공되지 않습니다.
+    _severity: 0
+    _sourceComponentType: Lua Script
+    _sourceSerializedField: event declaration
+    _replacementWorkflow: this에 sg.Event.new로 이벤트를 선언하고 리스너 연결도 Lua 코드에서 유지하세요.
+    _fileExtensions: .lua
+  - _sourceSymbol: __EX_FUNCTION__
+    _replacementSymbol: function this.Name(...)
+    _message: 예전 노출 함수 메타데이터는 더 이상 창작자 호출 계약이 아닙니다.
+    _severity: 1
+    _sourceComponentType: Lua Script
+    _sourceSerializedField: exposed function declaration
+    _replacementWorkflow: 호출할 함수를 this에 직접 정의하고 prefab UComponentLBind 배선을 지원되는 Lua listener 또는 호출 API로 교체하세요.
+    _fileExtensions: .lua
+  - _sourceSymbol: __EX_VARIABLE__.vobject
+    _replacementSymbol: __EX_VARIABLE__.entity() / gameEntity() / uiGameObject()
+    _message: 범용 vobject 슬롯이 제거되었습니다. 직렬화 참조에 필요한 구체적인 Entity 타입을 선택해야 합니다.
+    _severity: 1
+    _sourceComponentType: Lua Script
+    _sourceSerializedField: exposed variable declaration
+    _replacementWorkflow: 실제 대상에 맞춰 entity, gameEntity, uiGameObject 중 하나를 선택하고 Inspector 할당을 다시 확인하세요.
+    _fileExtensions: .lua
+  - _sourceSymbol: __EX_VARIABLE__.penguinCharacter
+    _replacementSymbol: __EX_VARIABLE__.character()
+    _message: Penguin 전용 캐릭터 슬롯은 범용 Character 슬롯으로 교체되었습니다.
+    _severity: 2
+    _sourceComponentType: Lua Script
+    _sourceSerializedField: exposed variable declaration
+    _replacementWorkflow: 슬롯 빌더를 교체한 뒤 직렬화된 Character 참조를 다시 할당하거나 확인하세요.
+    _fileExtensions: .lua

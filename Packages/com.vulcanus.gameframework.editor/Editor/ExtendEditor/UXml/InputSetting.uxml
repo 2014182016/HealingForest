@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <ui:VisualElement style="flex-direction: row; justify-content: flex-start; flex-grow: 1; align-self: stretch; height: 100%; min-height: 0;">
+        <ui:VisualElement name="Left" style="width: 260px; min-width: 260px; flex-grow: 1; height: 100%; min-height: 0; border-right-color: rgb(68, 68, 74); border-right-width: 1px;">
+            <ui:VisualElement style="padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px; margin-bottom: 3px; min-height: 100px; height: 100px;">
+                <VulcanusEditor.ExtendEditor.VLabel text="editor.window.label.input.system_actions" display-tooltip-when-elided="true" name="SystemActions" style="-unity-font-style: bold; padding-right: 2px; padding-left: 2px; padding-top: 2px; padding-bottom: 2px; overflow: hidden;" />
+                <ui:ScrollView name="SystemActionList" style="flex-grow: 1; min-height: 50px; max-height: 100%; background-color: rgb(30, 30, 30);" />
+            </ui:VisualElement>
+            <ui:VisualElement name="VisualElement" style="padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px; margin-bottom: 3px; min-height: 180px; height: 180px; flex-grow: 0;">
+                <VulcanusEditor.ExtendEditor.VLabel text="editor.window.label.input.official_actions" display-tooltip-when-elided="true" name="OfficialActions" style="-unity-font-style: bold; padding-right: 2px; padding-left: 2px; padding-top: 2px; padding-bottom: 2px; overflow: hidden;" />
+                <ui:ScrollView name="OfficialActionList" style="flex-grow: 1; min-height: 100px; max-height: 100%; background-color: rgb(30, 30, 30);" />
+            </ui:VisualElement>
+            <ui:VisualElement style="border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px; flex-grow: 1; flex-shrink: 1; justify-content: space-around; flex-direction: column; min-height: 0;">
+                <VulcanusEditor.ExtendEditor.VLabel text="editor.window.label.input.additional_actions" display-tooltip-when-elided="true" name="AdditionalActrions" style="-unity-font-style: bold; padding-right: 2px; padding-left: 2px; padding-top: 2px; padding-bottom: 2px; overflow: hidden; height: 20px; min-height: 20px;" />
+                <ui:ScrollView name="AdditionalActrionList" style="flex-grow: 1; min-height: 0; background-color: rgb(30, 30, 30); justify-content: space-around;" />
+                <ui:VisualElement style="align-items: center; flex-shrink: 1; height: 24px; min-height: 24px;">
+                    <VulcanusEditor.ExtendEditor.VButton name="AddAction" csharp-type="VulcanusEditor.ExtendEditor.VButton" text="editor.window.button.input.add_actions" style="width: 100%; min-width: 80%; overflow: hidden;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="Right" style="align-items: stretch; width: 100%; flex-direction: column; align-self: stretch; flex-grow: 1; padding-top: 10px;">
+            <VulcanusEditor.ExtendEditor.VTextField picking-mode="Ignore" name="ActionName" label="editor.window.label.input.action_name" style="flex-direction: column; border-left-color: rgb(67, 67, 72); border-right-color: rgb(67, 67, 72); border-top-color: rgb(67, 67, 72); border-bottom-color: rgb(67, 67, 72); display: flex; visibility: visible;" />
+            <VulcanusEditor.ExtendEditor.VDropdownField name="ActionType" label="editor.window.label.input.action_type" />
+            <VulcanusEditor.ExtendEditor.VToggle name="IgnoreLock" label="editor.window.label.input.ignore_lock" />
+            <ui:ScrollView name="BindingList" style="min-height: 10px; width: 100%; align-self: center; padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; flex-grow: 1; margin-top: 6px; margin-bottom: 6px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="AddBinding" csharp-type="VulcanusEditor.ExtendEditor.VButton" text="editor.window.button.input.add_binding" style="width: 100%; overflow: hidden; margin-bottom: 6px;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,358 @@
+{
+  "Name": "Vulcanus.Doumi.Contracts",
+  "DllPath": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\build\\DLL\\Editor\\Vulcanus.Doumi.Contracts.dll",
+  "Files": [
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatResponseVariant.cs",
+      "OriginalGuid": "d5210415742e9d44dbcbeddff13cec05",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatResponseVariant",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatResponseVariant",
+      "FileID": 69321555
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatPolicyResult.cs",
+      "OriginalGuid": "282763c0a7c9fd044bd4848103e3af2e",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatPolicyResult",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatPolicyResult",
+      "FileID": -1309041790
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolExecutionSnapshot.cs",
+      "OriginalGuid": "bcdba6331cf54624a5d3cc09f317d83a",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolExecutionSnapshot",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolExecutionSnapshot",
+      "FileID": -824037322
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolRegistrySnapshot.cs",
+      "OriginalGuid": "5cada4555457a1b4b9afa5bb659bfd14",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolRegistrySnapshot",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolRegistrySnapshot",
+      "FileID": 554124905
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpListToolExecutionsRequest.cs",
+      "OriginalGuid": "51af0d3169214cfba538439eb460d5e8",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpListToolExecutionsRequest",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpListToolExecutionsRequest",
+      "FileID": -1130171883
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolResult.cs",
+      "OriginalGuid": "b3cd7e445f5d4ca3baedaad64a1f8075",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolResult",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolResult",
+      "FileID": 1673751098
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatStreamChunk.cs",
+      "OriginalGuid": "186da5a0c1af491489bdfa3adc19c862",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatStreamChunk",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatStreamChunk",
+      "FileID": 49129091
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatRequest.cs",
+      "OriginalGuid": "7bd4f59a577d9ea4cacc6f1e4894d328",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatRequest",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatRequest",
+      "FileID": 481452828
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatUsage.cs",
+      "OriginalGuid": "63803b5f94b49d543adf2c9cf6af16cd",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatUsage",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatUsage",
+      "FileID": 491077856
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatHistoryMessage.cs",
+      "OriginalGuid": "2c6155a501f6feb4194e03ca95f7a8fb",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatHistoryMessage",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatHistoryMessage",
+      "FileID": 1180240294
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpCancelToolCallRequest.cs",
+      "OriginalGuid": "61fc71f25c4b45a3a7d520fa215f8e36",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpCancelToolCallRequest",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpCancelToolCallRequest",
+      "FileID": -1189484312
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolCallOutputContract.cs",
+      "OriginalGuid": "3a131461bf5bfa542af6ec5147bbffb3",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolCallOutputContract",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolCallOutputContract",
+      "FileID": -1336695017
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpEndpointDocument.cs",
+      "OriginalGuid": "12191640c0fd43845b8634513d7fc6f4",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpEndpointDocument",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpEndpointDocument",
+      "FileID": 523370110
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatResponseVariantKinds.cs",
+      "OriginalGuid": "8e1ed6b6bb7740d880ab107ad74c820c",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatResponseVariantKinds",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatResponseVariantKinds",
+      "FileID": 215194230
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatLuaFileContext.cs",
+      "OriginalGuid": "fc9e9b6b92b121f439ff1deaf813e1c5",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatLuaFileContext",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatLuaFileContext",
+      "FileID": -1571861170
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolDescriptor.cs",
+      "OriginalGuid": "e8e058862b5547c9a46281bb35bf4925",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolDescriptor",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolDescriptor",
+      "FileID": -1625111735
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolResultMetadata.cs",
+      "OriginalGuid": "133ed1eaccbe4635b56d80bd211983f0",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolResultMetadata",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolResultMetadata",
+      "FileID": 967825852
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatStreamChunkTypes.cs",
+      "OriginalGuid": "f8573b64bcbba334889a139d62d0e01f",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatStreamChunkTypes",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatStreamChunkTypes",
+      "FileID": -1260878564
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\CodeModificationTelemetryEvent.cs",
+      "OriginalGuid": "16cf6dff289684c4fb359a8b1503162c",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "CodeModificationTelemetryEvent",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.CodeModificationTelemetryEvent",
+      "FileID": -875558143
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpInvokeToolResponse.cs",
+      "OriginalGuid": "ce3f3ffdd1f54291aff78587901f8723",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpInvokeToolResponse",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpInvokeToolResponse",
+      "FileID": 1776860067
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpGetToolDescriptorsResponse.cs",
+      "OriginalGuid": "80ca4582ac454e56b202d0ea727aa3b2",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpGetToolDescriptorsResponse",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpGetToolDescriptorsResponse",
+      "FileID": 351792345
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpInvokeToolRequest.cs",
+      "OriginalGuid": "a0e4618710d641daa027eac80aa9e770",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpInvokeToolRequest",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpInvokeToolRequest",
+      "FileID": 326754924
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpPingRequest.cs",
+      "OriginalGuid": "f9864bd0ed4f4b338aa1f3414fdde39c",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpPingRequest",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpPingRequest",
+      "FileID": 1973341365
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpPingResponse.cs",
+      "OriginalGuid": "765c039e90b9416483e55189e868821a",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpPingResponse",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpPingResponse",
+      "FileID": 961660375
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpIpcProtocol.cs",
+      "OriginalGuid": "4604284ab0b8415ebc5c36c41aa0bc3e",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpIpcProtocol",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpIpcProtocol",
+      "FileID": -1503730356
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\RollbackTelemetryEvent.cs",
+      "OriginalGuid": "1278d4c6c6628774bb739c661acb26f6",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "RollbackTelemetryEvent",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.RollbackTelemetryEvent",
+      "FileID": 1052156263
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpGetToolExecutionResponse.cs",
+      "OriginalGuid": "eca58fb3288f4c33bac887b800743469",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpGetToolExecutionResponse",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpGetToolExecutionResponse",
+      "FileID": -699072021
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpGetToolDescriptorsRequest.cs",
+      "OriginalGuid": "61f8324c107c47acb8dc16d2f8a5d1eb",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpGetToolDescriptorsRequest",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpGetToolDescriptorsRequest",
+      "FileID": -1420225786
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpListToolExecutionsResponse.cs",
+      "OriginalGuid": "ceff659674f44ae8ae8c5bac127dd5cf",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpListToolExecutionsResponse",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpListToolExecutionsResponse",
+      "FileID": 2060444789
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolResidualArtifact.cs",
+      "OriginalGuid": "f3f50c69968e48678b3495ac3d47a9cc",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolResidualArtifact",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolResidualArtifact",
+      "FileID": 349712040
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpGetToolExecutionRequest.cs",
+      "OriginalGuid": "22e66ebe147f4ff395949b3ae41ac00f",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpGetToolExecutionRequest",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpGetToolExecutionRequest",
+      "FileID": -426138990
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\CodeModificationLifecycleKinds.cs",
+      "OriginalGuid": "9a303253286d79844ac19e674cd6c310",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "CodeModificationLifecycleKinds",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.CodeModificationLifecycleKinds",
+      "FileID": 1843661012
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatResponse.cs",
+      "OriginalGuid": "5b63e017fa13ffc438afca6f2e4ecefa",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatResponse",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatResponse",
+      "FileID": -2002104956
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatStreamError.cs",
+      "OriginalGuid": "4a02337a6169dc94da7dea37be0d789a",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatStreamError",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatStreamError",
+      "FileID": -1801047468
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolError.cs",
+      "OriginalGuid": "51ffa0eac9a74c0d9f307d32400a4bf4",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolError",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolError",
+      "FileID": 1954996719
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpIpcError.cs",
+      "OriginalGuid": "0406d21bea2e46368b2887486afec12e",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpIpcError",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpIpcError",
+      "FileID": -1857715409
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolRecovery.cs",
+      "OriginalGuid": "3cf11cda9d55490c84b7c4376419f769",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolRecovery",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolRecovery",
+      "FileID": -677129677
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolCall.cs",
+      "OriginalGuid": "c66133a6ef734e74bd862039be804219",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolCall",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolCall",
+      "FileID": -1345421500
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpIpcEnvelope.cs",
+      "OriginalGuid": "c553ebd8c6ef452080d153af5f06e418",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpIpcEnvelope",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpIpcEnvelope",
+      "FileID": -288687537
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Ipc\\DoumiEditorMcpCancelToolCallResponse.cs",
+      "OriginalGuid": "84e9a6653e8e4ee9ad808fa75fd04f0a",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Ipc",
+      "ClassName": "DoumiEditorMcpCancelToolCallResponse",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Ipc.DoumiEditorMcpCancelToolCallResponse",
+      "FileID": 152988262
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Tools\\DoumiToolRecoveryCheckpoint.cs",
+      "OriginalGuid": "c36038541fbde234f888df8b2fac4479",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Tools",
+      "ClassName": "DoumiToolRecoveryCheckpoint",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Tools.DoumiToolRecoveryCheckpoint",
+      "FileID": -1630170091
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatRequestContext.cs",
+      "OriginalGuid": "b08b111c0df08cd48a394f4ab6dcbff0",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatRequestContext",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatRequestContext",
+      "FileID": 962539400
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\RollbackLifecycleKinds.cs",
+      "OriginalGuid": "11cd295893f62c44e8cfa4195f4632ff",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "RollbackLifecycleKinds",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.RollbackLifecycleKinds",
+      "FileID": -2082599409
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi.contracts\\Chat\\ChatCitation.cs",
+      "OriginalGuid": "0ae916c17a9e4214d8abecd53f13de2e",
+      "ClassNamespace": "Vulcanus.Doumi.Contracts.Chat",
+      "ClassName": "ChatCitation",
+      "ClassFullName": "Vulcanus.Doumi.Contracts.Chat.ChatCitation",
+      "FileID": 122572209
+    }
+  ]
+}

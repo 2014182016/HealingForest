@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement style="flex-direction: row; justify-content: space-between; padding-right: 6px; padding-left: 6px; align-items: center; margin-bottom: 2px; width: 100%; background-color: rgb(30, 30, 30); padding-top: 6px; padding-bottom: 6px; font-size: 12px; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px;">
+        <VulcanusEditor.ExtendEditor.VLabel text="editor.inputsetting.path" name="Name" style="width: 35%; padding-left: 16px;" />
+        <VulcanusEditor.ExtendEditor.VButton text="Button" name="Kind" style="width: 65%; padding-left: 11px;" />
+    </ui:VisualElement>
+</ui:UXML>

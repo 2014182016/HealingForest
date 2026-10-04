@@ -1,0 +1,107 @@
+.Vpopup {
+    flex-direction: column;
+    min-width: 100px;
+    min-height: 36px;
+    background-color: rgb(50, 50, 50);
+    padding: 2px;
+    border-width: 1px;
+    border-radius: 0;
+    border-color: rgb(85, 85, 85);
+    overflow: hidden;
+}
+
+.Vpopup-scrollView,
+.Vpopup-scrollView .unity-scroll-view__content-viewport,
+.Vpopup-scrollView .unity-scroll-view__content-and-vertical-scroll-container,
+.Vpopup-scrollView .unity-scroll-view__content-container {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.list {
+    width: auto;
+    height: 20px;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    color: var(--text-primary-default);
+}
+
+.list:hover {
+    background-color: var(--tertiary-hover);
+}
+
+.list:active:focus {
+    background-color: var(--primary-default);
+}
+
+.title .list > Label {
+    -unity-font-style: bold;
+    margin-left: 4px;
+}
+/* Item 최상위 */
+.rootItem {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: 24px;
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+.rootItem:hover {
+    background-color: rgb(58, 58, 58);
+}
+.rootItem:active {
+    background-color: rgb(129, 180, 255);
+}
+.rootItem.selected {
+    background-color: rgb(129, 180, 255);
+}
+
+.rootItem .text-item {
+    height: 26px;
+    max-height: 26px;
+    font-size: 12px;
+    min-width: 26px;
+    flex-grow: 1;
+    margin-left: 6px;
+    -unity-text-align: middle-left;
+}
+.rootItem .check-item {
+    width: 16px;
+    height: 16px;
+    max-height: 16px;
+    min-height: 16px;
+    margin-left: 10px;
+    -unity-text-align: middle-left;
+}
+
+.rootItem .title-item {
+    height: 26px;
+    max-height: 26px;
+    margin-left: 6px;
+    font-size: 12px;
+    -unity-font-style: bold;
+    min-width: 26px;
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+}
+
+.rootItem .divider-item {
+    width: 98%;
+    height: 0px;
+    margin-left: 2px;
+    border-top-width: 1px;
+    border-top-color: rgb(85, 85, 85);
+}
+
+.rootItem .Icon-item {
+    width: 16px;
+    height: 16px;
+    max-height: 16px;
+    min-height: 16px;
+    margin-left: 10px;
+    -unity-text-align: middle-left;
+}

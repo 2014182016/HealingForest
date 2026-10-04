@@ -1,0 +1,33 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/GameSetting/DataView.uss?fileID=7433441132597879392&amp;guid=980e51a8938c2a44bb620626a17e7035&amp;type=3#DataView" />
+    <ui:VisualElement name="Top" style="font-size: 11px;">
+        <ui:VisualElement name="TitleView" style="flex-grow: 1; background-color: rgba(59, 59, 67, 0); padding-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0;">
+            <ui:VisualElement name="TitleItem">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.datastore.title" parse-escape-sequences="true" display-tooltip-when-elided="true" name="TitleLabel" class="titleItem" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="ContentsView" style="flex-grow: 1; flex-direction: column; height: auto; flex-shrink: 1; align-items: flex-start; justify-content: flex-start; flex-wrap: nowrap;">
+            <VulcanusEditor.ExtendEditor.VButton name="ManageDataStoreButton" text="editor.window.button.game_setting_editor.datastore.manage" style="overflow: hidden; align-self: flex-start;" />
+            <ui:VisualElement name="UsageStorageView">
+                <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.datastore.usage_storage" parse-escape-sequences="true" display-tooltip-when-elided="true" name="UsageStorageLabel" class="TitleTextColor titleItem" />
+                <ui:VisualElement style="flex-grow: 1;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="contentLayout" style="flex-grow: 1; width: 100%; flex-direction: row; justify-content: flex-start;">
+                <ui:Label tabindex="-1" text="Total Size : " parse-escape-sequences="true" display-tooltip-when-elided="true" name="TotalUsageLabel" style="width: 180px; min-width: 180px; max-width: 180px;" />
+            </ui:VisualElement>
+            <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.datastore.dev" parse-escape-sequences="true" display-tooltip-when-elided="true" name="DevLabel" class="titleItem" />
+            <ui:VisualElement name="DevUsageView" class="contentLayout" style="flex-grow: 1; flex-direction: row; align-self: flex-start; width: 100%;">
+                <ui:Label tabindex="-1" text="Total Size : " parse-escape-sequences="true" display-tooltip-when-elided="true" name="TotalSizeLabel" class="DefaultTextColor" style="flex-shrink: 0; flex-grow: 0; align-items: stretch; align-self: flex-start; font-size: 12px; -unity-text-align: middle-left; width: 180px; min-width: 180px; max-width: 180px;" />
+                <ui:Label tabindex="-1" text="#Of Data Store : " parse-escape-sequences="true" display-tooltip-when-elided="true" name="DataStoreCountLabel" class="DefaultTextColor" style="flex-shrink: 0; flex-grow: 0; align-items: stretch; align-self: flex-start; font-size: 12px; -unity-text-align: middle-left; width: 180px; min-width: 180px; max-width: 180px;" />
+                <ui:Label tabindex="-1" text="#Of Key : " parse-escape-sequences="true" display-tooltip-when-elided="true" name="KeyCountLabel" class="DefaultTextColor" style="flex-shrink: 0; flex-grow: 0; align-items: stretch; align-self: flex-start; font-size: 12px; -unity-text-align: middle-left; width: 180px; min-width: 180px; max-width: 180px;" />
+            </ui:VisualElement>
+            <ui:Label tabindex="-1" text="editor.window.label.game_setting_editor.datastore.live" parse-escape-sequences="true" display-tooltip-when-elided="true" name="LiveLabel" class="titleItem" />
+            <ui:VisualElement name="LiveUsageView" class="contentLayout" style="flex-grow: 1; flex-direction: row; align-self: flex-start; width: 100%;">
+                <ui:Label tabindex="-1" text="Total Size : " parse-escape-sequences="true" display-tooltip-when-elided="true" name="TotalSizeLabel" class="DefaultTextColor" style="flex-shrink: 0; flex-grow: 0; align-items: stretch; align-self: flex-start; font-size: 12px; -unity-text-align: middle-left; width: 180px; min-width: 180px; max-width: 180px;" />
+                <ui:Label tabindex="-1" text="#Of Data Store : " parse-escape-sequences="true" display-tooltip-when-elided="true" name="DataStoreCountLabel" class="DefaultTextColor" style="flex-shrink: 0; flex-grow: 0; align-items: stretch; align-self: flex-start; font-size: 12px; -unity-text-align: middle-left; width: 180px; min-width: 180px; max-width: 180px;" />
+                <ui:Label tabindex="-1" text="#Of Key : " parse-escape-sequences="true" display-tooltip-when-elided="true" name="KeyCountLabel" class="DefaultTextColor" style="flex-shrink: 0; flex-grow: 0; align-items: stretch; align-self: flex-start; font-size: 12px; -unity-text-align: middle-left; width: 180px; min-width: 180px; max-width: 180px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

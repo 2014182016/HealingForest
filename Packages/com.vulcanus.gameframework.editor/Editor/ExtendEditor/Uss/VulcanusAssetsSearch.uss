@@ -1,0 +1,17 @@
+.VTab {
+}
+
+.VTab .VButtonRoot {
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+.VTab .selected.VButton {
+    background-color: var(--primary-focus);
+    border-color: var(--primary-border);
+    border-width: 1px;
+}
+
+.assetview {
+    background-color: var(--background-default);
+}

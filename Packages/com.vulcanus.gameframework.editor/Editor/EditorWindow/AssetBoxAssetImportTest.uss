@@ -1,0 +1,120 @@
+/* AssetBox Metadata Viewer 스타일 */
+
+.toolbar-label {
+    -unity-text-align: middle-left;
+    margin-left: 6px;
+    margin-right: 2px;
+}
+
+.refresh-button {
+    width: 70px;
+}
+
+/* 임시 테스트용 삭제 버튼 (파괴적 → 빨간 톤) */
+.test-clear-button {
+    margin-left: 6px;
+    color: rgb(230, 120, 120);
+    -unity-font-style: bold;
+}
+
+.category-dropdown {
+    width: 160px;
+}
+
+.managed-dropdown {
+    width: 140px;
+}
+
+.search-field {
+    width: 240px;
+}
+
+/* 외부 Asset 루트 설정 행: 고정 높이 안에서 [라벨][필드(flex)][Browse] 를 세로 중앙 정렬 */
+.root-row {
+    flex-direction: row;
+    align-items: center;
+    height: 26px;
+    margin-left: 4px;
+    margin-right: 4px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.root-label {
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+.external-root-field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 120px;
+    margin-right: 6px;
+    height: 20px;
+}
+
+.browse-button {
+    width: 70px;
+    flex-shrink: 0;
+    height: 20px;
+}
+
+.path-label {
+    -unity-font-style: italic;
+    font-size: 11px;
+    margin-left: 4px;
+    margin-top: 2px;
+}
+
+.summary-label {
+    -unity-font-style: bold;
+    margin-left: 4px;
+    margin-top: 1px;
+    margin-bottom: 2px;
+}
+
+.list-view {
+    flex-grow: 1;
+}
+
+/* 셀 공통 */
+.text-cell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    height: 100%;
+}
+
+.center-cell {
+    -unity-text-align: middle-center;
+}
+
+.cell-thumbnail {
+    width: 24px;
+    height: 24px;
+    align-self: center;
+}
+
+/* 액션 버튼 컬럼 (Import / 원본 복사 / 사본 복사) */
+.actions-cell {
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+}
+
+.action-button {
+    margin: 1px;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+.empty-help {
+    margin-top: 6px;
+    margin-left: 4px;
+    margin-right: 4px;
+}

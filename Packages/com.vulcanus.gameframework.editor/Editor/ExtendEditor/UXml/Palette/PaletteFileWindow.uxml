@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Palette/PaletteFileWindow.uss?fileID=7433441132597879392&amp;guid=ea72dcca78880be4c9c54b0fd7fc22b4&amp;type=3#PaletteFileWindow" />
+    <ui:VisualElement name="Main" focusable="true" class="background" style="height: 100%; width: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; max-width: 100%; max-height: 100%; min-width: 100%; min-height: 100%; flex-wrap: nowrap; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;">
+        <ui:VisualElement name="PaletteToolbar" class="PaletteToolbar">
+            <ui:VisualElement name="ToolbarLeftRoot" class="PaletteToolbarLeftRoot">
+                <VulcanusEditor.ExtendEditor.VButton name="CreateButton" text="editor.common.create" icon="add" class="PaletteToolbarButton PaletteToolbarActionButton Secondary" />
+                <VulcanusEditor.ExtendEditor.VButton name="AssetBoxButton" text="editor.common.assetbox" icon="assetbox-16" class="PaletteToolbarButton PaletteToolbarActionButton" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ToolbarRightRoot" class="PaletteToolbarRightRoot">
+                <VulcanusEditor.ExtendEditor.VTextSearch name="FileSearch" class="PaletteFileSearch" />
+                <ui:VisualElement name="SearchFavoriteButton" class="PaletteSearchButton" />
+                <ui:VisualElement name="AssetFilterOpenButton" class="PaletteSearchButton PaletteSearchFilterButton" />
+                <ui:VisualElement name="AssetLabelOpenButton" class="PaletteSearchButton PaletteSearchLabelButton" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="PaletteFileParent" class="PaletteFileParent">
+            <ui:VisualElement name="FolderView" class="FolderView" style="flex-grow: 0;">
+                <ui:ScrollView name="FolderScrollView" class="FolderScrollView">
+                    <ui:VisualElement name="FavoritesList" style="flex-grow: 1; font-size: 11px; border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 0; border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0); border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);" />
+                    <ui:VisualElement name="FolderList" style="flex-grow: 1;" />
+                </ui:ScrollView>
+                <ui:VisualElement name="FolderAutoScrollUpZone" class="FolderAutoScrollZone FolderAutoScrollUpZone" />
+                <ui:VisualElement name="FolderAutoScrollDownZone" class="FolderAutoScrollZone FolderAutoScrollDownZone" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ResizeHandle" class="ResizeHandle" />
+            <ui:VisualElement name="ContentView" class="ContentView" style="flex-grow: 1;">
+                <ui:VisualElement name="StateVar" class="StateVar">
+                    <ui:VisualElement name="NavigationVar" class="StateNavigation" style="flex-grow: 1;" />
+                    <ui:VisualElement name="FileScale" class="StateFileScale" style="flex-grow: 1; align-items: flex-end;">
+                        <ui:Slider high-value="100" name="FileScaleSlider" low-value="30" style="width: 60px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:ScrollView name="ContentScrollView" class="ContentScrollView" />
+                <ui:VisualElement name="ContentPathVar" class="ContentPathVar">
+                    <ui:VisualElement name="contentPathIcon" class="ContentPathIcon" />
+                    <ui:Label tabindex="-1" parse-escape-sequences="true" display-tooltip-when-elided="true" name="contentPath" class="ContentPath" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

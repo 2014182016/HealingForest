@@ -1,0 +1,229 @@
+:root {
+    --localization-header-cell-radius: 6px;
+    --localization-header-cell-margin: 2px;
+    --localization-header-content-height: 24px;
+}
+
+#Root {
+    flex-grow: 1;
+    justify-content: flex-start;
+    background-color: var(--surface-default);
+}
+
+#TopButtonGroup {
+    flex-direction: row;
+    display: flex;
+    margin-left: 6px;
+    min-height: 20px;
+}
+
+#ExportBtn {
+    margin-right: 6px;
+}
+
+#ImportBtn {
+}
+
+#SearchView {
+    height: 30px;
+    min-height: 30px;
+    align-self: auto;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 6px;
+    border-bottom-color: var(--tertiary-default);
+    border-bottom-width: 1px;
+}
+
+.TextSearch {
+    flex-grow: 1;
+    justify-content: center;
+    height: 24px;
+    min-height: 24px;
+    background-color: rgba(0, 0, 0, 0);
+    margin-right: 6px;
+    align-self: center;
+    flex-direction: row;
+}
+
+.button-resize-fit {
+    flex-shrink: 0;
+    margin-left: 4px;
+}
+
+#HeaderView {
+    flex-grow: 0;
+    display: flex;
+    height: 28px;
+    min-height: 28px;
+    background-color: var(--surface-default);
+}
+
+#BodyView {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 60px;
+}
+
+#ButtonGroup {
+    flex-direction: row;
+    -unity-text-align: upper-left;
+    align-items: center;
+    height: 32px;
+    min-height: 32px;
+    border-top-color: rgb(56, 56, 56);
+    border-top-width: 1px;
+}
+
+#AddRowBtn {
+    flex-shrink: 0;
+    flex-grow: 0;
+    margin-right: 6px;
+}
+
+#AddRowsBtn {
+    flex-shrink: 0;
+    flex-grow: 0;
+}
+
+#LogSplitter {
+    height: 4px;
+    background-color: var(--background-default);
+    flex-shrink: 0;
+}
+
+#LogPanel {
+    flex-shrink: 0;
+    height: 150px;
+    min-height: 60px;
+    background-color: var(--background-default);
+}
+
+#LogPanelHeader {
+    flex-direction: column;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--surface-default);
+    padding-right: 6px;
+    align-items: flex-end;
+    justify-content: flex-start;
+    min-height: 30px;
+    height: 30px;
+}
+
+#LogPanelTitle {
+    -unity-text-align: middle-left;
+    flex-grow: 1;
+    font-size: 11px;
+}
+
+#ClearLogBtn {
+    height: 18px;
+    align-items: flex-end;
+}
+
+#LogScrollView {
+    flex-grow: 1;
+}
+
+.header-cell {
+    height: 100%;
+    flex-direction: column;
+    background-color: var(--background-container-04);
+    border-radius: var(--localization-header-cell-radius);
+    margin-left: var(--localization-header-cell-margin);
+    margin-right: var(--localization-header-cell-margin);
+    margin-top: var(--localization-header-cell-margin);
+    margin-bottom: var(--localization-header-cell-margin);
+    padding: 2px 4px;
+    font-size: 12px;
+    color: var(--text-primary-default);
+    -unity-text-align: middle-left;
+    text-overflow: ellipsis;
+}
+
+.header-cell:hover {
+    background-color: var(--tertiary-hover);
+}
+
+.header-cell:hover:checked {
+    background-color: var(--background-container-04);
+}
+
+.header-cell-label {
+    flex-shrink: 1;
+    -unity-text-align: middle-left;
+    -unity-font-style: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-sort-icon {
+    width: 18px;
+    height: 18px;
+    align-self: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.resize-handle {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    flex-shrink: 0;
+    background-color: var(--primary-default);
+}
+
+.header-sort-spacer {
+    display: none;
+    flex-grow: 1;
+}
+
+#AddLang {
+    margin: 0;
+    padding: 0;
+    align-self: center;
+}
+
+.localization-language-popup-panel {
+    width: 240px;
+    background-color: rgb(50, 50, 50);
+    border-width: 1px;
+    border-color: rgb(85, 85, 85);
+    border-radius: 4px;
+    overflow: hidden;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.localization-language-popup-background {
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0);
+    padding: 0;
+    border-width: 0;
+}
+
+.VButton.localization-language-popup-item {
+    width: 94%;
+    margin: 0;
+}
+
+.VButton.localization-language-popup-item > #Label {
+    -unity-text-align: middle-left;
+    -unity-font-style: normal;
+}
+
+.localization-context-menu {
+    position: absolute;
+    min-width: 160px;
+    background-color: var(--surface-default);
+    border-width: 1px;
+    border-color: var(--background-default);
+    padding: 2px;
+}
+
+.localization-context-menu-scroll {
+    flex-grow: 1;
+}

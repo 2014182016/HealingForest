@@ -1,0 +1,406 @@
+
+:root {
+    --primary-default: rgba(255, 255, 255, 0.050); /* RGB(54, 54, 54) on #1E1E1E */
+    --primary-hover: rgba(255, 255, 255, 0.200); /* RGB(66, 66, 66) on #1E1E1E */
+    --primary-focus: rgba(255, 255, 255, 0.124); /* RGB(58, 58, 58) on #1E1E1E */
+    --primary-border: rgba(255, 255, 255, 0.300); /* RGB(58, 58, 58) on #1E1E1E */
+    --secondary-default: #305DB1; /* RGB(48, 93, 177) */
+    --secondary-hover: #3B6CC4; /* RGB(59, 108, 196) */
+    --secondary-focus: #81B4FF; /* RGB(129, 180, 255) */
+    --secondary-border: #81B4FF; /* RGB(129, 180, 255) */
+    --tertiary-default: #323232; /* RGB(50, 50, 50) */
+    --tertiary-hover: #3A3A3A; /* RGB(58, 58, 58) */
+    --tertiary-border: #555555; /* RGB(85, 85, 85) */
+    --surface-default: #262626; /* RGB(38, 38, 38) */
+    --surface-border: #383838; /* RGB(56, 56, 56) */
+    --background-default: #1E1E1E; /* RGB(30, 30, 30) */
+    --border-default: #303033; /* RGB(48, 48, 51) */
+    --text-primary-default: #FFFFFF; /* RGB(255, 255, 255) */
+    --text-primary-disabled: #7F7F7F; /* RGB(127, 127, 127) */
+    --text-secondary-default: #B8B8B8; /* RGB(184, 184, 184) */
+    --background-container-01: #212121; /* RGB(33, 33, 33) */
+    --background-container-02: #2B2B2B; /* RGB(43, 43, 43) */
+    --background-container-03: #232323; /* RGB(35, 35, 35) */
+    --background-container-04: #2E2E2E; /* RGB(46, 46, 46) */
+    --background-container-05: #3C3C3C; /* RGB(60, 60, 60) */
+    --original-background-field: #2a2a2a; /* RGB(42, 42, 42) */
+    --original-background-button: #515151; /* RGB(81, 81, 81) */
+    --service-default: #8ED839; /* RGB(142, 216, 57) */
+    --object-default: #6A9CF8; /* RGB(106, 156, 248) */
+    --object-disabled: #7E899E; /* RGB(126, 137, 158) */
+    --object-sub: #B4AFAA; /* RGB(180, 175, 170) */
+    --VButton-Background-Color: #50505C; /* RGB(80, 80, 92) */
+    --VButton-Border-Color: #434348; /* RGB(67, 67, 72) */
+    --Event-Background-color: rgb(71, 71, 81); /* #474751 */
+    --Event-Border-color: rgb(55, 55, 55); /* #373737 */
+    --Event-List-Background-color: #50505C; /* RGB(80, 80, 92) */
+    --Connect-Background-color: rgb(71, 71, 81); /* #474751 */
+    --VComponentButton-Background-Color: rgb(154, 127, 253); /* #9a7ffd */
+    --Vector-x-color: #E86A5A; /* RGB(255, 56, 56) */
+    --Vector-y-color: #8BC34A; /* RGB(124, 202, 34) */
+    --Vector-z-color: #4A90E2; /* RGB(31, 177, 240) */
+    --Vector-w-color: #C768D4; /* RGB(255, 65, 242) */
+    --error: #F05B61; /* RGB(240, 91, 97) */
+    --server-view-default: #2B70C1; /* RGB(59, 130, 246) */
+    --server-view-hover: #3075C8; /* RGB(71, 137, 247) */
+    --client-view-default: #0F766E; /* RGB(20, 184, 166) */
+    --client-view-hover: #138277; /* RGB(38, 190, 173) */
+    
+    /* 아래는 assetBox(툴박스) Window에서만 사용 */
+    --assetbox-background: #171B21;
+    --assetbox-border: #35414D;
+    
+    /* 필드 */
+    --assetbox-field-background-color: #000000;
+    --assetbox-field-border-default: #2F2F37;
+    --assetbox-field-border-focus: #20B7A6;
+
+    /* 텍스트 */
+    --assetbox-text-primary: #E6EBEF;
+    --assetbox-text-secondary: #B4BEC7;
+    --assetbox-text-disabled: #68737D;
+    
+    /* 아이템 */
+    --assetbox-item-default: #1E2229;
+    --assetbox-item-hover: #31353B;
+    --assetbox-item-default-border: #252529;
+    --assetbox-item-selected: #14403B;
+    --assetbox-item-selected-hover: #1A4B45;
+    --assetbox-item-selected-border: #20B7A6;
+
+    /* 아이템 오버레이 */
+    --assetbox-overlay: rgba(0, 0, 0, 0.3);
+    --assetbox-overlay-border: #20B7A6;
+
+    /* 레이블 칩 */
+    --assetbox-chip-background-color: #FFFFFF;
+    --assetbox-chip-background-color-hover: #e6e6e6;
+    --asserbox-chip-border: #8E8E8E;
+    --assetbox-chip-font-color: #1E1E1E;
+    
+}
+
+
+.dark-theme {
+    --primary-default: rgba(255, 255, 255, 0.050); /* RGB(54, 54, 54) on #1E1E1E */
+    --primary-hover: rgba(255, 255, 255, 0.200); /* RGB(66, 66, 66) on #1E1E1E */
+    --primary-focus: rgba(255, 255, 255, 0.124); /* RGB(58, 58, 58) on #1E1E1E */
+    --primary-border: rgba(255, 255, 255, 0.300); /* RGB(58, 58, 58) on #1E1E1E */
+    --secondary-default: #305DB1; /* RGB(48, 93, 177) */
+    --secondary-hover: #3B6CC4; /* RGB(59, 108, 196) */
+    --secondary-border: #81B4FF; /* RGB(129, 180, 255) */
+    --secondary-focus: #81B4FF; /* RGB(129, 180, 255) */
+    --tertiary-default: #323232; /* RGB(50, 50, 50) */
+    --tertiary-hover: #3A3A3A; /* RGB(58, 58, 58) */
+    --tertiary-border: #555555; /* RGB(85, 85, 85) */
+    --surface-default: #262626; /* RGB(38, 38, 38) */
+    --surface-border: #383838; /* RGB(56, 56, 56) */
+    --background-default: #1E1E1E; /* RGB(30, 30, 30) */
+    --border-default: #303033; /* RGB(48, 48, 51) */
+    --text-primary-default: #FFFFFF; /* RGB(255, 255, 255) */
+    --text-primary-disabled: #7F7F7F; /* RGB(127, 127, 127) */
+    --text-secondary-default: #B8B8B8; /* RGB(184, 184, 184) */
+    --background-container-01: #212121; /* RGB(33, 33, 33) */
+    --background-container-02: #2B2B2B; /* RGB(43, 43, 43) */
+    --background-container-03: #232323; /* RGB(35, 35, 35) */
+    --background-container-04: #2E2E2E; /* RGB(46, 46, 46) */
+    --background-container-05: #3C3C3C; /* RGB(60, 60, 60) */
+    --original-background-field: #2a2a2a; /* RGB(42, 42, 42) */
+    --original-background-button: #515151; /* RGB(81, 81, 81) */
+    --service-default: #8ED839; /* RGB(142, 216, 57) */
+    --object-default: #6A9CF8; /* RGB(106, 156, 248) */
+    --object-disabled: #7E899E; /* RGB(126, 137, 158) */
+    --object-sub: #B4AFAA; /* RGB(180, 175, 170) */
+    --VButton-Background-Color: #50505C; /* RGB(80, 80, 92) */
+    --VButton-Border-Color: #434348; /* RGB(67, 67, 72) */
+    --Event-Background-color: rgb(71, 71, 81); /* #474751 */
+    --Event-Border-color: rgb(55, 55, 55); /* #373737 */
+    --Event-List-Background-color: #50505C; /* RGB(80, 80, 92) */
+    --Connect-Background-color: rgb(71, 71, 81); /* #474751 */
+    --VComponentButton-Background-Color: rgb(154, 127, 253); /* #9a7ffd */
+    --Vector-x-color: #E86A5A; /* RGB(255, 56, 56) */
+    --Vector-y-color: #8BC34A; /* RGB(124, 202, 34) */
+    --Vector-z-color: #4A90E2; /* RGB(31, 177, 240) */
+    --Vector-w-color: #C768D4; /* RGB(255, 65, 242) */
+    --error: #F05B61; /* RGB(240, 91, 97) */
+    --server-view-default: #2B70C1; /* RGB(59, 130, 246) */
+    --server-view-hover: #3075C8; /* RGB(71, 137, 247) */
+    --client-view-default: #0F766E; /* RGB(20, 184, 166) */
+    --client-view-hover: #138277; /* RGB(38, 190, 173) */
+
+    /* 아래는 assetBox(툴박스) Window에서만 사용 */
+    --assetbox-background: #171B21;
+    --assetbox-border: #35414D;
+
+    /* 필드 */
+    --assetbox-field-background-color: #000000;
+    --assetbox-field-border-default: #2F2F37;
+    --assetbox-field-border-focus: #20B7A6;
+
+    /* 텍스트 */
+    --assetbox-text-primary: #E6EBEF;
+    --assetbox-text-secondary: #B4BEC7;
+    --assetbox-text-disabled: #68737D;
+
+    /* 아이템 */
+    --assetbox-item-default: #1E2229;
+    --assetbox-item-hover: #31353B;
+    --assetbox-item-default-border: #252529;
+    --assetbox-item-selected: #14403B;
+    --assetbox-item-selected-hover: #1A4B45;
+    --assetbox-item-selected-border: #20B7A6;
+
+    /* 아이템 오버레이 */
+    --assetbox-overlay: rgba(0, 0, 0, 0.5);
+    --assetbox-overlay-border: #20B7A6;
+    
+    /* 레이블 칩 */
+    --assetbox-chip-background-color: #FFFFFF;
+    --assetbox-chip-background-color-hover: #67727C;
+    --asserbox-chip-border: #8E8E8E;
+    --assetbox-chip-font-color: #1E1E1E;
+
+}
+
+.light-theme {
+    --primary-default: rgba(255, 255, 255, 0.050); /* RGB(54, 54, 54) on #1E1E1E */
+    --primary-hover: rgba(255, 255, 255, 0.200); /* RGB(66, 66, 66) on #1E1E1E */
+    --primary-focus: rgba(255, 255, 255, 0.124); /* RGB(58, 58, 58) on #1E1E1E */
+    --primary-border: rgba(255, 255, 255, 0.300); /* RGB(58, 58, 58) on #1E1E1E */
+    --secondary-default: #305DB1; /* RGB(48, 93, 177) */
+    --secondary-hover: #3B6CC4; /* RGB(59, 108, 196) */
+    --secondary-focus: #81B4FF; /* RGB(129, 180, 255) */
+    --secondary-border: #81B4FF; /* RGB(129, 180, 255) */
+    --tertiary-default: #323232; /* RGB(50, 50, 50) */
+    --tertiary-hover: #3A3A3A; /* RGB(58, 58, 58) */
+    --tertiary-border: #555555; /* RGB(85, 85, 85) */
+    --surface-default: #262626; /* RGB(38, 38, 38) */
+    --surface-border: #383838; /* RGB(56, 56, 56) */
+    --background-default: #1E1E1E; /* RGB(30, 30, 30) */
+    --border-default: #303033; /* RGB(48, 48, 51) */
+    --text-primary-default: #FFFFFF; /* RGB(255, 255, 255) */
+    --text-primary-disabled: #7F7F7F; /* RGB(127, 127, 127) */
+    --text-secondary-default: #B8B8B8; /* RGB(184, 184, 184) */
+    --background-container-01: #212121; /* RGB(33, 33, 33) */
+    --background-container-02: #2B2B2B; /* RGB(43, 43, 43) */
+    --background-container-03: #232323; /* RGB(35, 35, 35) */
+    --background-container-04: #2E2E2E; /* RGB(46, 46, 46) */
+    --background-container-05: #3C3C3C; /* RGB(60, 60, 60) */
+    --original-background-field: #2a2a2a; /* RGB(42, 42, 42) */
+    --original-background-button: #515151; /* RGB(81, 81, 81) */
+    --service-default: #8ED839; /* RGB(142, 216, 57) */
+    --object-default: #6A9CF8; /* RGB(106, 156, 248) */
+    --object-disabled: #7E899E; /* RGB(126, 137, 158) */
+    --object-sub: #B4AFAA; /* RGB(180, 175, 170) */
+    --VButton-Background-Color: #50505C; /* RGB(80, 80, 92) */
+    --VButton-Border-Color: #434348; /* RGB(67, 67, 72) */
+    --Event-Background-color: rgb(71, 71, 81); /* #474751 */
+    --Event-Border-color: rgb(55, 55, 55); /* #373737 */
+    --Event-List-Background-color: #50505C; /* RGB(80, 80, 92) */
+    --Connect-Background-color: rgb(71, 71, 81); /* #474751 */
+    --VComponentButton-Background-Color: rgb(154, 127, 253); /* #9a7ffd */
+    --Vector-x-color: #E86A5A; /* RGB(255, 56, 56) */
+    --Vector-y-color: #8BC34A; /* RGB(124, 202, 34) */
+    --Vector-z-color: #4A90E2; /* RGB(31, 177, 240) */
+    --Vector-w-color: #C768D4; /* RGB(255, 65, 242) */
+    --error: #F05B61; /* RGB(240, 91, 97) */
+    --server-view-default: #2B70C1; /* RGB(59, 130, 246) */
+    --server-view-hover: #3075C8; /* RGB(71, 137, 247) */
+    --client-view-default: #0F766E; /* RGB(20, 184, 166) */
+    --client-view-hover: #138277; /* RGB(38, 190, 173) */
+
+    /* 아래는 assetBox(툴박스) Window에서만 사용 */
+    --assetbox-background: #171B21;
+    --assetbox-border: #35414D;
+
+    /* 필드 */
+    --assetbox-field-background-color: #000000;
+    --assetbox-field-border-default: #2F2F37;
+    --assetbox-field-border-focus: #20B7A6;
+
+    /* 텍스트 */
+    --assetbox-text-primary: #E6EBEF;
+    --assetbox-text-secondary: #B4BEC7;
+    --assetbox-text-disabled: #68737D;
+
+    /* 아이템 */
+    --assetbox-item-default: #1E2229;
+    --assetbox-item-hover: #31353B;
+    --assetbox-item-default-border: #252529;
+    --assetbox-item-selected: #14403B;
+    --assetbox-item-selected-hover: #1A4B45;
+    --assetbox-item-selected-border: #20B7A6;
+
+    /* 아이템 오버레이 */
+    --assetbox-overlay: rgba(0, 0, 0, 0.5);
+    --assetbox-overlay-border: #20B7A6;
+
+    /* 레이블 칩 */
+    --assetbox-chip-background-color: #FFFFFF;
+    --assetbox-chip-background-color-hover: #67727C;
+    --asserbox-chip-border: #8E8E8E;
+    --assetbox-chip-font-color: #1E1E1E;
+
+}
+
+.unity-theme-dark {
+    --primary-default: rgba(255, 255, 255, 0.050); /* RGB(54, 54, 54) on #1E1E1E */
+    --primary-hover: rgba(255, 255, 255, 0.200); /* RGB(66, 66, 66) on #1E1E1E */
+    --primary-focus: rgba(255, 255, 255, 0.124); /* RGB(58, 58, 58) on #1E1E1E */
+    --primary-border: rgba(255, 255, 255, 0.300); /* RGB(58, 58, 58) on #1E1E1E */
+    --secondary-default: #305DB1; /* RGB(48, 93, 177) */
+    --secondary-hover: #3B6CC4; /* RGB(59, 108, 196) */
+    --secondary-focus: #81B4FF; /* RGB(129, 180, 255) */
+    --secondary-border: #81B4FF; /* RGB(129, 180, 255) */
+    --tertiary-default: #323232; /* RGB(50, 50, 50) */
+    --tertiary-hover: #3A3A3A; /* RGB(58, 58, 58) */
+    --tertiary-border: #555555; /* RGB(85, 85, 85) */
+    --surface-default: #262626; /* RGB(38, 38, 38) */
+    --surface-border: #383838; /* RGB(56, 56, 56) */
+    --background-default: #1E1E1E; /* RGB(30, 30, 30) */
+    --border-default: #303033; /* RGB(48, 48, 51) */
+    --text-primary-default: #FFFFFF; /* RGB(255, 255, 255) */
+    --text-primary-disabled: #7F7F7F; /* RGB(127, 127, 127) */
+    --text-secondary-default: #B8B8B8; /* RGB(184, 184, 184) */
+    --background-container-01: #212121; /* RGB(33, 33, 33) */
+    --background-container-02: #2B2B2B; /* RGB(43, 43, 43) */
+    --background-container-03: #232323; /* RGB(35, 35, 35) */
+    --background-container-04: #2E2E2E; /* RGB(46, 46, 46) */
+    --background-container-05: #3C3C3C; /* RGB(60, 60, 60) */
+    --original-background-field: #2a2a2a; /* RGB(42, 42, 42) */
+    --original-background-button: #515151; /* RGB(81, 81, 81) */
+    --service-default: #8ED839; /* RGB(142, 216, 57) */
+    --object-default: #6A9CF8; /* RGB(106, 156, 248) */
+    --object-disabled: #7E899E; /* RGB(126, 137, 158) */
+    --object-sub: #B4AFAA; /* RGB(180, 175, 170) */
+    --VButton-Background-Color: #50505C; /* RGB(80, 80, 92) */
+    --VButton-Border-Color: #434348; /* RGB(67, 67, 72) */
+    --Event-Background-color: rgb(71, 71, 81); /* #474751 */
+    --Event-Border-color: rgb(55, 55, 55); /* #373737 */
+    --Event-List-Background-color: #50505C; /* RGB(80, 80, 92) */
+    --Connect-Background-color: rgb(71, 71, 81); /* #474751 */
+    --VComponentButton-Background-Color: rgb(154, 127, 253); /* #9a7ffd */
+    --Vector-x-color: #E86A5A; /* RGB(255, 56, 56) */
+    --Vector-y-color: #8BC34A; /* RGB(124, 202, 34) */
+    --Vector-z-color: #4A90E2; /* RGB(31, 177, 240) */
+    --Vector-w-color: #C768D4; /* RGB(255, 65, 242) */
+    --error: #F05B61; /* RGB(240, 91, 97) */
+    --server-view-default: #2B70C1; /* RGB(59, 130, 246) */
+    --server-view-hover: #3075C8; /* RGB(71, 137, 247) */
+    --client-view-default: #0F766E; /* RGB(20, 184, 166) */
+    --client-view-hover: #138277; /* RGB(38, 190, 173) */
+
+    /* 아래는 assetBox(툴박스) Window에서만 사용 */
+    --assetbox-background: #171B21;
+    --assetbox-border: #35414D;
+
+    /* 필드 */
+    --assetbox-field-background-color: #000000;
+    --assetbox-field-border-default: #2F2F37;
+    --assetbox-field-border-focus: #20B7A6;
+
+    /* 텍스트 */
+    --assetbox-text-primary: #E6EBEF;
+    --assetbox-text-secondary: #B4BEC7;
+    --assetbox-text-disabled: #68737D;
+
+    /* 아이템 */
+    --assetbox-item-default: #1E2229;
+    --assetbox-item-hover: #31353B;
+    --assetbox-item-default-border: #252529;
+    --assetbox-item-selected: #14403B;
+    --assetbox-item-selected-hover: #1A4B45;
+    --assetbox-item-selected-border: #20B7A6;
+
+    /* 아이템 오버레이 */
+    --assetbox-overlay: rgba(0, 0, 0, 0.5);
+    --assetbox-overlay-border: #20B7A6;
+
+    /* 레이블 칩 */
+    --assetbox-chip-background-color: #FFFFFF;
+    --assetbox-chip-background-color-hover: #67727C;
+    --asserbox-chip-border: #8E8E8E;
+    --assetbox-chip-font-color: #1E1E1E;
+
+}
+
+.unity-theme-light {
+    --primary-default: rgba(255, 255, 255, 0.050); /* RGB(54, 54, 54) on #1E1E1E */
+    --primary-hover: rgba(255, 255, 255, 0.200); /* RGB(66, 66, 66) on #1E1E1E */
+    --primary-focus: rgba(255, 255, 255, 0.124); /* RGB(58, 58, 58) on #1E1E1E */
+    --primary-border: rgba(255, 255, 255, 0.300); /* RGB(58, 58, 58) on #1E1E1E */
+    --secondary-default: #305DB1; /* RGB(48, 93, 177) */
+    --secondary-hover: #3B6CC4; /* RGB(59, 108, 196) */
+    --secondary-focus: #81B4FF; /* RGB(129, 180, 255) */
+    --secondary-border: #81B4FF; /* RGB(129, 180, 255) */
+    --tertiary-default: #323232; /* RGB(50, 50, 50) */
+    --tertiary-hover: #3A3A3A; /* RGB(58, 58, 58) */
+    --tertiary-border: #555555; /* RGB(85, 85, 85) */
+    --surface-default: #262626; /* RGB(38, 38, 38) */
+    --surface-border: #383838; /* RGB(56, 56, 56) */
+    --background-default: #1E1E1E; /* RGB(30, 30, 30) */
+    --border-default: #303033; /* RGB(48, 48, 51) */
+    --text-primary-default: #FFFFFF; /* RGB(255, 255, 255) */
+    --text-primary-disabled: #7F7F7F; /* RGB(127, 127, 127) */
+    --text-secondary-default: #B8B8B8; /* RGB(184, 184, 184) */
+    --background-container-01: #212121; /* RGB(33, 33, 33) */
+    --background-container-02: #2B2B2B; /* RGB(43, 43, 43) */
+    --background-container-03: #232323; /* RGB(35, 35, 35) */
+    --background-container-04: #2E2E2E; /* RGB(46, 46, 46) */
+    --background-container-05: #3C3C3C; /* RGB(60, 60, 60) */
+    --original-background-field: #2a2a2a; /* RGB(42, 42, 42) */
+    --original-background-button: #515151; /* RGB(81, 81, 81) */
+    --service-default: #8ED839; /* RGB(142, 216, 57) */
+    --object-default: #6A9CF8; /* RGB(106, 156, 248) */
+    --object-disabled: #7E899E; /* RGB(126, 137, 158) */
+    --object-sub: #B4AFAA; /* RGB(180, 175, 170) */
+    --VButton-Background-Color: #50505C; /* RGB(80, 80, 92) */
+    --VButton-Border-Color: #434348; /* RGB(67, 67, 72) */
+    --Event-Background-color: rgb(71, 71, 81); /* #474751 */
+    --Event-Border-color: rgb(55, 55, 55); /* #373737 */
+    --Event-List-Background-color: #50505C; /* RGB(80, 80, 92) */
+    --Connect-Background-color: rgb(71, 71, 81); /* #474751 */
+    --VComponentButton-Background-Color: rgb(154, 127, 253); /* #9a7ffd */
+    --Vector-x-color: #E86A5A; /* RGB(255, 56, 56) */
+    --Vector-y-color: #8BC34A; /* RGB(124, 202, 34) */
+    --Vector-z-color: #4A90E2; /* RGB(31, 177, 240) */
+    --Vector-w-color: #C768D4; /* RGB(255, 65, 242) */
+    --error: #F05B61; /* RGB(240, 91, 97) */
+    --server-view-default: #2B70C1; /* RGB(59, 130, 246) */
+    --server-view-hover: #3075C8; /* RGB(71, 137, 247) */
+    --client-view-default: #0F766E; /* RGB(20, 184, 166) */
+    --client-view-hover: #138277; /* RGB(38, 190, 173) */
+
+    /* 아래는 assetBox(툴박스) Window에서만 사용 */
+    --assetbox-background: #171B21;
+    --assetbox-border: #35414D;
+
+    /* 필드 */
+    --assetbox-field-background-color: #000000;
+    --assetbox-field-border-default: #2F2F37;
+    --assetbox-field-border-focus: #20B7A6;
+
+    /* 텍스트 */
+    --assetbox-text-primary: #E6EBEF;
+    --assetbox-text-secondary: #B4BEC7;
+    --assetbox-text-disabled: #68737D;
+
+    /* 아이템 */
+    --assetbox-item-default: #1E2229;
+    --assetbox-item-hover: #31353B;
+    --assetbox-item-default-border: #252529;
+    --assetbox-item-selected: #14403B;
+    --assetbox-item-selected-hover: #205c55;
+    --assetbox-item-selected-border: #20B7A6;
+
+    /* 아이템 오버레이 */
+    --assetbox-overlay: rgba(0, 0, 0, 0.5);
+    --assetbox-overlay-border: #20B7A6;
+
+    /* 레이블 칩 */
+    --assetbox-chip-background-color: #FFFFFF;
+    --assetbox-chip-background-color-hover: #67727C;
+    --asserbox-chip-border: #8E8E8E;
+    --assetbox-chip-font-color: #1E1E1E;
+
+}

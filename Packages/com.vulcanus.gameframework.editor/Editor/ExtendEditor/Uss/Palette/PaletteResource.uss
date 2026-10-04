@@ -1,0 +1,13 @@
+.VTab {
+}
+
+.VTab .VButtonRoot {
+    margin-right: 6px;
+    width: auto;
+    min-width: auto;
+    max-width: none;
+}
+
+.VTab .selected.VButton {
+    background-color: var(--primary-default);
+}

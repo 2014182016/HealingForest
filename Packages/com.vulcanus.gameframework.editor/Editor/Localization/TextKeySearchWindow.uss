@@ -1,0 +1,106 @@
+/* Root Container */
+.text-key-search-window {
+    padding: 10px;
+}
+
+/* Key Input Container */
+.key-input-container {
+    margin-bottom: 10px;
+}
+
+.key-label {
+    margin-bottom: 5px;
+}
+
+.key-search {
+    justify-content: center;
+    height: 24px;
+    min-height: 24px;
+}
+
+/* Tab Container */
+.key-search :hover > #Top {
+    border-color: var(--primary-hover);
+    border-width: 1px;
+}
+
+.tab-container {
+    margin-bottom: 10px;
+}
+
+.VTab .selected.VButton {
+    background-color: var(--primary-default);
+}
+
+.VTab .VButtonRoot {
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+/* Results Container */
+.result-container {
+    flex-grow: 1;
+    border-top-width: 1px;
+    border-top-color: rgb(85, 85, 85);
+}
+
+.scroll-view {
+    flex-grow: 1;
+}
+
+/* No Results Message */
+.no-results-label {
+    white-space: normal;
+    padding-top: 20px;
+    -unity-text-align: middle-center;
+}
+
+/* Result Item */
+.result-item {
+    flex-direction: row;
+    padding: 6px;
+    align-items: center;
+    min-height: 30px;
+}
+
+.result-item-icon-container {
+    width: 16px;
+    min-width: 16px;
+    max-width: 16px;
+    height: 16px;
+    min-height: 16px;
+    max-height: 16px;
+    margin-right: 5px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.result-item-path-label {
+    flex-grow: 1;
+    white-space: normal;
+    margin-right: 10px;
+}
+
+.result-item-origin-badge {
+    -unity-text-align: middle-center;
+    padding: 1px 3px;
+    margin-right: 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    white-space: nowrap;
+    min-width: 15%;
+}
+
+.result-item-origin-badge.official {
+    background-color: rgb(90, 110, 150);
+}
+
+.result-item-origin-badge.custom {
+    background-color: rgb(150, 110, 60);
+}
+
+.result-item-button {
+    margin-left: auto;
+    flex-shrink: 0;
+}

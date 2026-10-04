@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VisualElement/VListField.uss?fileID=7433441132597879392&amp;guid=c6a3dead6ca04aaead04604de74bf33f&amp;type=3#VListField" />
+    <ui:VisualElement name="Root" class="VListField">
+        <ui:VisualElement name="Head" style="min-height: 22px; display: flex;">
+            <ui:Label name="Title" text="Label" />
+        </ui:VisualElement>
+        <ui:ListView name="ListView" />
+        <ui:VisualElement name="Bottom" style="min-height: 22px; visibility: visible;">
+            <ui:Button name="Add">
+                <ui:VisualElement name="Icon" style="visibility: visible; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/add.png?fileID=2800000&amp;guid=610777ca2b5f7ea4a99084f1a823ae78&amp;type=3#add&quot;);" />
+            </ui:Button>
+            <ui:Button name="Remove">
+                <ui:VisualElement name="Icon" style="background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/remove.png?fileID=2800000&amp;guid=cffc6b13751765d46833d90bffa2be5a&amp;type=3#remove&quot;);" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

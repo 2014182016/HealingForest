@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement style="flex-grow: 1;">
+        <ui:Label tabindex="-1" text="새로운 템플릿 생성" parse-escape-sequences="true" display-tooltip-when-elided="true" style="align-items: flex-start; -unity-text-align: upper-center; -unity-font-style: bold; font-size: 14px; margin-top: 10px; margin-bottom: 10px;" />
+        <ui:Label tabindex="-1" text="(해당 기능은 Basic 템플릿을 기준으로 생성됩니다.)" parse-escape-sequences="true" display-tooltip-when-elided="true" style="font-size: 10px; -unity-text-align: upper-center;" />
+        <ui:TextField picking-mode="Ignore" label="생성할 템플릿 이름" value="New Template" name="TemplatesName" style="margin-top: 5px; margin-bottom: 5px;" />
+        <ui:EnumField label="생성 옵션" name="TemplatesType" style="margin-top: 5px; margin-bottom: 5px; display: none;" />
+        <ui:Button text="생성하기" parse-escape-sequences="true" display-tooltip-when-elided="true" name="Create" style="margin-top: 5px; margin-bottom: 5px;" />
+    </ui:VisualElement>
+</ui:UXML>

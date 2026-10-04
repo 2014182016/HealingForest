@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="VisualElement" picking-mode="Ignore" style="flex-grow: 1; flex-direction: row; height: 45px; min-height: 45px; max-height: 45px; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; border-bottom-left-radius: 5px; visibility: visible; overflow: visible;">
+        <ui:Label tabindex="-1" text="(선택)" parse-escape-sequences="true" display-tooltip-when-elided="true" name="selectStage" picking-mode="Ignore" style="-unity-text-align: middle-left; border-right-width: 0; border-left-width: 0; width: 50px; -unity-font-style: bold; color: rgb(255, 0, 0); font-size: 14px;" />
+        <ui:VisualElement name="StageImage" picking-mode="Ignore" style="flex-grow: 1; width: 80px; min-width: 80px; max-width: 80px; background-image: none;" />
+        <ui:Label tabindex="-1" text="Label" parse-escape-sequences="true" display-tooltip-when-elided="true" name="StageName" picking-mode="Ignore" style="align-items: center; justify-content: center; -unity-text-align: middle-left; flex-grow: 1; flex-shrink: 1; -unity-font-style: bold; color: rgb(255, 255, 255); font-size: 18px; margin-left: 15px;" />
+        <ui:Button text="열기" parse-escape-sequences="true" display-tooltip-when-elided="true" name="OpenStage" style="display: none;" />
+    </ui:VisualElement>
+</ui:UXML>

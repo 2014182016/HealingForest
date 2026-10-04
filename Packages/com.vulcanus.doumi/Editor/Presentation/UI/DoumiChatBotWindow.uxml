@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="doumi-root" class="doumi-root">
+        <ui:VisualElement name="header-slot" class="doumi-header-bar"/>
+        <ui:VisualElement name="doumi-column" class="doumi-column">
+            <ui:VisualElement name="messages-slot" class="doumi-section doumi-messages-slot"/>
+            <ui:VisualElement name="status-slot" class="doumi-section hidden"/>
+            <ui:VisualElement name="input-slot" class="doumi-section"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

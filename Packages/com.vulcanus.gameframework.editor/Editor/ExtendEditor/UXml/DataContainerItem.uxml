@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/DataContainerItem.uss?fileID=7433441132597879392&amp;guid=598253183ea75d840b0811e897d933b7&amp;type=3#DataContainerItem" />
+    <ui:VisualElement name="VisualElement" style="flex-grow: 0; flex-direction: row; align-items: center; padding-left: 4px; padding-right: 4px;">
+        <VulcanusEditor.ExtendEditor.VDropdownField name="TypeDropDown" class="DataContainer" style="width: 100px; min-width: 100px;" />
+        <VulcanusEditor.ExtendEditor.VTextField name="NameTextField" class="DataContainer" style="flex-grow: 0; width: 50%;" />
+        <ui:VisualElement name="Value" class="DataContainer" style="flex-grow: 0; width: 50%; height: 20px;" />
+        <ui:VisualElement name="MoreButton" style="flex-grow: 0; width: 16px; min-width: 16px; max-width: 16px; height: 16px; min-height: 16px; max-height: 16px; align-self: center; justify-content: center;">
+            <ui:VisualElement picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/window_more.png?fileID=2800000&amp;guid=3bc599e16a094eb46b6aa9512032ac22&amp;type=3#window_more&quot;); width: 16px; min-width: 16px; max-width: 16px; height: 16px; min-height: 16px; max-height: 16px; align-self: center; justify-content: center; -unity-text-align: upper-left;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

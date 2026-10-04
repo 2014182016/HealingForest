@@ -1,0 +1,52 @@
+.RibbonGroup {
+    flex-direction: row;
+    height: 60px;
+    min-height: 60px;
+}
+
+.RibbonGroup > #Line {
+    background-color: var(--background-container-05);
+    width: 1px;
+    align-self: center;
+    margin: 1px;
+    margin-right: 4px;
+    margin-left: 4px;
+    height: 70%;
+}
+
+.RibbonGroup > #Box {
+    align-self: center;
+}
+
+.RibbonGroup > #Box > #Container {
+    padding: 1px;
+    border-radius: 3px;
+    flex-direction: row;
+    align-items: stretch;
+    margin: 1px;
+    flex-shrink: 0;
+    flex-grow: 1;
+    justify-content: space-around;
+}
+
+.simple .RibbonGroup > #Box > #Container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 92px;
+    align-items: center;
+    justify-content: center;
+}
+
+.RibbonGroup > #Box > Label {
+    -unity-text-align: upper-center;
+    min-height: auto;
+    height: 13px;
+    display: none;
+    -unity-font-style: normal;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.simple .RibbonGroup > #Box > Label {
+    display: none;
+}

@@ -1,0 +1,71 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VulcanusProjectSetting/AIAssistantView.uss?fileID=7433441132597879392&amp;guid=9f3c7a1b2d4e4f6a8b9c0d1e2f3a4b5c&amp;type=3#AIAssistantView" />
+    <VulcanusEditor.ExtendEditor.VFoldout text="Installation &amp; Update" name="InstallationTitleText" class="medium">
+        <ui:VisualElement name="InstallationNoticeRow" class="ai-assistant-notice-row">
+            <ui:VisualElement name="InstallationNoticeIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="InstallationNoticeLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="MCPRow" style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+            <ui:Label name="MCPLabel" text="MCP" style="width: 150px; min-width: 150px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="MCP" text="MCP" style="width: 140px; min-width: 140px; flex-shrink: 0;" />
+            <ui:VisualElement name="MCPStatusIcon" style="width: 16px; height: 16px; margin-left: 10px; flex-shrink: 0;" />
+            <ui:Label name="MCPStatusLabel" style="margin-left: 4px;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="MCPErrorRow" class="ai-assistant-error-row">
+            <ui:VisualElement name="MCPErrorIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="MCPErrorLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="SkillsRow" style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+            <ui:Label name="SkillsLabel" text="Skills" style="width: 150px; min-width: 150px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="Skills" text="Skills" style="width: 140px; min-width: 140px; flex-shrink: 0;" />
+            <ui:VisualElement name="SkillsStatusIcon" style="width: 16px; height: 16px; margin-left: 10px; flex-shrink: 0;" />
+            <ui:Label name="SkillsStatusLabel" style="margin-left: 4px;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="SkillsErrorRow" class="ai-assistant-error-row">
+            <ui:VisualElement name="SkillsErrorIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="SkillsErrorLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+    </VulcanusEditor.ExtendEditor.VFoldout>
+    <VulcanusEditor.ExtendEditor.VFoldout text="Service List" name="ServiceListTitleText" class="medium">
+        <ui:VisualElement name="ServiceListNoticeRow" class="ai-assistant-notice-row">
+            <ui:VisualElement name="ServiceListNoticeIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="ServiceListNoticeLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ClaudeCodeCLIRow" style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+            <ui:Label name="ClaudeCodeCLILabel" text="Claude Code CLI" style="width: 150px; min-width: 150px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="ClaudeCodeCLI" text="Claude Code CLI" style="width: 140px; min-width: 140px; flex-shrink: 0;" />
+            <ui:Label name="ClaudeCodeCLILink" text="https://code.claude.com/docs/ko/quickstart" style="margin-left: 10px; color: rgb(90, 160, 255); flex-shrink: 1; flex-grow: 1; text-overflow: ellipsis; overflow: hidden;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ClaudeCodeCLIErrorRow" class="ai-assistant-error-row">
+            <ui:VisualElement name="ClaudeCodeCLIErrorIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="ClaudeCodeCLIErrorLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="CodexCLIRow" style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+            <ui:Label name="CodexCLILabel" text="Codex CLI" style="width: 150px; min-width: 150px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="CodexCLI" text="Codex CLI" style="width: 140px; min-width: 140px; flex-shrink: 0;" />
+            <ui:Label name="CodexCLILink" text="https://learn.chatgpt.com/docs/codex/cli" style="margin-left: 10px; color: rgb(90, 160, 255); flex-shrink: 1; flex-grow: 1; overflow: hidden; text-overflow: ellipsis;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="CodexCLIErrorRow" class="ai-assistant-error-row">
+            <ui:VisualElement name="CodexCLIErrorIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="CodexCLIErrorLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="CursorCLIRow" style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+            <ui:Label name="CursorCLILabel" text="Cursor CLI" style="width: 150px; min-width: 150px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="CursorCLI" text="Cursor CLI" style="width: 140px; min-width: 140px; flex-shrink: 0;" />
+            <ui:Label name="CursorCLILink" text="https://cursor.com/docs/cli/installation" style="margin-left: 10px; color: rgb(90, 160, 255); flex-shrink: 1; flex-grow: 1; text-overflow: ellipsis; overflow: hidden;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="CursorCLIErrorRow" class="ai-assistant-error-row">
+            <ui:VisualElement name="CursorCLIErrorIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="CursorCLIErrorLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="GitHubCopilotCLIRow" style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+            <ui:Label name="GitHubCopilotCLILabel" text="GitHub Copilot CLI" style="width: 150px; min-width: 150px;" />
+            <VulcanusEditor.ExtendEditor.VButton name="GitHubCopilotCLI" text="GitHub Copilot CLI" style="width: 140px; min-width: 140px; flex-shrink: 0;" />
+            <ui:Label name="GitHubCopilotCLILink" text="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli" style="margin-left: 10px; color: rgb(90, 160, 255); flex-shrink: 1; flex-grow: 1; overflow: hidden; text-overflow: ellipsis;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="GitHubCopilotCLIErrorRow" class="ai-assistant-error-row">
+            <ui:VisualElement name="GitHubCopilotCLIErrorIcon" style="width: 16px; height: 16px; flex-shrink: 0;" />
+            <ui:Label name="GitHubCopilotCLIErrorLabel" style="margin-left: 6px; white-space: normal; flex-grow: 1;" />
+        </ui:VisualElement>
+    </VulcanusEditor.ExtendEditor.VFoldout>
+</ui:UXML>

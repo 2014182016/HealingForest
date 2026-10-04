@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VisualElement/VVector3FlagField.uss?fileID=7433441132597879392&amp;guid=aa60dda59c0d4320b2f34d5339340b52&amp;type=3#VVector3FlagField" />
+    <ui:VisualElement name="VVector3FlagField" class="VVector3FlagField">
+        <ui:Label text="Label" name="vv3b-label" class="vv3b-label" />
+        <ui:VisualElement name="vv3b-container" class="vv3b-container">
+            <ui:Toggle label="X" name="vv3b-x-toggle" class="vv3b-toggle" />
+            <ui:Toggle label="Y" name="vv3b-y-toggle" class="vv3b-toggle" />
+            <ui:Toggle label="Z" name="vv3b-z-toggle" class="vv3b-toggle" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

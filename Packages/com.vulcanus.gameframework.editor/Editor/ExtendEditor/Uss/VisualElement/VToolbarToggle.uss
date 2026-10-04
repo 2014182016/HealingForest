@@ -1,0 +1,59 @@
+.VToolbarToggle {
+    justify-content: center;
+    flex-direction: row;
+    height: 22px;
+    min-height: 22px;
+    max-height: 22px;
+    min-width: 80px;
+    margin-left: 2px;
+    padding-right: 10px;
+    padding-left: 10px;
+    background-color: var(--primary-default);
+    border-radius: 4px;
+    -unity-font-style: bold;
+}
+
+.VToolbarToggle > Label {
+    display: none;
+    -unity-text-align: middle-center;
+}
+.VToolbarToggle > * > Label {
+    translate: 0 0;
+    scale: 1 1;
+    transition-property: translate, scale;
+    transition-duration: 0.10s, 0.08s;
+    transition-timing-function: ease-out;
+}
+
+/* .hover / .pressed 는 :hover / :active 대신 C#(VElement.EnableHoverPressTracking)이 토글하는 클래스.
+   트랜지션이 한 틱 안에 켜졌다 꺼지면 값이 굳는 Unity 트랜지션 버그 우회. (VElement.TransitionSafeClassToggler 참고) */
+.VToolbarToggle.hover > * > Label {
+    translate: 0 1px;
+}
+
+.VToolbarToggle.hover.pressed > * > Label {
+    translate: 0 1px;
+    scale: 0.96 0.96;
+    transition-duration: 0.10s, 0.06s;
+}
+
+.VToolbarToggle.hover {
+    background-color: var(--primary-hover);
+    border-width: 0.5px;
+    border-color: var(--primary-border);
+}
+
+.VToolbarToggle:checked {
+    background-color: var(--primary-focus);
+    border-width: 0.5px;
+    border-color: var(--primary-border);
+}
+
+.VToolbarToggle:checked.hover {
+    background-color: var(--primary-focus);
+}
+
+
+VisualElement {
+    justify-content: center;
+}

@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="Top" style="flex-grow: 1; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;">
+        <ui:VisualElement name="VisualElement" style="height: 24px; justify-content: center; padding-left: 6px;">
+            <ui:Label tabindex="-1" text="editor.common.chat" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ChatTitle" style="-unity-font-style: bold;" />
+        </ui:VisualElement>
+        <VulcanusEditor.ExtendEditor.VDropdownField name="dropdown" label="editor.common.text_chat" style="margin-left: 10px;" />
+    </ui:VisualElement>
+</ui:UXML>

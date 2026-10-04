@@ -1,0 +1,18 @@
+.ViewModeContainer {
+    height: 22px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 6px;
+    padding-right: 6px;
+    background-color: var(--surface-default);
+    min-height: 22px;
+}
+
+.ViewModeLabel {
+    margin-right: 6px;
+    font-size: 11px;
+    color: var(--text-primary-default);
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}

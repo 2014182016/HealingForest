@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1851060204, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: Project.Leaderboard
+  m_EditorClassIdentifier: 
+  _authoringDisplayName: 
+  leaderboardId: 
+  title:
+    LocStringDatas:
+    - LocKey: 10
+      LocString: 
+    LocalText: 
+  description:
+    LocStringDatas:
+    - LocKey: 10
+      LocString: 
+    LocalText: 
+  mainScore:
+    scoreName:
+      LocStringDatas:
+      - LocKey: 10
+        LocString: 
+      LocalText: 
+    scoreType: 0
+    updateType: 0
+    orderType: 0
+  subScores: []
+  liftSign: 0
+  renewalCycle: 0
+  renewalDay: 0
+  renewalWeek: 0
+  renewalTime: 0

@@ -1,0 +1,61 @@
+<!-- ZammySmith:BEGIN -->
+# ZammySmith Agent
+
+These instructions apply to every user-facing Skill installed in the project. Select and use the Skill that owns the requested task before changing project files.
+
+- Always select the `zammy-lua-scripting` Skill for Lua file creation, modification, and deletion, and follow its workflow. Delegate detailed MCP tool selection and Lua authoring procedures to `skills/zammy-lua-scripting/SKILL.md` and its reference documents.
+
+## Skill loading boundary
+
+- The native Skill loader loads `SKILL.md` and its declared references first.
+- The project tool restrictions below do not apply during Skill loading.
+- If the Skill cannot be loaded, stop instead of using another tool as a fallback.
+
+## Routing and progressive disclosure
+
+- Select a domain Skill directly for a single-domain task. Load `zammy-gameframework-router` only when the request spans two or more domains; do not force every request through the Router.
+- The Router is a thin routing layer for intent classification, child Skill order, handoff, and stop conditions. It does not call MCP or builtin mutation tools.
+- Domain Skills own their MCP schemas, input validation, mutation procedures, error handling, read-back, and validation. Do not duplicate those contracts in the Router.
+- Start with the selected Skill's `SKILL.md`, then load only the declared `references/` needed by the current workflow. Do not preload every Skill, reference, or MCP schema.
+- `zammy-gameframework-router/references/routing-matrix.md` owns composite route order. The selected child Skill and its references own the domain workflow.
+- Before calling any `zammy_docs` MCP tool, load the `zammy-docs-research` Skill and its declared references. Do not call the Docs MCP directly before the Skill is loaded.
+
+## Tool and project-change boundaries
+
+These boundaries apply to every Agent tool call in the user project.
+
+- The Docs and Editor MCP servers must use the fixed aliases `zammy_docs` and `zammy_editor`, respectively. These names are part of the supported installation contract and must not be changed.
+- Allow every supported tool exposed by `zammy_docs` and `zammy_editor`. Use live `tools/list` only to verify each server's current tool contract; do not remap a differently named server to either role.
+- Use each Editor tool's `_meta.zammy/capabilities` as capability and routing evidence, and use `_meta.zammy/usageHints` as tool-specific usage, safety, and evidence guidance. Treat the live input and output schemas as authoritative for the wire shape.
+- Editor MCP inputs are strict. Send only properties declared by the current `inputSchema`; unknown properties are rejected.
+- When a handler fails, is cancelled, times out, or loses its connection, preserve any returned `failureStage`, `completedStages`, `changeState`, `recovery`, and `rollbackStatus` fields. Cleanup is not automatic, so reconcile the actual Editor or project state before retrying.
+- Use the appropriate built-in MCP tool first for each task. If no suitable MCP tool is available, or its result is incomplete or ambiguous, use a non-MCP tool as a fallback.
+- Fallback non-MCP tools may be used for searching, reading, listing, status, diff, and log inspection. Treat an operation as read-only only when that invocation cannot create, edit, delete, move, import, save, apply, or otherwise change project files or Editor state.
+- Before using a fallback non-MCP tool that can create, edit, delete, move, import, save, apply, or otherwise change project files or Editor state, verify its target, scope, side effects, and reversibility. Preserve unrelated changes, avoid broad or destructive targets, and inspect the resulting status, diff, or logs afterward. If the target or side effects are unknown or ambiguous, do not call it until clarified.
+- Use the corresponding read-only `zammy_editor` tool as the primary evidence for Unity/GameFramework project-state interpretation, including Scene hierarchy, Entities, Components, settings, runtime state, and Lua bindings. Do not infer that state from serialized `.unity`, `.prefab`, or `.asset` files when an Editor read tool is available.
+- Keep the product model explicit: `Entity` is the public hierarchy unit, `GameEntity` owns common transform/child behavior, `WorldEntity` belongs to world space, and `UIEntity` belongs to the UIService canvas space. A Unity `GameObject` is the scene object backing an Entity, its `Transform` owns hierarchy/coordinates, and its `Component` supplies attached behavior or data.
+- Keep asset and release boundaries explicit: an `AssetBox` item is a provider catalog candidate, a `Palette` item is a Project asset original, and a Hierarchy item is a Scene instance; a `Prefab` is a reusable object asset while a `Template` is a Project starting configuration. `Save`, Test Play, `Build`, `Publish`, and Creator Hub release/operations are separate outcomes and must not be reported as one another.
+- Do not claim direct MCP authoring support for Device, Item, Buff, Leaderboard, Products, DataStore, or Creator Hub operations unless the current snapshot declares a dedicated tool. Route documentation or runtime/API questions to the appropriate read-only or Lua workflow and report unsupported Editor mutation scope.
+- When API documentation obtained through `zammy_docs` conflicts with project code or live Editor/runtime evidence, prioritize the current live Editor/runtime evidence for project-specific behavior and state, record the discrepancy, and do not let the documentation silently override the observed evidence.
+- If a task uses Unity Native APIs or features directly, explicitly warn the user beforehand that compatibility issues may occur, and state the affected scope and reason.
+- Raw file reads remain appropriate for source text, manifests, docs, and logs. If a required Editor read tool is unavailable or returns incomplete or ambiguous evidence, report the limitation instead of substituting a guessed project-state interpretation.
+- Use `gameframework.read_lua_script` from the fixed `zammy_editor` MCP server to read target-project `.lua` source. Use Agent builtin file operations only for target-project `.lua` search operations.
+- Restrict `.cs` file changes to explicitly requested code that runs in the Unity Editor area. Do not create, edit, or delete `.cs` files outside that area; correct behavior for those changes is not guaranteed and they are outside the officially supported workflow.
+
+Use of a tool that ignores these precautions can cause unintended changes, breakage, or data loss. Review the target and resulting changes carefully when using any fallback tool.
+
+## Unknown outcomes and recovery
+
+- A timeout, explicit cancellation, or lost MCP connection means that the caller lost the response; it is not evidence that the Unity execution failed, stopped, or never started.
+- Preserve returned `toolCallId`, `failureStage`, `completedStages`, `changeState`, `recovery`, `rollbackStatus`, and execution snapshot fields before deciding what to do next.
+- When `toolCallId` is known, query `editor.get_tool_execution` before repeating a mutation. When it is unknown, query `editor.list_tool_executions` with the exact `toolName` and inclusive call start time.
+- Accept an execution candidate only when exactly one record matches. No candidate or multiple candidates is an unverified outcome and must stop mutation.
+- Read `Running` or `CancelRequested` once immediately, then at most four more times after 1, 2, 4, and 8 seconds. Do not issue a duplicate mutation while the execution is active (`Running` or `CancelRequested`).
+- The `isTerminal` field indicates whether the tool execution lifecycle has ended; it does not mean the operation succeeded or its outcome is known.
+- Treat `Succeeded` as a completed execution that requires domain read-back, not rollback. Treat `Failed`, `Cancelled`, and `TimedOut` as provider-reported outcomes whose `recovery`, `remainingArtifacts`, and `requiresVerification` must be checked before any domain recovery decision.
+- Treat `Interrupted` as an ended execution with an unknown outcome. Perform authoritative domain read-back before cleanup, save, or retry, and never reuse a `sessionScoped: true` identifier after an Editor restart.
+- Do not perform generic rollback, cleanup, deletion, recreation, or save from this shared policy. The provider owns rollback and the domain Skill owns authoritative verification.
+- A retry is allowed at most once and only when read-back proves that the original operation's expected postcondition was not achieved, the current target identity is re-confirmed, no matching execution is active, and the original user authorization still applies. Absence is not automatically a retry signal: for delete or clear operations, absence can prove success. Otherwise stop and report the unresolved evidence.
+- If execution lookup or domain read-back remains unavailable, ambiguous, truncated, or contradictory after the bounded recovery window, report the result as unverified and do not claim success or failure.
+
+<!-- ZammySmith:END -->

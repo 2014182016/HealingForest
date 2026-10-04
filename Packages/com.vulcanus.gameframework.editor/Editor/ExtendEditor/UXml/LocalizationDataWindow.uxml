@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/LocalizationDataWindow.uss?fileID=7433441132597879392&amp;guid=56e15c6ae4b51b242a3a56fe47a389d5&amp;type=3#LocalizationDataWindow" />
+    <ui:VisualElement name="Root">
+        <ui:VisualElement name="TopButtonGroup">
+            <VulcanusEditor.ExtendEditor.VButton name="ExportBtn" text="editor.window.Localize_Text_Window.Button.CSV_Export" parse-escape-sequences="true" display-tooltip-when-elided="true" />
+            <VulcanusEditor.ExtendEditor.VButton name="ImportBtn" text="editor.window.Localize_Text_Window.Button.CSV_Import" parse-escape-sequences="true" display-tooltip-when-elided="true" />
+        </ui:VisualElement>
+        <ui:VisualElement name="SearchView">
+            <VulcanusEditor.ExtendEditor.VTextSearch name="TextSearch" class="TextSearch" />
+            <VulcanusEditor.ExtendEditor.VButton name="button-resize-fit" />
+        </ui:VisualElement>
+        <ui:ScrollView name="HeaderView" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" mode="Horizontal" />
+        <ui:ScrollView name="BodyView" mode="VerticalAndHorizontal" />
+        <ui:VisualElement name="ButtonGroup">
+            <VulcanusEditor.ExtendEditor.VButton name="AddRowBtn" text="+" parse-escape-sequences="true" display-tooltip-when-elided="true" />
+            <VulcanusEditor.ExtendEditor.VButton name="AddRowsBtn" text="Add" parse-escape-sequences="true" display-tooltip-when-elided="true" />
+        </ui:VisualElement>
+        <ui:VisualElement name="LogSplitter" />
+        <ui:VisualElement name="LogPanel">
+            <ui:VisualElement name="LogPanelHeader">
+                <VulcanusEditor.ExtendEditor.VButton name="ClearLogBtn" text="Clear" />
+            </ui:VisualElement>
+            <ui:ScrollView name="LogScrollView" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

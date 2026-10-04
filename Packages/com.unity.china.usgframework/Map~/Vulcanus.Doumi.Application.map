@@ -1,0 +1,478 @@
+{
+  "Name": "Vulcanus.Doumi.Application",
+  "DllPath": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\build\\DLL\\Editor\\Vulcanus.Doumi.Application.dll",
+  "Files": [
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiChatSessionSnapshot.cs",
+      "OriginalGuid": "960cc9b6c2d66e84e925709adf240301",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiChatSessionSnapshot",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiChatSessionSnapshot",
+      "FileID": -1530618117
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\FileWriteToolDescriptorFactory.cs",
+      "OriginalGuid": "b3bd73e070f4ee04da02e1414d790b15",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "FileWriteToolDescriptorFactory",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.FileWriteToolDescriptorFactory",
+      "FileID": -1637574465
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileRead\\FileReadToolHandler.cs",
+      "OriginalGuid": "2bb17bb1c92740189a9f70ebfd4b9691",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileRead",
+      "ClassName": "FileReadToolHandler",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileRead.FileReadToolHandler",
+      "FileID": -1271251931
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileGrep\\FileGrepToolHandler.cs",
+      "OriginalGuid": "19514cdfe23a4f309fbdc82a99698848",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileGrep",
+      "ClassName": "FileGrepToolHandler",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileGrep.FileGrepToolHandler",
+      "FileID": 524226410
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Console\\ConsoleGetLogsToolHandler.cs",
+      "OriginalGuid": "6eff7427c03c6f44a9cc2ec1d3ba4029",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Console",
+      "ClassName": "ConsoleGetLogsToolHandler",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Console.ConsoleGetLogsToolHandler",
+      "FileID": -218752556
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileRead\\FileReadToolDefaults.cs",
+      "OriginalGuid": "577a62bb019a308419cd05f266fc3f12",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileRead",
+      "ClassName": "FileReadToolDefaults",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileRead.FileReadToolDefaults",
+      "FileID": 132560875
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileRead\\DoumiFileReadException.cs",
+      "OriginalGuid": "657ef61d7d9243f5bca27a5e4ad21198",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileRead",
+      "ClassName": "DoumiFileReadException",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileRead.DoumiFileReadException",
+      "FileID": 641520814
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Console\\DoumiConsoleLogAccessException.cs",
+      "OriginalGuid": "acf278150a6202a40b02cb081bd9e83d",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Console",
+      "ClassName": "DoumiConsoleLogAccessException",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Console.DoumiConsoleLogAccessException",
+      "FileID": -6533152
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\FileWriteToolHandler.cs",
+      "OriginalGuid": "d3a0232cc544db74f947d24175437ae3",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "FileWriteToolHandler",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.FileWriteToolHandler",
+      "FileID": 1808623955
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiToolResultPayloadUtility.cs",
+      "OriginalGuid": "1026c23c1c2e4740a34da410455d26ff",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiToolResultPayloadUtility",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiToolResultPayloadUtility",
+      "FileID": -711096300
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiToolExtensionRegistry.cs",
+      "OriginalGuid": "d86ad28d21ed72c4f99f395e23563c95",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiToolExtensionRegistry",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiToolExtensionRegistry",
+      "FileID": -724935095
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Ports\\DoumiToolExecutionJournalQuery.cs",
+      "OriginalGuid": "5c7077be6ae84dc58eebf7bf1f48d0c4",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Ports",
+      "ClassName": "DoumiToolExecutionJournalQuery",
+      "ClassFullName": "Vulcanus.Doumi.Application.Ports.DoumiToolExecutionJournalQuery",
+      "FileID": -1478349345
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\DoumiFileWriteApprovedExecutionResult.cs",
+      "OriginalGuid": "3c27c814cb7e4b6a95746c6028a18e82",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "DoumiFileWriteApprovedExecutionResult",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.DoumiFileWriteApprovedExecutionResult",
+      "FileID": 1933462900
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\FileWriteToolDefaults.cs",
+      "OriginalGuid": "107b6081ec4d6dd4c9e10a5f5006592a",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "FileWriteToolDefaults",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.FileWriteToolDefaults",
+      "FileID": -304109678
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiChatTimelineEntry.cs",
+      "OriginalGuid": "0b7c585652ddb4b43827491c9fb172e0",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiChatTimelineEntry",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiChatTimelineEntry",
+      "FileID": -7145340
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Ports\\DoumiToolExecutionJournalPage.cs",
+      "OriginalGuid": "8c1dfc6775b34d7a8cdbf8d320c8e8f0",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Ports",
+      "ClassName": "DoumiToolExecutionJournalPage",
+      "ClassFullName": "Vulcanus.Doumi.Application.Ports.DoumiToolExecutionJournalPage",
+      "FileID": 1302764384
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiChatStreamController.cs",
+      "OriginalGuid": "7204319daef84f5d96f600e49507a83c",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiChatStreamController",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiChatStreamController",
+      "FileID": -257485281
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Console\\ConsoleLogToolArgumentParser.cs",
+      "OriginalGuid": "7c6df4c3e8a64f4d9c15c4c9f0a1b2ca",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Console",
+      "ClassName": "ConsoleLogToolArgumentParser",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Console.ConsoleLogToolArgumentParser",
+      "FileID": 978186732
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\DoumiFileWriteRollbackSnapshot.cs",
+      "OriginalGuid": "93cf4e1435a649d49bc8012ca6b63f5d",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "DoumiFileWriteRollbackSnapshot",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.DoumiFileWriteRollbackSnapshot",
+      "FileID": 1905105985
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\ProjectSearchItems\\ProjectSearchItemsToolDefaults.cs",
+      "OriginalGuid": "35c1163c92c70174ba6e23f720e89dec",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems",
+      "ClassName": "ProjectSearchItemsToolDefaults",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems.ProjectSearchItemsToolDefaults",
+      "FileID": 1689514575
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\ProjectSearchItems\\DoumiProjectItemSearchException.cs",
+      "OriginalGuid": "ed5de8467760a764a8431e661154ecdb",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems",
+      "ClassName": "DoumiProjectItemSearchException",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems.DoumiProjectItemSearchException",
+      "FileID": -1431529192
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\DoumiFileWriteExecutionResult.cs",
+      "OriginalGuid": "8ba2abf6a2fe4d0ba0417dd329a2421d",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "DoumiFileWriteExecutionResult",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.DoumiFileWriteExecutionResult",
+      "FileID": 906448427
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileGrep\\DoumiFileGrepException.cs",
+      "OriginalGuid": "38cabe7ef1d44fd79d5e1a5a1db5bee0",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileGrep",
+      "ClassName": "DoumiFileGrepException",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileGrep.DoumiFileGrepException",
+      "FileID": -1273543204
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiChatSessionState.cs",
+      "OriginalGuid": "7c2eea30f7aa4d56a8f3d0a6bd429f39",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiChatSessionState",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiChatSessionState",
+      "FileID": 1510699382
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileGrep\\FileGrepToolDescriptorFactory.cs",
+      "OriginalGuid": "5c2717ea487ce2c4ca8c742ba96c435f",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileGrep",
+      "ClassName": "FileGrepToolDescriptorFactory",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileGrep.FileGrepToolDescriptorFactory",
+      "FileID": -1505316327
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\SceneGetSelectedObjects\\SceneGetSelectedObjectsToolDefaults.cs",
+      "OriginalGuid": "e0d4ebb0b2ec5a44e9dac67cb140cd60",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects",
+      "ClassName": "SceneGetSelectedObjectsToolDefaults",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects.SceneGetSelectedObjectsToolDefaults",
+      "FileID": -1442612718
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiClientToolTimelineItem.cs",
+      "OriginalGuid": "3824a80810801b443823eb3696f37560",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiClientToolTimelineItem",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiClientToolTimelineItem",
+      "FileID": 1984671638
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\SceneGetSelectedObjects\\SceneGetSelectedObjectsToolHandler.cs",
+      "OriginalGuid": "0740a33685e0ac3469bb2a5a03ac7564",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects",
+      "ClassName": "SceneGetSelectedObjectsToolHandler",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects.SceneGetSelectedObjectsToolHandler",
+      "FileID": 787818891
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\SceneGetSelectedObjects\\DoumiSceneSelectionException.cs",
+      "OriginalGuid": "00256d5096c54594aa73fc35ee5064a8",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects",
+      "ClassName": "DoumiSceneSelectionException",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects.DoumiSceneSelectionException",
+      "FileID": -555008393
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiClientToolApprovalRequest.cs",
+      "OriginalGuid": "daab03504a802de4d8c89451064f8922",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiClientToolApprovalRequest",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiClientToolApprovalRequest",
+      "FileID": 489853873
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\DoumiFileWriteQuery.cs",
+      "OriginalGuid": "a2d278da876b0c64995ed524b6b77798",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "DoumiFileWriteQuery",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.DoumiFileWriteQuery",
+      "FileID": -1914371784
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Console\\ConsoleGetLogsToolDescriptorFactory.cs",
+      "OriginalGuid": "e57cdc674ab6d774e810cee60a7cb9f6",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Console",
+      "ClassName": "ConsoleGetLogsToolDescriptorFactory",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Console.ConsoleGetLogsToolDescriptorFactory",
+      "FileID": -2137512234
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiPromptHistorySnapshot.cs",
+      "OriginalGuid": "daa8abe9221e3c24a8ee7a24beb4dd05",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiPromptHistorySnapshot",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiPromptHistorySnapshot",
+      "FileID": 1092244657
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\LuaCheckSyntax\\LuaCheckSyntaxToolDescriptorFactory.cs",
+      "OriginalGuid": "2537b420cf98418c9dc0cc450efed46f",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax",
+      "ClassName": "LuaCheckSyntaxToolDescriptorFactory",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax.LuaCheckSyntaxToolDescriptorFactory",
+      "FileID": -304643408
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiClientToolRegistry.cs",
+      "OriginalGuid": "24ec5c9585cd40d19a6d439af90f4692",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiClientToolRegistry",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiClientToolRegistry",
+      "FileID": -1550924810
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\ProjectSearchItems\\ProjectSearchItemsToolDescriptorFactory.cs",
+      "OriginalGuid": "7491a3af8d65ffe4c959809067f2a0d7",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems",
+      "ClassName": "ProjectSearchItemsToolDescriptorFactory",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems.ProjectSearchItemsToolDescriptorFactory",
+      "FileID": -1550917086
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\DoumiFileWriteException.cs",
+      "OriginalGuid": "fafa9eb04c04f0e4d947601a5c4c420a",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "DoumiFileWriteException",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.DoumiFileWriteException",
+      "FileID": -843022479
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\LuaCheckSyntax\\LuaCheckSyntaxToolDefaults.cs",
+      "OriginalGuid": "2a95a457ea234d4e81e7058056be2b13",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax",
+      "ClassName": "LuaCheckSyntaxToolDefaults",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax.LuaCheckSyntaxToolDefaults",
+      "FileID": 885011623
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileGrep\\FileGrepToolDefaults.cs",
+      "OriginalGuid": "94b2634f4b907e349aac30231f86e02a",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileGrep",
+      "ClassName": "FileGrepToolDefaults",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileGrep.FileGrepToolDefaults",
+      "FileID": 880331249
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiToolResultRedactionPolicy.cs",
+      "OriginalGuid": "613b3b902d6548fea6cff177f5798ccb",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiToolResultRedactionPolicy",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiToolResultRedactionPolicy",
+      "FileID": -1200341054
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Lua\\DoumiLuaFileApplyModels.cs",
+      "OriginalGuid": "d6dc07f48a6a450c8217f01b25c1de1b",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Lua",
+      "ClassName": "DoumiLuaFileApplyRequest",
+      "ClassFullName": "Vulcanus.Doumi.Application.Lua.DoumiLuaFileApplyRequest",
+      "FileID": -1724436757
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Lua\\DoumiLuaFileContextModels.cs",
+      "OriginalGuid": "1a1031a46fed48f7bd4a4ecf805f41ad",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Lua",
+      "ClassName": "DoumiResolvedLuaFile",
+      "ClassFullName": "Vulcanus.Doumi.Application.Lua.DoumiResolvedLuaFile",
+      "FileID": 1692813619
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileWrite\\DoumiFileWriteRollbackResult.cs",
+      "OriginalGuid": "168e8f93f63d47e3937420ba8d16b1d3",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileWrite",
+      "ClassName": "DoumiFileWriteRollbackResult",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileWrite.DoumiFileWriteRollbackResult",
+      "FileID": 657633577
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\LuaCheckSyntax\\LuaCheckSyntaxToolHandler.cs",
+      "OriginalGuid": "a0aa8c808977441c96aa826b20618712",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax",
+      "ClassName": "LuaCheckSyntaxToolHandler",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax.LuaCheckSyntaxToolHandler",
+      "FileID": -800120676
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiToolApprovalPolicy.cs",
+      "OriginalGuid": "effb742a41cb46d2a1837d326f6ce9a2",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiToolApprovalPolicy",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiToolApprovalPolicy",
+      "FileID": -1400559666
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiChatSessionMessage.cs",
+      "OriginalGuid": "028205d2c07642b6ace3fdf82d551d63",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiChatSessionMessage",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiChatSessionMessage",
+      "FileID": 397455486
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiMcpToolExposureRegistry.cs",
+      "OriginalGuid": "666e67f5963d90240951edd8535d9b82",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiMcpToolExposureRegistry",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiMcpToolExposureRegistry",
+      "FileID": 435031409
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\SceneGetSelectedObjects\\SceneGetSelectedObjectsToolDescriptorFactory.cs",
+      "OriginalGuid": "97c2bda2d96630e40bcf381a2d5360f5",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects",
+      "ClassName": "SceneGetSelectedObjectsToolDescriptorFactory",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.SceneGetSelectedObjects.SceneGetSelectedObjectsToolDescriptorFactory",
+      "FileID": 1920072123
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiChatSessionController.cs",
+      "OriginalGuid": "25e7bcf6c4b848779a7dd6695894513c",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiChatSessionController",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiChatSessionController",
+      "FileID": 833339932
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Core\\DoumiClientToolExecutionContext.cs",
+      "OriginalGuid": "5083f332dc954e839cf3906a74eb6692",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Core",
+      "ClassName": "DoumiClientToolExecutionContext",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Core.DoumiClientToolExecutionContext",
+      "FileID": -1103374336
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Builder\\DoumiToolDescriptorBuilder.cs",
+      "OriginalGuid": "e894832c25074afab9875f8767063f5d",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Builder",
+      "ClassName": "DoumiToolDescriptorBuilder",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Builder.DoumiToolDescriptorBuilder",
+      "FileID": -1817177384
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiToolTimelinePreviewFormatter.cs",
+      "OriginalGuid": "a12e487d736e9ef46878ca98f60ddad9",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiToolTimelinePreviewFormatter",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiToolTimelinePreviewFormatter",
+      "FileID": -714417857
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Builder\\DoumiJsonSchemaBuilder.cs",
+      "OriginalGuid": "355f38758ed241048006ac9ea1a976c6",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Builder",
+      "ClassName": "DoumiJsonSchemaBuilder",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Builder.DoumiJsonSchemaBuilder",
+      "FileID": -1618725844
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\LuaCheckSyntax\\DoumiLuaSyntaxDiagnosticPayloadBuilder.cs",
+      "OriginalGuid": "45ffc44e0654e214cbef9956c58b6b4e",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax",
+      "ClassName": "DoumiLuaSyntaxDiagnosticPayloadBuilder",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax.DoumiLuaSyntaxDiagnosticPayloadBuilder",
+      "FileID": -993021638
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\FileRead\\FileReadToolDescriptorFactory.cs",
+      "OriginalGuid": "8ad97a9b8b7cec249898beb964fcf84e",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.FileRead",
+      "ClassName": "FileReadToolDescriptorFactory",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.FileRead.FileReadToolDescriptorFactory",
+      "FileID": -1096059897
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\ProjectSearchItems\\ProjectSearchItemsToolHandler.cs",
+      "OriginalGuid": "227aad1281e87ad45ab7080e8ac8a346",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems",
+      "ClassName": "ProjectSearchItemsToolHandler",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.ProjectSearchItems.ProjectSearchItemsToolHandler",
+      "FileID": 759093450
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Chat\\DoumiChatStreamState.cs",
+      "OriginalGuid": "91e91fcc297247769bfbeea6cfd431ab",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Chat",
+      "ClassName": "DoumiChatStreamState",
+      "ClassFullName": "Vulcanus.Doumi.Application.Chat.DoumiChatStreamState",
+      "FileID": -700408339
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\LuaCheckSyntax\\DoumiLuaSyntaxCheckException.cs",
+      "OriginalGuid": "08b222a7b931429fb8d987f1fb172998",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax",
+      "ClassName": "DoumiLuaSyntaxCheckException",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.LuaCheckSyntax.DoumiLuaSyntaxCheckException",
+      "FileID": 430221634
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Application\\Tools\\Console\\ConsoleGetLogsToolDefaults.cs",
+      "OriginalGuid": "849b3d38bbc82884c9d13ffdb8ef8ebc",
+      "ClassNamespace": "Vulcanus.Doumi.Application.Tools.Console",
+      "ClassName": "ConsoleGetLogsToolDefaults",
+      "ClassFullName": "Vulcanus.Doumi.Application.Tools.Console.ConsoleGetLogsToolDefaults",
+      "FileID": -772745741
+    }
+  ]
+}

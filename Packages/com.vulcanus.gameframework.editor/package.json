@@ -1,0 +1,19 @@
+{
+  "name": "com.vulcanus.gameframework.editor",
+  "displayName": "Vulcanus GameFramework Editor",
+  "author": {
+    "name": "Smilegate"
+  },
+  "version": "1.0.0",
+  "unity": "2021.3",
+  "description": "Vulcanus GameFramework Editor",
+  "keywords": [
+    "GameFramework Editor"
+  ],
+  "license": "MIT",
+  "category": "Framework",
+  "dependencies": {
+    "com.vulcanus.doumi": "0.4.0",
+    "com.vulcanus.doumi.contracts": "0.1.0"
+  }
+}

@@ -1,0 +1,51 @@
+.background {
+    background-color: var(--surface-default);
+}
+
+.HeadText {
+    padding: 6px;
+    margin: 0;
+    height: 30px;
+    min-height: 30px;
+    max-height: 30px;
+    color: rgb(255, 255, 255);
+}
+
+.HeadBackground {
+    align-items: flex-start;
+    height: 36px;
+    min-height: 36px;
+    padding: 6px;
+}
+
+.ScrollView {
+    background-color: var(--background-default);
+    height: 50%;
+    min-height: 50%;
+}
+
+.RunButtonBackground {
+    align-items: center;
+    padding-top: 6px;
+    padding-right: 6px;
+    padding-bottom: 6px;
+    padding-left: 6px;
+}
+
+.Active {
+    height: 14px;
+    width: 14px;
+    min-width: 14px;
+    min-height: 14px;
+    max-width: 14px;
+    max-height: 14px;
+    justify-content: center;
+    background-color: var(--primary-default);
+    border-color: var(--primary-border);
+    border-width: 0.5px;
+    border-radius: 3px;
+}
+
+.Active:hover {
+    border-color: var(--primary-border);
+}

@@ -1,0 +1,64 @@
+.VSliderFloat {
+    flex-direction: row;
+    align-items: center;
+    height: 20px;
+    padding-left: 15px;
+    padding-right: 3px;
+    padding-top: 0;
+    padding-bottom: 0;    font-size: 12px;
+    width: 100%;
+    justify-content: flex-start;
+    border-left-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    margin: 0;
+}
+
+.VSliderFloat > Label {
+    width: 35%;
+    color: var(--text-primary-default);
+    min-width: 35%;
+    margin: 0;
+    padding: 0;
+}
+
+.child .VSliderFloat > Label {
+    padding-left: 6px;
+    width: 35%;
+    min-width: 35%;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.VSliderFloat > VisualElement {
+    width: 65%;
+    min-width: 65%;
+}
+
+.VSliderFloat > VisualElement > #unity-text-field > #unity-text-input {
+    background-color: var(--background-default);
+    border-color: var(--border-default);
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    width: 5%;
+    min-width: 5%;
+}
+
+.VSliderFloat:hover > VisualElement {
+    border-color: var(--primary-hover);
+}
+
+.override .VSliderFloat {
+    border-color: var(--secondary-hover);
+}
+
+.VSliderFloat:focus > Label {
+    color: var(--secondary-focus);
+}
+
+.VSliderFloat:focus > VisualElement {
+    border-color: var(--secondary-hover);
+}

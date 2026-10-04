@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 124712050, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: Room.Match
+  m_EditorClassIdentifier: 
+  _authoringDisplayName: 
+  _startType: 0
+  _minPlayerCount: 1
+  _maxPlayerCount: 20
+  _recruitmentTime: 30
+  _playerWaitTime: 20

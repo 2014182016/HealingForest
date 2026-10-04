@@ -1,0 +1,72 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/VSkin/StyleSheets/Extensions/dark.uss?fileID=7433441132597879392&amp;guid=fd17f51ae6a768943b00a6bfb1d60ea4&amp;type=3#dark" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/Color.uss?fileID=7433441132597879392&amp;guid=2fa9a26ed481233489415947ff8a0e89&amp;type=3#Color" />
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/GameSetting/GroupTestWindow.uss?fileID=7433441132597879392&amp;guid=2d3d86be7cf7488e8b228df5154c45dd&amp;type=3#GroupTestWindow" />
+    <ui:VisualElement name="Top" class="group-test-window-root" style="padding-top: 6px; padding-right: 6px; padding-bottom: 6px; padding-left: 6px;">
+        <ui:VisualElement name="HeaderCard" class="group-test-card" style="height: 22px; -unity-text-align: middle-left; min-height: 22px; max-height: 22px; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px;">
+            <ui:Label name="HeaderTitle" text="Title" class="group-test-header-title" style="font-size: 12px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 6px; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="AvailableGroupsSection" text="Available Groups" style="flex-grow: 1; display: none;">
+            <VulcanusEditor.ExtendEditor.VDropdownField name="GroupFilterDropdown" style="width: 200px;" />
+            <ui:ScrollView name="GroupListScroll" class="group-test-list-scroll" />
+            <VulcanusEditor.ExtendEditor.VButton name="PrimaryListButton" text="Register Project" class="Secondary" style="margin-top: 15px;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="TestSetupSection" text="Test Setup" style="display: flex; flex-grow: 1;">
+            <ui:VisualElement name="RegisterProjectContainer" class="group-test-card" style="display: flex; flex-grow: 1; max-height: none;">
+                <VulcanusEditor.ExtendEditor.VButton name="RegisterProjectButton" text="Register Project" class="Secondary" />
+                <ui:Label name="RegisterProjectDescription" text="Register a project before opening a group test session." class="group-test-body-text" style="flex-grow: 1;" />
+                <VulcanusEditor.ExtendEditor.VButton name="BackGroupListButton" text="Back Group List" class="Secondary" />
+            </ui:VisualElement>
+            <ui:VisualElement name="CreateTestContainer" style="flex-grow: 1; display: none;">
+                <ui:VisualElement name="GroupPlayer" class="group-test-max-players-row" style="display: none;">
+                    <VulcanusEditor.ExtendEditor.VLabel name="ProjectGroupFieldLabel" text="Group" style="flex-grow: 1; width: 0%; justify-content: center;" />
+                    <VulcanusEditor.ExtendEditor.VLabel name="ProjectGroupField" style="flex-grow: 1; width: 0;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="MaxPlayersRow" class="group-test-max-players-row" style="flex-direction: row; align-items: flex-end;">
+                    <VulcanusEditor.ExtendEditor.VLabel name="ProjectNameFieldLabel" text="Project" style="flex-grow: 1; width: 0%;" />
+                    <VulcanusEditor.ExtendEditor.VLabel name="ProjectNameField" style="width: 0; flex-grow: 1;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="MaxPlayersRow" class="group-test-max-players-row" style="flex-direction: row; align-items: flex-end;">
+                    <VulcanusEditor.ExtendEditor.VLabel name="MaxPlayerCountFieldLabel" text="MaxPlayers" style="flex-grow: 1; width: 0;" />
+                    <VulcanusEditor.ExtendEditor.VLabel name="MaxPlayerCountField" style="width: 10px; margin-left: 0; padding-left: 34px;" />
+                    <ui:VisualElement name="EditMaxPlayersButton" style="flex-grow: 1; min-width: 24px; min-height: 24px; width: 24px; max-width: 24px; max-height: 24px; height: 24px; align-self: center; background-color: rgb(59, 59, 67); border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; border-bottom-left-radius: 5px; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; justify-content: center; align-items: center;">
+                        <ui:VisualElement picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Img/Icon_Edit_36.png?fileID=2800000&amp;guid=d1855d13a3d8fe14ebdbbee6f3948fd1&amp;type=3#Icon_Edit_36&quot;); width: 16px; height: 16px; min-width: 16px; min-height: 16px; max-width: 16px; max-height: 16px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-grow: 1; display: flex;" />
+                <ui:VisualElement style="flex-direction: row; margin-left: 15px;">
+                    <ui:Toggle name="SetupBuildToggle" />
+                    <ui:Label name="SetupBuildLabel" text="Has Last Build" class="group-test-body-text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="SetupButtonRow" class="group-test-button-row">
+                    <VulcanusEditor.ExtendEditor.VButton name="CreateTestButton" text="Create Test" class="Secondary" style="width: 60%;" />
+                    <VulcanusEditor.ExtendEditor.VButton name="CancelSetupButton" text="Cancel" style="width: 40%;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="TestInfoSection" text="Test Info" style="display: none; flex-grow: 1;">
+            <ui:VisualElement name="SummaryCard">
+                <ui:VisualElement class="group-test-summary-row" style="display: none;">
+                    <ui:Label text="editor.window.common.Groupname" enable-rich-text="false" class="group-test-summary-label" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 50%; -unity-text-align: middle-left;" />
+                    <ui:Label name="SummaryGroupValue" text="-" class="group-test-summary-value" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 50%; -unity-text-align: middle-left;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="group-test-summary-row">
+                    <ui:Label text="editor.window.common.Projectname" enable-rich-text="false" class="group-test-summary-label" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 50%; -unity-text-align: middle-left;" />
+                    <ui:Label name="SummaryProjectValue" text="-" class="group-test-summary-value" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 50%; -unity-text-align: middle-left;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="group-test-summary-row">
+                    <ui:Label text="editor.window.label.game_setting.game.MaxPlayerCount" enable-rich-text="false" class="group-test-summary-label" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 50%; -unity-text-align: middle-left;" />
+                    <ui:Label name="SummaryMaxPlayersValue" text="-" class="group-test-summary-value" style="width: 50%; -unity-text-align: middle-left;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:ScrollView name="ParticipantListScroll" class="group-test-list-scroll" />
+            <ui:ProgressBar name="DownloadProgressBar" title="Build download pending" value="0" />
+            <ui:VisualElement name="InfoButtonRow" class="group-test-button-row" style="height: 40px; min-height: 30px;">
+                <VulcanusEditor.ExtendEditor.VButton name="StartTestButton" text="Start Test" class="Secondary" style="width: 60%; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+                <VulcanusEditor.ExtendEditor.VButton name="CompleteDownloadButton" text="Complete Download" class="Secondary" style="display: none;" />
+                <VulcanusEditor.ExtendEditor.VButton name="EndTestButton" text="End Test" class="Secondary" style="width: 40%; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 8px;" />
+                <VulcanusEditor.ExtendEditor.VButton name="LeaveButton" text="Leave" class="Secondary" style="display: none;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

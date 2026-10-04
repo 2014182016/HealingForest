@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="Top" class="test" style="flex-grow: 1;">
+        <ui:VisualElement style="margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; border-left-color: rgb(255, 18, 18); border-right-color: rgb(255, 18, 18); border-top-color: rgb(255, 18, 18); border-bottom-color: rgb(255, 18, 18); border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px;">
+            <ui:DropdownField label="현재 템플릿 이름" name="NowTemplates" style="-unity-font-style: bold; padding-top: 10px; padding-bottom: 10px; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px;" />
+            <ui:VisualElement name="NowScene" style="width: 100%; flex-direction: column; margin-top: 5px; margin-bottom: 5px;">
+                <uie:ObjectField label="Current Scene" name="NowSceneField" style="width: 100%; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; overflow: visible;" />
+                <ui:Label text="현재 선택된 템플릿 씬과 에디터에서 열려있는 씬이 다릅니다" name="NowSceneWarning" style="display: flex; margin-top: 3px; margin-left: 3px; color: rgb(255, 80, 80); -unity-font-style: bold;" />
+                <ui:VisualElement name="AssetBoxButtons" style="flex-direction: row; margin-top: 3px;">
+                    <ui:Button text="AssetBox Create Res정보" parse-escape-sequences="true" display-tooltip-when-elided="true" name="AssetBoxResourceCheck" style="flex-grow: 1; margin-top: 0; margin-right: 2px; margin-bottom: 0; margin-left: 0;" />
+                    <ui:Button text="Move Assets" parse-escape-sequences="true" display-tooltip-when-elided="true" name="MoveAssets" style="flex-grow: 1; margin-top: 0; margin-right: 2px; margin-bottom: 0; margin-left: 2px;" />
+                    <ui:Button text="Reverse AssetBox" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ReverseAssetBox" style="flex-grow: 1; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 2px;" />
+                </ui:VisualElement>
+                <ui:Button text="Create Res정보 (모든 템플릿)" parse-escape-sequences="true" display-tooltip-when-elided="true" name="CreateAllResInfo" style="margin-top: 3px; margin-right: 0; margin-bottom: 0; margin-left: 0;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="VisualElement" style="flex-direction: column; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(0, 0, 0); border-right-color: rgb(0, 0, 0); border-top-color: rgb(0, 0, 0); border-bottom-color: rgb(0, 0, 0); margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; flex-grow: 1;">
+            <ui:VisualElement name="DragPoint" style="height: 30px; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; color: rgb(20, 84, 255); flex-direction: row;">
+                <ui:Label tabindex="-1" text="클릭으로 스테이지 열기" parse-escape-sequences="true" display-tooltip-when-elided="true" picking-mode="Ignore" style="flex-grow: 1; color: rgb(255, 255, 255); -unity-text-align: middle-center;" />
+            </ui:VisualElement>
+            <ui:ScrollView name="StageList" style="border-left-color: rgb(67, 67, 245); border-right-color: rgb(67, 67, 245); border-top-color: rgb(67, 67, 245); border-bottom-color: rgb(67, 67, 245); border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; flex-grow: 1;" />
+        </ui:VisualElement>
+        <ui:Foldout text="고급 옵션" name="Foldout" value="true" style="margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px; border-left-color: rgb(0, 0, 0); border-right-color: rgb(0, 0, 0); border-top-color: rgb(0, 0, 0); border-bottom-color: rgb(0, 0, 0); display: flex;">
+            <ui:Button text="유저가 유니티를 처음 열었을 때 상황으로 변경함" parse-escape-sequences="true" display-tooltip-when-elided="true" name="FirstUnity" enable-rich-text="true" style="visibility: visible; opacity: 1; overflow: hidden; display: flex;" />
+            <ui:Foldout text="Template Need ID" name="TemplateNeedID">
+                <ui:Toggle label="EditorNeedsProjectID" name="EditorNeedsProjectID" />
+                <ui:Toggle label="EditorNeedsLeaderboardID" name="EditorNeedsLeaderboardID" />
+            </ui:Foldout>
+        </ui:Foldout>
+    </ui:VisualElement>
+</ui:UXML>

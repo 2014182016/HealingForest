@@ -1,0 +1,46 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/com.vulcanus.gameframework.editor/Editor/ExtendEditor/Uss/VulcanusPublish.uss?fileID=7433441132597879392&amp;guid=6a42811b105bb3a4289300de9f03b72b&amp;type=3#VulcanusPublish" />
+    <ui:VisualElement name="Top" class="window">
+        <VulcanusEditor.ExtendEditor.VTab name="VTab" contentText="Build,Publish" class="VTab" />
+        <ui:VisualElement name="Content">
+            <ui:VisualElement name="Layout" style="border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; flex-grow: 0; justify-content: space-between; min-height: 100%;">
+                <ui:VisualElement name="BundleLayout" class="contentLayout" style="display: flex; flex-grow: 1;">
+                    <ui:VisualElement name="VisualElement" class="elementGroup" style="display: flex; border-top-left-radius: 2px; border-top-right-radius: 2px; border-bottom-right-radius: 2px; border-bottom-left-radius: 2px; height: 300px; min-height: 300px;">
+                        <ui:Label text="editor.menu.label.gameframeworkbundle" display-tooltip-when-elided="true" name="Title" class="VLabel title" />
+                        <ui:VisualElement style="flex-direction: column; padding-left: 10px; padding-right: 6px;">
+                            <ui:Label tabindex="-1" text="editor.window.label.game_setting.game.scene_asset" parse-escape-sequences="true" display-tooltip-when-elided="true" class="VLabel" style="width: 35%; -unity-text-align: middle-left; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <VulcanusEditor.ExtendEditor.VObjectField name="TargetStage" style="width: 65%; display: none;" />
+                            <ui:ScrollView name="TargetStageList" style="width: 100%; flex-grow: 1; min-height: 30px; margin-bottom: 20px; flex-direction: row; align-self: stretch; border-left-color: rgb(50, 50, 50); border-right-color: rgb(50, 50, 50); border-top-color: rgb(50, 50, 50); border-bottom-color: rgb(50, 50, 50); border-top-width: 0.5px; border-right-width: 0.5px; border-bottom-width: 0.5px; border-left-width: 0.5px; background-color: rgb(30, 30, 30); padding-left: 6px;" />
+                            <uie:ObjectField name="TargetStage" style="width: 60%; display: none;" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="PathLayout" style="flex-direction: row; align-items: center; padding-left: 10px;">
+                            <ui:Label text="editor.common.location" display-tooltip-when-elided="true" name="PathName" class="VLabel" style="margin-right: 0; width: 80px; max-width: 80px; min-width: 80px; -unity-text-align: middle-left; margin-top: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:TextField picking-mode="Ignore" name="Path" style="flex-shrink: 1; height: 20px; min-height: 20px; flex-grow: 1;" />
+                            <VulcanusEditor.ExtendEditor.VButton name="Select" text="editor.common.select" style="margin-left: 2px;" />
+                            <VulcanusEditor.ExtendEditor.VButton name="Open" text="editor.common.open" style="margin-left: 6px;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="ButtonLayout">
+                        <VulcanusEditor.ExtendEditor.VButton name="Publish" text="editor.menu.label.buildbundle" class="Secondary" style="width: 300px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="PublishLayout" class="contentLayout" style="display: flex; flex-grow: 1;">
+                    <ui:VisualElement class="elementGroup" style="height: 300px; min-height: 300px;">
+                        <ui:VisualElement name="VisualElement" style="height: 24px; justify-content: center; min-height: 24px;">
+                            <ui:Label tabindex="-1" text="editor.window.publish.select_file" parse-escape-sequences="true" display-tooltip-when-elided="true" class="VLabel title" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="SelectFolderLayout" style="flex-direction: row; align-items: center; padding-right: 10px; padding-left: 10px;">
+                            <VulcanusEditor.ExtendEditor.VButton name="SelectFolder" text="editor.common.select" />
+                            <ui:Label text="pathpathpathpathpathpath" display-tooltip-when-elided="true" name="SelectFolderPath" style="-unity-text-align: middle-left; margin-left: 10px; justify-content: center;" />
+                        </ui:VisualElement>
+                        <ui:Label display-tooltip-when-elided="true" name="ProjectDataText" style="padding-left: 10px; margin-left: 10px; margin-right: 10px; height: 24px; margin-top: 10px; margin-bottom: 10px; justify-content: center; flex-grow: 1;" />
+                        <ui:VisualElement name="ProjectData" style="justify-content: center; padding-left: 10px; margin-top: 10px; margin-bottom: 10px;" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="ButtonLayout">
+                        <VulcanusEditor.ExtendEditor.VButton name="PublishButton" text="editor.menu.label.publish" class="Secondary" style="width: 300px;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,1280 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Backend.Common</name>
+    </assembly>
+    <members>
+        <member name="T:Backend.Common.Constants.ErrorCode">
+            <summary>
+                서버 에러 코드 정의
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.VulcanusServerExceptionFromModGrpc">
+            <summary>
+                Mod실 제공 Grpc(Content, PenguinData Server) 처리 중 예외.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InternalServerError">
+            <summary>
+                서버 내부에서 예상하지 못한 오류가 발생했습니다. 잠시 후 다시 시도하고, 계속 실패하면 고객 지원에 문의해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.SendPacketFailed">
+            <summary>
+                존 서버로 패킷을 보내지 못했습니다. 네트워크 상태나 대상 존 서버 연결 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InvalidArguments">
+            <summary>
+                요청에 필요한 값이 없거나 형식이 올바르지 않습니다. 입력값과 요청 파라미터를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.DisconnectedZoneServer">
+            <summary>
+                존 서버와의 연결이 비정상적으로 끊어졌습니다. 잠시 후 재접속을 시도해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.AlreadyLoggedIn">
+            <summary>
+                이미 같은 계정으로 로그인되어 있습니다. 기존 접속을 종료한 뒤 다시 로그인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.AuthenticationFailed">
+            <summary>
+                사용자 인증에 실패했습니다. 로그인 정보, 토큰 만료 여부, 외부 인증 서버 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.NotLoggedIn">
+            <summary>
+                로그인되지 않은 상태에서 인증이 필요한 기능을 요청했습니다. 먼저 로그인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.GameZoneNotFound">
+            <summary>
+                요청한 게임 존을 찾을 수 없습니다. 존이 종료되었거나 잘못된 존 정보를 사용했을 수 있습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.AlreadyGameZoneEntered">
+            <summary>
+                이미 해당 게임 존에 입장한 상태입니다. 중복 입장 요청이 아닌지 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InvalidGameZoneState">
+            <summary>
+                현재 게임 존 상태에서는 요청을 처리할 수 없습니다. 존 생성, 준비, 종료 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.MatchDataNotFoundInGameZone">
+            <summary>
+                게임 존에서 매칭 정보를 찾을 수 없습니다. 접속 또는 로딩이 오래 걸려 매칭이 취소되었을 수 있습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.GameZoneNotEntered">
+            <summary>
+                아직 게임 존에 입장하지 않았습니다. 존 입장이 필요한 기능은 입장 완료 후 다시 요청해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.EntranceBlocked">
+            <summary>
+                현재 존 입장이 차단된 상태입니다. 게임 로직 또는 운영 설정에서 입장을 허용하지 않습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.EntranceDenied">
+            <summary>
+                게임 호스트가 입장을 거부했습니다. 방 조건, 권한, 게임 진행 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.GameZoneAlreadyCreated">
+            <summary>
+                같은 게임 존이 이미 생성되어 있습니다. 기존 존 정보를 사용하거나 중복 생성 요청을 정리해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.GameZonePlayerFull">
+            <summary>
+                게임 존의 참여 인원이 가득 찼습니다. 다른 존에 입장하거나 빈 자리가 생긴 뒤 다시 시도해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.GameZoneNotReadied">
+            <summary>
+                게임 존이 아직 입장 가능한 상태가 아닙니다. UGC 로딩이나 초기화가 끝난 뒤 다시 입장해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FailedToCreateGameHost">
+            <summary>
+                게임 호스트 생성 또는 초기화에 실패했습니다. 서버 상태를 확인하고 다시 존 생성을 시도해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.BackfillCannotWorkPublicOrSecretRoom">
+            <summary>
+                공개 방 또는 비공개 방에서는 인원 보충(Backfill)을 사용할 수 없습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.BackFilledEnoughUsers">
+            <summary>
+                요청한 인원 수만큼 이미 보충되었습니다. 추가 보충 요청은 필요하지 않습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.BackFilledTimeout">
+            <summary>
+                인원 보충 요청 시간이 만료되었습니다. 필요한 경우 새 보충 요청을 생성해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.AlreadyGameZoneCreating">
+            <summary>
+                이미 게임 존 생성이 진행 중입니다. 생성 완료 후 결과를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.OtherGameZoneAssigned">
+            <summary>
+                사용자에게 다른 게임 존이 이미 할당되었습니다. 최신 할당 정보를 확인한 뒤 이동해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.WaitingZoneProxyReady">
+            <summary>
+                예약된 존 컨테이너가 아직 준비 중입니다. 잠시 기다린 뒤 다시 입장해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.AlreadyGameZoneCreated">
+            <summary>
+                게임 존 생성이 이미 완료되었습니다. 새로 생성하지 말고 기존 존 정보를 사용해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FailedToCreateGameZoneByGmsCheck">
+            <summary>
+                GMS에 게임 존 생성 가능 여부를 확인하는 과정에서 오류가 발생했습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.TooManyGameZone">
+            <summary>
+                생성 가능한 게임 존 수의 제한을 초과했습니다. 기존 존이 종료된 뒤 다시 시도해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FailedToCreateGameZone">
+            <summary>
+                잘못된 존 정보 때문에 게임 존을 생성할 수 없습니다. 요청한 존 설정과 식별자를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.TimeoutCreateGameZone">
+            <summary>
+                게임 존 생성 시간이 초과되었습니다. 서버 부하나 외부 서비스 지연 여부를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.TimeoutIdleGameZone">
+            <summary>
+                사용자가 없는 게임 존의 유휴 시간이 초과되어 종료 대상이 되었습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CannotCreateP2PGroup">
+            <summary>
+                P2P 그룹을 생성하지 못했습니다. 네트워크 라이브러리 상태와 대상 사용자 목록을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CannotJoinToP2PGroup">
+            <summary>
+                P2P 그룹에 참여하지 못했습니다. ProudNet 내부 오류 또는 연결 상태 문제일 수 있습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.DisabledZoneMatchService">
+            <summary>
+                로그인 처리 중 예외가 발생했습니다. 잠시 후 다시 로그인하고, 반복되면 서버 로그를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.BackfillAlreadyStopped">
+            <summary>
+                이미 게임 로직에서 Backfill이 중지된 상태이다. 유저가 유입될 수 없다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.LoginException">
+            <summary>
+                게임 존의 MatchService 가 활성화 되어있지 않다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.EnterGameZoneException">
+            <summary>
+                게임 존 입장 처리 중 예외가 발생했습니다. 입장 대상 존과 사용자 세션 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CreateZoneException">
+            <summary>
+                존 생성 처리 중 예외가 발생했습니다. 존 설정, UGC 정보, 서버 리소스 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ChangeNicknameGrpcException">
+            <summary>
+                닉네임 변경 gRPC 요청 중 예외가 발생했습니다. 외부 API 응답과 요청 값을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.WorldSessionLoginException">
+            <summary>
+                월드 세션 로그인 처리 중 예외가 발생했습니다. 세션 정보와 인증 결과를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CancelZoneCreationOnExit">
+            <summary>
+                서버 종료 과정에서 진행 중이던 존 생성이 취소되었습니다. 서버가 다시 준비된 뒤 재시도해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InvalidUgcFileSize">
+            <summary>
+                UGC 파일 크기가 허용 범위를 벗어났습니다. 업로드된 파일 크기와 제한 값을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InvalidUgcChecksum">
+            <summary>
+                UGC 파일 체크섬이 일치하지 않습니다. 파일이 손상되었거나 다른 버전일 수 있습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.MatchingVersionMissMatching">
+            <summary>
+                존 서버의 매칭 버전과 요청한 매칭 버전이 일치하지 않습니다. 최신 매칭 정보로 다시 요청해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CannotChangeZoneLimitOnPublicRoom">
+            <summary>
+                공개 방에서는 존 인원 제한 변경 기능을 사용할 수 없습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.WorldSessionReLoginException">
+            <summary>
+                사용자 재로그인 처리 중 예외가 발생했습니다. 예약 계정과 기존 세션 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.NotFoundReservedAccount">
+            <summary>
+                재로그인에 사용할 예약 계정 정보를 찾을 수 없습니다. 예약 생성 여부와 만료 시간을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ReLoginFailedReservationTimeout">
+            <summary>
+                재로그인 예약 시간이 만료되었습니다. 새 예약을 만든 뒤 다시 로그인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.AdapterResponseEmptyCurrency">
+            <summary>
+                Adapter 응답에 통화 정보가 없습니다. 외부 서비스 응답 데이터가 올바른지 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InModShopDeletedProduct">
+            <summary>
+                삭제된 인모드 상품이라 구매할 수 없습니다. 상품 판매 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PlatformExceptionOccurred">
+            <summary>
+                플랫폼 서버 처리 중 예외가 발생했습니다. 플랫폼 API 상태와 요청 로그를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ApiRequestFailed">
+            <summary>
+                API 요청 중 오류가 발생했습니다. 요청 값, 네트워크 상태, 대상 API 응답을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.StoveResponseNullOrEmpty">
+            <summary>
+                Stove API 응답 결과가 비어 있습니다. 외부 API 응답과 인증 정보를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.DatastoreRateLimitException">
+            <summary>
+                Datastore 사용 제한 처리중 예외가 발생 했습니다. Datastore 사용 제한 상태와 로그를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.DatastoreRateLimitExceeded">
+            <summary>
+                Datastore 요청 수 제한을 초과했습니다. 잠시 기다린 뒤 다시 요청해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.DatastoreThroughputLimitExceeded">
+            <summary>
+                Datastore 처리량 제한을 초과했습니다. 잠시 기다린 뒤 다시 요청해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.DatastoreEntryKeyLimitExceeded">
+            <summary>
+                Datastore Entry Key 길이 제한을 초과했습니다. Entry Key를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.LeaderboardRateLimitException">
+            <summary>
+                Leaderboard 사용 제한 처리중 예외가 발생 했습니다. Leaderboard 사용 제한 상태와 로그를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.LeaderboardRateLimitExceeded">
+            <summary>
+                Leaderboard 요청 수 제한을 초과했습니다. 잠시 기다린 뒤 다시 요청해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InModShopRateLimitException">
+            <summary>
+                InModShop 사용 제한 처리중 예외가 발생 했습니다. InModShop 사용 제한 상태와 로그를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.InModShopRateLimitExceeded">
+            <summary>
+                InModShop 요청 수 제한을 초과했습니다. 잠시 기다린 뒤 다시 요청해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherUnknownError">
+            <summary>
+                Lambda VulcanusZoneLauncher에서 알 수 없는 오류가 발생했습니다. Lambda 실행 로그를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherTimeout">
+            <summary>
+                Lambda VulcanusZoneLauncher의 존 생성 시간이 초과되었습니다. ECS 작업 상태와 Lambda 제한 시간을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherInvalidArguments">
+            <summary>
+                Lambda VulcanusZoneLauncher 호출 인자 값이 올바르지 않습니다. 요청 이벤트의 필수 값을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherTaskDefinitionMissing">
+            <summary>
+                Lambda VulcanusZoneLauncher가 사용할 Task Definition 설정을 찾을 수 없습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherTaskNotAssigned">
+            <summary>
+                Lambda VulcanusZoneLauncher가 ECS Task를 할당하지 못했습니다. 클러스터 리소스와 권한을 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherTaskInvalidState">
+            <summary>
+                Lambda VulcanusZoneLauncher가 생성한 Task 상태가 예상과 다릅니다. PENDING 또는 RUNNING 상태인지 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherWorldNotReady">
+            <summary>
+                Lambda VulcanusZoneLauncher에서 월드 서버가 아직 준비되지 않은 상태로 확인되었습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneLauncherCreationFailed">
+            <summary>
+                Lambda VulcanusZoneLauncher가 존 생성 요청 전송에 실패했습니다. 대상 서버 연결 상태를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneProvisionerUnknown">
+            <summary>
+                Lambda VulcanusZoneProvisioner에서 알 수 없는 오류가 발생했습니다. Provisioner 실행 로그를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneProvisionInvalidEvent">
+            <summary>
+                Lambda Provision 요청의 이벤트 소스가 올바르지 않습니다. API Gateway와 EventBridge 호출 경로를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneTaskFailLoggerInvalidEvent">
+            <summary>
+                Lambda Task Fail Logger 호출 이벤트가 올바르지 않습니다. 실패 Task 정보가 포함되어 있는지 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ProxyDisconnected">
+            <summary>
+                존 서버 프록시와의 연결이 끊어졌습니다. 존 서버 상태를 확인하고 재접속해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CannotFoundProxyByHostId">
+            <summary>
+                HostID 혹은 ServerGuid 로 검색한 프록시가 존재하지 않습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.NotFromZoneServer">
+            <summary>
+                존 서버에서만 보낼 수 있는 LinkZ2W 요청입니다. 요청 발신 서버를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.MainZoneServerAssignConflict">
+            <summary>
+                다른 초기 존 서버가 이미 할당되어 새 초기 존 서버를 할당할 수 없습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CannotAssignedZoneTask">
+            <summary>
+                존 서버를 할당하지 못했습니다. VZS Pool 의 수량을 확인해봐야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CannotScaleInProtectionAssignedTask">
+            <summary>
+                ECS Task의 Scale-in Protection 에 실패했습니다. 다른 Task 로 재시도가 필요합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.EcsServiceMatchingVersionMissMatched">
+            <summary>
+                ECS Service 에서 지원하는 매칭 버전이 아닙니다. 개발 환경에서는 On Demand Launcher 에서 처리해줍니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.CannotRequestFromInstanceZone">
+            <summary>
+                메인 존 서버에서만 보낼 수 있는 LinkZ2W 요청입니다. 요청 발신 서버를 확인해야 합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.NotSupportedOnProduction">
+            <summary>
+                운영 환경에서는 지원하지 않는 기능입니다. 개발 또는 디버그 환경에서만 사용할 수 있습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.VcsInvalidArguments">
+            <summary>
+                Request 의 Argument 값이 잘못된 경우
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.TaskResourceNotFound">
+            <summary>
+                TaskResource 존재 안함
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.MemberResourceNotFound">
+            <summary>
+                MemberResource 존재 안함
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.TaskResourceHasNotContainZoneGuid">
+            <summary>
+                Task 가 ZoneGuid 정보를 안가지고 있음
+                이상한 상황...
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.JobEnqueueFailed">
+            <summary>
+                VCS 에서 Job 생성에 실패
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.JobNotFound">
+            <summary>
+                VCS 에서 Job 을 찾지 못함
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromToolRequested">
+            <summary>
+                툴에서 존 삭제를 요청했다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequested">
+            <summary>
+                창작자가 툴에서 존 삭제를 요청했다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequestedTaskDeleteTimeout">
+            <summary>
+                창작자 툴에서 존 삭제를 시간 내에 완료되지 못했다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequestedTaskDeleteError">
+            <summary>
+                창작자 툴에서 존 삭제를 서버 내부 처리 오류로 완료되지 못했다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequestedTaskDeleteZoneGuidMissMatch">
+            <summary>
+                창작자 툴에서 존 삭제를 요청온 Task 의 상세정보에 ZoneGuid 가 없다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequestedKick">
+            <summary>
+                창작자 툴에서 멤버 Kick을 요청했다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequestedKickTimeout">
+            <summary>
+                창작자 툴에서 멤버 Kick이 시간 내에 완료되지 못했다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequestedKickError">
+            <summary>
+                창작자 툴에서 멤버 Kick이 서버 내부 처리 오류로 완료되지 못했다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FromCreatorToolRequestedKickZoneGuidMissMatch">
+            <summary>
+                창작자 툴에서 요청온 Task 의 상세정보에 ZoneGuid 가 없다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.VcsInternalServerException">
+            <summary>
+                Vcs 내부에서 예외 발생 (서버 로그 확인 필요)
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrHttpUnauthorized">
+            <summary>인증 정보 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinMemberNo">
+            <summary>Purin ErrorCode :</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinInvalidAccessToken">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinLogin">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinPingPong">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinNoneUser">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinLogoutUser">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinSocket">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinNoneIp">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinNoneSocket">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinShutdown">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinSystem">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinTimeout">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinApiServer">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinAuth">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinBirthDayNull">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinBirthdayFail">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinNoneAdult">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinAlreadyServer">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinNotFindServer">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinNotFindUser">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinCantGetMembership">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinIsAdult">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinNotFindAge">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinIsNotGaaUser">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinInvalidParameter">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinRedis">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPurinRedisData">
+            <summary>사용안함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxRequest">
+            <summary>PostBox</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxService">
+            <summary>우편 서비스 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxInvalidAccessToken">
+            <summary>Client's Xk5 Accesstoken 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxTrnAlready">
+            <summary>Transaction Id 중복</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxInvalidTrn">
+            <summary>Transaction Id 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNotFoundPost">
+            <summary>Post 조회 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxAlreadySendItem">
+            <summary>이미 아이템 수령</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNotExistItemInPost">
+            <summary>우편에 아이템 없음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxAllPostProviderFail">
+            <summary>모두 실패</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxSomePostProviderFail">
+            <summary>일부 실패</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxUserNotFound">
+            <summary>User 정보 없음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxUnauthorized">
+            <summary>인증 정보 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxExceededPostboxSize">
+            <summary>우편함 크기 초과</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxExceededRecipientMaxsize">
+            <summary>수취인 우편함 초과</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxDuplicatePostboxId">
+            <summary>PostBoxId 중복</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNotFoundPostbox">
+            <summary>PostBox 조회 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxDuplicateServiceId">
+            <summary>Service Id 중복 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNotFoundServiceInfo">
+            <summary>Service 정보 조회 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxInvalidRecipients">
+            <summary>수취인 정보 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxInvalidReservationTime">
+            <summary>Post 예약 시간 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNotFoundReservationPost">
+            <summary>예약 우편 조회 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxAlreadyReservationPost">
+            <summary>이미 예약 우편 전송 됨</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxCanceledReservationPost">
+            <summary>예약 우편 취소</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNotFoundUserPost">
+            <summary>유저 우편 조회 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxInvalidExpireTime">
+            <summary>만료 시간 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNotAllowModifyPost">
+            <summary>우편 수정 승인 불가</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxNeedRecipient">
+            <summary>수취인 1명 이상 필요</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxInvalidPageNum">
+            <summary>page number 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrPostboxMandatoryUserId">
+            <summary>모든 우편 타입을 위해 User Id 가 인증되어야 함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrUgcDataError">
+            <summary>ugc</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrUgcNotExistUgcId">
+            <summary>include ERR_HOMELAND_NOT_FOUND_DATA, ERR_HTTP_NOT_IMPLEMENTED</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrUgcInvalidParameter">
+            <summary>include ERR_HOMELAND_WRONG_PARAMETER, ERR_HTTP_BAD_GATEWAY</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrNotFoundData">
+            <summary>file</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrFriendInvalidSubscription">
+            <summary>friend</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrFriendNotExistMember">
+            <summary>don't exist member_no</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrFriendNullToken">
+            <summary>token is null</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrFriendInvalidToken">
+            <summary>invalid token</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrHomelandInvalidTicket">
+            <summary>Homeland (현재 사용 하지 않음)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrCharCharacterInfoAlreadyExists">
+            <summary>character</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrCharInvalidAccessToken">
+            <summary>Invalid Client's Xk5 AccessToken</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrCharNoExistsAccessToken">
+            <summary>no exists Client's Xk5 AccessToken</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrCharCharacterIdListIsEmpty">
+            <summary>캐릭터 Id List 없음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrRecommendHomelandExceptionOccurred">
+            <summary>Recommend Homeland</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrHopeServiceError">
+            <summary>Hope 서비스에서 에러를 반환</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrHopeInvalidPlatform">
+            <summary>appid가 설정되지 않은 플랫폼타입 입니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrHopeNotFound">
+            <summary>해당 유저의 hope judge를 찾을 수 없습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrInAppRankNotExistData">
+            <summary>InApp Ranking( 45000 ~ 45999 )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDocumentServiceSystemError">
+            <summary>Document Service( 46000 ~ 46999 )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrApiGatewayExceptionOccurred">
+            <summary>APIGateway Common Error ( 47000 ~ 47099 )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrXk5RankRecordCanNotUpdate">
+            <summary>Xk5Rank (47600~47699)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrXk5RankNoPermission">
+            <summary>No permission</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrGuestbookSystemError">
+            <summary>Guestbook Service ( 47800 ~ 47899 )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrGuestbookDeleteFailError">
+            <summary>글/댓글 삭제 실패</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrGuestbookDeleteArticleHaveCommentError">
+            <summary>글 삭제시 댓글이 있는 경우</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrGuestbookContentOverLengthError">
+            <summary>글/댓글 자릿수 초과</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrGuestbookUserCanNotRequestError">
+            <summary>글/댓글 작성이나 삭제가 불가능 유저가 시도한 경우</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrVisitSystemError">
+            <summary>Visit Service ( 47900 ~ 47999 )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrCloudUgcSystemError">
+            <summary>Tenvine Cloud Ugc ( 48100 ~ 48199 )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrAccountServiceSystemError">
+            <summary>Account Service ( 48200 ~ 48299 )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrScfInvalidParameterValue">
+            <summary>SCF Error (48300 ~ 48399)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLackOfCash">
+            <summary>Shop Error (48400 ~ 48499)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopOpenKeyError">
+            <summary>open Key 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopThirdOrderNoAlreadyExist">
+            <summary>제3자(게임서버자체생성) 주문번호가 이미 존재하며, 상품을 구매할 때 중복된 제3자 주문번호가 들어옴</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopRpcExceptionOccured">
+            <summary>RPC 예외 발생</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopCheckUserCurrency">
+            <summary>유저 재화 조회 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopDeductCurrency">
+            <summary>유저 재화 차감 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopSendItem">
+            <summary>아이템 전송 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopExceptionOccured">
+            <summary>예외 발생</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopProductWasNotFound">
+            <summary>상품정보 조회 불가 : 상품이 지정된 전시페이지 및 채널에서 조회되지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopRechargeProductWasNotFound">
+            <summary>충전된 상품정보 조회 불가 : 충전상품은 지정된 전시페이지 및 채널에서 조회되지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopOrderNoWasNotFound">
+            <summary>xk5 주문번호 조회 안됨</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopCashTypeNotFound">
+            <summary>상품 구매 시 선택 결제 게임재화 유형 없음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopChannelCouldNotMatch">
+            <summary>xk5 채널 정보를 일치하지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopInvalidArgument">
+            <summary>잘못된 인자값. 자세한 내용은 message 참조</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopOrderNoAlreadyRollback">
+            <summary>차감한 재화 중복 취소</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopNotAllowedToBuy">
+            <summary>상품 구매 불가</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLimitedPurchase">
+            <summary>상품 구매 시 제한된 수량을 초과 함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLimitedDiscount">
+            <summary>상품 구매 시 할인 구매 제한 수량 초과</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLackDiamond">
+            <summary>재화 부족 ( Diamond )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLackGold">
+            <summary>재화 부족 ( Gold )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLackPoint">
+            <summary>재화 부족 ( Point )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopSnapshotNotFound">
+            <summary>snapshot 조회 불가</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopUserNotFound">
+            <summary>User 조회 불가</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopDuplicateProduct">
+            <summary>상품 정보 중복 조회</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopNotAllowRollback">
+            <summary>선물 Cash 롤백 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopCashTypeNoExists">
+            <summary>CashType 존재하지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLackSCoin">
+            <summary>재화 부족 ( S-Coin )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopLackNCoin">
+            <summary>재화 부족 ( N-Coin )</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopCategoryNotFound">
+            <summary>카테고리 코드 조회 안됨</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopWalletNotFound">
+            <summary>지갑 조회 안됨</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrShopExhibitionNotFound">
+            <summary>전시코드 조회 안됨</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDatastoreDataError">
+            <summary>DataStore Error (48500 ~ 48599)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDatastoreExistingValueIsNotNumeric">
+            <summary>Entry 값이 숫자 타입이 아니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDatastoreEntryKeyNotFound">
+            <summary>Entry Key 를 찾을 수 없다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDatastoreCodeNotFound">
+            <summary>Data Store 를 찾을 수 없다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDatastoreRankIllegalArgument">
+            <summary>rank payload 잘못된 인수</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDatastoreCharacterInfoNotFound">
+            <summary>캐릭터정보를 찾을 수 없습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDatastoreUgcUnboundFranchisee">
+            <summary>ugc 언바운드 프랜차이즈 ID</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrLeaderboardError">
+            <summary>leaderboard(rank) Error (48600 ~ 48699)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrLeaderboardException">
+            <summary>예외 발생</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrLeaderboardSystem">
+            <summary>LeaderBoard System error</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrLeaderboardNotFound">
+            <summary>LeaderBoard 를 찾을 수 없음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrLeaderboardDoNotHavePermissionToAccess">
+            <summary>리소스에 액세스할 수 있는 권한이 없습니다</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrLeaderboardAlreadyExistLeaderboardId">
+            <summary>사용중인 리더보드 id</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrActivityException">
+            <summary>Activity Error (48700 ~ 48799)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrActivityMemberNotFound">
+            <summary>찾을수 없는 멤버</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrActivityCharacterNotFound">
+            <summary>찾을수 없는 캐릭터</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrActivityMissionNotCompleted">
+            <summary>미션 완료되지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrActivityRewardBeenObtained">
+            <summary>보상 이미 획득</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrActivityNotFound">
+            <summary>찾을수 없는 activity</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrActivityMissionNotFound">
+            <summary>찾을수 없는 미션</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopAlreadyProductId">
+            <summary>ModShop Error (48800 ~ 48899)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopNoPermission">
+            <summary>권한이 없습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopProductNotFound">
+            <summary>상품을 찾을수 없습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopNotOnSale">
+            <summary>판매하지 않는 상품</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopOrderNoPermission">
+            <summary>주문은 귀하의 것이 아닙니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopProductNameSensitive">
+            <summary>상품 이름에 민감한 정보가 있습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopProductIconSensitive">
+            <summary>상품 아이콘에 민감한 정보가 있습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrModshopOrderNotFound">
+            <summary>주문을 찾을수 없습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDataStoreExceptionFromMws">
+            <summary>
+                DataStore API 처리 중 예외가 발생했습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDataStoreDuplicatedEntryKeyFromMws">
+            <summary>
+                DataStore Entry Key가 이미 존재합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDataStoreNotFoundFromMws">
+            <summary>
+                DataStore를 찾을 수 없습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDataStoreEntryKeyNotFoundFromMws">
+            <summary>
+                DataStore Entry Key를 찾을 수 없습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDataStoreStatusUnchangedFromMws">
+            <summary>
+                DataStore 상태가 요청 상태와 동일합니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrDataStoreNotEnabledFromMws">
+            <summary>
+                DataStore가 활성화되지 않았습니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.UnknownFromApiResult">
+            <summary>서버에서 ApiResultCode를 받아오지 못한 경우</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorNetworkBadRequestFromApiResult">
+            <summary>http status 400</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorHttpUnauthorizedFromApiResult">
+            <summary>http status 401</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorNetworkNotFoundFromApiResult">
+            <summary>http status 404</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorNetworkInternalServerErrorFromApiResult">
+            <summary>http status 500</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorInvalidParameterFromApiResult">
+            <summary>함수 호출시 파라메터 입력값 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorTooFastRequestFromApiResult">
+            <summary>API요청 주기가 너무 빠를 경우</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorNetworkTimeoutFromApiResult">
+            <summary>타임아웃이 발생한 경우</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorNoResultFromApiResult">
+            <summary>서버통신은 성공했으나 처리는 실패한 경우<br /> ex) 데이터 삭제요청 http 통신은 성공했으나 삭제 실패함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorValidationFailedFromApiResult">
+            <summary>함수 호출시 파라미터가 잘못됨</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorJsonParsingFromApiResult">
+            <summary>Json 파싱 에러</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorNetworkExceptionFromApiResult">
+            <summary>네트워크 통신 실패 또는 http 통신 결과를 받지 못함</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorUnexpectedExceptionFromApiResult">
+            <summary>예상치 못한 예외 발생</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrorOperationCanceledFromApiResult">
+            <summary>CancellationToken 취소로 인해 작업이 취소되었다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrExceptionOccurredFromPas">
+            <summary>예외 발생</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.NotExistData">
+            <summary>데이터 없음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.WriteDataFail">
+            <summary>데이터 쓰기 실패</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.WrongParameterValue">
+            <summary>파라미터가 없거나 올바르지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.EventBusUnknown">
+            <summary>EventBus 전송 관련 오류</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.TargetNotFound">
+            <summary>요청한 타켓이 검색되지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.TargetNotLocationProjectType">
+            <summary>Target이 요청한 위치에 없습니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.UserNotApiLoggedIn">
+            <summary>유저 관련 에러</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.UserNotZoneLoggedIn">
+            <summary>유저가 존서버에 로그인되어 있지 않음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.UserAlreadyZoneLoggedIn">
+            <summary>유저가 이미 존에 진입되어 있음</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.UserHasNoZoneReservation">
+            <summary>유저가 예약되지 않는 존입니다.</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserAlreadyInteractionHubLoggedIn">
+            <summary>유저가 이미 InteractionHub서버에 진입되어 있다. (중복로그인)</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserNotEnoughCurrency">
+            <summary> 유저 재화 부족 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserOverMaximumCurrency">
+            <summary>재화 최대치 이상 획득하려 할 때 제한되도록 처리</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsBlock">
+            <summary> 유저 거래 내가 차단 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsTargetBlock">
+            <summary> 유저 거래 상대 차단 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsAllowedBlock">
+            <summary> 유저 거래 나 방해금지 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsTargetAllowedBlock">
+            <summary> 유저 거래 상대 방해금지 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsAllowedFriend">
+            <summary> 유저 거래 나 방해금지 친구만 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsTargetAllowedFriend">
+            <summary> 유저 거래 상대 방해금지 친구만 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsBlockGm">
+            <summary> 운영자 차단 유저 거래 불가 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PasUserTransactionsTargetBlockGm">
+            <summary> 운영자 차단 상대 유저 거래 불가 </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ServerNotValid">
+            <summary>서버 관련 에러</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneNotValid">
+            <summary>존 관련 에러</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneNotValidServerBaseInfoDifferent">
+            <summary>
+                요청된 서버와 존의 정보가 달라 존이 유효하지 않습니다. (ZoneGuid는 존재하는 데이터이나 groupId, projectType, version이 다릅니다.)
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ZoneUpdateUgcVersionIdFailed">
+            <summary>
+                존의 ugc version id 변경에 실패
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrGdsHttpRequestFailed">
+            <summary>
+                에러코드를 인지 할 수 없을 때 발생
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.ErrUnknownErrorCode">
+            <summary>에러코드를 인지 할 수 없을 때 발생</summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PartyModMaxUserOver">
+            <summary>
+                현재 파티원수가 변경할 모드 최대 인원을 초과함.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PartyGamePlaying">
+            <summary>
+                현재 파티가 게임중입니다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PartyIsNotAllReady">
+            <summary>
+                모든 인원이 게임 준비가 안되었다.
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.PartyGamePlayMinUser">
+            <summary>
+                게임 시작에 필요한 최소 인원 충족 되지 않음
+            </summary>
+        </member>
+        <member name="T:Backend.Common.Constants.LobbyErrorCode">
+            <summary>
+                로비 서버의 매칭 관련 에러코드 정의
+            </summary>
+        </member>
+        <member name="T:Backend.Common.Constants.PlatformErrorCode">
+            <summary>
+                플랫폼(XK5) API 서버의 에러코드 정의
+            </summary>
+        </member>
+        <member name="T:Backend.Common.Constants.StoveErrorCode">
+            <summary>
+                Stove API 관련 에러 코드
+            </summary>
+        </member>
+        <member name="F:Backend.Common.Constants.StoveErrorCode.Success">
+            <summary>
+                Stove 요청이 성공했음을 나타냅니다.
+            </summary>
+        </member>
+        <member name="T:Backend.Common.Constants.StoveErrorCodeExtensions">
+            <summary>
+                Stove 원시 응답 코드를 서버 공통 오류 코드로 변환하는 기능을 제공합니다.
+            </summary>
+        </member>
+        <member name="M:Backend.Common.Constants.StoveErrorCodeExtensions.ToErrorCode(System.Int32)">
+            <summary>
+                Stove가 반환한 원시 오류 코드를 서버 공통 오류 코드로 변환합니다.
+            </summary>
+            <param name="stoveErrorCode">Stove 외부 계약에서 반환한 원시 오류 코드입니다.</param>
+            <returns>클라이언트에 전달할 서버 공통 오류 코드입니다.</returns>
+        </member>
+        <member name="T:Backend.Common.DistributionType">
+            <summary>
+                팀 Position 분배 타입
+            </summary>
+        </member>
+        <member name="F:Backend.Common.DistributionType.Solo">
+            <summary>
+                Party 상관없이 배치
+            </summary>
+        </member>
+        <member name="F:Backend.Common.DistributionType.Team">
+            <summary>
+                미사용 (현재 MMS에서는 Solo 와 동일한 방식으로 처리됨)
+            </summary>
+        </member>
+        <member name="F:Backend.Common.DistributionType.Party">
+            <summary>
+                Party 끼리 뭉쳐서 배치
+            </summary>
+        </member>
+        <member name="T:Backend.Common.CloudServiceProvider">
+            <summary>
+                클라우드 타입
+            </summary>
+        </member>
+        <member name="M:Backend.Common.Extensions.SystemLoadLevelExtensions.ToStringD7(Backend.Common.SystemLoadLevel)">
+            <summary>
+            SystemLoadLevel을 7자리 문자열로 변환합니다.
+            </summary>
+            <param name="this">변환할 SystemLoadLevel</param>
+            <returns>7자리 0 패딩된 문자열</returns>
+        </member>
+        <member name="M:Backend.Common.Extensions.ExceptionExtensions.Flatten``1(``0,System.Func{``0,``0})">
+            <summary>
+                Linked 로 연결된 속성의 객체를 1차원으로 나열합니다.
+            </summary>
+            <param name="item">루트 객체</param>
+            <param name="selectorFunc">연결된 객체를 가리키는 속성</param>
+        </member>
+        <member name="M:Backend.Common.Extensions.ExceptionExtensions.FlattenExceptions(System.Exception)">
+            <summary>
+                Exception 과 Exception.InnerException 을 1차원으로 나열합니다.
+                <see cref="T:System.AggregateException" /> 은 자기 자신과 InnerExceptions 를 나열합니다.
+            </summary>
+            <param name="exception">예외 객체</param>
+        </member>
+        <member name="M:Backend.Common.Extensions.ExceptionExtensions.ToExceptionMessages(System.Exception)">
+            <summary>
+                Exception 과 Exception.InnerException 을 1차원으로 나열하고,
+                Exception.Message 의 문자열을 연결한 문자열을 반환합니다.
+            </summary>
+            <example>
+                // 아래의 예외가 반환하는 문자열
+                <code>
+                var exceptions =
+                    new Exception("AAA",
+                        new Exception("BBB",
+                            new Exception("CCC",
+                                new AggregateException("DDD",
+                                    new[]
+                                    {
+                                        new Exception("DDD 1", new Exception("DDD 1-1")),
+                                        new Exception("DDD 2")
+                                    }))));
+            // Result: exceptions.ToExceptionMessages() 결과
+            // Exception:AAA -> Exception:BBB -> Exception:CCC -> AggregateException:DDD (DDD 1) (DDD 2) -> Exception:DDD 1 -> Exception:DDD 1-1 -> Exception:DDD 2
+            //
+            // Result: catch 절에서 exception.ToString() 결과
+            // System.Exception: AAA
+            // --- System.Exception: BBB
+            // --- System.Exception: CCC
+            // --- System.AggregateException: DDD (DDD 1) (DDD 2)
+            // --- System.Exception: DDD 1
+            // --- System.Exception: DDD 1-1
+            // --- End of inner exception stack trace ---
+            // --- End of inner exception stack trace ---
+            // --- (Inner Exception #1) System.Exception: DDD 2---
+            // --- End of inner exception stack trace ---
+            // --- End of inner exception stack trace ---
+            // --- End of inner exception stack trace ---
+            // at Program.Main$(String[] args)
+            </code>
+            </example>
+            <param name="exception">예외</param>
+        </member>
+        <member name="T:Backend.Common.GameRoomLogData">
+            <summary>
+                GameRoom 식별자를 요청 단위 로그 custom column으로 변환합니다.
+                여러 Zone을 처리하는 서버에서 프로세스 전역 컬럼을 사용하지 않도록 하기 위한 helper입니다.
+            </summary>
+        </member>
+        <member name="M:Backend.Common.GameRoomLogData.Create(System.String,System.String)">
+            <summary>
+                전달된 GameRoom 식별자 중 유효한 값만 로그 컬럼으로 생성합니다.
+            </summary>
+            <param name="zoneGuid">GameRoom Zone 식별자입니다.</param>
+            <param name="ugcId">GameRoom UGC 식별자입니다.</param>
+            <returns>로그에 전달할 custom column 목록입니다.</returns>
+        </member>
+        <member name="T:Backend.Common.ServerGuidResolver">
+            <summary>
+                서버 인스턴스 식별자(server_guid)의 표준 원본을 해석합니다.
+            </summary>
+        </member>
+        <member name="T:Backend.Common.ServerRuntimeMetadata">
+            <summary>
+                서버 프로세스 시작 시 확정되는 실행 식별자 집합입니다.
+                로그 컬럼, OpenTelemetry resource, 머신 메트릭 태그가 동일한 값을 사용하도록 서버 부트스트랩에서 한 번 생성해 DI로 등록합니다.
+            </summary>
+        </member>
+        <member name="M:Backend.Common.ServerRuntimeMetadata.GetObservabilityAttributes(System.Boolean)">
+            <summary>
+                현재 실행 식별자를 로그 및 메트릭에 사용할 키-값 목록으로 변환합니다.
+                공통 부트스트랩이 반환값을 LogColumnHelper와 OpenTelemetry resource에 전달할 때 사용합니다.
+            </summary>
+            <param name="includeZoneContext">
+                프로세스 전체에 적용되는 zone_guid/ugc_id를 포함할지 여부입니다.
+                여러 Zone을 관리하는 서버의 전역 로그 컬럼에서는 false를 사용해야 합니다.
+            </param>
+        </member>
+        <member name="M:Backend.Common.ServerRuntimeMetadata.AddIfNotEmpty(System.Collections.Generic.Dictionary{System.String,System.Object},System.String,System.String)">
+            <summary>
+                null 또는 빈 문자열이 아닌 식별자만 관측성 속성에 추가합니다.
+                선택적인 배포 식별자가 없는 서버에서 빈 label을 만들지 않기 위해 GetObservabilityAttributes 내부에서 사용합니다.
+            </summary>
+        </member>
+    </members>
+</doc>

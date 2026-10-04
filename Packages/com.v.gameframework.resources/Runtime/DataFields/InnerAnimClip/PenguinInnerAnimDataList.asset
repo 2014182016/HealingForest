@@ -1,0 +1,201 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -21867680, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: PenguinInnerAnimDataList
+  m_EditorClassIdentifier: 
+  datas:
+  - key: Wait
+    clip: {fileID: 7400000, guid: 2d239ad41efb74c44a93c70f5e9ca8ba, type: 2}
+  - key: Run
+    clip: {fileID: 7400000, guid: 8861c87459858ab4c8edff2f490e2ac8, type: 2}
+  - key: Interaction
+    clip: {fileID: 7400000, guid: 414d7eb718666f448a3674833328518f, type: 2}
+  - key: Attack
+    clip: {fileID: 7400000, guid: 86a38e1cafe74f54ea33857701993fe6, type: 2}
+  - key: Carry_2Hand
+    clip: {fileID: 7400000, guid: c65528f86c071ce429eee4eb4e793932, type: 2}
+  - key: Wait_Carry_2Hand
+    clip: {fileID: 7400000, guid: aec29a668c4d0f24180c867e41717364, type: 2}
+  - key: Walk_Carry_2Hand
+    clip: {fileID: 7400000, guid: 9114b29e4cb4d1449bf03a81363cc28e, type: 2}
+  - key: Interaction_2hand
+    clip: {fileID: 7400000, guid: 38e176ccd8cb6b347ab0013a6e7c5a1c, type: 2}
+  - key: Jump_Carry_2Hand
+    clip: {fileID: 7400000, guid: f4bbbe0cd7f22c44d90726f938aa4e4c, type: 2}
+  - key: Jump_Falling_Carry_2Hand
+    clip: {fileID: 7400000, guid: 3dedc01aa8d116445b4c698875670660, type: 2}
+  - key: Jump_Landing_Carry_2Hand
+    clip: {fileID: 7400000, guid: d487b8e80c5a03d47954de2a3eb711c1, type: 2}
+  - key: Swim_Tread
+    clip: {fileID: 7400000, guid: 781b23390086c4f44a6d13e999af7fef, type: 2}
+  - key: Swim
+    clip: {fileID: 7400000, guid: e039640d0d976134a8a836110161b51d, type: 2}
+  - key: Swim_Underwater
+    clip: {fileID: 7400000, guid: b21faa344806d0e44b4f8de0f3c5e332, type: 2}
+  - key: Attack_Left
+    clip: {fileID: 7400000, guid: 5bb5d8fced0c8ff49b63f19408e28cbd, type: 2}
+  - key: Wait_Bat_Left
+    clip: {fileID: 7400000, guid: f42d53100bd23d7479c1f0782a52e4a7, type: 2}
+  - key: Wait_Bomb_Left
+    clip: {fileID: 7400000, guid: f7e9c89daa809ef4da82890414061505, type: 2}
+  - key: Shovel_Idle_Left
+    clip: {fileID: 7400000, guid: 3b2fb41b6303cdf4d99dfe1332cc1357, type: 2}
+  - key: Run_Bat_Left
+    clip: {fileID: 7400000, guid: 333822b1f9adabe4e9c3fe3e6f4f6aa2, type: 2}
+  - key: Run_Bomb_Left
+    clip: {fileID: 7400000, guid: 6abb015ece6b36e43b3bc1d3d28e72c7, type: 2}
+  - key: Run_Shovel_Left
+    clip: {fileID: 7400000, guid: fe7bc9ba2321afc4ba1571d4dab88dff, type: 2}
+  - key: Interaction_Left
+    clip: {fileID: 7400000, guid: 09551fe71cee462479423193e6eb0d0b, type: 2}
+  - key: Shovel_Attack_Left
+    clip: {fileID: 7400000, guid: c986b29297066564389669a128eae6bd, type: 2}
+  - key: Walk
+    clip: {fileID: 7400000, guid: 5cb88e7414f90cd498bdb55dd9dfa098, type: 2}
+  - key: Jump_Air_Extra
+    clip: {fileID: 7400000, guid: 3e1c6a90c7235324d97acec04c67c45b, type: 2}
+  - key: Roll
+    clip: {fileID: 7400000, guid: 909714a299e33694fac8f3e99f143d84, type: 2}
+  - key: Eat
+    clip: {fileID: 7400000, guid: 1090d5da4165c6147968f5e7a04d01a9, type: 2}
+  - key: Drink
+    clip: {fileID: 7400000, guid: 2d883359ab2f74b41a18a53b799ada2c, type: 2}
+  - key: Crouch
+    clip: {fileID: 7400000, guid: 7609ba6b05b6a374486b989286344cc9, type: 2}
+  - key: Crouch_Idle
+    clip: {fileID: 7400000, guid: e673550578987e440877ccf1fa3be659, type: 2}
+  - key: Crouch_End
+    clip: {fileID: 7400000, guid: f488e00121664504385c7c67da09fff5, type: 2}
+  - key: Prone_Crawl
+    clip: {fileID: 7400000, guid: 51133f366f259f74f9373ff96c6a9724, type: 2}
+  - key: Prone_Crawl_Wait
+    clip: {fileID: 7400000, guid: 360f4845d1dee6549ae34f2dc9c073a4, type: 2}
+  - key: Prone_Crawl_Move
+    clip: {fileID: 7400000, guid: 450615ed5663cd34da20e7fa5ab2d618, type: 2}
+  - key: Prone_GetUp
+    clip: {fileID: 7400000, guid: f97472bc419005c4dae69412d5ddc7b6, type: 2}
+  - key: PickUp
+    clip: {fileID: 7400000, guid: b2ce1a1318f140e4582576efb06565d0, type: 2}
+  - key: Press_Button
+    clip: {fileID: 7400000, guid: b7aed6f8914cc5a47bbad500e087ea95, type: 2}
+  - key: Push_Start
+    clip: {fileID: 7400000, guid: 3d159d6e47955ae4e986b8edda462529, type: 2}
+  - key: Push_Loop
+    clip: {fileID: 7400000, guid: 0d5a969a03d7bb64d95f8f486fa88313, type: 2}
+  - key: Push_End
+    clip: {fileID: 7400000, guid: 3629154bb82723c4c8b221bd1864fabd, type: 2}
+  - key: Pull_Start
+    clip: {fileID: 7400000, guid: addad3b7409aeee4f96b45d19affecc2, type: 2}
+  - key: Pull_Loop
+    clip: {fileID: 7400000, guid: 6649f89f868a0ef4ca2178831f9f718e, type: 2}
+  - key: Pull_End
+    clip: {fileID: 7400000, guid: a845f9d87da18764ca996148eb918bbd, type: 2}
+  - key: Jump
+    clip: {fileID: 7400000, guid: 15d02a3a00b16f848b44e309313f7829, type: 2}
+  - key: Jump_Bat
+    clip: {fileID: 7400000, guid: 0c05bdc3435b2924a99f75313736b2bd, type: 2}
+  - key: Jump_Bomb
+    clip: {fileID: 7400000, guid: 7ddb579a6669cf646ade046e71702516, type: 2}
+  - key: Jump_Shovel
+    clip: {fileID: 7400000, guid: 761b3da1b35729a46be9d9b6b03e8b33, type: 2}
+  - key: Jump_Falling
+    clip: {fileID: 7400000, guid: 37f58e50b4b648741bbec9f172c3217e, type: 2}
+  - key: Jump_Falling_Bat
+    clip: {fileID: 7400000, guid: 7c83fb13e4b1dbd4d918ab602d5d9c1a, type: 2}
+  - key: Jump_Falling_Bomb
+    clip: {fileID: 7400000, guid: 085589bc9415b274d823afdeffdd8ff2, type: 2}
+  - key: Jump_Falling_Shovel
+    clip: {fileID: 7400000, guid: 565010535b238824ba18d3884213e8eb, type: 2}
+  - key: Jump_Landing
+    clip: {fileID: 7400000, guid: 845524905a1f0f74fbd352dc2aaedca7, type: 2}
+  - key: Jump_Landing_Bat
+    clip: {fileID: 7400000, guid: 549a190fd1241d640bfc82b21dda52e1, type: 2}
+  - key: Jump_Landing_Bomb
+    clip: {fileID: 7400000, guid: e4dfe5e4877664743a3579ac8f1526e7, type: 2}
+  - key: Jump_Landing_Shovel
+    clip: {fileID: 7400000, guid: f32ce6d0d78303d41aa5cc19c00bff73, type: 2}
+  - key: DashAttack_Start
+    clip: {fileID: 7400000, guid: 98f5d0ac5b8d0e948b19b17005ac236f, type: 2}
+  - key: DashAttack_Loop
+    clip: {fileID: 7400000, guid: 4237f93ab200428448664a7a931c5000, type: 2}
+  - key: DashAttack_End
+    clip: {fileID: 7400000, guid: 04f6d5d4a83f9a149a5c18c9d23bd49f, type: 2}
+  - key: Hit
+    clip: {fileID: 7400000, guid: 4064b678035943a4685bafa0fe5a4953, type: 2}
+  - key: Fishing_Wait
+    clip: {fileID: 7400000, guid: 070cfbc2c6a0dd24586bdeda75403d37, type: 2}
+  - key: Fishing_Run
+    clip: {fileID: 7400000, guid: abd35a3c691c52d45885291e3e7c74a2, type: 2}
+  - key: Fishing_Wait_Rod
+    clip: {fileID: 7400000, guid: f1ae562aaeaeaa546bc8be01cd088c92, type: 2}
+  - key: Fishing_Casting
+    clip: {fileID: 7400000, guid: 098628c9829b7fd479a20934901ad5a1, type: 2}
+  - key: Fishing_Waiting
+    clip: {fileID: 7400000, guid: 049cc6250d628394dbd304cf5f3b0064, type: 2}
+  - key: Fishing_Bite
+    clip: {fileID: 7400000, guid: e3a375f33479f9e4e977aa2fb2ecc231, type: 2}
+  - key: Fishing_Fighting
+    clip: {fileID: 7400000, guid: eae26ce836dceb743b4a82e9a521441c, type: 2}
+  - key: Fishing_Landing
+    clip: {fileID: 7400000, guid: 19df408a35f41cb4da0109e2aac711c4, type: 2}
+  - key: Fishing_Success
+    clip: {fileID: 7400000, guid: 697036c8cca69964694e4ecabfdeae7d, type: 2}
+  - key: Fishing_Fail
+    clip: {fileID: 7400000, guid: 48b4a1c726e83ad4187a2876add9e5b6, type: 2}
+  - key: Jump_Fishing
+    clip: {fileID: 7400000, guid: a0ec7618ba337b84cb32c4933222a295, type: 2}
+  - key: Jump_Falling_Fishing
+    clip: {fileID: 7400000, guid: 1782c26c13c793c4d8d566717f2ffd96, type: 2}
+  - key: Jump_Landing_Fishing
+    clip: {fileID: 7400000, guid: 45f9b07fc8d415845a0992b85a18c548, type: 2}
+  - key: Wait_Bat
+    clip: {fileID: 7400000, guid: df0f5d4ec2582dc4696f4761abb081b1, type: 2}
+  - key: Wait_Bomb
+    clip: {fileID: 7400000, guid: 18e118a0dcc34e64680670bc9c642494, type: 2}
+  - key: Shovel_Idle
+    clip: {fileID: 7400000, guid: 82ce7b9717a166c4897cb4c67117242b, type: 2}
+  - key: Run_Bat
+    clip: {fileID: 7400000, guid: f3130798a50cf3a4d921aa312c899505, type: 2}
+  - key: Run_Bomb
+    clip: {fileID: 7400000, guid: 59f640564fcc7224e90b1373d1c662d1, type: 2}
+  - key: Run_Shovel
+    clip: {fileID: 7400000, guid: 0299e4ce36aca474a9c9b5dbe29afeb5, type: 2}
+  - key: Shovel_Attack
+    clip: {fileID: 7400000, guid: 5c0dbbaa642dfa5409e182c9790ec893, type: 2}
+  - key: Death
+    clip: {fileID: 7400000, guid: d08158d540598f14d8c2e04a68a1c3eb, type: 2}
+  - key: Hit_Recoil
+    clip: {fileID: 7400000, guid: 4e3c1a43a5299024291a3ce05a990006, type: 2}
+  - key: Wakeup
+    clip: {fileID: 7400000, guid: a87f51fce1ee3494093911a0a4e617c5, type: 2}
+  - key: FastRun
+    clip: {fileID: 7400000, guid: 2e04c454bb7799947a228046cc301eee, type: 2}
+  - key: Spawn
+    clip: {fileID: 7400000, guid: 80480d3d29ecb70429e7363cf4b41970, type: 2}
+  - key: Throw_2hand
+    clip: {fileID: 7400000, guid: 62fe26b9ff818bc429c7c49b46cbebcd, type: 2}
+  - key: Fishing_FastRun
+    clip: {fileID: 7400000, guid: a5fb8c21a993a554fbfc8c80bf237505, type: 2}
+  - key: Balloon
+    clip: {fileID: 7400000, guid: 1df172a869119a741828a95e1d2e748e, type: 2}
+  - key: Stumble
+    clip: {fileID: 7400000, guid: a70420d8b2015b64a8d77ed349b28a65, type: 2}
+  - key: Death_Bomb
+    clip: {fileID: 7400000, guid: eece41590c5d54247b96c54d6d5b4c96, type: 2}
+  - key: Down_Bomb
+    clip: {fileID: 7400000, guid: 3c6a7869c9755fb4cad892026058e3a1, type: 2}
+  - key: Down_Lava
+    clip: {fileID: 7400000, guid: c4552db534f43814da84efd7145ca07b, type: 2}
+  - key: Fail_Timeover
+    clip: {fileID: 7400000, guid: b57020f2de193bb46abbc9a3bee43648, type: 2}
+  - key: Glide
+    clip: {fileID: 7400000, guid: 8c60fae8c974c674dbaf74d11c96406b, type: 2}

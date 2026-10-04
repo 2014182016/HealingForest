@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <VulcanusEditor.ExtendEditor.VFoldout text="Render Settings" name="MatchingTitleText" class="medium">
+        <VulcanusEditor.ExtendEditor.VObjectField name="SkyBoxMaterial" label="SkyBoxMaterial" style="flex-grow: 1;" />
+        <VulcanusEditor.ExtendEditor.VColorField label="AmbientLight" name="AmbientLight" />
+        <VulcanusEditor.ExtendEditor.VToggle name="Fog" label="Fog" />
+        <VulcanusEditor.ExtendEditor.VColorField label="Color" name="Color" style="padding-left: 10px;" />
+        <VulcanusEditor.ExtendEditor.VDropdownField label="Mode" name="Mode" style="margin-left: 10px;" />
+        <VulcanusEditor.ExtendEditor.VFloatField label="Start" name="Start" style="padding-left: 10px;" />
+        <VulcanusEditor.ExtendEditor.VFloatField label="End" name="End" style="padding-left: 10px;" />
+    </VulcanusEditor.ExtendEditor.VFoldout>
+    <VulcanusEditor.ExtendEditor.VFoldout text="GlobalVolume" name="GlobalVolumeTitleText" class="medium">
+        <VulcanusEditor.ExtendEditor.VFloatField name="Threshold" label="Threshold" />
+        <VulcanusEditor.ExtendEditor.VFloatField name="Internsity" label="Internsity" />
+        <VulcanusEditor.ExtendEditor.VSliderFloat name="Scatter" label="Scatter" />
+        <VulcanusEditor.ExtendEditor.VSliderFloat name="Contrast" label="Contrast" />
+        <VulcanusEditor.ExtendEditor.VSliderFloat name="Saturation" label="Saturation" />
+    </VulcanusEditor.ExtendEditor.VFoldout>
+</ui:UXML>

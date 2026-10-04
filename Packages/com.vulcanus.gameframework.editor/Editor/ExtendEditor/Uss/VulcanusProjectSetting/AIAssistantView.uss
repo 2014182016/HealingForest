@@ -1,0 +1,42 @@
+.ai-assistant-error-row {
+    --ai-assistant-error-background-color: rgba(120, 120, 120, 0.35);
+    --ai-assistant-error-border-radius: 3px;
+    flex-direction: row;
+    align-items: center;
+    display: none;
+    background-color: rgba(0, 0, 0, 0.04);
+    padding: 6px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-right: 15px;
+    border-radius: var(--ai-assistant-error-border-radius);
+    border-left-color: rgba(0, 0, 0, 0.16);
+    border-right-color: rgba(0, 0, 0, 0.16);
+    border-top-color: rgba(0, 0, 0, 0.16);
+    border-bottom-color: rgba(0, 0, 0, 0.16);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+}
+
+.ai-assistant-notice-row {
+    --ai-assistant-error-background-color: rgba(120, 120, 120, 0.35);
+    --ai-assistant-error-border-radius: 3px;
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.04);
+    padding: 6px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-right: 15px;
+    border-radius: var(--ai-assistant-error-border-radius);
+    border-left-color: rgba(0, 0, 0, 0.16);
+    border-right-color: rgba(0, 0, 0, 0.16);
+    border-top-color: rgba(0, 0, 0, 0.16);
+    border-bottom-color: rgba(0, 0, 0, 0.16);
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+}

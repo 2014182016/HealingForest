@@ -1,0 +1,622 @@
+{
+  "Name": "Vulcanus.Doumi.Terminal",
+  "DllPath": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\build\\DLL\\Editor\\Vulcanus.Doumi.Terminal.dll",
+  "Files": [
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalAgentPreferenceStore.cs",
+      "OriginalGuid": "6f0a8c0f1d5b4b0a9b1c7d3e4f5a6b7c",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalAgentPreferenceStore",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalAgentPreferenceStore",
+      "FileID": -896013327
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.g.cs",
+      "OriginalGuid": "7eb9c5b7c9df2584b8df589e202a4ec1",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.GetJsonTypeInfo.g.cs",
+      "OriginalGuid": "a85a8865bbface549a73e2f8f3fb8820",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalInputMessage.cs",
+      "OriginalGuid": "7529ca2e0e9249c9a4b3572c112c8d8a",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalInputMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalInputMessage",
+      "FileID": -2138770621
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Windows\\NativeTerminalHost.cs",
+      "OriginalGuid": "7366cac392a6a084c8a2300e29e24665",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Windows",
+      "ClassName": "NativeTerminalHost",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Windows.NativeTerminalHost",
+      "FileID": 378604308
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalProjectPaths.cs",
+      "OriginalGuid": "068bfbaabbb60324fb011c1818cc14c9",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalProjectPaths",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalProjectPaths",
+      "FileID": 1950244474
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalContextMenuMessage.cs",
+      "OriginalGuid": "c4fa4b561cb38ae4facfb5134c47040c",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalContextMenuMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalContextMenuMessage",
+      "FileID": 1556421840
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\AgentRun\\DoumiAgentCliCommandCatalog.cs",
+      "OriginalGuid": "97068a8efe137ca47a6e45f72ec9eb77",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.AgentRun",
+      "ClassName": "DoumiAgentCliCommandCatalog",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.AgentRun.DoumiAgentCliCommandCatalog",
+      "FileID": -1013840784
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\AgentRun\\DoumiAgentRunService.cs",
+      "OriginalGuid": "ff14a54657c2af9458f49d56fb787eaf",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.AgentRun",
+      "ClassName": "DoumiAgentRunService",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.AgentRun.DoumiAgentRunService",
+      "FileID": -1833663480
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalProcessSnapshot.cs",
+      "OriginalGuid": "6f11b8e20b327a144b45d5ff6bc713ae",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalProcessSnapshot",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalProcessSnapshot",
+      "FileID": -141531345
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalStatusText.cs",
+      "OriginalGuid": "08da5eb72e4fd894ebee779bca0f39f4",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalStatusText",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalStatusText",
+      "FileID": -7972482
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.NullableBoolean.g.cs",
+      "OriginalGuid": "2c8862222bfbd6647a407c60f17b325f",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalErrorCatalog.cs",
+      "OriginalGuid": "63d07c9e86b58c4429929ad7137ddbb2",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalErrorCatalog",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalErrorCatalog",
+      "FileID": -801816027
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalFocusMessage.g.cs",
+      "OriginalGuid": "eb207af475454aa79f988f042df698ea",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalAgentExitMarkerSanitizer.cs",
+      "OriginalGuid": "e261b5b6868841e682899e09568cea10",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalAgentExitMarkerSanitizer",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalAgentExitMarkerSanitizer",
+      "FileID": -1871688012
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalFileDropMessage.g.cs",
+      "OriginalGuid": "2972c9c6b4d7ba843bd70f16a07f13c9",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalDiagnosticEntry.cs",
+      "OriginalGuid": "129b588adc6227c4c836b9457a2d293e",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalDiagnosticEntry",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalDiagnosticEntry",
+      "FileID": 2133755641
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\SessionHost\\TerminalSessionClient.cs",
+      "OriginalGuid": "c0b379f9aaa32284cb8ddfc75262d912",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.SessionHost",
+      "ClassName": "TerminalSessionClient",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.SessionHost.TerminalSessionClient",
+      "FileID": 2132216447
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalPackage.cs",
+      "OriginalGuid": "6bdfad1dc4804fec9b9a84aa74e6e7db",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalPackage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalPackage",
+      "FileID": 628572969
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalMouseReportSanitizer.cs",
+      "OriginalGuid": "7a951c9434f4469e98dbed1009037aa6",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalMouseReportSanitizer",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalMouseReportSanitizer",
+      "FileID": 1166529655
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalSessionReloadStateStore.cs",
+      "OriginalGuid": "37384fcb1c697254fa2aaef91ee1ff0e",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalSessionReloadStateStore",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalSessionReloadStateStore",
+      "FileID": 1151405284
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalInputMessage.g.cs",
+      "OriginalGuid": "f9ca87f7b00139d4998727901530d1c1",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\SessionHost\\TerminalSessionTransport.cs",
+      "OriginalGuid": "39b1e37e78cc2c94281162997bf42dfb",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.SessionHost",
+      "ClassName": "TerminalSessionTransportFactory",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.SessionHost.TerminalSessionTransportFactory",
+      "FileID": -696495335
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalOutputBatcher.cs",
+      "OriginalGuid": "7d11a5ab1f3646e6a1c00d4e49bb88f2",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalOutputBatcher",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalOutputBatcher",
+      "FileID": 1024583369
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\SessionHost\\TerminalSessionProtocol.cs",
+      "OriginalGuid": "b0054430e0a3b2f4c95cf9eb103391fb",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.SessionHost",
+      "ClassName": "TerminalSessionProtocol",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.SessionHost.TerminalSessionProtocol",
+      "FileID": -1452978714
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalProcessTreeDiagnostics.cs",
+      "OriginalGuid": "3a2f21fa55004464b8b36253f0c670d4",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalProcessTreeDiagnostics",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalProcessTreeDiagnostics",
+      "FileID": 1440285842
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\SessionHost\\TerminalSessionHostProcessLauncher.cs",
+      "OriginalGuid": "6e1b1f0de1b2446fb2f5f2a2a7be0a41",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.SessionHost",
+      "ClassName": "TerminalSessionHostProcessLauncher",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.SessionHost.TerminalSessionHostProcessLauncher",
+      "FileID": 1303013573
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalFocusMessage.cs",
+      "OriginalGuid": "6bc6a1f2d3e44f229d9df3e3d5b8bcb1",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalFocusMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalFocusMessage",
+      "FileID": -1526689357
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalReadyMessage.g.cs",
+      "OriginalGuid": "5c7b1e9bf1338eb44aca6e0c209c383c",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalResizeMessage.g.cs",
+      "OriginalGuid": "6ee1adb9281a87d40a993df1488e8adb",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalOutputMessage.g.cs",
+      "OriginalGuid": "892693d4488a69f49b1202adbd293b73",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalTickStallSampler.cs",
+      "OriginalGuid": "78f0744592f58e245835a74d10f621e3",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalTickStallSampler",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalTickStallSampler",
+      "FileID": 363989737
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalOutputMessage.cs",
+      "OriginalGuid": "ef05356c0f624fa1804c7385499388f3",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalOutputMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalOutputMessage",
+      "FileID": 1944292623
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.String.g.cs",
+      "OriginalGuid": "b4deadc9ca9a82749a429799bbfe2c61",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\SessionHost\\TerminalSessionBootstrap.cs",
+      "OriginalGuid": "c0e85524650de4d46ac5990428d0af57",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.SessionHost",
+      "ClassName": "TerminalSessionBootstrap",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.SessionHost.TerminalSessionBootstrap",
+      "FileID": -242108377
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalContextMenuActions.cs",
+      "OriginalGuid": "846dca7660f5ddd4fa118fd04feede69",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalContextMenuActions",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalContextMenuActions",
+      "FileID": -358902501
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.NullableInt64.g.cs",
+      "OriginalGuid": "3621c279514259b40a8cfd26f60d82b3",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalMessageRouter.cs",
+      "OriginalGuid": "83b53d63fcb7edf4faf3318845157e21",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalMessageRouter",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalMessageRouter",
+      "FileID": -274022760
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalIdleCpuSampler.cs",
+      "OriginalGuid": "efde2ffa56e0b974da9dcc8306539d2e",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalIdleCpuSampler",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalIdleCpuSampler",
+      "FileID": -527755521
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalStateMessage.cs",
+      "OriginalGuid": "1dd17395b7814a01884569911edfea85",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalStateMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalStateMessage",
+      "FileID": -1528943100
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalPerformanceProbe.cs",
+      "OriginalGuid": "80a007ef1faead3478ff5c3c33b4efcf",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalPerformanceProbe",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalPerformanceProbe",
+      "FileID": -1668104355
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalStateMessage.g.cs",
+      "OriginalGuid": "1ab52203e16bf5944a190369dbd53c5f",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalController.cs",
+      "OriginalGuid": "fa0965a370f0e10498bcec2f064a512e",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalController",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalController",
+      "FileID": 1758530682
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\SessionHost\\TerminalSessionFrameCodec.cs",
+      "OriginalGuid": "b47120a921acfbf44a11d5bdc28fb0aa",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.SessionHost",
+      "ClassName": "TerminalSessionFrameCodec",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.SessionHost.TerminalSessionFrameCodec",
+      "FileID": -1634840563
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalContextMenuActionMessage.cs",
+      "OriginalGuid": "07d5adf5a0dd0854f8ba14271fcaf60c",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalContextMenuActionMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalContextMenuActionMessage",
+      "FileID": 1731717312
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalDiagnosticsLog.cs",
+      "OriginalGuid": "b1183ceccb2f186498729c694f61fc10",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalDiagnosticsLog",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalDiagnosticsLog",
+      "FileID": 1684123867
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.Int32.g.cs",
+      "OriginalGuid": "78418dea667e9464eb742a02b86d9de5",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.PropertyNames.g.cs",
+      "OriginalGuid": "d4aada2d466d3014894ece8870abdffe",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalResizeMessage.cs",
+      "OriginalGuid": "dac4275a54124493879228ef55aef5ba",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalResizeMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalResizeMessage",
+      "FileID": 2044807187
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalDiagnosticsPreferences.cs",
+      "OriginalGuid": "1ecf0a5039ea8544e958aa3d043bc90e",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalDiagnosticsPreferences",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalDiagnosticsPreferences",
+      "FileID": 1330126816
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalProtocol.cs",
+      "OriginalGuid": "23aa24a318a84819b5152aa7479cd371",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalProtocol",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalProtocol",
+      "FileID": -1136754836
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalMainThreadDispatcher.cs",
+      "OriginalGuid": "1e0fbccaf428da94a82504d7628046ed",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalMainThreadDispatcher",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalMainThreadDispatcher",
+      "FileID": 745739648
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalDiagnosticEntry.g.cs",
+      "OriginalGuid": "0962c2f45aeca474db3ef750f96ffff5",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalMessageTypes.cs",
+      "OriginalGuid": "70295e677ee14e9ea322e6fff32345a2",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalMessageTypes",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalMessageTypes",
+      "FileID": 2110549280
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalReadyMessage.cs",
+      "OriginalGuid": "1eaa6b827cfa44de8b7d68a29855d3fa",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalReadyMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalReadyMessage",
+      "FileID": 403852478
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.DateTimeOffset.g.cs",
+      "OriginalGuid": "c9e3bc3d032f824478c4082f4bf5fdab",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalEditorWindow.cs",
+      "OriginalGuid": "524412f122e06584ea79c8908fabc275",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalEditorWindow",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalEditorWindow",
+      "FileID": 1804089269
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalMessageSerializer.cs",
+      "OriginalGuid": "e2acfb4c4ea84ec8bfb123245db04325",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalMessageSerializer",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalMessageSerializer",
+      "FileID": 1632078404
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalFileDropPathFormatter.cs",
+      "OriginalGuid": "0f261241f5a747b4eb425974628b01f1",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalFileDropPathFormatter",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalFileDropPathFormatter",
+      "FileID": -242897778
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalPerformanceSnapshot.g.cs",
+      "OriginalGuid": "ca6dc10e1e881e04da73088312211f6d",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.Boolean.g.cs",
+      "OriginalGuid": "7c9b9d5a1cfb4e41a3f0682af9bfb24e",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Windows\\NativeTerminalApi.cs",
+      "OriginalGuid": "2da1f75c2350f8d468e45a2e416ebd5e",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Windows",
+      "ClassName": "NativeTerminalApi",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Windows.NativeTerminalApi",
+      "FileID": 81497540
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\SessionHost\\TerminalSessionSnapshotRenderer.cs",
+      "OriginalGuid": "3d46d2a2e7aa461449458967aa62d7e7",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.SessionHost",
+      "ClassName": "TerminalSessionSnapshotRenderer",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.SessionHost.TerminalSessionSnapshotRenderer",
+      "FileID": 202638195
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalFileDropMessage.cs",
+      "OriginalGuid": "b247ad47852c7d24a974a714f88e13dd",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalFileDropMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalFileDropMessage",
+      "FileID": -497258892
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\AgentRun\\WindowsAgentCliCommandResolver.cs",
+      "OriginalGuid": "6af90b7954ca92e4bb8be7bcc55890f1",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.AgentRun",
+      "ClassName": "WindowsAgentCliCommandResolver",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.AgentRun.WindowsAgentCliCommandResolver",
+      "FileID": -23368705
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Protocol\\TerminalContextMenuRequestMessage.cs",
+      "OriginalGuid": "eee0fc1a4b0096544be6009d281b9939",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Protocol",
+      "ClassName": "TerminalContextMenuRequestMessage",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Protocol.TerminalContextMenuRequestMessage",
+      "FileID": 1437756003
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalErrorOverlay.cs",
+      "OriginalGuid": "cc612d1a7eacf734e9d7752584d4c945",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalErrorOverlay",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalErrorOverlay",
+      "FileID": 1101003583
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalPerformanceSnapshot.cs",
+      "OriginalGuid": "d616e10fba38728448ff1fdd28738dbf",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalPerformanceSnapshot",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalPerformanceSnapshot",
+      "FileID": -1959538080
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.Int64.g.cs",
+      "OriginalGuid": "2a4fee697d372b544a5bbdef33a82de0",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.Double.g.cs",
+      "OriginalGuid": "791d0ad2a747a684086f4bd88dd9ba39",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\DoumiUnityTerminalJsonContext.cs",
+      "OriginalGuid": "99ca3e701766cea4fa47143b0b6663b6",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\TerminalDiagnosticsLogStartup.cs",
+      "OriginalGuid": "7d6c5b4a3f2e1d0c9b8a76543210fedc",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "TerminalDiagnosticsLogStartup",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.TerminalDiagnosticsLogStartup",
+      "FileID": 696683530
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalRuntime.cs",
+      "OriginalGuid": "7a4ea05e64493c6478d2b2ad88bfb6bc",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalRuntime",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalRuntime",
+      "FileID": -4043369
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.TerminalContextMenuMessage.g.cs",
+      "OriginalGuid": "fe806e18e2991804e99fce67d00cfced",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.NullableInt32.g.cs",
+      "OriginalGuid": "29ee021232975b141968eada6c4ea388",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\TerminalFocusVisibilityPolicy.cs",
+      "OriginalGuid": "f9f3206035db9474ca87a655a6793e74",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal",
+      "ClassName": "TerminalFocusVisibilityPolicy",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.TerminalFocusVisibilityPolicy",
+      "FileID": 163736266
+    },
+    {
+      "Path": "C:\\ci\\jenkins-unity\\workspace\\build-vulcanus-templates-node-modules-obfuscated\\source\\git\\src\\USGEditor\\Packages\\com.vulcanus.doumi\\Editor\\Terminal\\Diagnostics\\Generated\\DoumiUnityTerminalJsonContext.StringArray.g.cs",
+      "OriginalGuid": "74a85c82ac678a44389df1ef854cf9b0",
+      "ClassNamespace": "Vulcanus.Doumi.Terminal.Diagnostics",
+      "ClassName": "DoumiUnityTerminalJsonContext",
+      "ClassFullName": "Vulcanus.Doumi.Terminal.Diagnostics.DoumiUnityTerminalJsonContext",
+      "FileID": -2145421164
+    }
+  ]
+}

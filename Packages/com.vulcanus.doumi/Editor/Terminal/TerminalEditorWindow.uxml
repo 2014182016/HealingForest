@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="terminal-root" class="terminal-root">
+        <ui:VisualElement name="terminal-toolbar" class="terminal-toolbar">
+            <ui:Button name="terminal-restart-button" class="terminal-icon-button terminal-restart-button" text="" />
+            <ui:Button name="terminal-settings-button" class="terminal-icon-button terminal-settings-button" text="" />
+            <ui:VisualElement name="terminal-status" class="terminal-status">
+                <ui:VisualElement name="terminal-status-indicator" class="terminal-status-indicator" />
+                <ui:Label name="terminal-status-label" class="terminal-status-label" />
+            </ui:VisualElement>
+            <ui:Label name="terminal-notice" class="terminal-notice" />
+        </ui:VisualElement>
+        <ui:VisualElement name="terminal-viewport" class="terminal-viewport" />
+    </ui:VisualElement>
+</ui:UXML>
