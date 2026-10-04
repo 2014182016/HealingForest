@@ -1,0 +1,144 @@
+# =============================================
+# Unity Project .gitignore
+# =============================================
+# Based on GitHub's official Unity.gitignore template.
+# https://github.com/github/gitignore/blob/main/Unity.gitignore
+
+# ---------------------------------------------
+# Unity generated folders
+# ---------------------------------------------
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/ServerData/
+
+# Unity cache / temporary files
+.utmp/
+*.log
+*.tmp
+
+# ---------------------------------------------
+# Unity generated / auto-generated files
+# ---------------------------------------------
+ExportedObj/
+
+# Visual Scripting generated files
+/[Aa]ssets/Unity.VisualScripting.Generated/
+
+# UI Toolkit generated schema
+/UIElementsSchema/
+
+# Scene dependency cache
+/[Aa]ssets/[Ss]ceneDependencyCache*
+
+# TestRunner generated scenes
+/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Addressables generated data
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/[Aa]ssets/StreamingAssets/aa*
+/[Aa]ssets/AddressableAssetsData/link.xml*
+
+# ---------------------------------------------
+# Build outputs / distributables
+# ---------------------------------------------
+*.apk
+*.aab
+*.app
+*.exe
+*.x86
+*.x86_64
+*.dll.mdb
+*.unitypackage
+*.unitypackage.meta
+
+# ---------------------------------------------
+# IDE / editor generated files
+# ---------------------------------------------
+# Visual Studio
+.vs/
+
+# JetBrains Rider / IntelliJ
+.idea/
+*.DotSettings.user
+/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# Visual Studio Code
+.vscode/
+
+# Auto-generated solution/project files
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.VC.opendb
+*.opendb
+.consulo/
+
+# ---------------------------------------------
+# Unity / Mono generated debug files
+# ---------------------------------------------
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+
+# ---------------------------------------------
+# Blender temporary files
+# ---------------------------------------------
+*.blend1
+*.blend1.meta
+
+# ---------------------------------------------
+# Crash / profiling / recording data
+# ---------------------------------------------
+crashlytics-build.properties
+
+# ---------------------------------------------
+# OS generated files
+# ---------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ---------------------------------------------
+# Merge / editor backup files
+# ---------------------------------------------
+*.orig
+*.swp
+*.bak
+~*
+
+# ---------------------------------------------
+# Optional: Uncomment if you do NOT want to commit
+# Asset Store Tools plugin files.
+# ---------------------------------------------
+# /[Aa]ssets/AssetStoreTools*
+
+# ---------------------------------------------
+# NOTE
+# Do NOT ignore these Unity folders/files:
+#   Assets/
+#   Packages/
+#   ProjectSettings/
+#   UserSettings/ is ignored above because it is local editor state.
+#
+# Unity .meta files inside tracked folders should be committed.
+# ---------------------------------------------
