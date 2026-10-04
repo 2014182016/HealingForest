@@ -90,6 +90,14 @@ ExportedObj/
 *.opendb
 .consulo/
 
+# ZammySmith local MCP runtime and machine-specific connection settings
+# Keep shared agent skills and the original tools under Packages/ tracked.
+/.doumi/
+/.codex/config.toml
+/.mcp.json
+/.cursor/mcp.json
+/.github/mcp.json
+
 # ---------------------------------------------
 # Unity / Mono generated debug files
 # ---------------------------------------------
