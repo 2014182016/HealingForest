@@ -1,5 +1,5 @@
 -- GameFramework VM-local extensions; preserve the shared ToLua value table.
-return function(Vector3, Quaternion, Mathf)
+return function(Vector3, Quaternion, Mathf, time)
     local _new = Vector3.New
     local min, max, abs, sqrt = math.min, math.max, math.abs, math.sqrt
     local acos, sin = math.acos, math.sin
@@ -116,6 +116,28 @@ return function(Vector3, Quaternion, Mathf)
         return v2
     end
 
+    -- Preserve the shared four-argument calculation with GameFramework time.
+    function Vector3.SmoothDamp(current, target, currentVelocity, smoothTime)
+        local maxSpeed = Mathf.Infinity
+        local deltaTime = time.deltaTime
+        smoothTime = max(0.0001, smoothTime)
+        local num = 2 / smoothTime
+        local num2 = num * deltaTime
+        local num3 = 1 / (1 + num2 + 0.48 * num2 * num2 + 0.235 * num2 * num2 * num2)
+        local vector2 = target:Clone()
+        local maxLength = maxSpeed * smoothTime
+        local vector = current - target
+        vector:ClampMagnitude(maxLength)
+        target = current - vector
+        local vec3 = (currentVelocity + (vector * num)) * deltaTime
+        currentVelocity = (currentVelocity - (vec3 * num)) * num3
+        local vector4 = target + (vector + vec3) * num3
 
+        if Vector3.Dot(vector2 - current, vector4 - vector2) > 0 then
+            vector4 = vector2
+            currentVelocity:Set(0, 0, 0)
+        end
 
+        return vector4, currentVelocity
+    end
 end

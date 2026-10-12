@@ -1,0 +1,44 @@
+{
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+  "hudRoot": "VServices/UIEditorOffset/UIService/AnchoredCanvas/HF_FrameworkHUD",
+  "script": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenDebugHUD.lua",
+  "execution": "Client",
+  "frameworkConnection": "HudView factory + FrameworkSupport + KitchenLevelSmokeTest.Report",
+  "features": [
+    "local player nickname and character position",
+    "nearest configured station distance (observation only)",
+    "seven isolated foundation checks",
+    "button to rerun isolated checks",
+    "last pressed InputService action and count",
+    "local Render(model) adapter for future authorized ClientPresenter state"
+  ],
+  "validation": {
+    "freshBundleBuild": "passed after editor restart",
+    "runtimeHudVisible": true,
+    "localChecks": {
+      "passed": 7,
+      "failed": 0
+    },
+    "rerunButton": "clicked; rerun #1 and seven passes visible",
+    "input": "F -> Custom Interaction, counter #2 visible",
+    "consoleErrors": 0,
+    "sourceIntegrity": {
+      "verified": 129,
+      "mismatched": 0
+    },
+    "sceneSaved": true,
+    "finalPlayState": "stopped"
+  },
+  "limitations": [
+    "Cooking, transfer and serving gameplay bindings are not connected; HUD explicitly displays server model disconnected.",
+    "World rendered magenta in this fresh-bundle run; material/shader cause unverified.",
+    "Oak_Barrel convex mesh warning: partial hull used.",
+    "Mobile two-device networking and reconnection remain unverified."
+  ],
+  "integration": "After authorized client synchronization, connect ClientPresenter's HudView.Render(model) to KitchenDebugHUD.Render(model) through a local client adapter. Render is presentation-only, not RPC or command authorization.",
+  "modifiedLua": [
+    "Presentation/KitchenDebugHUD.lua",
+    "LevelTest/KitchenLevelSmokeTest.lua"
+  ],
+  "timestamp": "2026-10-11 12:50:09 UTC"
+}

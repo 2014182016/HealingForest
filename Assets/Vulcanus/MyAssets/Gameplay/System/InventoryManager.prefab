@@ -101,27 +101,13 @@ MonoBehaviour:
   _networkMode: 0
   _luaScript: {fileID: -6750239444755058063, guid: 2d0ab05fe9374bc4398934f47cece965, type: 3}
   _dataContainer:
-    _usingVariables:
-    - rid: 4937564909646643280
+    _usingVariables: []
   _variableRouter:
     Connections: []
   _lastGuid: 2d0ab05fe9374bc4398934f47cece965
   references:
     version: 2
-    RefIds:
-    - rid: 4937564909646643280
-      type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
-      data:
-        Scope: 1
-        IsSystemValue: 0
-        ValueKey: CoolTimeLatencyTolerance
-        IsSync: 0
-        FromScript: 0
-        _value: 0.15
-        _range: 0
-        _min: 0
-        _max: 0
-        _step: 0
+    RefIds: []
 --- !u!1 &2283303131634957588
 GameObject:
   m_ObjectHideFlags: 0

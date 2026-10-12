@@ -17,53 +17,108 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 021742dfcb280a0429b9a28db5b85e31
   m_SerializeEntries:
+  - m_GUID: 04a014e99223c5f4895e38a83b14f813
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/StageData.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05f1ee7b939fa4c4e885e9a518886c3a
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/CommandGateway.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 060123d0a7a715546a542c62d9d138fb
     m_Address: Assets/Vulcanus/MyAssets/Module Script/InventoryQuickSlotUIScipt.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 065ef5da3a3f9a44992d9b2ef78f4b45
+    m_Address: Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c0e7a1ed918c1644a7c5dd0e4eb84ca
+    m_Address: Assets/Vulcanus/MyAssets/Script/Mission/MissionInstance.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0cb5bf15cf5c00440ac3dfd916a5b91c
-    m_Address: Assets/Vulcanus/MyAssets/Script/BuffGiantServerScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/BuffGiantServerScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 105cfb9de92185944825084c12f343f6
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/StageDirector.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 11acec0ca3101e946a28059a8f601bd7
+    m_Address: Assets/Vulcanus/MyAssets/Script/Cooking/CookingStation.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 13447b5c8a81de240a779e7ee67f42d3
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemSpawner.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemSpawner.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1866b2bc40f094d48abe78d46f9cf765
-    m_Address: Assets/Vulcanus/MyAssets/Script/StatueClient.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/StatueClient.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 187907e437e30ab498f6bf685eac7b9b
-    m_Address: Assets/Vulcanus/MyAssets/Script/BuffGiantClientScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/BuffGiantClientScript.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1dc890b4aa740c241a9e86a6baf4a35e
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBlockClientScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemBlockClientScript.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1e65e6516c72a9e4f98255e3921f7e49
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBomb.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemBomb.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 20733a9eac7361d47a932a8a16a19f72
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBat.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemBat.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 20eb8bb41bb5e644b9ebf87a4017a1c3
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/DomainEventBus.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 21fb7147f1a6d8b4f8b06ff1973da969
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/TelemetryRecorder.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22792b715ea85744fb090b2e24c4748b
+    m_Address: Assets/Vulcanus/MyAssets/Script/Cooking/FoodItem.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22e6eaf00f5481f4d9bd419bfc92f21f
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/FrameworkBootstrap.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 237e5c131dd6cd94f92ee052295e8353
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 28278a621a3d675469ecbb43660c0daa
-    m_Address: Assets/Vulcanus/MyAssets/Script/StatueServer.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b996470a2779c944afc873d74585275
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemStatueServer.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -73,17 +128,77 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2f24d330dafc2f94b9b9ef8163181193
-    m_Address: Assets/Vulcanus/MyAssets/Script/Respawn_S.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/Respawn_S.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 303544b1a10be484db019469aa762728
+    m_Address: Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 353c58e08728ebc46874cd6fa5ce51fa
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/TargetProfile.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 366f0efd02dbee64f83d7746e999a460
+    m_Address: Assets/Vulcanus/MyAssets/Script/Presentation/AppLifecycleBridge.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 38f05dd00970fce44a9026ac93f0bd58
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemSlotUIScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemSlotUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3cadb0bb59a72dd489da13d82d367368
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/ActionTaskService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3d45ec7d403872e41a79bb12929ce7f4
+    m_Address: Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3fb6caaf307b86348ab98793f733b5f2
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/SessionRecovery.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 41085ad4cb38a9845b2cb889c76f454a
+    m_Address: Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4367a2d6868ec294b8fa8e81ba45e533
+    m_Address: Assets/Vulcanus/MyAssets/Script/AI/PerceptionService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 447abae5c0e02704d8589ea78ce7e6e4
+    m_Address: Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceInstance.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e2f9a7f3979c944c954383a9d76ace0
+    m_Address: Assets/Vulcanus/MyAssets/Script/Mission/MissionConditionReader.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e4c4f1c7b0aed447ab3d2761a83c28e
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4e695bd96b3377f488beea1fbad3dc8d
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemFlyUp.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemFlyUp.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e9e48077cefbd04abc771964afba24c
+    m_Address: Assets/Vulcanus/MyAssets/Script/Presentation/KitchenDebugHUD.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -92,8 +207,48 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 55bfa32ebb613044a8229ed67595a7d7
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/SnapshotService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 56b1cb0e1f81d334685352dcbc02f481
+    m_Address: Assets/Vulcanus/MyAssets/Script/Presentation/HudView.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b44632960ebabe449aaae631a64215b
+    m_Address: Assets/Vulcanus/MyAssets/Script/Mission/TargetIntelService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d7ca6d2ff6e88742b284f58b780d563
+    m_Address: Assets/Vulcanus/MyAssets/Script/Evidence/WitnessService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5e5bfd17c5d853a45ad6af7ab7fe4420
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/ConfigurationCatalog.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 604cdab7c6f6b284aba23adbfc24b175
     m_Address: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/InputController.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6264ac42284c7214b97cc8f3dc639a3e
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/ActionResult.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 675b80d73d1cd514190dcabacf4b90e7
+    m_Address: Assets/Vulcanus/MyAssets/Script/AI/TargetBehavior.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6986957e79d2f5a42adf8a01c6807670
+    m_Address: Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -102,13 +257,63 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d6b5268eb238034d8e11ef499c4767b
+    m_Address: Assets/Vulcanus/MyAssets/Script/Presentation/CameraController.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6dbb1353c684e2f45a6b27eb392bf77f
+    m_Address: Assets/Vulcanus/MyAssets/Script/Cooking/Order.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 710ce6ddfe1956145805305da79339e2
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 71aa303bfc65f6c4682be42af362da2d
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBombClientScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemBombClientScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 71c73751c5df1a546a53221942583542
+    m_Address: Assets/Vulcanus/MyAssets/Script/Mission/FoodMissionRule.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 73993ab7bdf0b1d44a683de6e3d4c367
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/ScoreData.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 73b330a9827c01844b09363db2b78f7e
-    m_Address: Assets/Vulcanus/MyAssets/Script/ThrownBomb.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ThrownBomb.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 744175d8704d9064f8f3c4f2c936eb74
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/GameClock.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7462c78da1b9f1b45bca107b44239d0b
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/AIProfile.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 777c4eb4c6c39824b94470dc94465aab
+    m_Address: Assets/Vulcanus/MyAssets/Script/Cooking/ServingService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7cbce8116fb09f741b8991c790300c71
+    m_Address: Assets/Vulcanus/MyAssets/Script/AI/GuardBehavior.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7e1115f68a3e00c45944b6399e4c5393
+    m_Address: Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenLevelSmokeTest.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -118,12 +323,32 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7e83c430f3d233d45a03447606b98ac0
-    m_Address: Assets/Vulcanus/MyAssets/Script/HotKeyScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/HotKeyScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7eb3d18e1764e374e9e189b7e41d3fa5
+    m_Address: Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7f9f8bccdb6a03542aa6e8aeed20d9bf
+    m_Address: Assets/Vulcanus/MyAssets/Script/Mission/IMissionRule.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 86586980d748dbd468fa579316b7cf51
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/StageResult.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8bad06f9d70812a4fa0193a4e942911e
-    m_Address: Assets/Vulcanus/MyAssets/Script/QuickSlotBarUIScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/QuickSlotBarUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8dd463e89a2782b4bb3a2715d4703185
+    m_Address: Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -132,53 +357,158 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 920089880967e3347830a7ad4a39e89a
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 93e864dbcd94aaa48849698dd320de26
-    m_Address: Assets/Vulcanus/MyAssets/Script/SelfDestroy.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/SelfDestroy.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 95561ed04fcd81c41ba1c820501e88e2
+    m_Address: Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 956c67933247801449e11c054b9a585b
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/MobileUXData.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9c30a40b2be4c1143b8c695d1d66c0f6
-    m_Address: Assets/Vulcanus/MyAssets/Script/ControlButtonUI.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ControlButtonUI.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e528af6ca565884f9821f85fe0be892
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/Command.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e65f52b8e4f97c43bcdeebea3766f7c
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/CustomerProfile.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a062f8c270db6cf4a8077592e59d5f95
+    m_Address: Assets/Vulcanus/MyAssets/Script/AI/WorldAdapter.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a405dd07f0f230340987d8ab6be3dbe1
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/PerformanceProfile.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a89c379b506312649b5b0d0fbcb936e9
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBatClientScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemBatClientScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a9a84494dd3d18b41abf3184e9966b79
+    m_Address: Assets/Vulcanus/MyAssets/Script/Cooking/CookingService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: abd79bd2da689f3468030321cc17366f
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/InspectionData.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ae2acaa8e4f558a4a8c24172756a81e1
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemShovelServer.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemShovelServer.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b4dde8b174f98f64c9d2ee4cc517f9c7
-    m_Address: Assets/Vulcanus/MyAssets/Script/DragItemSlotUIScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/DragItemSlotUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b537140190c1ca042b6541c2d1d86875
+    m_Address: Assets/Vulcanus/MyAssets/Script/Mission/SyncMissionRule.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b65fa2cfd7437cc4281ac2f01b2eb42b
+    m_Address: Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b867284791ae2c446b9534feaf1f976c
+    m_Address: Assets/Vulcanus/MyAssets/Script/AI/NpcAgent.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb958e765bf50a44abdb5b3ad7277758
+    m_Address: Assets/Vulcanus/MyAssets/Script/Tests/FrameworkTests.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bc4d94a4585d36d48a84c28f9cdb0c87
-    m_Address: Assets/Vulcanus/MyAssets/Script/FlyUpClient.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/FlyUpClient.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be664a40986fe7a4482270c895b01290
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/BalanceData.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c32170a4d221db247a0a8e8f0aaf4f7e
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/FrameworkSupport.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6a9ae4a741b21a4b8121790f70fc623
+    m_Address: Assets/Vulcanus/MyAssets/Script/Presentation/ClientPresenter.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ca5032038b7e39a4d94f8aa4f9378fc8
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemSprintServerScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemSprintServerScript.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cbd4cd2c620a09f47b21a4a467508376
-    m_Address: Assets/Vulcanus/MyAssets/Script/SprintServerScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/SprintServerScript.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ce15a7e3a889b6c49a4c59e7a16ee720
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemBlockServer.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemBlockServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d6264a532e829c94cba4a17640afdc66
+    m_Address: Assets/Vulcanus/MyAssets/Script/Player/PingService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d87017df285395f4d8bfc863531ab861
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8d7190328182da4cbe6c4e6526cf196
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d9642f8133c1dac4aae5f70abe7d54e8
+    m_Address: Assets/Vulcanus/MyAssets/Script/Evidence/SuspicionService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da47379c6bc887145833e74781a3cbd8
+    m_Address: Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenTestCamera.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dabf155736d030342a8fe6f843d4b25c
-    m_Address: Assets/Vulcanus/MyAssets/Script/QuickSlotUIScipt.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/QuickSlotUIScipt.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -187,13 +517,28 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db63f1b844cc12d47be103572285897f
+    m_Address: Assets/Vulcanus/MyAssets/Script/Evidence/InspectionDirector.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: de3e1fe3316967d4089e75925864af07
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemShovelClient.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemShovelClient.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e1053fc7cdf85544d88f54e981a33393
+    m_Address: Assets/Vulcanus/MyAssets/Script/Player/Participant.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e1584950fa7e4f9f8653a0780ff809d9
-    m_Address: Assets/Vulcanus/MyAssets/Script/UIObjectLayoutModifier.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/UIObjectLayoutModifier.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e186848453d577846a53b50fc9f7c84d
+    m_Address: Assets/Vulcanus/MyAssets/Script/Cooking/DiningTable.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -203,17 +548,67 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e3b9728e06471b34ca6f64b2945caede
-    m_Address: Assets/Vulcanus/MyAssets/Script/ScrollUIScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ScrollUIScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3c4ccfbb641bcd42a6f9c7419cdbe6c
+    m_Address: Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e4207640fff55fb4785d76bee2914146
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/MissionData.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e52b801662ded554d92f40c8266406cb
+    m_Address: Assets/Vulcanus/MyAssets/Script/AI/InspectorBehavior.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e79ef63189a938b4ebced17eb8485890
+    m_Address: Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e7ffbcf62f1a813449c2aeb0c4e02ac9
-    m_Address: Assets/Vulcanus/MyAssets/Script/FlyUpServer.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/FlyUpServer.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eb12e9c9930309d4db02790b43cb2db1
+    m_Address: Assets/Vulcanus/MyAssets/Script/Player/InteractionSelector.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ed72b73deef4c5a4e8b7ac151d513aaf
-    m_Address: Assets/Vulcanus/MyAssets/Script/ItemGiantServerScript.lua
+    m_Address: Assets/Vulcanus/MyAssets/Script/Template/ItemGiantServerScript.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ee68641f6657a45488e5503be589b21b
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/ProgressionService.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f4dc92f2d424a4841a6dae3bbb6e9b00
+    m_Address: Assets/Vulcanus/MyAssets/Script/Player/PlayerInputController.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fe95727003d484f4a90c8dc67df404f5
+    m_Address: Assets/Vulcanus/MyAssets/Script/Player/CarryItem.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ffc3e9923c0beb64e928ae2e9066a865
+    m_Address: Assets/Vulcanus/MyAssets/Script/Data/EvidenceData.lua
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fff44a6ad23ed9149af5f35a0dbede15
+    m_Address: Assets/Vulcanus/MyAssets/Script/Core/GameSession.lua
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

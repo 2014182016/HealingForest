@@ -90,6 +90,7 @@ function M.meshPiece()          return node{ _type="MeshPiece", _default=nil } e
 function M.figurePart()         return node{ _type="FigurePart", _default=nil } end
 function M.penguinFigure()      return node{ _type="PenguinFigure", _default=nil } end
 function M.humanoidFigure()     return node{ _type="HumanoidFigure", _default=nil } end
+function M.genericFigure()      return node{ _type="GenericFigure", _default=nil } end
 function M.mountPoint()         return node{ _type="MountPoint", _default=nil } end
 function M.globalVolume()       return node{ _type="GlobalVolume", _default=nil } end
 function M.inventory()          return node{ _type="Inventory", _default=nil } end

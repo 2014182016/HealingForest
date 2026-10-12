@@ -1,0 +1,696 @@
+{
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+  "root": "HF_TestKitchen_Stage01",
+  "hierarchy": {
+    "tree": {
+      "name": "HF_TestKitchen_Stage01",
+      "instanceId": -75668,
+      "kind": "world",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "HF_TestKitchen_Stage01",
+      "type": "sg.WorldObject",
+      "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+      "isLuaBound": true,
+      "children": [
+        {
+          "name": "01_Kitchen",
+          "instanceId": -75854,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": [
+            {
+              "name": "CraftingTable",
+              "instanceId": -75676,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/CraftingTable",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Stove",
+              "instanceId": -75788,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/Stove",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Ingredients_A",
+              "instanceId": -76150,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/Ingredients_A",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "Barrel_Oak",
+                  "instanceId": -76164,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/Ingredients_A/Barrel_Oak",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Ingredients_B",
+              "instanceId": -76190,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/Ingredients_B",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "Barrel_Oak",
+                  "instanceId": -76204,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/Ingredients_B/Barrel_Oak",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Plating",
+              "instanceId": -76230,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/Plating",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "CraftingTable",
+                  "instanceId": -76244,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/01_Kitchen/Plating/CraftingTable",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "02_Handoff",
+          "instanceId": -75878,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/02_Handoff",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": [
+            {
+              "name": "Pass_North",
+              "instanceId": -76280,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/02_Handoff/Pass_North",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "CraftingTable",
+                  "instanceId": -76294,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/02_Handoff/Pass_North/CraftingTable",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Pass_South",
+              "instanceId": -76386,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/02_Handoff/Pass_South",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "CraftingTable",
+                  "instanceId": -76400,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/02_Handoff/Pass_South/CraftingTable",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "03_Dining",
+          "instanceId": -75904,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": [
+            {
+              "name": "Table_Dining",
+              "instanceId": -75754,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Table_Dining",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Table_02",
+              "instanceId": -77136,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Table_02",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "Table_Dining",
+                  "instanceId": -77242,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Table_02/Table_Dining",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Table_03",
+              "instanceId": -77408,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Table_03",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "Table_Dining",
+                  "instanceId": -77762,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Table_03/Table_Dining",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Table_04_Target",
+              "instanceId": -77794,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Table_04_Target",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "Table_Dining",
+                  "instanceId": -77810,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Table_04_Target/Table_Dining",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Chair_Dining",
+              "instanceId": -79556,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Chair_Dining",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Chair_Dining",
+              "instanceId": -79578,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Chair_Dining",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Chair_Dining",
+              "instanceId": -79600,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Chair_Dining",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Chair_Dining",
+              "instanceId": -79622,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/03_Dining/Chair_Dining",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "04_Cleanup",
+          "instanceId": -75926,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/04_Cleanup",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": [
+            {
+              "name": "Wash",
+              "instanceId": -77836,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/04_Cleanup/Wash",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "CraftingTable",
+                  "instanceId": -77986,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/04_Cleanup/Wash/CraftingTable",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "Evidence",
+              "instanceId": -78024,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/04_Cleanup/Evidence",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": [
+                {
+                  "name": "Barrel_Oak",
+                  "instanceId": -78046,
+                  "kind": "world",
+                  "activeSelf": true,
+                  "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+                  "hierarchyPath": "HF_TestKitchen_Stage01/04_Cleanup/Evidence/Barrel_Oak",
+                  "type": "sg.WorldObject",
+                  "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+                  "isLuaBound": true,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "05_Boundary",
+          "instanceId": -75944,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/05_Boundary",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": [
+            {
+              "name": "Plane(Clone)",
+              "instanceId": -78364,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/05_Boundary/Plane(Clone)",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Plane(Clone)",
+              "instanceId": -78404,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/05_Boundary/Plane(Clone)",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Plane(Clone)",
+              "instanceId": -78444,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/05_Boundary/Plane(Clone)",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Plane(Clone)",
+              "instanceId": -78486,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/05_Boundary/Plane(Clone)",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "Plane(Clone)",
+              "instanceId": -78526,
+              "kind": "world",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/05_Boundary/Plane(Clone)",
+              "type": "sg.WorldObject",
+              "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+              "isLuaBound": true,
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "06_FrameworkChecks",
+          "instanceId": -75962,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": [
+            {
+              "name": "LocalTest_SupportFactory",
+              "instanceId": -79120,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/LocalTest_SupportFactory",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "LocalTest_ClockFactory",
+              "instanceId": -79150,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/LocalTest_ClockFactory",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "LocalTest_StoreFactory",
+              "instanceId": -79178,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/LocalTest_StoreFactory",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "LocalTest_SessionFactory",
+              "instanceId": -79208,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/LocalTest_SessionFactory",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "LocalTest_PolicyFactory",
+              "instanceId": -79236,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/LocalTest_PolicyFactory",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "LocalTest_ResultFactory",
+              "instanceId": -79262,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/LocalTest_ResultFactory",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "LocalTest_Runner",
+              "instanceId": -79286,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/LocalTest_Runner",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            },
+            {
+              "name": "KitchenTestCamera",
+              "instanceId": -88458,
+              "kind": "client_script",
+              "activeSelf": true,
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "hierarchyPath": "HF_TestKitchen_Stage01/06_FrameworkChecks/KitchenTestCamera",
+              "type": "sg.ClientScriptObject",
+              "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+              "isLuaBound": true,
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "Sign_LevelGuide",
+          "instanceId": -78184,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/Sign_LevelGuide",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": []
+        },
+        {
+          "name": "Sign_LevelGuide(Clone)",
+          "instanceId": -79748,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/Sign_LevelGuide(Clone)",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": []
+        },
+        {
+          "name": "Sign_LevelGuide(Clone)",
+          "instanceId": -79780,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/Sign_LevelGuide(Clone)",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": []
+        },
+        {
+          "name": "Sign_LevelGuide(Clone)",
+          "instanceId": -79812,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/Sign_LevelGuide(Clone)",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": []
+        },
+        {
+          "name": "Sign_LevelGuide(Clone)",
+          "instanceId": -79844,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/Sign_LevelGuide(Clone)",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": []
+        },
+        {
+          "name": "Sign_LevelGuide(Clone)",
+          "instanceId": -79876,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/Sign_LevelGuide(Clone)",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true,
+          "children": []
+        }
+      ]
+    }
+  },
+  "idsSessionScoped": true,
+  "localLogicTests": {
+    "smoke": {
+      "passed": 7,
+      "failed": 0
+    },
+    "foundation": {
+      "passed": 21,
+      "failed": 0
+    },
+    "engineExecution": false
+  },
+  "sourceRestoration": {
+    "compared": 74,
+    "matched": 74,
+    "mismatch": []
+  },
+  "recovery": {
+    "backupFiles": 128,
+    "matched": 128,
+    "cameraSubsequentlyEdited": true,
+    "report": "recovery_result.json"
+  },
+  "runtime": {
+    "verified": false,
+    "firstPlay": "Loaded previous bundle; new entities absent",
+    "freshBundle": "Failed: mapped-file write on InventoryManagerClient.lua",
+    "retried": false
+  },
+  "limitations": [
+    "Station commands not connected",
+    "NPC and recipe content not implemented",
+    "Movement, collision and camera visual verification pending",
+    "Mobile two-device and actual RPC unconfirmed",
+    "Backup source indexing causes duplicate-type warnings"
+  ],
+  "scope": "Spatial level and isolated framework smoke fixture"
+}

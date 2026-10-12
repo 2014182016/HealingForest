@@ -1,0 +1,898 @@
+[
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Module Script\\InventoryManagerClient.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Module Script\\InventoryManagerServer.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Module Script\\InventoryQuickSlotUIScipt.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Module Script\\InventorySlotScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Module Script\\InventorySystemUIScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Module Script\\InventoryUIScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\AI\\CustomerBehavior.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\AI\\GuardBehavior.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\AI\\InspectorBehavior.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\AI\\NpcAgent.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\AI\\PerceptionService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\AI\\TargetBehavior.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\AI\\WorldAdapter.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Cooking\\CookingService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Cooking\\CookingStation.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Cooking\\DiningTable.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Cooking\\FoodItem.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Cooking\\Order.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Cooking\\OrderScheduler.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Cooking\\ServingService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\ConfigurationCatalog.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\DomainEventBus.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\FrameworkBootstrap.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\FrameworkSupport.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\GameClock.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\GameSession.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\ProgressionService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\ResultEvaluator.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\SessionRecovery.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\StageDirector.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\StageResult.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Core\\TelemetryRecorder.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\AIProfile.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\BalanceData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\CustomerProfile.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\EvidenceData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\InspectionData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\MissionData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\MobileUXData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\PerformanceProfile.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\RecipeData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\ScoreData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\StageData.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Data\\TargetProfile.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Evidence\\CleanupService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Evidence\\EvidenceInstance.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Evidence\\EvidenceService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Evidence\\InspectionDirector.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Evidence\\SuspicionService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Evidence\\WitnessService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\LevelTest\\KitchenLevelSmokeTest.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\LevelTest\\KitchenTestCamera.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Mission\\FoodMissionRule.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Mission\\IMissionRule.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Mission\\MissionConditionReader.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Mission\\MissionDirector.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Mission\\MissionInstance.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Mission\\SyncMissionRule.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Mission\\TargetIntelService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\ActionResult.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\ActionTaskService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\ClientStateStore.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\Command.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\CommandGateway.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\CommandLedger.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\NetworkBridge.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\SessionSnapshot.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\SnapshotService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Network\\StateStore.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": true
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Player\\ActionPolicy.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Player\\CarryItem.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Player\\InteractionSelector.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Player\\InventoryService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Player\\Participant.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Player\\PingService.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Player\\PlayerInputController.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Presentation\\AppLifecycleBridge.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Presentation\\CameraController.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Presentation\\ClientPresenter.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Presentation\\FeedbackPresenter.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Presentation\\HudView.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\BuffGiantClientScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\BuffGiantServerScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ControlButtonUI.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\DragItemSlotUIScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\FlyUpClient.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\FlyUpServer.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\HotKeyScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemBat.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemBatClientScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemBlockClientScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemBlockServer.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemBomb.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemBombClientScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemFlyUp.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemGiantServerScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemShovelClient.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemShovelServer.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemSlotUIScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemSpawner.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemSprintServerScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ItemStatueServer.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\QuickSlotBarUIScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\QuickSlotUIScipt.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\Respawn_S.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ScrollUIScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\SelfDestroy.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\SprintServerScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\StatueClient.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\StatueServer.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\ThrownBomb.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Template\\UIObjectLayoutModifier.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\Script\\Tests\\FrameworkTests.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": true,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\TemplateAssets\\Scripts\\InputController.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\TemplateAssets\\Scripts\\ItemUseSystem.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Assets\\Vulcanus\\MyAssets\\TemplateAssets\\Scripts\\SoundListener.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.v.gameframework.resources\\Runtime\\ZAMMYSMITHResource\\Script\\SystemCharacterUI.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.v.gameframework.resources\\Runtime\\ZAMMYSMITHResource\\UIResource\\Script\\ControlButtonUI.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.v.gameframework.resources\\Runtime\\ZAMMYSMITHResource\\UIResource\\Script\\HotKeyScript.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.v.gameframework.resources\\Runtime\\ZAMMYSMITHResource\\UIResource\\Script\\InteractPromptUI.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.v.gameframework.resources\\Runtime\\ZAMMYSMITHResource\\UIResource\\Script\\JoyStick.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.v.gameframework.resources\\Runtime\\ZAMMYSMITHResource\\UIResource\\Script\\UIObjectLayoutModifier.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.vulcanus.gameframework\\lsp-meta\\en\\sg.meta.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.vulcanus.gameframework\\lsp-meta\\en\\vgf_enums.meta.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.vulcanus.gameframework\\lsp-meta\\en\\vgf_types.meta.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.vulcanus.gameframework\\lsp-meta\\ko\\sg.meta.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.vulcanus.gameframework\\lsp-meta\\ko\\vgf_enums.meta.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  },
+  {
+    "Path": "Packages\\com.vulcanus.gameframework\\lsp-meta\\ko\\vgf_types.meta.lua",
+    "Exists": true,
+    "BackupBinary": false,
+    "CurrentBinary": false,
+    "Same": false
+  }
+]

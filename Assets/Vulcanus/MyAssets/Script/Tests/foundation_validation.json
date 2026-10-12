@@ -1,0 +1,454 @@
+{
+  "date": "2026-10-11",
+  "scope": "Pure foundation; no Unity Test Play or mobile/RPC validation",
+  "luaFiles": 74,
+  "syntaxSuccess": true,
+  "warnings": 0,
+  "isolatedTestOutput": "Isolated runtime: Lua 5.3\r\nEngine stub: __CREATOR__.new only; adapters are test doubles.\r\nPASS copy-on-write rejects partial mutations\r\nPASS duplicate roles and role changes denied\r\nPASS same command transfers once and changed content is rejected\r\nPASS rejected commands also bind their original content\r\nPASS full recipient inventory leaves both sides unchanged\r\nPASS inspector is rejected without fatal outcome or consumption\r\nPASS confirmed wrong customer causes immutable final failure\r\nPASS C2 execution waits for cleanup and P2 can clean\r\nPASS unresolved cleanup fails at close\r\nPASS explicit empty evidence closes mission\r\nPASS missing evidence policy rejects execution\r\nPASS cancel arriving before start prevents resurrection\r\nPASS completion rechecks range and releases locks\r\nPASS task exactly on close is cancelled\r\nPASS long frame handles pre-close task deadline first\r\nPASS shared pause freezes gameplay and renews epoch\r\nPASS pause budget ends as technical abort\r\nPASS witness is deduplicated and evidence alone is harmless\r\nPASS snapshot ordering and session isolation\r\nPASS projection and reward adapters fail closed\r\nPASS malformed resource references are rejected without exceptions\r\nRESULT 21 passed, 0 failed\r\n",
+  "files": [
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkSupport.lua",
+      "sha256": "2c008d12e98221f7fcea411926c810ed55751167155e8fe70067659743286053",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/GameClock.lua",
+      "sha256": "0248c3f4fde5f78e977534e9780993624a8e6489deddeac8f5eb1ca5e12b75ea",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/DomainEventBus.lua",
+      "sha256": "fd3f463d5b464ae217a03a56c2168f1771f133d561307168ecdc7dff07335e73",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua",
+      "sha256": "931ac0bac283943c1d9f1f11c8c564d9ceb1e043a3fa2c6a4a35da247d64b5c4",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/GameSession.lua",
+      "sha256": "1fbf403a09cceced6e3bc8406dcdf4cc2dc53c4ce778763c7c011587391f7c2d",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua",
+      "sha256": "5b0e59c15a85eafbd5e2427618488665b4cd4995fe65ef10f9e62959c7d4ee09",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/TelemetryRecorder.lua",
+      "sha256": "3d88666d4afc303851b65a1ea60dc38f0001aabafc85f0fa03f3eefebc97d182",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/ProgressionService.lua",
+      "sha256": "880dc19d866fa81fb13085a422780ff4df67e833a7bbee651cf7408d51528edf",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/ConfigurationCatalog.lua",
+      "sha256": "ad9b157f21399ad9cb87a80ccc088d3baafd978ed5674623fc52f7b036c4d437",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua",
+      "sha256": "45556a867dd1171dfeb274758c20ac0edaf690a10f6c835fe2a89801ea8f4227",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/CommandGateway.lua",
+      "sha256": "cdd5fa06edac668a9e108c7f80a300aaede6fce1497584f9934c64fd4412d7aa",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/ActionTaskService.lua",
+      "sha256": "6142cead04cf0be5cc2bdcf86a17399350d505a2df572fde011e36bb8792f01e",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/SessionRecovery.lua",
+      "sha256": "b880bc2d1a142c94cfb74314c0988ef4d2272123d4412af0fe98ab3592f2c357",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/SnapshotService.lua",
+      "sha256": "9c8c2fb1bf5c59f95653c664b9a6df4debcd7bfbb870f545580cb6345119773d",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua",
+      "sha256": "4f59315ffafa70252116dd6b0df590fd75cee7af030161cc1d587fcfa6dc0ff9",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua",
+      "sha256": "37d726937c3d0df6f81f0b9fe473c2f47203eae96b870d2133e24243df81bb88",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/StageResult.lua",
+      "sha256": "444113ae7489355f787580d822e9cdc6b88f4cfa17cda88040835cb99e146cad",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/Command.lua",
+      "sha256": "990695713fa4738e6871dbf836d3fc75998ed74687fc03b99e122e92c918f074",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/ActionResult.lua",
+      "sha256": "22e9eb46db29da79d8bc0d00a8a095214c97b5365936e713d7a7d0cb65276e37",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua",
+      "sha256": "64d18c4e2088b05dd5f8ae6a1ec0d37b11c341a8df4c29a015ae925426dad4c8",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Player/Participant.lua",
+      "sha256": "154581c3fd49d38b664572f1fcca184c49f3b199d807dbacff43fe216be6e45c",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Player/CarryItem.lua",
+      "sha256": "57bbb0693e8abc13d8c9397051455530149b2a3d05342946300fd01b9f95e9b2",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/FoodItem.lua",
+      "sha256": "61f91ceaf6134286322767ea9a4e90370adf5297e6476d89453d080050d2bf70",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/Order.lua",
+      "sha256": "81eaf5e1955da93c3f9884a6ed4a1f792451cda500d0b902573bcab2eabd053c",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingStation.lua",
+      "sha256": "cdccce5b7f021c1b840857de82b7087e111acd27cc757cb89c96c5cb6e542a57",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/DiningTable.lua",
+      "sha256": "62f6c492be09f85e3361f0bf6091397aaac4ec20d0f59b9c6618df973e20367e",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionInstance.lua",
+      "sha256": "8b0c3b0d5d7521de6502f0b64a3e7208d69d426be9a98b60a9c64211777e3462",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/NpcAgent.lua",
+      "sha256": "ce151f9d634c5f7d5a8f10f63c7068681ed28bb9698cf0e94360c027e7296b08",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceInstance.lua",
+      "sha256": "f770a4ab957fb2c2126a19e18d5086239a3611c2bcdca3852ef0a22ef2ed8b09",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/StageData.lua",
+      "sha256": "f627d3e4b970a948c26d95c3593c76c5fba4e0137e0594cd4d661c9b1228fbbd",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/BalanceData.lua",
+      "sha256": "c1a3815a9bddd835b42554e978071d876e115b6154586680d8cea2e6c1e3d49b",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua",
+      "sha256": "5df0b6c6d3d796f5eb57b0beaac1feb44426d7d2d41b81394df78df3ecab2d59",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/MissionData.lua",
+      "sha256": "88b455e8ee471d2bf606b1a897834fbfad199fac79c4e79e5c01485b90f8576e",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/EvidenceData.lua",
+      "sha256": "8425436425fa3a145d191afe9d656f12b969c7ad3db75f8e471eaee14b7dc404",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/CustomerProfile.lua",
+      "sha256": "500e47966c65c6f86f959645d43e115e20988b221ef14fb4fc7a144d4b1ed36b",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/TargetProfile.lua",
+      "sha256": "bffc401b2fdc395e6b8c792017d7b1d65dbab150a87617e0dfeac9a6a3e8aefd",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/AIProfile.lua",
+      "sha256": "3ece42c25ad10107574c472a6e8c1218605b5094d93d23bf553a98d49c8a96f1",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/InspectionData.lua",
+      "sha256": "5e1576e8507d4e834b7467c9344588538a1f04974c1729c5a2d987cf11687fef",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/ScoreData.lua",
+      "sha256": "8085dd6084918c083d12bfd2336567096c364982acfd281239e4080b39edd372",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/MobileUXData.lua",
+      "sha256": "d2e8898939cf642fa6dfa1c3f2007f54586ddadb8efe5cf152e781b5d5077917",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/PerformanceProfile.lua",
+      "sha256": "71cb0382f86370207684515b91d930bac4ae4a5a500a4d8d1eab1b58f95053ed",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua",
+      "sha256": "d0ff3e01538993a283bc1092f1c871f7c04618c15281314d0d6d314fe90874cb",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/WorldAdapter.lua",
+      "sha256": "8a2439f4bdbea78e0b3692eaf1b97a866861aae21d3de2e1a40d2b5818bfcb16",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua",
+      "sha256": "27fdffcecd5e729e54ad936bec7ba23c66d0d6bf7d5668a11f88517ea314f38e",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Player/InteractionSelector.lua",
+      "sha256": "4c6d9ef5b9a925a8294fad4354e821d1abbd2994a09c7891df37d7cb9be2810f",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Player/PlayerInputController.lua",
+      "sha256": "509162660932af69e0fb6aa3b09bdd52eac219f8d0dfffadadf1c00851875b4c",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Player/PingService.lua",
+      "sha256": "5055b1aee8fe7ff3b40342502e356acc753c5adb7906f7e9e24ba8505313d265",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua",
+      "sha256": "0db121c27155b099c7f15356e9e42e511d51c7bf3ef5d06d143cb38e8a1f04d3",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingService.lua",
+      "sha256": "237662c5cc326f45104173a7b84107528adc64e74e2e20ac3fdd4778e24fa7c3",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/ServingService.lua",
+      "sha256": "65827411f09a35721237ec4643c4e7b0450994fa419547a4ba9a02382734e197",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Mission/IMissionRule.lua",
+      "sha256": "e1ab988ac8fac0d851920b1f9a7893bde154899f02dc92a4639d79d79bc9e958",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionConditionReader.lua",
+      "sha256": "07bbf23677fe417995def49a8d25ef3f98751823717c40d00a88eb779d331c0a",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Mission/FoodMissionRule.lua",
+      "sha256": "ceca25b89fd401cf8435e9bfd2492764461da520f27c4117b3535d77413f6a8b",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Mission/SyncMissionRule.lua",
+      "sha256": "26466cffd2f89bd04a3f05cccd3863828fd8d2d80fb8e756d760219800ccb068",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua",
+      "sha256": "87f4b0b1203e5d97c06ab7815c48455cc60eb3736c36576c5062197f80e0d330",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Mission/TargetIntelService.lua",
+      "sha256": "4ea69cc003ededed0f0bd43329e6bf95f285ff336f8974834b2b267ea9a4a7f7",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceService.lua",
+      "sha256": "ad9b4be764449aea0b0d0d618a32f6e47f5db5edf77b832ae7526f68a98d33d8",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Evidence/WitnessService.lua",
+      "sha256": "1d6746d6012e46a9a613a63211dd345d85b5ece389905530d342f533248869a4",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Evidence/SuspicionService.lua",
+      "sha256": "17dfe329436624a635cb916181e80701cdb8527e1b7392747b72f04bebcae60d",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua",
+      "sha256": "9c8e666a77ccef28f74f6f553fb154ba4f96a5a1c0ff3b25646882eada743543",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/PerceptionService.lua",
+      "sha256": "df8b4f2d00c5917e8001733663facb664041792ce08e5fa91643d78645ba0493",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Evidence/InspectionDirector.lua",
+      "sha256": "1744ba24550445a8682ba5a8c550799dd4d4c393c9b3defce6e509628322f202",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua",
+      "sha256": "228861014a0b678ae95086556cc5f8b198970fb2c6ca4edfb86559bcae9409f3",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/TargetBehavior.lua",
+      "sha256": "9f82366ee920a42fdb21ba467eeb170df006e86dc593a5406805fdff3d7cb8e7",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/GuardBehavior.lua",
+      "sha256": "b06f14edd549a4f0e6aba90a4bd4e2ff8db0d87af7c391fe48593835639b2542",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/InspectorBehavior.lua",
+      "sha256": "263ac12980909a5953dbcff5bb963ac50c63dfbf0734fff70466c6fdf173c528",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/ClientPresenter.lua",
+      "sha256": "f04308b4b23e9c7c4f8bbd062c8077e21236038ed5c9f5b908240afa39d9af9e",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/HudView.lua",
+      "sha256": "6f9cccc2697d9b934ec69ffe3e49c6cfbea19d8a21f948183196a95ae9cd7cb9",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua",
+      "sha256": "ffc93bcf7fdec55faeecc689e3fdc70c201764365f5f54efb4915fdf9978c9b9",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/CameraController.lua",
+      "sha256": "0c17fce6531bd4f588b429f18d96241ba4522e84dd12f6e915992a94c290940e",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/AppLifecycleBridge.lua",
+      "sha256": "d296d5072bbd7d5a0bfce29a7fcc2e6f9bd16877436fcba8b232043750a5fcea",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/StageDirector.lua",
+      "sha256": "2acc5a72cc4588b7fd66bd79fd606a132f0df7409b34a2bc63056d9cc7632b63",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkBootstrap.lua",
+      "sha256": "e1c04b0ba3c2974f886b62bf79dc2a10ead31d59c755bd93de6a790877add7a9",
+      "status": "success",
+      "warnings": 0
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Tests/FrameworkTests.lua",
+      "sha256": "894855b7c25aff767a797961a936431d82cdf6dadb2158b5ae03f952204fe553",
+      "status": "success",
+      "warnings": 0
+    }
+  ]
+}

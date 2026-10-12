@@ -316,46 +316,6 @@ types:
             type: number
         return:
           type: boolean
-  # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/Time.lua
-  Time:
-    codeType: class
-    members:
-      deltaTime:
-        type: number
-        description: 현재 Lua 시간 갱신의 배율 적용 간격입니다.
-      unscaledDeltaTime:
-        type: number
-        description: 시간 배율을 제외한 Lua 프레임 갱신 간격입니다.
-      fixedDeltaTime:
-        type: number
-        description: 고정 시간 갱신의 간격입니다.
-      maximumDeltaTime:
-        type: number
-        description: Unity 시간 갱신에 적용하는 최대 프레임 간격 설정입니다.
-      time:
-        type: number
-        description: Lua 시간 갱신에서 누적한 배율 적용 시간입니다.
-      unscaledTime:
-        type: number
-        description: Lua 시간 갱신에서 누적한 배율 미적용 시간입니다.
-      fixedTime:
-        type: number
-        description: Lua 고정 시간 갱신에서 누적한 시간입니다.
-      realtimeSinceStartup:
-        type: number
-        description: 시작 시 Unity 값으로 초기화하고 배율 미적용 간격으로 갱신하는 경과 시간입니다.
-      timeSinceLevelLoad:
-        type: number
-        description: Lua 시간 캐시에 저장된 레벨 로드 기준 경과 시간입니다.
-      timeScale:
-        type: number
-        description: 현재 앱의 Unity 시간 진행 배율 설정입니다.
-      frameCount:
-        type: number
-        description: Lua 시간 갱신에 맞춰 증가하는 프레임 수입니다.
-      captureFramerate:
-        type: number
-        description: Unity 캡처 프레임률 설정입니다. 실제 FPS 측정값이 아닙니다.
   # https://github.com/topameng/tolua/blob/master/Assets/ToLua/Lua/UnityEngine/sg.Ray.lua
   sg.Ray:
     codeType: class

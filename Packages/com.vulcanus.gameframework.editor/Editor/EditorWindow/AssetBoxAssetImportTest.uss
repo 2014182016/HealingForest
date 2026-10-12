@@ -10,6 +10,11 @@
     width: 70px;
 }
 
+/* 임시 테스트용 버튼 (Test1 / Test2) */
+.test-button {
+    margin-left: 6px;
+}
+
 /* 임시 테스트용 삭제 버튼 (파괴적 → 빨간 톤) */
 .test-clear-button {
     margin-left: 6px;
@@ -29,21 +34,13 @@
     width: 240px;
 }
 
-/* 외부 Asset 루트 설정 행: 고정 높이 안에서 [라벨][필드(flex)][Browse] 를 세로 중앙 정렬 */
-.root-row {
-    flex-direction: row;
+/* 외부 Asset 루트 설정 툴바: [라벨][필드(flex)][Browse] 를 세로 중앙 정렬 */
+.root-toolbar {
     align-items: center;
-    height: 26px;
-    margin-left: 4px;
-    margin-right: 4px;
-    margin-top: 4px;
-    margin-bottom: 4px;
 }
 
 .root-label {
     -unity-font-style: bold;
-    -unity-text-align: middle-left;
-    margin-right: 6px;
     flex-shrink: 0;
 }
 
@@ -51,14 +48,13 @@
     flex-grow: 1;
     flex-shrink: 1;
     min-width: 120px;
-    margin-right: 6px;
-    height: 20px;
+    margin-left: 4px;
+    margin-right: 4px;
 }
 
 .browse-button {
     width: 70px;
     flex-shrink: 0;
-    height: 20px;
 }
 
 .path-label {

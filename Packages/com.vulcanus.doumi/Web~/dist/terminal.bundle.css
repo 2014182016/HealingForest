@@ -226,8 +226,10 @@ body,
   overflow: hidden;
   background: #1e1e1e;
 }
-#terminal.doumi-terminal-output-updating .xterm-cursor,
-#terminal.doumi-terminal-output-updating .composition-view {
+#terminal.doumi-terminal-output-updating .xterm-cursor {
+  visibility: hidden !important;
+}
+#terminal.doumi-terminal-composing .xterm-cursor {
   visibility: hidden !important;
 }
 .xterm .composition-view {
@@ -238,6 +240,12 @@ body,
     monospace;
   color: #d4d4d4;
   background: #1e1e1e;
+}
+.xterm .composition-view.active {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
 }
 .doumi-context-menu {
   position: fixed;

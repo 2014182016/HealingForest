@@ -427,6 +427,7 @@ types:
         static: true
         return:
           type: sg.Material
+  # typeof returns a System.Type userdata at runtime; T preserves the bound Lua class for LSP inference.
   GlobalFunctions:
     codeType: function
     methods:
@@ -436,10 +437,9 @@ types:
             type: T
             generic: generic
         return:
-          type: System.Type
-  # Runtime-registered type handle returned by typeof; not an sg.Type RPC token.
-  System.Type:
-    codeType: class
+          type: T
+          generic: generic
+  # Event/RPC signature tokens are separate from the runtime type handle returned by typeof.
   sg.TypeToken:
     codeType: class
     members:

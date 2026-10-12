@@ -245,7 +245,7 @@ namespace UnityEditor.VAddressable
             }
             
             VAddressableCatalogBuilder.Build(context, VBuildPath);
-            
+
             if(isSkipArchive) return (true, string.Empty);
 
             if (withGfCommon)

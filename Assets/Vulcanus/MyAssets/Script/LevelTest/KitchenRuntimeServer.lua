@@ -1,0 +1,304 @@
+-- Server-authoritative normal-service test level; no mission completion or rewards.
+-- Factories execute locally on the server; all UI/input arrives through authenticated RPC.
+-- Recipe policy: preserve the same ingredient on cancellation; transform only on completion.
+---@class KitchenRuntimeServer: MetaTables
+---@type KitchenRuntimeServer: MetaTables
+local this = __CREATOR__.new()
+local json = require("cjson")
+this.Client = __EX_VARIABLE__.clientScript()
+this.FrameworkSupportFactory = __EX_VARIABLE__.serverScript()
+this.GameClockFactory = __EX_VARIABLE__.serverScript()
+this.StateStoreFactory = __EX_VARIABLE__.serverScript()
+this.CommandLedgerFactory = __EX_VARIABLE__.serverScript()
+this.ActionPolicyFactory = __EX_VARIABLE__.serverScript()
+this.ActionTaskServiceFactory = __EX_VARIABLE__.serverScript()
+this.GameSessionFactory = __EX_VARIABLE__.serverScript()
+this.WorldAdapterFactory = __EX_VARIABLE__.serverScript()
+this.CommandGatewayFactory = __EX_VARIABLE__.serverScript()
+this.CookingServiceFactory = __EX_VARIABLE__.serverScript()
+this.ServingServiceFactory = __EX_VARIABLE__.serverScript()
+this.InventoryServiceFactory = __EX_VARIABLE__.serverScript()
+this.SupplyA = __EX_VARIABLE__.worldEntity()
+this.SupplyB = __EX_VARIABLE__.worldEntity()
+this.Prep = __EX_VARIABLE__.worldEntity()
+this.Stove = __EX_VARIABLE__.worldEntity()
+this.Plate = __EX_VARIABLE__.worldEntity()
+this.PassNorth = __EX_VARIABLE__.worldEntity()
+this.PassSouth = __EX_VARIABLE__.worldEntity()
+this.Table1 = __EX_VARIABLE__.worldEntity()
+this.Table2 = __EX_VARIABLE__.worldEntity()
+this.Table3 = __EX_VARIABLE__.worldEntity()
+this.Table4 = __EX_VARIABLE__.worldEntity()
+this.Wash = __EX_VARIABLE__.worldEntity()
+this.Trash = __EX_VARIABLE__.worldEntity()
+this.Chair1 = __EX_VARIABLE__.worldEntity()
+this.Chair2 = __EX_VARIABLE__.worldEntity()
+this.Chair3 = __EX_VARIABLE__.worldEntity()
+this.Chair4 = __EX_VARIABLE__.worldEntity()
+---@type table|nil
+local d = nil
+local connections, users, heartbeats = {}, {}, {}
+local pulse, elapsed = 0, 0
+local stationDefs = {
+    {"SupplyA", "재료통 A", "Supply"},
+    {"SupplyB", "재료통 B", "Supply"},
+    {"Prep", "손질대", "Prep"},
+    {"Stove", "화구", "Cook"},
+    {"Plate", "플레이팅", "Plate"},
+    {"PassNorth", "북쪽 인계대", "Pass"},
+    {"PassSouth", "남쪽 인계대", "Pass"},
+    {"Table1", "식탁 1", "Table"},
+    {"Table2", "식탁 2", "Table"},
+    {"Table3", "식탁 3", "Table"},
+    {"Table4", "식탁 4 (일반 주문)", "Table"},
+    {"Wash", "설거지대", "Wash"},
+    {"Trash", "폐기통", "Trash"},
+    {"Chair1", "좌석 1", "Observe"},
+    {"Chair2", "좌석 2", "Observe"},
+    {"Chair3", "좌석 3", "Observe"},
+    {"Chair4", "좌석 4", "Observe"},
+}
+local function playerObject(id)
+    for _, p in ipairs(this.serviceApi.playerService:GetPlayers()) do
+        if connections[id] == p.id then return p end
+    end
+    return nil
+end
+local function reach(id, targetId, range)
+    local p = playerObject(id)
+    local target = this[targetId]
+    if target == nil then local other = playerObject(targetId); target = other and other.character end
+    if p == nil or p.character == nil or target == nil then return false, "WORLD_NOT_READY" end
+    local a, b = p.character.position, target.position
+    local radius = this[targetId] and 0.9 or 0
+    return (a.x-b.x)^2 + (a.z-b.z)^2 <= (range+radius)^2 and math.abs(a.y-b.y) < 3, "OUT_OF_RANGE"
+end
+local function response(ok, reason, taskId)
+    return {status = ok and (taskId and "Started" or "Completed") or "Rejected",
+        reason = type(reason) == "string" and reason or "", taskId = taskId}
+end
+local function abort(reason)
+    if not d then return end
+    local state = d.StateStore.Read()
+    if state.phase == "TechnicalAbort" or state.phase == "Closed" then return end
+    for id, p in pairs(state.participants) do
+        if p.taskId then d.ActionTaskService.Cancel(id, p.epoch, p.taskId) end
+    end
+    d.GameClock.SetRunning(false)
+    d.StateStore.Commit(nil, function(s)
+        s.phase = "TechnicalAbort"; s.metadata.notice = reason
+        for _, p in pairs(s.participants) do p.epoch = p.epoch + 1; d.StateStore.Bump(p) end
+        return true
+    end)
+end
+local function initialize()
+    if d then return true end
+    local registry = {Adapters = {canReach = reach}, Role = "Server"}
+    for _, name in ipairs({"FrameworkSupport","GameClock","StateStore","CommandLedger","ActionPolicy","ActionTaskService","GameSession","WorldAdapter","CommandGateway","CookingService","ServingService","InventoryService"}) do
+        local ref = this[name .. "Factory"]
+        local factory = ref and ref:GetLua()
+        if not factory or not factory.Create then return false end
+        registry[name] = factory.Create(registry)
+    end
+    d = registry
+    d.SessionRecovery = {Abort = abort}
+    d.GameSession.Initialize("kitchen:" .. tostring({}))
+    d.StateStore.Commit(nil, function(s)
+        s.metadata.mode = "NormalServiceTest"; s.metadata.served = 0
+        for _, spec in ipairs(stationDefs) do
+            local ref = this[spec[1]]
+            if ref == nil then return false, "STATION_REFERENCE_MISSING" end
+            local p = ref.position
+            s.stations[spec[1]] = {id=spec[1], label=spec[2], kind=spec[3], version=1,
+                x=p.x, y=p.y, z=p.z, range=2.3}
+            if spec[3] == "Table" then
+                s.orders[spec[1]] = {id=spec[1], tableId=spec[1], recipeId="VegetableSoup",
+                    state="Active", deadline=300, version=1}
+            end
+        end
+        return true
+    end)
+    local transitions = {Prep={"Raw","Chopped",2}, Cook={"Chopped","Cooked",4}, Plate={"Cooked","Ready",1}, Wash={"Dirty","Clean",2}}
+    for kind, spec in pairs(transitions) do
+        local inputQuality, outputQuality = spec[1], spec[2]
+        d.CookingService.RegisterRecipe({id=kind, consumptionPolicy="TransformOnComplete",
+            cancellationPolicy="PreserveInput"}, {
+            validate=function(s,t)
+                local p, item, station = s.participants[t.participantId], s.items[t.itemId], s.stations[t.stationId]
+                if not p or not p.connected or not item or not station then return false,"RESOURCE_MISSING" end
+                if item.ownerId ~= t.participantId or p.slots[1] ~= item.id or item.quality ~= inputQuality then return false,"WRONG_INGREDIENT" end
+                return reach(t.participantId,t.stationId,1.4)
+            end,
+            complete=function(s,t)
+                local item = s.items[t.itemId]
+                item.quality=outputQuality; d.StateStore.Bump(item)
+                if outputQuality == "Clean" then
+                    local order=s.orders[item.tableId]
+                    if order then order.state="Active"; d.StateStore.Bump(order) end
+                    local p=s.participants[t.participantId]
+                    p.slots[1]=nil; item.ownerId=nil; item.slot=nil; item.location="Consumed"
+                end
+                return true
+            end
+        })
+    end
+    local function hasVersion(c, collection, id)
+        for _, v in ipairs(c.expectedVersions or {}) do if v.collection==collection and v.id==id then return true end end
+        return false
+    end
+    local function interact(id,c)
+        local s=d.StateStore.Read()
+        local p, station=s.participants[id], s.stations[c.targetId]
+        if not station or not hasVersion(c,"stations",c.targetId) or not hasVersion(c,"participants",id) then return response(false,"VERSIONS_REQUIRED") end
+        local near, why=reach(id,c.targetId,1.4)
+        if not near then return response(false,why) end
+        local held=p.slots[1]
+        local item=held and s.items[held]
+        if held ~= c.itemId or (held and not hasVersion(c,"items",held)) then return response(false,"ITEM_VERSION_REQUIRED") end
+        if d.StateStore.Read().locks["station:"..c.targetId] then return response(false,"RESOURCE_BUSY") end
+        if transitions[station.kind] then
+            local spec=transitions[station.kind]
+            if c.action~="Cook" or not item or item.quality~=spec[1] then return response(false,"WRONG_INGREDIENT") end
+            local ok, result=d.CookingService.Start(id,c,station.kind,c.targetId,spec[3])
+            return response(ok,ok and "작업 시작" or result,ok and result or nil)
+        end
+        if station.kind=="Table" and item and item.quality=="Ready" then
+            if c.action~="Serve" or c.orderId~=c.targetId then return response(false,"INVALID_SERVICE") end
+            local ok,reason=d.ServingService.Serve(id,held,c.orderId,c.itemVersion,c.orderVersion)
+            return response(ok,reason)
+        end
+        if station.kind=="Observe" then return response(true,station.label.." · 일반 주문은 식탁에서 서빙") end
+        local ok,reason=d.StateStore.Commit(nil,function(state)
+            local current=state.stations[c.targetId]
+            local owner=state.participants[id]
+            if current.kind=="Supply" then
+                if c.action~="Pickup" or held then return false,"HANDS_FULL" end
+                local itemId=id..":"..c.epoch..":"..c.commandId
+                state.items[itemId]={id=itemId,recipeId="VegetableSoup",quality="Raw",ownerId=id,slot=1,location="Carried",version=1}
+                owner.slots[1]=itemId
+            elseif current.kind=="Pass" then
+                if held then
+                    if c.action~="Drop" or current.itemId then return false,"COUNTER_FULL" end
+                    local food=state.items[held]
+                    current.itemId=held; food.ownerId=nil; food.slot=nil; food.location=c.targetId
+                    food.lastDepositor=id -- Provenance for the cooperative test objective.
+                    owner.slots[1]=nil; d.StateStore.Bump(food)
+                else
+                    if c.action~="Pickup" or not current.itemId then return false,"COUNTER_EMPTY" end
+                    local food=state.items[current.itemId]
+                    if not hasVersion(c,"items",food.id) then return false,"ITEM_VERSION_REQUIRED" end
+                    if food.quality=="Ready" and food.lastDepositor and food.lastDepositor~=id then food.handedOff=true end
+                    owner.slots[1]=food.id; food.ownerId=id; food.slot=1; food.location="Carried"
+                    current.itemId=nil; d.StateStore.Bump(food)
+                end
+            elseif current.kind=="Trash" then
+                if c.action~="Drop" or not held then return false,"HANDS_EMPTY" end
+                local food=state.items[held]
+                if food.quality=="Dirty" then return false,"WASH_DIRTY_PLATE" end
+                food.ownerId=nil; food.slot=nil; food.location="Discarded"
+                owner.slots[1]=nil; d.StateStore.Bump(food)
+            elseif current.kind=="Table" then
+                local order=state.orders[c.targetId]
+                if c.action~="Pickup" or held or order.state~="Served" then return false,"NEED_READY_FOOD" end
+                if not hasVersion(c,"orders",order.id) then return false,"ORDER_VERSION_REQUIRED" end
+                local itemId=id..":"..c.epoch..":"..c.commandId
+                state.items[itemId]={id=itemId,quality="Dirty",tableId=order.id,ownerId=id,slot=1,location="Carried",version=1}
+                owner.slots[1]=itemId; order.state="Washing"; d.StateStore.Bump(order)
+            else return false,"UNSUPPORTED_STATION" end
+            d.StateStore.Bump(owner); d.StateStore.Bump(current)
+            return true
+        end)
+        return response(ok,reason)
+    end
+    for _, action in ipairs({"Pickup","Drop","Cook","Serve","Observe"}) do d.CommandGateway.Register(action,interact) end
+    d.CommandGateway.Register("CancelTask",function(id,c)
+        local ok,reason=d.ActionTaskService.Cancel(id,c.epoch,c.taskId)
+        return {status=ok and (reason=="Completed" and "AlreadyCompleted" or "Cancelled") or "Rejected",reason=reason,taskId=c.taskId}
+    end)
+    d.CommandGateway.Register("Transfer",function(id,c)
+        local ok,reason=d.InventoryService.Transfer(id,c.receiverId,c.itemId,c.itemVersion)
+        return response(ok,reason)
+    end)
+    return true
+end
+local function send(id, result, hello)
+    local state=d.StateStore.Read()
+    local p=state.participants[id]
+    if not p or not connections[id] or not this.Client then return end
+    local served=0
+    for _, item in pairs(state.items) do if item.quality=="Ready" and item.location=="Consumed" then served=served+1 end end
+    state.metadata.served=served
+    state.epoch=p.epoch; state.participantId=id
+    this.scriptObject:CallOwner(this.Client,connections[id],hello and "Welcome" or "Snapshot",json.encode(state),json.encode(result or {}))
+end
+__SERVER_CALL__(this)
+function this.Hello()
+    if not initialize() or not this.callerPlayer then return end
+    local player=this.callerPlayer
+    local id=tostring(player.userId)
+    if id=="" or id=="nil" then return end
+    local s=d.StateStore.Read()
+    if not s.participants[id] then
+        local count=0
+        for _ in pairs(s.participants) do count=count+1 end
+        if count>=2 then return end
+        local ok=d.GameSession.Join(id,count==0 and "P1" or "P2")
+        if not ok then return end
+    elseif connections[id] and connections[id]~=this.callerPlayer.id then
+        return -- Do not impersonate the same authenticated participant on a second connection.
+    end
+    connections[id]=this.callerPlayer.id; users[this.callerPlayer.id]=id; heartbeats[id]=elapsed
+    send(id,nil,true)
+end
+__SERVER_CALL__(this,sg.Type.string)
+function this.Command(payload)
+    if not d or not this.callerPlayer then return end
+    local id=users[this.callerPlayer.id]
+    if not id or id~=tostring(this.callerPlayer.userId) or #payload>16384 then return end
+    heartbeats[id]=elapsed
+    local ok,c=pcall(json.decode,payload)
+    if not ok or type(c)~="table" then return end
+    local result=d.CommandGateway.Handle(id,c)
+    send(id,result,false)
+end
+__SERVER_CALL__(this)
+function this.Ready()
+    if not d or not this.callerPlayer then return end
+    local id=users[this.callerPlayer.id]
+    if not id or id~=tostring(this.callerPlayer.userId) then return end
+    heartbeats[id]=elapsed
+    d.GameSession.SetReady(id,true)
+    d.GameSession.Start()
+    send(id,nil,false)
+end
+__SERVER_CALL__(this)
+function this.Poll()
+    if not d or not this.callerPlayer then return end
+    local id=users[this.callerPlayer.id]
+    if not id or id~=tostring(this.callerPlayer.userId) then return end
+    heartbeats[id]=elapsed
+    send(id,nil,false)
+end
+---@param dt number
+function this.OnUpdate(dt)
+    elapsed=elapsed+dt
+    if not initialize() then return end
+    pulse=pulse+dt
+    local s=d.StateStore.Read()
+    if s.phase=="Running" then
+        for id in pairs(s.participants) do
+            if playerObject(id)==nil or elapsed-(heartbeats[id] or 0)>8 then abort("연결 중단: 상태 보존 복귀는 아직 검증되지 않아 무패널티 중단"); return end
+        end
+        d.GameClock.Advance(dt); d.ActionTaskService.Tick()
+        if d.GameClock.IsClosed() then
+            for id,p in pairs(s.participants) do if p.taskId then d.ActionTaskService.Cancel(id,p.epoch,p.taskId) end end
+            d.StateStore.Commit(nil,function(state) state.phase="Closed"; state.stageTime=300; state.metadata.notice="일반 영업 테스트 종료 (임무 성공·보상 판정 없음)"; return true end)
+        elseif pulse>=0.2 then
+            d.StateStore.Commit(nil,function(state) state.stageTime=d.GameClock.Now(); return true end)
+        end
+    end
+    if pulse>=0.2 then
+        pulse=0
+        for id in pairs(connections) do send(id,nil,false) end
+    end
+end

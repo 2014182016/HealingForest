@@ -9,15 +9,19 @@
         <uie:ToolbarSpacer flex="true" />
         <uie:ToolbarSearchField name="search-field" class="search-field" />
         <uie:ToolbarButton name="resource-status-button" text="Resource Status" class="resource-status-button" />
+        <!-- 임시 테스트용: AssetBox 리소스 패키지 ↔ External Asset Root 파일 이동 -->
+        <uie:ToolbarButton name="move-to-external-button" text="Move → External" class="test-button" />
+        <uie:ToolbarButton name="restore-from-external-button" text="Restore ← External" class="test-button" />
         <!-- 임시 테스트용: Assets/Vulcanus 정리 버튼 -->
-        <uie:ToolbarButton name="test-clear-button" text="TestClear" class="test-clear-button" />
+        <uie:ToolbarButton name="clear-vulcanus-button" text="Clear Assets/Vulcanus" class="test-clear-button" />
     </uie:Toolbar>
 
-    <ui:VisualElement name="root-row" class="root-row">
-        <ui:Label text="External Asset Root" class="root-label" />
+    <!-- 외부 Asset 폴더 루트 설정 툴바 -->
+    <uie:Toolbar name="root-toolbar" class="root-toolbar">
+        <ui:Label text="External Asset Root" class="toolbar-label root-label" />
         <ui:TextField name="external-root-field" class="external-root-field" />
-        <ui:Button name="browse-button" text="Browse" class="browse-button" />
-    </ui:VisualElement>
+        <uie:ToolbarButton name="browse-button" text="Browse" class="browse-button" />
+    </uie:Toolbar>
 
     <ui:Label name="path-label" class="path-label" />
     <ui:Label name="summary-label" class="summary-label" />

@@ -7,7 +7,7 @@
   "targets": {
     ".NETStandard,Version=v2.0": {},
     ".NETStandard,Version=v2.0/win-x64": {
-      "Vss.Sdk/2026.35.10": {
+      "Vss.Sdk/2026.35.16": {
         "dependencies": {
           "Google.Protobuf": "3.33.5",
           "Grpc.Net.Client": "2.76.0",
@@ -185,7 +185,7 @@
     }
   },
   "libraries": {
-    "Vss.Sdk/2026.35.10": {
+    "Vss.Sdk/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

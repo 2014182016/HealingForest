@@ -1,0 +1,39 @@
+{
+  "testedAt": "2026-10-11T22:28:34.097449+09:00",
+  "issue": "Lua source files left as bytecode after mapped-file IO failures; Test Play cannot start",
+  "fix": {
+    "editorAssembly": "Packages/com.unity.china.usgframework.editor/Editor/USGFramework.Editor.dll",
+    "modifiedMethods": [
+      "LuaFileBackupUtility.RunLuac",
+      "LuaFileBackupUtility.RestoreLuaFiles"
+    ],
+    "compiler": "Write bytecode to a unique sibling temporary path, then MoveFileExW replaces the destination after successful compilation",
+    "restore": "Copy backup to a unique sibling temporary path, then MoveFileExW replaces the destination",
+    "platform": "Windows Editor only",
+    "originalDllBackup": "C:\\Users\\User\\.codex\\visualizations\\2026\\10\\11\\01a12a9b-ec56-73c0-a634-323cd4f6796c\\USGFramework.Editor.before_atomic.dll",
+    "patchedDllSha256": "a722cfe7bfb9cf22b08a637ab7a0bb6c5fb97f1dafaeded77c1caa49ace55f2f",
+    "packageUpdateRisk": "A provider package update can overwrite this local Editor patch; reinspection is required before reapplying"
+  },
+  "validation": {
+    "freshBundlePlayCycles": 2,
+    "sameEditorSession": true,
+    "networkMode": "server_with_client",
+    "launcherCount": 0,
+    "useLastUgc": false,
+    "consoleErrorCount": 0,
+    "hudLocalChecks": {
+      "passed": 7,
+      "failed": 0
+    },
+    "luaSourceFiles": 129,
+    "sourceByteMismatches": [],
+    "inventoryClientLines": 1266,
+    "finalEditorState": "edit mode, not compiling or importing",
+    "activeScene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+    "sceneDirty": false
+  },
+  "remaining": [
+    "Pink world rendering/material issue remains; this test verifies Play Mode entry and Lua source preservation.",
+    "HUD server gameplay model is not connected; HUD local checks do not prove cooking, handoff or serving."
+  ]
+}

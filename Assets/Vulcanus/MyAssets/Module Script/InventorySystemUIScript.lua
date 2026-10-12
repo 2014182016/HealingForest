@@ -179,8 +179,12 @@
 
         CachingControlUIScript()
 
-        inventoryUIScript.Initiate(inventoryManagerClient)
-        quickSlotBarUIScript.Initiate(inventoryManagerClient)
+        if inventoryUIScript ~= nil then
+            inventoryUIScript.Initiate(inventoryManagerClient)
+        end
+        if quickSlotBarUIScript ~= nil then
+            quickSlotBarUIScript.Initiate(inventoryManagerClient)
+        end
         
         if RefreshShowUI() == false then
             scriptObject:AsyncCall(function()

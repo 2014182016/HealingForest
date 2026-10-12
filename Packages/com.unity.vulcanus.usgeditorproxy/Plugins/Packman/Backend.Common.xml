@@ -154,6 +154,11 @@
                 잘못된 존 정보 때문에 게임 존을 생성할 수 없습니다. 요청한 존 설정과 식별자를 확인해야 합니다.
             </summary>
         </member>
+        <member name="F:Backend.Common.Constants.ErrorCode.FailedToRegisterWaitingPool">
+            <summary>
+                월드 서버가 Redis 에 대기열을 등록하는데 실패했다.
+            </summary>
+        </member>
         <member name="F:Backend.Common.Constants.ErrorCode.TimeoutCreateGameZone">
             <summary>
                 게임 존 생성 시간이 초과되었습니다. 서버 부하나 외부 서비스 지연 여부를 확인해야 합니다.

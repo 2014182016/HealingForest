@@ -29,7 +29,6 @@ ContactPoint	= require "UnityEngine.ContactPoint"
 Touch		= require "UnityEngine.Touch"
 LayerMask	= require "UnityEngine.LayerMask"
 Rect		= require "VRect"
-Time		= reimport "VTime"
 
 sg.Vector3 = Vector3
 sg.Quaternion = Quaternion
@@ -45,8 +44,9 @@ sg.Touch = Touch
 sg.LayerMask = LayerMask
 sg.Rect = Rect
 
--- Install framework behavior into the original cached value tables.
-require("VVector3")(sg.Vector3, sg.Quaternion, Mathf)
+require("VMathf")(Mathf, sg.Time)
+require("VVector2")(sg.Vector2, sg.Time)
+require("VVector3")(sg.Vector3, sg.Quaternion, Mathf, sg.Time)
 require("VVector4")(sg.Vector4)
 require("VQuaternion")(sg.Quaternion, sg.Vector3, Mathf)
 require("VColor")(sg.Color)
@@ -54,7 +54,6 @@ require("VColor")(sg.Color)
 list		= require "list"
 utf8		= require "misc.utf8"
 
-require "event"
 require "typeof"
 
 require "System.ValueType"

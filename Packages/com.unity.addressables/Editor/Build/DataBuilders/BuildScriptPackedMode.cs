@@ -481,6 +481,24 @@ namespace UnityEditor.AddressableAssets.Build.DataBuilders
 #endif
 
 
+            var luaCatalog = GFCommonLuaCatalogBuilder.Create(aaContext, contentCatalog);
+            if (luaCatalog != null)
+            {
+                var profiles = aaContext.Settings.profileSettings;
+                var profileId = aaContext.Settings.activeProfileId;
+                var commonBuildPath = profiles.GetValueByName(profileId, "GFCommon.BuildPath");
+                if (string.IsNullOrEmpty(commonBuildPath) || commonBuildPath == AddressableAssetProfileSettings.undefinedEntryValue)
+                    throw new InvalidOperationException("GFCommon.BuildPath is required to write the Lua catalog.");
+                var luaCatalogPath = Path.Combine(profiles.EvaluateString(profileId, commonBuildPath), GFCommonLuaCatalogBuilder.FileName);
+#if ENABLE_BINARY_CATALOG
+                throw new InvalidOperationException("GFCommon_Lua requires JSON catalogs (disable ENABLE_BINARY_CATALOG).");
+#else
+                var luaJson = JsonUtility.ToJson(luaCatalog);
+                WriteFile(luaCatalogPath + ".json", luaJson, builderInput.Registry);
+                WriteFile(luaCatalogPath + ".hash", HashingMethods.Calculate(luaJson).ToString(), builderInput.Registry);
+#endif
+            }
+
             using (Log.ScopedStep(LogLevel.Info, "Generate link"))
             {
                 foreach (var pd in contentCatalog.ResourceProviderData)

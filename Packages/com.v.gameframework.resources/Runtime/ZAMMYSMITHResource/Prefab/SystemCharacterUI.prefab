@@ -62,21 +62,14 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
-  _draggable: 0
-  _dropTarget: 0
   _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _TargetObject: {fileID: 0}
-  _TargetOffset: {x: 0, y: 2.3, z: 0}
+  _AnchorHeight: 2.3
+  _ScreenOffset: {x: 0, y: 0}
   _MinVisibleDistance: 0
   _MaxVisibleDistance: 0
   _FadeRange: 0
   _SyncWithTarget: 1
-  _AnchorMode: 0
-  _PixelOffset: {x: 0, y: 96}
-  _ReferenceScreenHeight: 1080
-  _AnchorToBoundsTop: 0
-  _ClampToScreen: 1
-  _ScreenMargin: 48
 --- !u!1 &941397403255342967
 GameObject:
   m_ObjectHideFlags: 0
@@ -279,9 +272,9 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
+  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _draggable: 0
   _dropTarget: 0
-  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
 --- !u!1 &1591755949200482880
 GameObject:
   m_ObjectHideFlags: 0
@@ -336,9 +329,9 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
+  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _draggable: 0
   _dropTarget: 0
-  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
 --- !u!1 &1631520894523141911
 GameObject:
   m_ObjectHideFlags: 0
@@ -394,9 +387,9 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
+  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _draggable: 0
   _dropTarget: 0
-  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
 --- !u!1 &2819269057130494651
 GameObject:
   m_ObjectHideFlags: 0
@@ -533,9 +526,9 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
+  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _draggable: 0
   _dropTarget: 0
-  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
 --- !u!1 &3568530483109820621
 GameObject:
   m_ObjectHideFlags: 0
@@ -701,9 +694,9 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
+  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _draggable: 0
   _dropTarget: 0
-  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
 --- !u!1 &5384685648526470705
 GameObject:
   m_ObjectHideFlags: 0
@@ -762,21 +755,14 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
-  _draggable: 0
-  _dropTarget: 0
   _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _TargetObject: {fileID: 0}
-  _TargetOffset: {x: 0, y: 2.3, z: 10}
+  _AnchorHeight: 2.3
+  _ScreenOffset: {x: 0, y: 0}
   _MinVisibleDistance: 0
   _MaxVisibleDistance: 0
   _FadeRange: 0
   _SyncWithTarget: 1
-  _AnchorMode: 0
-  _PixelOffset: {x: 0, y: 96}
-  _ReferenceScreenHeight: 1080
-  _AnchorToBoundsTop: 0
-  _ClampToScreen: 1
-  _ScreenMargin: 48
 --- !u!225 &7206288534600767743
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -843,9 +829,9 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
+  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _draggable: 0
   _dropTarget: 0
-  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
 --- !u!1 &8280076645591994926
 GameObject:
   m_ObjectHideFlags: 0
@@ -998,6 +984,6 @@ MonoBehaviour:
   _children: []
   _networkMode: 0
   _tags: []
+  _editorCachedLocalScale: {x: 1, y: 1, z: 1}
   _draggable: 0
   _dropTarget: 0
-  _editorCachedLocalScale: {x: 1, y: 1, z: 1}

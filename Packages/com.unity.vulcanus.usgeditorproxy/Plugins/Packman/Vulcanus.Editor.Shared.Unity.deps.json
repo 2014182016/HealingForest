@@ -7,10 +7,10 @@
   "targets": {
     ".NETStandard,Version=v2.0": {},
     ".NETStandard,Version=v2.0/win-x64": {
-      "Vulcanus.Editor.Shared.Unity/2026.35.10": {
+      "Vulcanus.Editor.Shared.Unity/2026.35.16": {
         "dependencies": {
-          "Packman.Core": "2026.35.10",
-          "Vulcanus.Server.Shared.Unity": "2026.35.10"
+          "Packman.Core": "2026.35.16",
+          "Vulcanus.Server.Shared.Unity": "2026.35.16"
         },
         "runtime": {
           "Vulcanus.Editor.Shared.Unity.dll": {}
@@ -200,56 +200,56 @@
           }
         }
       },
-      "Backend.Common/2026.35.10": {
+      "Backend.Common/2026.35.16": {
         "runtime": {
           "Backend.Common.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
-      "Backend.Sdk/2026.35.10": {
+      "Backend.Sdk/2026.35.16": {
         "dependencies": {
-          "Backend.Common": "2026.35.10",
+          "Backend.Common": "2026.35.16",
           "Newtonsoft.Json": "13.0.3"
         },
         "runtime": {
           "Backend.Sdk.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
-      "Packman.Core/2026.35.10": {
+      "Packman.Core/2026.35.16": {
         "runtime": {
           "Packman.Core.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
-      "Packman.Dedicated.Shared.Unity/2026.35.10": {
+      "Packman.Dedicated.Shared.Unity/2026.35.16": {
         "dependencies": {
-          "Backend.Common": "2026.35.10",
-          "Packman.Core": "2026.35.10",
-          "Packman.Shared": "2026.35.10"
+          "Backend.Common": "2026.35.16",
+          "Packman.Core": "2026.35.16",
+          "Packman.Shared": "2026.35.16"
         },
         "runtime": {
           "Packman.Dedicated.Shared.Unity.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
-      "Packman.Shared/2026.35.10": {
+      "Packman.Shared/2026.35.16": {
         "runtime": {
           "Packman.Shared.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
-      "Vulcanus.Content.Shared/2026.35.10": {
+      "Vulcanus.Content.Shared/2026.35.16": {
         "dependencies": {
           "Google.Protobuf": "3.33.5",
           "Grpc.Net.Client": "2.76.0",
@@ -257,39 +257,39 @@
         },
         "runtime": {
           "Vulcanus.Content.Shared.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
-      "Vulcanus.Server.Shared.Unity/2026.35.10": {
+      "Vulcanus.Server.Shared.Unity/2026.35.16": {
         "dependencies": {
-          "Backend.Common": "2026.35.10",
-          "Backend.Sdk": "2026.35.10",
+          "Backend.Common": "2026.35.16",
+          "Backend.Sdk": "2026.35.16",
           "Newtonsoft.Json": "13.0.3",
-          "Packman.Dedicated.Shared.Unity": "2026.35.10",
+          "Packman.Dedicated.Shared.Unity": "2026.35.16",
           "System.ComponentModel.Annotations": "5.0.0",
           "System.Threading.RateLimiting": "10.0.9",
-          "Vulcanus.Content.Shared": "2026.35.10",
-          "Vulcanus.Shared.Unity": "2026.35.10"
+          "Vulcanus.Content.Shared": "2026.35.16",
+          "Vulcanus.Shared.Unity": "2026.35.16"
         },
         "runtime": {
           "Vulcanus.Server.Shared.Unity.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
-      "Vulcanus.Shared.Unity/2026.35.10": {
+      "Vulcanus.Shared.Unity/2026.35.16": {
         "dependencies": {
-          "Backend.Common": "2026.35.10",
+          "Backend.Common": "2026.35.16",
           "Newtonsoft.Json": "13.0.3",
-          "Packman.Shared": "2026.35.10"
+          "Packman.Shared": "2026.35.16"
         },
         "runtime": {
           "Vulcanus.Shared.Unity.dll": {
-            "assemblyVersion": "2026.35.10.0",
-            "fileVersion": "2026.35.10.0"
+            "assemblyVersion": "2026.35.16.0",
+            "fileVersion": "2026.35.16.0"
           }
         }
       },
@@ -312,7 +312,7 @@
     }
   },
   "libraries": {
-    "Vulcanus.Editor.Shared.Unity/2026.35.10": {
+    "Vulcanus.Editor.Shared.Unity/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
@@ -436,42 +436,42 @@
       "path": "system.threading.tasks.extensions/4.6.3",
       "hashPath": "system.threading.tasks.extensions.4.6.3.nupkg.sha512"
     },
-    "Backend.Common/2026.35.10": {
+    "Backend.Common/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
     },
-    "Backend.Sdk/2026.35.10": {
+    "Backend.Sdk/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
     },
-    "Packman.Core/2026.35.10": {
+    "Packman.Core/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
     },
-    "Packman.Dedicated.Shared.Unity/2026.35.10": {
+    "Packman.Dedicated.Shared.Unity/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
     },
-    "Packman.Shared/2026.35.10": {
+    "Packman.Shared/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
     },
-    "Vulcanus.Content.Shared/2026.35.10": {
+    "Vulcanus.Content.Shared/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
     },
-    "Vulcanus.Server.Shared.Unity/2026.35.10": {
+    "Vulcanus.Server.Shared.Unity/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
     },
-    "Vulcanus.Shared.Unity/2026.35.10": {
+    "Vulcanus.Shared.Unity/2026.35.16": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
