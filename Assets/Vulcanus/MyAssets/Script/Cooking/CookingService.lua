@@ -27,12 +27,12 @@ function this.Create(dependencies)
         if ok then registered[recipe.id] = dependencies.FrameworkSupport.Copy(recipe) end
         return ok, reason
     end
-    function api.Start(participantId, command, recipeId, stationId, duration)
+    function api.Start(participantId, command, recipeId, stationId, duration, prepare)
         if registered[recipeId] == nil then return false, "RECIPE_RULE_NOT_REGISTERED" end
         return dependencies.ActionTaskService.Start(participantId, command, {
             kind = "Cook:" .. recipeId, recipeId = recipeId, stationId = stationId,
             duration = duration, resources = {"station:" .. stationId}, itemId = command.itemId
-        })
+        }, prepare)
     end
     return api
 end

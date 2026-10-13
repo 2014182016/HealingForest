@@ -18,6 +18,13 @@
 /[Rr]ecordings/
 /ServerData/
 
+# ZammySmith Test Play / packaging outputs (rebuilt from project sources)
+/Bundles/
+
+# Temporary scenes created while synchronizing Lua exposed variables
+/Assets/__LuaSchemaSync_*.unity
+/Assets/__LuaSchemaSync_*.unity.meta
+
 # Unity cache / temporary files
 .utmp/
 *.log

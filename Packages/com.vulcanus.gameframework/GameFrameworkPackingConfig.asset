@@ -81,12 +81,14 @@ MonoBehaviour:
     - {fileID: 6911001533700042556, guid: 04131d8e407d480c86cca9c82d648aa7, type: 3}
     - {fileID: 342671000473167650, guid: 2258fb7961dd4d9eaf5d37f5c9d69c94, type: 3}
     - {fileID: 1897071601837564871, guid: 3bd48f6951e05fb49a4d3fd58636536d, type: 3}
+    - {fileID: 9127498138703680521, guid: 2c227e3675644cca9f64827770a204fe, type: 3}
     - {fileID: 6865478300932225659, guid: 225d322bc7fe421799bf0ea170116a0a, type: 3}
     - {fileID: 6210643463170462087, guid: df99a2ac474395f4cba4123742ea0d32, type: 3}
     - {fileID: 6595717803320179313, guid: e3566d57f55f91d4ea7fb22232a0656b, type: 3}
     - {fileID: 987062817099460686, guid: d92aca93d73608a4bbf5e8ff2f66f60b, type: 3}
     - {fileID: 3283000603828566928, guid: 9fc332aeaa5040be871df32b19473c52, type: 3}
     - {fileID: 3089368348247097939, guid: 3acc30f8070ed4341915faf0128ba65f, type: 3}
+    - {fileID: 8140642855786960178, guid: 0009e9c8f6154b58a0b2d5a2a995ed7c, type: 3}
     - {fileID: 5384685648526470705, guid: c111622b911145440be2d3002f2eb51c, type: 3}
     - {fileID: 5570699678987469285, guid: 4906b83c4020f324298cd1f515c9e898, type: 3}
     _soElements: []
@@ -101,6 +103,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 000372f29f3efc14997ad15f4573f218, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Jump_Falling_Shovel_Left.anim
+    localId: -1
+  - guid: 0009e9c8f6154b58a0b2d5a2a995ed7c
+    asset: {fileID: 5316173568556697533, guid: 0009e9c8f6154b58a0b2d5a2a995ed7c, type: 3}
+    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.prefab
     localId: -1
   - guid: 001cec9e9a1e5ad4ba08989756cccc89
     asset: {fileID: 2100000, guid: 001cec9e9a1e5ad4ba08989756cccc89, type: 2}
@@ -584,6 +590,10 @@ MonoBehaviour:
     asset: {fileID: 2100000, guid: 194d1d0a057d0634c8c8ca499652462e, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_DarkBlue.mat
     localId: -1
+  - guid: 195193ebc7c2c3441b4cc68c8e56ed49
+    asset: {fileID: 2800000, guid: 195193ebc7c2c3441b4cc68c8e56ed49, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Mushroom_Glow_U.png
+    localId: -1
   - guid: 197b82c8ec519a841894ee556350bb97
     asset: {fileID: 2800000, guid: 197b82c8ec519a841894ee556350bb97, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UI_Base_Squ_01.png
@@ -745,6 +755,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 21cef39cdf5935c48b870f95c3307891, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Base_Squ_02.png
     localId: 21300000
+  - guid: 21f9c22141db3014daf05d648e926f5f
+    asset: {fileID: 2800000, guid: 21f9c22141db3014daf05d648e926f5f, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/PlantPot_Ceramic_Mask.tga
+    localId: -1
   - guid: 21fb7147f1a6d8b4f8b06ff1973da969
     asset: {fileID: -6750239444755058063, guid: 21fb7147f1a6d8b4f8b06ff1973da969, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Core/TelemetryRecorder.lua
@@ -898,6 +912,10 @@ MonoBehaviour:
   - guid: 2b996470a2779c944afc873d74585275
     asset: {fileID: -6750239444755058063, guid: 2b996470a2779c944afc873d74585275, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua
+    localId: -1
+  - guid: 2c227e3675644cca9f64827770a204fe
+    asset: {fileID: 6976915320113570571, guid: 2c227e3675644cca9f64827770a204fe, type: 3}
+    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/PlantPot_Ceramic.prefab
     localId: -1
   - guid: 2c2bcae7fb6cd994ab041421095e5728
     asset: {fileID: 2100000, guid: 2c2bcae7fb6cd994ab041421095e5728, type: 2}
@@ -1223,6 +1241,10 @@ MonoBehaviour:
   - guid: 3aea09f8a5ada954b96e69181d5874b5
     asset: {fileID: 919132149155446097, guid: 3aea09f8a5ada954b96e69181d5874b5, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/Head/FBX/Party_Penguin_Head.fbx
+    localId: -1
+  - guid: 3af71961fc9b473a86dc61ea45e126c3
+    asset: {fileID: 2100000, guid: 3af71961fc9b473a86dc61ea45e126c3, type: 2}
+    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.mat
     localId: -1
   - guid: 3b25c66dc9143584eb842ef7c6f79355
     asset: {fileID: 4900000, guid: 3b25c66dc9143584eb842ef7c6f79355, type: 3}
@@ -1623,6 +1645,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 4b30393ea3ad20a40a3baa642fac5556, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_DashAttack.png
     localId: 21300000
+  - guid: 4b57f8df9b1e48e7af79c7aebe64b635
+    asset: {fileID: 919132149155446097, guid: 4b57f8df9b1e48e7af79c7aebe64b635, type: 3}
+    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.fbx
+    localId: -1
   - guid: 4baf1a40ece56277e3f93e44ac596adc
     asset: {fileID: 2800000, guid: 4baf1a40ece56277e3f93e44ac596adc, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Gauge_FG_01.png
@@ -1691,6 +1717,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 4fb0f43dcf476a34192f62dc76d45427, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Back.anim
+    localId: -1
+  - guid: 4fe22507ecf74703bc11dba334e3da6d
+    asset: {fileID: 919132149155446097, guid: 4fe22507ecf74703bc11dba334e3da6d, type: 3}
+    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/PlantPot_Ceramic.fbx
     localId: -1
   - guid: 4ffb043ccf7b69a45891d0a362501fba
     asset: {fileID: 4800000, guid: 4ffb043ccf7b69a45891d0a362501fba, type: 3}
@@ -3461,6 +3491,10 @@ MonoBehaviour:
     asset: {fileID: 4800000, guid: a4b70ac9f1695434dbce6617ba4741f0, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/ZammySmith_SimpleLit.shader
     localId: -1
+  - guid: a4bf5c78a673db94bb6512073b2b1b65
+    asset: {fileID: 2800000, guid: a4bf5c78a673db94bb6512073b2b1b65, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/PlantPot_Ceramic.png
+    localId: -1
   - guid: a4fe3b824c0113741ac3727385adee02
     asset: {fileID: 8300000, guid: a4fe3b824c0113741ac3727385adee02, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Bat_Swing_02.wav
@@ -3477,6 +3511,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: a586346d9ca10d54381631fdbd86ba98, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Jump_Landing_Sword.anim
+    localId: -1
+  - guid: a5d9b7b7e752a6e44a61217db6818c04
+    asset: {fileID: 2800000, guid: a5d9b7b7e752a6e44a61217db6818c04, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Mushroom_Glow.png
     localId: -1
   - guid: a5e1dc7009104201b46ab9960bd4c69f
     asset: {fileID: 919132149155446097, guid: a5e1dc7009104201b46ab9960bd4c69f, type: 3}
@@ -5367,6 +5405,10 @@ MonoBehaviour:
   - guid: fee0ee58be366cd408ccdbe164f14adb
     asset: {fileID: -6750239444755058063, guid: fee0ee58be366cd408ccdbe164f14adb, type: 3}
     path: Packages/com.vulcanus.gameframework/Runtime/0_Framework/Lua/Legacy/expose_function.lua
+    localId: -1
+  - guid: ff2cbeeb0dcd46a799e0ba3189e82ba1
+    asset: {fileID: 2100000, guid: ff2cbeeb0dcd46a799e0ba3189e82ba1, type: 2}
+    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/PlantPot_Ceramic.mat
     localId: -1
   - guid: ff3afa35b91ce3d4080dcbb776ecdd0e
     asset: {fileID: 8300000, guid: ff3afa35b91ce3d4080dcbb776ecdd0e, type: 3}

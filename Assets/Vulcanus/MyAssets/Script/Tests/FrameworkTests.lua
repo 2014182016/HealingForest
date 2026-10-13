@@ -244,6 +244,63 @@ function this.Create(dependencies)
             local ok = r.StateStore.CheckVersions(r.StateStore.Read(), {{collection = "suspicion", id = "bad", version = 1}})
             expect(not ok and r.StateStore.Read().phase == "Running")
         end)
+        test("wire numeric task IDs match before-start cancellation", function()
+            local r=server()
+            local taskId=r.ActionTaskService.MakeId("chef",1,100)
+            expect(taskId==r.ActionTaskService.MakeId("chef",1.0,100.0),"integer/float task identity differs")
+            expect(r.ActionTaskService.Cancel("chef",1.0,taskId),"wire epoch rejected")
+            r.ActionTaskService.Register("WireTest",{validate=function() return true end,complete=function() return true end})
+            local c=command(100.0,"Cook"); c.epoch=1.0
+            local ok,why=r.ActionTaskService.Start("chef",c,{kind="WireTest",duration=2,resources={"station:A"}})
+            expect(not ok and why=="CANCELLED_BEFORE_START","cancelled wire start was resurrected")
+        end)
+        test("station has one owner and cancellation releases for the other player", function()
+            local r=server()
+            r.ActionTaskService.Register("Race",{validate=function() return true end,complete=function() return true end})
+            local spec={kind="Race",duration=2,resources={"station:A"}}
+            local ok,taskId=r.ActionTaskService.Start("chef",command(101,"Cook"),spec)
+            expect(ok)
+            local other,why=r.ActionTaskService.Start("runner",command(102,"Cook"),spec)
+            expect(not other and why=="RESOURCE_BUSY")
+            expect(r.ActionTaskService.Cancel("chef",1,taskId))
+            expect(r.ActionTaskService.Start("runner",command(103,"Cook"),spec))
+            expect(r.ActionTaskService.Cancel("chef",1,taskId))
+            local state=r.StateStore.Read()
+            expect(state.locks["station:A"]==state.participants.runner.taskId,"old cancellation released another task")
+        end)
+        test("duplicate task request reports running and terminal state without a second task", function()
+            local r=server()
+            r.ActionTaskService.Register("Repeat",{validate=function() return true end,complete=function(s)
+                s.metadata.completions=(s.metadata.completions or 0)+1; return true
+            end})
+            r.CommandGateway.Register("Cook",function(id,c)
+                local ok,taskId=r.ActionTaskService.Start(id,c,{kind="Repeat",duration=2,resources={"station:A"}})
+                return {status=ok and "Started" or "Rejected",taskId=ok and taskId or nil}
+            end)
+            local c=command(104,"Cook")
+            expect(r.CommandGateway.Handle("chef",c).status=="Started")
+            expect(r.CommandGateway.Handle("chef",c).status=="Running")
+            r.StageDirector.Tick(2)
+            expect(r.CommandGateway.Handle("chef",c).status=="Completed")
+            expect(r.StateStore.Read().metadata.completions==1)
+        end)
+        test("placement and automatic task start commit atomically", function()
+            local r=server()
+            local allow=false
+            r.ActionTaskService.Register("Auto",{validate=function() return allow,"REJECTED_AFTER_PLACEMENT" end,complete=function() return true end})
+            local function place(s) s.metadata.placed=true; return true end
+            local spec={kind="Auto",duration=2,resources={"station:A"}}
+            local before=r.StateStore.Read().revision
+            local ok=r.ActionTaskService.Start("chef",command(105,"Drop"),spec,place)
+            expect(not ok)
+            local state=r.StateStore.Read()
+            expect(state.revision==before and state.metadata.placed==nil and state.participants.chef.taskId==nil)
+            allow=true
+            expect(r.ActionTaskService.Start("chef",command(106,"Drop"),spec,place))
+            state=r.StateStore.Read()
+            expect(state.metadata.placed and state.participants.chef.taskId and state.locks["station:A"])
+            expect(state.revision==before+1,"placement and start were not one revision")
+        end)
         return report
     end
     return api

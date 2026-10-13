@@ -178,7 +178,7 @@ local function initialize()
             validate=function(s,t)
                 local p, item, station = s.participants[t.participantId], s.items[t.itemId], s.stations[t.stationId]
                 if not p or not p.connected or not item or not station then return false,"RESOURCE_MISSING" end
-                if item.ownerId ~= t.participantId or p.slots[1] ~= item.id or item.quality ~= inputQuality then return false,"WRONG_INGREDIENT" end
+                if p.slots[1] ~= nil or item.ownerId ~= nil or station.itemId ~= item.id or item.location ~= t.stationId or item.quality ~= inputQuality then return false,"WRONG_INGREDIENT" end
                 return reach(t.participantId,t.stationId,1.4)
             end,
             complete=function(s,t)
@@ -187,8 +187,9 @@ local function initialize()
                 if outputQuality == "Clean" then
                     local order=s.orders[item.tableId]
                     if order then order.state="Active"; d.StateStore.Bump(order) end
-                    local p=s.participants[t.participantId]
-                    p.slots[1]=nil; item.ownerId=nil; item.slot=nil; item.location="Consumed"
+                    local station=s.stations[t.stationId]
+                    station.itemId=nil; d.StateStore.Bump(station)
+                    item.ownerId=nil; item.slot=nil; item.location="Consumed"
                 end
                 return true
             end
@@ -206,11 +207,26 @@ local function initialize()
         if not near then return response(false,why) end
         local held=p.slots[1]
         local item=held and s.items[held]
-        if held ~= c.itemId or (held and not hasVersion(c,"items",held)) then return response(false,"ITEM_VERSION_REQUIRED") end
+        local commandItem=c.action=="Cook" and station.itemId or held
+        if commandItem ~= c.itemId or (commandItem and not hasVersion(c,"items",commandItem)) then return response(false,"ITEM_VERSION_REQUIRED") end
         if d.StateStore.Read().locks["station:"..c.targetId] then return response(false,"RESOURCE_BUSY") end
-        if transitions[station.kind] then
+        if transitions[station.kind] and c.action=="Drop" and item and item.quality==transitions[station.kind][1] then
             local spec=transitions[station.kind]
-            if c.action~="Cook" or not item or item.quality~=spec[1] then return response(false,"WRONG_INGREDIENT") end
+            local ok,result=d.CookingService.Start(id,c,station.kind,c.targetId,spec[3],function(state)
+                local current,owner,food=state.stations[c.targetId],state.participants[id],state.items[held]
+                if current.itemId then return false,"COUNTER_FULL" end
+                if owner.slots[1]~=held or food.ownerId~=id then return false,"ITEM_VERSION_REQUIRED" end
+                current.itemId=held; owner.slots[1]=nil
+                food.ownerId=nil; food.slot=nil; food.location=c.targetId
+                d.StateStore.Bump(current); d.StateStore.Bump(food)
+                return true
+            end)
+            return response(ok,ok and "작업 시작" or result,ok and result or nil)
+        end
+        if transitions[station.kind] and c.action=="Cook" then
+            local spec=transitions[station.kind]
+            local ingredient=station.itemId and s.items[station.itemId]
+            if held or not ingredient or ingredient.quality~=spec[1] or ingredient.ownerId~=nil or ingredient.location~=station.id then return response(false,"WRONG_INGREDIENT") end
             local ok, result=d.CookingService.Start(id,c,station.kind,c.targetId,spec[3])
             return response(ok,ok and "작업 시작" or result,ok and result or nil)
         end
@@ -228,18 +244,18 @@ local function initialize()
                 local itemId=id..":"..c.epoch..":"..c.commandId
                 state.items[itemId]={id=itemId,recipeId="VegetableSoup",quality="Raw",ownerId=id,slot=1,location="Carried",version=1}
                 owner.slots[1]=itemId
-            elseif current.kind=="Pass" then
+            elseif current.kind=="Pass" or transitions[current.kind] then
                 if held then
                     if c.action~="Drop" or current.itemId then return false,"COUNTER_FULL" end
                     local food=state.items[held]
                     current.itemId=held; food.ownerId=nil; food.slot=nil; food.location=c.targetId
-                    food.lastDepositor=id -- Provenance for the cooperative test objective.
+                    if current.kind=="Pass" then food.lastDepositor=id end -- Only handoff counters establish cooperative provenance.
                     owner.slots[1]=nil; d.StateStore.Bump(food)
                 else
                     if c.action~="Pickup" or not current.itemId then return false,"COUNTER_EMPTY" end
                     local food=state.items[current.itemId]
                     if not hasVersion(c,"items",food.id) then return false,"ITEM_VERSION_REQUIRED" end
-                    if food.quality=="Ready" and food.lastDepositor and food.lastDepositor~=id then food.handedOff=true end
+                    if current.kind=="Pass" and food.quality=="Ready" and food.lastDepositor and food.lastDepositor~=id then food.handedOff=true end
                     owner.slots[1]=food.id; food.ownerId=id; food.slot=1; food.location="Carried"
                     current.itemId=nil; d.StateStore.Bump(food)
                 end
@@ -265,7 +281,7 @@ local function initialize()
     for _, action in ipairs({"Pickup","Drop","Cook","Serve","Observe"}) do d.CommandGateway.Register(action,interact) end
     d.CommandGateway.Register("CancelTask",function(id,c)
         local ok,reason=d.ActionTaskService.Cancel(id,c.epoch,c.taskId)
-        return {status=ok and (reason=="Completed" and "AlreadyCompleted" or "Cancelled") or "Rejected",reason=reason,taskId=c.taskId}
+        return {status=ok and (reason=="Completed" and "AlreadyCompleted" or "Cancelled") or "Rejected",reason=type(reason)=="string" and reason or "USER_CANCELLED",taskId=c.taskId}
     end)
     d.CommandGateway.Register("Transfer",function(id,c)
         local ok,reason=d.InventoryService.Transfer(id,c.receiverId,c.itemId,c.itemVersion)
@@ -310,7 +326,23 @@ function this.Command(payload)
     heartbeats[id]=elapsed
     local ok,c=pcall(json.decode,payload)
     if not ok or type(c)~="table" then return end
+    local before=d.StateStore.Read()
+    local duplicate=d.CommandLedger.Lookup(c,id)~=nil
     local result=d.CommandGateway.Handle(id,c)
+    local after=d.StateStore.Read()
+    local slots={}
+    for _,participant in pairs(after.participants) do
+        local food=after.items[participant.slots[1]]
+        slots[#slots+1]=participant.role..":"..(food and food.quality or "Empty")
+    end
+    table.sort(slots)
+    local itemCount,lockCount=0,0
+    for _ in pairs(after.items) do itemCount=itemCount+1 end
+    for _ in pairs(after.locks) do lockCount=lockCount+1 end
+    this.scriptObject:Log("[HF EXCEPTION SERVER] "..after.participants[id].role.." #"..tostring(c.commandId).." "..tostring(c.action)
+        .." duplicate="..tostring(duplicate).." "..tostring(result.status).." "..tostring(result.reason or "")
+        .." revision="..before.revision.."->"..after.revision.." items="..itemCount.." locks="..lockCount
+        .." "..table.concat(slots,",").." gold="..tostring(after.metadata.gold))
     send(id,result,false)
 end
 __SERVER_CALL__(this)

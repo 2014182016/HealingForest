@@ -31,10 +31,21 @@ this.PromptRoot = __EX_VARIABLE__.uiEntity()
 this.ReadyRoot = __EX_VARIABLE__.uiEntity()
 this.CancelRoot = __EX_VARIABLE__.uiEntity()
 this.GoldLabel = __EX_VARIABLE__.component.text()
+this.FoodRaw = __EX_VARIABLE__.worldEntity()
+this.FoodChopped = __EX_VARIABLE__.worldEntity()
+this.FoodCooked = __EX_VARIABLE__.worldEntity()
+this.FoodReady = __EX_VARIABLE__.worldEntity()
+this.FoodDirty = __EX_VARIABLE__.worldEntity()
 ---@type table|nil
 local state = nil
 ---@type table|nil
 local pending = nil
+---@type table|nil
+local lastCommand = nil
+---@type string|nil
+local lastObservedTaskId = nil
+---@type number
+local noticeUntil = 0
 ---@type sg.InputService|nil
 local input = nil
 local sequence, elapsed, poll, lastSnapshot = 0, 0, 0, 0
@@ -44,6 +55,7 @@ local qualities={Raw="채소",Chopped="손질한 채소",Cooked="익힌 수프",
 local reasons={OUT_OF_RANGE="작업대에 더 가까이 이동하세요",WORLD_NOT_READY="캐릭터 준비 대기",
 HANDS_FULL="손에 든 물건을 먼저 내려놓으세요",HANDS_EMPTY="소지품이 없습니다",COUNTER_FULL="인계대가 가득 찼습니다",
 COUNTER_EMPTY="인계대가 비어 있습니다",WRONG_INGREDIENT="재료 단계를 확인하세요: 채소 → 손질 → 조리 → 플레이팅",
+USER_CANCELLED="재료를 보존하고 취소했습니다",CANCELLED_BEFORE_START="작업 시작 전 취소했습니다",
 RESOURCE_BUSY="다른 작업이 사용 중입니다",PLAYER_BUSY="진행 중인 작업을 끝내거나 T로 취소하세요",
 NEED_READY_FOOD="플레이팅한 수프가 필요합니다",WASH_DIRTY_PLATE="더러운 접시는 설거지대로 가져가세요",
 SESSION_NOT_ACTIVE="두 사용자 모두 V로 준비 완료하세요",RESOURCE_VERSION_CONFLICT="상태가 바뀌었습니다. 확인 후 다시 눌러주세요"}
@@ -77,7 +89,7 @@ local function apply(payload,resultPayload,hello)
     lastSnapshot=elapsed
     if not state then notice="연결 완료 · 두 사용자 모두 V로 준비하세요" end
     if not state or value.revision>state.revision then
-        if state and state.epoch~=value.epoch then pending=nil end
+        if state and state.epoch~=value.epoch then pending=nil; lastCommand=nil; lastObservedTaskId=nil end
         local reward=value.metadata.lastMissionReward
         local previous=state and state.metadata.lastMissionReward
         if state and reward and (not previous or previous.id~=reward.id) then
@@ -90,6 +102,8 @@ local function apply(payload,resultPayload,hello)
         and result.epoch==pending.epoch and result.commandId==pending.commandId then
         pending=nil
         notice=result.status.." · "..(reasons[result.reason] or tostring(result.reason or ""))
+        noticeUntil=elapsed+4
+        this.scriptObject:Log("[HF EXCEPTION CLIENT] "..state.participants[state.participantId].role.." #"..tostring(result.commandId).." "..notice.." revision="..tostring(state.revision))
     end
 end
 __CLIENT_CALL__(this,sg.Type.string,sg.Type.string)
@@ -101,21 +115,27 @@ local function send(c)
     if pending then notice="이전 요청 결과 확인 중 (G: 같은 요청 재전송)"; return end
     sequence=sequence+1
     c.sessionId=state.sessionId; c.epoch=state.epoch; c.commandId=sequence
-    pending=c
+    pending=c; lastCommand=c
     this.scriptObject:CallServer(this.Server,"Command",json.encode(c))
 end
 function this.Ready()
     if this.Server and state then this.scriptObject:CallServer(this.Server,"Ready") end
 end
 function this.Cancel()
-    if not state then return end
+    if not state or elapsed-lastSnapshot>3 then return end
+    if pending and pending.action=="CancelTask" then this.Retry(); return end
     local p=state.participants[state.participantId]
     local taskId=p.taskId
-    if not taskId and pending and pending.action=="Cook" then
-        taskId=#state.participantId..":"..state.participantId..":"..pending.epoch..":"..pending.commandId
-        pending=nil -- cancellation has its own command ID; tombstone covers an unacknowledged start.
+    if not taskId and pending and (pending.action=="Cook" or pending.autoProcess==true) then
+        -- Match ActionTaskService.MakeId even when JSON decodes integer fields as floats.
+        taskId=string.format("%d:%s:%.0f:%.0f",#state.participantId,state.participantId,pending.epoch,pending.commandId)
     end
-    if taskId then send({action="CancelTask",taskId=taskId,expectedVersions={}}) end
+    if taskId then
+        -- Snapshot can reveal the running task before its command reply arrives.
+        -- Cancellation must supersede that pending request; authority remains on the server.
+        pending=nil
+        send({action="CancelTask",taskId=taskId,expectedVersions={}})
+    end
 end
 function this.Interact()
     if not state then notice="서버 연결 대기"; return end
@@ -134,12 +154,26 @@ function this.Interact()
     elseif station.kind=="Pass" then action=item and "Drop" or "Pickup"
     elseif station.kind=="Trash" then action="Drop"
     elseif station.kind=="Table" then action=item and "Serve" or "Pickup"
-    elseif station.kind~="Observe" then action="Cook" end
-    send({action=action,targetId=station.id,itemId=itemId,itemVersion=item and item.version,
+    elseif station.kind~="Observe" then
+        local placed=station.itemId and state.items[station.itemId]
+        local required={Prep="Raw",Cook="Chopped",Plate="Cooked",Wash="Dirty"}
+        if item then action="Drop"
+        elseif placed and placed.quality==required[station.kind] then action="Cook"
+        else action="Pickup" end
+    end
+    if action=="Cook" then itemId=station.itemId; item=itemId and state.items[itemId] end
+    local required={Prep="Raw",Cook="Chopped",Plate="Cooked",Wash="Dirty"}
+    send({action=action,autoProcess=action=="Drop" and item~=nil and item.quality==required[station.kind],
+        targetId=station.id,itemId=itemId,itemVersion=item and item.version,
         orderId=order and order.id,orderVersion=order and order.version,expectedVersions=versions})
 end
 function this.Retry()
-    if pending and this.Server then this.scriptObject:CallServer(this.Server,"Command",json.encode(pending)) end
+    local command=pending or lastCommand
+    if not state or not command or not this.Server then return end
+    if command.sessionId~=state.sessionId or command.epoch~=state.epoch then return end
+    -- Re-query exactly the same command, including after its first acknowledgement.
+    pending=command
+    this.scriptObject:CallServer(this.Server,"Command",json.encode(command))
 end
 ---@param action string
 ---@param buttonState sg.ButtonState
@@ -185,7 +219,9 @@ local function renderWorld(selected,distance)
         if label and station then
             local detail,color="대기","FFFFFF"
             if station.kind=="Supply" then detail="채소 꺼내기"
-            elseif needs[station.kind] then detail=needs[station.kind]
+            elseif needs[station.kind] then
+                local food=station.itemId and state.items[station.itemId]
+                detail=food and ((qualities[food.quality] or food.quality).." · 작업대 위") or "비어 있음 · 음식 놓기"
             elseif station.kind=="Pass" then
                 local food=station.itemId and state.items[station.itemId]
                 detail=food and ((qualities[food.quality] or food.quality).." · 인수 대기") or "비어 있음 · 음식 놓기"
@@ -270,8 +306,10 @@ local function actionHint(station,item)
     local required={Prep="Raw",Cook="Chopped",Plate="Cooked",Wash="Dirty"}
     local actions={Prep="채소 손질하기",Cook="수프 조리하기",Plate="플레이팅하기",Wash="접시 씻기"}
     if required[kind] then
-        local usable=item and item.quality==required[kind]
-        return usable and actions[kind] or needs[kind],usable==true
+        if item then return station.itemId and "작업대가 가득 찼어요" or (item.quality==required[kind] and ("내려놓고 "..actions[kind]) or "음식 내려놓기"),station.itemId==nil end
+        local placed=station.itemId and state.items[station.itemId]
+        if not placed then return "먼저 재료를 가져와 내려놓으세요",false end
+        return placed.quality==required[kind] and actions[kind] or "음식 집어 들기",true
     end
     return "가까운 작업대를 이용하세요",false
 end
@@ -284,6 +322,16 @@ local function renderHUD(station,distance)
     local item=p and heldItem(p)
     local task=p and p.taskId and state.tasks[p.taskId]
     local working=task~=nil and task.state=="Running"
+    if working then lastObservedTaskId=task.id
+    elseif lastObservedTaskId then
+        local previousTask=state.tasks[lastObservedTaskId]
+        if previousTask and previousTask.state~="Running" then
+            notice=previousTask.state=="Cancelled" and ("작업 취소 · "..(reasons[previousTask.reason] or tostring(previousTask.reason or ""))) or "작업 완료"
+            noticeUntil=elapsed+4
+            this.scriptObject:Log("[HF EXCEPTION CLIENT] task "..previousTask.state.." "..tostring(previousTask.reason or ""))
+            lastObservedTaskId=nil
+        end
+    end
     local near=running and station~=nil and station.kind~="Observe" and distance<=station.range
     local hint,usable=actionHint(near and station or nil,item)
     local locked=near and state.locks and state.locks["station:"..station.id]
@@ -292,10 +340,10 @@ local function renderHUD(station,distance)
     if working then hint="작업 진행 중 · T 취소"; usable=false end
     showUI("PromptRoot",near==true)
     showUI("ReadyRoot",fresh and (state.phase=="Lobby" or state.phase=="Suspended"))
-    showUI("CancelRoot",running and (working or (pending~=nil and pending.action=="Cook")))
+    showUI("CancelRoot",running and (working or (pending~=nil and (pending.action=="Cook" or pending.autoProcess==true))))
     if this.InteractButton then this.InteractButton.interactable=near and usable and not pending and not working or false end
     if this.ReadyButton then this.ReadyButton.interactable=fresh and p~=nil and not p.ready or false end
-    if this.CancelButton then this.CancelButton.interactable=running and (working or (pending~=nil and pending.action=="Cook")) or false end
+    if this.CancelButton then this.CancelButton.interactable=running and (working or (pending~=nil and (pending.action=="Cook" or pending.autoProcess==true))) or false end
     setText(this.PromptLabel,near and ("<b>"..(usable and "[ F ]  " or "")..station.label.."</b>\n<size=18>"..hint.."</size>") or "")
     if not state then
         setText(this.Label,"<b>채소 수프</b>\n<size=15>연결 대기</size>\n<size=15><color=#927046>보상 확인 중</color></size>")
@@ -315,6 +363,7 @@ local function renderHUD(station,distance)
     if state.phase=="TechnicalAbort" then nextAction="세션 중단" end
     if not fresh then nextAction="연결 확인 중" end
     if fresh and elapsed<rewardToastUntil then nextAction="미션 완료!" end
+    if fresh and elapsed<noticeUntil then nextAction=notice end
     local recipeId=state.metadata.serviceRecipeId or "VegetableSoup"
     local reward=state.metadata.recipeGold[recipeId]
     local rewardText=reward and ("+"..tostring(reward).." G") or "보상 미설정"
@@ -327,9 +376,65 @@ local function renderHUD(station,distance)
     local gain=fresh and elapsed<rewardToastUntil and ("<size=14>  +"..tostring(rewardToastGold).."</size>") or ""
     setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=30><b>"..tostring(state.metadata.gold).." G</b></size>"..gain)
 end
+-- World models are projections of server-owned food IDs, never pickup authority.
+---@type table<string, table>
+local foodVisuals = {}
+local function updateFoodVisuals()
+    if not state then return end
+    local characters = {}
+    for _, player in ipairs(this.serviceApi.playerService:GetPlayers()) do
+        if player.character then characters[tostring(player.userId)] = player.character end
+    end
+    local wanted = {}
+    for id, food in pairs(state.items) do
+        if food.location ~= "Consumed" and food.location ~= "Discarded" then wanted[id] = food end
+    end
+    for id, order in pairs(state.orders) do
+        if order.state == "Served" then wanted["plate:"..id] = {quality="Dirty",location=id} end
+    end
+    for id, view in pairs(foodVisuals) do
+        local food = wanted[id]
+        if not food or food.quality ~= view.quality then
+            view.entity:SetActive(false)
+            view.entity:Destroy()
+            foodVisuals[id] = nil
+        end
+    end
+    for id, food in pairs(wanted) do
+        local position, rotation
+        local character = food.ownerId and characters[food.ownerId]
+        if character then
+            local p, forward = character.position, character.forward
+            position = sg.Vector3.New(p.x+forward.x*0.7,p.y+0.85,p.z+forward.z*0.7)
+            rotation = character.rotation
+        elseif not food.ownerId then
+            local station = state.stations[food.location]
+            if station then
+                position = sg.Vector3.New(station.x,station.y+1.05,station.z)
+                rotation = sg.Quaternion.New(0,0,0,1)
+            end
+        end
+        local view = foodVisuals[id]
+        if position then
+            if not view then
+                local source = this["Food"..food.quality]
+                local entity = source and this.serviceApi.world:Instantiate(source,position,rotation)
+                if entity then
+                    view = {entity=entity,quality=food.quality}
+                    foodVisuals[id] = view
+                end
+            end
+            if view then
+                view.entity:SetActive(true)
+                view.entity:SetTransform(position,rotation)
+            end
+        elseif view then view.entity:SetActive(false) end
+    end
+end
 ---@param dt number
 function this.OnUpdate(dt)
     elapsed=elapsed+dt; poll=poll+dt
+    updateFoodVisuals()
     if poll<0.2 then return end
     if this.Server and math.floor(elapsed)~=math.floor(elapsed-poll) then
         this.scriptObject:CallServer(this.Server,state and "Poll" or "Hello")

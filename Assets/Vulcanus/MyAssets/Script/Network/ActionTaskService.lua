@@ -32,7 +32,7 @@ function this.Create(dependencies)
         if player and player.taskId == task.id then player.taskId = nil; player.actionState = "Idle"; store.Bump(player) end
     end
     function api.MakeId(participantId, epoch, commandId)
-        return #participantId .. ":" .. participantId .. ":" .. epoch .. ":" .. commandId
+        return string.format("%d:%s:%.0f:%.0f", #participantId, participantId, epoch, commandId)
     end
     function api.Register(kind, rule)
         if rules[kind] or type(rule) ~= "table" or type(rule.validate) ~= "function" or type(rule.complete) ~= "function" then
@@ -41,7 +41,8 @@ function this.Create(dependencies)
         rules[kind] = rule
         return true
     end
-    function api.Start(participantId, command, specification)
+    -- prepare mutates only the draft: placement and task start commit or roll back together.
+    function api.Start(participantId, command, specification, prepare)
         local taskId = api.MakeId(participantId, command.epoch, command.commandId)
         if cancelled[taskId] then return false, "CANCELLED_BEFORE_START" end
         if type(specification) ~= "table" or not support.IsNumber(specification.duration)
@@ -54,6 +55,11 @@ function this.Create(dependencies)
             if player.taskId ~= nil or state.tasks[taskId] ~= nil then return false, "TASK_ALREADY_ACTIVE" end
             for _, resourceId in ipairs(specification.resources) do
                 if state.locks[resourceId] ~= nil then return false, "RESOURCE_BUSY" end
+            end
+            if prepare ~= nil then
+                if type(prepare) ~= "function" then return false, "INVALID_TASK_PREPARATION" end
+                local prepared, why = prepare(state)
+                if not prepared then return false, why end
             end
             local task = support.Copy(specification)
             task.id = taskId; task.participantId = participantId; task.epoch = command.epoch
@@ -72,7 +78,7 @@ function this.Create(dependencies)
         local player = snapshot and snapshot.participants[participantId]
         if not player or player.epoch ~= epoch then return false, "STALE_EPOCH" end
         -- Caller may cancel an unacknowledged start only in their own task namespace.
-        local prefix = #participantId .. ":" .. participantId .. ":" .. epoch .. ":"
+        local prefix = string.format("%d:%s:%.0f:", #participantId, participantId, epoch)
         if type(taskId) ~= "string" or string.sub(taskId, 1, #prefix) ~= prefix then return false, "NOT_TASK_OWNER" end
         local task = snapshot.tasks[taskId]
         if task == nil then cancelled[taskId] = true; return true, "CANCELLED_BEFORE_START" end
