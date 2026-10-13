@@ -1,4 +1,4 @@
--- Server-authoritative normal-service test level; no mission completion or rewards.
+-- Server-authoritative service missions with per-recipe, session-only team gold.
 -- Factories execute locally on the server; all UI/input arrives through authenticated RPC.
 -- Recipe policy: preserve the same ingredient on cancellation; transform only on completion.
 ---@class KitchenRuntimeServer: MetaTables
@@ -35,6 +35,10 @@ this.Chair1 = __EX_VARIABLE__.worldEntity()
 this.Chair2 = __EX_VARIABLE__.worldEntity()
 this.Chair3 = __EX_VARIABLE__.worldEntity()
 this.Chair4 = __EX_VARIABLE__.worldEntity()
+-- Edit this Scene setting per recipe; rates are frozen for the current session.
+this.RecipeGoldJson = __EX_VARIABLE__.string('{"VegetableSoup":100}')
+    :group("Mission rewards")
+    :tooltip('Recipe ID to non-negative integer gold, e.g. {"VegetableSoup":100}. Applies on next session.')
 ---@type table|nil
 local d = nil
 local connections, users, heartbeats = {}, {}, {}
@@ -91,8 +95,53 @@ local function abort(reason)
         return true
     end)
 end
+-- Pure server-side completion hook, called inside ServingService's atomic commit.
+-- The same food cannot complete/reward a service mission twice.
+---@param state table
+---@param food table
+---@param order table
+---@return boolean, string|nil
+local function completeServiceMission(state,food,order)
+    if not food.handedOff then return true end
+    local rewards=state.metadata.recipeGold
+    local amount=rewards and rewards[food.recipeId]
+    if type(amount)~="number" or amount~=amount or amount<0 or amount>1000000 or amount%1~=0 then
+        return false,"RECIPE_REWARD_NOT_CONFIGURED"
+    end
+    local rewardId=state.sessionId..":service:"..food.id
+    local ledger=state.metadata.serviceMissionRewards
+    if ledger[rewardId] then return false,"MISSION_ALREADY_REWARDED" end
+    ledger[rewardId]={id=rewardId,itemId=food.id,recipeId=food.recipeId,orderId=order.id,
+        gold=amount,completedAt=order.servedAt}
+    state.metadata.gold=state.metadata.gold+amount
+    state.metadata.completedServiceMissions=state.metadata.completedServiceMissions+1
+    state.metadata.lastMissionReward={id=rewardId,gold=amount,recipeId=food.recipeId}
+    return true
+end
+local rewardConfigErrorLogged=false
+---@return table|nil
+local function readRecipeGold()
+    local ok,values=pcall(json.decode,this.RecipeGoldJson)
+    local valid=ok and type(values)=="table" and type(values.VegetableSoup)=="number"
+    if valid then
+        for recipeId,amount in pairs(values) do
+            if type(recipeId)~="string" or recipeId=="" or type(amount)~="number"
+                or amount~=amount or amount<0 or amount>1000000 or amount%1~=0 then valid=false; break end
+        end
+    end
+    if not valid then
+        if not rewardConfigErrorLogged then
+            this.scriptObject:Log("RecipeGoldJson must map recipe IDs to integer gold (0..1000000), including VegetableSoup.")
+            rewardConfigErrorLogged=true
+        end
+        return nil
+    end
+    return values
+end
 local function initialize()
     if d then return true end
+    local recipeGold=readRecipeGold()
+    if not recipeGold then return false end
     local registry = {Adapters = {canReach = reach}, Role = "Server"}
     for _, name in ipairs({"FrameworkSupport","GameClock","StateStore","CommandLedger","ActionPolicy","ActionTaskService","GameSession","WorldAdapter","CommandGateway","CookingService","ServingService","InventoryService"}) do
         local ref = this[name .. "Factory"]
@@ -102,9 +151,12 @@ local function initialize()
     end
     d = registry
     d.SessionRecovery = {Abort = abort}
+    d.CompleteServiceMission = completeServiceMission
     d.GameSession.Initialize("kitchen:" .. tostring({}))
     d.StateStore.Commit(nil, function(s)
         s.metadata.mode = "NormalServiceTest"; s.metadata.served = 0
+        s.metadata.recipeGold=recipeGold; s.metadata.serviceRecipeId="VegetableSoup"
+        s.metadata.gold=0; s.metadata.completedServiceMissions=0; s.metadata.serviceMissionRewards={}
         for _, spec in ipairs(stationDefs) do
             local ref = this[spec[1]]
             if ref == nil then return false, "STATION_REFERENCE_MISSING" end
@@ -292,7 +344,7 @@ function this.OnUpdate(dt)
         d.GameClock.Advance(dt); d.ActionTaskService.Tick()
         if d.GameClock.IsClosed() then
             for id,p in pairs(s.participants) do if p.taskId then d.ActionTaskService.Cancel(id,p.epoch,p.taskId) end end
-            d.StateStore.Commit(nil,function(state) state.phase="Closed"; state.stageTime=300; state.metadata.notice="일반 영업 테스트 종료 (임무 성공·보상 판정 없음)"; return true end)
+            d.StateStore.Commit(nil,function(state) state.phase="Closed"; state.stageTime=300; state.metadata.notice="영업 마감 · 이번 판 미션 골드 "..tostring(state.metadata.gold).." G"; return true end)
         elseif pulse>=0.2 then
             d.StateStore.Commit(nil,function(state) state.stageTime=d.GameClock.Now(); return true end)
         end

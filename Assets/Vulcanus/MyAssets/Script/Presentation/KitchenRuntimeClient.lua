@@ -25,6 +25,12 @@ this.StatusChair1 = __EX_VARIABLE__.worldEntity()
 this.StatusChair2 = __EX_VARIABLE__.worldEntity()
 this.StatusChair3 = __EX_VARIABLE__.worldEntity()
 this.StatusChair4 = __EX_VARIABLE__.worldEntity()
+this.TimerLabel = __EX_VARIABLE__.component.text()
+this.PromptLabel = __EX_VARIABLE__.component.text()
+this.PromptRoot = __EX_VARIABLE__.uiEntity()
+this.ReadyRoot = __EX_VARIABLE__.uiEntity()
+this.CancelRoot = __EX_VARIABLE__.uiEntity()
+this.GoldLabel = __EX_VARIABLE__.component.text()
 ---@type table|nil
 local state = nil
 ---@type table|nil
@@ -32,6 +38,7 @@ local pending = nil
 ---@type sg.InputService|nil
 local input = nil
 local sequence, elapsed, poll, lastSnapshot = 0, 0, 0, 0
+local rewardToastUntil, rewardToastGold = 0, 0
 local notice = "서버 연결 중 · 서로 다른 사용자 2명이 필요합니다"
 local qualities={Raw="채소",Chopped="손질한 채소",Cooked="익힌 수프",Ready="완성 수프",Dirty="더러운 접시",Clean="깨끗한 접시"}
 local reasons={OUT_OF_RANGE="작업대에 더 가까이 이동하세요",WORLD_NOT_READY="캐릭터 준비 대기",
@@ -62,6 +69,8 @@ local function apply(payload,resultPayload,hello)
     if not ok or type(value)~="table" or type(value.sessionId)~="string" or type(value.revision)~="number"
         or type(value.participants)~="table" or type(value.items)~="table" or type(value.stations)~="table"
         or type(value.orders)~="table" or type(value.tasks)~="table"
+        or type(value.metadata)~="table" or type(value.metadata.recipeGold)~="table"
+        or type(value.metadata.gold)~="number" or type(value.metadata.completedServiceMissions)~="number"
         or not value.participants[value.participantId] then return end
     if state and state.sessionId~=value.sessionId then return end
     if not state and not hello then return end
@@ -69,6 +78,11 @@ local function apply(payload,resultPayload,hello)
     if not state then notice="연결 완료 · 두 사용자 모두 V로 준비하세요" end
     if not state or value.revision>state.revision then
         if state and state.epoch~=value.epoch then pending=nil end
+        local reward=value.metadata.lastMissionReward
+        local previous=state and state.metadata.lastMissionReward
+        if state and reward and (not previous or previous.id~=reward.id) then
+            rewardToastGold=reward.gold; rewardToastUntil=elapsed+2.5
+        end
         state=value
     end
     local valid,result=pcall(json.decode,resultPayload)
@@ -137,6 +151,9 @@ function this.OnInput(action,buttonState)
     elseif action=="AdditionalAction4" then this.Retry() end
 end
 function this.OnStart()
+    if this.PromptRoot then this.PromptRoot:SetActive(false) end
+    if this.CancelRoot then this.CancelRoot:SetActive(false) end
+    if this.ReadyRoot then this.ReadyRoot:SetActive(false) end
     input=this.serviceApi.inputService
     input.OnButtonAction:AddListener(this.OnInput)
     if this.InteractButton then this.InteractButton.onClick:AddListener(this.Interact) end
@@ -203,12 +220,8 @@ local function objective()
     local best,tracked=1,nil
     for _,food in pairs(state.items) do
         local step=0
-        if food.recipeId=="VegetableSoup" and food.location~="Discarded" then
-            if food.location=="Consumed" then
-                if food.quality=="Ready" and food.handedOff then step=7 end
-            else
-                step=({Raw=2,Chopped=3,Cooked=4,Ready=food.handedOff and 6 or 5})[food.quality] or 0
-            end
+        if food.recipeId==state.metadata.serviceRecipeId and food.location~="Discarded" and food.location~="Consumed" then
+            step=({Raw=2,Chopped=3,Cooked=4,Ready=food.handedOff and 6 or 5})[food.quality] or 0
         end
         if step>best or (step==best and tracked and food.id<tracked.id) then best,tracked=step,food end
     end
@@ -222,6 +235,98 @@ local function objective()
     end
     return best,table.concat(remaining," → "),location,tracked
 end
+---@param label sg.TextMeshProUGUI|nil
+---@param value string
+local function setText(label,value)
+    if label and label.text~=value then label.text=value end
+end
+local visible={}
+---@param key string
+---@param show boolean
+local function showUI(key,show)
+    if this[key] and visible[key]~=show then this[key]:SetActive(show); visible[key]=show end
+end
+---@param station table|nil
+---@param item table|nil
+---@return string, boolean
+local function actionHint(station,item)
+    if not station then return "",false end
+    local kind=station.kind
+    if kind=="Supply" then return item and "먼저 소지품을 내려놓으세요" or "채소 꺼내기",not item end
+    if kind=="Pass" then
+        if item then return station.itemId and "인계대가 가득 찼어요" or "음식 내려놓기",not station.itemId end
+        return station.itemId and "음식 인수하기" or "인계대가 비어 있어요",station.itemId~=nil
+    end
+    if kind=="Trash" then return item and "소지 음식 폐기" or "소지품이 없어요",item~=nil end
+    if kind=="Table" then
+        local order=state.orders[station.id]
+        if item then
+            local usable=item.quality=="Ready" and order and order.state=="Active"
+            return usable and "수프 서빙하기" or "완성 수프와 진행 중인 주문이 필요해요",usable==true
+        end
+        local usable=order and order.state=="Served"
+        return usable and "접시 회수하기" or "서빙할 수프를 가져오세요",usable==true
+    end
+    local required={Prep="Raw",Cook="Chopped",Plate="Cooked",Wash="Dirty"}
+    local actions={Prep="채소 손질하기",Cook="수프 조리하기",Plate="플레이팅하기",Wash="접시 씻기"}
+    if required[kind] then
+        local usable=item and item.quality==required[kind]
+        return usable and actions[kind] or needs[kind],usable==true
+    end
+    return "가까운 작업대를 이용하세요",false
+end
+---@param station table|nil
+---@param distance number
+local function renderHUD(station,distance)
+    local fresh=state~=nil and elapsed-lastSnapshot<=3
+    local running=fresh and state.phase=="Running"
+    local p=state and state.participants[state.participantId]
+    local item=p and heldItem(p)
+    local task=p and p.taskId and state.tasks[p.taskId]
+    local working=task~=nil and task.state=="Running"
+    local near=running and station~=nil and station.kind~="Observe" and distance<=station.range
+    local hint,usable=actionHint(near and station or nil,item)
+    local locked=near and state.locks and state.locks["station:"..station.id]
+    if locked and not working then hint="다른 작업이 진행 중이에요"; usable=false end
+    if pending then hint="요청 확인 중 · G 재확인"; usable=false end
+    if working then hint="작업 진행 중 · T 취소"; usable=false end
+    showUI("PromptRoot",near==true)
+    showUI("ReadyRoot",fresh and (state.phase=="Lobby" or state.phase=="Suspended"))
+    showUI("CancelRoot",running and (working or (pending~=nil and pending.action=="Cook")))
+    if this.InteractButton then this.InteractButton.interactable=near and usable and not pending and not working or false end
+    if this.ReadyButton then this.ReadyButton.interactable=fresh and p~=nil and not p.ready or false end
+    if this.CancelButton then this.CancelButton.interactable=running and (working or (pending~=nil and pending.action=="Cook")) or false end
+    setText(this.PromptLabel,near and ("<b>"..(usable and "[ F ]  " or "")..station.label.."</b>\n<size=18>"..hint.."</size>") or "")
+    if not state then
+        setText(this.Label,"<b>채소 수프</b>\n<size=15>연결 대기</size>\n<size=15><color=#927046>보상 확인 중</color></size>")
+        setText(this.TimerLabel,"<size=15>남은 시간</size>\n<size=42><b>--:--</b></size>")
+        setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=30><b>-- G</b></size>")
+        return
+    end
+    local step,_,_,tracked=objective()
+    local nextAction=stepNames[step] or "재료 꺼내기"
+    if step==5 and tracked and tracked.location~="Carried" then nextAction="동료 인수" end
+    if working and tracked and task.itemId==tracked.id then
+        local left=math.max(0,task.finishAt-state.stageTime)
+        nextAction=string.format("조리 중 %d%%",math.floor(math.max(0,math.min(1,1-left/math.max(task.duration,0.01)))*100))
+    end
+    if state.phase=="Lobby" then nextAction="V 준비" end
+    if state.phase=="Closed" then nextAction="영업 마감" end
+    if state.phase=="TechnicalAbort" then nextAction="세션 중단" end
+    if not fresh then nextAction="연결 확인 중" end
+    if fresh and elapsed<rewardToastUntil then nextAction="미션 완료!" end
+    local recipeId=state.metadata.serviceRecipeId or "VegetableSoup"
+    local reward=state.metadata.recipeGold[recipeId]
+    local rewardText=reward and ("+"..tostring(reward).." G") or "보상 미설정"
+    setText(this.Label,"<b>채소 수프</b>\n<size=15>"..nextAction.."</size>\n<size=15><color=#927046>"..rewardText.."  ·  완료 "..tostring(state.metadata.completedServiceMissions).."</color></size>")
+    local seconds=math.max(0,math.ceil(300-state.stageTime))
+    local color=seconds<=30 and "FF8C78" or (seconds<=60 and "FFD178" or "FFF5DB")
+    local clockState=({Lobby="시작 대기",Running=seconds<=30 and "마감 임박!" or "남은 시간",TechnicalAbort="세션 중단",Closed="영업 종료"})[state.phase] or "일시정지"
+    if not fresh then clockState="연결 확인 중"; color="B8C8C0" end
+    setText(this.TimerLabel,"<size=15>"..clockState.."</size>\n<color=#"..color.."><size=42><b>"..string.format("%02d:%02d",math.floor(seconds/60),seconds%60).."</b></size></color>")
+    local gain=fresh and elapsed<rewardToastUntil and ("<size=14>  +"..tostring(rewardToastGold).."</size>") or ""
+    setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=30><b>"..tostring(state.metadata.gold).." G</b></size>"..gain)
+end
 ---@param dt number
 function this.OnUpdate(dt)
     elapsed=elapsed+dt; poll=poll+dt
@@ -232,26 +337,7 @@ function this.OnUpdate(dt)
     poll=0
     local station,distance=nearest()
     renderWorld(station,distance)
-    if not this.Label then return end
-    local rows={"<b>테스트 미션 · 채소 수프 조리 → 동료 인계 → 서빙</b>"}
-    if state then
-        local p=state.participants[state.participantId]
-        local item=heldItem(p)
-        local step,remaining,location,tracked=objective()
-        local nextAction=stepNames[step] or "협동 서빙 1회 완료!"
-        if step==5 and tracked and tracked.location~="Carried" then nextAction="다른 플레이어가 인계대에서 수프 집기" end
-        if item and item.quality=="Dirty" then nextAction="설거지대에서 접시 씻기" end
-        if state.phase~="Running" then nextAction=state.metadata.notice or "두 사용자 모두 V로 준비 완료" end
-        rows[#rows+1]="<color=#FFD66B>지금: "..nextAction..location.."</color>"
-        rows[#rows+1]=step==7 and "<color=#8CFFD0>미션 완료 1/1 · 계속 서빙하거나 접시를 정리하세요</color>" or ("남은 순서: "..remaining)
-        local readiness={}
-        for _,other in pairs(state.participants) do readiness[#readiness+1]=other.role..(other.ready and " 준비완료" or " 준비대기") end
-        table.sort(readiness)
-        rows[#rows+1]=p.role.." · "..math.max(0,300-math.floor(state.stageTime)).."초 남음 · 소지: "..(item and (qualities[item.quality] or item.quality) or "빈손").." · "..table.concat(readiness," / ")
-        rows[#rows+1]=station and string.format("%s%s · %.1fm",distance<=station.range and "[F] " or "접근: ",station.label,distance) or "작업대 가까이 이동하세요"
-    else rows[#rows+1]="서버 연결 대기 · 서로 다른 사용자 2명 필요" end
-    rows[#rows+1]="<size=14>F 사용 · T 작업 취소 · V 준비 · G 요청 재확인 | "..(elapsed-lastSnapshot>3 and "상태 수신 대기" or notice).."</size>"
-    this.Label.text=table.concat(rows,"\n")
+    renderHUD(station,distance)
 end
 function this.OnDestroy()
     if input then input.OnButtonAction:RemoveListener(this.OnInput) end

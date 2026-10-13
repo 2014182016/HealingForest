@@ -39,6 +39,10 @@ function this.Create(dependencies)
             player.slots[slot] = nil; store.Bump(player)
             item.ownerId = nil; item.slot = nil; item.location = "Consumed"; store.Bump(item)
             current.state = "Served"; current.servedAt = dependencies.GameClock.Now(); store.Bump(current)
+            if dependencies.CompleteServiceMission then
+                local awarded, why = dependencies.CompleteServiceMission(state,item,current)
+                if not awarded then return false, why end
+            end
             return true
         end)
     end
