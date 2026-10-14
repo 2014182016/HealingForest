@@ -19,13 +19,29 @@ local function fitPlayArea()
     local width, height = outputCamera.pixelWidth, outputCamera.pixelHeight
     if width <= 0 or height <= 0 or (width == lastWidth and height == lastHeight) then return end
     lastWidth, lastHeight = width, height
-    -- Base scene: X +/-10.2, Z -8..6. Include avatar height and screen margin.
-    -- Top-view FOV is 60 degrees in the verified PlayerCamera Inspector.
-    local pitch, halfFov = math.rad(65), math.rad(30)
-    local depthMargin = 8 * math.cos(pitch) + 5.5 * math.sin(pitch)
-    local vertical = (8 * math.sin(pitch) + 5.5 * math.cos(pitch)) / (math.tan(halfFov) * 0.82)
-    local horizontal = 10.2 / (math.tan(halfFov) * (width / height) * 0.82)
-    local distance = math.max(23, depthMargin + math.max(vertical, horizontal))
+    -- Fixed top view: pitch 65, yaw 0; fit both sides of the rectangular map.
+    -- Project bounds into the camera's horizontal plane before fitting.
+    local pitch, yaw, halfFov = math.rad(65), math.rad(0), math.rad(30)
+    local aspect, distance = width / height, 25
+    local function includePoint(x, y, z)
+        local right = x * math.cos(yaw) - z * math.sin(yaw)
+        local forward = x * math.sin(yaw) + z * math.cos(yaw)
+        local depthOffset = y * math.sin(pitch) - forward * math.cos(pitch)
+        local horizontal = math.abs(right) / (math.tan(halfFov) * aspect * 0.96)
+        local vertical = math.abs(y * math.cos(pitch) + forward * math.sin(pitch)) / (math.tan(halfFov) * 0.96)
+        distance = math.max(distance, depthOffset + math.max(horizontal, vertical))
+    end
+    for _, sign in ipairs({-1,1}) do
+        for _, corner in ipairs({{21.3,-10.3},{21.3,12.3}}) do
+            includePoint(sign * corner[1], 0, corner[2])
+            includePoint(sign * corner[1], 1.2, corner[2])
+        end
+        for _, z in ipairs({-9,11}) do
+            local halfWidth = 20 -- Rectangular fence at x = +/-21, inset by one unit.
+            includePoint(sign * halfWidth, 0, z)
+            includePoint(sign * halfWidth, 5.5, z)
+        end
+    end
     camera:SetTopViewDistanceRange(distance, distance)
     camera:SetTopViewDistance(distance)
 end
@@ -47,8 +63,8 @@ function this.OnStart()
     camera:SetZoomSpeed(0)
     camera:SetCameraRotationSpeed(0, 0)
     camera:SetTopViewTransitionTime(0)
-    camera:SetTopViewDistanceRange(30, 30)
-    camera:SetTopViewDistance(30)
+    camera:SetTopViewDistanceRange(25, 25)
+    camera:SetTopViewDistance(25)
     fitPlayArea()
     camera:SetViewModeImmediate(sg.PlayerCameraController.ViewMode.TopView)
 end

@@ -43,6 +43,32 @@ this.RecipeGoldJson = __EX_VARIABLE__.string('{"VegetableSoup":100}')
 local d = nil
 local connections, users, heartbeats = {}, {}, {}
 local pulse, elapsed = 0, 0
+local joinQueue, seenConnections, characterSubscriptions = {}, {}, {}
+local joinEvent = nil
+local reconcilePlayers = nil
+local countdownDeadline = nil
+local countdownCharacters = {}
+local function onPlayerJoin(player)
+    if not player or seenConnections[player.id] then return end
+    seenConnections[player.id] = true
+    joinQueue[#joinQueue + 1] = player
+    if reconcilePlayers then reconcilePlayers() end
+end
+function this.OnAwake()
+    local service = this.serviceApi.playerService
+    joinEvent = service.OnPlayerJoin
+    joinEvent:AddListener(onPlayerJoin)
+    -- A sole existing player has an unambiguous position in the join order.
+    -- Multiple pre-existing players have no documented historical ordering.
+    local existing = service:GetPlayers()
+    if #existing == 1 then onPlayerJoin(existing[1]) end
+end
+function this.OnDestroy()
+    if joinEvent then joinEvent:RemoveListener(onPlayerJoin) end
+    for _, subscription in pairs(characterSubscriptions) do
+        subscription.event:RemoveListener(subscription.listener)
+    end
+end
 local stationDefs = {
     {"SupplyA", "재료통 A", "Supply"},
     {"SupplyB", "재료통 B", "Supply"},
@@ -84,11 +110,12 @@ local function keepPlayersInPlayArea()
             local x, y, z = position.x, position.y, position.z
             local needsSpawn = placedCharacters[id] ~= character
             if needsSpawn or y < -1 then
-                x, y, z = participant.role == "P1" and -5 or 5, 0.2, 0
+                x, y, z = participant.role == "P1" and -10 or 10, 0.2, 0
             else
-                -- Inside the perimeter with space for the Character capsule.
-                x = math.max(-9.3, math.min(9.3, x))
-                z = math.max(-7.1, math.min(5.1, z))
+                -- Match the rectangular fence, inset by one unit.
+                z = math.max(-9, math.min(11, z))
+                local halfWidth = 20
+                x = math.max(-halfWidth, math.min(halfWidth, x))
                 y = math.min(2.5, y)
             end
             if needsSpawn or x ~= position.x or y ~= position.y or z ~= position.z then
@@ -105,7 +132,7 @@ local function reach(id, targetId, range)
     if target == nil then local other = playerObject(targetId); target = other and other.character end
     if p == nil or p.character == nil or target == nil then return false, "WORLD_NOT_READY" end
     local a, b = p.character.position, target.position
-    local radius = this[targetId] and 0.9 or 0
+    local radius = this[targetId] and 1.35 or 0
     return (a.x-b.x)^2 + (a.z-b.z)^2 <= (range+radius)^2 and math.abs(a.y-b.y) < 3, "OUT_OF_RANGE"
 end
 local function response(ok, reason, taskId)
@@ -193,7 +220,7 @@ local function initialize()
             if ref == nil then return false, "STATION_REFERENCE_MISSING" end
             local p = ref.position
             s.stations[spec[1]] = {id=spec[1], label=spec[2], kind=spec[3], version=1,
-                x=p.x, y=p.y, z=p.z, range=2.3}
+                x=p.x, y=p.y, z=p.z, range=2.75}
             if spec[3] == "Table" then
                 s.orders[spec[1]] = {id=spec[1], tableId=spec[1], recipeId="VegetableSoup",
                     state="Active", deadline=300, version=1}
@@ -320,6 +347,66 @@ local function initialize()
     end)
     return true
 end
+reconcilePlayers = function()
+    if not initialize() then return end
+    while #joinQueue > 0 do
+        local player = joinQueue[1]
+        local id = tostring(player.userId)
+        if id == "" or id == "nil" then return end
+        local state = d.StateStore.Read()
+        local participant = state.participants[id]
+        local count = 0
+        for _ in pairs(state.participants) do count = count + 1 end
+        if not participant and count < 2 then
+            local ok = d.GameSession.Join(id, count == 0 and "P1" or "P2")
+            if not ok then return end
+            participant = d.StateStore.Read().participants[id]
+        end
+        table.remove(joinQueue, 1)
+        if participant and (not connections[id] or connections[id] == player.id or playerObject(id) == nil) then
+            connections[id] = player.id; users[player.id] = id; heartbeats[id] = elapsed
+            local old = characterSubscriptions[id]
+            if old then old.event:RemoveListener(old.listener) end
+            local listener = function() keepPlayersInPlayArea() end
+            local event = player.OnCharacterCreated
+            event:AddListener(listener)
+            characterSubscriptions[id] = {event=event, listener=listener}
+            keepPlayersInPlayArea()
+        end
+    end
+end
+local function updateAutoStart()
+    local state = d.StateStore.Read()
+    if state.phase ~= "Lobby" then return false end
+    local count, ready = 0, true
+    local changed = false
+    for id in pairs(state.participants) do
+        count = count + 1
+        local player = playerObject(id)
+        local character = player and player.character
+        if not character or placedCharacters[id] ~= character or elapsed - (heartbeats[id] or 0) > 8 then
+            ready = false
+        elseif countdownCharacters[id] ~= character then
+            changed = true
+        end
+    end
+    if count ~= 2 or not ready then
+        countdownDeadline = nil; countdownCharacters = {}
+    elseif not countdownDeadline or changed then
+        countdownDeadline = elapsed + 5
+        for id in pairs(state.participants) do countdownCharacters[id] = playerObject(id).character end
+    end
+    local remaining = countdownDeadline and math.max(0, math.ceil(countdownDeadline - elapsed)) or nil
+    if state.metadata.startCountdown ~= remaining then
+        d.StateStore.Commit(nil, function(s) s.metadata.startCountdown = remaining; return true end)
+    end
+    if countdownDeadline and elapsed >= countdownDeadline then
+        for id in pairs(state.participants) do d.GameSession.SetReady(id, true) end
+        local started = d.GameSession.Start()
+        if started then countdownDeadline = nil; return true end
+    end
+    return false
+end
 local function send(id, result, hello)
     local state=d.StateStore.Read()
     local p=state.participants[id]
@@ -336,17 +423,9 @@ function this.Hello()
     local player=this.callerPlayer
     local id=tostring(player.userId)
     if id=="" or id=="nil" then return end
-    local s=d.StateStore.Read()
-    if not s.participants[id] then
-        local count=0
-        for _ in pairs(s.participants) do count=count+1 end
-        if count>=2 then return end
-        local ok=d.GameSession.Join(id,count==0 and "P1" or "P2")
-        if not ok then return end
-    elseif connections[id] and connections[id]~=this.callerPlayer.id then
-        return -- Do not impersonate the same authenticated participant on a second connection.
-    end
-    connections[id]=this.callerPlayer.id; users[this.callerPlayer.id]=id; heartbeats[id]=elapsed
+    reconcilePlayers()
+    if users[player.id] ~= id or connections[id] ~= player.id then return end
+    heartbeats[id] = elapsed
     keepPlayersInPlayArea()
     send(id,nil,true)
 end
@@ -378,16 +457,6 @@ function this.Command(payload)
     send(id,result,false)
 end
 __SERVER_CALL__(this)
-function this.Ready()
-    if not d or not this.callerPlayer then return end
-    local id=users[this.callerPlayer.id]
-    if not id or id~=tostring(this.callerPlayer.userId) then return end
-    heartbeats[id]=elapsed
-    d.GameSession.SetReady(id,true)
-    d.GameSession.Start()
-    send(id,nil,false)
-end
-__SERVER_CALL__(this)
 function this.Poll()
     if not d or not this.callerPlayer then return end
     local id=users[this.callerPlayer.id]
@@ -399,10 +468,12 @@ end
 function this.OnUpdate(dt)
     elapsed=elapsed+dt
     if not initialize() then return end
+    reconcilePlayers()
     keepPlayersInPlayArea()
+    local startedNow = updateAutoStart()
     pulse=pulse+dt
     local s=d.StateStore.Read()
-    if s.phase=="Running" then
+    if s.phase=="Running" and not startedNow then
         for id in pairs(s.participants) do
             if playerObject(id)==nil or elapsed-(heartbeats[id] or 0)>8 then abort("연결 중단: 상태 보존 복귀는 아직 검증되지 않아 무패널티 중단"); return end
         end

@@ -60,7 +60,7 @@ COUNTER_EMPTY="인계대가 비어 있습니다",WRONG_INGREDIENT="재료 단계
 USER_CANCELLED="재료를 보존하고 취소했습니다",CANCELLED_BEFORE_START="작업 시작 전 취소했습니다",
 RESOURCE_BUSY="다른 작업이 사용 중입니다",PLAYER_BUSY="진행 중인 작업을 끝내거나 T로 취소하세요",
 NEED_READY_FOOD="플레이팅한 수프가 필요합니다",WASH_DIRTY_PLATE="더러운 접시는 설거지대로 가져가세요",
-SESSION_NOT_ACTIVE="두 사용자 모두 V로 준비 완료하세요",RESOURCE_VERSION_CONFLICT="상태가 바뀌었습니다. 확인 후 다시 눌러주세요"}
+SESSION_NOT_ACTIVE="두 플레이어 스폰 후 자동으로 시작합니다",RESOURCE_VERSION_CONFLICT="상태가 바뀌었습니다. 확인 후 다시 눌러주세요"}
 local function nearest()
     local player=this.serviceApi.playerService.localPlayer
     if not state or not player or not player.character then return nil,math.huge end
@@ -89,7 +89,7 @@ local function apply(payload,resultPayload,hello)
     if state and state.sessionId~=value.sessionId then return end
     if not state and not hello then return end
     lastSnapshot=elapsed
-    if not state then notice="연결 완료 · 두 사용자 모두 V로 준비하세요" end
+    if not state then notice="연결 완료 · 동료의 스폰을 기다립니다" end
     if not state or value.revision>state.revision then
         if state and state.epoch~=value.epoch then pending=nil; lastCommand=nil; lastObservedTaskId=nil end
         local reward=value.metadata.lastMissionReward
@@ -119,9 +119,6 @@ local function send(c)
     c.sessionId=state.sessionId; c.epoch=state.epoch; c.commandId=sequence
     pending=c; lastCommand=c
     this.scriptObject:CallServer(this.Server,"Command",json.encode(c))
-end
-function this.Ready()
-    if this.Server and state then this.scriptObject:CallServer(this.Server,"Ready") end
 end
 function this.Cancel()
     if not state or elapsed-lastSnapshot>3 then return end
@@ -183,7 +180,6 @@ function this.OnInput(action,buttonState)
     if buttonState~=sg.ButtonState.Press then return end
     if action=="Custom Interaction" then this.Interact()
     elseif action=="AdditionalAction1" then this.Cancel()
-    elseif action=="AdditionalAction2" then this.Ready()
     elseif action=="AdditionalAction4" then this.Retry() end
 end
 function this.OnStart()
@@ -195,7 +191,6 @@ function this.OnStart()
     input=this.serviceApi.inputService
     input.OnButtonAction:AddListener(this.OnInput)
     if this.InteractButton then this.InteractButton.onClick:AddListener(this.Interact) end
-    if this.ReadyButton then this.ReadyButton.onClick:AddListener(this.Ready) end
     if this.CancelButton then this.CancelButton.onClick:AddListener(this.Cancel) end
 end
 local worldLabels = {}
@@ -260,7 +255,7 @@ local function renderWorld(selected,distance)
             end
             local prefix=""
             if elapsed-lastSnapshot>3 then detail="상태 수신 대기"; color="AAAAAA"
-            elseif state.phase~="Running" then detail=state.phase=="Lobby" and "V 준비 후 이용" or "현재 이용 중지"; color="AAAAAA"
+            elseif state.phase~="Running" then detail=state.phase=="Lobby" and "자동 시작 대기" or "현재 이용 중지"; color="AAAAAA"
             elseif selected and selected.id==key and distance<=station.range then
                 prefix="[F] "; color="FFD66B"
             end
@@ -370,10 +365,8 @@ local function renderHUD(station,distance)
         this.ActionGauge.value=progress
     end
     showUI("PromptRoot",near==true)
-    showUI("ReadyRoot",fresh and (state.phase=="Lobby" or state.phase=="Suspended"))
     showUI("CancelRoot",running and (working or (pending~=nil and (pending.action=="Cook" or pending.autoProcess==true))))
     if this.InteractButton then this.InteractButton.interactable=near and usable and not pending and not working or false end
-    if this.ReadyButton then this.ReadyButton.interactable=fresh and p~=nil and not p.ready or false end
     if this.CancelButton then this.CancelButton.interactable=running and (working or (pending~=nil and (pending.action=="Cook" or pending.autoProcess==true))) or false end
     setText(this.PromptLabel,near and ("<b>"..(usable and "[ F ]  " or "")..station.label.."</b>\n<size=18>"..hint.."</size>") or "")
     if not state then
@@ -391,7 +384,10 @@ local function renderHUD(station,distance)
         nextAction=activeStation and actionNames[activeStation.kind] or "작업 중"
     end
     if state.phase=="Suspended" then nextAction="일시정지" end
-    if state.phase=="Lobby" then nextAction="V 준비" end
+    if state.phase=="Lobby" then
+        local count=state.metadata.startCountdown
+        nextAction=count and ("게임 시작까지 "..tostring(count).."초") or "동료 스폰 대기"
+    end
     if state.phase=="Closed" then nextAction="영업 마감" end
     if state.phase=="TechnicalAbort" then nextAction="세션 중단" end
     if not fresh then nextAction="연결 확인 중" end
@@ -405,7 +401,13 @@ local function renderHUD(station,distance)
     local color=seconds<=30 and "FF8C78" or (seconds<=60 and "FFD178" or "FFF5DB")
     local clockState=({Lobby="시작 대기",Running=seconds<=30 and "마감 임박!" or "남은 시간",TechnicalAbort="세션 중단",Closed="영업 종료"})[state.phase] or "일시정지"
     if not fresh then clockState="연결 확인 중"; color="B8C8C0" end
-    setText(this.TimerLabel,"<size=15>"..clockState.."</size>\n<color=#"..color.."><size=42><b>"..string.format("%02d:%02d",math.floor(seconds/60),seconds%60).."</b></size></color>")
+    local clockText=string.format("%02d:%02d",math.floor(seconds/60),seconds%60)
+    if fresh and state.phase=="Lobby" then
+        local count=state.metadata.startCountdown
+        clockState=count and "게임 시작까지" or "플레이어 스폰 대기"
+        clockText=count and tostring(count) or "--"
+    end
+    setText(this.TimerLabel,"<size=15>"..clockState.."</size>\n<color=#"..color.."><size=42><b>"..clockText.."</b></size></color>")
     local gain=fresh and elapsed<rewardToastUntil and ("<size=14>  +"..tostring(rewardToastGold).."</size>") or ""
     setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=30><b>"..tostring(state.metadata.gold).." G</b></size>"..gain)
 end
@@ -443,7 +445,7 @@ local function updateFoodVisuals()
         elseif not food.ownerId then
             local station = state.stations[food.location]
             if station then
-                position = sg.Vector3.New(station.x,station.y+1.05,station.z)
+                position = sg.Vector3.New(station.x,station.y+1.575,station.z)
                 rotation = sg.Quaternion.New(0,0,0,1)
             end
         end
@@ -480,6 +482,5 @@ end
 function this.OnDestroy()
     if input then input.OnButtonAction:RemoveListener(this.OnInput) end
     if this.InteractButton then this.InteractButton.onClick:RemoveListener(this.Interact) end
-    if this.ReadyButton then this.ReadyButton.onClick:RemoveListener(this.Ready) end
     if this.CancelButton then this.CancelButton.onClick:RemoveListener(this.Cancel) end
 end
