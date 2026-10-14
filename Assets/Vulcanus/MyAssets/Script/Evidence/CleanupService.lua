@@ -41,7 +41,8 @@ function this.Create(dependencies)
         if not dependencies.FrameworkSupport.IsNumber(evidence.cleanSeconds) or evidence.cleanSeconds <= 0 then return false, "CLEANUP_POLICY_REQUIRED" end
         return dependencies.ActionTaskService.Start(participantId, command, {
             kind = "Cleanup", evidenceId = evidence.id, evidenceVersion = evidence.version,
-            duration = evidence.cleanSeconds, resources = {"evidence:" .. evidence.id}
+            duration = evidence.cleanSeconds, resources = {"evidence:" .. evidence.id},
+            progressCollection = "evidence", progressId = evidence.id
         })
     end
     return api

@@ -72,7 +72,7 @@ function this.Create(dependencies)
         local ok, reason = store.Commit(snapshot.revision, function(state)
             if state.pauseTotal >= 60 then return false, "PAUSE_BUDGET_EXCEEDED" end
             for _, task in pairs(state.tasks) do
-                if task.state == "Running" then task.state = "Cancelled"; task.reason = "RESUMED_WITH_NEW_INPUT" end
+                dependencies.ActionTaskService.CancelInState(state, task, "RESUMED_WITH_NEW_INPUT")
             end
             state.locks = {}
             for _, player in pairs(state.participants) do player.epoch = player.epoch + 1; player.taskId = nil; player.actionState = "Idle" end

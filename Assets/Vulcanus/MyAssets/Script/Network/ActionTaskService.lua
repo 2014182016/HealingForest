@@ -31,6 +31,42 @@ function this.Create(dependencies)
         local player = state.participants[task.participantId]
         if player and player.taskId == task.id then player.taskId = nil; player.actionState = "Idle"; store.Bump(player) end
     end
+    -- Progress belongs to the work object, not a player, station or cancelled task.
+    ---@param state table
+    ---@param task table
+    ---@return table|nil
+    local function progressObject(state, task)
+        local collection = task.progressCollection
+        if collection ~= "items" and collection ~= "evidence" then return nil end
+        local object = state[collection][task.progressId]
+        if not object or object.cleared or object.location == "Consumed" or object.location == "Discarded" then return nil end
+        return object
+    end
+    ---@param state table
+    ---@param task table
+    local function rememberProgress(state, task)
+        local object = progressObject(state, task)
+        if not object or object.quality ~= task.progressQuality or object.attemptId ~= task.progressAttemptId then return end
+        for _, resourceId in ipairs(task.resources) do
+            if state.locks[resourceId] ~= task.id then return end
+        end
+        local elapsed = math.max(0, math.min(task.duration, task.duration - math.max(0, task.finishAt - clock.Now())))
+        object.actionProgress = object.actionProgress or {}
+        object.actionProgress[task.kind] = {elapsed = elapsed, duration = task.duration,
+            quality = task.progressQuality, attemptId = task.progressAttemptId}
+        store.Bump(object)
+    end
+    -- Called only inside a StateStore commit, including shared-pause recovery.
+    ---@param state table
+    ---@param task table
+    ---@param reason string
+    function api.CancelInState(state, task, reason)
+        if task.state ~= "Running" then return end
+        rememberProgress(state, task)
+        task.state = "Cancelled"; task.reason = reason
+        state.stageTime = clock.Now()
+        release(state, task)
+    end
     function api.MakeId(participantId, epoch, commandId)
         return string.format("%d:%s:%.0f:%.0f", #participantId, participantId, epoch, commandId)
     end
@@ -66,6 +102,19 @@ function this.Create(dependencies)
             task.startedAt = clock.Now(); task.finishAt = task.startedAt + task.duration; task.state = "Running"
             local valid, why = rule.validate(state, task)
             if not valid then return false, why end
+            local object = progressObject(state, task)
+            if task.progressCollection and not object then return false, "PROGRESS_OBJECT_UNAVAILABLE" end
+            task.resumedElapsed = 0
+            if object then
+                task.progressQuality = object.quality; task.progressAttemptId = object.attemptId
+                local saved = object.actionProgress and object.actionProgress[task.kind]
+                if saved and saved.quality == object.quality and saved.attemptId == object.attemptId
+                    and saved.duration == task.duration and support.IsNumber(saved.elapsed) then
+                    task.resumedElapsed = math.max(0, math.min(task.duration, saved.elapsed))
+                end
+            end
+            task.finishAt = task.startedAt + task.duration - task.resumedElapsed
+            state.stageTime = clock.Now()
             state.tasks[taskId] = task
             for _, resourceId in ipairs(task.resources) do state.locks[resourceId] = taskId end
             player.taskId = taskId; player.actionState = specification.kind; store.Bump(player)
@@ -85,8 +134,7 @@ function this.Create(dependencies)
         if task.state ~= "Running" then return true, task.state end
         return store.Commit(snapshot.revision, function(state)
             local current = state.tasks[taskId]
-            current.state = "Cancelled"; current.reason = "USER_CANCELLED"
-            release(state, current)
+            api.CancelInState(state, current, "USER_CANCELLED")
             return true
         end)
     end
@@ -107,12 +155,20 @@ function this.Create(dependencies)
                         if state.locks[resourceId] ~= task.id then valid = false; why = "LOCK_LOST" end
                     end
                     if not valid then
-                        task.state = "Cancelled"; task.reason = why; release(state, task); return true
+                        api.CancelInState(state, task, why); return true
                     end
                     if rule == nil then return false, "TASK_RULE_LOST" end
                     if clock.Now() < task.finishAt then return false, "NO_CHANGE" end
                     local completed, completeReason = rule.complete(state, task)
                     if completed ~= true then return false, completeReason or "COMPLETION_REJECTED" end
+                    -- Completion may transform/consume the object, so use its identity directly.
+                    local collection = task.progressCollection and state[task.progressCollection]
+                    local object = collection and collection[task.progressId]
+                    if object and object.actionProgress then
+                        object.actionProgress[task.kind] = nil
+                        if next(object.actionProgress) == nil then object.actionProgress = nil end
+                        store.Bump(object)
+                    end
                     task.state = "Completed"; release(state, task)
                     return true
                 end)

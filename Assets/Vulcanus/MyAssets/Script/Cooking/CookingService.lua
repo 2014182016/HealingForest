@@ -29,9 +29,11 @@ function this.Create(dependencies)
     end
     function api.Start(participantId, command, recipeId, stationId, duration, prepare)
         if registered[recipeId] == nil then return false, "RECIPE_RULE_NOT_REGISTERED" end
+        if type(command) ~= "table" or not dependencies.FrameworkSupport.IsId(command.itemId) then return false, "ITEM_REQUIRED" end
         return dependencies.ActionTaskService.Start(participantId, command, {
             kind = "Cook:" .. recipeId, recipeId = recipeId, stationId = stationId,
-            duration = duration, resources = {"station:" .. stationId}, itemId = command.itemId
+            duration = duration, resources = {"station:" .. stationId, "item:" .. command.itemId}, itemId = command.itemId,
+            progressCollection = "items", progressId = command.itemId
         }, prepare)
     end
     return api

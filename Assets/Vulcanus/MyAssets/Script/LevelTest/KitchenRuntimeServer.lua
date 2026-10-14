@@ -68,6 +68,37 @@ local function playerObject(id)
     end
     return nil
 end
+-- Roles are assigned by GameSession, never by GetPlayers() ordering.
+-- Reapply only when the Character instance changes; repeated Hello keeps position.
+---@type table<string, sg.Character>
+local placedCharacters = {}
+local function keepPlayersInPlayArea()
+    local state = d.StateStore.Read()
+    for id, participant in pairs(state.participants) do
+        local player = playerObject(id)
+        local character = player and player.character
+        if character == nil then
+            placedCharacters[id] = nil
+        elseif participant.role == "P1" or participant.role == "P2" then
+            local position = character.position
+            local x, y, z = position.x, position.y, position.z
+            local needsSpawn = placedCharacters[id] ~= character
+            if needsSpawn or y < -1 then
+                x, y, z = participant.role == "P1" and -5 or 5, 0.2, 0
+            else
+                -- Inside the perimeter with space for the Character capsule.
+                x = math.max(-9.3, math.min(9.3, x))
+                z = math.max(-7.1, math.min(5.1, z))
+                y = math.min(2.5, y)
+            end
+            if needsSpawn or x ~= position.x or y ~= position.y or z ~= position.z then
+                if character:Teleport(sg.Vector3.New(x, y, z)) then
+                    placedCharacters[id] = character
+                end
+            end
+        end
+    end
+end
 local function reach(id, targetId, range)
     local p = playerObject(id)
     local target = this[targetId]
@@ -174,7 +205,7 @@ local function initialize()
     for kind, spec in pairs(transitions) do
         local inputQuality, outputQuality = spec[1], spec[2]
         d.CookingService.RegisterRecipe({id=kind, consumptionPolicy="TransformOnComplete",
-            cancellationPolicy="PreserveInput"}, {
+            cancellationPolicy="PreserveInputAndProgress"}, {
             validate=function(s,t)
                 local p, item, station = s.participants[t.participantId], s.items[t.itemId], s.stations[t.stationId]
                 if not p or not p.connected or not item or not station then return false,"RESOURCE_MISSING" end
@@ -316,6 +347,7 @@ function this.Hello()
         return -- Do not impersonate the same authenticated participant on a second connection.
     end
     connections[id]=this.callerPlayer.id; users[this.callerPlayer.id]=id; heartbeats[id]=elapsed
+    keepPlayersInPlayArea()
     send(id,nil,true)
 end
 __SERVER_CALL__(this,sg.Type.string)
@@ -367,6 +399,7 @@ end
 function this.OnUpdate(dt)
     elapsed=elapsed+dt
     if not initialize() then return end
+    keepPlayersInPlayArea()
     pulse=pulse+dt
     local s=d.StateStore.Read()
     if s.phase=="Running" then
