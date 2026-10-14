@@ -24,6 +24,10 @@ function this.Create(dependencies)
         if role ~= "Server" and role ~= "Client" then return nil, "INVALID_EXECUTION_ROLE" end
         if type(factories) ~= "table" then return nil, "FACTORIES_REQUIRED" end
         local registry = { Role = role, Adapters = adapters or {} }
+        local presentation = registry.Adapters.presentation
+        if role == "Client" and presentation and type(presentation.BindAdapters) == "function" then
+            presentation.BindAdapters(registry.Adapters)
+        end
         for _, name in ipairs(order) do
             if role == "Server" or client[name] then
                 local factory = factories[name]

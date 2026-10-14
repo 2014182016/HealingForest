@@ -13,7 +13,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--source-json', required=True)
     parser.add_argument('--lua-library', required=True)
+    parser.add_argument('--suite', default='FrameworkTests')
     args = parser.parse_args()
+    if not args.suite.isidentifier() or not args.suite.isascii():
+        raise ValueError('Invalid suite identifier')
     sources = json.loads(Path(args.source_json).read_text(encoding='utf-8'))
     library = ctypes.CDLL(str(Path(args.lua_library).resolve(strict=True)))
     library.luaL_newstate.restype = ctypes.c_void_p
@@ -55,8 +58,9 @@ def main():
             if not name.isidentifier() or not name.isascii():
                 raise ValueError('Invalid class identifier: ' + name)
             execute(source + '\nHF_FACTORIES["' + name + '"] = this\n')
+        execute('HF_SUITE = HF_FACTORIES["' + args.suite + '"]')
         result = execute('''
-local report = HF_FACTORIES.FrameworkTests.Create({}).Run(HF_FACTORIES)
+local report = HF_SUITE.Create({}).Run(HF_FACTORIES)
 local lines = {}
 for _, case in ipairs(report.cases) do
     lines[#lines + 1] = (case.passed and 'PASS ' or 'FAIL ') .. case.name ..

@@ -147,6 +147,10 @@ MonoBehaviour:
     asset: {fileID: 8457602722922684249, guid: 01bf5429166fd4849a3dbb9bfaa7dc22, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/PenguinFigure.prefab
     localId: -1
+  - guid: 01c1234494c18a04689b0671eea75e4a
+    asset: {fileID: 919132149155446097, guid: 01c1234494c18a04689b0671eea75e4a, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Raw.obj
+    localId: -1
   - guid: 01e6e0413d386a34285e6b998fae51e6
     asset: {fileID: 2800000, guid: 01e6e0413d386a34285e6b998fae51e6, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Circle_02.png
@@ -159,6 +163,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 0299e4ce36aca474a9c9b5dbe29afeb5, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Run_Shovel.anim
+    localId: -1
+  - guid: 02a4e6cd95c926f41ac151f4e9c6863a
+    asset: {fileID: 919132149155446097, guid: 02a4e6cd95c926f41ac151f4e9c6863a, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorHead.obj
     localId: -1
   - guid: 02ba9c90e50e89e4da2ee869851300a0
     asset: {fileID: -6750239444755058063, guid: 02ba9c90e50e89e4da2ee869851300a0, type: 3}
@@ -296,6 +304,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 09551fe71cee462479423193e6eb0d0b, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Action_Interaction_Left.anim
+    localId: -1
+  - guid: 096174cb0e445a84f9927349008aedb3
+    asset: {fileID: 919132149155446097, guid: 096174cb0e445a84f9927349008aedb3, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Cooked.obj
     localId: -1
   - guid: 098628c9829b7fd479a20934901ad5a1
     asset: {fileID: 7400000, guid: 098628c9829b7fd479a20934901ad5a1, type: 2}
@@ -641,6 +653,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_DashAttack_Loop.anim
     localId: -1
+  - guid: 1be4ecf6b4cee4d4b82add59f955f0b6
+    asset: {fileID: 919132149155446097, guid: 1be4ecf6b4cee4d4b82add59f955f0b6, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_SelectionRing.obj
+    localId: -1
   - guid: 1be9ef2dd6907ba41bd58363f267b46a
     asset: {fileID: 9100000, guid: 1be9ef2dd6907ba41bd58363f267b46a, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animator/Text_FinalStage_Ani.controller
@@ -862,6 +878,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 271ca6a9020c0f7f70f9c5e503088fb3, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Base_Circle_DotLine_01.png
     localId: 21300000
+  - guid: 2788afa4a852b12409c1f955f6f059e7
+    asset: {fileID: 919132149155446097, guid: 2788afa4a852b12409c1f955f6f059e7, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ChefHat.obj
+    localId: -1
   - guid: 278b53d12aeb60149a793525eaf79b15
     asset: {fileID: 2800000, guid: 278b53d12aeb60149a793525eaf79b15, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Materials/Tex/Smoke002.png
@@ -873,6 +893,14 @@ MonoBehaviour:
   - guid: 28278a621a3d675469ecbb43660c0daa
     asset: {fileID: -6750239444755058063, guid: 28278a621a3d675469ecbb43660c0daa, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua
+    localId: -1
+  - guid: 286dc4e5948d686438a6ef55d1c2d9e9
+    asset: {fileID: 919132149155446097, guid: 286dc4e5948d686438a6ef55d1c2d9e9, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Ladle.obj
+    localId: -1
+  - guid: 2890d6ddc7b7130458c9e4d307b922af
+    asset: {fileID: 919132149155446097, guid: 2890d6ddc7b7130458c9e4d307b922af, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_CleanPlate.obj
     localId: -1
   - guid: 28c5eacfb2aa469468bdb1c77f7ead9b
     asset: {fileID: 2800000, guid: 28c5eacfb2aa469468bdb1c77f7ead9b, type: 3}
@@ -997,6 +1025,10 @@ MonoBehaviour:
   - guid: 303544b1a10be484db019469aa762728
     asset: {fileID: -6750239444755058063, guid: 303544b1a10be484db019469aa762728, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua
+    localId: -1
+  - guid: 3040ea344b3e09b4f87db3dad6326c65
+    asset: {fileID: -6750239444755058063, guid: 3040ea344b3e09b4f87db3dad6326c65, type: 3}
+    path: Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua
     localId: -1
   - guid: 30b6586fb70459840833fdedb456c9c6
     asset: {fileID: 7400000, guid: 30b6586fb70459840833fdedb456c9c6, type: 2}
@@ -1245,6 +1277,10 @@ MonoBehaviour:
   - guid: 3af71961fc9b473a86dc61ea45e126c3
     asset: {fileID: 2100000, guid: 3af71961fc9b473a86dc61ea45e126c3, type: 2}
     path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.mat
+    localId: -1
+  - guid: 3b0202835d447a04f88ffd39a73611ef
+    asset: {fileID: 919132149155446097, guid: 3b0202835d447a04f88ffd39a73611ef, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorArm.obj
     localId: -1
   - guid: 3b25c66dc9143584eb842ef7c6f79355
     asset: {fileID: 4900000, guid: 3b25c66dc9143584eb842ef7c6f79355, type: 3}
@@ -1554,6 +1590,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 487fcbe041600656414452b58acad063, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Fx_Direction.png
     localId: 21300000
+  - guid: 48a72f7755bce014dbf3abdd40376b3c
+    asset: {fileID: 919132149155446097, guid: 48a72f7755bce014dbf3abdd40376b3c, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Cloth.obj
+    localId: -1
   - guid: 48b4a1c726e83ad4187a2876add9e5b6
     asset: {fileID: 7400000, guid: 48b4a1c726e83ad4187a2876add9e5b6, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -1665,6 +1705,10 @@ MonoBehaviour:
     asset: {fileID: 4800000, guid: 4c6b47092edcb5143818bb3ee78de6a4, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/UVFlow.shader
     localId: -1
+  - guid: 4cd593c28be831441921ae4debe3aba4
+    asset: {fileID: 8300000, guid: 4cd593c28be831441921ae4debe3aba4, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Countdown.wav
+    localId: -1
   - guid: 4d03e3137c36cc2468b3fbc7d489f17e
     asset: {fileID: -6750239444755058063, guid: 4d03e3137c36cc2468b3fbc7d489f17e, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dump.lua
@@ -1703,6 +1747,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 4f36c2faa83235f4c9a013452c57b1ea, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_NPC_Coral01_Wakeup.anim
+    localId: -1
+  - guid: 4f46e46565dd66d42bcdff8438f33df9
+    asset: {fileID: 8300000, guid: 4f46e46565dd66d42bcdff8438f33df9, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Complete.wav
     localId: -1
   - guid: 4f6edbf4785280c4bb9807cfad5fa755
     asset: {fileID: 2800000, guid: 4f6edbf4785280c4bb9807cfad5fa755, type: 3}
@@ -1755,6 +1803,10 @@ MonoBehaviour:
   - guid: 51fbd693ea6bc724db49d832b9ab3265
     asset: {fileID: 8300000, guid: 51fbd693ea6bc724db49d832b9ab3265, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Damage_03.wav
+    localId: -1
+  - guid: 521ec6e69d2ed8e4a9349955c13cea50
+    asset: {fileID: 919132149155446097, guid: 521ec6e69d2ed8e4a9349955c13cea50, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Pot.obj
     localId: -1
   - guid: 525e3e02f216f2c409937d0bfc28e54c
     asset: {fileID: 2800000, guid: 525e3e02f216f2c409937d0bfc28e54c, type: 3}
@@ -1880,6 +1932,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Jump_Falling.anim
     localId: -1
+  - guid: 56e534a778114ec4f9b667e13d3fdcee
+    asset: {fileID: 8300000, guid: 56e534a778114ec4f9b667e13d3fdcee, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Wash.wav
+    localId: -1
   - guid: 56f99b04d0c8e8b4d84952cd1d39bf43
     asset: {fileID: 8300000, guid: 56f99b04d0c8e8b4d84952cd1d39bf43, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Atk_L_04.wav
@@ -2000,6 +2056,10 @@ MonoBehaviour:
   - guid: 5c41ebf39ad30944c8ee86cff8cd31a2
     asset: {fileID: -6750239444755058063, guid: 5c41ebf39ad30944c8ee86cff8cd31a2, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/AnimatorStateInfo.lua
+    localId: -1
+  - guid: 5c5da997bac6ac7439636ca2e646ec26
+    asset: {fileID: 8300000, guid: 5c5da997bac6ac7439636ca2e646ec26, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Boil.wav
     localId: -1
   - guid: 5c7c1474729ea4e4384ad1192fa714eb
     asset: {fileID: 7400000, guid: 5c7c1474729ea4e4384ad1192fa714eb, type: 2}
@@ -2199,9 +2259,17 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 65713af919fdc56f5a16914761b8fc92, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Pattern_Dotline_06.png
     localId: 21300000
+  - guid: 6572158db8212ad4e8fb95dd56d8fafc
+    asset: {fileID: 919132149155446097, guid: 6572158db8212ad4e8fb95dd56d8fafc, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Ready.obj
+    localId: -1
   - guid: 65a5822f348f2b7418635a686799c2bf
     asset: {fileID: -6750239444755058063, guid: 65a5822f348f2b7418635a686799c2bf, type: 3}
     path: Packages/com.vulcanus.gameframework/Runtime/0_Framework/Lua/Utilities/create_metatables.lua
+    localId: -1
+  - guid: 65ffc3349dd48554e930f448a65ad05b
+    asset: {fileID: 919132149155446097, guid: 65ffc3349dd48554e930f448a65ad05b, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_EvidenceSpill.obj
     localId: -1
   - guid: 660001a7048be484ca964ad694f45e2d
     asset: {fileID: 7400000, guid: 660001a7048be484ca964ad694f45e2d, type: 2}
@@ -2454,6 +2522,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 6f6ae256ba8bd244692e687b1b0ece95, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/ltn12.lua
     localId: -1
+  - guid: 6f71cec814084ef469a660afd32d19d7
+    asset: {fileID: 919132149155446097, guid: 6f71cec814084ef469a660afd32d19d7, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Cooked.obj
+    localId: -1
   - guid: 6f76105e9d79ab740a0c5c01aed87c3c
     asset: {fileID: 7400000, guid: 6f76105e9d79ab740a0c5c01aed87c3c, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -2509,6 +2581,10 @@ MonoBehaviour:
   - guid: 710ce6ddfe1956145805305da79339e2
     asset: {fileID: -6750239444755058063, guid: 710ce6ddfe1956145805305da79339e2, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua
+    localId: -1
+  - guid: 716ea08dc2e18544e968a3af55b55902
+    asset: {fileID: 919132149155446097, guid: 716ea08dc2e18544e968a3af55b55902, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Bubble.obj
     localId: -1
   - guid: 718adebb9142a3b4c9783ab691a093f9
     asset: {fileID: 4800000, guid: 718adebb9142a3b4c9783ab691a093f9, type: 3}
@@ -2592,6 +2668,14 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 7462c78da1b9f1b45bca107b44239d0b, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Data/AIProfile.lua
     localId: -1
+  - guid: 749706e4e8c54b04f9eeff36fab51417
+    asset: {fileID: 919132149155446097, guid: 749706e4e8c54b04f9eeff36fab51417, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Cooked.obj
+    localId: -1
+  - guid: 74a1f0af3787daf4d9e60eacc691ff6e
+    asset: {fileID: 919132149155446097, guid: 74a1f0af3787daf4d9e60eacc691ff6e, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_DirtyPlate.obj
+    localId: -1
   - guid: 74d1b3815a74a3e49adba7b812297199
     asset: {fileID: 7400000, guid: 74d1b3815a74a3e49adba7b812297199, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -2631,6 +2715,10 @@ MonoBehaviour:
     asset: {fileID: 2800000, guid: 763df3606f31f834eb515815a49623cc, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Texture/M_Upper_StripeShirt_Mask.tga
     localId: -1
+  - guid: 7640a9b793d41a7499e940b5a97902e8
+    asset: {fileID: 919132149155446097, guid: 7640a9b793d41a7499e940b5a97902e8, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Chopped.obj
+    localId: -1
   - guid: 76d9854558d8f53419a7bd6ffdd4e9c1
     asset: {fileID: 2100000, guid: 76d9854558d8f53419a7bd6ffdd4e9c1, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_SpyGauge_02.mat
@@ -2665,6 +2753,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 781b23390086c4f44a6d13e999af7fef, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Swim_Tread.anim
+    localId: -1
+  - guid: 785f13b7134c6ca4294e2f96dc6ddfd9
+    asset: {fileID: -6750239444755058063, guid: 785f13b7134c6ca4294e2f96dc6ddfd9, type: 3}
+    path: Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua
     localId: -1
   - guid: 78b8ba284d726bf48803904bd5ada5c4
     asset: {fileID: -6750239444755058063, guid: 78b8ba284d726bf48803904bd5ada5c4, type: 3}
@@ -2795,6 +2887,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 7e83c430f3d233d45a03447606b98ac0, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/HotKeyScript.lua
     localId: -1
+  - guid: 7e94a44e253263f41b888675a6354fd2
+    asset: {fileID: 919132149155446097, guid: 7e94a44e253263f41b888675a6354fd2, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_InspectorCap.obj
+    localId: -1
   - guid: 7ea2e9114eb4c1b40bb986de4a4a488e
     asset: {fileID: 2800000, guid: 7ea2e9114eb4c1b40bb986de4a4a488e, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Glow_01.png
@@ -2849,6 +2945,10 @@ MonoBehaviour:
   - guid: 8110239426026164a8ea23a0a30c44ed
     asset: {fileID: 8900000, guid: 8110239426026164a8ea23a0a30c44ed, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Run Skybox.png
+    localId: -1
+  - guid: 8130517cf18be264dae739da8e2cd06a
+    asset: {fileID: 8300000, guid: 8130517cf18be264dae739da8e2cd06a, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Pickup.wav
     localId: -1
   - guid: 818c168dd09f4254c70d25e839b42570
     asset: {fileID: 9100000, guid: 818c168dd09f4254c70d25e839b42570, type: 2}
@@ -2954,6 +3054,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Action_Attack_1hand.anim
     localId: -1
+  - guid: 87a042d939e8f054282eddcc76a24dab
+    asset: {fileID: 919132149155446097, guid: 87a042d939e8f054282eddcc76a24dab, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorLeg.obj
+    localId: -1
   - guid: 87dce728a6d39314c94a04b634f5998d
     asset: {fileID: -6465566751694194690, guid: 87dce728a6d39314c94a04b634f5998d, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/water.shadergraph
@@ -2975,6 +3079,10 @@ MonoBehaviour:
   - guid: 88bdea3c8ef9b03439891f41fd207f20
     asset: {fileID: 4800000, guid: 88bdea3c8ef9b03439891f41fd207f20, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/SkillIndicator_GF.shader
+    localId: -1
+  - guid: 8902be31587ab6c47a2eebe3d0243301
+    asset: {fileID: 919132149155446097, guid: 8902be31587ab6c47a2eebe3d0243301, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Tray.obj
     localId: -1
   - guid: 894afd21353238140a845c4d99e05257
     asset: {fileID: 7400000, guid: 894afd21353238140a845c4d99e05257, type: 2}
@@ -2998,6 +3106,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Drink.anim
     localId: -1
+  - guid: 8a92f2843400f1e4eb5be447ef5ae81d
+    asset: {fileID: 919132149155446097, guid: 8a92f2843400f1e4eb5be447ef5ae81d, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Ready.obj
+    localId: -1
   - guid: 8b15f899ef7dadd26d00f9cdd4f845a4
     asset: {fileID: 2800000, guid: 8b15f899ef7dadd26d00f9cdd4f845a4, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Icon_Key_Mouse_Center.png
@@ -3006,6 +3118,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 8b15f899ef7dadd26d00f9cdd4f845a4, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Icon_Key_Mouse_Center.png
     localId: 21300000
+  - guid: 8b3079653e39e37449ad1a6f544ff774
+    asset: {fileID: 919132149155446097, guid: 8b3079653e39e37449ad1a6f544ff774, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorBody.obj
+    localId: -1
   - guid: 8b81261b4ac568f469af38954a6d66b0
     asset: {fileID: 7400000, guid: 8b81261b4ac568f469af38954a6d66b0, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3132,6 +3248,10 @@ MonoBehaviour:
   - guid: 90bef595dd4e4904a9ca24412362ed1b
     asset: {fileID: 8300000, guid: 90bef595dd4e4904a9ca24412362ed1b, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Foot03.wav
+    localId: -1
+  - guid: 90c4f6ad110e5104d91e6bc226fca3eb
+    asset: {fileID: 919132149155446097, guid: 90c4f6ad110e5104d91e6bc226fca3eb, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Spark.obj
     localId: -1
   - guid: 9114b29e4cb4d1449bf03a81363cc28e
     asset: {fileID: 7400000, guid: 9114b29e4cb4d1449bf03a81363cc28e, type: 2}
@@ -3487,6 +3607,10 @@ MonoBehaviour:
     asset: {fileID: 2800000, guid: a476096c7c892174593cc82b7e1bcbb5, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/Body/FBX/Material/Party_Penguin_Basemap.tga
     localId: -1
+  - guid: a4b44be4d47fbfc46b3e3e73bcfff22a
+    asset: {fileID: 919132149155446097, guid: a4b44be4d47fbfc46b3e3e73bcfff22a, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Chopped.obj
+    localId: -1
   - guid: a4b70ac9f1695434dbce6617ba4741f0
     asset: {fileID: 4800000, guid: a4b70ac9f1695434dbce6617ba4741f0, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/ZammySmith_SimpleLit.shader
@@ -3639,6 +3763,10 @@ MonoBehaviour:
     asset: {fileID: 8304737905920345243, guid: abda83727399f204d858374c8fc8c0aa, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Effect/VFX_GoalScorer_Assist.prefab
     localId: -1
+  - guid: ac48dfc15f3c5d246b9556e3670e64fc
+    asset: {fileID: 8300000, guid: ac48dfc15f3c5d246b9556e3670e64fc, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Result.wav
+    localId: -1
   - guid: ac664b999465988ce21fb12bd2f04e12
     asset: {fileID: 2800000, guid: ac664b999465988ce21fb12bd2f04e12, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UIFX_Sparkle.png
@@ -3782,6 +3910,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: b2ce1a1318f140e4582576efb06565d0, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_PickUp.anim
+    localId: -1
+  - guid: b317b9518e6ae3646bcb5af63965f927
+    asset: {fileID: 8300000, guid: b317b9518e6ae3646bcb5af63965f927, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Chop.wav
     localId: -1
   - guid: b3d94d7c60c201c48a9fee5e006cffcd
     asset: {fileID: 11400000, guid: b3d94d7c60c201c48a9fee5e006cffcd, type: 2}
@@ -4002,6 +4134,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: be7691dc3db92304db0d875368bc8375, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Block_Hammer_Loop.anim
+    localId: -1
+  - guid: be9d2cd0c87e05546b5e70850366058b
+    asset: {fileID: 919132149155446097, guid: be9d2cd0c87e05546b5e70850366058b, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Ready.obj
     localId: -1
   - guid: beaba8c0a9891904d99346813196b3ae
     asset: {fileID: 2800000, guid: beaba8c0a9891904d99346813196b3ae, type: 3}
@@ -4243,6 +4379,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: c933838018073f44d8b9cb738c3ef6f8, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_mips64el.lua
     localId: -1
+  - guid: c940212be3c11224782d7dd61e5062e4
+    asset: {fileID: -6750239444755058063, guid: c940212be3c11224782d7dd61e5062e4, type: 3}
+    path: Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua
+    localId: -1
   - guid: c986b29297066564389669a128eae6bd
     asset: {fileID: 7400000, guid: c986b29297066564389669a128eae6bd, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4414,6 +4554,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Run_Bow.anim
     localId: -1
+  - guid: d11e7d809c57e2b41b60c6a3e2c5aee9
+    asset: {fileID: 919132149155446097, guid: d11e7d809c57e2b41b60c6a3e2c5aee9, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Alert.obj
+    localId: -1
   - guid: d12f97c7d798d15408b8e43d46959d2e
     asset: {fileID: 11400000, guid: d12f97c7d798d15408b8e43d46959d2e, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/Snd_Penguin_Vo_Fly.asset
@@ -4425,6 +4569,10 @@ MonoBehaviour:
   - guid: d16dc09934e84a246a1371bd3c220c7b
     asset: {fileID: 8300000, guid: d16dc09934e84a246a1371bd3c220c7b, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Damage_L_01.wav
+    localId: -1
+  - guid: d170f889381b8384aa4a012b66eb5232
+    asset: {fileID: 919132149155446097, guid: d170f889381b8384aa4a012b66eb5232, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steam.obj
     localId: -1
   - guid: d216df3babb5a2a4f974eb12c74f3dfd
     asset: {fileID: 2800000, guid: d216df3babb5a2a4f974eb12c74f3dfd, type: 3}
@@ -4564,6 +4712,10 @@ MonoBehaviour:
     asset: {fileID: 2100000, guid: d8a28030110d867439cec12d98b94a6e, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Materials/Particle_Opaque_Billboard_02.mat
     localId: -1
+  - guid: d8a37edb054af9d49995d3192affefa1
+    asset: {fileID: 8300000, guid: d8a37edb054af9d49995d3192affefa1, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Cancel.wav
+    localId: -1
   - guid: d8d7190328182da4cbe6c4e6526cf196
     asset: {fileID: -6750239444755058063, guid: d8d7190328182da4cbe6c4e6526cf196, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua
@@ -4646,6 +4798,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Jump_Falling_Bat.anim
     localId: -1
+  - guid: dd826412a148a20448bacf6514bed1a6
+    asset: {fileID: 919132149155446097, guid: dd826412a148a20448bacf6514bed1a6, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Raw.obj
+    localId: -1
   - guid: dda2d5e2dc09f6444b8a28e5197508b2
     asset: {fileID: 7400000, guid: dda2d5e2dc09f6444b8a28e5197508b2, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -4687,6 +4843,10 @@ MonoBehaviour:
     asset: {fileID: 8300000, guid: de9b14a79f797fb44adf74a4004a1e22, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Flyaway.wav
     localId: -1
+  - guid: def0e18a18208a1418d1dcc1edf40b25
+    asset: {fileID: 8300000, guid: def0e18a18208a1418d1dcc1edf40b25, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Start.wav
+    localId: -1
   - guid: df0f1904734973d48bcdc1c072d8195e
     asset: {fileID: 7400000, guid: df0f1904734973d48bcdc1c072d8195e, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4700,6 +4860,10 @@ MonoBehaviour:
   - guid: df52c27b8a6e45b282459323a6bd1581
     asset: {fileID: 2100000, guid: df52c27b8a6e45b282459323a6bd1581, type: 2}
     path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Table_Dining.mat
+    localId: -1
+  - guid: df67fc71118246142a328a5a094fa4d9
+    asset: {fileID: 919132149155446097, guid: df67fc71118246142a328a5a094fa4d9, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Notebook.obj
     localId: -1
   - guid: df99a2ac474395f4cba4123742ea0d32
     asset: {fileID: 1670115492549736186, guid: df99a2ac474395f4cba4123742ea0d32, type: 3}
@@ -5003,6 +5167,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: ec91f46d9656e874b90b270780833873, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Fx_Glow_02.png
     localId: 21300000
+  - guid: ec92663ca205ce74e900a740ac67ad4b
+    asset: {fileID: 919132149155446097, guid: ec92663ca205ce74e900a740ac67ad4b, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Chopped.obj
+    localId: -1
   - guid: ecdda0d412a6d7c41b890c655806439f
     asset: {fileID: 7400000, guid: ecdda0d412a6d7c41b890c655806439f, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -5063,6 +5231,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: ee6de23219c050d40bdd5a9795027782, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/P_Wait_Ride.anim
+    localId: -1
+  - guid: ee7007efb50e7974ba7ba6f5196782a8
+    asset: {fileID: 919132149155446097, guid: ee7007efb50e7974ba7ba6f5196782a8, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ChoppingBoard.obj
     localId: -1
   - guid: eece41590c5d54247b96c54d6d5b4c96
     asset: {fileID: 7400000, guid: eece41590c5d54247b96c54d6d5b4c96, type: 2}
@@ -5241,6 +5413,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: f621e9ba1ad2b39e591b1360f10ac255, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/Btn_Close_01.png
     localId: 21300000
+  - guid: f65f6cedd6c9e7e419344779003ad27c
+    asset: {fileID: 919132149155446097, guid: f65f6cedd6c9e7e419344779003ad27c, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Knife.obj
+    localId: -1
   - guid: f68b1b2ed91be1a4ca68f216d0e2ce4b
     asset: {fileID: 7400000, guid: f68b1b2ed91be1a4ca68f216d0e2ce4b, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -5335,6 +5511,10 @@ MonoBehaviour:
     asset: {fileID: 919132149155446097, guid: fae4a4162e424bf438f5214d8a569d0e, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/FBX/Cylinder.fbx
     localId: -1
+  - guid: fb11cbf16932f5a488b4c4a5195abe98
+    asset: {fileID: 8300000, guid: fb11cbf16932f5a488b4c4a5195abe98, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Warning.wav
+    localId: -1
   - guid: fb2e356428f49ab44b775a141e195f31
     asset: {fileID: 7400000, guid: fb2e356428f49ab44b775a141e195f31, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -5364,6 +5544,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: fbe273aa7b30bee49a968225992e1af6, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Hit.anim
+    localId: -1
+  - guid: fc861131d26679b44b2d5e698a2f0278
+    asset: {fileID: 919132149155446097, guid: fc861131d26679b44b2d5e698a2f0278, type: 3}
+    path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Raw.obj
     localId: -1
   - guid: fc8b5a3dc4fbe3c47927d7c5c74b0c19
     asset: {fileID: 4800000, guid: fc8b5a3dc4fbe3c47927d7c5c74b0c19, type: 3}

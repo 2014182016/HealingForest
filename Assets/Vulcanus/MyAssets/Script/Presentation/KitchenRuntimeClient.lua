@@ -38,6 +38,7 @@ this.FoodReady = __EX_VARIABLE__.worldEntity()
 this.FoodDirty = __EX_VARIABLE__.worldEntity()
 this.ActionGauge = __EX_VARIABLE__.component.slider()
 this.ActionGaugeRoot = __EX_VARIABLE__.uiEntity()
+this.Presentation = __EX_VARIABLE__.clientScript()
 ---@type table|nil
 local state = nil
 ---@type table|nil
@@ -215,7 +216,9 @@ end
 ---@param task table
 ---@return number, number
 local function taskProgress(task)
-    local remaining=math.max(0,task.finishAt-state.stageTime)
+    local displayTime=state.stageTime
+    if state.phase=="Running" and elapsed-lastSnapshot<=3 then displayTime=displayTime+math.min(.2,elapsed-lastSnapshot) end
+    local remaining=math.max(0,task.finishAt-displayTime)
     local ratio=math.max(0,math.min(1,1-remaining/math.max(task.duration,0.01)))
     return ratio,remaining
 end
@@ -411,6 +414,11 @@ local function renderHUD(station,distance)
     local gain=fresh and elapsed<rewardToastUntil and ("<size=14>  +"..tostring(rewardToastGold).."</size>") or ""
     setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=30><b>"..tostring(state.metadata.gold).." G</b></size>"..gain)
 end
+-- Authorized read-only snapshot for the local presentation companion.
+function this.GetPresentationState()
+    local station,distance=nearest()
+    return state,state~=nil and elapsed-lastSnapshot<=3,station,distance
+end
 -- World models are projections of server-owned food IDs, never pickup authority.
 ---@type table<string, table>
 local foodVisuals = {}
@@ -429,7 +437,7 @@ local function updateFoodVisuals()
     end
     for id, view in pairs(foodVisuals) do
         local food = wanted[id]
-        if not food or food.quality ~= view.quality then
+        if not food or food.quality ~= view.quality or food.recipeId ~= view.recipeId then
             view.entity:SetActive(false)
             view.entity:Destroy()
             foodVisuals[id] = nil
@@ -452,16 +460,20 @@ local function updateFoodVisuals()
         local view = foodVisuals[id]
         if position then
             if not view then
-                local source = this["Food"..food.quality]
+                local presentation=this.Presentation and this.Presentation:GetLua()
+                local source=presentation and presentation.GetFoodSource and presentation.GetFoodSource(food.recipeId,food.quality)
+                source=source or this["Food"..food.quality]
                 local entity = source and this.serviceApi.world:Instantiate(source,position,rotation)
                 if entity then
-                    view = {entity=entity,quality=food.quality}
+                    view = {entity=entity,quality=food.quality,recipeId=food.recipeId,bornAt=elapsed}
                     foodVisuals[id] = view
                 end
             end
             if view then
                 view.entity:SetActive(true)
-                view.entity:SetTransform(position,rotation)
+                local age=elapsed-view.bornAt
+                local lift=age<.3 and math.sin(age/.3*math.pi)*.12 or 0
+                view.entity:SetTransform(sg.Vector3.New(position.x,position.y+lift,position.z),rotation)
             end
         elseif view then view.entity:SetActive(false) end
     end

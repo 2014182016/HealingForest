@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-14",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+  "implementation": {
+    "originalMeshes": 33,
+    "originalSoundEffects": 10,
+    "meshTriangles": 5626,
+    "animationMethod": "Client Entity transforms: chopping, stirring, plating, wiping; rigid NPC walk, idle, seat, eat, observe and inspect poses.",
+    "effects": [
+      "pickup/place/transfer/discard",
+      "task start/cancel/resume/complete",
+      "chopping particles/steam/washing bubbles",
+      "selection ring",
+      "orders/serving/deadline warnings",
+      "mission transitions/evidence cleanup",
+      "suspicion/inspection feedback",
+      "countdown/shared pause/technical abort/final result"
+    ],
+    "liveScene": "Normal-service runtime: cooking, handoff, serving, washing, orders, countdown, closing.",
+    "frameworkAdapters": "FrameworkBootstrap accepts adapters.presentation=KitchenPresentation:GetLua(); ClientPresenter calls presentScene with authorized client-state copies. FeedbackPresenter calls presentFeedback.",
+    "contentBoundaries": [
+      "Base currently has no autonomous NPC, dangerous mission execution, evidence or inspection producer bound. Those projection/animation handlers are implemented and pure-state tested, not demonstrated gameplay.",
+      "C3/C4 combat/synchronization and restart/progression production bindings are not introduced by this presentation change.",
+      "Player locomotion uses the existing engine avatar. New tool and NPC animations are procedural, not authored skeletal AnimationClips."
+    ]
+  },
+  "validation": {
+    "presentationTests": {
+      "passed": 24,
+      "failed": 0
+    },
+    "foundationTests": {
+      "passed": 35,
+      "failed": 0
+    },
+    "luaSyntax": "all changed and new Lua sources checked without errors",
+    "sceneBindings": "read back; 33 model source wrappers, 10 audio sources and runtime/director/library/banner references present",
+    "audio": "10 original PCM16 mono 22050 Hz clips; PlayOnAwake=false; no looping",
+    "consoleErrorsAtLastEditModeRead": 0,
+    "sceneSaved": true,
+    "testPlay": "awaiting user approval; not run",
+    "nativeModelRendering": "OBJ importer and Scene native child instances present; runtime conversion/rendering unverified",
+    "multiplayerMobile": "unverified"
+  },
+  "notes": [
+    "Initial KitchenRuntimeClient merge markers were removed while preserving automatic start. Git index remains unmerged; no merge commit or publication was performed.",
+    "Unity scene serializer introduces trailing whitespace in empty YAML values; not hand-edited.",
+    "Source JSON test inputs are exact MCP read-back exports and do not read target Lua files through builtin tools."
+  ]
+}

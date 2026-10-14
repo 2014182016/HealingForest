@@ -23,7 +23,14 @@ function this.Create(dependencies)
         if not state then return false, "NOT_SYNCHRONIZED" end
         local model = { phase = state.phase, stageTime = state.stageTime, orders = state.orders,
             missions = state.missions, suspicion = state.suspicion, participants = state.participants, result = state.result }
-        return dependencies.HudView.Render(model)
+        local ok, reason = dependencies.HudView.Render(model)
+        if not ok then return ok, reason end
+        -- This receives only the already-authorized ClientStateStore projection.
+        local present = dependencies.Adapters and dependencies.Adapters.presentScene
+        if type(present) == "function" then
+            return present(dependencies.FrameworkSupport.Copy(state))
+        end
+        return ok, reason
     end
     return api
 end
