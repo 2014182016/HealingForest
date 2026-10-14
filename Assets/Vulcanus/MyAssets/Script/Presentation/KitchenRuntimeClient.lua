@@ -36,6 +36,8 @@ this.FoodChopped = __EX_VARIABLE__.worldEntity()
 this.FoodCooked = __EX_VARIABLE__.worldEntity()
 this.FoodReady = __EX_VARIABLE__.worldEntity()
 this.FoodDirty = __EX_VARIABLE__.worldEntity()
+this.ActionGauge = __EX_VARIABLE__.component.slider()
+this.ActionGaugeRoot = __EX_VARIABLE__.uiEntity()
 ---@type table|nil
 local state = nil
 ---@type table|nil
@@ -185,6 +187,8 @@ function this.OnInput(action,buttonState)
     elseif action=="AdditionalAction4" then this.Retry() end
 end
 function this.OnStart()
+    if this.ActionGaugeRoot then this.ActionGaugeRoot:SetActive(false) end
+    if this.ActionGauge then this.ActionGauge.value=0 end
     if this.PromptRoot then this.PromptRoot:SetActive(false) end
     if this.CancelRoot then this.CancelRoot:SetActive(false) end
     if this.ReadyRoot then this.ReadyRoot:SetActive(false) end
@@ -212,6 +216,20 @@ local function worldLabel(key)
     if found and label then worldLabels[key]=label; return label end
     return nil
 end
+-- Presentation only: progress never completes a server task.
+---@param task table
+---@return number, number
+local function taskProgress(task)
+    local remaining=math.max(0,task.finishAt-state.stageTime)
+    local ratio=math.max(0,math.min(1,1-remaining/math.max(task.duration,0.01)))
+    return ratio,remaining
+end
+---@param ratio number
+---@return string
+local function compactGauge(ratio)
+    local filled=math.floor(ratio*12)
+    return "<color=#8CFFD0>"..string.rep("|",filled).."</color><color=#566960>"..string.rep("|",12-filled).."</color>"
+end
 local function renderWorld(selected,distance)
     for _,key in ipairs(stationKeys) do
         local label=worldLabel(key)
@@ -235,10 +253,9 @@ local function renderWorld(selected,distance)
             local taskId=state.locks and state.locks["station:"..key]
             local task=taskId and state.tasks[taskId]
             if task and task.state=="Running" then
-                local remaining=math.max(0,task.finishAt-state.stageTime)
-                local progress=math.floor(math.max(0,math.min(1,1-remaining/task.duration))*100)
+                local progress=taskProgress(task)
                 local owner=state.participants[task.participantId]
-                detail=string.format("%s %d%% · %.1f초",owner and owner.role or "",progress,remaining)
+                detail=string.format("%s %s",owner and owner.role or "",compactGauge(progress))
                 color="FFD66B"
             end
             local prefix=""
@@ -338,6 +355,20 @@ local function renderHUD(station,distance)
     if locked and not working then hint="다른 작업이 진행 중이에요"; usable=false end
     if pending then hint="요청 확인 중 · G 재확인"; usable=false end
     if working then hint="작업 진행 중 · T 취소"; usable=false end
+    local workItem=item or (near and station.itemId and state.items[station.itemId])
+    local saved=near and usable and not working and workItem and workItem.actionProgress
+        and workItem.actionProgress["Cook:"..station.kind]
+    local resumable=saved and saved.quality==workItem.quality and saved.attemptId==workItem.attemptId
+        and saved.duration>0 and saved.elapsed>0
+    if resumable then hint="이어서 "..hint.." · 진행률 저장됨" end
+    local gaugeVisible=running and (working or resumable)
+    showUI("ActionGaugeRoot",gaugeVisible==true)
+    if this.ActionGauge then
+        local progress=0
+        if running and working then progress=taskProgress(task)
+        elseif running and resumable then progress=math.max(0,math.min(1,saved.elapsed/saved.duration)) end
+        this.ActionGauge.value=progress
+    end
     showUI("PromptRoot",near==true)
     showUI("ReadyRoot",fresh and (state.phase=="Lobby" or state.phase=="Suspended"))
     showUI("CancelRoot",running and (working or (pending~=nil and (pending.action=="Cook" or pending.autoProcess==true))))
@@ -354,10 +385,12 @@ local function renderHUD(station,distance)
     local step,_,_,tracked=objective()
     local nextAction=stepNames[step] or "재료 꺼내기"
     if step==5 and tracked and tracked.location~="Carried" then nextAction="동료 인수" end
-    if working and tracked and task.itemId==tracked.id then
-        local left=math.max(0,task.finishAt-state.stageTime)
-        nextAction=string.format("조리 중 %d%%",math.floor(math.max(0,math.min(1,1-left/math.max(task.duration,0.01)))*100))
+    if running and working then
+        local activeStation=state.stations[task.stationId]
+        local actionNames={Prep="손질 중",Cook="조리 중",Plate="플레이팅 중",Wash="설거지 중"}
+        nextAction=activeStation and actionNames[activeStation.kind] or "작업 중"
     end
+    if state.phase=="Suspended" then nextAction="일시정지" end
     if state.phase=="Lobby" then nextAction="V 준비" end
     if state.phase=="Closed" then nextAction="영업 마감" end
     if state.phase=="TechnicalAbort" then nextAction="세션 중단" end

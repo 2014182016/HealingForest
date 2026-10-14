@@ -174,7 +174,7 @@ local function initialize()
     for kind, spec in pairs(transitions) do
         local inputQuality, outputQuality = spec[1], spec[2]
         d.CookingService.RegisterRecipe({id=kind, consumptionPolicy="TransformOnComplete",
-            cancellationPolicy="PreserveInput"}, {
+            cancellationPolicy="PreserveInputAndProgress"}, {
             validate=function(s,t)
                 local p, item, station = s.participants[t.participantId], s.items[t.itemId], s.stations[t.stationId]
                 if not p or not p.connected or not item or not station then return false,"RESOURCE_MISSING" end
