@@ -110,11 +110,11 @@ local function keepPlayersInPlayArea()
             local x, y, z = position.x, position.y, position.z
             local needsSpawn = placedCharacters[id] ~= character
             if needsSpawn or y < -1 then
-                x, y, z = participant.role == "P1" and -10 or 10, 0.2, 0
+                x, y, z = participant.role == "P1" and -6.7 or 6.7, 0.2, 0
             else
                 -- Match the rectangular fence, inset by one unit.
-                z = math.max(-9, math.min(11, z))
-                local halfWidth = 20
+                z = math.max(-7.2, math.min(8.8, z))
+                local halfWidth = 13.2
                 x = math.max(-halfWidth, math.min(halfWidth, x))
                 y = math.min(2.5, y)
             end

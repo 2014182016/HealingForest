@@ -1,4 +1,4 @@
--- Fixed shared kitchen framing. Only output aspect changes the distance.
+-- Shared overhead framing balances kitchen and dining routes; forest stays outside the fit.
 ---@class KitchenTestCamera: MetaTables
 ---@type KitchenTestCamera: MetaTables
 local this = __CREATOR__.new()
@@ -19,27 +19,27 @@ local function fitPlayArea()
     local width, height = outputCamera.pixelWidth, outputCamera.pixelHeight
     if width <= 0 or height <= 0 or (width == lastWidth and height == lastHeight) then return end
     lastWidth, lastHeight = width, height
-    -- Fixed top view: pitch 65, yaw 0; fit both sides of the rectangular map.
+    -- Aligned overhead view: equal depth for kitchen and dining at the same Z.
     -- Project bounds into the camera's horizontal plane before fitting.
-    local pitch, yaw, halfFov = math.rad(65), math.rad(0), math.rad(30)
-    local aspect, distance = width / height, 25
+    local pitch, yaw, halfFov = math.rad(70), math.rad(0), math.rad(30)
+    local aspect, distance = width / height, 18.0
     local function includePoint(x, y, z)
         local right = x * math.cos(yaw) - z * math.sin(yaw)
         local forward = x * math.sin(yaw) + z * math.cos(yaw)
         local depthOffset = y * math.sin(pitch) - forward * math.cos(pitch)
-        local horizontal = math.abs(right) / (math.tan(halfFov) * aspect * 0.96)
-        local vertical = math.abs(y * math.cos(pitch) + forward * math.sin(pitch)) / (math.tan(halfFov) * 0.96)
+        local horizontal = math.abs(right) / (math.tan(halfFov) * aspect * 0.95)
+        local vertical = math.abs(y * math.cos(pitch) + forward * math.sin(pitch)) / (math.tan(halfFov) * 0.95)
         distance = math.max(distance, depthOffset + math.max(horizontal, vertical))
     end
     for _, sign in ipairs({-1,1}) do
-        for _, corner in ipairs({{21.3,-10.3},{21.3,12.3}}) do
+        for _, corner in ipairs({{13.8,-8.2},{13.8,9.2}}) do
             includePoint(sign * corner[1], 0, corner[2])
             includePoint(sign * corner[1], 1.2, corner[2])
         end
-        for _, z in ipairs({-9,11}) do
-            local halfWidth = 20 -- Rectangular fence at x = +/-21, inset by one unit.
+        for _, z in ipairs({-7.2,8.8}) do
+            local halfWidth = 13.2 -- Fit functional stations, not the forest perimeter.
             includePoint(sign * halfWidth, 0, z)
-            includePoint(sign * halfWidth, 5.5, z)
+            includePoint(sign * halfWidth, 2.2, z)
         end
     end
     camera:SetTopViewDistanceRange(distance, distance)
@@ -58,13 +58,13 @@ function this.OnStart()
     if not found or controller == nil then return end
     camera = controller
     camera:SetTarget(this.Target)
-    camera:SetTopViewAngles(65, 0)
+    camera:SetTopViewAngles(70, 0)
     camera:SetTopViewPanEnabled(false)
     camera:SetZoomSpeed(0)
     camera:SetCameraRotationSpeed(0, 0)
     camera:SetTopViewTransitionTime(0)
-    camera:SetTopViewDistanceRange(25, 25)
-    camera:SetTopViewDistance(25)
+    camera:SetTopViewDistanceRange(18, 18)
+    camera:SetTopViewDistance(18)
     fitPlayArea()
     camera:SetViewModeImmediate(sg.PlayerCameraController.ViewMode.TopView)
 end

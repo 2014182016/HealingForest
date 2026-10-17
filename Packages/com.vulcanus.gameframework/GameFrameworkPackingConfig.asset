@@ -77,18 +77,34 @@ MonoBehaviour:
     _objects:
     - {fileID: 5394475876036158141, guid: acb4b1a7116d21a4ab6ca62de863ad11, type: 3}
     - {fileID: 6465058846577760876, guid: 01bf5429166fd4849a3dbb9bfaa7dc22, type: 3}
+    - {fileID: 919132149155446097, guid: 328e0f872591e39448b09f2ad3b6b457, type: 3}
     - {fileID: 8640837776287792018, guid: 972fba8a5eca4b6b9406754c23b0f524, type: 3}
+    - {fileID: 2073645189457007609, guid: 3d9ad9974189414f918e4451bb8ec656, type: 3}
+    - {fileID: 7959287381852793939, guid: 58be748c826857b4e9e50667857d20df, type: 3}
+    - {fileID: 919132149155446097, guid: dc3d3696e0d47284dac0c3d5f5de5f05, type: 3}
+    - {fileID: 377459650960081556, guid: 3d1863bae44f484ba6f529e21f3d0e07, type: 3}
+    - {fileID: 8122251104890990323, guid: c3a8a57d3b7e4b558d21716cfa2814f9, type: 3}
+    - {fileID: 2163084708716005818, guid: 2c1f8458b0684257b29322d4a06fd048, type: 3}
     - {fileID: 6911001533700042556, guid: 04131d8e407d480c86cca9c82d648aa7, type: 3}
     - {fileID: 342671000473167650, guid: 2258fb7961dd4d9eaf5d37f5c9d69c94, type: 3}
+    - {fileID: 919132149155446097, guid: 1d46643f0b6348249aa5cd2820605767, type: 3}
     - {fileID: 1897071601837564871, guid: 3bd48f6951e05fb49a4d3fd58636536d, type: 3}
+    - {fileID: 919132149155446097, guid: 8a4fd2eae8dc9444b8e245320bef99cc, type: 3}
+    - {fileID: 4247799758127183355, guid: d88b508d8c614756ad387d598d76879b, type: 3}
     - {fileID: 9127498138703680521, guid: 2c227e3675644cca9f64827770a204fe, type: 3}
     - {fileID: 6865478300932225659, guid: 225d322bc7fe421799bf0ea170116a0a, type: 3}
     - {fileID: 6210643463170462087, guid: df99a2ac474395f4cba4123742ea0d32, type: 3}
+    - {fileID: 3259739535446744977, guid: fb45e0230006bbe4cb12d96cdd301d4e, type: 3}
     - {fileID: 6595717803320179313, guid: e3566d57f55f91d4ea7fb22232a0656b, type: 3}
+    - {fileID: 919132149155446097, guid: 9d70c8ef131cd65499237238e258d887, type: 3}
+    - {fileID: 2649974578217583941, guid: b51cd94e9a60f804abc11ba9c5248a74, type: 3}
     - {fileID: 987062817099460686, guid: d92aca93d73608a4bbf5e8ff2f66f60b, type: 3}
+    - {fileID: 919132149155446097, guid: ec3d41b439f2eb1419986017d4510ce1, type: 3}
     - {fileID: 3283000603828566928, guid: 9fc332aeaa5040be871df32b19473c52, type: 3}
     - {fileID: 3089368348247097939, guid: 3acc30f8070ed4341915faf0128ba65f, type: 3}
     - {fileID: 8140642855786960178, guid: 0009e9c8f6154b58a0b2d5a2a995ed7c, type: 3}
+    - {fileID: 3197790163808091308, guid: 4c80408f7de449149f27ec0305631c3a, type: 3}
+    - {fileID: 919132149155446097, guid: 6e7bb03659bf5e84687c06c7458137b0, type: 3}
     - {fileID: 5384685648526470705, guid: c111622b911145440be2d3002f2eb51c, type: 3}
     - {fileID: 5570699678987469285, guid: 4906b83c4020f324298cd1f515c9e898, type: 3}
     _soElements: []
@@ -158,6 +174,10 @@ MonoBehaviour:
   - guid: 025c05a46ef9ae74dae5eb6c51b1b23f
     asset: {fileID: 2100000, guid: 025c05a46ef9ae74dae5eb6c51b1b23f, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_SkyBlue_Shaodw_01.mat
+    localId: -1
+  - guid: 029948f853b74e78aad26940f2a6c38e
+    asset: {fileID: 2100000, guid: 029948f853b74e78aad26940f2a6c38e, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Pine.mat
     localId: -1
   - guid: 0299e4ce36aca474a9c9b5dbe29afeb5
     asset: {fileID: 7400000, guid: 0299e4ce36aca474a9c9b5dbe29afeb5, type: 2}
@@ -527,6 +547,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Jump_Landing.anim
     localId: -1
+  - guid: 1516e85c62038c24f8a2a405aa8e1f03
+    asset: {fileID: 2800000, guid: 1516e85c62038c24f8a2a405aa8e1f03, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_02_Mask.tga
+    localId: -1
   - guid: 158413043523c3a498fc1a326d187691
     asset: {fileID: 7400000, guid: 158413043523c3a498fc1a326d187691, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -673,6 +697,11 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 1d1d47cb22107304d80a2dc1dcfef890, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Eff_Highlight.anim
     localId: -1
+  - guid: 1d46643f0b6348249aa5cd2820605767
+    asset: {fileID: 1326192413249189590, guid: 1d46643f0b6348249aa5cd2820605767, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Prefabs/fridge_A.prefab
+    localId: -1
   - guid: 1d53d9ee29606f143b739f5976a7acfe
     asset: {fileID: 7400000, guid: 1d53d9ee29606f143b739f5976a7acfe, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -681,6 +710,11 @@ MonoBehaviour:
   - guid: 1d9f599671db8fc4589ee7c5a6cbf263
     asset: {fileID: 9100000, guid: 1d9f599671db8fc4589ee7c5a6cbf263, type: 2}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Animator/QuickSlotOpenClose.controller
+    localId: -1
+  - guid: 1da7a042966cae0468b141e9d7f2c902
+    asset: {fileID: 919132149155446097, guid: 1da7a042966cae0468b141e9d7f2c902, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Models/floor_kitchen_styleB.fbx
     localId: -1
   - guid: 1dc890b4aa740c241a9e86a6baf4a35e
     asset: {fileID: -6750239444755058063, guid: 1dc890b4aa740c241a9e86a6baf4a35e, type: 3}
@@ -699,6 +733,11 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 1df5d4f6c3c3105f7bd7277240395e12, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/Base_Cir_Half_01.png
     localId: 21300000
+  - guid: 1e1a6f6f7b46e734581e54c251cf166e
+    asset: {fileID: 2100000, guid: 1e1a6f6f7b46e734581e54c251cf166e, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Materials/Table
+      Mat.mat
+    localId: -1
   - guid: 1e65e6516c72a9e4f98255e3921f7e49
     asset: {fileID: -6750239444755058063, guid: 1e65e6516c72a9e4f98255e3921f7e49, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/ItemBomb.lua
@@ -870,6 +909,10 @@ MonoBehaviour:
     asset: {fileID: 9100000, guid: 269ee4978c5fdec14dba22c808b3c66e, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Animation/Popup_OpenClose.controller
     localId: -1
+  - guid: 26f42a97ffc511249aba377149cb29aa
+    asset: {fileID: 2800000, guid: 26f42a97ffc511249aba377149cb29aa, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Flat_Moss.png
+    localId: -1
   - guid: 271ca6a9020c0f7f70f9c5e503088fb3
     asset: {fileID: 2800000, guid: 271ca6a9020c0f7f70f9c5e503088fb3, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Base_Circle_DotLine_01.png
@@ -893,6 +936,10 @@ MonoBehaviour:
   - guid: 28278a621a3d675469ecbb43660c0daa
     asset: {fileID: -6750239444755058063, guid: 28278a621a3d675469ecbb43660c0daa, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua
+    localId: -1
+  - guid: 2865a8b3a18fe064fb430166cd60291f
+    asset: {fileID: 2800000, guid: 2865a8b3a18fe064fb430166cd60291f, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Textures/TableTex.png
     localId: -1
   - guid: 286dc4e5948d686438a6ef55d1c2d9e9
     asset: {fileID: 919132149155446097, guid: 286dc4e5948d686438a6ef55d1c2d9e9, type: 3}
@@ -940,6 +987,10 @@ MonoBehaviour:
   - guid: 2b996470a2779c944afc873d74585275
     asset: {fileID: -6750239444755058063, guid: 2b996470a2779c944afc873d74585275, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua
+    localId: -1
+  - guid: 2c1f8458b0684257b29322d4a06fd048
+    asset: {fileID: 7282894235083266110, guid: 2c1f8458b0684257b29322d4a06fd048, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Pine_S.prefab
     localId: -1
   - guid: 2c227e3675644cca9f64827770a204fe
     asset: {fileID: 6976915320113570571, guid: 2c227e3675644cca9f64827770a204fe, type: 3}
@@ -991,6 +1042,10 @@ MonoBehaviour:
   - guid: 2e0b702f7d5cafa43b41474d597bb1e0
     asset: {fileID: 4800000, guid: 2e0b702f7d5cafa43b41474d597bb1e0, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/Decal(Common)_GF.shader
+    localId: -1
+  - guid: 2ec5431790448e74fa44dd449df1271a
+    asset: {fileID: 2800000, guid: 2ec5431790448e74fa44dd449df1271a, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Grass_BroadLeaf_S_Mask.tga
     localId: -1
   - guid: 2f24d330dafc2f94b9b9ef8163181193
     asset: {fileID: -6750239444755058063, guid: 2f24d330dafc2f94b9b9ef8163181193, type: 3}
@@ -1062,6 +1117,11 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 3244c54564aeae24daa6a81b810b9d3f, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_x86.lua
     localId: -1
+  - guid: 328e0f872591e39448b09f2ad3b6b457
+    asset: {fileID: 4198185035026770765, guid: 328e0f872591e39448b09f2ad3b6b457, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Prefabs/fridge_B.prefab
+    localId: -1
   - guid: 333822b1f9adabe4e9c3fe3e6f4f6aa2
     asset: {fileID: 7400000, guid: 333822b1f9adabe4e9c3fe3e6f4f6aa2, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -1070,6 +1130,11 @@ MonoBehaviour:
   - guid: 333c27871765b074cb105344114be74c
     asset: {fileID: 11400000, guid: 333c27871765b074cb105344114be74c, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Vo_Atk_S_01.asset
+    localId: -1
+  - guid: 342ea1fcfe54b0c439533def1e2d2aff
+    asset: {fileID: 2800000, guid: 342ea1fcfe54b0c439533def1e2d2aff, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Textures/restaurantbits_extra.png
     localId: -1
   - guid: 3468893448a466a4a9addd733a3a7c0c
     asset: {fileID: 2100000, guid: 3468893448a466a4a9addd733a3a7c0c, type: 2}
@@ -1227,6 +1292,10 @@ MonoBehaviour:
     asset: {fileID: 8300000, guid: 390b413c57f89f143a1b53be8046449c, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Atk_S_04.wav
     localId: -1
+  - guid: 393102365a5044bbb74dcc3ba8811075
+    asset: {fileID: 2100000, guid: 393102365a5044bbb74dcc3ba8811075, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Bush_Round_S.mat
+    localId: -1
   - guid: 39e00f95cf45306ed0b5d83125b00a23
     asset: {fileID: 2100000, guid: 39e00f95cf45306ed0b5d83125b00a23, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Material/Particle_Transparent_Distortion_02.mat
@@ -1326,6 +1395,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Push_Start.anim
     localId: -1
+  - guid: 3d1863bae44f484ba6f529e21f3d0e07
+    asset: {fileID: 7523029280896173247, guid: 3d1863bae44f484ba6f529e21f3d0e07, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Grass_BroadLeaf_S.prefab
+    localId: -1
   - guid: 3d2e79867edd8ac46b322d4f90c6ee9e
     asset: {fileID: 11400000, guid: 3d2e79867edd8ac46b322d4f90c6ee9e, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Damage_01.asset
@@ -1346,6 +1419,10 @@ MonoBehaviour:
   - guid: 3d878c1ff17efae499d76e556bfa4e6e
     asset: {fileID: 8300000, guid: 3d878c1ff17efae499d76e556bfa4e6e, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Jump_03.wav
+    localId: -1
+  - guid: 3d9ad9974189414f918e4451bb8ec656
+    asset: {fileID: 1224084315118373967, guid: 3d9ad9974189414f918e4451bb8ec656, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Bush_Round_S.prefab
     localId: -1
   - guid: 3dedc01aa8d116445b4c698875670660
     asset: {fileID: 7400000, guid: 3dedc01aa8d116445b4c698875670660, type: 2}
@@ -1705,6 +1782,10 @@ MonoBehaviour:
     asset: {fileID: 4800000, guid: 4c6b47092edcb5143818bb3ee78de6a4, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/UVFlow.shader
     localId: -1
+  - guid: 4c80408f7de449149f27ec0305631c3a
+    asset: {fileID: 3870091399549368345, guid: 4c80408f7de449149f27ec0305631c3a, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Ground_Grass_Rect.prefab
+    localId: -1
   - guid: 4cd593c28be831441921ae4debe3aba4
     asset: {fileID: 8300000, guid: 4cd593c28be831441921ae4debe3aba4, type: 3}
     path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Countdown.wav
@@ -1828,6 +1909,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 531637e10f7959748a98610e7bceb578, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/Icon_Inventory.png
     localId: 21300000
+  - guid: 53308312a8a44a97af75ad3cb6ea4f25
+    asset: {fileID: 2100000, guid: 53308312a8a44a97af75ad3cb6ea4f25, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Grass_BroadLeaf_S.mat
+    localId: -1
   - guid: 53dd198749dc1f74e9f7f5f9774ae202
     asset: {fileID: -6750239444755058063, guid: 53dd198749dc1f74e9f7f5f9774ae202, type: 3}
     path: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua
@@ -1948,6 +2033,10 @@ MonoBehaviour:
     asset: {fileID: 8300000, guid: 57faf56450e152d4f9847154afd13d83, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Jump_01.wav
     localId: -1
+  - guid: 5806ce36d24a5d2418d0acc81e907c8a
+    asset: {fileID: 2800000, guid: 5806ce36d24a5d2418d0acc81e907c8a, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Pine_U.tga
+    localId: -1
   - guid: 5819bcb8a90795444a26ca9fe125e103
     asset: {fileID: 7400000, guid: 5819bcb8a90795444a26ca9fe125e103, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -1970,6 +2059,10 @@ MonoBehaviour:
   - guid: 588c2102794f9d84d9db12f2583b5660
     asset: {fileID: -6465566751694194690, guid: 588c2102794f9d84d9db12f2583b5660, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/FX_SoftParticles_AlphaBlend.shadergraph
+    localId: -1
+  - guid: 58be748c826857b4e9e50667857d20df
+    asset: {fileID: 5995217932752497556, guid: 58be748c826857b4e9e50667857d20df, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Walls/Wall_A_1.prefab
     localId: -1
   - guid: 5907483db6f0fd344a96440f6660b4e2
     asset: {fileID: 2100000, guid: 5907483db6f0fd344a96440f6660b4e2, type: 2}
@@ -2243,6 +2336,11 @@ MonoBehaviour:
     asset: {fileID: 11400000, guid: 64a56e27cd296a74d994a9c23076cf50, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Glide_01.asset
     localId: -1
+  - guid: 64fa8dfcb2e87474ab8e3b41f2fe2ac2
+    asset: {fileID: 919132149155446097, guid: 64fa8dfcb2e87474ab8e3b41f2fe2ac2, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Furniture/Table_1_A.fbx
+    localId: -1
   - guid: 6512e8e874f64e340b757afad9288cfe
     asset: {fileID: 12800000, guid: 6512e8e874f64e340b757afad9288cfe, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/katuri_merged.ttf
@@ -2466,6 +2564,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 6d8a8563b78c1714db50b3ead14be7f3, type: 2}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/StarItem_Use_Pointer.anim
     localId: -1
+  - guid: 6da2064371331344d81760e060743bc9
+    asset: {fileID: 2800000, guid: 6da2064371331344d81760e060743bc9, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_S_Mask.tga
+    localId: -1
   - guid: 6db6c853837e93946acf85adea9d6688
     asset: {fileID: 8300000, guid: 6db6c853837e93946acf85adea9d6688, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Jump_End.wav
@@ -2508,6 +2610,11 @@ MonoBehaviour:
   - guid: 6e7236153107f234397ec6176827ff8d
     asset: {fileID: 8300000, guid: 6e7236153107f234397ec6176827ff8d, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Glide_End_01.wav
+    localId: -1
+  - guid: 6e7bb03659bf5e84687c06c7458137b0
+    asset: {fileID: 177599525879226495, guid: 6e7bb03659bf5e84687c06c7458137b0, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Prefabs/floor_kitchen_styleB.prefab
     localId: -1
   - guid: 6eb176a23aa52e043b4d061286d20f08
     asset: {fileID: 7400000, guid: 6eb176a23aa52e043b4d061286d20f08, type: 2}
@@ -2640,6 +2747,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 73993ab7bdf0b1d44a683de6e3d4c367, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Data/ScoreData.lua
     localId: -1
+  - guid: 739b8686b89b4ecc989db0eb81df7fc5
+    asset: {fileID: 919132149155446097, guid: 739b8686b89b4ecc989db0eb81df7fc5, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Rock_Flat_Moss.fbx
+    localId: -1
   - guid: 73a6bcf3eb96e1241b9e767c773cc02a
     asset: {fileID: 4800000, guid: 73a6bcf3eb96e1241b9e767c773cc02a, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/FX_SHADER_Disslove_Color_Plus.shader
@@ -2718,6 +2829,10 @@ MonoBehaviour:
   - guid: 7640a9b793d41a7499e940b5a97902e8
     asset: {fileID: 919132149155446097, guid: 7640a9b793d41a7499e940b5a97902e8, type: 3}
     path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Chopped.obj
+    localId: -1
+  - guid: 76c0a7acd39aaef48a999d932cd4e796
+    asset: {fileID: 2800000, guid: 76c0a7acd39aaef48a999d932cd4e796, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Pine.tga
     localId: -1
   - guid: 76d9854558d8f53419a7bd6ffdd4e9c1
     asset: {fileID: 2100000, guid: 76d9854558d8f53419a7bd6ffdd4e9c1, type: 2}
@@ -2814,6 +2929,11 @@ MonoBehaviour:
     asset: {fileID: 5394475876036158141, guid: 7bb3ac79afdd9f645b44dc6588253dd4, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Network/Player_Penguin.prefab
     localId: -1
+  - guid: 7bdd35b9e42cef940bf7bd9416591db8
+    asset: {fileID: 919132149155446097, guid: 7bdd35b9e42cef940bf7bd9416591db8, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Walls/Wall_A_1.fbx
+    localId: -1
   - guid: 7c290e5dd74d6ad41b72679af0877a33
     asset: {fileID: 7400000, guid: 7c290e5dd74d6ad41b72679af0877a33, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -2907,6 +3027,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 7ee355c27fef39949b050c2c78ac4dfe, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_Spawn03.anim
+    localId: -1
+  - guid: 7f7baf187d66468c810f98b68dbe98e8
+    asset: {fileID: 919132149155446097, guid: 7f7baf187d66468c810f98b68dbe98e8, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Bush_Round_S.fbx
     localId: -1
   - guid: 7f9f8bccdb6a03542aa6e8aeed20d9bf
     asset: {fileID: -6750239444755058063, guid: 7f9f8bccdb6a03542aa6e8aeed20d9bf, type: 3}
@@ -3049,6 +3173,11 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 86586980d748dbd468fa579316b7cf51, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Core/StageResult.lua
     localId: -1
+  - guid: 868513d7f1f075c4ba929716ea04d69c
+    asset: {fileID: 2100000, guid: 868513d7f1f075c4ba929716ea04d69c, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Materials/Kitchen
+      Mat.mat
+    localId: -1
   - guid: 86a38e1cafe74f54ea33857701993fe6
     asset: {fileID: 7400000, guid: 86a38e1cafe74f54ea33857701993fe6, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3084,6 +3213,11 @@ MonoBehaviour:
     asset: {fileID: 919132149155446097, guid: 8902be31587ab6c47a2eebe3d0243301, type: 3}
     path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Tray.obj
     localId: -1
+  - guid: 89448f8cdaaf7d344b7d260350f84861
+    asset: {fileID: 919132149155446097, guid: 89448f8cdaaf7d344b7d260350f84861, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Models/fridge_B.fbx
+    localId: -1
   - guid: 894afd21353238140a845c4d99e05257
     asset: {fileID: 7400000, guid: 894afd21353238140a845c4d99e05257, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3096,6 +3230,11 @@ MonoBehaviour:
   - guid: 89a7b2c2ec19b934fb6f1c6076bc2433
     asset: {fileID: 2100000, guid: 89a7b2c2ec19b934fb6f1c6076bc2433, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_Blue.mat
+    localId: -1
+  - guid: 8a4fd2eae8dc9444b8e245320bef99cc
+    asset: {fileID: 6311746719749160365, guid: 8a4fd2eae8dc9444b8e245320bef99cc, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Prefabs/kitchencounter_straight_A.prefab
     localId: -1
   - guid: 8a648c5c2ab269f498d820a37b216726
     asset: {fileID: 11400000}
@@ -3180,6 +3319,11 @@ MonoBehaviour:
     asset: {fileID: 4900000, guid: 8d4b492f5f9ec2d4188fd38c75382040, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Data/BareSkinInfoTable_BareSkinInfoTable.bytes
     localId: -1
+  - guid: 8d61861eb942b734896869f7bc7d4902
+    asset: {fileID: 919132149155446097, guid: 8d61861eb942b734896869f7bc7d4902, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Models/kitchencounter_straight_A.fbx
+    localId: -1
   - guid: 8d699605befc6eb49ae8b347a7d9a9aa
     asset: {fileID: 7400000, guid: 8d699605befc6eb49ae8b347a7d9a9aa, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3202,6 +3346,10 @@ MonoBehaviour:
   - guid: 8ecaf6a4ebefaf62ba8b603e675e1c39
     asset: {fileID: 7400000, guid: 8ecaf6a4ebefaf62ba8b603e675e1c39, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Animation/JoyPad_Open.anim
+    localId: -1
+  - guid: 8ef4f297d90da224d8cddd4dd0ca94e9
+    asset: {fileID: 2800000, guid: 8ef4f297d90da224d8cddd4dd0ca94e9, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Flat_Moss_Mask.tga
     localId: -1
   - guid: 8f040abc17dc0704d9c079ca831fd8ed
     asset: {fileID: 8300000, guid: 8f040abc17dc0704d9c079ca831fd8ed, type: 3}
@@ -3310,13 +3458,26 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 9541ab313e834aa47825b6eb5a0bda7c, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/Handle.png
     localId: 21300000
+  - guid: 954716adf6ec5624db37ed171a9f6d10
+    asset: {fileID: 2800000, guid: 954716adf6ec5624db37ed171a9f6d10, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_02.png
+    localId: -1
   - guid: 95561ed04fcd81c41ba1c820501e88e2
     asset: {fileID: -6750239444755058063, guid: 95561ed04fcd81c41ba1c820501e88e2, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua
     localId: -1
+  - guid: 956195a427c55c947a6ef7e8e25d92c8
+    asset: {fileID: 919132149155446097, guid: 956195a427c55c947a6ef7e8e25d92c8, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Models/stove_multi.fbx
+    localId: -1
   - guid: 956c67933247801449e11c054b9a585b
     asset: {fileID: -6750239444755058063, guid: 956c67933247801449e11c054b9a585b, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Data/MobileUXData.lua
+    localId: -1
+  - guid: 959397c7eb0897540b4cc36aa1586329
+    asset: {fileID: 2800000, guid: 959397c7eb0897540b4cc36aa1586329, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Grass_BroadLeaf_S.png
     localId: -1
   - guid: 95a1cf02c76227b428b98f18445247c2
     asset: {fileID: 7400000, guid: 95a1cf02c76227b428b98f18445247c2, type: 2}
@@ -3339,6 +3500,11 @@ MonoBehaviour:
   - guid: 9602ec4b34bd48142b89be940d1f86ea
     asset: {fileID: 8457602722922684249, guid: 9602ec4b34bd48142b89be940d1f86ea, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/PenguinFigure_Default.prefab
+    localId: -1
+  - guid: 9695c80032cc9f14fb04e61cfeea7bf9
+    asset: {fileID: 919132149155446097, guid: 9695c80032cc9f14fb04e61cfeea7bf9, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Other/Floor_1_1.fbx
     localId: -1
   - guid: 96b041412092c16488eafb8b03e43d91
     asset: {fileID: 2800000, guid: 96b041412092c16488eafb8b03e43d91, type: 3}
@@ -3452,6 +3618,10 @@ MonoBehaviour:
     asset: {fileID: 4800000, guid: 9baa086e16954dc4ca763e79b1ab3a04, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/LensFlare_GF.shader
     localId: -1
+  - guid: 9bacbaa443824f209d48502891e6f390
+    asset: {fileID: 2100000, guid: 9bacbaa443824f209d48502891e6f390, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Rock_Flat_Moss.mat
+    localId: -1
   - guid: 9bca12faa91d3759f32ace1fe86aaa31
     asset: {fileID: 2800000, guid: 9bca12faa91d3759f32ace1fe86aaa31, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Base_Cir_Line_60_01.png
@@ -3469,6 +3639,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Block_Spear_Loop.anim
     localId: -1
+  - guid: 9ca8084acb30468eb8bf5e4c5fb10638
+    asset: {fileID: 919132149155446097, guid: 9ca8084acb30468eb8bf5e4c5fb10638, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Ground_Grass_Rect.fbx
+    localId: -1
   - guid: 9d0b1223d8d4a95418027c739c1d7c49
     asset: {fileID: 8300000, guid: 9d0b1223d8d4a95418027c739c1d7c49, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Damage_01.wav
@@ -3478,6 +3652,11 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_Jump_Landing_Shovel.anim
     localId: -1
+  - guid: 9d70c8ef131cd65499237238e258d887
+    asset: {fileID: 1214889209831043315, guid: 9d70c8ef131cd65499237238e258d887, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Prefabs/floor_kitchen.prefab
+    localId: -1
   - guid: 9dd2084d5bebab128039edf4cdf23415
     asset: {fileID: 2800000, guid: 9dd2084d5bebab128039edf4cdf23415, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Key_Mouse.png
@@ -3486,6 +3665,11 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 9dd2084d5bebab128039edf4cdf23415, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Key_Mouse.png
     localId: 21300000
+  - guid: 9e02788f515373147b5ea80aa05f0fa5
+    asset: {fileID: 2100000, guid: 9e02788f515373147b5ea80aa05f0fa5, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Materials/Kitchen
+      Metal Mat.mat
+    localId: -1
   - guid: 9e1a4080c85cd1f4a849796797f3788f
     asset: {fileID: 7400000, guid: 9e1a4080c85cd1f4a849796797f3788f, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3666,6 +3850,11 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Back_Bow.anim
     localId: -1
+  - guid: a6e931ed93711a141a0c7e37e0e3cb76
+    asset: {fileID: 2100000, guid: a6e931ed93711a141a0c7e37e0e3cb76, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Materials/restaurant.mat
+    localId: -1
   - guid: a70420d8b2015b64a8d77ed349b28a65
     asset: {fileID: 7400000, guid: a70420d8b2015b64a8d77ed349b28a65, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3692,6 +3881,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: a87f51fce1ee3494093911a0a4e617c5, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Wakeup.anim
+    localId: -1
+  - guid: a87f960f331b34945aab6bb877fef0ef
+    asset: {fileID: 2800000, guid: a87f960f331b34945aab6bb877fef0ef, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_S.png
     localId: -1
   - guid: a89c379b506312649b5b0d0fbcb936e9
     asset: {fileID: -6750239444755058063, guid: a89c379b506312649b5b0d0fbcb936e9, type: 3}
@@ -3915,6 +4108,10 @@ MonoBehaviour:
     asset: {fileID: 8300000, guid: b317b9518e6ae3646bcb5af63965f927, type: 3}
     path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Chop.wav
     localId: -1
+  - guid: b331e19f94f24060b96249ac172783ee
+    asset: {fileID: 919132149155446097, guid: b331e19f94f24060b96249ac172783ee, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Grass_BroadLeaf_S.fbx
+    localId: -1
   - guid: b3d94d7c60c201c48a9fee5e006cffcd
     asset: {fileID: 11400000, guid: b3d94d7c60c201c48a9fee5e006cffcd, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/DataFields/InnerAnimClip/PenguinInnerAnimDataList.asset
@@ -3930,6 +4127,14 @@ MonoBehaviour:
   - guid: b4dde8b174f98f64c9d2ee4cc517f9c7
     asset: {fileID: -6750239444755058063, guid: b4dde8b174f98f64c9d2ee4cc517f9c7, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/DragItemSlotUIScript.lua
+    localId: -1
+  - guid: b51cd94e9a60f804abc11ba9c5248a74
+    asset: {fileID: 6488275667984235992, guid: b51cd94e9a60f804abc11ba9c5248a74, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Furniture/Table_1_A.prefab
+    localId: -1
+  - guid: b52fcb8094874fb08dca5652d5105b80
+    asset: {fileID: 919132149155446097, guid: b52fcb8094874fb08dca5652d5105b80, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Birch.fbx
     localId: -1
   - guid: b537140190c1ca042b6541c2d1d86875
     asset: {fileID: -6750239444755058063, guid: b537140190c1ca042b6541c2d1d86875, type: 3}
@@ -3960,6 +4165,10 @@ MonoBehaviour:
     asset: {fileID: 2800000, guid: b5961f648b0d7dd42b8c393a08c309fc, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Texture/Party_Penguin02_Basemap.tga
     localId: -1
+  - guid: b5a47375b12c45f99af4b473d151d369
+    asset: {fileID: 2100000, guid: b5a47375b12c45f99af4b473d151d369, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Ground_Grass_Rect.mat
+    localId: -1
   - guid: b5f90abd4c5f85e49beab9afa7c2d2a8
     asset: {fileID: 11400000, guid: b5f90abd4c5f85e49beab9afa7c2d2a8, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_EmotionVo_Dash_Damage_01.asset
@@ -3988,6 +4197,10 @@ MonoBehaviour:
   - guid: b7230a27c00db2b46939fb0018e3270c
     asset: {fileID: 9100000, guid: b7230a27c00db2b46939fb0018e3270c, type: 2}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Animator/Btn_Scale_Jump.controller
+    localId: -1
+  - guid: b74016810d60bad4ea1e11cf14f0a161
+    asset: {fileID: 2800000, guid: b74016810d60bad4ea1e11cf14f0a161, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Textures/Kithcen.png
     localId: -1
   - guid: b76ab012a059805489dd4183f9b75e73
     asset: {fileID: 7400000, guid: b76ab012a059805489dd4183f9b75e73, type: 2}
@@ -4024,6 +4237,11 @@ MonoBehaviour:
   - guid: b867284791ae2c446b9534feaf1f976c
     asset: {fileID: -6750239444755058063, guid: b867284791ae2c446b9534feaf1f976c, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/AI/NpcAgent.lua
+    localId: -1
+  - guid: b8a26b1e0a0014c41bba7ad19cf30929
+    asset: {fileID: 919132149155446097, guid: b8a26b1e0a0014c41bba7ad19cf30929, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Models/floor_kitchen.fbx
     localId: -1
   - guid: b8b8dba0d647c3a41b72afdceb02263b
     asset: {fileID: 7400000, guid: b8b8dba0d647c3a41b72afdceb02263b, type: 2}
@@ -4198,6 +4416,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Volume/Lens_Flare
       3.mat
     localId: -1
+  - guid: c0039e504f52a8a43bf77a545203e30f
+    asset: {fileID: 2800000, guid: c0039e504f52a8a43bf77a545203e30f, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch_U.png
+    localId: -1
   - guid: c0262e40f2f2e4a43bc568176a1c9de5
     asset: {fileID: 8300000, guid: c0262e40f2f2e4a43bc568176a1c9de5, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Death_S_01.wav
@@ -4270,6 +4492,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: c37dd2c2465a4794487f9fe7dc3dc78e, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/FX_Light_05.png
     localId: 21300000
+  - guid: c3a8a57d3b7e4b558d21716cfa2814f9
+    asset: {fileID: 7549914640021388800, guid: c3a8a57d3b7e4b558d21716cfa2814f9, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Rock_Flat_Moss.prefab
+    localId: -1
   - guid: c3c629c46226c924c88a6a2b8400d3b2
     asset: {fileID: 7400000, guid: c3c629c46226c924c88a6a2b8400d3b2, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4279,6 +4505,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: c4552db534f43814da84efd7145ca07b, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_Down_Lava.anim
+    localId: -1
+  - guid: c4cd17e20dad4d9d95f3bcdfb39ba6d5
+    asset: {fileID: 919132149155446097, guid: c4cd17e20dad4d9d95f3bcdfb39ba6d5, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Pine_S.fbx
     localId: -1
   - guid: c55c8b3a6da819e4988090673635a92c
     asset: {fileID: 8300000, guid: c55c8b3a6da819e4988090673635a92c, type: 3}
@@ -4525,6 +4755,10 @@ MonoBehaviour:
     asset: {fileID: -9090303076838218271, guid: cf9b656f6210195479ecafc1d5c1b4e7, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Effect/VFX_GoalScorer.prefab
     localId: -1
+  - guid: d0013d0b8047490bab9e9aea0405cd5a
+    asset: {fileID: 2100000, guid: d0013d0b8047490bab9e9aea0405cd5a, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Birch.mat
+    localId: -1
   - guid: d03874d8b64c71b40b7137de5a534c42
     asset: {fileID: 7400000, guid: d03874d8b64c71b40b7137de5a534c42, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4699,9 +4933,18 @@ MonoBehaviour:
     asset: {fileID: 919132149155446097, guid: d77637a164ff7c7469c45ff6b32a41eb, type: 3}
     path: Assets/Vulcanus/MyAssets/FBX/Cube.FBX
     localId: -1
+  - guid: d8025db00c66b48419dc7197721217a5
+    asset: {fileID: 919132149155446097, guid: d8025db00c66b48419dc7197721217a5, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Models/kitchencounter_sink.fbx
+    localId: -1
   - guid: d87017df285395f4d8bfc863531ab861
     asset: {fileID: -6750239444755058063, guid: d87017df285395f4d8bfc863531ab861, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua
+    localId: -1
+  - guid: d88b508d8c614756ad387d598d76879b
+    asset: {fileID: 827036620688055038, guid: d88b508d8c614756ad387d598d76879b, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Birch.prefab
     localId: -1
   - guid: d89990370b0673146839e6c63acb8327
     asset: {fileID: 7400000, guid: d89990370b0673146839e6c63acb8327, type: 2}
@@ -4780,6 +5023,11 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/CustomForceSlot.anim
     localId: -1
+  - guid: dc3d3696e0d47284dac0c3d5f5de5f05
+    asset: {fileID: 7779269814756591433, guid: dc3d3696e0d47284dac0c3d5f5de5f05, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Prefabs/kitchencounter_sink.prefab
+    localId: -1
   - guid: dc6fd4b1a828134439495d942ee2e224
     asset: {fileID: 4800000, guid: dc6fd4b1a828134439495d942ee2e224, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/FX_SHADER_AlphaBlend_Add_Mask_0.shader
@@ -4834,6 +5082,10 @@ MonoBehaviour:
   - guid: de3e1fe3316967d4089e75925864af07
     asset: {fileID: -6750239444755058063, guid: de3e1fe3316967d4089e75925864af07, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/ItemShovelClient.lua
+    localId: -1
+  - guid: de6722b70d4e6494f8322a8047a6a6e1
+    asset: {fileID: 2800000, guid: de6722b70d4e6494f8322a8047a6a6e1, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch_N.png
     localId: -1
   - guid: de85e885e9e7671438098a96f3668c8d
     asset: {fileID: 4800000, guid: de85e885e9e7671438098a96f3668c8d, type: 3}
@@ -4890,6 +5142,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: e039640d0d976134a8a836110161b51d, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Swim_Surface.anim
+    localId: -1
+  - guid: e09bec6dadd84aefbb04a43fc03fa20f
+    asset: {fileID: 2800000, guid: e09bec6dadd84aefbb04a43fc03fa20f, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/MaskPack_00 1.png
     localId: -1
   - guid: e0f5d107e4c6b8e44b549177104e09ed
     asset: {fileID: 48371343054560254, guid: e0f5d107e4c6b8e44b549177104e09ed, type: 3}
@@ -5109,6 +5365,11 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Strafe_Right_Bow.anim
     localId: -1
+  - guid: e9e496e1291107e4eb55c0d6576dc7cc
+    asset: {fileID: 919132149155446097, guid: e9e496e1291107e4eb55c0d6576dc7cc, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Models/fridge_A.fbx
+    localId: -1
   - guid: ea84258ccf293294aadbbc4e88f29303
     asset: {fileID: 7400000, guid: ea84258ccf293294aadbbc4e88f29303, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -5134,6 +5395,11 @@ MonoBehaviour:
   - guid: ebac0a3bf4e463249a78081c5cc3abcf
     asset: {fileID: -6750239444755058063, guid: ebac0a3bf4e463249a78081c5cc3abcf, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Vector2.lua
+    localId: -1
+  - guid: ec3d41b439f2eb1419986017d4510ce1
+    asset: {fileID: 3583162097408676981, guid: ec3d41b439f2eb1419986017d4510ce1, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
+      Bits (For Unity)/Prefabs/stove_multi.prefab
     localId: -1
   - guid: ec3f6f48683eae5964a8a1eb6d646b47
     asset: {fileID: 2100000, guid: ec3f6f48683eae5964a8a1eb6d646b47, type: 2}
@@ -5236,6 +5502,10 @@ MonoBehaviour:
     asset: {fileID: 919132149155446097, guid: ee7007efb50e7974ba7ba6f5196782a8, type: 3}
     path: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ChoppingBoard.obj
     localId: -1
+  - guid: eec77b0a02094cdcbe68598be7c58ca5
+    asset: {fileID: 2100000, guid: eec77b0a02094cdcbe68598be7c58ca5, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Birch_Wood.mat
+    localId: -1
   - guid: eece41590c5d54247b96c54d6d5b4c96
     asset: {fileID: 7400000, guid: eece41590c5d54247b96c54d6d5b4c96, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -5280,6 +5550,10 @@ MonoBehaviour:
   - guid: f0d0ca55b7df3414aafaf11a39c13378
     asset: {fileID: -6750239444755058063, guid: f0d0ca55b7df3414aafaf11a39c13378, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/list.lua
+    localId: -1
+  - guid: f0fbd00dc6d69d441995ff5af3b17842
+    asset: {fileID: 2800000, guid: f0fbd00dc6d69d441995ff5af3b17842, type: 3}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch.tga
     localId: -1
   - guid: f11b6e145e4a1644daa4f1f96bc5bbd3
     asset: {fileID: 7400000, guid: f11b6e145e4a1644daa4f1f96bc5bbd3, type: 2}
@@ -5519,6 +5793,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: fb2e356428f49ab44b775a141e195f31, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/P_Gacha_Start.anim
+    localId: -1
+  - guid: fb45e0230006bbe4cb12d96cdd301d4e
+    asset: {fileID: 3976260088470430122, guid: fb45e0230006bbe4cb12d96cdd301d4e, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Other/Floor_1_1.prefab
     localId: -1
   - guid: fb5b1d68574ffcb488929e2611f65aca
     asset: {fileID: 394696009754594473, guid: fb5b1d68574ffcb488929e2611f65aca, type: 3}
