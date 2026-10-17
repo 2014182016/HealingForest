@@ -59,7 +59,7 @@ local reasons={OUT_OF_RANGE="작업대에 더 가까이 이동하세요",WORLD_N
 HANDS_FULL="손에 든 물건을 먼저 내려놓으세요",HANDS_EMPTY="소지품이 없습니다",COUNTER_FULL="인계대가 가득 찼습니다",
 COUNTER_EMPTY="인계대가 비어 있습니다",WRONG_INGREDIENT="재료 단계를 확인하세요: 채소 → 손질 → 조리 → 플레이팅",
 USER_CANCELLED="재료를 보존하고 취소했습니다",CANCELLED_BEFORE_START="작업 시작 전 취소했습니다",
-RESOURCE_BUSY="다른 작업이 사용 중입니다",PLAYER_BUSY="진행 중인 작업을 끝내거나 T로 취소하세요",
+RESOURCE_BUSY="다른 작업이 사용 중입니다",PLAYER_BUSY="진행 중인 작업이 있습니다",
 NEED_READY_FOOD="플레이팅한 수프가 필요합니다",WASH_DIRTY_PLATE="더러운 접시는 설거지대로 가져가세요",
 SESSION_NOT_ACTIVE="두 플레이어 스폰 후 자동으로 시작합니다",RESOURCE_VERSION_CONFLICT="상태가 바뀌었습니다. 확인 후 다시 눌러주세요"}
 local function nearest()
@@ -115,7 +115,7 @@ __CLIENT_CALL__(this,sg.Type.string,sg.Type.string)
 function this.Snapshot(payload,result) apply(payload,result,false) end
 local function send(c)
     if not state or elapsed-lastSnapshot>3 then notice="서버 상태 재확인 중"; return end
-    if pending then notice="이전 요청 결과 확인 중 (G: 같은 요청 재전송)"; return end
+    if pending then notice="이전 요청 결과 확인 중"; return end
     sequence=sequence+1
     c.sessionId=state.sessionId; c.epoch=state.epoch; c.commandId=sequence
     pending=c; lastCommand=c
@@ -140,7 +140,7 @@ end
 function this.Interact()
     if not state then notice="서버 연결 대기"; return end
     local station,distance=nearest()
-    if not station or distance>station.range then notice="작업대 가까이에서 F를 누르세요"; return end
+    if not station or distance>station.range then notice="작업대 가까이로 이동하세요"; return end
     local p=state.participants[state.participantId]
     local itemId=p.slots[1] or p.slots["1"]
     local item=itemId and state.items[itemId]
@@ -228,42 +228,33 @@ local function compactGauge(ratio)
     local filled=math.floor(ratio*12)
     return "<color=#8CFFD0>"..string.rep("|",filled).."</color><color=#566960>"..string.rep("|",12-filled).."</color>"
 end
-local function renderWorld(selected,distance)
+local function renderWorld()
     for _,key in ipairs(stationKeys) do
         local label=worldLabel(key)
         local station=state and state.stations[key]
-        if label and station then
-            local detail,color="대기","FFFFFF"
-            if station.kind=="Supply" then detail="채소 꺼내기"
-            elseif needs[station.kind] then
-                local food=station.itemId and state.items[station.itemId]
-                detail=food and ((qualities[food.quality] or food.quality).." · 작업대 위") or "비어 있음 · 음식 놓기"
-            elseif station.kind=="Pass" then
-                local food=station.itemId and state.items[station.itemId]
-                detail=food and ((qualities[food.quality] or food.quality).." · 인수 대기") or "비어 있음 · 음식 놓기"
-                if food then color="8CFFD0" end
-            elseif station.kind=="Table" then
-                local order=state.orders[key]
-                detail=order and ({Active="수프 주문 · 서빙",Served="서빙 완료 · 접시 회수",Washing="접시 설거지 대기"})[order.state] or "주문 없음"
-                if order and order.state=="Served" then color="8CFFD0" end
-            elseif station.kind=="Trash" then detail="소지 음식 폐기"
-            elseif station.kind=="Observe" then detail="식탁 "..key:sub(-1).."에서 서빙" end
+        local progress=nil
+        local fresh=state~=nil and elapsed-lastSnapshot<=3
+        if station and fresh and (state.phase=="Running" or state.phase=="Suspended") then
             local taskId=state.locks and state.locks["station:"..key]
             local task=taskId and state.tasks[taskId]
             if task and task.state=="Running" then
-                local progress=taskProgress(task)
-                local owner=state.participants[task.participantId]
-                detail=string.format("%s %s",owner and owner.role or "",compactGauge(progress))
-                color="FFD66B"
+                progress=taskProgress(task)
+            else
+                local food=station.itemId and state.items[station.itemId]
+                local required={Prep="Raw",Cook="Chopped",Plate="Cooked",Wash="Dirty"}
+                local saved=food and food.actionProgress and food.actionProgress["Cook:"..station.kind]
+                if food and food.location==key and food.ownerId==nil and food.quality==required[station.kind]
+                    and saved and saved.quality==food.quality and saved.attemptId==food.attemptId
+                    and saved.duration>0 and saved.elapsed>0 then
+                    progress=math.max(0,math.min(1,saved.elapsed/saved.duration))
+                end
             end
-            local prefix=""
-            if elapsed-lastSnapshot>3 then detail="상태 수신 대기"; color="AAAAAA"
-            elseif state.phase~="Running" then detail=state.phase=="Lobby" and "자동 시작 대기" or "현재 이용 중지"; color="AAAAAA"
-            elseif selected and selected.id==key and distance<=station.range then
-                prefix="[F] "; color="FFD66B"
-            end
-            label.text="<color=#"..color.."><b>"..prefix..station.label.."</b>\n"..detail.."</color>"
-        elseif label then label.text=key.."\n서버 연결 대기" end
+        end
+        if label then
+            label.text=progress~=nil and (compactGauge(progress).." "..tostring(math.floor(progress*100)).."%") or ""
+        end
+        local ref=this["Status"..key]
+        if ref then ref:SetActive(label~=nil and progress~=nil) end
     end
 end
 -- Derive all remaining steps from one actual soup, never combine different items.
@@ -359,19 +350,13 @@ local function renderHUD(station,distance)
     local resumable=saved and saved.quality==workItem.quality and saved.attemptId==workItem.attemptId
         and saved.duration>0 and saved.elapsed>0
     if resumable then hint="이어서 "..hint.." · 진행률 저장됨" end
-    local gaugeVisible=running and (working or resumable)
-    showUI("ActionGaugeRoot",gaugeVisible==true)
-    if this.ActionGauge then
-        local progress=0
-        if running and working then progress=taskProgress(task)
-        elseif running and resumable then progress=math.max(0,math.min(1,saved.elapsed/saved.duration)) end
-        this.ActionGauge.value=progress
-    end
-    showUI("PromptRoot",near==true)
-    showUI("CancelRoot",running and (working or (pending~=nil and (pending.action=="Cook" or pending.autoProcess==true))))
+    showUI("ActionGaugeRoot",false)
+    if this.ActionGauge then this.ActionGauge.value=0 end
+    showUI("PromptRoot",false)
+    showUI("CancelRoot",false)
     if this.InteractButton then this.InteractButton.interactable=near and usable and not pending and not working or false end
     if this.CancelButton then this.CancelButton.interactable=running and (working or (pending~=nil and (pending.action=="Cook" or pending.autoProcess==true))) or false end
-    setText(this.PromptLabel,near and ("<b>"..(usable and "[ F ]  " or "")..station.label.."</b>\n<size=18>"..hint.."</size>") or "")
+    setText(this.PromptLabel,"")
     if not state then
         setText(this.Label,"<b>채소 수프</b>\n<size=15>연결 대기</size>\n<size=15><color=#927046>보상 확인 중</color></size>")
         setText(this.TimerLabel,"<size=15>남은 시간</size>\n<size=42><b>--:--</b></size>")
@@ -488,7 +473,7 @@ function this.OnUpdate(dt)
     end
     poll=0
     local station,distance=nearest()
-    renderWorld(station,distance)
+    renderWorld()
     renderHUD(station,distance)
 end
 function this.OnDestroy()

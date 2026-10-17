@@ -237,6 +237,8 @@ local function initialize()
                 local p, item, station = s.participants[t.participantId], s.items[t.itemId], s.stations[t.stationId]
                 if not p or not p.connected or not item or not station then return false,"RESOURCE_MISSING" end
                 if p.slots[1] ~= nil or item.ownerId ~= nil or station.itemId ~= item.id or item.location ~= t.stationId or item.quality ~= inputQuality then return false,"WRONG_INGREDIENT" end
+                -- Stove heat continues at any distance; interact checks reach before starting.
+                if t.recipeId == "Cook" and station.kind == "Cook" then return true end
                 return reach(t.participantId,t.stationId,1.4)
             end,
             complete=function(s,t)
