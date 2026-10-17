@@ -54,6 +54,19 @@ function this.Create(dependencies)
             for i,recipe in ipairs(stage.recipePool) do if recipe==v.replace then stage.recipePool[i]=v.recipeId end end
             stage.supplies=copy(v.supplies);stage.variant=variant
         end
+        -- One ingredient per physical display; recipe selection never changes its contents.
+        local displays,tokens={},{}
+        for _,group in ipairs({"SupplyA","SupplyB"}) do
+            for _,token in ipairs(stage.supplies[group] or {}) do
+                if not tokens[token] then
+                    tokens[token]=true
+                    displays[#displays+1]=token
+                end
+            end
+        end
+        local physical={}
+        for i,token in ipairs(displays) do physical["Supply"..string.char(64+i)]={token} end
+        stage.supplies=physical
         return stage
     end
     function api.Validate(stage,recipes)
@@ -67,7 +80,7 @@ function this.Create(dependencies)
         local operations=dependencies.RecipeData.Operations()
         local supplied,available={},{}
         for id,list in pairs(stage.supplies) do
-            if id~="SupplyA" and id~="SupplyB" then return false,"UNKNOWN_SUPPLY_STATION" end
+            if not ({SupplyA=true,SupplyB=true,SupplyC=true,SupplyD=true,SupplyE=true,SupplyF=true,SupplyG=true})[id] then return false,"UNKNOWN_SUPPLY_STATION" end
             if not dense(list) or #list==0 then return false,"EMPTY_SUPPLY" end
             local seen={}
             for _,token in ipairs(list) do

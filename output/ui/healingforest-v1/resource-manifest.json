@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "status": "art-source-sheets; not sliced sprites or integrated UI prefabs",
+  "reference": "https://assetstore.unity.com/packages/2d/gui/tycoon-guipack-321976",
+  "style": "original cozy forest restaurant; ivory, sage, peach, brown outlines",
+  "textPolicy": "Korean labels, quantities, names, timers and progress values must be rendered separately at runtime",
+  "generator": "built-in image_gen",
+  "panels": {
+    "file": "hf-ui-panels-source.png",
+    "order": "visual rows, left to right; NOT exact uniform slicing grid",
+    "items": [
+      "modal_panel",
+      "order_card",
+      "header_ribbon",
+      "speech_bubble",
+      "button_normal",
+      "button_pressed",
+      "button_selected",
+      "button_disabled",
+      "button_secondary",
+      "button_danger",
+      "button_circle",
+      "joystick_ring",
+      "progress_track",
+      "progress_fill",
+      "inventory_slot",
+      "completion_badge"
+    ]
+  },
+  "icons": {
+    "file": "hf-ui-icons-source.png",
+    "order": "visual rows, left to right; inspect actual bounds before slicing",
+    "items": [
+      "chef",
+      "serve",
+      "soup",
+      "prep",
+      "cook",
+      "plate",
+      "carrot",
+      "mushroom",
+      "tomato",
+      "lettuce",
+      "bread",
+      "fry",
+      "timer",
+      "suspicion",
+      "clue",
+      "handoff",
+      "danger",
+      "cleanup",
+      "ping",
+      "confirm",
+      "close",
+      "lock",
+      "settings",
+      "pause",
+      "sound",
+      "disconnect",
+      "coop",
+      "retry",
+      "trophy",
+      "star",
+      "orders",
+      "evidence",
+      "leaf",
+      "arrow",
+      "unseen",
+      "interact"
+    ]
+  },
+  "uiMapping": {
+    "주문·레시피": [
+      "order_card",
+      "orders",
+      "soup",
+      "carrot",
+      "mushroom",
+      "tomato",
+      "prep",
+      "cook",
+      "plate",
+      "progress_track",
+      "progress_fill"
+    ],
+    "시간·의심도": [
+      "timer",
+      "suspicion",
+      "danger",
+      "progress_track",
+      "progress_fill"
+    ],
+    "P1·P2 역할": [
+      "chef",
+      "serve",
+      "coop"
+    ],
+    "소지품·상호작용": [
+      "inventory_slot",
+      "interact",
+      "button_circle"
+    ],
+    "작업·손님": [
+      "speech_bubble",
+      "timer",
+      "serve",
+      "progress_track",
+      "progress_fill"
+    ],
+    "동료 핑": [
+      "ping",
+      "arrow"
+    ],
+    "후보·타겟 정보": [
+      "modal_panel",
+      "clue",
+      "unseen"
+    ],
+    "C2 단계·인계": [
+      "chef",
+      "handoff",
+      "serve",
+      "cleanup",
+      "confirm",
+      "lock"
+    ],
+    "위험 실행 확인": [
+      "modal_panel",
+      "danger",
+      "button_danger",
+      "button_secondary"
+    ],
+    "증거 수습": [
+      "evidence",
+      "cleanup",
+      "progress_track"
+    ],
+    "시작·준비": [
+      "modal_panel",
+      "header_ribbon",
+      "coop",
+      "confirm",
+      "button_normal"
+    ],
+    "연결 중단": [
+      "modal_panel",
+      "disconnect",
+      "pause",
+      "retry"
+    ],
+    "설정": [
+      "modal_panel",
+      "settings",
+      "sound",
+      "close"
+    ],
+    "결과": [
+      "modal_panel",
+      "completion_badge",
+      "trophy",
+      "star",
+      "retry"
+    ]
+  },
+  "remaining": [
+    "개별 스프라이트 경계 지정 및 분리; 일부 객체는 균등 셀 경계를 넘으므로 자동 격자 분할 금지",
+    "반투명 테두리와 여백 검사; 작은 아이콘 가독성 확인",
+    "동일 버튼 상태별 크기와 패딩 정규화",
+    "패널과 버튼 9-slice 경계 설정 및 확대 테스트",
+    "한국어 폰트·텍스트, 동적 수치, 대상 초상은 별도 리소스/렌더링",
+    "최종 레시피 확정 후 메뉴별 완성 음식 아이콘 추가; 현재 완성 음식은 수프",
+    "ZammySmith UI 연결, 화면비·터치·실기기 테스트"
+  ]
+}

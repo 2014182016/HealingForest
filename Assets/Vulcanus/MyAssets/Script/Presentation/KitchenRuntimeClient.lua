@@ -50,6 +50,25 @@ this.KitchenTakeLabel = __EX_VARIABLE__.component.text()
 this.KitchenCancel = __EX_VARIABLE__.component.button()
 this.KitchenCancelLabel = __EX_VARIABLE__.component.text()
 this.RecipeDetails = __EX_VARIABLE__.component.text()
+-- Append UI references; preserve all existing serialized expose positions.
+this.Order2 = __EX_VARIABLE__.component.text()
+this.Order3 = __EX_VARIABLE__.component.text()
+this.Order4 = __EX_VARIABLE__.component.text()
+this.MenuRoot = __EX_VARIABLE__.uiEntity()
+this.IngredientRoot = __EX_VARIABLE__.uiEntity()
+this.CancelActionRoot = __EX_VARIABLE__.uiEntity()
+this.PreviewRoot = __EX_VARIABLE__.worldEntity()
+this.SuppliesRoot = __EX_VARIABLE__.worldEntity()
+this.CrateLibrary = __EX_VARIABLE__.worldEntity()
+this.OrderIcon1 = __EX_VARIABLE__.uiGameObject()
+this.OrderIcon2 = __EX_VARIABLE__.uiGameObject()
+this.OrderIcon3 = __EX_VARIABLE__.uiGameObject()
+this.OrderIcon4 = __EX_VARIABLE__.uiGameObject()
+this.IconStew = __EX_VARIABLE__.asset.texture2D()
+this.IconSteak = __EX_VARIABLE__.asset.texture2D()
+this.IconDessert = __EX_VARIABLE__.asset.texture2D()
+this.IconBurger = __EX_VARIABLE__.asset.texture2D()
+this.IconPizza = __EX_VARIABLE__.asset.texture2D()
 ---@type table|nil
 local state = nil
 ---@type table|nil
@@ -66,7 +85,7 @@ local sequence, elapsed, poll, lastSnapshot = 0, 0, 0, 0
 local rewardToastUntil, rewardToastGold = 0, 0
 local notice = "서버 연결 중 · 서로 다른 사용자 2명이 필요합니다"
 local reasons={OUT_OF_RANGE="작업대에 더 가까이 이동하세요",WORLD_NOT_READY="캐릭터 준비 대기",
-HANDS_FULL="소지품을 먼저 내려놓으세요",HANDS_EMPTY="소지품이 없습니다",HANDS_NOT_EMPTY="손을 비워 주세요",
+OUTSIDE_COOKING_FLOOR="바닥에서 내려놓아 주세요",GROUND_ITEM_MISSING="동료가 먼저 집었어요",HANDS_FULL="소지품을 먼저 내려놓으세요",HANDS_EMPTY="소지품이 없습니다",HANDS_NOT_EMPTY="손을 비워 주세요",
 COUNTER_FULL="작업대가 가득 찼습니다",COUNTER_EMPTY="작업대가 비었습니다",STATION_FULL="작업대가 가득 찼습니다",STATION_EMPTY="작업대가 비었습니다",
 WRONG_INGREDIENT="재료와 작업대를 확인하세요",WRONG_INGREDIENTS="메뉴·재료·조리 단계를 확인하세요",
 WRONG_OR_UNREADY_FOOD="주문과 다른 음식이거나 미완성입니다",MENU_NOT_AVAILABLE="현재 스테이지의 메뉴가 아닙니다",
@@ -87,6 +106,20 @@ local function nearest()
         if station.kind~="Observe" and value<=station.range and
             (value<usableDistance or (value==usableDistance and usable and station.id<usable.id)) then
             usable,usableDistance=station,value
+        end
+    end
+    local participant=state.participants[state.participantId]
+    if participant and not (participant.slots[1] or participant.slots["1"]) then
+        for id,food in pairs(state.items) do
+            local point=food.groundPosition
+            if food.location=="Ground" and not food.ownerId and point then
+                local value=math.sqrt((p.x-point.x)^2+(p.z-point.z)^2)
+                if value<=1.6 and (value<usableDistance or (value==usableDistance and usable and id<(usable.itemId or usable.id))) then
+                    usable={id="Ground",kind="Ground",label=food.label or "음식",x=point.x,y=point.y,z=point.z,
+                        range=1.6,itemId=id,itemIds={id}}
+                    usableDistance=value
+                end
+            end
         end
     end
     if usable then return usable,usableDistance end
@@ -113,6 +146,9 @@ local function apply(payload,resultPayload,hello)
             rewardToastGold=reward.gold; rewardToastUntil=elapsed+2.5
         end
         state=value
+    end
+    if state and value.revision==state.revision and value.metadata.actorViews then
+        state.metadata.actorViews=value.metadata.actorViews
     end
     local valid,result=pcall(json.decode,resultPayload)
     if valid and type(result)=="table" and pending and result.sessionId==state.sessionId
@@ -157,32 +193,9 @@ function this.Cancel()
         send({action="CancelTask",taskId=taskId,expectedVersions={}})
     end
 end
-local recipeIndex,ingredientIndex=1,1
-local function recipeSelected()
-    local menu=state and state.metadata.stage.recipePool or {}
-    if recipeIndex>#menu then recipeIndex=1 end
-    local id=menu[recipeIndex]
-    return id and state.metadata.recipes[id]
-end
 local function contains(list,value)
     for _,v in ipairs(list or {}) do if v==value then return true end end
     return false
-end
-local function supplyOptions(station)
-    local recipe=recipeSelected();local options={}
-    for _,token in ipairs(recipe and recipe.ingredients or {}) do
-        if not station or station.kind~="Supply" or contains(station.ingredients,token) then options[#options+1]=token end
-    end
-    if ingredientIndex>#options then ingredientIndex=1 end
-    return options
-end
-function this.NextRecipe()
-    if not state then return end
-    recipeIndex=recipeIndex%#state.metadata.stage.recipePool+1;ingredientIndex=1
-end
-function this.NextIngredient()
-    local station=nearest();local options=supplyOptions(station)
-    if #options>0 then ingredientIndex=ingredientIndex%#options+1 end
 end
 local function stationItems(station)
     return station.itemIds or (station.itemId and {station.itemId} or {})
@@ -206,10 +219,23 @@ local function matchingStep(station,extra,partial)
         end
     end
 end
+local function floorCommand(action,item)
+    if not state or not item then return end
+    local p=state.participants[state.participantId]
+    send({action=action,targetId="Ground",itemId=item.id,itemVersion=item.version,expectedVersions={
+        {collection="participants",id=p.id,version=p.version},
+        {collection="items",id=item.id,version=item.version}}})
+end
 local function interaction(forcePickup)
     if not state then notice="서버 연결 대기";return end
     local station,distance=nearest()
-    if not station or distance>station.range then notice="작업대 가까이로 이동하세요";return end
+    if not station or distance>station.range then
+        local p=state.participants[state.participantId];local held=p.slots[1] or p.slots["1"]
+        if held and not forcePickup then floorCommand("Drop",state.items[held])
+        else notice="음식이나 작업대로 이동하세요" end
+        return
+    end
+    if station.kind=="Ground" then floorCommand("Pickup",state.items[station.itemId]);return end
     local p=state.participants[state.participantId];local held=p.slots[1] or p.slots["1"]
     local item=held and state.items[held];local ids=stationItems(station)
     local versions={{collection="participants",id=p.id,version=p.version},{collection="stations",id=station.id,version=station.version}}
@@ -231,13 +257,18 @@ local function interaction(forcePickup)
     if action=="Cook" then itemId=ids[1]
     elseif action=="Pickup" and station.kind~="Supply" then itemId=ids[#ids] end
     local commandItem=itemId and state.items[itemId]
-    local recipe=recipeSelected();local options=supplyOptions(station)
     send({action=action,autoProcess=action=="Drop",targetId=station.id,itemId=itemId,
-        itemVersion=commandItem and commandItem.version,recipeId=recipe and recipe.id,ingredientId=options[ingredientIndex],
+        itemVersion=commandItem and commandItem.version,
         orderId=order and order.id,orderVersion=order and order.version,expectedVersions=versions})
 end
 function this.Interact() interaction(false) end
-function this.Take() interaction(true) end
+function this.Take()
+    if not state then return end
+    local p=state.participants[state.participantId]
+    local held=p.slots[1] or p.slots["1"]
+    if held then floorCommand("Drop",state.items[held]);return end
+    interaction(true)
+end
 function this.Retry()
     local command=pending or lastCommand
     if not state or not command or not this.Server then return end
@@ -261,12 +292,13 @@ function this.OnStart()
     if this.PromptRoot then this.PromptRoot:SetActive(false) end
     if this.CancelRoot then this.CancelRoot:SetActive(false) end
     if this.ReadyRoot then this.ReadyRoot:SetActive(false) end
+    if this.MenuRoot then this.MenuRoot:SetActive(false) end
+    if this.IngredientRoot then this.IngredientRoot:SetActive(false) end
+    if this.PreviewRoot then this.PreviewRoot:SetActive(false) end
     input=this.serviceApi.inputService
     input.OnButtonAction:AddListener(this.OnInput)
     if this.InteractButton then this.InteractButton.onClick:AddListener(this.Interact) end
     if this.CancelButton then this.CancelButton.onClick:AddListener(this.Cancel) end
-    if this.RecipeSelect then this.RecipeSelect.onClick:AddListener(this.NextRecipe) end
-    if this.IngredientSelect then this.IngredientSelect.onClick:AddListener(this.NextIngredient) end
     if this.KitchenUse then this.KitchenUse.onClick:AddListener(this.Interact) end
     if this.KitchenTake then this.KitchenTake.onClick:AddListener(this.Take) end
     if this.KitchenCancel then this.KitchenCancel.onClick:AddListener(this.Cancel) end
@@ -355,10 +387,10 @@ end
 ---@param item table|nil
 ---@return string, boolean
 local function actionHint(station,item)
-    if not station then return "작업대로 이동",false end
+    if not station then return item and "바닥에 놓기" or "이동",item~=nil end
+    if station.kind=="Ground" then return "집기",true end
     if station.kind=="Supply" then
-        local options=supplyOptions(station);local token=options[ingredientIndex]
-        return item and "소지품을 먼저 내려놓기" or (token and (state.metadata.ingredients[token].." 꺼내기") or "이 재료통에는 선택 메뉴의 재료가 없어요"),not item and token~=nil
+        return item and "음식을 내려놓을 곳으로 이동" or "아래 소지품 칸에서 재료 집기",false
     end
     if station.kind=="Trash" then return "소지 음식 폐기",item~=nil end
     if station.kind=="Table" then
@@ -367,7 +399,7 @@ local function actionHint(station,item)
             local usable=order and order.state=="Active" and item.quality=="Ready" and item.recipeId==order.recipeId
             return usable and (recipe.label.." 서빙") or "주문 메뉴와 완성 여부 확인",usable==true
         end
-        return order and order.state=="Served" and "접시 회수" or "완성 음식을 가져오세요",order and order.state=="Served"
+        return order and order.state=="Served" and "소지품 칸에서 접시 회수" or "완성 음식을 가져오세요",false
     end
     if station.kind=="Wash" then return "접시 씻기",(item and item.quality=="Dirty" and not station.itemId) or (not item and station.itemId~=nil) end
     if station.operations then
@@ -379,13 +411,52 @@ local function actionHint(station,item)
             return step and (step.label.." 시작") or (usable and "재료 내려놓기" or "다른 재료 또는 작업대가 필요해요"),usable
         end
         if step then return step.label.." 시작",true end
-        return #ids>0 and "음식 꺼내기" or "재료를 가져오세요",#ids>0
+        return #ids>0 and "소지품 칸에서 음식 집기" or "재료를 가져오세요",false
     end
     return "작업대로 이동",false
 end
----@param station table|nil
----@param distance number
+local hiddenSystemUI={}
+local function hideUnusedControls()
+    -- These exact Scene controls are separate from the movement joystick.
+    for _,name in ipairs({"Btn_Action_Jump","Btn_Action_Dash","QuickSlotBarUI","HF_MissionPicture"}) do
+        local refs=hiddenSystemUI[name]
+        if not refs or #refs==0 then
+            refs=this.serviceApi.uiService:FindAll(name);hiddenSystemUI[name]=refs
+        end
+        for _,ref in ipairs(refs or {}) do ref:SetActive(false) end
+    end
+end
+local function clockText(seconds)
+    seconds=math.max(0,math.ceil(seconds))
+    return string.format("%02d:%02d",math.floor(seconds/60),seconds%60)
+end
+local function orderText(order,index,fresh)
+    if not order then return "T"..index.."  --:--" end
+    local recipe=state.metadata.recipes[order.recipeId]
+    local progress=({Served="서빙 완료 · 접시 회수",Washing="접시 세척 중"})[order.state]
+    if not progress then
+        local stepIndex=0
+        for _,food in pairs(state.items) do
+            if food.orderId==order.id and food.recipeId==order.recipeId and food.location~="Consumed" and food.location~="Discarded" then
+                if food.quality=="Ready" then stepIndex=math.max(stepIndex,#recipe.steps) end
+                for i,step in ipairs(recipe.steps) do if food.stepId==step.id then stepIndex=math.max(stepIndex,i) end end
+            end
+        end
+        progress=stepIndex==#recipe.steps and "완성 · 서빙 대기" or (stepIndex>0 and ("조리 "..stepIndex.."/"..#recipe.steps) or "조리 대기")
+        for _,task in pairs(state.tasks) do
+            if task.recipeId==order.recipeId and state.items[task.itemId] and state.items[task.itemId].orderId==order.id and task.state=="Running" then
+                local ratio=taskProgress(task)
+                progress=(task.label or "조리 중").." "..math.floor(ratio*100).."%";break
+            end
+        end
+    end
+    local remaining=math.max(0,(order.deadline or state.metadata.stage.duration)-state.stageTime)
+    local status=({Served="회수",Washing="세척"})[order.state] or
+        (progress:find("완성",1,true) and "완성" or (progress:match("(%d+)%%") and progress:match("(%d+)%%").."%" or "대기"))
+    return "<b>T"..index.."</b>  "..(fresh and clockText(remaining) or "--:--").."\n<size=11>"..recipe.label.." · "..status.."</size>"
+end
 local function renderHUD(station,distance)
+    hideUnusedControls()
     local fresh=state~=nil and elapsed-lastSnapshot<=3
     local running=fresh and state.phase=="Running"
     local p=state and state.participants[state.participantId];local item=p and heldItem(p)
@@ -395,58 +466,64 @@ local function renderHUD(station,distance)
     local hint,usable=actionHint(near and station or nil,item)
     local equipmentId=near and state.locks["station:"..station.id]
     local equipment=equipmentId and state.tasks[equipmentId]
-    local cancelTask=working and task or (equipment and equipment.participantId==p.id and equipment)
+    local cancelTask=working and task or nil
+    if equipment and equipment.participantId==p.id then cancelTask=equipment end
     if equipment then hint=equipment.label or "조리 중";usable=false end
     if working then hint=task.label or "작업 중";usable=false end
     if pending then hint="요청 확인 중";usable=false end
-    -- Removed keyboard callouts and character HUD progress stay hidden.
     showUI("ActionGaugeRoot",false);showUI("PromptRoot",false);showUI("CancelRoot",false)
-    if this.ActionGauge then this.ActionGauge.value=0 end
-    setText(this.PromptLabel,"")
-    if this.KitchenUse then this.KitchenUse.interactable=near and usable and not pending and not working or false end
-    if this.KitchenTake then this.KitchenTake.interactable=near and not item and not working and not pending and not equipment and #stationItems(station)>0 or false end
+    showUI("MenuRoot",false);showUI("IngredientRoot",false)
+    showUI("CancelActionRoot",running and cancelTask~=nil)
+    if this.KitchenUse then this.KitchenUse.interactable=running and usable and not pending and not working or false end
+    local canTake=near and not item and not working and not pending and not equipment and
+        (station.kind=="Supply" or #stationItems(station)>0 or (station.kind=="Table" and state.orders[station.id] and state.orders[station.id].state=="Served"))
+    if this.KitchenTake then this.KitchenTake.interactable=running and not working and not pending and (item~=nil or canTake) or false end
     if this.KitchenCancel then this.KitchenCancel.interactable=running and cancelTask~=nil or false end
-    setText(this.KitchenUseLabel,hint);setText(this.KitchenTakeLabel,"꺼내기");setText(this.KitchenCancelLabel,"작업 취소")
-    if not state then
-        setText(this.Label,"<b>주방 연결 대기</b>");setText(this.TimerLabel,"--:--")
-        setText(this.GoldLabel,"-- G");setText(this.RecipeDetails,"메뉴 불러오는 중");return
+    setText(this.KitchenUseLabel,hint=="집기" and "집기" or (usable and hint or "상호작용"))
+    setText(this.KitchenCancelLabel,"취소")
+    local heldText="<size=14>소지품 · 빈손</size>\n<b>재료 진열대로 이동</b>"
+    if item then
+        local quality=({Raw="준비 전",Chopped="손질·준비 완료",Cooked="조리 완료",Ready="서빙 가능",Dirty="세척 필요"})[item.quality] or item.quality
+        local recipe=state.metadata.recipes[item.recipeId]
+        heldText="<size=14>"..(item.missionId and "임무 음식" or "일반 음식").." · "..quality.."</size>\n<b>"..(item.label or "음식").."</b>".."<size=12> · 눌러서 바닥에 놓기</size>"
+    elseif canTake then
+        local ids=stationItems(station);local food=state.items[ids[#ids]]
+        local name=station.kind=="Supply" and state.metadata.ingredients[station.ingredients[1]] or (food and food.label or "접시")
+        heldText="<size=14>소지품 · 빈손</size>\n<b>"..name.." 집기</b>"
     end
-    local recipe=recipeSelected();local stage=state.metadata.stage
-    local options=supplyOptions(station);local ingredient=options[ingredientIndex]
-    setText(this.RecipeSelectLabel,"메뉴: "..recipe.label.."  ›")
-    setText(this.IngredientSelectLabel,"재료: "..(ingredient and state.metadata.ingredients[ingredient] or "다른 재료통 이용").."  ›")
-    local status=running and (item and ("소지: "..(item.label or item.quality)) or "손이 비어 있어요") or
-        (({Lobby="동료 스폰 대기",Suspended="일시정지",Closed="영업 마감",TechnicalAbort="세션 중단"})[state.phase] or state.phase)
+    setText(this.KitchenTakeLabel,heldText)
+    if not state then
+        setText(this.Label,"<b>플레이어 연결 중</b>");setText(this.TimerLabel,"--:--")
+        setText(this.GoldLabel,"미션 골드\n-- G")
+        for _,label in ipairs({this.RecipeDetails,this.Order2,this.Order3,this.Order4}) do setText(label,"--:--") end
+        return
+    end
+    local connected=0;for id,other in pairs(state.participants) do if id~=p.id and other.connected then connected=connected+1 end end
+    local status=running and "영업 중" or (({Lobby="동료 입장 대기",Suspended="일시정지",Closed="영업 마감",TechnicalAbort="연결 중단"})[state.phase] or state.phase)
     if state.phase=="Lobby" and state.metadata.startCountdown then status="시작까지 "..state.metadata.startCountdown.."초" end
     if not fresh then status="서버 연결 확인 중" end
-    if elapsed<noticeUntil then status=notice end
-    setText(this.Label,"<b>"..tostring(stage.id)..". "..stage.label.."</b>\n<size=15>"..status.."</size>")
-    local names={};for token,label in pairs(state.metadata.ingredients) do names[token]=label end
-    for _,step in ipairs(recipe.steps) do names[step.output]=step.outputLabel end
-    local lines={"<b>"..recipe.label.."</b>  +"..tostring(state.metadata.recipeGold[recipe.id]).." G"}
-    for _,step in ipairs(recipe.steps) do
-        local inputs={};for token,count in pairs(step.inputs) do inputs[#inputs+1]=(names[token] or token)..(count>1 and ("×"..count) or "") end
-        table.sort(inputs)
-        local workplaces={}
-        for id,s in pairs(state.stations) do if contains(s.operations,step.operation) then workplaces[#workplaces+1]=s.label end end
-        table.sort(workplaces)
-        lines[#lines+1]="<b>"..step.label.."</b> · "..step.seconds.."초"..(step.mode=="Automatic" and " · 자동" or "")
-        lines[#lines+1]="<size=13>"..table.concat(inputs," + ").." → "..step.outputLabel.."\n"..table.concat(workplaces," / ").."</size>"
+    local specialty=p.role=="P1" and "임무 음식 준비" or "인계·위험 실행"
+    setText(this.Label,"<b>"..p.role.." · "..specialty.."</b>\n<size=14>동료 "..(connected>0 and "연결됨" or "대기 중").."  |  "..status.."</size>")
+    local labels={this.RecipeDetails,this.Order2,this.Order3,this.Order4}
+    for i,id in ipairs(state.metadata.stage.orderTables) do
+        local order=state.orders[id]
+        setText(labels[i],orderText(order,i,fresh))
+        local icon=this["OrderIcon"..i]
+        if icon then
+            local ok,raw=icon:GetComponentByType(typeof(sg.UI.RawImage))
+            local recipe=order and state.metadata.recipes[order.recipeId]
+            local family=recipe and recipe.visualFamily or "Stew"
+            if order and order.recipeId:find("Burger") then family="Burger"
+            elseif order and order.recipeId:find("Pizza") then family="Pizza" end
+            if ok and raw then raw.texture=this["Icon"..family] or this.IconStew end
+        end
     end
-    lines[#lines+1]="<b>주문</b>"
-    for _,id in ipairs(stage.orderTables) do
-        local order=state.orders[id];local menu=order and state.metadata.recipes[order.recipeId]
-        if menu then lines[#lines+1]="<size=14>"..state.stations[id].label..": "..menu.label.." · "..(({Active="대기",Served="회수",Washing="설거지"})[order.state] or order.state).."</size>" end
-    end
-    if near then
-        local contents={}
-        for _,id in ipairs(stationItems(station)) do contents[#contents+1]=state.items[id].label or state.items[id].quality end
-        lines[#lines+1]="<size=14>"..station.label..": "..(#contents>0 and table.concat(contents," + ") or "비어 있음").."</size>"
-    end
-    setText(this.RecipeDetails,table.concat(lines,"\n"))
-    local seconds=math.max(0,math.ceil(stage.duration-state.stageTime))
-    setText(this.TimerLabel,"<size=15>남은 시간</size>\n<size=42><b>"..string.format("%02d:%02d",math.floor(seconds/60),seconds%60).."</b></size>")
-    setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=30><b>"..state.metadata.gold.." G</b></size>")
+    local remaining=math.max(0,state.metadata.stage.duration-state.stageTime)
+    local warning=running and remaining<=30
+    setText(this.TimerLabel,"<size=14>"..(warning and "마감 임박" or "영업 시간").."</size>\n<size=34><b>"..
+        (warning and "<color=#BA472D>" or "")..clockText(remaining)..(warning and "</color>" or "").."</b></size>")
+    setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=28><b>"..string.format("%.0f",state.metadata.gold).." G</b></size>")
+    if elapsed<noticeUntil and notice:find("Rejected",1,true) then setText(this.KitchenTakeLabel,"<size=14>"..notice.."</size>") end
 end
 -- Authorized read-only snapshot for the local presentation companion.
 function this.GetPresentationState()
@@ -458,10 +535,16 @@ end
 local foodVisuals = {}
 local function updateFoodVisuals()
     if not state then return end
-    local characters = {}
-    for _, player in ipairs(this.serviceApi.playerService:GetPlayers()) do
-        if player.character then characters[tostring(player.userId)] = player.character end
+    local characters,byConnection={},{}
+    local service=this.serviceApi.playerService
+    for _,player in ipairs(service:GetPlayers()) do
+        if player.character then byConnection[tostring(player.id)]=player.character end
     end
+    for actorId,view in pairs(state.metadata.actorViews or {}) do
+        characters[actorId]=byConnection[tostring(view.connectionId)]
+    end
+    local localPlayer=service.localPlayer
+    if localPlayer and localPlayer.character then characters[state.participantId]=localPlayer.character end
     local wanted = {}
     for id, food in pairs(state.items) do
         if food.location ~= "Consumed" and food.location ~= "Discarded" then wanted[id] = food end
@@ -482,9 +565,20 @@ local function updateFoodVisuals()
         local character = food.ownerId and characters[food.ownerId]
         if character then
             local p, forward = character.position, character.forward
-            position = sg.Vector3.New(p.x+forward.x*0.7,p.y+0.85,p.z+forward.z*0.7)
+            position = sg.Vector3.New(p.x+forward.x*0.7,p.y+1.65,p.z+forward.z*0.7)
             rotation = character.rotation
-        elseif not food.ownerId then
+        elseif food.ownerId then
+            local pose=(state.metadata.actorViews or {})[food.ownerId]
+            if pose and pose.position and pose.forward and pose.rotation then
+                local p,f,r=pose.position,pose.forward,pose.rotation
+                position=sg.Vector3.New(p.x+f.x*.7,p.y+1.65,p.z+f.z*.7)
+                rotation=sg.Quaternion.New(r.x,r.y,r.z,r.w)
+            end
+        elseif food.location=="Ground" and food.groundPosition then
+            local p=food.groundPosition
+            position=sg.Vector3.New(p.x,p.y+.16,p.z)
+            rotation=sg.Quaternion.New(0,0,0,1)
+        else
             local station = state.stations[food.location]
             if station then
                 local index=1
@@ -514,10 +608,32 @@ local function updateFoodVisuals()
         elseif view then view.entity:SetActive(false) end
     end
 end
+local supplyVisuals={}
+local crateKinds={Vegetables="carrots",Meat="steak",DessertBase="buns",Bun="buns",Patty="steak",
+    Cheese="cheese",Dough="dough",Sauce="tomatoes",Pepperoni="pepperoni",Potato="potatoes",Mushroom="mushrooms",
+    Greens="lettuce",Cup="buns",Cream="buns",Topping="buns"}
+local function updateSupplyVisuals()
+    if not state then return end
+    for _,key in ipairs({"SupplyA","SupplyB","SupplyC","SupplyD","SupplyE","SupplyF","SupplyG"}) do
+        local station=state.stations[key]
+        if this.SuppliesRoot then
+            local root=this.SuppliesRoot:Find("HF_Display_"..key)
+            if root then root:SetActive(station~=nil) end
+        end
+        if station and not supplyVisuals[key] and this.CrateLibrary then
+            local source=this.CrateLibrary:Find("HF_Crate_"..(crateKinds[station.ingredients[1]] or "carrots"))
+            if source then
+                local entity=this.serviceApi.world:Instantiate(source,sg.Vector3.New(station.x,station.y+.04,station.z),sg.Quaternion.New(0,0,0,1))
+                if entity then entity:SetActive(true);supplyVisuals[key]=entity end
+            end
+        end
+    end
+end
 ---@param dt number
 function this.OnUpdate(dt)
     elapsed=elapsed+dt; poll=poll+dt
     updateFoodVisuals()
+    updateSupplyVisuals()
     if poll<0.2 then return end
     if this.Server and math.floor(elapsed)~=math.floor(elapsed-poll) then
         this.scriptObject:CallServer(this.Server,state and "Poll" or "Hello")
@@ -531,8 +647,6 @@ function this.OnDestroy()
     if input then input.OnButtonAction:RemoveListener(this.OnInput) end
     if this.InteractButton then this.InteractButton.onClick:RemoveListener(this.Interact) end
     if this.CancelButton then this.CancelButton.onClick:RemoveListener(this.Cancel) end
-    if this.RecipeSelect then this.RecipeSelect.onClick:RemoveListener(this.NextRecipe) end
-    if this.IngredientSelect then this.IngredientSelect.onClick:RemoveListener(this.NextIngredient) end
     if this.KitchenUse then this.KitchenUse.onClick:RemoveListener(this.Interact) end
     if this.KitchenTake then this.KitchenTake.onClick:RemoveListener(this.Take) end
     if this.KitchenCancel then this.KitchenCancel.onClick:RemoveListener(this.Cancel) end

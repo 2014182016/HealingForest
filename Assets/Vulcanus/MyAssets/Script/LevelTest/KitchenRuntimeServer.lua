@@ -44,6 +44,12 @@ this.RecipeDataFactory = __EX_VARIABLE__.serverScript()
 this.StageDataFactory = __EX_VARIABLE__.serverScript()
 this.StageId = __EX_VARIABLE__.string("1"):group("Stage"):tooltip("1..6. Applies on next session.")
 this.StageVariant = __EX_VARIABLE__.string(""):group("Stage"):tooltip("Stage 6: empty or Burger.")
+-- Additional physical ingredient displays, appended for serialized compatibility.
+this.SupplyC = __EX_VARIABLE__.worldEntity()
+this.SupplyD = __EX_VARIABLE__.worldEntity()
+this.SupplyE = __EX_VARIABLE__.worldEntity()
+this.SupplyF = __EX_VARIABLE__.worldEntity()
+this.SupplyG = __EX_VARIABLE__.worldEntity()
 ---@type table|nil
 local d = nil
 local connections, users, heartbeats = {}, {}, {}
@@ -76,8 +82,13 @@ function this.OnDestroy()
     end
 end
 local stationDefs = {
-    {"SupplyA", "재료통 A", "Supply"},
-    {"SupplyB", "재료통 B", "Supply"},
+    {"SupplyA", "재료 진열대 A", "Supply"},
+    {"SupplyB", "재료 진열대 B", "Supply"},
+    {"SupplyC", "재료 진열대 C", "Supply"},
+    {"SupplyD", "재료 진열대 D", "Supply"},
+    {"SupplyE", "재료 진열대 E", "Supply"},
+    {"SupplyF", "재료 진열대 F", "Supply"},
+    {"SupplyG", "재료 진열대 G", "Supply"},
     {"Prep", "손질대", "Prep"},
     {"Stove", "화구", "Cook"},
     {"Plate", "플레이팅", "Plate"},
@@ -138,7 +149,8 @@ local function reach(id, targetId, range)
     if target == nil then local other = playerObject(targetId); target = other and other.character end
     if p == nil or p.character == nil or target == nil then return false, "WORLD_NOT_READY" end
     local a, b = p.character.position, target.position
-    local radius = this[targetId] and 1.35 or 0
+    local station=d and d.StateStore.Read().stations[targetId]
+    local radius = station and station.kind=="Supply" and .7 or (this[targetId] and 1.35 or 0)
     return (a.x-b.x)^2 + (a.z-b.z)^2 <= (range+radius)^2 and math.abs(a.y-b.y) < 3, "OUT_OF_RANGE"
 end
 local function response(ok, reason, taskId)
@@ -227,10 +239,12 @@ local function initialize()
         s.metadata.mode="NormalServiceTest";s.metadata.served=0
         s.metadata.gold=0;s.metadata.completedServiceMissions=0;s.metadata.serviceMissionRewards={}
         for _,spec in ipairs(stationDefs) do
-            local ref=this[spec[1]]
-            if not ref then return false,"STATION_REFERENCE_MISSING:"..spec[1] end
-            local p=ref.position
-            s.stations[spec[1]]={id=spec[1],label=spec[2],kind=spec[3],version=1,x=p.x,y=p.y,z=p.z,range=2.75}
+            if spec[3]~="Supply" or stage.supplies[spec[1]] then
+                local ref=this[spec[1]]
+                if not ref then return false,"STATION_REFERENCE_MISSING:"..spec[1] end
+                local p=ref.position
+                s.stations[spec[1]]={id=spec[1],label=spec[2],kind=spec[3],version=1,x=p.x,y=p.y,z=p.z,range=spec[3]=="Supply" and 2.1 or 2.75}
+            end
         end
         return true
     end)
@@ -256,7 +270,39 @@ local function initialize()
         for _,v in ipairs(c.expectedVersions or {}) do if v.collection==collection and v.id==id then return true end end
         return false
     end
+    local function groundAction(id,c)
+        local state=d.StateStore.Read()
+        local p=state.participants[id]
+        if not p or not hasVersion(c,"participants",id) or not hasVersion(c,"items",c.itemId) then return response(false,"VERSIONS_REQUIRED") end
+        local player=playerObject(id);local character=player and player.character
+        if not character then return response(false,"WORLD_NOT_READY") end
+        local pos=character.position
+        if pos.x < -13.2 or pos.x > 13.2 or pos.z < -7.2 or pos.z > 8.8 or pos.y > .8 or pos.y < -.2 then
+            return response(false,"OUTSIDE_COOKING_FLOOR")
+        end
+        local ok,why=d.StateStore.Commit(nil,function(s)
+            local owner=s.participants[id];local food=s.items[c.itemId]
+            if not food or food.missionId then return false,"INVALID_GROUND_ITEM" end
+            if owner.taskId or s.locks["item:"..food.id] then return false,"RESOURCE_BUSY" end
+            if c.action=="Drop" then
+                if owner.slots[1]~=food.id or food.ownerId~=id or food.location~="Carried" then return false,"ITEM_NOT_OWNED" end
+                -- Derive location from the authoritative character, never client coordinates.
+                food.groundPosition={x=pos.x,y=0,z=pos.z}
+                food.ownerId=nil;food.slot=nil;food.location="Ground"
+                food.lastDepositor=nil;owner.slots[1]=nil
+            elseif c.action=="Pickup" then
+                if owner.slots[1] then return false,"HANDS_NOT_EMPTY" end
+                local point=food.groundPosition
+                if food.ownerId or food.location~="Ground" or not point then return false,"GROUND_ITEM_MISSING" end
+                if (point.x-pos.x)^2+(point.z-pos.z)^2>1.6^2 then return false,"OUT_OF_RANGE" end
+                owner.slots[1]=food.id;food.ownerId=id;food.slot=1;food.location="Carried";food.groundPosition=nil
+            else return false,"INVALID_ACTION" end
+            d.StateStore.Bump(food);d.StateStore.Bump(owner);return true
+        end)
+        return response(ok,why)
+    end
     local function interact(id,c)
+        if c.targetId=="Ground" then return groundAction(id,c) end
         local s=d.StateStore.Read();local p,station=s.participants[id],s.stations[c.targetId]
         if not station or not p or not hasVersion(c,"stations",c.targetId) or not hasVersion(c,"participants",id) then return response(false,"VERSIONS_REQUIRED") end
         local near,whyNear=reach(id,c.targetId,1.4);if not near then return response(false,whyNear) end
@@ -396,6 +442,22 @@ local function send(id, result, hello)
     local served=0
     for _, item in pairs(state.items) do if item.quality=="Ready" and item.location=="Consumed" then served=served+1 end end
     state.metadata.served=served
+    -- Account IDs stay authoritative; rendering resolves the current connection ID.
+    -- Include a pose fallback while a remote Character is not available on a client.
+    state.metadata.actorViews={}
+    for actorId in pairs(state.participants) do
+        local player=playerObject(actorId);local character=player and player.character
+        if player then
+            local view={connectionId=player.id}
+            if character then
+                local position,forward,rotation=character.position,character.forward,character.rotation
+                view.position={x=position.x,y=position.y,z=position.z}
+                view.forward={x=forward.x,y=forward.y,z=forward.z}
+                view.rotation={x=rotation.x,y=rotation.y,z=rotation.z,w=rotation.w}
+            end
+            state.metadata.actorViews[actorId]=view
+        end
+    end
     state.epoch=p.epoch; state.participantId=id
     this.scriptObject:CallOwner(this.Client,connections[id],hello and "Welcome" or "Snapshot",json.encode(state),json.encode(result or {}))
 end
@@ -437,6 +499,7 @@ function this.Command(payload)
         .." revision="..before.revision.."->"..after.revision.." items="..itemCount.." locks="..lockCount
         .." "..table.concat(slots,",").." gold="..tostring(after.metadata.gold))
     send(id,result,false)
+    for otherId in pairs(connections) do if otherId~=id then send(otherId,nil,false) end end
 end
 __SERVER_CALL__(this)
 function this.Poll()

@@ -165,7 +165,7 @@ end
 function this.GetFoodSource(recipeId,quality,visualFamily)
     if not initialize() then return nil end
     local key=director.FoodKey(recipeId,quality,visualFamily)
-    return key and source(key)
+    return key and (source("Pickup"..key) or source(key))
 end
 local function updateCharacters()
     characters={}

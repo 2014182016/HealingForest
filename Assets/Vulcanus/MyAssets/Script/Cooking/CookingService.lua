@@ -144,7 +144,10 @@ function this.Create(dependencies)
                 station.label=spec.label;station.operations=support.Copy(spec.operations);station.capacity=spec.capacity
                 station.itemIds={};dependencies.StateStore.Bump(station)
             end
-            for id,list in pairs(stage.supplies) do state.stations[id].ingredients=support.Copy(list) end
+            for id,list in pairs(stage.supplies) do
+                state.stations[id].ingredients=support.Copy(list)
+                state.stations[id].label=rawNames[list[1]].." 진열대"
+            end
             for i,id in ipairs(stage.orderTables) do
                 state.orders[id]={id=id,tableId=id,recipeId=stage.recipePool[(i-1)%#stage.recipePool+1],
                     state="Active",deadline=stage.duration,version=1}
@@ -161,16 +164,53 @@ function this.Create(dependencies)
         dependencies.StateStore.Bump(order)
         return true
     end
+    -- Prefer unfinished orders; physical supplies are never reserved or exhausted.
+    local function rawCount(recipe,token,wanted)
+        if token==wanted then return 1 end
+        for _,step in ipairs(recipe.steps) do
+            if step.output==token then
+                local total=0
+                for input,count in pairs(step.inputs) do total=total+count*rawCount(recipe,input,wanted) end
+                return total
+            end
+        end
+        return 0
+    end
+    local function supplyOrder(state,token)
+        local fallbackRecipe,fallbackOrder
+        for _,orderId in ipairs(stage.orderTables) do
+            local order=state.orders[orderId]
+            local recipe=order and recipes[order.recipeId]
+            if order and order.state=="Active" and recipe and contains(recipe.ingredients,token) then
+                fallbackRecipe=fallbackRecipe or recipe;fallbackOrder=fallbackOrder or orderId
+                local existing=0
+                for _,food in pairs(state.items) do
+                    if food.orderId==orderId and food.recipeId==recipe.id and not food.missionId
+                        and food.location~="Consumed" and food.location~="Discarded" then
+                        existing=existing+rawCount(recipe,food.token,token)
+                    end
+                end
+                if existing<rawCount(recipe,recipe.finalToken,token) then return recipe,orderId end
+            end
+        end
+        if fallbackRecipe then return fallbackRecipe,fallbackOrder end
+        for _,recipeId in ipairs(stage.recipePool) do
+            local recipe=recipes[recipeId]
+            if contains(recipe.ingredients,token) then return recipe,nil end
+        end
+        return nil
+    end
     function api.Supply(participantId,command)
         return dependencies.StateStore.Commit(nil,function(state)
             local station=state.stations[command.targetId];local p=state.participants[participantId]
-            local recipe=recipes and recipes[command.recipeId]
             if not station or station.kind~="Supply" or not p or p.slots[1] or p.taskId then return false,"HANDS_NOT_EMPTY" end
-            if not recipe then return false,"MENU_NOT_AVAILABLE" end
-            if not contains(station.ingredients,command.ingredientId) or not contains(recipe.ingredients,command.ingredientId) then return false,"INGREDIENT_NOT_SUPPLIED" end
+            local token=station.ingredients and station.ingredients[1]
+            if not token then return false,"INGREDIENT_NOT_SUPPLIED" end
+            local recipe,orderId=supplyOrder(state,token)
+            if not recipe then return false,"INGREDIENT_NOT_SUPPLIED" end
             local id=dependencies.ActionTaskService.MakeId(participantId,command.epoch,command.commandId)..":food"
             if state.items[id] then return false,"ITEM_ALREADY_EXISTS" end
-            state.items[id]={id=id,kind="Food",recipeId=recipe.id,token=command.ingredientId,label=rawNames[command.ingredientId],
+            state.items[id]={id=id,kind="Food",recipeId=recipe.id,orderId=orderId,token=token,label=rawNames[token],
                 visualFamily=recipe.visualFamily,quality="Raw",ownerId=participantId,slot=1,location="Carried",version=1}
             p.slots[1]=id;dependencies.StateStore.Bump(p)
             return true

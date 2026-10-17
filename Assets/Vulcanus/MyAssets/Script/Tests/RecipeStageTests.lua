@@ -22,7 +22,7 @@ function this.Create()
             local stage,stageError=r.StageData.Get(stageId,variant);expect(stage~=nil,stageError)
             local recipes=r.RecipeData.Builtins();if edit then edit(stage,recipes) end
             expect(r.StateStore.Commit(nil,function(s)
-                for _,id in ipairs({"SupplyA","SupplyB","Prep","Stove","Plate","PassNorth","PassSouth","Table1","Table2","Table3","Table4"}) do
+                for _,id in ipairs({"SupplyA","SupplyB","SupplyC","SupplyD","SupplyE","SupplyF","SupplyG","Prep","Stove","Plate","PassNorth","PassSouth","Table1","Table2","Table3","Table4"}) do
                     s.stations[id]={id=id,version=1,kind=(id:sub(1,6)=="Supply" and "Supply") or (id:sub(1,4)=="Pass" and "Pass") or "Work"}
                 end
                 return true
@@ -37,6 +37,13 @@ function this.Create()
             end
             r.command=command
             r.supply=function(recipeId,token,who)
+                -- A recipe test arranges the order queue explicitly; production has no menu selector.
+                expect(r.StateStore.Commit(nil,function(s)
+                    for _,order in pairs(s.orders) do
+                        order.state=order.recipeId==recipeId and "Active" or "FixturePaused"
+                    end
+                    return true
+                end))
                 who=who or "chef";local target
                 for id,list in pairs(stage.supplies) do if contains(list,token) then target=id;break end end
                 local c=command("Pickup",target,who);c.recipeId=recipeId;c.ingredientId=token
@@ -120,9 +127,10 @@ function this.Create()
         end)
         check("stage menu and per-supply ingredient restrictions are enforced",function()
             local r=setup(1);local c=r.command("Pickup","SupplyA");c.recipeId="Burger";c.ingredientId="Patty"
-            assert(not r.CookingService.Supply("chef",c))
+            expect(r.CookingService.Supply("chef",c))
+            local s=r.StateStore.Read();local food=s.items[s.participants.chef.slots[1]]
+            assert(food.token=="Vegetables" and food.recipeId=="ForestStew","physical display must ignore spoofed selection")
             c.recipeId="Dessert";c.ingredientId="DessertBase";assert(not r.CookingService.Supply("chef",c))
-            assert(next(r.StateStore.Read().items)==nil)
         end)
         check("automatic heat frees operator and finishes away while carrying another ingredient",function()
             local r=setup(1);r.supply("Steak","Meat")
@@ -152,9 +160,13 @@ function this.Create()
         end)
         check("wrong quantities, raw inputs, mixed recipes and occupied station cannot consume food",function()
             local r=setup(2);r.supply("Burger","Bun");r.work("Drop","Plate")
-            r.supply("Burger","Bun");local before=r.StateStore.Read()
-            local ok=r.CookingService.Work("chef",r.command("Drop","Plate"));assert(not ok)
-            assert(r.FrameworkSupport.Equal(before,r.StateStore.Read()))
+            local before=r.StateStore.Read()
+            local target;for id,list in pairs(before.metadata.stage.supplies) do if list[1]=="Bun" then target=id end end
+            local c=r.command("Pickup",target);expect(r.CookingService.Supply("chef",c))
+            local after=r.StateStore.Read()
+            assert(after.items[after.participants.chef.slots[1]].token=="Bun")
+            local drop=r.command("Drop","Plate");drop.itemId=after.participants.chef.slots[1]
+            assert(not r.CookingService.Work("chef",drop),"two buns must not satisfy one-bun assembly")
             local q=setup(2);q.supply("Burger","Patty");local task=q.work("Drop","Stove")
             q.supply("Cheeseburger","Cheese");assert(not q.CookingService.Work("chef",q.command("Drop","Stove")))
             assert(q.StateStore.Read().tasks[task].state=="Running")
@@ -218,6 +230,35 @@ function this.Create()
             bad=r.FrameworkSupport.Copy(recipes.Steak)
             table.insert(bad.steps,2,{id="other",label="other",operation="Pot",seconds=1,mode="Automatic",inputs={Meat=1},output="otherMeat",outputLabel="other",quality="Cooked"})
             bad.steps[3].inputs.otherMeat=1;assert(not r.RecipeData.Validate(bad))
+        end)
+        check("all stages expose one fixed ingredient at each physical display",function()
+            for id=1,6 do
+                local r,stage=setup(id);local seen={}
+                for _,tokens in pairs(stage.supplies) do assert(#tokens==1 and not seen[tokens[1]]);seen[tokens[1]]=true end
+            end
+        end)
+        check("supplies stay unlimited with raw, cooked and unserved ready food in field",function()
+            local r=setup(1);local first=r.supply("Steak","Meat");r.work("Drop","Stove");r.tick(5)
+            r.work("Pickup","Stove");r.work("Drop","Plate");r.tick(1)
+            r.work("Pickup","Plate");r.work("Drop","PassNorth")
+            local second=r.supply("Steak","Meat","runner")
+            assert(first~=second and r.StateStore.Read().items[first].quality=="Ready")
+            for index=1,12 do
+                expect(r.StateStore.Commit(nil,function(s)
+                    local p=s.participants.runner;local item=s.items[p.slots[1]]
+                    item.location="Ground";item.ownerId=nil;item.slot=nil;item.groundPosition={x=index*.1,y=0,z=0}
+                    p.slots[1]=nil;r.StateStore.Bump(p);r.StateStore.Bump(item);return true
+                end))
+                assert(r.supply("Steak","Meat","runner")~=second)
+            end
+        end)
+        check("supplies also work while every matching customer is eating",function()
+            local r=setup(1)
+            expect(r.StateStore.Commit(nil,function(s) for _,order in pairs(s.orders) do order.state="Served" end;return true end))
+            local s=r.StateStore.Read();local target
+            for id,list in pairs(s.metadata.stage.supplies) do if list[1]=="Meat" then target=id end end
+            expect(r.CookingService.Supply("chef",r.command("Pickup",target)))
+            s=r.StateStore.Read();assert(s.items[s.participants.chef.slots[1]].token=="Meat")
         end)
         return report
     end

@@ -19,7 +19,7 @@ function this.Create()
         end
         local function instance(name)
             local builder={};builder.group=function(self) return self end;builder.tooltip=builder.group
-            local ex=setmetatable({component=setmetatable({},{__index=function() return function() return nil end end})},
+            local ex=setmetatable({asset=setmetatable({},{__index=function() return function() return nil end end}),component=setmetatable({},{__index=function() return function() return nil end end})},
                 {__index=function() return function() return builder end end})
             local json={encode=copy,decode=function(v) if type(v)=="table" then return copy(v) end;if v=="{}" then return {} end;error("fake JSON input") end}
             local env=setmetatable({__CREATOR__={new=function() return {} end},__EX_VARIABLE__=ex,
@@ -51,7 +51,7 @@ function this.Create()
                 server[name.."Factory"]={GetLua=function() return {Create=function(deps) registry=deps;return f.Create(deps) end} end}
             end
             server.StageId=tostring(stageId);server.StageVariant="";server.RecipeGoldJson="{}"
-            local stationIds={"SupplyA","SupplyB","Prep","Stove","Plate","PassNorth","PassSouth","Table1","Table2","Table3","Table4","Wash","Trash","Chair1","Chair2","Chair3","Chair4"}
+            local stationIds={"SupplyA","SupplyB","SupplyC","SupplyD","SupplyE","SupplyF","SupplyG","Prep","Stove","Plate","PassNorth","PassSouth","Table1","Table2","Table3","Table4","Wash","Trash","Chair1","Chair2","Chair3","Chair4"}
             for i,id in ipairs(stationIds) do server[id]={position={x=(i-1)%6*5-15,y=0,z=math.floor((i-1)/6)*5-5}} end
             server.Client={}
             server.serviceApi={playerService=apiPlayer}
@@ -63,13 +63,28 @@ function this.Create()
             for _,p in ipairs(players) do
                 local client=instance("KitchenRuntimeClient")
                 -- All exposed references are overwritten, as Unity injection does.
-                for _,key in ipairs({"Server","Label","InteractButton","ReadyButton","CancelButton","PromptLabel","PromptRoot","ReadyRoot","CancelRoot","TimerLabel","GoldLabel","FoodRaw","FoodChopped","FoodCooked","FoodReady","FoodDirty","ActionGauge","ActionGaugeRoot","Presentation","RecipeSelect","RecipeSelectLabel","IngredientSelect","IngredientSelectLabel","KitchenUse","KitchenUseLabel","KitchenTake","KitchenTakeLabel","KitchenCancel","KitchenCancelLabel","RecipeDetails"}) do client[key]=nil end
+                for _,key in ipairs({"Server","Label","InteractButton","ReadyButton","CancelButton","PromptLabel","PromptRoot","ReadyRoot","CancelRoot","TimerLabel","GoldLabel","FoodRaw","FoodChopped","FoodCooked","FoodReady","FoodDirty","ActionGauge","ActionGaugeRoot","Presentation","RecipeSelect","RecipeSelectLabel","IngredientSelect","IngredientSelectLabel","KitchenUse","KitchenUseLabel","KitchenTake","KitchenTakeLabel","KitchenCancel","KitchenCancelLabel","RecipeDetails","Order2","Order3","Order4","MenuRoot","IngredientRoot","CancelActionRoot","PreviewRoot","SuppliesRoot","CrateLibrary","OrderIcon1","OrderIcon2","OrderIcon3","OrderIcon4","IconStew","IconSteak","IconDessert","IconBurger","IconPizza"}) do client[key]=nil end
                 client.Server={}
-                client.serviceApi={playerService={localPlayer=p,GetPlayers=function()return players end},inputService={OnButtonAction=event()}}
+                client.serviceApi={playerService={localPlayer=p,GetPlayers=function()
+                    local list={}
+                    for _,remote in ipairs(players) do
+                        list[#list+1]={id=remote.id,userId=remote==p and p.userId or "unavailable",character=remote.character}
+                    end
+                    return list
+                end},inputService={OnButtonAction=event()},uiService={FindAll=function()return {} end}}
+                client.testVisuals={}
+                client.serviceApi.world={Instantiate=function(_,source,position,rotation)
+                    local view={position=copy(position),rotation=copy(rotation),quality=source.quality}
+                    view.SetActive=function(self,on)self.active=on end
+                    view.SetTransform=function(self,pos,rot)self.position=copy(pos);self.rotation=copy(rot) end
+                    view.Destroy=function(self)self.destroyed=true end
+                    client.testVisuals[#client.testVisuals+1]=view;return view
+                end}
+                for _,quality in ipairs({"Raw","Chopped","Cooked","Ready","Dirty"}) do client["Food"..quality]={quality=quality} end
                 client.scriptObject={Log=function()end,CallServer=function(_,_,method,payload) server.callerPlayer=p;server[method](payload) end}
-                for _,key in ipairs({"Label","TimerLabel","GoldLabel","PromptLabel","RecipeSelectLabel","IngredientSelectLabel","KitchenUseLabel","KitchenTakeLabel","KitchenCancelLabel","RecipeDetails"}) do client[key]={text=""} end
+                for _,key in ipairs({"Label","TimerLabel","GoldLabel","PromptLabel","RecipeSelectLabel","IngredientSelectLabel","KitchenUseLabel","KitchenTakeLabel","KitchenCancelLabel","RecipeDetails","Order2","Order3","Order4"}) do client[key]={text=""} end
                 for _,key in ipairs({"RecipeSelect","IngredientSelect","KitchenUse","KitchenTake","KitchenCancel"}) do client[key]={onClick=event()} end
-                for _,key in ipairs({"PromptRoot","CancelRoot","ActionGaugeRoot"}) do client[key]={SetActive=function(self,on)self.active=on end} end
+                for _,key in ipairs({"PromptRoot","CancelRoot","ActionGaugeRoot","MenuRoot","IngredientRoot","CancelActionRoot"}) do client[key]={SetActive=function(self,on)self.active=on end} end
                 for _,id in ipairs(stationIds) do
                     local label={text=""}
                     local ref={SetActive=function(self,on)self.active=on end}
@@ -104,28 +119,25 @@ function this.Create()
                 local id
                 for candidate,list in pairs(stage.supplies) do for _,t in ipairs(list) do if t==token then id=candidate end end end
                 r.near(id,who)
-                local label=registry.StateStore.Read().metadata.ingredients[token]
-                for _=1,20 do
-                    if client.IngredientSelectLabel.text:find(label,1,true) then break end
-                    client.NextIngredient();client.OnUpdate(.2)
-                end
-                assert(client.IngredientSelectLabel.text:find(label,1,true),"ingredient selection")
-                client.Interact();client.OnUpdate(.2)
+                assert(client.KitchenTakeLabel.text:find("집기",1,true),"inventory action must offer pickup")
+                client.Take();client.OnUpdate(.2)
                 local s2=registry.StateStore.Read();local item=s2.items[s2.participants[players[who or 1].userId].slots[1]]
                 assert(item and item.token==token,"ingredient acquisition");return item.id
             end
             return r
         end
         for stage=1,6 do
-            check("runtime stage "..stage.." boot, RPC snapshots, menu selection and HUD",function()
+            check("runtime stage "..stage.." boot, RPC snapshots, physical supplies and HUD",function()
                 local r=session(stage);local c=r.client()
                 c.OnUpdate(.2)
                 local s=r.registry.StateStore.Read()
-                assert(c.Label.text:find(s.metadata.stage.label,1,true))
+                assert(c.Label.text:find("P1",1,true) and c.Label.text:find("연결됨",1,true))
                 assert(c.RecipeDetails.text:find(s.metadata.recipes[s.metadata.stage.recipePool[1]].label,1,true))
-                c.NextRecipe();c.OnUpdate(.2)
-                assert(c.RecipeSelectLabel.text:find(s.metadata.recipes[s.metadata.stage.recipePool[2]].label,1,true))
-                assert(not c.PromptRoot.active and not c.ActionGaugeRoot.active)
+                assert(c.Order2.text:find(s.metadata.recipes[s.orders.Table2.recipeId].label,1,true))
+                assert(c.Order4.text:find("T4",1,true) and #c.Order4.text<140)
+                assert(not c.MenuRoot.active and not c.IngredientRoot.active)
+                assert(c.NextRecipe==nil and c.NextIngredient==nil)
+                assert(not c.PromptRoot.active and not c.ActionGaugeRoot.active and not c.CancelActionRoot.active)
             end)
         end
         check("burger full client inputs, automatic heat, assembly, handoff, reward and wash",function()
@@ -173,7 +185,7 @@ function this.Create()
         check("closing processes earlier heat deadlines and cancels heat exactly at closing",function()
             for _,startTime in ipairs({294,295}) do
                 local r=session(1);local d=r.registry;local c=r.client()
-                c.NextRecipe();c.OnUpdate(.2)
+                c.OnUpdate(.2);
                 d.GameClock.Advance(startTime)
                 r.supply("Meat");r.use("Stove")
                 local id=d.StateStore.Read().locks["station:Stove"]
@@ -186,12 +198,88 @@ function this.Create()
         end)
         check("automatic work is cancelled on disconnect without consuming ingredients",function()
             local r=session(1);local d=r.registry;local c=r.client()
-            c.NextRecipe();c.OnUpdate(.2);r.supply("Meat");r.use("Stove")
+            c.OnUpdate(.2);r.supply("Meat");r.use("Stove")
             local id=d.StateStore.Read().locks["station:Stove"]
             r.server.OnUpdate(9)
             local s=d.StateStore.Read()
             assert(s.phase=="TechnicalAbort" and s.tasks[id].state=="Cancelled" and next(s.locks)==nil)
             assert(s.items[s.stations.Stove.itemId].quality=="Raw")
+        end)
+        check("inventory reports held recipe and action controls stay separate",function()
+            local r=session(1);local c=r.client();r.supply("Meat")
+            assert(c.KitchenTake.interactable==true and c.KitchenTakeLabel.text:find("고기",1,true))
+            r.use("Stove");r.tick(5);r.near("Stove")
+            assert(c.KitchenTake.interactable==true)
+            r.take("Stove");assert(c.KitchenTakeLabel.text:find("조리 완료",1,true))
+        end)
+        check("remote physical display pickup is rejected and changes no inventory",function()
+            local r=session(1);local d=r.registry;local p=r.players[1]
+            r.near("Table4")
+            local s=d.StateStore.Read()
+            r.server.callerPlayer=p
+            r.server.Command({sessionId=s.sessionId,epoch=s.participants.chef.epoch,commandId=999,
+                action="Pickup",targetId="SupplyA",expectedVersions={
+                    {collection="participants",id="chef",version=s.participants.chef.version},
+                    {collection="stations",id="SupplyA",version=s.stations.SupplyA.version}}})
+            assert(d.StateStore.Read().participants.chef.slots[1]==nil)
+        end)
+        check("both clients render both carried items even without remote account IDs",function()
+            local r=session(1);r.supply("Meat");r.supply("Vegetables",2);r.tick(.25)
+            for _,c in pairs(r.clients) do
+                local live={};for _,v in ipairs(c.testVisuals) do if v.active and not v.destroyed then live[#live+1]=v end end
+                assert(#live==2,"each client must render both items")
+                for _,p in ipairs(r.players) do
+                    local found=false
+                    for _,v in ipairs(live) do if math.abs(v.position.x-p.character.position.x)<.01 and math.abs(v.position.z-p.character.position.z-.7)<.01 then found=true end end
+                    assert(found,"food must follow the matching character")
+                end
+            end
+        end)
+        check("missing remote Character uses server pose and recovers without duplicate visual",function()
+            local r=session(1);r.supply("Meat",2)
+            local c=r.client()
+            c.serviceApi.playerService.GetPlayers=function()return {r.players[1]} end
+            c.OnUpdate(.2)
+            local live=0
+            for _,v in ipairs(c.testVisuals) do if v.active and not v.destroyed then
+                live=live+1;assert(v.position.x==r.players[2].character.position.x)
+            end end
+            assert(live==1,"server pose must show remotely carried food")
+        end)
+        check("floor drop, teammate pickup and retries keep one item identity",function()
+            local r=session(1);local id=r.supply("Meat");local c=r.client()
+            r.players[1].character.position={x=-6.7,y=.2,z=0}
+            c.Take();c.Retry();r.tick(.25)
+            local s=r.registry.StateStore.Read()
+            assert(s.items[id].location=="Ground" and not s.items[id].ownerId and not s.participants.chef.slots[1])
+            assert(s.items[id].groundPosition.x==-6.7)
+            r.players[2].character.position={x=-6.4,y=.2,z=0}
+            r.server.callerPlayer=r.players[2];r.server.Poll();r.client(2).OnUpdate(.2)
+            r.client(2).Take();r.client(2).Retry();r.tick(.25)
+            s=r.registry.StateStore.Read()
+            assert(s.items[id].ownerId=="runner" and s.participants.runner.slots[1]==id and not s.participants.chef.slots[1])
+            local count=0;for _ in pairs(s.items) do count=count+1 end;assert(count==1)
+            assert(s.items[id].groundPosition==nil)
+        end)
+        check("distant and stale floor pickup reject without cloning or removing item",function()
+            local r=session(1);local id=r.supply("Meat");r.players[1].character.position={x=-6.7,y=.2,z=0}
+            r.client().Take();local d=r.registry;local s=d.StateStore.Read()
+            local function command(who,sequence)
+                return {sessionId=s.sessionId,epoch=1,commandId=sequence,action="Pickup",targetId="Ground",itemId=id,expectedVersions={
+                    {collection="participants",id=who,version=s.participants[who].version},{collection="items",id=id,version=s.items[id].version}}}
+            end
+            r.server.callerPlayer=r.players[2];r.server.Command(command("runner",990))
+            assert(d.StateStore.Read().items[id].location=="Ground")
+            local stale=command("runner",991)
+            r.client().OnUpdate(.2);r.client().Take()
+            r.players[2].character.position={x=-6.6,y=.2,z=0};r.server.callerPlayer=r.players[2];r.server.Command(stale)
+            s=d.StateStore.Read();assert(s.items[id].ownerId=="chef" and not s.participants.runner.slots[1])
+        end)
+        check("outside floor drop preserves held food and ongoing cooking is not bypassed",function()
+            local r=session(1);local id=r.supply("Meat")
+            r.players[1].character.position={x=20,y=.2,z=0};r.client().Take()
+            local s=r.registry.StateStore.Read();assert(s.items[id].location=="Carried")
+            r.use("Stove");s=r.registry.StateStore.Read();assert(s.locks["item:"..id])
         end)
         return report
     end
