@@ -26,11 +26,11 @@ end
 function this.Create(dependencies)
     local previous, frame = nil, nil
     local api = {}
-    function api.FoodKey(recipeId, quality)
+    function api.FoodKey(recipeId, quality, visualFamily)
         if quality == "Dirty" then return "DirtyPlate" end
         if quality == "Clean" then return "CleanPlate" end
         local recipes = {VegetableSoup="Stew",ForestStew="Stew",Stew="Stew",Dessert="Dessert",Steak="Steak"}
-        local recipe = recipes[recipeId]
+        local recipe = ({Stew=true,Steak=true,Dessert=true})[visualFamily] and visualFamily or recipes[recipeId]
         if not recipe or not ({Raw=true,Chopped=true,Cooked=true,Ready=true})[quality] then return nil end
         return recipe .. quality
     end
@@ -55,7 +55,8 @@ function this.Create(dependencies)
         for _, id in ipairs(keys(value.tasks)) do
             local task = value.tasks[id]
             local station = (value.stations or {})[task.stationId]
-            local kind = task.kind == "Cleanup" and "Cleanup" or (station and station.kind) or task.action or task.kind
+            local operationKinds={Chop="Prep",Mix="Prep",Roll="Prep",PrepareCup="Plate",Pan="Cook",Pot="Cook",Oven="Cook",Top="Plate",Assemble="Plate",Plate="Plate",FillCup="Plate",Finish="Plate"}
+            local kind = operationKinds[task.operation] or (task.kind == "Cleanup" and "Cleanup") or (station and station.kind) or task.action or task.kind
             local targetId = task.targetId or task.evidenceId
             if task.state == "Running" and not f.paused then
                 f.tasks[#f.tasks+1] = {id=id,kind=kind,stationId=task.stationId,targetId=targetId,

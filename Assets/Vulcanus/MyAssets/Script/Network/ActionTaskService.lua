@@ -50,10 +50,15 @@ function this.Create(dependencies)
         for _, resourceId in ipairs(task.resources) do
             if state.locks[resourceId] ~= task.id then return end
         end
+        for id, token in pairs(task.progressFingerprint or {}) do
+            local member = state.items[id]
+            if not member or member.token ~= token or member.version ~= task.inputVersions[id] then return end
+        end
         local elapsed = math.max(0, math.min(task.duration, task.duration - math.max(0, task.finishAt - clock.Now())))
         object.actionProgress = object.actionProgress or {}
         object.actionProgress[task.kind] = {elapsed = elapsed, duration = task.duration,
-            quality = task.progressQuality, attemptId = task.progressAttemptId}
+            quality = task.progressQuality, attemptId = task.progressAttemptId,
+            fingerprint = support.Copy(task.progressFingerprint)}
         store.Bump(object)
     end
     -- Called only inside a StateStore commit, including shared-pause recovery.
@@ -109,7 +114,8 @@ function this.Create(dependencies)
                 task.progressQuality = object.quality; task.progressAttemptId = object.attemptId
                 local saved = object.actionProgress and object.actionProgress[task.kind]
                 if saved and saved.quality == object.quality and saved.attemptId == object.attemptId
-                    and saved.duration == task.duration and support.IsNumber(saved.elapsed) then
+                    and saved.duration == task.duration and support.IsNumber(saved.elapsed)
+                    and support.Equal(saved.fingerprint, task.progressFingerprint) then
                     task.resumedElapsed = math.max(0, math.min(task.duration, saved.elapsed))
                 end
             end
@@ -117,7 +123,8 @@ function this.Create(dependencies)
             state.stageTime = clock.Now()
             state.tasks[taskId] = task
             for _, resourceId in ipairs(task.resources) do state.locks[resourceId] = taskId end
-            player.taskId = taskId; player.actionState = specification.kind; store.Bump(player)
+            -- Automatic equipment keeps its resource locks while freeing the operator for other work.
+            if not task.automatic then player.taskId = taskId; player.actionState = specification.kind; store.Bump(player) end
             return true
         end)
         return ok, ok and taskId or reason

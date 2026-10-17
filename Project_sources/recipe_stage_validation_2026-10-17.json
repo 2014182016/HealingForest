@@ -1,0 +1,158 @@
+{
+  "date": "2026-10-17",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+  "configuration": {
+    "serverEntityPath": "HF_TestKitchen_Stage01/HF_KitchenRuntimeServer",
+    "StageId": {
+      "type": "string",
+      "allowed": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "saved": "1",
+      "applies": "When a new session is initialized."
+    },
+    "StageVariant": {
+      "type": "string",
+      "default": "",
+      "banquetBurger": {
+        "StageId": "6",
+        "StageVariant": "Burger"
+      }
+    },
+    "recipeSource": "Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua",
+    "stageSource": "Assets/Vulcanus/MyAssets/Script/Data/StageData.lua"
+  },
+  "implementation": {
+    "stages": 6,
+    "recipes": 14,
+    "ingredients": 14,
+    "stageFields": [
+      "recipePool",
+      "supplies",
+      "stations.operations",
+      "stations.capacity",
+      "orderTables",
+      "deliveryRoutes",
+      "duration",
+      "washSeconds"
+    ],
+    "stepSchema": {
+      "id": "unique nonempty string within recipe",
+      "label": "display name",
+      "operation": "registered operation",
+      "seconds": "finite number > 0 and <= 300",
+      "inputs": "map: raw ingredient or earlier output token -> integer quantity 1..8",
+      "output": "unique token",
+      "outputLabel": "display name",
+      "quality": [
+        "Chopped",
+        "Cooked",
+        "Ready"
+      ],
+      "mode": [
+        "Manual",
+        "Automatic"
+      ]
+    },
+    "stepRules": [
+      "Steps are topologically ordered; independent branches can run in any order.",
+      "Unknown tokens, forward references, cycles, reused intermediate outputs, unused branches and identical input sets are rejected.",
+      "Pot, Pan and Oven are Automatic; all other operations are Manual.",
+      "The final token has Ready quality and must be terminal.",
+      "Stage validation checks menu IDs, supplied ingredients, supported station operations and sufficient input capacity."
+    ],
+    "execution": [
+      "Server selects the enabled menu and supply ingredients from StageData.",
+      "A station accumulates same-recipe inputs. The last required deposit atomically starts the matching step.",
+      "Ingredients are consumed only on validated completion. Cancellation preserves inputs and progress.",
+      "Saved progress is tied to exact input IDs and tokens; replacement ingredients cannot inherit it.",
+      "Automatic heat locks equipment and inputs while freeing the operator; it continues outside interaction range.",
+      "Manual work requires proximity. Start, tick and completion recheck context; completion checks versions and locks.",
+      "Orders rotate only through the selected stage menu after washing."
+    ],
+    "ui": [
+      "Menu and ingredient buttons, recipe steps, times, stations and orders read snapshot data.",
+      "Interaction buttons expose use, take and cancel without F/T key hints.",
+      "Progress remains on world objects; character HUD progress remains hidden."
+    ]
+  },
+  "validation": {
+    "suites": {
+      "RecipeStageTests": {
+        "passed": 19,
+        "failed": 0
+      },
+      "KitchenRuntimeTests": {
+        "passed": 11,
+        "failed": 0
+      },
+      "FrameworkTests": {
+        "passed": 35,
+        "failed": 0
+      },
+      "PresentationTests": {
+        "passed": 24,
+        "failed": 0
+      }
+    },
+    "totalPassed": 89,
+    "totalFailed": 0,
+    "runtime": "Isolated Lua 5.3, using the bundled tolua DLL; engine, network, cjson and UI adapters are test doubles.",
+    "sourceAccess": "Lua test inputs were exported from zammy_editor gameframework.read_lua_script, including actual server/client controllers.",
+    "luaAnalyzer": {
+      "files": 10,
+      "allIsValid": true,
+      "errorCount": 0,
+      "note": "Analyzer warnings remain for engine globals/modules and inferred optional types. All 10 restored Lua files passed syntax validation."
+    },
+    "sceneBindings": "RecipeData/StageData factories and 11 client UI references read back successfully; StageId=1 and StageVariant is empty.",
+    "sceneSaved": true,
+    "consoleErrorsAtLastEditModeRead": 0,
+    "unityTestPlay": "not run",
+    "coverage": [
+      "All stage menus and banquet variant cook through real domain service transitions.",
+      "Actual server/client source in fake transport: stage initialization, menu UI, burger/pizza interaction, handoff, rewards and washing.",
+      "Automatic heat while away/carrying another ingredient, independent heat stations, cancel/resume, duplicate commands, input replacement and completion revalidation.",
+      "Shared pause, disconnect cancellation, pre-close completion and exact-closing cancellation."
+    ]
+  },
+  "limits": [
+    "Six logical stage configurations reuse the existing Base test kitchen. Distinct environment art/layouts are not implemented.",
+    "Automatic campaign progression is not connected. StageId selects a stage for the next initialized session; nextStageId is data only.",
+    "Burger, pizza, salad and new ingredient models reuse existing visual families as placeholders.",
+    "Step times and prices are initial tuning values.",
+    "Real two-player Unity Test Play, mobile devices, rendering, app interruption and rejoin remain unverified.",
+    "Existing mission generation, dangerous execution and NPC producers are outside this cooking change."
+  ],
+  "manualVerification": [
+    "Set HF_KitchenRuntimeServer.StageId before a new two-player session; use 6 with StageVariant=Burger for the variant.",
+    "Select the same menu on both clients when preparing components for a shared dish.",
+    "Cycle an ingredient at the appropriate supply; use the work button to acquire/deposit, and take to recover station contents.",
+    "Exercise automatic heating while the operator leaves, multi-input assembly, cancellation/resume, handoff, serving and washing.",
+    "Verify world object progress and the absence of character HUD progress/key-hint overlays in the actual game."
+  ],
+  "recovery": {
+    "restoredOn": "2026-10-17",
+    "baseCommit": "d808fc4",
+    "source": "Previous successful MCP source exports, re-read from the restored project before testing.",
+    "preservedChanges": [
+      "Newly imported level assets and current Base layout",
+      "Player spawn x = +/-6.7, z bounds -7.2..8.8 and halfWidth = 13.2",
+      "Existing KitchenTestCamera changes"
+    ],
+    "restored": [
+      "Six stage definitions and 14 recipes",
+      "Cooking/task/server/client/presentation code",
+      "Two test suites and optional runtime-source input in test runner",
+      "RecipeData/StageData scene factory bindings",
+      "Six menu/work/recipe UI controls and 11 client component references"
+    ],
+    "verification": "89 isolated tests passed after restoration. Actual Unity Test Play was not started.",
+    "backup": "C:/Users/User/.codex/visualizations/2026/10/17/01a148d7-65a1-7f43-a40c-bc324d6c39df/stage-recovery-2026-10-17.zip"
+  }
+}

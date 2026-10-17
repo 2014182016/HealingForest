@@ -162,9 +162,9 @@ local function initialize()
     identity=rotation(0,0,0)
     return true
 end
-function this.GetFoodSource(recipeId,quality)
+function this.GetFoodSource(recipeId,quality,visualFamily)
     if not initialize() then return nil end
-    local key=director.FoodKey(recipeId,quality)
+    local key=director.FoodKey(recipeId,quality,visualFamily)
     return key and source(key)
 end
 local function updateCharacters()

@@ -14,6 +14,7 @@ def main():
     parser.add_argument('--source-json', required=True)
     parser.add_argument('--lua-library', required=True)
     parser.add_argument('--suite', default='FrameworkTests')
+    parser.add_argument('--runtime-source-json', help='MCP-exported runtime sources for adapter tests')
     args = parser.parse_args()
     if not args.suite.isidentifier() or not args.suite.isascii():
         raise ValueError('Invalid suite identifier')
@@ -52,6 +53,13 @@ def main():
         library.luaL_openlibs(state)
         version = execute('return _VERSION')
         execute('__CREATOR__ = {new = function() return {} end}; HF_FACTORIES = {}')
+        if args.runtime_source_json:
+            runtime_sources = json.loads(Path(args.runtime_source_json).read_text(encoding='utf-8'))
+            def lua_string(value):
+                return '"' + ''.join('\\%03d' % byte for byte in value.encode('utf-8')) + '"'
+            execute('HF_RUNTIME_SOURCES = {' + ','.join(
+                '[' + lua_string(name) + ']=' + lua_string(source)
+                for name, source in runtime_sources.items()) + '}')
         for relative_path, source in sources.items():
             name = Path(relative_path).stem
             # Names are generated class identifiers, never executable caller input.
