@@ -75,6 +75,7 @@ MonoBehaviour:
   Manifest: {fileID: 11400000, guid: 5d7024b49748a504b9da93067de57abc, type: 2}
   AssetTable:
     _objects:
+    - {fileID: 5253881199937635333, guid: 26fc5c5431243574682cc87b41d6f028, type: 3}
     - {fileID: 5394475876036158141, guid: acb4b1a7116d21a4ab6ca62de863ad11, type: 3}
     - {fileID: 6465058846577760876, guid: 01bf5429166fd4849a3dbb9bfaa7dc22, type: 3}
     - {fileID: 8640837776287792018, guid: 972fba8a5eca4b6b9406754c23b0f524, type: 3}
@@ -443,6 +444,10 @@ MonoBehaviour:
     asset: {fileID: 9100000, guid: 0ea35a5c582bf729273106b4c2f4a3fc, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Animation/Arrow.controller
     localId: -1
+  - guid: 0ec05c2a2e0027849af6b3c70bed324f
+    asset: {fileID: 2100000, guid: 0ec05c2a2e0027849af6b3c70bed324f, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/FaceSkin/FaceSkin1/mat_FaceSkin1_v1_99_FCE1BB_default.mat
+    localId: -1
   - guid: 0edfade450225574f93e712bb6626d5a
     asset: {fileID: 2800000, guid: 0edfade450225574f93e712bb6626d5a, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/BG_Inven_Slot.png
@@ -657,9 +662,17 @@ MonoBehaviour:
     asset: {fileID: 2800000, guid: 19104141be7392a44a6dc353c1ffd2a0, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Materials/Tex/Seamless_Displacement_01.png
     localId: -1
+  - guid: 1916394ce5d6072439e502357a407567
+    asset: {fileID: 919132149155446097, guid: 1916394ce5d6072439e502357a407567, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_Eye0_R.fbx
+    localId: -1
   - guid: 1921abe90840cc14099418ae413033a0
     asset: {fileID: 9100000, guid: 1921abe90840cc14099418ae413033a0, type: 2}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Animator/Inven_Btn_Scale.controller
+    localId: -1
+  - guid: 193a954f66f3cf943bceaccec7ce331e
+    asset: {fileID: 919132149155446097, guid: 193a954f66f3cf943bceaccec7ce331e, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_Costume1.fbx
     localId: -1
   - guid: 1943777ad368cbb4d83e584d78e2554d
     asset: {fileID: 7400000, guid: 1943777ad368cbb4d83e584d78e2554d, type: 2}
@@ -813,6 +826,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 20733a9eac7361d47a932a8a16a19f72, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Template/ItemBat.lua
     localId: -1
+  - guid: 207f23503b6a22448a7c7139ed5e8286
+    asset: {fileID: 919132149155446097, guid: 207f23503b6a22448a7c7139ed5e8286, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_Face0.fbx
+    localId: -1
   - guid: 209e83764932d974287e82cda5febaf7
     asset: {fileID: -6750239444755058063, guid: 209e83764932d974287e82cda5febaf7, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket/http.lua
@@ -849,6 +866,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: 21cef39cdf5935c48b870f95c3307891, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Base_Squ_02.png
     localId: 21300000
+  - guid: 21ec2323d8f8a9b42a39bb084a42273c
+    asset: {fileID: 2100000, guid: 21ec2323d8f8a9b42a39bb084a42273c, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/_GuideAsset/Materials/Guide_20.mat
+    localId: -1
   - guid: 21f9c22141db3014daf05d648e926f5f
     asset: {fileID: 2800000, guid: 21f9c22141db3014daf05d648e926f5f, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/PlantPot_Ceramic_Mask.tga
@@ -884,6 +905,10 @@ MonoBehaviour:
   - guid: 237e5c131dd6cd94f92ee052295e8353
     asset: {fileID: -6750239444755058063, guid: 237e5c131dd6cd94f92ee052295e8353, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua
+    localId: -1
+  - guid: 23830924286ead541a195d3205a5a84c
+    asset: {fileID: 2800000, guid: 23830924286ead541a195d3205a5a84c, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/Eye/T_Eye0_1stShadePosMap.png
     localId: -1
   - guid: 23afbc0bc9f841d4f98f59493f65215f
     asset: {fileID: 7400000, guid: 23afbc0bc9f841d4f98f59493f65215f, type: 2}
@@ -925,6 +950,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 24da7da9cfeb9d22e7b9d513eae34f20, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/ControlButtonUI.lua
     localId: -1
+  - guid: 24e4708adff159647a4ee79be14a289b
+    asset: {fileID: 2100000, guid: 24e4708adff159647a4ee79be14a289b, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/Hair/Hair0_subA_subB/mat_Hair0_subA_subB_FF7936.mat
+    localId: -1
   - guid: 2508fe18e9c47084991f0cc12be5396a
     asset: {fileID: 7400000, guid: 2508fe18e9c47084991f0cc12be5396a, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -940,6 +969,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Jump.anim
     localId: -1
+  - guid: 266eacc43320ccb4aa1ebe5066a2e6c3
+    asset: {fileID: 2100000, guid: 266eacc43320ccb4aa1ebe5066a2e6c3, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/EyeBlow/mat_EyeblowEyelLid_C5.mat
+    localId: -1
   - guid: 268c7aff773782e4bbd5e9fe218be8e6
     asset: {fileID: -5591181038971730440, guid: 268c7aff773782e4bbd5e9fe218be8e6, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Effect/VFX_Act_DashAttack_Hit.prefab
@@ -951,6 +984,10 @@ MonoBehaviour:
   - guid: 26f42a97ffc511249aba377149cb29aa
     asset: {fileID: 2800000, guid: 26f42a97ffc511249aba377149cb29aa, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Flat_Moss.png
+    localId: -1
+  - guid: 26fc5c5431243574682cc87b41d6f028
+    asset: {fileID: 1566484452972947729, guid: 26fc5c5431243574682cc87b41d6f028, type: 3}
+    path: Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUnityChanCharacter.prefab
     localId: -1
   - guid: 271ca6a9020c0f7f70f9c5e503088fb3
     asset: {fileID: 2800000, guid: 271ca6a9020c0f7f70f9c5e503088fb3, type: 3}
@@ -1018,6 +1055,14 @@ MonoBehaviour:
   - guid: 2a2bc9db2abd5d44f8df7514deb0e982
     asset: {fileID: 7400000, guid: 2a2bc9db2abd5d44f8df7514deb0e982, type: 2}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/Btn_ActionIdle.anim
+    localId: -1
+  - guid: 2a517f6caf5f64d4a91268c80a212c50
+    asset: {fileID: 2100000, guid: 2a517f6caf5f64d4a91268c80a212c50, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/Hair/Hair0/mat_Hair0_C5.mat
+    localId: -1
+  - guid: 2ab4cf9444c7a484aa0821d6e6ff674d
+    asset: {fileID: 2100000, guid: 2ab4cf9444c7a484aa0821d6e6ff674d, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/AccHead0/mat_AccHead0_F2DA71.mat
     localId: -1
   - guid: 2add44d4060f87945945cb5c81facf10
     asset: {fileID: 8300000, guid: 2add44d4060f87945945cb5c81facf10, type: 3}
@@ -1087,6 +1132,10 @@ MonoBehaviour:
     asset: {fileID: 4800000, guid: 2e0b702f7d5cafa43b41474d597bb1e0, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/Decal(Common)_GF.shader
     localId: -1
+  - guid: 2e82b72d6ee6004469434238fcc4887a
+    asset: {fileID: 919132149155446097, guid: 2e82b72d6ee6004469434238fcc4887a, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_Hair0_Base.fbx
+    localId: -1
   - guid: 2ec5431790448e74fa44dd449df1271a
     asset: {fileID: 2800000, guid: 2ec5431790448e74fa44dd449df1271a, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Grass_BroadLeaf_S_Mask.tga
@@ -1116,6 +1165,11 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 302826d342cf6e74bae2dfa23a4a1ecc, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Run.anim
+    localId: -1
+  - guid: 30297ffbc838e554b92ad4a97b6705a9
+    asset: {fileID: 2800000, guid: 30297ffbc838e554b92ad4a97b6705a9, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/EyeBlow
+      EyeLid/T_EyeblowEyelLid_RedToneShadow.png
     localId: -1
   - guid: 302d7fb8d5600e34889600e1a2acf19b
     asset: {fileID: 2800000, guid: 302d7fb8d5600e34889600e1a2acf19b, type: 3}
@@ -1169,6 +1223,15 @@ MonoBehaviour:
   - guid: 333c27871765b074cb105344114be74c
     asset: {fileID: 11400000, guid: 333c27871765b074cb105344114be74c, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Vo_Atk_S_01.asset
+    localId: -1
+  - guid: 33c3c57c1d368404fae4ad3b50c4c498
+    asset: {fileID: 2100000, guid: 33c3c57c1d368404fae4ad3b50c4c498, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/EyeLight/mat_EyeLightMat0_1
+      MintLine.mat
+    localId: -1
+  - guid: 3406adc6dc097d048a4275b563c3065b
+    asset: {fileID: 22100000, guid: 3406adc6dc097d048a4275b563c3065b, type: 2}
+    path: Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUnityChan.overrideController
     localId: -1
   - guid: 342ea1fcfe54b0c439533def1e2d2aff
     asset: {fileID: 2800000, guid: 342ea1fcfe54b0c439533def1e2d2aff, type: 3}
@@ -1338,6 +1401,10 @@ MonoBehaviour:
   - guid: 39e00f95cf45306ed0b5d83125b00a23
     asset: {fileID: 2100000, guid: 39e00f95cf45306ed0b5d83125b00a23, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Material/Particle_Transparent_Distortion_02.mat
+    localId: -1
+  - guid: 39e3a84670d17544ead28d6114560fb4
+    asset: {fileID: 2100000, guid: 39e3a84670d17544ead28d6114560fb4, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/EyeBlow/mat_EyeblowEyelLid_C6.mat
     localId: -1
   - guid: 39fd0a951f01fbc47b875d9c8139da28
     asset: {fileID: 7799289203688256798, guid: 39fd0a951f01fbc47b875d9c8139da28, type: 3}
@@ -1550,6 +1617,10 @@ MonoBehaviour:
   - guid: 4164d3fde0c5ab34f814b9f6c8f71211
     asset: {fileID: 2800000, guid: 4164d3fde0c5ab34f814b9f6c8f71211, type: 3}
     path: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_work_panel.png
+    localId: -1
+  - guid: 41950de12c96f384998c9021c2cd0061
+    asset: {fileID: 919132149155446097, guid: 41950de12c96f384998c9021c2cd0061, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Animation Setting/_Avatar_HaonSdCharacter_Common.fbx
     localId: -1
   - guid: 41c0b3b8335520149b77125f0e252ffe
     asset: {fileID: 7400000, guid: 41c0b3b8335520149b77125f0e252ffe, type: 2}
@@ -1983,6 +2054,10 @@ MonoBehaviour:
     asset: {fileID: 2100000, guid: 53308312a8a44a97af75ad3cb6ea4f25, type: 2}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Grass_BroadLeaf_S.mat
     localId: -1
+  - guid: 53db9c6747d9cbc41bfb95bc63db922f
+    asset: {fileID: 2100000, guid: 53db9c6747d9cbc41bfb95bc63db922f, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/Eye/Eye0/mat_Eye0_D4.mat
+    localId: -1
   - guid: 53dd198749dc1f74e9f7f5f9774ae202
     asset: {fileID: -6750239444755058063, guid: 53dd198749dc1f74e9f7f5f9774ae202, type: 3}
     path: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua
@@ -2035,6 +2110,10 @@ MonoBehaviour:
   - guid: 558848e47a641fa478bfe9d516349529
     asset: {fileID: 4800000, guid: 558848e47a641fa478bfe9d516349529, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/Decal(Build)_GF.shader
+    localId: -1
+  - guid: 55a6ad18de743ee4da507c181dd28491
+    asset: {fileID: 2800000, guid: 55a6ad18de743ee4da507c181dd28491, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/AccHead/T_AccHead0_BaseTexture.png
     localId: -1
   - guid: 55bfa32ebb613044a8229ed67595a7d7
     asset: {fileID: -6750239444755058063, guid: 55bfa32ebb613044a8229ed67595a7d7, type: 3}
@@ -2129,6 +2208,10 @@ MonoBehaviour:
   - guid: 588c2102794f9d84d9db12f2583b5660
     asset: {fileID: -6465566751694194690, guid: 588c2102794f9d84d9db12f2583b5660, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/FX_SoftParticles_AlphaBlend.shadergraph
+    localId: -1
+  - guid: 58b0921975b3ae74783fb7c238ff9d4a
+    asset: {fileID: 2800000, guid: 58b0921975b3ae74783fb7c238ff9d4a, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/FaceSkin/T_FaceSkin1_v1_ToneShadow.png
     localId: -1
   - guid: 58be748c826857b4e9e50667857d20df
     asset: {fileID: 5995217932752497556, guid: 58be748c826857b4e9e50667857d20df, type: 3}
@@ -2315,6 +2398,10 @@ MonoBehaviour:
   - guid: 609368c8ff633d84ebbc1c18b4b6df8e
     asset: {fileID: 2800000, guid: 609368c8ff633d84ebbc1c18b4b6df8e, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Check_Pattern.png
+    localId: -1
+  - guid: 60b5d3c2de9f11f479483c16a58d6a25
+    asset: {fileID: 31900000, guid: 60b5d3c2de9f11f479483c16a58d6a25, type: 2}
+    path: Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUpperBody.mask
     localId: -1
   - guid: 60c532f8871626b4b8021e1784548922
     asset: {fileID: 2100000, guid: 60c532f8871626b4b8021e1784548922, type: 2}
@@ -2955,6 +3042,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_Death.anim
     localId: -1
+  - guid: 77403a2653af63f45b64479a6fc74a38
+    asset: {fileID: 100194, guid: 77403a2653af63f45b64479a6fc74a38, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Animation/Common/StandA.FBX
+    localId: -1
   - guid: 774b1593c0b21554dbeae843ba5830fa
     asset: {fileID: 8300000, guid: 774b1593c0b21554dbeae843ba5830fa, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Bat_Swing_01.wav
@@ -3254,6 +3345,11 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Action_Shovel_Idle.anim
     localId: -1
+  - guid: 8328438afb998274eb67bc1919b2e2c4
+    asset: {fileID: 100194, guid: 8328438afb998274eb67bc1919b2e2c4, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Animation/Action
+      Adventure(Adv)/Jump_One-cycle-Type(root).FBX
+    localId: -1
   - guid: 83470a331f9314945a46f2ed3c699b5d
     asset: {fileID: 7400000, guid: 83470a331f9314945a46f2ed3c699b5d, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3348,6 +3444,10 @@ MonoBehaviour:
   - guid: 87dce728a6d39314c94a04b634f5998d
     asset: {fileID: -6465566751694194690, guid: 87dce728a6d39314c94a04b634f5998d, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/water.shadergraph
+    localId: -1
+  - guid: 882a14b852b80fc49a394ceab8459104
+    asset: {fileID: 2100000, guid: 882a14b852b80fc49a394ceab8459104, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/AccHead0/mat_AccHead0_RedToneShadow__MaterialBase.mat
     localId: -1
   - guid: 8861c87459858ab4c8edff2f490e2ac8
     asset: {fileID: 7400000, guid: 8861c87459858ab4c8edff2f490e2ac8, type: 2}
@@ -3482,6 +3582,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Run_Hammer.anim
     localId: -1
+  - guid: 8db68dd5e48eb944583a826edfe47f2a
+    asset: {fileID: 2100000, guid: 8db68dd5e48eb944583a826edfe47f2a, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/Hair/Hair0_subA_subB/mat_Hair0_subA_subB_353535.mat
+    localId: -1
   - guid: 8dd463e89a2782b4bb3a2715d4703185
     asset: {fileID: -6750239444755058063, guid: 8dd463e89a2782b4bb3a2715d4703185, type: 3}
     path: Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua
@@ -3490,6 +3594,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 8df3d16baf29f524682e9323d220542b, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_Jump_Falling_Pistol.anim
+    localId: -1
+  - guid: 8e0e8420ff6d1d243b2de234ca1cd196
+    asset: {fileID: 9100000, guid: 8e0e8420ff6d1d243b2de234ca1cd196, type: 2}
+    path: Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUnityChan.controller
     localId: -1
   - guid: 8eaa5f4365a3e034a8f0d203204e3b25
     asset: {fileID: 7400000, guid: 8eaa5f4365a3e034a8f0d203204e3b25, type: 2}
@@ -3576,6 +3684,10 @@ MonoBehaviour:
     asset: {fileID: 2100000, guid: 922c604b7296a08438f2f2ad92790094, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_PetBanner_01_02_DarkRed.mat
     localId: -1
+  - guid: 9259530b2ea3a274ea55b45507f28f3b
+    asset: {fileID: 2800000, guid: 9259530b2ea3a274ea55b45507f28f3b, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/Costume/T_Costume1_v0.png
+    localId: -1
   - guid: 9375099d97a9707488b69c08cbef8be0
     asset: {fileID: 7400000, guid: 9375099d97a9707488b69c08cbef8be0, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -3649,6 +3761,11 @@ MonoBehaviour:
   - guid: 95d3791dd2a688c4393f0c1933eb2604
     asset: {fileID: 8300000, guid: 95d3791dd2a688c4393f0c1933eb2604, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Flyup_Fire.wav
+    localId: -1
+  - guid: 95ffce823b1abf14aacbd57f06bd890c
+    asset: {fileID: 2100000, guid: 95ffce823b1abf14aacbd57f06bd890c, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/Costume
+      1/mat_Costume1_v0.mat
     localId: -1
   - guid: 9602ec4b34bd48142b89be940d1f86ea
     asset: {fileID: 8457602722922684249, guid: 9602ec4b34bd48142b89be940d1f86ea, type: 3}
@@ -3848,6 +3965,10 @@ MonoBehaviour:
     asset: {fileID: 11400000, guid: 9ecc897a6fc8196449623ee564e09c7a, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Fall_Die_01.asset
     localId: -1
+  - guid: 9f5f7a3051964b14d8eb48a0ba574e3f
+    asset: {fileID: 919132149155446097, guid: 9f5f7a3051964b14d8eb48a0ba574e3f, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_EyeLight1_R.fbx
+    localId: -1
   - guid: 9fa60ebb57232c146a8bda20a5b4df70
     asset: {fileID: 4900000, guid: 9fa60ebb57232c146a8bda20a5b4df70, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Data/ItemInfoTable_SkinInfo.bytes
@@ -3860,6 +3981,11 @@ MonoBehaviour:
   - guid: 9fc332aeaa5040be871df32b19473c52
     asset: {fileID: 933630254651575185, guid: 9fc332aeaa5040be871df32b19473c52, type: 3}
     path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/CraftingTable.prefab
+    localId: -1
+  - guid: a029679b030ae7646bf47911b791f9b5
+    asset: {fileID: 2800000, guid: a029679b030ae7646bf47911b791f9b5, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/EyeBlow
+      EyeLid/T_EyeblowEyelLid_BuleToneShadow.png
     localId: -1
   - guid: a03c452591e5ce24389f379e8da3971a
     asset: {fileID: 2800000, guid: a03c452591e5ce24389f379e8da3971a, type: 3}
@@ -3889,6 +4015,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: a0712c7aae335434dba765cc35dfe10d, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/Background.png
     localId: 21300000
+  - guid: a07eb77a2be9ec941bf2777c821025af
+    asset: {fileID: 2800000, guid: a07eb77a2be9ec941bf2777c821025af, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/FaceSkin/T_FaceSub_EyeBallEyeLightOral1_v1.png
+    localId: -1
   - guid: a0ec7618ba337b84cb32c4933222a295
     asset: {fileID: 7400000, guid: a0ec7618ba337b84cb32c4933222a295, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3980,6 +4110,10 @@ MonoBehaviour:
   - guid: a5e1dc7009104201b46ab9960bd4c69f
     asset: {fileID: 919132149155446097, guid: a5e1dc7009104201b46ab9960bd4c69f, type: 3}
     path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Barrel_Oak.fbx
+    localId: -1
+  - guid: a5ef0863cbef51144b0d036586e669ba
+    asset: {fileID: 919132149155446097, guid: a5ef0863cbef51144b0d036586e669ba, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_EyeLight1_L.fbx
     localId: -1
   - guid: a5fb8c21a993a554fbfc8c80bf237505
     asset: {fileID: 7400000, guid: a5fb8c21a993a554fbfc8c80bf237505, type: 2}
@@ -4192,6 +4326,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: af44e752354375746813d50c6d26b867, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/zone.lua
     localId: -1
+  - guid: af49804ea9dcb1f4291c6a5213d28b6c
+    asset: {fileID: 2800000, guid: af49804ea9dcb1f4291c6a5213d28b6c, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/Hair/T_Hair0_subA_subB_ToneShadow.png
+    localId: -1
   - guid: afaa1254cbdc716479c4f59e5290bc69
     asset: {fileID: 7400000, guid: afaa1254cbdc716479c4f59e5290bc69, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4244,6 +4382,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: b1c2d90ad021f97428e20316ae073e01, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Strafe_Right.anim
+    localId: -1
+  - guid: b1ca9eb47697e8e4883ec4b3782d43bf
+    asset: {fileID: 100196, guid: b1ca9eb47697e8e4883ec4b3782d43bf, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Animation/Common/WalkA_Front.FBX
     localId: -1
   - guid: b1d46e9aab0d38c449bb477cb584c17e
     asset: {fileID: 2100000, guid: b1d46e9aab0d38c449bb477cb584c17e, type: 2}
@@ -4457,6 +4599,10 @@ MonoBehaviour:
     asset: {fileID: -6465566751694194690, guid: b9a09c3cb4268cf40bd0b6d53c8ffd75, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/FX_SHADER_Graph_Dissolve&Offset.ShaderGraph
     localId: -1
+  - guid: ba08044b46b9d274191503b96449b16e
+    asset: {fileID: 919132149155446097, guid: ba08044b46b9d274191503b96449b16e, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_Hair0_Front.fbx
+    localId: -1
   - guid: ba2619480bde8b3da5fae112a3412605
     asset: {fileID: 2800000, guid: ba2619480bde8b3da5fae112a3412605, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/Icon_PCkey.png
@@ -4539,6 +4685,10 @@ MonoBehaviour:
   - guid: beaba8c0a9891904d99346813196b3ae
     asset: {fileID: 2800000, guid: beaba8c0a9891904d99346813196b3ae, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Texture/M_Hair_Twoblock_Soft.png
+    localId: -1
+  - guid: bec5f2e4b09995447a8062cc85a1bfc5
+    asset: {fileID: 100194, guid: bec5f2e4b09995447a8062cc85a1bfc5, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Animation/Common/RunA_Front.FBX
     localId: -1
   - guid: bf1d5e8bcb2ea51418506f04c11961e2
     asset: {fileID: 2800000, guid: bf1d5e8bcb2ea51418506f04c11961e2, type: 3}
@@ -5295,6 +5445,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: ddd0929c7e5e87a43ac765a3d62c90a7, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/Injection/InjectionBridgeInfo.lua
     localId: -1
+  - guid: ddd8fa7b3e90f5a47ac055791c33cd33
+    asset: {fileID: 919132149155446097, guid: ddd8fa7b3e90f5a47ac055791c33cd33, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_Eye0_L.fbx
+    localId: -1
   - guid: dde9df5c52420a44288ab280e192c76b
     asset: {fileID: 4800000, guid: dde9df5c52420a44288ab280e192c76b, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/UI_Additive.shader
@@ -5640,6 +5794,14 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: ebac0a3bf4e463249a78081c5cc3abcf, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Vector2.lua
     localId: -1
+  - guid: ec0c95abbf4c18e4985c84b065914a67
+    asset: {fileID: 2100000, guid: ec0c95abbf4c18e4985c84b065914a67, type: 2}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/FaceSub/mat_FaceSub_EyeBallEyeLightOral1_v1.mat
+    localId: -1
+  - guid: ec15cf1d3c9e4bb46b2df14b216a9f7a
+    asset: {fileID: 2800000, guid: ec15cf1d3c9e4bb46b2df14b216a9f7a, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/Eye/T_Eye0_GrayToneShadow.png
+    localId: -1
   - guid: ec3d41b439f2eb1419986017d4510ce1
     asset: {fileID: 3583162097408676981, guid: ec3d41b439f2eb1419986017d4510ce1, type: 3}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
@@ -5829,6 +5991,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: f0d0ca55b7df3414aafaf11a39c13378, type: 3}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/list.lua
     localId: -1
+  - guid: f0da47cd62641d84bbc0a9bb63ec4057
+    asset: {fileID: 2800000, guid: f0da47cd62641d84bbc0a9bb63ec4057, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/Hair/T_Hair0_RedToneShadow.png
+    localId: -1
   - guid: f0fbd00dc6d69d441995ff5af3b17842
     asset: {fileID: 2800000, guid: f0fbd00dc6d69d441995ff5af3b17842, type: 3}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch.tga
@@ -5957,6 +6123,10 @@ MonoBehaviour:
     asset: {fileID: 919132149155446097, guid: f60c3c1382240594882e8b954be97da9, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/FBX/Cone.fbx
     localId: -1
+  - guid: f611270596a55d54c9ba5cb33be2c31b
+    asset: {fileID: 2800000, guid: f611270596a55d54c9ba5cb33be2c31b, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Texture/Character/Eye/T_Eye0_2stShadePosMap.png
+    localId: -1
   - guid: f621e9ba1ad2b39e591b1360f10ac255
     asset: {fileID: 2800000, guid: f621e9ba1ad2b39e591b1360f10ac255, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/Btn_Close_01.png
@@ -5977,6 +6147,10 @@ MonoBehaviour:
   - guid: f690f0eb4ca8a5f4191343d9fd585308
     asset: {fileID: 2800000, guid: f690f0eb4ca8a5f4191343d9fd585308, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Materials/Tex/White001.png
+    localId: -1
+  - guid: f6a92ea2a0c495f458a00ff908e394e3
+    asset: {fileID: 919132149155446097, guid: f6a92ea2a0c495f458a00ff908e394e3, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Mesh/CharacterParts/mesh_Accessory0.fbx
     localId: -1
   - guid: f6bd7690d5f346b2b5de3097a1e5fc8f
     asset: {fileID: 2800000, guid: f6bd7690d5f346b2b5de3097a1e5fc8f, type: 3}
