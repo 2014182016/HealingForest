@@ -108,6 +108,13 @@ this.WaitProgress4Fill = __EX_VARIABLE__.uiGameObject()
 this.WaitProgressRoot4 = __EX_VARIABLE__.uiEntity()
 this.ShiftProgress = __EX_VARIABLE__.component.slider()
 this.ShiftProgressFill = __EX_VARIABLE__.uiGameObject()
+-- Append only: compact table visuals preserve all existing Inspector bindings.
+this.OrderAtlas = __EX_VARIABLE__.asset.texture2D()
+this.OrderRing1 = __EX_VARIABLE__.uiGameObject()
+this.OrderRing2 = __EX_VARIABLE__.uiGameObject()
+this.OrderRing3 = __EX_VARIABLE__.uiGameObject()
+this.OrderRing4 = __EX_VARIABLE__.uiGameObject()
+this.OrderRingAtlas = __EX_VARIABLE__.asset.texture2D()
 ---@type table|nil
 local state = nil
 ---@type table|nil
@@ -579,7 +586,6 @@ end
 local function renderProgress(station,activeTask,fresh)
     local playing=state and (state.phase=="Running" or state.phase=="Suspended")
     local stopped=not fresh or (state and state.phase=="Suspended")
-    local frozen=not fresh and "연결 확인" or "일시정지"
     local ratio,label,tone=nil,nil,"moss"
     local workStation=station and station.id
     if playing and activeTask and activeTask.state=="Running" then
@@ -606,7 +612,7 @@ local function renderProgress(station,activeTask,fresh)
     progressTargets.WorkProgressRoot=ratio~=nil and workStation or nil
     if ratio then
         setMeter("WorkProgress",ratio,stopped and "paused" or tone)
-        setText(this.WorkProgressLabel,"<size=16>"..(stopped and (frozen.." · "..math.floor(ratio*100).."%") or label).."</size>")
+        setText(this.WorkProgressLabel,"")
     end
     -- Heat continues when either player leaves the station.
     local stove=playing and state.stations.Stove
@@ -632,53 +638,65 @@ local function renderProgress(station,activeTask,fresh)
     updateProgressPositions()
     if heatRatio then
         setMeter("HeatProgress",heatRatio,stopped and "paused" or heatTone)
-        setText(this.HeatProgressLabel,"<size=16>"..(stopped and "화구 · "..frozen or heatLabel).."</size>")
+        setText(this.HeatProgressLabel,"")
     end
     for i=1,4 do
         local id=state and state.metadata.stage.orderTables[i]
         local order=id and tableOrder(state.stations[id])
-        showUI("WaitProgressRoot"..i,playing and order~=nil or false)
-        local wait,unused=waitProgress(order)
+        showUI("WaitProgressRoot"..i,false)
+        local wait=waitProgress(order)
         local waitTone=wait<=.25 and "coral" or (wait<=.5 and "honey" or "moss")
         if not order or order.state~="Active" then
             wait=(order and (order.state=="Eating" or order.state=="Served" or order.state=="Washing")) and 1 or 0
             waitTone="sky"
         end
-        setMeter("WaitProgress"..i,wait,stopped and "paused" or waitTone)
+        -- 101 transparent radial frames avoid unsupported Sprite sub-asset assignment.
+        -- Index 0 is empty; 100 is full. Client display never completes an order.
+        local key="OrderRing"..i
+        local ref=this[key]
+        if ref and this.OrderRingAtlas then
+            local raw=meterImages[key]
+            if not raw then
+                local found,component=ref:GetComponentByType(typeof(sg.UI.RawImage))
+                if found and component then raw=component;meterImages[key]=raw end
+            end
+            if raw then
+                local ratio=order and order.state=="Active" and wait or 0
+                local frame=math.max(0,math.min(100,math.floor(ratio*100+.5)))
+                raw.texture=this.OrderRingAtlas
+                raw.uvRect=sg.Rect.New((frame%11)/11,(9-math.floor(frame/11))/10,1/11,1/10)
+                local color=meterColors[stopped and "paused" or waitTone] or meterColors.moss
+                raw.color=sg.Color.New(color[1],color[2],color[3],1)
+            end
+        end
     end
     local duration=state and state.metadata.stage.duration or 1
     local shift=state and math.max(0,duration-displayClock()) or duration
     setMeter("ShiftProgress",shift/math.max(1,duration),stopped and "paused" or (shift<=30 and "coral" or "moss"))
 end
 
-local function orderText(order,index,fresh)
-    if not order then return "" end
-    local message=({Eating="식사 중",Served="접시 회수",Washing="접시 세척 중",Expired="손님 퇴장",Closed="손님 퇴장"})[order.state]
-    if message then return "<b>T"..index.."</b>  "..message end
-    local recipe=state.metadata.recipes[order.recipeId]
-    local progress=({Served="서빙 완료 · 접시 회수",Washing="접시 세척 중"})[order.state]
-    if not progress then
-        local stepIndex=0
-        for _,food in pairs(state.items) do
-            if food.orderId==order.id and food.recipeId==order.recipeId and food.location~="Consumed" and food.location~="Discarded" then
-                if food.quality=="Ready" then stepIndex=math.max(stepIndex,#recipe.steps) end
-                for i,step in ipairs(recipe.steps) do if food.stepId==step.id then stepIndex=math.max(stepIndex,i) end end
-            end
-        end
-        progress=stepIndex==#recipe.steps and "완성 · 서빙 대기" or (stepIndex>0 and ("조리 "..stepIndex.."/"..#recipe.steps) or "조리 대기")
-        for _,task in pairs(state.tasks) do
-            if task.recipeId==order.recipeId and state.items[task.itemId] and state.items[task.itemId].orderId==order.id and task.state=="Running" then
-                local ratio=taskProgress(task)
-                progress=(task.label or "조리 중").." "..math.floor(ratio*100).."%";break
-            end
-        end
+-- Atlas cells are generated from the checked RecipeData ingredient / operation lists.
+-- Keep the 4-column, 5-row cell mapping in output/ui/compact-orders-v3/manifest.json.
+local orderRecipeCells={ForestStew=0,Steak=1,Dessert=2,Burger=3,Cheeseburger=4,Salad=5,
+    CheesePizza=6,MushroomPizza=7,PepperoniPizza=8,SteakSet=9,BistroBurger=10,
+    GardenSalad=11,CupDessert=12,ColdDessert=13}
+local orderStateCells={Eating=14,Served=15,Washing=16,Expired=17,Closed=17}
+local orderImages={}
+---@param index number
+---@param order table|nil
+local function renderOrderVisual(index,order)
+    local icon=this["OrderIcon"..index]
+    if not icon or not this.OrderAtlas then return end
+    local raw=orderImages[index]
+    if not raw then
+        local found,component=icon:GetComponentByType(typeof(sg.UI.RawImage))
+        if not found or not component then return end
+        raw=component;orderImages[index]=raw
     end
-    local waitRatio,remaining=waitProgress(order)
-    local status=({Served="회수",Washing="세척"})[order.state] or
-        (progress:find("완성",1,true) and "완성" or (progress:match("(%d+)%%") and progress:match("(%d+)%%").."%" or "대기"))
-    if status=="대기" then status=waitRatio<=.25 and "긴급" or (waitRatio<=.5 and "서둘러요" or "대기") end
-    local clockColor=waitRatio<=.25 and "#B24832" or (waitRatio<=.5 and "#8A651E" or "#43572B")
-    return "<b>T"..index.."</b>  <color="..clockColor..">"..(fresh and clockText(remaining) or "--:--").."</color>\n<size=11>"..recipe.label.." · "..status.."</size>"
+    local cell=order and (orderStateCells[order.state] or orderRecipeCells[order.recipeId]) or 18
+    cell=cell or 18
+    raw.texture=this.OrderAtlas
+    raw.uvRect=sg.Rect.New((cell%4)/4,(4-math.floor(cell/4))/5,1/4,1/5)
 end
 local function renderHUD(station,distance)
     hideUnusedControls()
@@ -734,7 +752,7 @@ local function renderHUD(station,distance)
     if not state then
         setText(this.Label,"<b>플레이어 연결 중</b>");setText(this.TimerLabel,"--:--")
         setText(this.GoldLabel,"미션 골드\n-- G")
-        for _,label in ipairs({this.RecipeDetails,this.Order2,this.Order3,this.Order4}) do setText(label,"--:--") end
+        for _,label in ipairs({this.RecipeDetails,this.Order2,this.Order3,this.Order4}) do setText(label,"") end
         return
     end
     local connected=0;for id,other in pairs(state.participants) do if id~=p.id and other.connected then connected=connected+1 end end
@@ -746,16 +764,8 @@ local function renderHUD(station,distance)
     local labels={this.RecipeDetails,this.Order2,this.Order3,this.Order4}
     for i,id in ipairs(state.metadata.stage.orderTables) do
         local order=tableOrder(state.stations[id])
-        setText(labels[i],orderText(order,i,fresh))
-        local icon=this["OrderIcon"..i]
-        if icon then
-            local ok,raw=icon:GetComponentByType(typeof(sg.UI.RawImage))
-            local recipe=order and state.metadata.recipes[order.recipeId]
-            local family=recipe and recipe.visualFamily or "Stew"
-            if order and order.recipeId:find("Burger") then family="Burger"
-            elseif order and order.recipeId:find("Pizza") then family="Pizza" end
-            if ok and raw then raw.texture=this["Icon"..family] or this.IconStew end
-        end
+        setText(labels[i],"")
+        renderOrderVisual(i,order)
     end
     local remaining=math.max(0,state.metadata.stage.duration-state.stageTime)
     local warning=running and remaining<=30
@@ -886,13 +896,13 @@ local function updateOrderPositions()
             local order=station and tableOrder(station)
             local show=order~=nil and orderCamera~=nil
             if show then
-                local point=orderCamera:WorldToScreenPoint(sg.Vector3.New(station.x,station.y+2.6,station.z))
+                local point=orderCamera:WorldToScreenPoint(sg.Vector3.New(station.x,station.y+2.9,station.z))
                 show=point.z>0 and point.x>=0 and point.x<=orderCamera.pixelWidth
                     and point.y>=0 and point.y<=orderCamera.pixelHeight
                 if show then
                     local ui=this.serviceApi.uiService
                     local depth=ui:WorldToScreenPoint(root.position).z
-                    -- Reserve the top HUD plus the 100px order card height at the 720px design scale.
+                    -- Keep the compact 99px icon stack clear of the top HUD.
                     local cardY=math.min(point.y,orderCamera.pixelHeight*0.68)
                     root.position=ui:ScreenToWorldPoint(sg.Vector3.New(point.x,cardY,depth))
                 end
