@@ -50,6 +50,10 @@ this.SupplyD = __EX_VARIABLE__.worldEntity()
 this.SupplyE = __EX_VARIABLE__.worldEntity()
 this.SupplyF = __EX_VARIABLE__.worldEntity()
 this.SupplyG = __EX_VARIABLE__.worldEntity()
+this.OrderSchedulerFactory = __EX_VARIABLE__.serverScript()
+this.CustomerBehaviorFactory = __EX_VARIABLE__.serverScript()
+-- Scene preview positions define supply locations on the next session.
+this.SupplyLayoutRoot = __EX_VARIABLE__.worldEntity()
 ---@type table|nil
 local d = nil
 local connections, users, heartbeats = {}, {}, {}
@@ -178,6 +182,8 @@ end
 ---@param order table
 ---@return boolean, string|nil
 local function completeServiceMission(state,food,order)
+    local accepted,why=d.CustomerBehavior.Served(state,order)
+    if not accepted then return false,why end
     if not food.handedOff then return true end
     local rewards=state.metadata.recipeGold
     local amount=rewards and rewards[food.recipeId]
@@ -219,7 +225,7 @@ local function initialize()
     if d then return true end
     if initializationError then return false end
     local registry={Adapters={canReach=reach},Role="Server"}
-    for _,name in ipairs({"FrameworkSupport","GameClock","StateStore","CommandLedger","ActionPolicy","ActionTaskService","GameSession","WorldAdapter","CommandGateway","RecipeData","StageData","CookingService","ServingService","InventoryService"}) do
+    for _,name in ipairs({"FrameworkSupport","GameClock","StateStore","CommandLedger","ActionPolicy","ActionTaskService","GameSession","WorldAdapter","CommandGateway","RecipeData","StageData","CookingService","ServingService","InventoryService","CustomerBehavior","OrderScheduler"}) do
         local ref=this[name.."Factory"];local factory=ref and ref:GetLua()
         if not factory or not factory.Create then return false end
         registry[name]=factory.Create(registry)
@@ -232,6 +238,24 @@ local function initialize()
     end
     if not stage then return fail(stageError) end
     local prices=readRecipeGold();if not prices then return fail("INVALID_RECIPE_REWARD") end
+    registry.Adapters.buildScheduledOrder=registry.CustomerBehavior.BuildOrder
+    registry.Adapters.onOrderIssued=registry.CustomerBehavior.Arrived
+    registry.Adapters.onOrderExpired=registry.CustomerBehavior.Expired
+    -- Preview meshes are hidden by the Client; consume their Scene poses before building the snapshot.
+    local previewSlots={SupplyA="crate_carrots",SupplyB="crate_steak",SupplyC="crate_buns"}
+    for _,key in ipairs({"SupplyA","SupplyB","SupplyC","SupplyD","SupplyE","SupplyF","SupplyG"}) do
+        local target=this[key]
+        if target then
+            ---@type sg.WorldEntity|nil
+            local anchor=this.SupplyLayoutRoot and this.SupplyLayoutRoot:Find(previewSlots[key] or ("HF_Display_"..key))
+            if anchor then
+                local pose=anchor.position
+                -- Crate meshes sit 0.04m above the pickup/collision origin.
+                target:SetTransform(sg.Vector3.New(pose.x,pose.y-.04,pose.z),target.rotation)
+            end
+            target:SetActive(stage.supplies[key]~=nil)
+        end
+    end
     -- Migrate the old Scene reward override without making the old soup ID a menu.
     if prices.VegetableSoup and not prices.ForestStew then prices.ForestStew=prices.VegetableSoup end
     registry.GameSession.Initialize("kitchen:"..tostring({}))
@@ -260,7 +284,7 @@ local function initialize()
             return reach(t.participantId,t.stationId,1.4)
         end,
         complete=function(s,t)
-            local item=s.items[t.itemId];local okOrder,reason=d.CookingService.NextOrder(s,item.tableId)
+            local item=s.items[t.itemId];local okOrder,reason=d.CookingService.NextOrder(s,item.orderId)
             if not okOrder then return false,reason end
             item.quality="Clean";item.location="Consumed";item.ownerId=nil;item.slot=nil;d.StateStore.Bump(item)
             local station=s.stations[t.stationId];station.itemId=nil;d.StateStore.Bump(station)
@@ -335,7 +359,7 @@ local function initialize()
             return response(accepted,accepted and "설거지 시작" or result,accepted and result or nil)
         end
         if station.kind=="Table" and item and c.action=="Serve" then
-            if c.orderId~=station.id then return response(false,"INVALID_SERVICE") end
+            if c.orderId~=station.orderId then return response(false,"INVALID_SERVICE") end
             local accepted,reason=d.ServingService.Serve(id,held,c.orderId,c.itemVersion,c.orderVersion)
             return response(accepted,reason)
         end
@@ -352,11 +376,11 @@ local function initialize()
                 food.ownerId=nil;food.slot=nil;food.location="Discarded";food.actionProgress=nil
                 owner.slots[1]=nil;d.StateStore.Bump(food)
             elseif current.kind=="Table" then
-                local order=draft.orders[station.id]
+                local order=current.orderId and draft.orders[current.orderId]
                 if c.action~="Pickup" or held or not order or order.state~="Served" then return false,"NEED_READY_FOOD" end
                 if not hasVersion(c,"orders",order.id) then return false,"ORDER_VERSION_REQUIRED" end
                 local itemId=d.ActionTaskService.MakeId(id,c.epoch,c.commandId)..":dish"
-                draft.items[itemId]={id=itemId,label="더러운 접시",quality="Dirty",tableId=order.id,ownerId=id,slot=1,location="Carried",version=1}
+                draft.items[itemId]={id=itemId,label="더러운 접시",quality="Dirty",tableId=order.tableId,orderId=order.id,ownerId=id,slot=1,location="Carried",version=1}
                 owner.slots[1]=itemId;order.state="Washing";d.StateStore.Bump(order)
             else return false,"UNSUPPORTED_STATION" end
             d.StateStore.Bump(owner);d.StateStore.Bump(current);return true
@@ -524,18 +548,28 @@ function this.OnUpdate(dt)
         end
         -- Process deadlines before closing even when one update spans the boundary.
         local endTime=math.min(d.GameClock.Duration(),d.GameClock.Now()+dt)
-        local deadlines={}
-        for _,task in pairs(s.tasks) do
-            if task.state=="Running" and task.finishAt>d.GameClock.Now() and task.finishAt<endTime then
-                deadlines[#deadlines+1]=task.finishAt
-            end
-        end
-        table.sort(deadlines)
-        for _,deadline in ipairs(deadlines) do
-            if deadline>d.GameClock.Now() then d.GameClock.Advance(deadline-d.GameClock.Now()) end
+        local function tickServices()
             d.ActionTaskService.Tick()
+            d.OrderScheduler.Expire()
+            d.CustomerBehavior.Tick()
+            local ok,why=d.OrderScheduler.Tick()
+            if not ok then abort("주문 시스템 오류: "..tostring(why));return false end
+            return true
         end
-        d.GameClock.Advance(endTime-d.GameClock.Now());d.ActionTaskService.Tick()
+        if not tickServices() then return end
+        while d.GameClock.Now()<endTime do
+            local deadline=endTime
+            for _,task in pairs(d.StateStore.Read().tasks) do
+                if task.state=="Running" and task.finishAt>d.GameClock.Now() then deadline=math.min(deadline,task.finishAt) end
+            end
+            local orderAt=d.OrderScheduler.NextDeadline()
+            local customerAt=d.CustomerBehavior.NextDeadline()
+            if orderAt then deadline=math.min(deadline,orderAt) end
+            if customerAt then deadline=math.min(deadline,customerAt) end
+            d.GameClock.Advance(deadline-d.GameClock.Now())
+            if not tickServices() then return end
+        end
+
         if d.GameClock.IsClosed() then
             for _,task in pairs(s.tasks) do
                 if task.state=="Running" then d.ActionTaskService.Cancel(task.participantId,task.epoch,task.id) end

@@ -17,6 +17,11 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 34b6869b2edab234a83ad8321a2c0def
   m_SerializeEntries:
+  - m_GUID: 00067fbbe5104605967c02a7f31b905e
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_cleanup.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0009e9c8f6154b58a0b2d5a2a995ed7c
     m_Address: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.prefab
     m_ReadOnly: 0
@@ -24,6 +29,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 001cec9e9a1e5ad4ba08989756cccc89
     m_Address: Assets/Vulcanus/MyAssets/Materials/Default.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 013cc1b935da27e45a70a9a0e9102851
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_wait_track.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -279,6 +289,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4164d3fde0c5ab34f814b9f6c8f71211
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_work_panel.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 427eefa0ebe95d14495aa0079a6526c4
     m_Address: Assets/Vulcanus/MyAssets/Materials/UIFX_Sparkle.mat
     m_ReadOnly: 0
@@ -291,6 +306,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 48a72f7755bce014dbf3abdd40376b3c
     m_Address: Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Cloth.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 491b3da3a4cd471e9e7e504184071224
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_timer.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -343,6 +363,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 52c223c972e2c0d4aa820761e5e55d55
     m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/InventoryClose.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 530c041d809a55141bc1db7bec74bef5
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_neutral.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -445,6 +470,11 @@ MonoBehaviour:
   - m_GUID: 6b283e7494fe85a449b8b9717c081196
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/KayKit/Packs/Bits/KayKit - Restaurant
       Bits (For Unity)/Models/food_ingredient_steak.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6b923d92dfedea74b978c518c7bc736a
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_track.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -802,6 +832,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b58a128b754c4cab8f4e232553f7c75d
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_plate.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b5a47375b12c45f99af4b473d151d369
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Ground_Grass_Rect.mat
     m_ReadOnly: 0
@@ -848,6 +883,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c103d152496e2ee4d91775eb860f1dd3
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_heat_panel.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c1cf846914544b4f87a3ea7d4aaaf57c
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_cook.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3a8a57d3b7e4b558d21716cfa2814f9
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Rock_Flat_Moss.prefab
     m_ReadOnly: 0
@@ -855,6 +900,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c4cd17e20dad4d9d95f3bcdfb39ba6d5
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Pine_S.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: caf245ebaebc4f0fb628d1079fbeb968
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_prep.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -950,6 +1000,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d92aca93d73608a4bbf5e8ff2f66f60b
     m_Address: Assets/Vulcanus/MyAssets/UI/Controls/UI_ControlButton.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d9e384adc4844a71b278b2e9f0594af8
+    m_Address: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_handoff.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

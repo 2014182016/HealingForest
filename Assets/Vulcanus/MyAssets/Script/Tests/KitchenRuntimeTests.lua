@@ -46,13 +46,13 @@ function this.Create()
             end
             players[1]=player("connection-1","chef")
             local registry
-            for _,name in ipairs({"FrameworkSupport","GameClock","StateStore","CommandLedger","ActionPolicy","ActionTaskService","GameSession","WorldAdapter","CommandGateway","RecipeData","StageData","CookingService","ServingService","InventoryService"}) do
+            for _,name in ipairs({"FrameworkSupport","GameClock","StateStore","CommandLedger","ActionPolicy","ActionTaskService","GameSession","WorldAdapter","CommandGateway","RecipeData","StageData","CookingService","ServingService","InventoryService","CustomerBehavior","OrderScheduler"}) do
                 local f=factories[name]
                 server[name.."Factory"]={GetLua=function() return {Create=function(deps) registry=deps;return f.Create(deps) end} end}
             end
             server.StageId=tostring(stageId);server.StageVariant="";server.RecipeGoldJson="{}"
             local stationIds={"SupplyA","SupplyB","SupplyC","SupplyD","SupplyE","SupplyF","SupplyG","Prep","Stove","Plate","PassNorth","PassSouth","Table1","Table2","Table3","Table4","Wash","Trash","Chair1","Chair2","Chair3","Chair4"}
-            for i,id in ipairs(stationIds) do server[id]={position={x=(i-1)%6*5-15,y=0,z=math.floor((i-1)/6)*5-5}} end
+            for i,id in ipairs(stationIds) do server[id]={position={x=(i-1)%6*5-15,y=0,z=math.floor((i-1)/6)*5-5},SetActive=function(self,on)self.active=on end} end
             server.Client={}
             server.serviceApi={playerService=apiPlayer}
             server.scriptObject={Log=function()end,CallOwner=function(_,_,connection,method,payload,result)
@@ -63,7 +63,7 @@ function this.Create()
             for _,p in ipairs(players) do
                 local client=instance("KitchenRuntimeClient")
                 -- All exposed references are overwritten, as Unity injection does.
-                for _,key in ipairs({"Server","Label","InteractButton","ReadyButton","CancelButton","PromptLabel","PromptRoot","ReadyRoot","CancelRoot","TimerLabel","GoldLabel","FoodRaw","FoodChopped","FoodCooked","FoodReady","FoodDirty","ActionGauge","ActionGaugeRoot","Presentation","RecipeSelect","RecipeSelectLabel","IngredientSelect","IngredientSelectLabel","KitchenUse","KitchenUseLabel","KitchenTake","KitchenTakeLabel","KitchenCancel","KitchenCancelLabel","RecipeDetails","Order2","Order3","Order4","MenuRoot","IngredientRoot","CancelActionRoot","PreviewRoot","SuppliesRoot","CrateLibrary","OrderIcon1","OrderIcon2","OrderIcon3","OrderIcon4","IconStew","IconSteak","IconDessert","IconBurger","IconPizza"}) do client[key]=nil end
+                for _,key in ipairs({"Server","Label","InteractButton","ReadyButton","CancelButton","PromptLabel","PromptRoot","ReadyRoot","CancelRoot","TimerLabel","GoldLabel","FoodRaw","FoodChopped","FoodCooked","FoodReady","FoodDirty","ActionGauge","ActionGaugeRoot","Presentation","RecipeSelect","RecipeSelectLabel","IngredientSelect","IngredientSelectLabel","KitchenUse","KitchenUseLabel","KitchenTake","KitchenTakeLabel","KitchenCancel","KitchenCancelLabel","RecipeDetails","Order2","Order3","Order4","MenuRoot","IngredientRoot","CancelActionRoot","PreviewRoot","SuppliesRoot","CrateLibrary","OrderIcon1","OrderIcon2","OrderIcon3","OrderIcon4","IconStew","IconSteak","IconDessert","IconBurger","IconPizza","ActionIcon","OrderRoot1","OrderRoot2","OrderRoot3","OrderRoot4"}) do client[key]=nil end
                 client.Server={}
                 client.serviceApi={playerService={localPlayer=p,GetPlayers=function()
                     local list={}
@@ -71,9 +71,14 @@ function this.Create()
                         list[#list+1]={id=remote.id,userId=remote==p and p.userId or "unavailable",character=remote.character}
                     end
                     return list
-                end},inputService={OnButtonAction=event()},uiService={FindAll=function()return {} end}}
+                end},inputService={OnButtonAction=event()},uiService={FindAll=function(_,name)return name=="HF_ServiceHUD" and {client.testServiceHUD} or {} end,
+                    WorldToScreenPoint=function(_,p)return copy(p)end,ScreenToWorldPoint=function(_,p)return copy(p)end}}
                 client.testVisuals={}
-                client.serviceApi.world={Instantiate=function(_,source,position,rotation)
+                client.testServiceHUD={SetActive=function(self,on)self.active=on end}
+                for i=1,4 do client["OrderRoot"..i]={position={x=0,y=0,z=10},SetActive=function(self,on)self.active=on end} end
+                client.serviceApi.world={Find=function()
+                    return {pixelWidth=1280,pixelHeight=720,WorldToScreenPoint=function(_,p)return{x=640+p.x*10,y=360+p.z*10+p.y*5,z=20}end}
+                end,Instantiate=function(_,source,position,rotation)
                     local view={position=copy(position),rotation=copy(rotation),quality=source.quality}
                     view.SetActive=function(self,on)self.active=on end
                     view.SetTransform=function(self,pos,rot)self.position=copy(pos);self.rotation=copy(rot) end
@@ -132,16 +137,22 @@ function this.Create()
                 c.OnUpdate(.2)
                 local s=r.registry.StateStore.Read()
                 assert(c.Label.text:find("P1",1,true) and c.Label.text:find("연결됨",1,true))
-                assert(c.RecipeDetails.text:find(s.metadata.recipes[s.metadata.stage.recipePool[1]].label,1,true))
-                assert(c.Order2.text:find(s.metadata.recipes[s.orders.Table2.recipeId].label,1,true))
-                assert(c.Order4.text:find("T4",1,true) and #c.Order4.text<140)
+                assert(next(s.orders)==nil and c.RecipeDetails.text=="" and c.Order2.text=="")
+                for i=1,4 do assert(not c["OrderRoot"..i].active) end
+                assert(c.testServiceHUD.active==false)
+                r.tick(10);s=r.registry.StateStore.Read()
+                local order=s.orders[s.stations.Table1.orderId]
+                assert(order and order.createdAt==10 and order.state=="Active")
+                assert(c.RecipeDetails.text:find(s.metadata.recipes[order.recipeId].label,1,true))
+                assert(c.OrderRoot1.active and not c.OrderRoot2.active)
+                assert(c.OrderRoot1.position.x==640+s.stations.Table1.x*10)
                 assert(not c.MenuRoot.active and not c.IngredientRoot.active)
                 assert(c.NextRecipe==nil and c.NextIngredient==nil)
                 assert(not c.PromptRoot.active and not c.ActionGaugeRoot.active and not c.CancelActionRoot.active)
             end)
         end
         check("burger full client inputs, automatic heat, assembly, handoff, reward and wash",function()
-            local r=session(2);local c=r.client();local d=r.registry
+            local r=session(2);local c=r.client();local d=r.registry;r.tick(10)
             local patty=r.supply("Patty");c.Retry();assert(d.StateStore.Read().participants.chef.slots[1]==patty)
             r.use("Stove");local s=d.StateStore.Read()
             local heat=s.locks["station:Stove"];assert(heat and not s.participants.chef.taskId)
@@ -155,14 +166,17 @@ function this.Create()
             assert(s.items[s.participants.chef.slots[1]].quality=="Ready")
             r.use("PassNorth");r.take("PassNorth",2)
             r.use("Table1",2);s=d.StateStore.Read()
-            assert(s.orders.Table1.state=="Served" and s.metadata.gold==110 and s.metadata.completedServiceMissions==1,
-                s.orders.Table1.state..":"..tostring(s.metadata.gold)..":"..r.client(2).Label.text)
+            assert(s.orders[s.stations.Table1.orderId].state=="Eating" and s.metadata.gold==110 and s.metadata.completedServiceMissions==1,
+                s.orders[s.stations.Table1.orderId].state..":"..tostring(s.metadata.gold)..":"..r.client(2).Label.text)
             r.client(2).Retry();assert(d.StateStore.Read().metadata.gold==110)
-            r.use("Table1",2);r.use("Wash",2);r.tick(2)
-            assert(d.StateStore.Read().orders.Table1.state=="Active")
+            local orderId=s.stations.Table1.orderId
+            r.use("Table1",2);assert(d.StateStore.Read().participants.runner.slots[1]==nil,"cannot collect while eating")
+            r.tick(5);r.use("Table1",2);r.use("Wash",2);r.tick(2)
+            s=d.StateStore.Read()
+            assert(s.orders[orderId].state=="Closed" and s.stations.Table1.orderId==nil)
         end)
         check("pizza actual client combines raw toppings and oven continues while far away",function()
-            local r=session(3);local d=r.registry
+            local r=session(3);local d=r.registry;r.tick(10)
             r.supply("Dough");r.use("Prep");r.tick(2);r.take("Prep");r.use("Plate")
             r.supply("Sauce");r.use("Plate");r.supply("Cheese");r.use("Plate");r.tick(2)
             r.take("Plate");r.use("Stove")
@@ -170,7 +184,7 @@ function this.Create()
             r.near("Table4");r.tick(8);assert(d.StateStore.Read().tasks[task].state=="Completed")
             r.take("Stove");r.use("Plate");r.tick(1);r.take("Plate")
             local s=d.StateStore.Read();assert(s.items[s.participants.chef.slots[1]].recipeId=="CheesePizza")
-            r.use("Table1");assert(d.StateStore.Read().orders.Table1.state=="Served")
+            r.use("Table1");local final=d.StateStore.Read();assert(final.orders[final.stations.Table1.orderId].state=="Eating")
         end)
         check("world task cancellation through client resumes same item and ignores duplicate retry",function()
             local r=session(1);local c=r.client();local d=r.registry
@@ -280,6 +294,62 @@ function this.Create()
             r.players[1].character.position={x=20,y=.2,z=0};r.client().Take()
             local s=r.registry.StateStore.Read();assert(s.items[id].location=="Carried")
             r.use("Stove");s=r.registry.StateStore.Read();assert(s.locks["item:"..id])
+        end)
+        check("raw supply swap is atomic, duplicate-safe and same ingredient is unchanged",function()
+            local r=session(1);local d=r.registry;local first=r.supply("Vegetables")
+            r.use("SupplyB");local s=d.StateStore.Read();local second=s.participants.chef.slots[1]
+            assert(second~=first and s.items[second].token=="Meat")
+            assert(s.items[first].location=="Consumed" and s.items[first].returnedToSupply and not s.items[first].ownerId)
+            r.client().Retry();assert(d.StateStore.Read().participants.chef.slots[1]==second)
+            r.use("SupplyB");s=d.StateStore.Read();assert(s.participants.chef.slots[1]==second)
+            local count=0;for _ in pairs(s.items)do count=count+1 end;assert(count==2)
+            r.near("SupplyC");assert(r.client().KitchenUseLabel.text=="교체")
+            r.client().Take();s=d.StateStore.Read();assert(s.items[s.participants.chef.slots[1]].token=="DessertBase")
+        end)
+        check("supply preserves partially prepared, cooked and ready food",function()
+            local r=session(1);local d=r.registry;local id=r.supply("Vegetables")
+            r.use("Prep");r.tick(1);r.client().Cancel();r.take("Prep");r.use("SupplyB")
+            local s=d.StateStore.Read();assert(s.participants.chef.slots[1]==id and s.items[id].actionProgress)
+            r.use("Prep");r.tick(1);r.take("Prep");r.use("SupplyB")
+            s=d.StateStore.Read();assert(s.participants.chef.slots[1]==id and s.items[id].quality=="Chopped")
+            r.use("Stove");r.tick(5);r.take("Stove");r.use("SupplyB")
+            s=d.StateStore.Read();assert(s.participants.chef.slots[1]==id and s.items[id].quality=="Cooked")
+            r.use("Plate");r.tick(1);r.take("Plate");r.use("SupplyB")
+            s=d.StateStore.Read();assert(s.participants.chef.slots[1]==id and s.items[id].quality=="Ready")
+        end)
+        check("scheduled arrivals cap active orders, defer without timers and cancel after cutoff",function()
+            local r=session(1);local d=r.registry
+            -- Long patience exposes the deferred-queue boundary independently of normal tuning.
+            assert(d.StateStore.Commit(nil,function(s) s.metadata.stage.customerFlow.patienceSeconds=290;return true end))
+            r.tick(80);local s=d.StateStore.Read()
+            local active,total=0,0
+            for _,o in pairs(s.orders)do total=total+1;if o.state=="Active" then active=active+1 end end
+            assert(active==2 and total==2 and not d.OrderScheduler.ScheduleStatus()[3])
+            assert(s.orders[s.sessionId..":order:3"]==nil,"deferred visit has no order or deadline")
+            local first=s.orders[s.stations.Table1.orderId]
+            assert(d.StateStore.Commit(nil,function(draft)
+                local o=draft.orders[first.id];o.state="Served";o.servedAt=d.GameClock.Now()
+                return d.CustomerBehavior.Served(draft,o)
+            end))
+            r.tick(.25);s=d.StateStore.Read()
+            local third=s.orders[s.sessionId..":order:3"]
+            assert(third and third.createdAt==80 and third.deadline==300)
+            assert(third.recipeId=="Dessert" and third.id~=first.id)
+            r.tick(180);local status=d.OrderScheduler.ScheduleStatus()
+            assert(status[4]=="Cancelled" and status[5]=="Cancelled" and status[6]=="Cancelled")
+        end)
+        check("customer timeout exits and frees table; pause advances neither visits nor patience",function()
+            local r=session(1);local d=r.registry;r.tick(10);local s=d.StateStore.Read()
+            local id=s.stations.Table1.orderId;local npc=s.npcs[s.orders[id].customerId]
+            assert(npc.presentationHidden and npc.behaviors.CustomerBehavior=="Waiting" and #npc.history==4)
+            d.GameClock.SetRunning(false);d.GameClock.Advance(20);assert(d.GameClock.Now()==10)
+            d.CustomerBehavior.Tick();d.OrderScheduler.Expire();assert(d.StateStore.Read().orders[id].state=="Active")
+            d.GameClock.SetRunning(true);r.tick(60)
+            s=d.StateStore.Read();assert(s.orders[id].state=="Expired" and s.stations.Table1.orderId==id)
+            assert(r.client().RecipeDetails.text:find("퇴장",1,true))
+            r.tick(2);s=d.StateStore.Read()
+            assert(s.npcs[npc.id].behaviors.CustomerBehavior=="Exited" and not s.stations.Table1.orderId)
+            assert(not r.client().OrderRoot1.active)
         end)
         return report
     end

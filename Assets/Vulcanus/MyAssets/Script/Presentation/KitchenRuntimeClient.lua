@@ -69,6 +69,45 @@ this.IconSteak = __EX_VARIABLE__.asset.texture2D()
 this.IconDessert = __EX_VARIABLE__.asset.texture2D()
 this.IconBurger = __EX_VARIABLE__.asset.texture2D()
 this.IconPizza = __EX_VARIABLE__.asset.texture2D()
+-- Append only: existing Inspector reference positions stay unchanged.
+this.ActionIcon = __EX_VARIABLE__.uiGameObject()
+this.ActionPickup = __EX_VARIABLE__.asset.texture2D()
+this.ActionPlace = __EX_VARIABLE__.asset.texture2D()
+this.ActionPrep = __EX_VARIABLE__.asset.texture2D()
+this.ActionCook = __EX_VARIABLE__.asset.texture2D()
+this.ActionFry = __EX_VARIABLE__.asset.texture2D()
+this.ActionPlate = __EX_VARIABLE__.asset.texture2D()
+this.ActionServe = __EX_VARIABLE__.asset.texture2D()
+this.ActionWash = __EX_VARIABLE__.asset.texture2D()
+this.ActionDiscard = __EX_VARIABLE__.asset.texture2D()
+this.ActionWait = __EX_VARIABLE__.asset.texture2D()
+this.OrderRoot1 = __EX_VARIABLE__.uiEntity()
+this.OrderRoot2 = __EX_VARIABLE__.uiEntity()
+this.OrderRoot3 = __EX_VARIABLE__.uiEntity()
+this.OrderRoot4 = __EX_VARIABLE__.uiEntity()
+-- Progress UI references are appended to preserve serialized bindings.
+this.WorkProgressRoot = __EX_VARIABLE__.uiEntity()
+this.WorkProgress = __EX_VARIABLE__.component.slider()
+this.WorkProgressLabel = __EX_VARIABLE__.component.text()
+this.WorkProgressFill = __EX_VARIABLE__.uiGameObject()
+this.HeatProgressRoot = __EX_VARIABLE__.uiEntity()
+this.HeatProgress = __EX_VARIABLE__.component.slider()
+this.HeatProgressLabel = __EX_VARIABLE__.component.text()
+this.HeatProgressFill = __EX_VARIABLE__.uiGameObject()
+this.WaitProgress1 = __EX_VARIABLE__.component.slider()
+this.WaitProgress1Fill = __EX_VARIABLE__.uiGameObject()
+this.WaitProgressRoot1 = __EX_VARIABLE__.uiEntity()
+this.WaitProgress2 = __EX_VARIABLE__.component.slider()
+this.WaitProgress2Fill = __EX_VARIABLE__.uiGameObject()
+this.WaitProgressRoot2 = __EX_VARIABLE__.uiEntity()
+this.WaitProgress3 = __EX_VARIABLE__.component.slider()
+this.WaitProgress3Fill = __EX_VARIABLE__.uiGameObject()
+this.WaitProgressRoot3 = __EX_VARIABLE__.uiEntity()
+this.WaitProgress4 = __EX_VARIABLE__.component.slider()
+this.WaitProgress4Fill = __EX_VARIABLE__.uiGameObject()
+this.WaitProgressRoot4 = __EX_VARIABLE__.uiEntity()
+this.ShiftProgress = __EX_VARIABLE__.component.slider()
+this.ShiftProgressFill = __EX_VARIABLE__.uiGameObject()
 ---@type table|nil
 local state = nil
 ---@type table|nil
@@ -90,6 +129,7 @@ COUNTER_FULL="작업대가 가득 찼습니다",COUNTER_EMPTY="작업대가 비�
 WRONG_INGREDIENT="재료와 작업대를 확인하세요",WRONG_INGREDIENTS="메뉴·재료·조리 단계를 확인하세요",
 WRONG_OR_UNREADY_FOOD="주문과 다른 음식이거나 미완성입니다",MENU_NOT_AVAILABLE="현재 스테이지의 메뉴가 아닙니다",
 INGREDIENT_NOT_SUPPLIED="선택한 메뉴의 재료 공급대를 확인하세요",COOK_CONTEXT_LOST="재료 또는 작업대 상태가 바뀌었습니다",
+PREPARED_ITEM_PRESERVED="손질한 재료와 음식은 교체되지 않습니다",ALREADY_HOLDING_INGREDIENT="이미 같은 재료를 들고 있어요",
 USER_CANCELLED="재료와 진행률을 보존했습니다",CANCELLED_BEFORE_START="작업 시작 전 취소했습니다",
 RESOURCE_BUSY="작업 중인 기구입니다",PLAYER_BUSY="진행 중인 작업이 있습니다",
 NEED_READY_FOOD="주문에 맞는 완성 음식이 필요합니다",WASH_DIRTY_PLATE="접시는 설거지대로 가져가세요",
@@ -219,6 +259,17 @@ local function matchingStep(station,extra,partial)
         end
     end
 end
+local function tableOrder(station)
+    return station and station.orderId and state.orders[station.orderId]
+end
+local function canReturnRaw(item)
+    return item~=nil and item.quality=="Raw" and not item.missionId and not item.stepId
+        and state.metadata.ingredients[item.token]~=nil and (not item.actionProgress or next(item.actionProgress)==nil)
+end
+local function canSwap(station,item)
+    return station and station.kind=="Supply" and canReturnRaw(item)
+        and station.ingredients and station.ingredients[1]~=item.token
+end
 local function floorCommand(action,item)
     if not state or not item then return end
     local p=state.participants[state.participantId]
@@ -241,7 +292,7 @@ local function interaction(forcePickup)
     local versions={{collection="participants",id=p.id,version=p.version},{collection="stations",id=station.id,version=station.version}}
     if item then versions[#versions+1]={collection="items",id=held,version=item.version} end
     for _,id in ipairs(ids) do versions[#versions+1]={collection="items",id=id,version=state.items[id].version} end
-    local order=state.orders[station.id]
+    local order=tableOrder(station)
     if order then versions[#versions+1]={collection="orders",id=order.id,version=order.version} end
     local action="Observe"
     if forcePickup then action="Pickup"
@@ -266,6 +317,8 @@ function this.Take()
     if not state then return end
     local p=state.participants[state.participantId]
     local held=p.slots[1] or p.slots["1"]
+    local station,distance=nearest()
+    if held and station and distance<=station.range and canSwap(station,state.items[held]) then interaction(true);return end
     if held then floorCommand("Drop",state.items[held]);return end
     interaction(true)
 end
@@ -287,6 +340,9 @@ function this.OnInput(action,buttonState)
 end
 function this.OnStart()
     json = require("cjson")
+    for _,key in ipairs({"WorkProgressRoot","HeatProgressRoot","WaitProgressRoot1","WaitProgressRoot2","WaitProgressRoot3","WaitProgressRoot4"}) do
+        if this[key] then this[key]:SetActive(false) end
+    end
     if this.ActionGaugeRoot then this.ActionGaugeRoot:SetActive(false) end
     if this.ActionGauge then this.ActionGauge.value=0 end
     if this.PromptRoot then this.PromptRoot:SetActive(false) end
@@ -295,6 +351,7 @@ function this.OnStart()
     if this.MenuRoot then this.MenuRoot:SetActive(false) end
     if this.IngredientRoot then this.IngredientRoot:SetActive(false) end
     if this.PreviewRoot then this.PreviewRoot:SetActive(false) end
+    for i=1,4 do local root=this["OrderRoot"..i];if root then root:SetActive(false) end end
     input=this.serviceApi.inputService
     input.OnButtonAction:AddListener(this.OnInput)
     if this.InteractButton then this.InteractButton.onClick:AddListener(this.Interact) end
@@ -331,45 +388,13 @@ local function taskProgress(task)
 end
 ---@param ratio number
 ---@return string
-local function compactGauge(ratio)
-    local filled=math.floor(ratio*12)
-    return "<color=#8CFFD0>"..string.rep("|",filled).."</color><color=#566960>"..string.rep("|",12-filled).."</color>"
-end
 local function renderWorld()
+    -- Graphical station meters replace the old text-based world gauges.
     for _,key in ipairs(stationKeys) do
         local label=worldLabel(key)
-        local station=state and state.stations[key]
-        local progress=nil
-        local fresh=state~=nil and elapsed-lastSnapshot<=3
-        if station and fresh and (state.phase=="Running" or state.phase=="Suspended") then
-            local taskId=state.locks and state.locks["station:"..key]
-            local task=taskId and state.tasks[taskId]
-            if task and task.state=="Running" then
-                progress=taskProgress(task)
-            else
-                local food=nil
-                for _,id in ipairs(stationItems(station)) do
-                    local candidate=state.items[id]
-                    if candidate and candidate.actionProgress then food=candidate;break end
-                end
-                for _,saved in pairs(food and food.actionProgress or {}) do
-                    local valid=saved.quality==food.quality and saved.attemptId==food.attemptId and saved.duration>0 and saved.elapsed>0
-                    local count=0
-                    for id,token in pairs(saved.fingerprint or {}) do
-                        count=count+1
-                        local member=state.items[id]
-                        if not member or member.token~=token or member.location~=key or member.ownerId then valid=false end
-                    end
-                    if saved.fingerprint and count~=#stationItems(station) then valid=false end
-                    if valid then progress=math.max(0,math.min(1,saved.elapsed/saved.duration));break end
-                end
-            end
-        end
-        if label then
-            label.text=progress~=nil and (compactGauge(progress).." "..tostring(math.floor(progress*100)).."%") or ""
-        end
+        if label then label.text="" end
         local ref=this["Status"..key]
-        if ref then ref:SetActive(label~=nil and progress~=nil) end
+        if ref then ref:SetActive(false) end
     end
 end
 ---@param label sg.TextMeshProUGUI|nil
@@ -383,42 +408,78 @@ local visible={}
 local function showUI(key,show)
     if this[key] and visible[key]~=show then this[key]:SetActive(show); visible[key]=show end
 end
+-- These are presentation keys, not framework APIs or server permissions.
+local operationVisuals={
+    Chop={"손질","ActionPrep"},Mix={"혼합","ActionPrep"},Roll={"반죽","ActionPrep"},
+    PrepareCup={"컵 준비","ActionPlate"},Pot={"끓이기","ActionCook"},Pan={"굽기","ActionFry"},
+    Oven={"오븐","ActionCook"},Assemble={"조합","ActionPlate"},Top={"토핑","ActionPlate"},
+    Plate={"담기","ActionPlate"},FillCup={"채우기","ActionPlate"},Finish={"마무리","ActionServe"}
+}
+---@param operation string|nil
+---@return string, string
+local function operationVisual(operation)
+    local visual=operationVisuals[operation]
+    if visual then return visual[1],visual[2] end
+    return "조리","ActionCook"
+end
 ---@param station table|nil
 ---@param item table|nil
----@return string, boolean
+---@return string, boolean, string
 local function actionHint(station,item)
-    if not station then return item and "바닥에 놓기" or "이동",item~=nil end
-    if station.kind=="Ground" then return "집기",true end
+    if not station then return item and "놓기" or "이동",item~=nil,item and "ActionPlace" or "ActionPickup" end
+    if station.kind=="Ground" then return "집기",true,"ActionPickup" end
     if station.kind=="Supply" then
-        return item and "음식을 내려놓을 곳으로 이동" or "아래 소지품 칸에서 재료 집기",false
+        if not item then return "집기",true,"ActionPickup" end
+        if canSwap(station,item) then return "교체",true,"ActionPickup" end
+        return canReturnRaw(item) and "소지 중" or "먼저 놓기",false,"ActionPickup"
     end
-    if station.kind=="Trash" then return "소지 음식 폐기",item~=nil end
+    if station.kind=="Trash" then return "버리기",item~=nil,"ActionDiscard" end
     if station.kind=="Table" then
-        local order=state.orders[station.id];local recipe=order and state.metadata.recipes[order.recipeId]
+        local order=tableOrder(station)
         if item then
             local usable=order and order.state=="Active" and item.quality=="Ready" and item.recipeId==order.recipeId
-            return usable and (recipe.label.." 서빙") or "주문 메뉴와 완성 여부 확인",usable==true
+            return "서빙",usable==true,"ActionServe"
         end
-        return order and order.state=="Served" and "소지품 칸에서 접시 회수" or "완성 음식을 가져오세요",false
+        return "접시 회수",order~=nil and order.state=="Served","ActionPlate"
     end
-    if station.kind=="Wash" then return "접시 씻기",(item and item.quality=="Dirty" and not station.itemId) or (not item and station.itemId~=nil) end
+    if station.kind=="Wash" then
+        return "설거지",(item and item.quality=="Dirty" and not station.itemId) or (not item and station.itemId~=nil),"ActionWash"
+    end
     if station.operations then
         local ids=stationItems(station);local step=matchingStep(station,item,false)
-        if item then
-            if #ids>=(station.capacity or 1) then return "작업대가 가득 찼어요",false end
-            local partial=matchingStep(station,item,true)
-            local usable=partial~=nil or (station.kind=="Pass" and #ids==0)
-            return step and (step.label.." 시작") or (usable and "재료 내려놓기" or "다른 재료 또는 작업대가 필요해요"),usable
+        if item and #ids>=(station.capacity or 1) then return "가득 참",false,"ActionPlace" end
+        if step then
+            local label,icon=operationVisual(step.operation)
+            return label,true,icon
         end
-        if step then return step.label.." 시작",true end
-        return #ids>0 and "소지품 칸에서 음식 집기" or "재료를 가져오세요",false
+        if item then return "놓기",matchingStep(station,item,true)~=nil or (station.kind=="Pass" and #ids==0),"ActionPlace" end
+        if #ids>0 then return "집기",true,"ActionPickup" end
+        return "재료 필요",false,"ActionPickup"
     end
-    return "작업대로 이동",false
+    return "이동",false,"ActionPickup"
+end
+---@type string|nil
+local lastActionVisual=nil
+---@param label string
+---@param iconKey string
+---@param enabled boolean
+local function renderActionVisual(label,iconKey,enabled)
+    setText(this.KitchenUseLabel,label)
+    local key=iconKey..(enabled and ":ready" or ":disabled")
+    if this.ActionIcon and key~=lastActionVisual then
+        local found,raw=this.ActionIcon:GetComponentByType(typeof(sg.UI.RawImage))
+        local texture=this[iconKey] or this.ActionPickup
+        if found and raw and texture then
+            raw.texture=texture
+            raw.color=sg.Color.New(1,1,1,enabled and 1 or 0.45)
+            lastActionVisual=key
+        end
+    end
 end
 local hiddenSystemUI={}
 local function hideUnusedControls()
     -- These exact Scene controls are separate from the movement joystick.
-    for _,name in ipairs({"Btn_Action_Jump","Btn_Action_Dash","QuickSlotBarUI","HF_MissionPicture"}) do
+    for _,name in ipairs({"Btn_Action_Jump","Btn_Action_Dash","QuickSlotBarUI","HF_MissionPicture","HF_ServiceHUD"}) do
         local refs=hiddenSystemUI[name]
         if not refs or #refs==0 then
             refs=this.serviceApi.uiService:FindAll(name);hiddenSystemUI[name]=refs
@@ -430,8 +491,170 @@ local function clockText(seconds)
     seconds=math.max(0,math.ceil(seconds))
     return string.format("%02d:%02d",math.floor(seconds/60),seconds%60)
 end
+-- HUD meters project authoritative state; they never complete gameplay actions.
+local meterColors={moss={.69,.84,.48},honey={1,.79,.38},coral={1,.46,.35},sky={.57,.82,.84},paused={.70,.68,.62}}
+local meterImages={}
+---@param key string
+---@param ratio number
+---@param tone string
+local function setMeter(key,ratio,tone)
+    ratio=math.max(0,math.min(1,ratio or 0))
+    if this[key] then this[key].value=ratio end
+    local ref=this[key.."Fill"]
+    if ref then
+        local raw=meterImages[key]
+        if not raw then
+            local found,component=ref:GetComponentByType(typeof(sg.UI.RawImage))
+            if found then raw=component;meterImages[key]=raw end
+        end
+        if raw then
+            local color=meterColors[tone] or meterColors.moss
+            raw.color=sg.Color.New(color[1],color[2],color[3],1)
+        end
+    end
+end
+---@return number
+local function displayClock()
+    local now=state and state.stageTime or 0
+    if state and state.phase=="Running" and elapsed-lastSnapshot<=3 then now=now+math.min(.2,elapsed-lastSnapshot) end
+    return now
+end
+---@param order table|nil
+---@return number, number
+local function waitProgress(order)
+    if not order or order.state~="Active" then return 0,0 end
+    local deadline=order.deadline or state.metadata.stage.duration
+    local remaining=math.max(0,deadline-displayClock())
+    local duration=math.max(.01,deadline-(order.createdAt or 0))
+    return math.max(0,math.min(1,remaining/duration)),remaining
+end
+---@param station table|nil
+---@return number|nil, string|nil
+local function savedProgress(station)
+    if not station then return nil end
+    for _,id in ipairs(stationItems(station)) do
+        local food=state.items[id]
+        for _,saved in pairs(food and food.actionProgress or {}) do
+            local valid=saved.quality==food.quality and saved.attemptId==food.attemptId and saved.duration>0 and saved.elapsed>0
+            local count=0
+            for memberId,token in pairs(saved.fingerprint or {}) do
+                count=count+1
+                local member=state.items[memberId]
+                if not member or member.token~=token or member.location~=station.id or member.ownerId then valid=false end
+            end
+            if saved.fingerprint and count~=#stationItems(station) then valid=false end
+            if valid then return math.max(0,math.min(1,saved.elapsed/saved.duration)),"진행 저장 · 이어 하기" end
+        end
+    end
+    return nil
+end
+local previousWorkId=nil
+local previousWorkStation=nil
+local completedWorkUntil=0
+local progressTargets={}
+---@type sg.GameCamera|nil
+local progressCamera=nil
+local function updateProgressPositions()
+    if not progressCamera then progressCamera=this.serviceApi.world:Find("GameCamera",typeof(sg.GameCamera)) end
+    for _,key in ipairs({"WorkProgressRoot","HeatProgressRoot"}) do
+        local root=this[key]
+        local station=state and state.stations[progressTargets[key]]
+        local show=root~=nil and station~=nil and progressCamera~=nil
+        if show then
+            local point=progressCamera:WorldToScreenPoint(sg.Vector3.New(station.x,station.y+2.5,station.z))
+            show=point.z>0 and point.x>=0 and point.x<=progressCamera.pixelWidth
+                and point.y>=0 and point.y<=progressCamera.pixelHeight
+            if show then
+                local ui=this.serviceApi.uiService
+                local depth=ui:WorldToScreenPoint(root.position).z
+                root.position=ui:ScreenToWorldPoint(sg.Vector3.New(point.x,point.y,depth))
+            end
+        end
+        showUI(key,show==true)
+    end
+end
+---@param station table|nil
+---@param activeTask table|nil
+---@param fresh boolean
+local function renderProgress(station,activeTask,fresh)
+    local playing=state and (state.phase=="Running" or state.phase=="Suspended")
+    local stopped=not fresh or (state and state.phase=="Suspended")
+    local frozen=not fresh and "연결 확인" or "일시정지"
+    local ratio,label,tone=nil,nil,"moss"
+    local workStation=station and station.id
+    if playing and activeTask and activeTask.state=="Running" then
+        local seconds
+        ratio,seconds=taskProgress(activeTask)
+        local operation=activeTask.label or operationVisual(activeTask.operation)
+        if activeTask.stationId=="Wash" then operation="설거지" end
+        label=operation.." · "..math.floor(math.min(ratio,.99)*100).."%  "..string.format("%.1f초",seconds)
+        if ratio>=1 then label=operation.." · 완료 확인 중" end
+        previousWorkId=activeTask.id
+        workStation=activeTask.stationId
+        previousWorkStation=workStation
+        completedWorkUntil=0
+    elseif playing then
+        if previousWorkId then
+            local finished=state.tasks[previousWorkId]
+            if finished and finished.state=="Completed" then completedWorkUntil=elapsed+.9 end
+            previousWorkId=nil
+        end
+        ratio,label=savedProgress(station)
+        if ratio then tone="paused";label=label.." · "..math.floor(ratio*100).."%"
+        elseif elapsed<completedWorkUntil then ratio=1;label="작업 완료";tone="sky";workStation=previousWorkStation end
+    end
+    progressTargets.WorkProgressRoot=ratio~=nil and workStation or nil
+    if ratio then
+        setMeter("WorkProgress",ratio,stopped and "paused" or tone)
+        setText(this.WorkProgressLabel,"<size=16>"..(stopped and (frozen.." · "..math.floor(ratio*100).."%") or label).."</size>")
+    end
+    -- Heat continues when either player leaves the station.
+    local stove=playing and state.stations.Stove
+    local heatId=stove and state.locks and state.locks["station:Stove"]
+    local heat=heatId and state.tasks[heatId]
+    local heatRatio,heatLabel,heatTone=nil,nil,"honey"
+    if heat and heat.state=="Running" then
+        local seconds
+        heatRatio,seconds=taskProgress(heat)
+        local operation=operationVisual(heat.operation)
+        heatLabel=operation.." · "..math.floor(math.min(heatRatio,.99)*100).."%  "..string.format("%.1f초",seconds)
+        if heatRatio>=1 then heatLabel="화구 · 완료 확인 중" end
+    elseif stove then
+        heatRatio,heatLabel=savedProgress(stove);heatTone="paused"
+        if not heatRatio then
+            for _,id in ipairs(stationItems(stove)) do
+                local food=state.items[id]
+                if food and (food.quality=="Cooked" or food.quality=="Ready") then heatRatio=1;heatLabel="화구 완료 · 꺼내기";heatTone="sky";break end
+            end
+        end
+    end
+    progressTargets.HeatProgressRoot=heatRatio~=nil and progressTargets.WorkProgressRoot~="Stove" and "Stove" or nil
+    updateProgressPositions()
+    if heatRatio then
+        setMeter("HeatProgress",heatRatio,stopped and "paused" or heatTone)
+        setText(this.HeatProgressLabel,"<size=16>"..(stopped and "화구 · "..frozen or heatLabel).."</size>")
+    end
+    for i=1,4 do
+        local id=state and state.metadata.stage.orderTables[i]
+        local order=id and tableOrder(state.stations[id])
+        showUI("WaitProgressRoot"..i,playing and order~=nil or false)
+        local wait,unused=waitProgress(order)
+        local waitTone=wait<=.25 and "coral" or (wait<=.5 and "honey" or "moss")
+        if not order or order.state~="Active" then
+            wait=(order and (order.state=="Eating" or order.state=="Served" or order.state=="Washing")) and 1 or 0
+            waitTone="sky"
+        end
+        setMeter("WaitProgress"..i,wait,stopped and "paused" or waitTone)
+    end
+    local duration=state and state.metadata.stage.duration or 1
+    local shift=state and math.max(0,duration-displayClock()) or duration
+    setMeter("ShiftProgress",shift/math.max(1,duration),stopped and "paused" or (shift<=30 and "coral" or "moss"))
+end
+
 local function orderText(order,index,fresh)
-    if not order then return "T"..index.."  --:--" end
+    if not order then return "" end
+    local message=({Eating="식사 중",Served="접시 회수",Washing="접시 세척 중",Expired="손님 퇴장",Closed="손님 퇴장"})[order.state]
+    if message then return "<b>T"..index.."</b>  "..message end
     local recipe=state.metadata.recipes[order.recipeId]
     local progress=({Served="서빙 완료 · 접시 회수",Washing="접시 세척 중"})[order.state]
     if not progress then
@@ -450,10 +673,12 @@ local function orderText(order,index,fresh)
             end
         end
     end
-    local remaining=math.max(0,(order.deadline or state.metadata.stage.duration)-state.stageTime)
+    local waitRatio,remaining=waitProgress(order)
     local status=({Served="회수",Washing="세척"})[order.state] or
         (progress:find("완성",1,true) and "완성" or (progress:match("(%d+)%%") and progress:match("(%d+)%%").."%" or "대기"))
-    return "<b>T"..index.."</b>  "..(fresh and clockText(remaining) or "--:--").."\n<size=11>"..recipe.label.." · "..status.."</size>"
+    if status=="대기" then status=waitRatio<=.25 and "긴급" or (waitRatio<=.5 and "서둘러요" or "대기") end
+    local clockColor=waitRatio<=.25 and "#B24832" or (waitRatio<=.5 and "#8A651E" or "#43572B")
+    return "<b>T"..index.."</b>  <color="..clockColor..">"..(fresh and clockText(remaining) or "--:--").."</color>\n<size=11>"..recipe.label.." · "..status.."</size>"
 end
 local function renderHUD(station,distance)
     hideUnusedControls()
@@ -463,23 +688,31 @@ local function renderHUD(station,distance)
     local task=p and p.taskId and state.tasks[p.taskId]
     local working=task and task.state=="Running"
     local near=running and station and distance<=station.range
-    local hint,usable=actionHint(near and station or nil,item)
+    local hint,usable,iconKey=actionHint(near and station or nil,item)
     local equipmentId=near and state.locks["station:"..station.id]
     local equipment=equipmentId and state.tasks[equipmentId]
     local cancelTask=working and task or nil
     if equipment and equipment.participantId==p.id then cancelTask=equipment end
-    if equipment then hint=equipment.label or "조리 중";usable=false end
-    if working then hint=task.label or "작업 중";usable=false end
-    if pending then hint="요청 확인 중";usable=false end
+    local activeTask=working and task or equipment
+    if activeTask then
+        local activeStation=state.stations[activeTask.stationId]
+        if activeStation and activeStation.kind=="Wash" then hint,iconKey="설거지","ActionWash"
+        else hint,iconKey=operationVisual(activeTask.operation) end
+        hint=hint.." 중";usable=false
+    end
+    if not running then hint,iconKey="대기","ActionWait";usable=false end
+    if pending then hint,iconKey="확인 중","ActionWait";usable=false end
+    renderProgress(station and distance<=station.range and station or nil,activeTask,fresh)
     showUI("ActionGaugeRoot",false);showUI("PromptRoot",false);showUI("CancelRoot",false)
     showUI("MenuRoot",false);showUI("IngredientRoot",false)
     showUI("CancelActionRoot",running and cancelTask~=nil)
     if this.KitchenUse then this.KitchenUse.interactable=running and usable and not pending and not working or false end
+    local swap=near and not working and not pending and not equipment and canSwap(station,item)
     local canTake=near and not item and not working and not pending and not equipment and
-        (station.kind=="Supply" or #stationItems(station)>0 or (station.kind=="Table" and state.orders[station.id] and state.orders[station.id].state=="Served"))
+        (station.kind=="Supply" or #stationItems(station)>0 or (station.kind=="Table" and tableOrder(station) and tableOrder(station).state=="Served"))
     if this.KitchenTake then this.KitchenTake.interactable=running and not working and not pending and (item~=nil or canTake) or false end
     if this.KitchenCancel then this.KitchenCancel.interactable=running and cancelTask~=nil or false end
-    setText(this.KitchenUseLabel,hint=="집기" and "집기" or (usable and hint or "상호작용"))
+    renderActionVisual(hint,iconKey,running and usable and not pending and not working or false)
     setText(this.KitchenCancelLabel,"취소")
     local heldText="<size=14>소지품 · 빈손</size>\n<b>재료 진열대로 이동</b>"
     if item then
@@ -490,6 +723,12 @@ local function renderHUD(station,distance)
         local ids=stationItems(station);local food=state.items[ids[#ids]]
         local name=station.kind=="Supply" and state.metadata.ingredients[station.ingredients[1]] or (food and food.label or "접시")
         heldText="<size=14>소지품 · 빈손</size>\n<b>"..name.." 집기</b>"
+    end
+    if swap then
+        heldText="<size=14>"..(item.label or "재료").." 반납</size>\n<b>"..state.metadata.ingredients[station.ingredients[1]].."로 교체</b>"
+    end
+    if working then
+        heldText="<size=14>작업 중</size>\n<b>중단하려면 취소 버튼</b>"
     end
     setText(this.KitchenTakeLabel,heldText)
     if not state then
@@ -506,7 +745,7 @@ local function renderHUD(station,distance)
     setText(this.Label,"<b>"..p.role.." · "..specialty.."</b>\n<size=14>동료 "..(connected>0 and "연결됨" or "대기 중").."  |  "..status.."</size>")
     local labels={this.RecipeDetails,this.Order2,this.Order3,this.Order4}
     for i,id in ipairs(state.metadata.stage.orderTables) do
-        local order=state.orders[id]
+        local order=tableOrder(state.stations[id])
         setText(labels[i],orderText(order,i,fresh))
         local icon=this["OrderIcon"..i]
         if icon then
@@ -520,7 +759,7 @@ local function renderHUD(station,distance)
     end
     local remaining=math.max(0,state.metadata.stage.duration-state.stageTime)
     local warning=running and remaining<=30
-    setText(this.TimerLabel,"<size=14>"..(warning and "마감 임박" or "영업 시간").."</size>\n<size=34><b>"..
+    setText(this.TimerLabel,"<size=14>"..(not fresh and "연결 확인" or (state.phase=="Suspended" and "일시정지" or (warning and "마감 임박" or "영업 시간"))).."</size>\n<size=34><b>"..
         (warning and "<color=#BA472D>" or "")..clockText(remaining)..(warning and "</color>" or "").."</b></size>")
     setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=28><b>"..string.format("%.0f",state.metadata.gold).." G</b></size>")
     if elapsed<noticeUntil and notice:find("Rejected",1,true) then setText(this.KitchenTakeLabel,"<size=14>"..notice.."</size>") end
@@ -550,7 +789,7 @@ local function updateFoodVisuals()
         if food.location ~= "Consumed" and food.location ~= "Discarded" then wanted[id] = food end
     end
     for id, order in pairs(state.orders) do
-        if order.state == "Served" then wanted["plate:"..id] = {quality="Dirty",location=id} end
+        if order.state == "Served" then wanted["plate:"..id] = {quality="Dirty",location=order.tableId} end
     end
     for id, view in pairs(foodVisuals) do
         local food = wanted[id]
@@ -618,7 +857,13 @@ local function updateSupplyVisuals()
         local station=state.stations[key]
         if this.SuppliesRoot then
             local root=this.SuppliesRoot:Find("HF_Display_"..key)
-            if root then root:SetActive(station~=nil) end
+            if root then
+                root:SetActive(station~=nil)
+                if station and not supplyVisuals[key] then
+                    -- Apply the same authoritative pose to each Client collider and its spawned crate.
+                    root:SetTransform(sg.Vector3.New(station.x,station.y,station.z),root.rotation)
+                end
+            end
         end
         if station and not supplyVisuals[key] and this.CrateLibrary then
             local source=this.CrateLibrary:Find("HF_Crate_"..(crateKinds[station.ingredients[1]] or "carrots"))
@@ -629,11 +874,40 @@ local function updateSupplyVisuals()
         end
     end
 end
+---@type sg.GameCamera|nil
+local orderCamera=nil
+local function updateOrderPositions()
+    local playing=state and (state.phase=="Running" or state.phase=="Suspended")
+    if playing and not orderCamera then orderCamera=this.serviceApi.world:Find("GameCamera",typeof(sg.GameCamera)) end
+    for i=1,4 do
+        local root=this["OrderRoot"..i]
+        if root then
+            local station=playing and state.stations["Table"..i]
+            local order=station and tableOrder(station)
+            local show=order~=nil and orderCamera~=nil
+            if show then
+                local point=orderCamera:WorldToScreenPoint(sg.Vector3.New(station.x,station.y+2.6,station.z))
+                show=point.z>0 and point.x>=0 and point.x<=orderCamera.pixelWidth
+                    and point.y>=0 and point.y<=orderCamera.pixelHeight
+                if show then
+                    local ui=this.serviceApi.uiService
+                    local depth=ui:WorldToScreenPoint(root.position).z
+                    -- Reserve the top HUD plus the 100px order card height at the 720px design scale.
+                    local cardY=math.min(point.y,orderCamera.pixelHeight*0.68)
+                    root.position=ui:ScreenToWorldPoint(sg.Vector3.New(point.x,cardY,depth))
+                end
+            end
+            showUI("OrderRoot"..i,show==true)
+        end
+    end
+end
 ---@param dt number
 function this.OnUpdate(dt)
     elapsed=elapsed+dt; poll=poll+dt
     updateFoodVisuals()
     updateSupplyVisuals()
+    updateOrderPositions()
+    updateProgressPositions()
     if poll<0.2 then return end
     if this.Server and math.floor(elapsed)~=math.floor(elapsed-poll) then
         this.scriptObject:CallServer(this.Server,state and "Poll" or "Hello")

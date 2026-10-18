@@ -16,7 +16,7 @@ function this.Create()
         local function contains(list,value) for _,v in ipairs(list or {}) do if v==value then return true end end;return false end
         local function setup(stageId,variant,edit)
             local r={Role="Server",Adapters={canReach=function() return true end}}
-            for _,name in ipairs({"FrameworkSupport","GameClock","StateStore","ActionTaskService","GameSession","WorldAdapter","RecipeData","StageData","CookingService","ServingService","ActionPolicy","CommandLedger","CommandGateway"}) do r[name]=factories[name].Create(r) end
+            for _,name in ipairs({"FrameworkSupport","GameClock","StateStore","ActionTaskService","GameSession","WorldAdapter","RecipeData","StageData","CookingService","ServingService","ActionPolicy","CommandLedger","CommandGateway","CustomerBehavior"}) do r[name]=factories[name].Create(r) end
             r.SessionRecovery={Abort=function(reason) error(reason) end}
             expect(r.GameSession.Initialize("recipes"))
             local stage,stageError=r.StageData.Get(stageId,variant);expect(stage~=nil,stageError)
@@ -28,6 +28,15 @@ function this.Create()
                 return true
             end))
             expect(r.CookingService.Configure(stage,recipes))
+            assert(next(r.StateStore.Read().orders)==nil,"configuration must not generate customer orders")
+            -- Cooking fixtures explicitly seed menu examples; live arrivals are covered by runtime tests.
+            expect(r.StateStore.Commit(nil,function(s)
+                for i,id in ipairs(stage.orderTables) do
+                    s.orders[id]={id=id,tableId=id,recipeId=stage.recipePool[(i-1)%#stage.recipePool+1],state="Active",deadline=stage.duration,version=1}
+                    s.stations[id].orderId=id
+                end
+                return true
+            end))
             for _,spec in ipairs({{"chef","P1"},{"runner","P2"}}) do expect(r.GameSession.Join(spec[1],spec[2]));expect(r.GameSession.SetReady(spec[1],true)) end
             expect(r.GameSession.Start())
             local sequence=0
@@ -177,12 +186,12 @@ function this.Create()
             r.tick(5);local s=r.StateStore.Read();assert(s.tasks[id].state=="Cancelled" and next(s.locks)==nil)
             assert(s.items[s.stations.Stove.itemId].quality=="Raw")
         end)
-        check("orders rotate only through the stage menu after dish cleanup",function()
-            local r,stage=setup(5)
-            for _=1,12 do
-                expect(r.StateStore.Commit(nil,function(s) return r.CookingService.NextOrder(s,"Table1") end))
-                assert(contains(stage.recipePool,r.StateStore.Read().orders.Table1.recipeId))
-            end
+        check("dish cleanup releases the table without inventing another order",function()
+            local r=setup(5)
+            expect(r.StateStore.Commit(nil,function(s) s.orders.Table1.state="Washing";return r.CookingService.NextOrder(s,"Table1") end))
+            local s=r.StateStore.Read()
+            assert(s.orders.Table1.state=="Closed" and s.stations.Table1.orderId==nil)
+            assert(not r.StateStore.Commit(nil,function(draft) return r.CookingService.NextOrder(draft,"Table1") end))
         end)
         check("duration tuning changes actual task finish time without controller changes",function()
             local r=setup(1,nil,function(_,recipes) recipes.Steak.steps[1].seconds=11 end)

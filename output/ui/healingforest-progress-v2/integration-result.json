@@ -1,0 +1,50 @@
+{
+  "task": "HealingForest progress UI",
+  "date": "2026-10-18",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+  "clientScript": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+  "clientContentHash": "0d0d73f6252e24bf095237a8a19c880bf17ea9ad388d6b439261d7ccec7e1d3e",
+  "assets": {
+    "png": 11,
+    "svg": 11,
+    "folder": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress",
+    "spriteNineSliceApplied": false,
+    "implementation": "RawImage textures and non-interactable Slider controls"
+  },
+  "ui": {
+    "work": "412x78, bottom center, 132px above bottom",
+    "heat": "244x66, top left, only when heating or ready",
+    "customerWait": "4 table-following order cards; each 94x10; card height 100",
+    "shift": "156x8 under shift timer",
+    "exposedBindings": 22,
+    "orderCardTopLimit": "68% of camera pixel height to leave room for top HUD"
+  },
+  "authority": "Client projects server task/time state. It does not complete tasks or grant rewards.",
+  "finalVerification": {
+    "sceneDirty": false,
+    "playMode": false,
+    "exposedBindingsVerified": 22,
+    "nullBindings": 0,
+    "consoleSource": "unity_console_snapshot",
+    "consoleErrorCount": 0,
+    "finalVisualCheck": "P2 T1 countdown 00:12 displayed coral with urgent text; T2 00:42 displayed green; both cards below the gold HUD without overlap."
+  },
+  "tests": {
+    "projectionCasesPassed": 13,
+    "projectionCasesFailed": 0,
+    "unityLuaAnalyzer": "success / isValid true; warnings remain",
+    "runtimeObserved": [
+      "P1 plate action: work panel showed 10% and 0.9 seconds",
+      "P2 stove panel showed 53% and 2.3 seconds",
+      "Order countdown bar visible on P1 and P2",
+      "Shift timer and bar decreased",
+      "Idle work and heat panels hidden"
+    ],
+    "scopeLimits": [
+      "Physical mobile devices, background/re-entry and all aspect ratios were not tested",
+      "No new C# files",
+      "Suggested sprite borders in resource manifest were not applied as TextureImporter 9-slice settings"
+    ],
+    "gitWhitespace": "Unity-generated Base.unity contains empty-field trailing spaces; source script and artifacts checked separately"
+  }
+}

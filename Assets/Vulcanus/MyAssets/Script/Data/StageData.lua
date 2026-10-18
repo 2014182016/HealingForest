@@ -21,7 +21,10 @@ function this.Create(dependencies)
             return {id=id,label=label,lesson=lesson,duration=300,recipePool=menus,
                 supplies={SupplyA=a,SupplyB=b},stations=copy(common),orderTables={"Table1","Table2","Table3","Table4"},
                 deliveryRoutes={"PassNorth","PassSouth"},requiredMissionIds={},missionPool={},
-                nextStageId=id<6 and id+1 or nil,washSeconds=2}
+                nextStageId=id<6 and id+1 or nil,washSeconds=2,
+                -- Project tuning defaults; schedule/cap/cutoff follow the gameplay plan.
+                customerFlow={schedule={10,40,80,130,190,240},maxActive=2,cutoff=260,
+                    patienceSeconds=60,eatSeconds=5,leaveSeconds=2}}
         end
         local stages={}
         stages[1]=stage(1,"숲속 작은 식당","만들어서 넘기기 · 메뉴별 다른 순서",
@@ -108,6 +111,19 @@ function this.Create(dependencies)
                 local count=0;for _,n in pairs(s.inputs) do count=count+n end
                 if not available[s.operation] or count>available[s.operation] then return false,"STEP_STATION_UNAVAILABLE" end
             end
+        end
+        local flow=stage.customerFlow
+        if type(flow)~="table" or not dense(flow.schedule) or #flow.schedule==0 then return false,"CUSTOMER_SCHEDULE_REQUIRED" end
+        if type(flow.maxActive)~="number" or flow.maxActive%1~=0 or flow.maxActive<1 or flow.maxActive>2
+            or type(flow.cutoff)~="number" or flow.cutoff<0 or flow.cutoff>=stage.duration then return false,"INVALID_CUSTOMER_FLOW" end
+        for _,key in ipairs({"patienceSeconds","eatSeconds","leaveSeconds"}) do
+            local value=flow[key]
+            if type(value)~="number" or value~=value or value<=0 or value>stage.duration then return false,"INVALID_CUSTOMER_FLOW" end
+        end
+        local previous=-1
+        for _,due in ipairs(flow.schedule) do
+            if type(due)~="number" or due~=due or due<=previous or due>flow.cutoff then return false,"INVALID_CUSTOMER_SCHEDULE" end
+            previous=due
         end
         local tables={}
         if not dense(stage.orderTables) or #stage.orderTables==0 then return false,"ORDER_TABLES_REQUIRED" end

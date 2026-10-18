@@ -127,7 +127,7 @@ function this.Create(dependencies)
             if phaseOf(npc)~="Exited" then
                 f.npcs[id]={id=id,kind=npc.kind=="Inspector" and "Inspector" or (npc.kind=="Guard" and "Guard" or "Customer"),
                     state=phaseOf(npc),position=copy(npc.position),tableId=npc.tableId,yaw=npc.yaw,
-                    appearance=npc.appearance or 1}
+                    appearance=npc.appearance or 1,presentationHidden=npc.presentationHidden==true}
             end
             local before=old and (old.npcs or {})[id]
             if old and before and phaseOf(before)~=phaseOf(npc) then

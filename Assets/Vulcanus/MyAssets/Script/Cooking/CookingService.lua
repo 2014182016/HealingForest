@@ -138,7 +138,7 @@ function this.Create(dependencies)
         return dependencies.StateStore.Commit(snapshot.revision,function(state)
             state.metadata.stage=support.Copy(stage);state.metadata.stageId=stage.id
             state.metadata.recipes=support.Copy(recipes);state.metadata.ingredients=support.Copy(rawNames)
-            state.metadata.recipeGold=prices;state.metadata.orderCursor=#stage.orderTables
+            state.metadata.recipeGold=prices;state.metadata.orderCursor=0
             for id,spec in pairs(stage.stations) do
                 local station=state.stations[id]
                 station.label=spec.label;station.operations=support.Copy(spec.operations);station.capacity=spec.capacity
@@ -148,21 +148,13 @@ function this.Create(dependencies)
                 state.stations[id].ingredients=support.Copy(list)
                 state.stations[id].label=rawNames[list[1]].." 진열대"
             end
-            for i,id in ipairs(stage.orderTables) do
-                state.orders[id]={id=id,tableId=id,recipeId=stage.recipePool[(i-1)%#stage.recipePool+1],
-                    state="Active",deadline=stage.duration,version=1}
-            end
+            -- Customer arrivals create orders during Running; the lobby starts empty.
             return true
         end)
     end
-    function api.NextOrder(state,tableId)
-        local order=state.orders[tableId]
-        if not order or not stage then return false,"ORDER_MISSING" end
-        local cursor=(state.metadata.orderCursor or 0)+1;state.metadata.orderCursor=cursor
-        order.recipeId=stage.recipePool[(cursor-1)%#stage.recipePool+1]
-        order.state="Active";order.deadline=stage.duration;order.servedAt=nil
-        dependencies.StateStore.Bump(order)
-        return true
+    function api.NextOrder(state,orderId)
+        -- Washing frees the current visit; only the scheduler can create another order.
+        return dependencies.CustomerBehavior.Cleaned(state,orderId)
     end
     -- Prefer unfinished orders; physical supplies are never reserved or exhausted.
     local function rawCount(recipe,token,wanted)
@@ -178,8 +170,10 @@ function this.Create(dependencies)
     end
     local function supplyOrder(state,token)
         local fallbackRecipe,fallbackOrder
-        for _,orderId in ipairs(stage.orderTables) do
-            local order=state.orders[orderId]
+        for _,tableId in ipairs(stage.orderTables) do
+            local station=state.stations[tableId]
+            local orderId=station and station.orderId
+            local order=orderId and state.orders[orderId]
             local recipe=order and recipes[order.recipeId]
             if order and order.state=="Active" and recipe and contains(recipe.ingredients,token) then
                 fallbackRecipe=fallbackRecipe or recipe;fallbackOrder=fallbackOrder or orderId
@@ -203,15 +197,30 @@ function this.Create(dependencies)
     function api.Supply(participantId,command)
         return dependencies.StateStore.Commit(nil,function(state)
             local station=state.stations[command.targetId];local p=state.participants[participantId]
-            if not station or station.kind~="Supply" or not p or p.slots[1] or p.taskId then return false,"HANDS_NOT_EMPTY" end
+            if not station or station.kind~="Supply" or not p then return false,"INVALID_STATION" end
+            if p.taskId then return false,"PLAYER_BUSY" end
+            local held=p.slots[1]
+            local old=held and state.items[held]
+            if held then
+                if not old or old.ownerId~=participantId or old.location~="Carried" then return false,"ITEM_NOT_OWNED" end
+                if old.missionId or old.quality~="Raw" or not rawNames[old.token] or old.stepId
+                    or (old.actionProgress and next(old.actionProgress)~=nil) then return false,"PREPARED_ITEM_PRESERVED" end
+                if state.locks["item:"..held] then return false,"RESOURCE_BUSY" end
+            end
             local token=station.ingredients and station.ingredients[1]
             if not token then return false,"INGREDIENT_NOT_SUPPLIED" end
+            if old and old.token==token then return false,"ALREADY_HOLDING_INGREDIENT" end
             local recipe,orderId=supplyOrder(state,token)
             if not recipe then return false,"INGREDIENT_NOT_SUPPLIED" end
             local id=dependencies.ActionTaskService.MakeId(participantId,command.epoch,command.commandId)..":food"
             if state.items[id] then return false,"ITEM_ALREADY_EXISTS" end
             state.items[id]={id=id,kind="Food",recipeId=recipe.id,orderId=orderId,token=token,label=rawNames[token],
                 visualFamily=recipe.visualFamily,quality="Raw",ownerId=participantId,slot=1,location="Carried",version=1}
+            if old then
+                -- Return and replacement are committed atomically; no discarded food or duplicate ownership.
+                old.ownerId=nil;old.slot=nil;old.location="Consumed";old.returnedToSupply=true
+                dependencies.StateStore.Bump(old)
+            end
             p.slots[1]=id;dependencies.StateStore.Bump(p)
             return true
         end)

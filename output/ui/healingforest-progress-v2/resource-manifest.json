@@ -1,0 +1,195 @@
+{
+  "version": 2,
+  "artwork": "SVG source rendered to individual transparent PNG textures",
+  "runtime": "RawImage + read-only Slider; suggestedSpriteBorder is reference data, not an applied importer setting",
+  "assets": [
+    {
+      "name": "hf_work_panel",
+      "w": 512,
+      "h": 112,
+      "usage": "작업/화구 진행 패널, 글자와 아이콘은 별도 UI",
+      "suggestedSpriteBorder": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_work_panel.png"
+    },
+    {
+      "name": "hf_heat_panel",
+      "w": 320,
+      "h": 96,
+      "usage": "작업/화구 진행 패널, 글자와 아이콘은 별도 UI",
+      "suggestedSpriteBorder": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_heat_panel.png"
+    },
+    {
+      "name": "hf_bar_track",
+      "w": 512,
+      "h": 32,
+      "usage": "공통 막대 배경",
+      "suggestedSpriteBorder": [
+        16,
+        14,
+        16,
+        14
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_track.png"
+    },
+    {
+      "name": "hf_wait_track",
+      "w": 256,
+      "h": 24,
+      "usage": "주문 카드용 대기 시간 배경",
+      "suggestedSpriteBorder": [
+        12,
+        10,
+        12,
+        10
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_wait_track.png"
+    },
+    {
+      "name": "hf_bar_fill_neutral",
+      "w": 512,
+      "h": 24,
+      "usage": "런타임 색상 적용용 중립 채움",
+      "suggestedSpriteBorder": [
+        10,
+        8,
+        10,
+        8
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_neutral.png"
+    },
+    {
+      "name": "hf_bar_fill_moss",
+      "w": 512,
+      "h": 24,
+      "usage": "재사용 가능한 moss 상태 채움",
+      "suggestedSpriteBorder": [
+        10,
+        8,
+        10,
+        8
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_moss.png"
+    },
+    {
+      "name": "hf_bar_fill_honey",
+      "w": 512,
+      "h": 24,
+      "usage": "재사용 가능한 honey 상태 채움",
+      "suggestedSpriteBorder": [
+        10,
+        8,
+        10,
+        8
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_honey.png"
+    },
+    {
+      "name": "hf_bar_fill_coral",
+      "w": 512,
+      "h": 24,
+      "usage": "재사용 가능한 coral 상태 채움",
+      "suggestedSpriteBorder": [
+        10,
+        8,
+        10,
+        8
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_coral.png"
+    },
+    {
+      "name": "hf_bar_fill_sky",
+      "w": 512,
+      "h": 24,
+      "usage": "재사용 가능한 sky 상태 채움",
+      "suggestedSpriteBorder": [
+        10,
+        8,
+        10,
+        8
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_sky.png"
+    },
+    {
+      "name": "hf_bar_fill_paused",
+      "w": 512,
+      "h": 24,
+      "usage": "재사용 가능한 paused 상태 채움",
+      "suggestedSpriteBorder": [
+        10,
+        8,
+        10,
+        8
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_paused.png"
+    },
+    {
+      "name": "hf_state_chip",
+      "w": 192,
+      "h": 48,
+      "usage": "완료/저장/일시정지 문구 배경",
+      "suggestedSpriteBorder": [
+        24,
+        20,
+        24,
+        20
+      ],
+      "path": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_state_chip.png"
+    }
+  ],
+  "ui": [
+    {
+      "name": "작업 진행",
+      "position": "소지품 위",
+      "source": "서버 task.finishAt/duration, 객체 actionProgress",
+      "states": [
+        "진행",
+        "이어 하기",
+        "확인 중",
+        "일시정지"
+      ]
+    },
+    {
+      "name": "손님 대기",
+      "position": "각 주문 카드 아래",
+      "source": "주문 deadline와 wait duration",
+      "states": [
+        "여유 >50%",
+        "주의 <=50%",
+        "긴급 <=25%",
+        "서빙/세척 완료 상태"
+      ]
+    },
+    {
+      "name": "화구 진행",
+      "position": "주문 카드 아래 작은 패널",
+      "source": "Stove 잠금 작업 및 보존 진행",
+      "states": [
+        "가열",
+        "꺼내기",
+        "저장",
+        "정지"
+      ]
+    },
+    {
+      "name": "마감 진행",
+      "position": "상단 영업 시간 아래",
+      "source": "stage duration-stageTime",
+      "states": [
+        "영업",
+        "30초 이하 마감 임박",
+        "정지"
+      ]
+    }
+  ]
+}

@@ -114,6 +114,8 @@ local function burst(key,x,y,z,count,style)
 end
 local function push(event)
     if not event.text then return end
+    -- Routine work feedback is shown once, at the station meter.
+    if event.kind=="TaskStart" or event.kind=="TaskResume" or event.kind=="TaskCancel" or event.kind=="TaskComplete" then return end
     local localId=snapshot and snapshot.participantId
     if event.actorId and event.actorId~=localId and (event.kind=="TaskStart" or event.kind=="TaskResume" or event.kind=="TaskCancel") then return end
     if #queue>=6 then table.remove(queue,1) end
@@ -255,7 +257,7 @@ local function renderActors()
     for id,npc in pairs(frame.npcs or {}) do
         local p=npc.position
         local tablePoint=npc.tableId and (snapshot.stations or {})[npc.tableId]
-        if p or tablePoint then
+        if not npc.presentationHidden and (p or tablePoint) then
             wanted[id]=true
             p=p or {x=tablePoint.x,y=tablePoint.y or 0,z=tablePoint.z-1.6}
             local actor=actors[id] or makeActor();actors[id]=actor
