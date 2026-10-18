@@ -1,0 +1,87 @@
+{
+  "change": "Customer patience bars under order icons",
+  "files": [
+    "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+    "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+    "Assets/Vulcanus/MyAssets/Scenes/Base.unity"
+  ],
+  "sourceHashes": {
+    "client": "4cfe8cd32208a35aabb95916a5463a3b25f75a3f0f90a8a13401f354eba464f5",
+    "tests": "925f39a66c1a7e462a8c200762995f343ca6311cd5dade28c0871d81c02f64d1"
+  },
+  "behavior": [
+    "Active seated orders show remaining/deadline ratio",
+    "50 percent yellow; 25 percent red",
+    "Suspended freezes and greys meter",
+    "Served, Eating, Expired and inactive phases hide meter"
+  ],
+  "scene": {
+    "saved": true,
+    "dirty": false,
+    "bars": [
+      {
+        "instanceId": 412034,
+        "position": [
+          0,
+          -14
+        ],
+        "size": [
+          88,
+          10
+        ],
+        "backgroundAlpha": 1
+      },
+      {
+        "instanceId": 411908,
+        "position": [
+          0,
+          -14
+        ],
+        "size": [
+          88,
+          10
+        ],
+        "backgroundAlpha": 1
+      },
+      {
+        "instanceId": 412304,
+        "position": [
+          0,
+          -14
+        ],
+        "size": [
+          88,
+          10
+        ],
+        "backgroundAlpha": 1
+      },
+      {
+        "instanceId": 411586,
+        "position": [
+          0,
+          -14
+        ],
+        "size": [
+          88,
+          10
+        ],
+        "backgroundAlpha": 1
+      }
+    ]
+  },
+  "validation": {
+    "syntaxValid": true,
+    "isolatedTests": {
+      "passed": 23,
+      "failed": 0
+    },
+    "editorPlayVerified": false,
+    "luaDiffCheck": "passed",
+    "sceneDiffCheck": "Unity serialized empty fields contain trailing whitespace; not rewritten by hand."
+  },
+  "console": {
+    "observedHistoricalError": "updateOrderPositions indexed boolean station outside active play (previous client line 917).",
+    "sourceFix": "Normalize non-playing station to nil before computing order visibility.",
+    "regression": "Suspended, Lobby, Closed and TechnicalAbort covered in isolated test; actual Editor rerun unverified."
+  }
+}

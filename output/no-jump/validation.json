@@ -1,0 +1,22 @@
+{
+  "change": "Disable Jump action on each local character input controller at startup and after respawn; retry while controller is unavailable.",
+  "files": [
+    "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+    "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua"
+  ],
+  "hashes": [
+    "643c61e598aa3747f0981de9c4b5cd65ad5f51e264c6de2f6466579d0f20ef0a",
+    "4fc596fe1fdad909b32d7fc36380470f08cab92587b10a48dd6013ae91b93ce0"
+  ],
+  "syntax": {
+    "valid": true,
+    "errors": 0,
+    "warningsRemain": true
+  },
+  "isolatedTests": {
+    "passed": 22,
+    "failed": 0
+  },
+  "actualEditorPlayVerified": false,
+  "doc": "zammy-docs://api/01-editor/06-api-reference/Entity/CharacterInputController/Method/SetJumpActionEnabled.md"
+}

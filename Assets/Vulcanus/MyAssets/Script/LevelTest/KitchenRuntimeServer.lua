@@ -54,6 +54,10 @@ this.OrderSchedulerFactory = __EX_VARIABLE__.serverScript()
 this.CustomerBehaviorFactory = __EX_VARIABLE__.serverScript()
 -- Scene preview positions define supply locations on the next session.
 this.SupplyLayoutRoot = __EX_VARIABLE__.worldEntity()
+this.CustomerEntrance = __EX_VARIABLE__.worldEntity():group("Customers")
+this.CustomerInterval = __EX_VARIABLE__.float(30):group("Customers")
+this.CustomerPatience = __EX_VARIABLE__.float(90):group("Customers")
+this.CustomerTimeoutGold = __EX_VARIABLE__.int(30):group("Customers")
 ---@type table|nil
 local d = nil
 local connections, users, heartbeats = {}, {}, {}
@@ -237,6 +241,12 @@ local function initialize()
         return false
     end
     if not stage then return fail(stageError) end
+    if not this.CustomerEntrance then return fail("CUSTOMER_ENTRANCE_REQUIRED") end
+    local flow=stage.customerFlow
+    flow.arrivalInterval=this.CustomerInterval;flow.patienceSeconds=this.CustomerPatience
+    flow.timeoutGoldPenalty=this.CustomerTimeoutGold
+    if type(flow.arrivalInterval)~="number" or flow.arrivalInterval~=flow.arrivalInterval or flow.arrivalInterval<1 or flow.arrivalInterval>50 then return fail("CUSTOMER_INTERVAL_MUST_BE_1_TO_50") end
+    for i=1,6 do flow.schedule[i]=10+(i-1)*flow.arrivalInterval end
     local prices=readRecipeGold();if not prices then return fail("INVALID_RECIPE_REWARD") end
     registry.Adapters.buildScheduledOrder=registry.CustomerBehavior.BuildOrder
     registry.Adapters.onOrderIssued=registry.CustomerBehavior.Arrived
@@ -262,6 +272,9 @@ local function initialize()
     local ok,why=registry.StateStore.Commit(nil,function(s)
         s.metadata.mode="NormalServiceTest";s.metadata.served=0
         s.metadata.gold=0;s.metadata.completedServiceMissions=0;s.metadata.serviceMissionRewards={}
+        s.metadata.orderPenalties={}
+        local entrance=this.CustomerEntrance.position
+        s.metadata.customerEntrance={x=entrance.x,y=entrance.y,z=entrance.z}
         for _,spec in ipairs(stationDefs) do
             if spec[3]~="Supply" or stage.supplies[spec[1]] then
                 local ref=this[spec[1]]
@@ -269,6 +282,13 @@ local function initialize()
                 local p=ref.position
                 s.stations[spec[1]]={id=spec[1],label=spec[2],kind=spec[3],version=1,x=p.x,y=p.y,z=p.z,range=spec[3]=="Supply" and 2.1 or 2.75}
             end
+        end
+        for i=1,4 do
+            local chair=this["Chair"..i]
+            if not chair then return false,"CUSTOMER_CHAIR_REQUIRED" end
+            local seat=chair.position
+            s.stations["Table"..i].customerSeat={x=seat.x,y=seat.y,z=seat.z}
+            s.stations["Table"..i].customerYaw=chair.eulerAngles.y
         end
         return true
     end)

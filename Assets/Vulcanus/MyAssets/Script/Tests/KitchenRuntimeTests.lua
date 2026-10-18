@@ -26,12 +26,16 @@ function this.Create()
                 __SERVER_CALL__=function() end,__CLIENT_CALL__=function() end,
                 require=function(module) assert(module=="cjson");return json end,
                 typeof=function(v)return v end,
-                sg={Type={string="string"},ButtonState={Press="Press"},WorldObject="WorldObject",TextMeshPro="TextMeshPro",
+                sg={Type={string="string"},ButtonState={Press="Press"},WorldObject="WorldObject",TextMeshPro="TextMeshPro",CharacterInputController="CharacterInputController",
+                    UI={RawImage="RawImage"},Color={New=function(r,g,b,a)return{r=r,g=g,b=b,a=a}end},
                     Vector3={New=function(x,y,z)return{x=x,y=y,z=z}end},
                     Quaternion={New=function(x,y,z,w)return{x=x,y=y,z=z,w=w}end}}},
                 {__index=_G})
             local chunk,err=load(HF_RUNTIME_SOURCES[name].."\nreturn this",name,"t",env)
-            assert(chunk,err);return chunk()
+            assert(chunk,err);local result=chunk()
+            -- Unity injects null for unbound references; declaration builders are not runtime objects.
+            for key,value in pairs(result) do if value==builder then result[key]=nil end end
+            return result
         end
         local function session(stageId)
             local server=instance("KitchenRuntimeServer");local clients={};local players={}
@@ -40,7 +44,11 @@ function this.Create()
             apiPlayer.OnPlayerJoin.RemoveListener=function() end
             apiPlayer.GetPlayers=function() return players end
             local function player(id,user)
-                local character={position={x=0,y=.2,z=0},forward={x=0,y=0,z=1},rotation={x=0,y=0,z=0,w=1}}
+                local controller={jumpEnabled=true}
+                controller.SetJumpActionEnabled=function(self,on) self.jumpEnabled=on end
+                local child={CastByType=function(_,kind)return kind=="CharacterInputController",controller end}
+                local character={position={x=0,y=.2,z=0},forward={x=0,y=0,z=1},rotation={x=0,y=0,z=0,w=1},testInput=controller}
+                character.GetChildren=function()return {child} end
                 character.Teleport=function(self,p) self.position=p;return true end
                 return {id=id,userId=user,character=character,OnCharacterCreated=event()}
             end
@@ -51,8 +59,11 @@ function this.Create()
                 server[name.."Factory"]={GetLua=function() return {Create=function(deps) registry=deps;return f.Create(deps) end} end}
             end
             server.StageId=tostring(stageId);server.StageVariant="";server.RecipeGoldJson="{}"
+            server.CustomerEntrance={position={x=8,y=0,z=-8}}
+            server.CustomerInterval=30;server.CustomerPatience=90;server.CustomerTimeoutGold=30
             local stationIds={"SupplyA","SupplyB","SupplyC","SupplyD","SupplyE","SupplyF","SupplyG","Prep","Stove","Plate","PassNorth","PassSouth","Table1","Table2","Table3","Table4","Wash","Trash","Chair1","Chair2","Chair3","Chair4"}
             for i,id in ipairs(stationIds) do server[id]={position={x=(i-1)%6*5-15,y=0,z=math.floor((i-1)/6)*5-5},SetActive=function(self,on)self.active=on end} end
+            for i=1,4 do server["Chair"..i].eulerAngles={x=0,y=180,z=0} end
             server.Client={}
             server.serviceApi={playerService=apiPlayer}
             server.scriptObject={Log=function()end,CallOwner=function(_,_,connection,method,payload,result)
@@ -65,6 +76,7 @@ function this.Create()
                 -- All exposed references are overwritten, as Unity injection does.
                 for _,key in ipairs({"Server","Label","InteractButton","ReadyButton","CancelButton","PromptLabel","PromptRoot","ReadyRoot","CancelRoot","TimerLabel","GoldLabel","FoodRaw","FoodChopped","FoodCooked","FoodReady","FoodDirty","ActionGauge","ActionGaugeRoot","Presentation","RecipeSelect","RecipeSelectLabel","IngredientSelect","IngredientSelectLabel","KitchenUse","KitchenUseLabel","KitchenTake","KitchenTakeLabel","KitchenCancel","KitchenCancelLabel","RecipeDetails","Order2","Order3","Order4","MenuRoot","IngredientRoot","CancelActionRoot","PreviewRoot","SuppliesRoot","CrateLibrary","OrderIcon1","OrderIcon2","OrderIcon3","OrderIcon4","IconStew","IconSteak","IconDessert","IconBurger","IconPizza","ActionIcon","OrderRoot1","OrderRoot2","OrderRoot3","OrderRoot4"}) do client[key]=nil end
                 client.Server={}
+                client.HeatProgress={value=0}
                 client.serviceApi={playerService={localPlayer=p,GetPlayers=function()
                     local list={}
                     for _,remote in ipairs(players) do
@@ -75,7 +87,13 @@ function this.Create()
                     WorldToScreenPoint=function(_,p)return copy(p)end,ScreenToWorldPoint=function(_,p)return copy(p)end}}
                 client.testVisuals={}
                 client.testServiceHUD={SetActive=function(self,on)self.active=on end}
-                for i=1,4 do client["OrderRoot"..i]={position={x=0,y=0,z=10},SetActive=function(self,on)self.active=on end} end
+                for i=1,4 do
+                    client["OrderRoot"..i]={position={x=0,y=0,z=10},SetActive=function(self,on)self.active=on end}
+                    client["WaitProgressRoot"..i]=nil
+                    client["WaitProgress"..i]=nil
+                    client["WaitProgress"..i.."Fill"]=nil
+                    client["OrderRing"..i]=nil
+                end
                 client.serviceApi.world={Find=function()
                     return {pixelWidth=1280,pixelHeight=720,WorldToScreenPoint=function(_,p)return{x=640+p.x*10,y=360+p.z*10+p.y*5,z=20}end}
                 end,Instantiate=function(_,source,position,rotation)
@@ -101,6 +119,8 @@ function this.Create()
             end
             server.OnUpdate(0);server.OnUpdate(5)
             local s=registry.StateStore.Read();assert(s.phase=="Running")
+            -- Keep cooking scenarios deterministic; random selection has separate behavior cases.
+            registry.Adapters.chooseCustomerRecipe=function()return 1 end
             local r={server=server,clients=clients,players=players,registry=registry}
             r.client=function(who)return clients[players[who or 1].id] end
             r.near=function(id,who)
@@ -140,10 +160,16 @@ function this.Create()
                 assert(next(s.orders)==nil and c.RecipeDetails.text=="" and c.Order2.text=="")
                 for i=1,4 do assert(not c["OrderRoot"..i].active) end
                 assert(c.testServiceHUD.active==false)
+                for _,p in ipairs(r.players) do
+                    assert(p.character.testInput.jumpEnabled==false,"both local clients disable jump on startup")
+                end
                 r.tick(10);s=r.registry.StateStore.Read()
                 local order=s.orders[s.stations.Table1.orderId]
-                assert(order and order.createdAt==10 and order.state=="Active")
-                assert(c.RecipeDetails.text:find(s.metadata.recipes[order.recipeId].label,1,true))
+                assert(order and order.state=="Arriving" and not order.deadline)
+                local seatedAt=s.npcs[order.customerId].nextAt
+                r.tick(seatedAt-10);s=r.registry.StateStore.Read();order=s.orders[order.id]
+                assert(order.state=="Active" and order.createdAt==seatedAt)
+                assert(s.metadata.recipes[order.recipeId] and c.RecipeDetails.text=="")
                 assert(c.OrderRoot1.active and not c.OrderRoot2.active)
                 assert(c.OrderRoot1.position.x==640+s.stations.Table1.x*10)
                 assert(not c.MenuRoot.active and not c.IngredientRoot.active)
@@ -151,14 +177,37 @@ function this.Create()
                 assert(not c.PromptRoot.active and not c.ActionGaugeRoot.active and not c.CancelActionRoot.active)
             end)
         end
+        check("order icons stay visible on suspension and hide safely outside active play",function()
+            local r=session(1);r.tick(10)
+            local seated=r.registry.StateStore.Read()
+            local order=seated.orders[seated.stations.Table1.orderId]
+            r.tick(seated.npcs[order.customerId].nextAt-r.registry.GameClock.Now())
+            local c=r.client();c.Server=nil
+            local snapshot=copy(c.GetPresentationState())
+            snapshot.revision=snapshot.revision+1;snapshot.phase="Suspended"
+            c.Snapshot(snapshot,{})
+            c.OnUpdate(.25)
+            assert(c.OrderRoot1.active,"suspension preserves the customer order icon")
+            c.OnUpdate(1)
+            assert(c.OrderRoot1.active)
+            for _,phase in ipairs({"Lobby","Closed","TechnicalAbort"}) do
+                snapshot.revision=snapshot.revision+1;snapshot.phase=phase
+                c.Snapshot(snapshot,{})
+                c.OnUpdate(.25)
+                for i=1,4 do
+                    assert(not c["OrderRoot"..i].active,
+                        "inactive phase hides order UI without reading false as a station")
+                end
+            end
+        end)
         check("burger full client inputs, automatic heat, assembly, handoff, reward and wash",function()
-            local r=session(2);local c=r.client();local d=r.registry;r.tick(10)
+            local r=session(2);local c=r.client();local d=r.registry;r.tick(25)
             local patty=r.supply("Patty");c.Retry();assert(d.StateStore.Read().participants.chef.slots[1]==patty)
             r.use("Stove");local s=d.StateStore.Read()
             local heat=s.locks["station:Stove"];assert(heat and not s.participants.chef.taskId)
             r.supply("Bun");r.use("Plate")
             assert(#d.StateStore.Read().stations.Plate.itemIds==1)
-            r.tick(2);local percent=tonumber(c.testLabelStove.text:match("(%d+)%%"));assert(percent and percent>=45 and percent<=55,c.testLabelStove.text)
+            r.tick(2);assert(c.HeatProgress.value>=.45 and c.HeatProgress.value<=.60,"automatic heat gauge")
             assert(not c.ActionGaugeRoot.active)
             r.tick(2);assert(d.StateStore.Read().tasks[heat].state=="Completed")
             r.take("Stove");r.use("Plate");r.tick(2)
@@ -169,14 +218,18 @@ function this.Create()
             assert(s.orders[s.stations.Table1.orderId].state=="Eating" and s.metadata.gold==110 and s.metadata.completedServiceMissions==1,
                 s.orders[s.stations.Table1.orderId].state..":"..tostring(s.metadata.gold)..":"..r.client(2).Label.text)
             r.client(2).Retry();assert(d.StateStore.Read().metadata.gold==110)
+            r.client(2).OnUpdate(.2)
             local orderId=s.stations.Table1.orderId
             r.use("Table1",2);assert(d.StateStore.Read().participants.runner.slots[1]==nil,"cannot collect while eating")
             r.tick(5);r.use("Table1",2);r.use("Wash",2);r.tick(2)
             s=d.StateStore.Read()
-            assert(s.orders[orderId].state=="Closed" and s.stations.Table1.orderId==nil)
+            assert(s.orders[orderId].state=="Closed")
+            local customer=s.npcs[s.orders[orderId].customerId]
+            if customer.nextAt then r.tick(customer.nextAt-d.GameClock.Now()) end
+            assert(d.StateStore.Read().stations.Table1.orderId==nil)
         end)
         check("pizza actual client combines raw toppings and oven continues while far away",function()
-            local r=session(3);local d=r.registry;r.tick(10)
+            local r=session(3);local d=r.registry;r.tick(25)
             r.supply("Dough");r.use("Prep");r.tick(2);r.take("Prep");r.use("Plate")
             r.supply("Sauce");r.use("Plate");r.supply("Cheese");r.use("Plate");r.tick(2)
             r.take("Plate");r.use("Stove")
@@ -333,21 +386,30 @@ function this.Create()
             end))
             r.tick(.25);s=d.StateStore.Read()
             local third=s.orders[s.sessionId..":order:3"]
-            assert(third and third.createdAt==80 and third.deadline==300)
-            assert(third.recipeId=="Dessert" and third.id~=first.id)
+            assert(third and third.state=="Arriving" and not third.createdAt and not third.deadline)
+            local seatedAt=s.npcs[third.customerId].nextAt
+            r.tick(seatedAt-d.GameClock.Now());third=d.StateStore.Read().orders[third.id]
+            assert(third.createdAt==seatedAt and third.deadline==300 and third.recipeId=="ForestStew" and third.id~=first.id)
             r.tick(180);local status=d.OrderScheduler.ScheduleStatus()
             assert(status[4]=="Cancelled" and status[5]=="Cancelled" and status[6]=="Cancelled")
         end)
         check("customer timeout exits and frees table; pause advances neither visits nor patience",function()
             local r=session(1);local d=r.registry;r.tick(10);local s=d.StateStore.Read()
             local id=s.stations.Table1.orderId;local npc=s.npcs[s.orders[id].customerId]
-            assert(npc.presentationHidden and npc.behaviors.CustomerBehavior=="Waiting" and #npc.history==4)
+            assert(not npc.presentationHidden and npc.behaviors.CustomerBehavior=="Entering" and #npc.history==1)
             d.GameClock.SetRunning(false);d.GameClock.Advance(20);assert(d.GameClock.Now()==10)
-            d.CustomerBehavior.Tick();d.OrderScheduler.Expire();assert(d.StateStore.Read().orders[id].state=="Active")
-            d.GameClock.SetRunning(true);r.tick(60)
+            d.CustomerBehavior.Tick();d.OrderScheduler.Expire();assert(d.StateStore.Read().orders[id].state=="Arriving")
+            d.GameClock.SetRunning(true);r.tick(npc.nextAt-d.GameClock.Now())
+            local deadline=d.StateStore.Read().orders[id].deadline
+            local patience=deadline-d.StateStore.Read().orders[id].createdAt
+            r.tick(deadline-patience*.5-d.GameClock.Now())
+            assert(d.StateStore.Read().orders[id].state=="Active")
+            r.tick(patience*.25)
+            assert(d.StateStore.Read().orders[id].state=="Active")
+            r.tick(deadline-d.GameClock.Now())
             s=d.StateStore.Read();assert(s.orders[id].state=="Expired" and s.stations.Table1.orderId==id)
-            assert(r.client().RecipeDetails.text:find("퇴장",1,true))
-            r.tick(2);s=d.StateStore.Read()
+            assert(s.npcs[npc.id].behaviors.CustomerBehavior=="Leaving")
+            r.tick(s.npcs[npc.id].nextAt-d.GameClock.Now());s=d.StateStore.Read()
             assert(s.npcs[npc.id].behaviors.CustomerBehavior=="Exited" and not s.stations.Table1.orderId)
             assert(not r.client().OrderRoot1.active)
         end)

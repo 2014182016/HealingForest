@@ -22,9 +22,10 @@ function this.Create(dependencies)
                 supplies={SupplyA=a,SupplyB=b},stations=copy(common),orderTables={"Table1","Table2","Table3","Table4"},
                 deliveryRoutes={"PassNorth","PassSouth"},requiredMissionIds={},missionPool={},
                 nextStageId=id<6 and id+1 or nil,washSeconds=2,
-                -- Project tuning defaults; schedule/cap/cutoff follow the gameplay plan.
-                customerFlow={schedule={10,40,80,130,190,240},maxActive=2,cutoff=260,
-                    patienceSeconds=60,eatSeconds=5,leaveSeconds=2}}
+                -- Six visits, at least 30 seconds apart; patience starts at the seat.
+                customerFlow={schedule={10,40,70,100,130,160},maxActive=2,cutoff=260,
+                    arrivalInterval=30,patienceSeconds=90,eatSeconds=5,leaveSeconds=2,
+                    walkSpeed=2.8,timeoutGoldPenalty=30}}
         end
         local stages={}
         stages[1]=stage(1,"숲속 작은 식당","만들어서 넘기기 · 메뉴별 다른 순서",
@@ -120,6 +121,12 @@ function this.Create(dependencies)
             local value=flow[key]
             if type(value)~="number" or value~=value or value<=0 or value>stage.duration then return false,"INVALID_CUSTOMER_FLOW" end
         end
+        for _,key in ipairs({"arrivalInterval","walkSpeed"}) do
+            local value=flow[key]
+            if type(value)~="number" or value~=value or value<=0 or value>300 then return false,"INVALID_CUSTOMER_FLOW" end
+        end
+        local penalty=flow.timeoutGoldPenalty
+        if type(penalty)~="number" or penalty~=penalty or penalty%1~=0 or penalty<0 or penalty>1000000 then return false,"INVALID_CUSTOMER_PENALTY" end
         local previous=-1
         for _,due in ipairs(flow.schedule) do
             if type(due)~="number" or due~=due or due<=previous or due>flow.cutoff then return false,"INVALID_CUSTOMER_SCHEDULE" end

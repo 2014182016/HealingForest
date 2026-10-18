@@ -21,8 +21,6 @@ local effects, queue, characters = {}, {}, {}
 ---@type number
 local elapsed = 0
 ---@type number
-local sampleClock = 0
----@type number
 local loopClock = 0
 ---@type table|nil
 local toast
@@ -255,7 +253,7 @@ end
 local function renderActors()
     local wanted={}
     for id,npc in pairs(frame.npcs or {}) do
-        local p=npc.position
+        local p,poseYaw=director.NpcPose(npc,director.NpcTime())
         local tablePoint=npc.tableId and (snapshot.stations or {})[npc.tableId]
         if not npc.presentationHidden and (p or tablePoint) then
             wanted[id]=true
@@ -265,7 +263,7 @@ local function renderActors()
             local seated=({Seated=true,Ordering=true,Waiting=true,Eating=true})[npc.state]
             local wave=math.sin(animationTime*(walking and 8 or 3))
             local bob=walking and math.abs(wave)*.06 or 0
-            local yaw=npc.yaw or 0; local r=math.rad(yaw)
+            local yaw=poseYaw or npc.yaw or 0; local r=math.rad(yaw)
             local function joint(view,x,y,z,pitch,roll)
                 place(view,p.x+x*math.cos(r)+z*math.sin(r),(p.y or 0)+y+bob,p.z-x*math.sin(r)+z*math.cos(r),pitch,yaw,roll)
             end
@@ -374,15 +372,16 @@ function this.OnStart()
 end
 ---@param dt number
 function this.OnUpdate(dt)
-    elapsed=elapsed+dt;sampleClock=sampleClock+dt;loopClock=loopClock+dt
+    elapsed=elapsed+dt;loopClock=loopClock+dt
     if not initialize() then return end
     updateCharacters()
     local value,isFresh,selected,distance
     if externalMode then value=snapshot;isFresh=elapsed-externalAt<=3
     elseif runtime and type(runtime.GetPresentationState)=="function" then value,isFresh,selected,distance=runtime.GetPresentationState() end
     fresh=isFresh==true
-    if value and sampleClock>=.1 then
-        sampleClock=0
+    director.AdvanceNpcClock(dt,fresh)
+    if value and (not snapshot or value.sessionId~=snapshot.sessionId or value.epoch~=snapshot.epoch
+        or value.revision>snapshot.revision) then
         local nextFrame=director.Apply(value)
         if snapshot and (snapshot.sessionId~=value.sessionId or snapshot.epoch~=value.epoch) then
             queue={};toast=nil;feedbackIds={};soundAt={}

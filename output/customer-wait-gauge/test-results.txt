@@ -1,0 +1,26 @@
+Isolated runtime: Lua 5.3
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS runtime stage 1 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 2 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 3 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 4 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 5 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 6 boot, RPC snapshots, physical supplies and HUD
+PASS waiting gauges freeze on suspension and hide safely outside active play
+PASS burger full client inputs, automatic heat, assembly, handoff, reward and wash
+PASS pizza actual client combines raw toppings and oven continues while far away
+PASS world task cancellation through client resumes same item and ignores duplicate retry
+PASS closing processes earlier heat deadlines and cancels heat exactly at closing
+PASS automatic work is cancelled on disconnect without consuming ingredients
+PASS inventory reports held recipe and action controls stay separate
+PASS remote physical display pickup is rejected and changes no inventory
+PASS both clients render both carried items even without remote account IDs
+PASS missing remote Character uses server pose and recovers without duplicate visual
+PASS floor drop, teammate pickup and retries keep one item identity
+PASS distant and stale floor pickup reject without cloning or removing item
+PASS outside floor drop preserves held food and ongoing cooking is not bypassed
+PASS raw supply swap is atomic, duplicate-safe and same ingredient is unchanged
+PASS supply preserves partially prepared, cooked and ready food
+PASS scheduled arrivals cap active orders, defer without timers and cancel after cutoff
+PASS customer timeout exits and frees table; pause advances neither visits nor patience
+RESULT 23 passed, 0 failed

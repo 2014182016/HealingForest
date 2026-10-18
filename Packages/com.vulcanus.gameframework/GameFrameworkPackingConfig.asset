@@ -86,6 +86,7 @@ MonoBehaviour:
     - {fileID: 2163084708716005818, guid: 2c1f8458b0684257b29322d4a06fd048, type: 3}
     - {fileID: 919132149155446097, guid: d4448c3b80e3713439f2bf69718bc6f4, type: 3}
     - {fileID: 1897071601837564871, guid: 3bd48f6951e05fb49a4d3fd58636536d, type: 3}
+    - {fileID: 3095670617129681373, guid: 8cfdf83d6ac7d2a4aa95b6e294917322, type: 3}
     - {fileID: 919132149155446097, guid: ac2f60d239e01d84da464844de388b34, type: 3}
     - {fileID: 919132149155446097, guid: 848059a762bce9b449b273c020eaeeda, type: 3}
     - {fileID: 6865478300932225659, guid: 225d322bc7fe421799bf0ea170116a0a, type: 3}
@@ -1224,6 +1225,11 @@ MonoBehaviour:
     asset: {fileID: 11400000, guid: 333c27871765b074cb105344114be74c, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Vo_Atk_S_01.asset
     localId: -1
+  - guid: 3351f4bdd93fb3a4897b4cd6c19caea3
+    asset: {fileID: 919132149155446097, guid: 3351f4bdd93fb3a4897b4cd6c19caea3, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Walls/Door_1_A.fbx
+    localId: -1
   - guid: 33c3c57c1d368404fae4ad3b50c4c498
     asset: {fileID: 2100000, guid: 33c3c57c1d368404fae4ad3b50c4c498, type: 2}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Haons SD series Pack/Material/Character/EyeLight/mat_EyeLightMat0_1
@@ -2246,6 +2252,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Run_Bomb.anim
     localId: -1
+  - guid: 5a3becfd7783a9e4791d6020eaed3742
+    asset: {fileID: -6750239444755058063, guid: 5a3becfd7783a9e4791d6020eaed3742, type: 3}
+    path: Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua
+    localId: -1
   - guid: 5a61001060d790244ac8f7f66b514b8d
     asset: {fileID: 2100000, guid: 5a61001060d790244ac8f7f66b514b8d, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_SkyBlueOutline_02.mat
@@ -2696,14 +2706,6 @@ MonoBehaviour:
     asset: {fileID: 2800000, guid: 6b923d92dfedea74b978c518c7bc736a, type: 3}
     path: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_track.png
     localId: -1
-  - guid: 6ba1bc2d73e441369272fa2f5418fec5
-    asset: {fileID: 2800000, guid: 6ba1bc2d73e441369272fa2f5418fec5, type: 3}
-    path: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_normal.png
-    localId: -1
-  - guid: 6ba1bc2d73e441369272fa2f5418fec5
-    asset: {fileID: 21300000, guid: 6ba1bc2d73e441369272fa2f5418fec5, type: 3}
-    path: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_normal.png
-    localId: 21300000
   - guid: 6bf349368f59b194cace5f718c6ec704
     asset: {fileID: 7400000, guid: 6bf349368f59b194cace5f718c6ec704, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3567,6 +3569,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 8cde73a7955868d4caf7410ee5bd7be9, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_NPC_Coral01_Wait.anim
+    localId: -1
+  - guid: 8cfdf83d6ac7d2a4aa95b6e294917322
+    asset: {fileID: 7179202702107954710, guid: 8cfdf83d6ac7d2a4aa95b6e294917322, type: 3}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Walls/Door_1_A.prefab
     localId: -1
   - guid: 8d02642b948aa8e4ba6c09a5ea67b096
     asset: {fileID: 2800000, guid: 8d02642b948aa8e4ba6c09a5ea67b096, type: 3}

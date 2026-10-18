@@ -1,0 +1,505 @@
+{
+  "change": "Restore only circular customer countdown gauges",
+  "files": [
+    "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+    "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua"
+  ],
+  "sourceHash": "18a08f17add16e81f361a4f46f83ed724b1dee7787bc9557df84f59f9bd7e32b",
+  "rings": [
+    {
+      "index": 1,
+      "id": -739898,
+      "raw": -739918,
+      "parentId": 677306
+    },
+    {
+      "index": 2,
+      "id": -739952,
+      "raw": -739956,
+      "parentId": 676198
+    },
+    {
+      "index": 3,
+      "id": -739994,
+      "raw": -739998,
+      "parentId": 676750
+    },
+    {
+      "index": 4,
+      "id": -740036,
+      "raw": -740040,
+      "parentId": 677412
+    }
+  ],
+  "readback": [
+    {
+      "ring": {
+        "index": 1,
+        "id": -739898,
+        "raw": -739918,
+        "parentId": 677306
+      },
+      "context": {
+        "name": "HF_OrderCountdown1",
+        "instanceId": -739898,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails/HF_OrderCountdown1",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "parentInstanceId": 677306
+      },
+      "rect": {
+        "name": "HF_OrderCountdown1",
+        "instanceId": -739898,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails/HF_OrderCountdown1",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "anchorMin": [
+          0.5,
+          1
+        ],
+        "anchorMax": [
+          0.5,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "sizeDelta": [
+          49.5,
+          49.5
+        ],
+        "anchoredPosition": [
+          0,
+          -26.8125
+        ],
+        "anchoredPosition3D": [
+          0,
+          -26.8125,
+          0
+        ],
+        "localPosition": [
+          0,
+          72.1875,
+          0
+        ],
+        "rectSize": [
+          49.5,
+          49.5
+        ],
+        "canvasRenderMode": "ScreenSpaceCamera",
+        "layoutDrivers": []
+      },
+      "properties": {
+        "m_RaycastTarget": false,
+        "m_Color": {
+          "r": 0.6899999976158142,
+          "g": 0.8399999737739563,
+          "b": 0.47999998927116394,
+          "a": 1
+        },
+        "m_UVRect": {
+          "x": 0.09090909361839294,
+          "y": 0,
+          "width": 0.09090909361839294,
+          "height": 0.10000000149011612
+        },
+        "m_Texture": {
+          "instanceId": 35000,
+          "name": "hf_order_ring",
+          "type": null,
+          "systemType": "UnityEngine.Texture2D",
+          "isLuaBound": false
+        }
+      }
+    },
+    {
+      "ring": {
+        "index": 2,
+        "id": -739952,
+        "raw": -739956,
+        "parentId": 676198
+      },
+      "context": {
+        "name": "HF_OrderCountdown1(Clone)",
+        "instanceId": -739952,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "parentInstanceId": 676198
+      },
+      "rect": {
+        "name": "HF_OrderCountdown1(Clone)",
+        "instanceId": -739952,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "anchorMin": [
+          0.5,
+          1
+        ],
+        "anchorMax": [
+          0.5,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "sizeDelta": [
+          49.5,
+          49.5
+        ],
+        "anchoredPosition": [
+          0,
+          -26.8125
+        ],
+        "anchoredPosition3D": [
+          0,
+          -26.8125,
+          0
+        ],
+        "localPosition": [
+          0,
+          72.1875,
+          0
+        ],
+        "rectSize": [
+          49.5,
+          49.5
+        ],
+        "canvasRenderMode": "ScreenSpaceCamera",
+        "layoutDrivers": []
+      },
+      "properties": {
+        "m_RaycastTarget": false,
+        "m_Color": {
+          "r": 0.6899999976158142,
+          "g": 0.8399999737739563,
+          "b": 0.47999998927116394,
+          "a": 1
+        },
+        "m_UVRect": {
+          "x": 0.09090909361839294,
+          "y": 0,
+          "width": 0.09090909361839294,
+          "height": 0.10000000149011612
+        },
+        "m_Texture": {
+          "instanceId": 35000,
+          "name": "hf_order_ring",
+          "type": null,
+          "systemType": "UnityEngine.Texture2D",
+          "isLuaBound": false
+        }
+      }
+    },
+    {
+      "ring": {
+        "index": 3,
+        "id": -739994,
+        "raw": -739998,
+        "parentId": 676750
+      },
+      "context": {
+        "name": "HF_OrderCountdown1(Clone)",
+        "instanceId": -739994,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "parentInstanceId": 676750
+      },
+      "rect": {
+        "name": "HF_OrderCountdown1(Clone)",
+        "instanceId": -739994,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "anchorMin": [
+          0.5,
+          1
+        ],
+        "anchorMax": [
+          0.5,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "sizeDelta": [
+          49.5,
+          49.5
+        ],
+        "anchoredPosition": [
+          0,
+          -26.8125
+        ],
+        "anchoredPosition3D": [
+          0,
+          -26.8125,
+          0
+        ],
+        "localPosition": [
+          0,
+          72.1875,
+          0
+        ],
+        "rectSize": [
+          49.5,
+          49.5
+        ],
+        "canvasRenderMode": "ScreenSpaceCamera",
+        "layoutDrivers": []
+      },
+      "properties": {
+        "m_RaycastTarget": false,
+        "m_Color": {
+          "r": 0.6899999976158142,
+          "g": 0.8399999737739563,
+          "b": 0.47999998927116394,
+          "a": 1
+        },
+        "m_UVRect": {
+          "x": 0.09090909361839294,
+          "y": 0,
+          "width": 0.09090909361839294,
+          "height": 0.10000000149011612
+        },
+        "m_Texture": {
+          "instanceId": 35000,
+          "name": "hf_order_ring",
+          "type": null,
+          "systemType": "UnityEngine.Texture2D",
+          "isLuaBound": false
+        }
+      }
+    },
+    {
+      "ring": {
+        "index": 4,
+        "id": -740036,
+        "raw": -740040,
+        "parentId": 677412
+      },
+      "context": {
+        "name": "HF_OrderCountdown1(Clone)",
+        "instanceId": -740036,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "parentInstanceId": 677412
+      },
+      "rect": {
+        "name": "HF_OrderCountdown1(Clone)",
+        "instanceId": -740036,
+        "kind": "ui",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+        "type": "sg.UI.UIObject",
+        "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isLuaBound": true,
+        "anchorMin": [
+          0.5,
+          1
+        ],
+        "anchorMax": [
+          0.5,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "sizeDelta": [
+          49.5,
+          49.5
+        ],
+        "anchoredPosition": [
+          0,
+          -26.8125
+        ],
+        "anchoredPosition3D": [
+          0,
+          -26.8125,
+          0
+        ],
+        "localPosition": [
+          0,
+          72.1875,
+          0
+        ],
+        "rectSize": [
+          49.5,
+          49.5
+        ],
+        "canvasRenderMode": "ScreenSpaceCamera",
+        "layoutDrivers": []
+      },
+      "properties": {
+        "m_RaycastTarget": false,
+        "m_Color": {
+          "r": 0.6899999976158142,
+          "g": 0.8399999737739563,
+          "b": 0.47999998927116394,
+          "a": 1
+        },
+        "m_UVRect": {
+          "x": 0.09090909361839294,
+          "y": 0,
+          "width": 0.09090909361839294,
+          "height": 0.10000000149011612
+        },
+        "m_Texture": {
+          "instanceId": 35000,
+          "name": "hf_order_ring",
+          "type": null,
+          "systemType": "UnityEngine.Texture2D",
+          "isLuaBound": false
+        }
+      }
+    }
+  ],
+  "behavior": [
+    "101 atlas frames show remaining patience",
+    "green above 50%, yellow at 50% or below, red at 25% or below",
+    "suspension and stale state freeze countdown",
+    "non-active orders render the empty ring frame",
+    "horizontal customer wait bars remain absent"
+  ],
+  "validation": {
+    "syntax": {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+      "isValid": true
+    },
+    "existingVisualLogicSuite": {
+      "chunk_id": "b1272e",
+      "wall_time_seconds": 0.11245,
+      "exit_code": 0,
+      "original_token_count": 19,
+      "output": "Compact order UI: 471 assertions PASS (Lua 5.3 logic; not Unity Play Mode)\r\n"
+    },
+    "save": {
+      "scene": {
+        "name": "Base",
+        "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "isLoaded": true,
+        "wasDirty": true,
+        "isDirty": false
+      },
+      "saved": true
+    },
+    "finalScene": {
+      "activeScene": {
+        "name": "Base",
+        "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "isLoaded": true,
+        "isDirty": false,
+        "isActive": true
+      },
+      "loadedScenes": [
+        {
+          "name": "Base",
+          "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "isLoaded": true,
+          "isDirty": false
+        }
+      ]
+    },
+    "playState": {
+      "isPlaying": false,
+      "isPaused": false,
+      "isCompiling": false,
+      "isUpdating": false,
+      "isPlayingOrWillChangePlaymode": false
+    },
+    "console": {
+      "source": "unity_console_snapshot",
+      "count": 0,
+      "truncated": false,
+      "logs": []
+    },
+    "barBindingsNull": true,
+    "exposeOrderPreserved": true,
+    "actualUnityPlay": "not run"
+  },
+  "recoveredEditorOperation": {
+    "initialCreate": {
+      "toolName": "gameframework.create_entity",
+      "status": "failed",
+      "result": {
+        "failureStage": "configure_created_entity",
+        "completedStages": [
+          "object_created",
+          "object_created"
+        ],
+        "changeState": "partial",
+        "recovery": {
+          "rollbackStatus": "not_attempted",
+          "action": "inspect_created_objects",
+          "objects": [
+            {
+              "kind": "entity",
+              "instanceId": -739898,
+              "name": "HF_OrderCountdown1",
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "assetPath": null,
+              "created": true,
+              "gameObjectInstanceId": -739888,
+              "exists": true
+            },
+            {
+              "kind": "game_object",
+              "instanceId": -739888,
+              "name": "HF_OrderCountdown1",
+              "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+              "assetPath": null,
+              "created": true,
+              "gameObjectInstanceId": -739888,
+              "exists": true
+            }
+          ],
+          "observations": [],
+          "errors": [],
+          "automaticRetryAllowed": false,
+          "scope": "This invocation only. Undo rollback covers tracked serialized memory state, not arbitrary callback effects. Instance IDs require re-query after reload. Inspect state before cleanup; no deletion is requested."
+        }
+      },
+      "error": {
+        "code": "GameFrameworkToolFailed",
+        "message": "There is no 'RectTransform' attached to the \"HF_OrderCountdown1\" game object, but a script is trying to access it.\nYou probably need to add a RectTransform to the game object \"HF_OrderCountdown1\". Or your script needs to check if the component is attached before using it.",
+        "details": null
+      }
+    },
+    "resolution": "Read back partial entity at requested parent; added supported UI/Raw Image component which supplied RectTransform and CanvasRenderer; verified and configured entity. Remaining three rings were duplicated from the repaired entity."
+  }
+}

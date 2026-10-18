@@ -1,5 +1,5 @@
 -- Healing Forest framework foundation.
--- Stage_01 six scheduled orders, active cap two, no patience timer while deferred.
+-- Six spaced visits; arriving customers reserve an active-order slot without a patience timer.
 -- Execution: Server. Factory asset; no automatic gameplay or Scene binding.
 -- Dependencies are local Lua instances supplied by FrameworkBootstrap.
 -- Platform adapters must be verified before live use; no remote table calls.
@@ -37,7 +37,7 @@ function this.Create(dependencies)
             if not resolved[index] and now>=due then
                 state=dependencies.StateStore.Read()
                 local active=0
-                for _,order in pairs(state.orders) do if order.state=="Active" then active=active+1 end end
+                for _,order in pairs(state.orders) do if order.state=="Active" or order.state=="Arriving" then active=active+1 end end
                 if now>config.cutoff then
                     local ok,why=dependencies.StateStore.Commit(nil,function(draft) publish(draft,index,"Cancelled");return true end)
                     if not ok then return false,why end
@@ -49,9 +49,13 @@ function this.Create(dependencies)
                     if not order then
                         if reason~="NO_AVAILABLE_CUSTOMER" then return false,reason or "ORDER_CONTENT_BINDING_REQUIRED" end
                     else
-                        if type(order.id)~="string" or type(order.deadline)~="number" or order.deadline<=now then return false,"INVALID_ORDER" end
-                        order.deadline=math.min(dependencies.GameClock.Duration(),order.deadline)
-                        order.createdAt=now;order.state="Active";order.version=1
+                        if type(order.id)~="string" then return false,"INVALID_ORDER" end
+                        if order.state~="Arriving" then
+                            if type(order.deadline)~="number" or order.deadline<=now then return false,"INVALID_ORDER" end
+                            order.deadline=math.min(dependencies.GameClock.Duration(),order.deadline)
+                            order.createdAt=now;order.state="Active"
+                        end
+                        order.version=1
                         local ok,why=dependencies.StateStore.Commit(nil,function(draft)
                             if draft.orders[order.id] then return false,"ORDER_ID_EXISTS" end
                             local current=dependencies.FrameworkSupport.Copy(order)
@@ -92,6 +96,8 @@ function this.Create(dependencies)
         local function offer(at) if at>now and (not nextAt or at<nextAt) then nextAt=at end end
         for index,due in ipairs(config.schedule) do if not resolved[index] then offer(due);offer(config.cutoff+.001) end end
         for _,order in pairs(state.orders) do if order.state=="Active" then offer(order.deadline) end end
+        local last=state.metadata.lastCustomerArrivalAt
+        if last and config.arrivalInterval then offer(last+config.arrivalInterval) end
         return nextAt
     end
     return api

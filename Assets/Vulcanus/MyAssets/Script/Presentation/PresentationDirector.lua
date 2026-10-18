@@ -25,6 +25,8 @@ end
 ---@return table
 function this.Create(dependencies)
     local previous, frame = nil, nil
+    ---@type table|nil
+    local npcClock
     local api = {}
     function api.FoodKey(recipeId, quality, visualFamily)
         if quality == "Dirty" then return "DirtyPlate" end
@@ -34,7 +36,46 @@ function this.Create(dependencies)
         if not recipe or not ({Raw=true,Chopped=true,Cooked=true,Ready=true})[quality] then return nil end
         return recipe .. quality
     end
-    function api.Reset() previous=nil; frame=nil end
+    -- Shared route projection: only display time is interpolated, never gameplay state.
+    ---@param npc table
+    ---@param now number
+    ---@return table|nil, number
+    function api.NpcPose(npc,now)
+        local motion=npc.motion
+        if not motion then return npc.position,npc.yaw or 0 end
+        local t=math.max(0,math.min(motion.duration,now-motion.startedAt))
+        local points,times=motion.points,motion.times
+        for i=2,#points do
+            if t<=times[i] then
+                local a,b=points[i-1],points[i]
+                local ratio=math.max(0,math.min(1,(t-times[i-1])/math.max(.001,times[i]-times[i-1])))
+                local dx,dz=b.x-a.x,b.z-a.z
+                local yaw=npc.yaw or 0
+                if math.abs(dx)>math.abs(dz) then yaw=dx>0 and 90 or 270
+                elseif math.abs(dz)>.001 then yaw=dz>0 and 0 or 180 end
+                return {x=a.x+dx*ratio,y=a.y+(b.y-a.y)*ratio,z=a.z+dz*ratio},yaw
+            end
+        end
+        return points[#points],npc.yaw or 0
+    end
+    -- Local display time follows server time without resetting on each packet.
+    -- The three-second bound matches the existing client freshness window.
+    ---@return number
+    function api.NpcTime() return npcClock and npcClock.time or 0 end
+    ---@param dt number
+    ---@param fresh boolean
+    ---@return number
+    function api.AdvanceNpcClock(dt,fresh)
+        if not npcClock or not frame or frame.paused or not fresh then return api.NpcTime() end
+        local step=math.min(math.max(0,dt),math.max(0,3-npcClock.age))
+        npcClock.age=math.min(3,npcClock.age+math.max(0,dt))
+        local predicted=npcClock.time+step
+        local error=npcClock.authority+npcClock.age-predicted
+        local correction=math.max(-step*.25,math.min(step*.25,error))
+        npcClock.time=math.max(npcClock.time,math.min(npcClock.authority+3,predicted+correction))
+        return npcClock.time
+    end
+    function api.Reset() previous=nil; frame=nil; npcClock=nil end
     function api.Apply(value)
         if type(value) ~= "table" or type(value.sessionId) ~= "string" or type(value.revision) ~= "number" then
             return nil, "INVALID_PRESENTATION_SNAPSHOT"
@@ -42,6 +83,14 @@ function this.Create(dependencies)
         local baseline = not previous or previous.sessionId ~= value.sessionId or previous.epoch ~= value.epoch
         if not baseline and value.revision <= previous.revision then
             local unchanged = copy(frame); unchanged.events = {}; return unchanged
+        end
+        local sample=value.stageTime or 0
+        if baseline or not npcClock or value.phase~=previous.phase then
+            npcClock={time=sample,authority=sample,age=0}
+        elseif sample>npcClock.authority then
+            -- Revisions caused by commands can carry the same server time.
+            -- They must not rewind or restart the visual clock.
+            npcClock.authority=sample;npcClock.age=0
         end
         local old = previous
         if baseline then old = nil end
@@ -90,11 +139,14 @@ function this.Create(dependencies)
             local order=value.orders[id]
             local before=old and (old.orders or {})[id]
             if old then
-                if not before or (order.state=="Active" and before.state~="Active") then
+                if order.state=="Active" and (not before or before.state~="Active") then
                     emit("OrderNew",id,order.tableId or id,nil,"새 주문","Neutral")
-                elseif order.state~=before.state then
+                elseif not before or order.state~=before.state then
                     if order.state=="Served" then emit("Serve",id,order.tableId or id,nil,"서빙 완료")
-                    elseif order.state=="Expired" or order.state=="Failed" then emit("OrderFailed",id,order.tableId or id,nil,"주문 실패","Warning") end
+                    elseif order.state=="Expired" or order.state=="Failed" then
+                        local penalty=((value.metadata or {}).orderPenalties or {})[id]
+                        emit("OrderFailed",id,order.tableId or id,nil,penalty and ("시간 초과 · -"..tostring(penalty.gold).." G") or "주문 실패","Warning")
+                    end
                 end
                 if order.state=="Active" and type(order.deadline)=="number" and before and before.state=="Active" then
                     for _,seconds in ipairs({10,5}) do
@@ -127,7 +179,7 @@ function this.Create(dependencies)
             if phaseOf(npc)~="Exited" then
                 f.npcs[id]={id=id,kind=npc.kind=="Inspector" and "Inspector" or (npc.kind=="Guard" and "Guard" or "Customer"),
                     state=phaseOf(npc),position=copy(npc.position),tableId=npc.tableId,yaw=npc.yaw,
-                    appearance=npc.appearance or 1,presentationHidden=npc.presentationHidden==true}
+                    appearance=npc.appearance or 1,presentationHidden=npc.presentationHidden==true,motion=copy(npc.motion)}
             end
             local before=old and (old.npcs or {})[id]
             if old and before and phaseOf(before)~=phaseOf(npc) then

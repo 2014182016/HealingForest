@@ -94,6 +94,7 @@ this.HeatProgressRoot = __EX_VARIABLE__.uiEntity()
 this.HeatProgress = __EX_VARIABLE__.component.slider()
 this.HeatProgressLabel = __EX_VARIABLE__.component.text()
 this.HeatProgressFill = __EX_VARIABLE__.uiGameObject()
+-- Unused gauge slots retain the existing serialized binding order.
 this.WaitProgress1 = __EX_VARIABLE__.component.slider()
 this.WaitProgress1Fill = __EX_VARIABLE__.uiGameObject()
 this.WaitProgressRoot1 = __EX_VARIABLE__.uiEntity()
@@ -110,6 +111,7 @@ this.ShiftProgress = __EX_VARIABLE__.component.slider()
 this.ShiftProgressFill = __EX_VARIABLE__.uiGameObject()
 -- Append only: compact table visuals preserve all existing Inspector bindings.
 this.OrderAtlas = __EX_VARIABLE__.asset.texture2D()
+-- Circular customer countdown references preserve serialized binding order.
 this.OrderRing1 = __EX_VARIABLE__.uiGameObject()
 this.OrderRing2 = __EX_VARIABLE__.uiGameObject()
 this.OrderRing3 = __EX_VARIABLE__.uiGameObject()
@@ -345,9 +347,27 @@ function this.OnInput(action,buttonState)
     elseif action=="AdditionalAction1" then this.Cancel()
     elseif action=="AdditionalAction4" then this.Retry() end
 end
+---@type sg.Character|nil
+local jumpDisabledCharacter = nil
+local function disableLocalJump()
+    local player=this.serviceApi.playerService.localPlayer
+    local character=player and player.character
+    if not character then jumpDisabledCharacter=nil; return end
+    if character==jumpDisabledCharacter then return end
+    -- Retry until the input controller exists, including after a respawn.
+    for _,child in ipairs(character:GetChildren()) do
+        local matches,controller=child:CastByType(typeof(sg.CharacterInputController))
+        if matches and controller then
+            controller:SetJumpActionEnabled(false)
+            jumpDisabledCharacter=character
+            return
+        end
+    end
+end
 function this.OnStart()
+    disableLocalJump()
     json = require("cjson")
-    for _,key in ipairs({"WorkProgressRoot","HeatProgressRoot","WaitProgressRoot1","WaitProgressRoot2","WaitProgressRoot3","WaitProgressRoot4"}) do
+    for _,key in ipairs({"WorkProgressRoot","HeatProgressRoot"}) do
         if this[key] then this[key]:SetActive(false) end
     end
     if this.ActionGaugeRoot then this.ActionGaugeRoot:SetActive(false) end
@@ -643,7 +663,6 @@ local function renderProgress(station,activeTask,fresh)
     for i=1,4 do
         local id=state and state.metadata.stage.orderTables[i]
         local order=id and tableOrder(state.stations[id])
-        showUI("WaitProgressRoot"..i,false)
         local wait=waitProgress(order)
         local waitTone=wait<=.25 and "coral" or (wait<=.5 and "honey" or "moss")
         if not order or order.state~="Active" then
@@ -680,7 +699,7 @@ end
 local orderRecipeCells={ForestStew=0,Steak=1,Dessert=2,Burger=3,Cheeseburger=4,Salad=5,
     CheesePizza=6,MushroomPizza=7,PepperoniPizza=8,SteakSet=9,BistroBurger=10,
     GardenSalad=11,CupDessert=12,ColdDessert=13}
-local orderStateCells={Eating=14,Served=15,Washing=16,Expired=17,Closed=17}
+local orderStateCells={Arriving=18,Eating=14,Served=15,Washing=16,Expired=17,Closed=17}
 local orderImages={}
 ---@param index number
 ---@param order table|nil
@@ -751,7 +770,7 @@ local function renderHUD(station,distance)
     setText(this.KitchenTakeLabel,heldText)
     if not state then
         setText(this.Label,"<b>플레이어 연결 중</b>");setText(this.TimerLabel,"--:--")
-        setText(this.GoldLabel,"미션 골드\n-- G")
+        setText(this.GoldLabel,"팀 골드\n-- G")
         for _,label in ipairs({this.RecipeDetails,this.Order2,this.Order3,this.Order4}) do setText(label,"") end
         return
     end
@@ -771,7 +790,7 @@ local function renderHUD(station,distance)
     local warning=running and remaining<=30
     setText(this.TimerLabel,"<size=14>"..(not fresh and "연결 확인" or (state.phase=="Suspended" and "일시정지" or (warning and "마감 임박" or "영업 시간"))).."</size>\n<size=34><b>"..
         (warning and "<color=#BA472D>" or "")..clockText(remaining)..(warning and "</color>" or "").."</b></size>")
-    setText(this.GoldLabel,"<size=14>미션 골드</size>\n<size=28><b>"..string.format("%.0f",state.metadata.gold).." G</b></size>")
+    setText(this.GoldLabel,"<size=14>팀 골드</size>\n<size=28><b>"..string.format("%.0f",state.metadata.gold).." G</b></size>")
     if elapsed<noticeUntil and notice:find("Rejected",1,true) then setText(this.KitchenTakeLabel,"<size=14>"..notice.."</size>") end
 end
 -- Authorized read-only snapshot for the local presentation companion.
@@ -892,7 +911,7 @@ local function updateOrderPositions()
     for i=1,4 do
         local root=this["OrderRoot"..i]
         if root then
-            local station=playing and state.stations["Table"..i]
+            local station=playing and state.stations["Table"..i] or nil
             local order=station and tableOrder(station)
             local show=order~=nil and orderCamera~=nil
             if show then
@@ -913,6 +932,7 @@ local function updateOrderPositions()
 end
 ---@param dt number
 function this.OnUpdate(dt)
+    disableLocalJump()
     elapsed=elapsed+dt; poll=poll+dt
     updateFoodVisuals()
     updateSupplyVisuals()

@@ -1,0 +1,638 @@
+{
+  "change": "손님 이동 끊김 수정",
+  "cause": [
+    "새 snapshot의 수신 시간 기준을 갱신한 뒤 최대 0.1초 동안 이전 frame의 시간과 함께 사용",
+    "이동 보간이 0.2초까지만 진행되어 패킷 간격이 길어지면 정지"
+  ],
+  "behavior": [
+    "새 revision을 표시 프레임에 바로 적용",
+    "매 프레임 독립적인 표시 시간을 진행하고 서버 시간 오차는 속도 최대 ±25% 범위로 점진 보정",
+    "중복 또는 같은 게임 시간을 담은 snapshot으로 표시 시간 초기화 금지",
+    "연결이 오래 끊기면 현재 위치에서 정지; 표시 예측은 마지막 서버 시간에서 최대 3초",
+    "일시정지·중단과 새 세션·epoch는 서버 시각을 기준으로 정렬"
+  ],
+  "changedFiles": [
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+      "sha256": "72e3ab7c98f56750f5c6eecb993345c4bb21ffc3ab9c46993d6c72ca4aba8d5f",
+      "syntax": {
+        "status": "success",
+        "isValid": true,
+        "diagnostics": [
+          {
+            "line": 92,
+            "column": 8,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 92,
+            "endColumn": 17
+          },
+          {
+            "line": 167,
+            "column": 15,
+            "message": "director may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 167,
+            "endColumn": 23
+          },
+          {
+            "line": 173,
+            "column": 12,
+            "message": "Unnecessary `if` statement: this condition is always truthy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 173,
+            "endColumn": 28
+          },
+          {
+            "line": 197,
+            "column": 26,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 197,
+            "endColumn": 31
+          },
+          {
+            "line": 231,
+            "column": 12,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 231,
+            "endColumn": 16
+          },
+          {
+            "line": 234,
+            "column": 18,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 234,
+            "endColumn": 23
+          },
+          {
+            "line": 255,
+            "column": 25,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 255,
+            "endColumn": 30
+          },
+          {
+            "line": 256,
+            "column": 25,
+            "message": "director may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 256,
+            "endColumn": 33
+          },
+          {
+            "line": 256,
+            "column": 46,
+            "message": "director may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 256,
+            "endColumn": 54
+          },
+          {
+            "line": 257,
+            "column": 43,
+            "message": "snapshot may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 257,
+            "endColumn": 51
+          },
+          {
+            "line": 308,
+            "column": 12,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 308,
+            "endColumn": 17
+          },
+          {
+            "line": 308,
+            "column": 37,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 308,
+            "endColumn": 42
+          },
+          {
+            "line": 309,
+            "column": 27,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 309,
+            "endColumn": 32
+          },
+          {
+            "line": 309,
+            "column": 62,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 309,
+            "endColumn": 67
+          },
+          {
+            "line": 310,
+            "column": 69,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 310,
+            "endColumn": 74
+          },
+          {
+            "line": 312,
+            "column": 12,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 312,
+            "endColumn": 17
+          },
+          {
+            "line": 313,
+            "column": 22,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 313,
+            "endColumn": 27
+          },
+          {
+            "line": 319,
+            "column": 12,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 319,
+            "endColumn": 17
+          },
+          {
+            "line": 320,
+            "column": 61,
+            "message": "snapshot may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 320,
+            "endColumn": 69
+          },
+          {
+            "line": 321,
+            "column": 12,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 321,
+            "endColumn": 17
+          },
+          {
+            "line": 322,
+            "column": 12,
+            "message": "frame may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 322,
+            "endColumn": 17
+          },
+          {
+            "line": 326,
+            "column": 80,
+            "message": "toast may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 326,
+            "endColumn": 85
+          },
+          {
+            "line": 341,
+            "column": 28,
+            "message": "director may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 341,
+            "endColumn": 36
+          },
+          {
+            "line": 370,
+            "column": 8,
+            "message": "Unnecessary `if` statement: this condition is always truthy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 370,
+            "endColumn": 19
+          },
+          {
+            "line": 371,
+            "column": 8,
+            "message": "Unnecessary `if` statement: this condition is always truthy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 371,
+            "endColumn": 23
+          },
+          {
+            "line": 382,
+            "column": 5,
+            "message": "director may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 382,
+            "endColumn": 13
+          },
+          {
+            "line": 385,
+            "column": 25,
+            "message": "director may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 385,
+            "endColumn": 33
+          },
+          {
+            "line": 414,
+            "column": 8,
+            "message": "Unnecessary `if` statement: this condition is always truthy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 414,
+            "endColumn": 19
+          }
+        ],
+        "lineEnding": "crlf",
+        "truncated": false,
+        "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+        "encoding": "utf-8"
+      }
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+      "sha256": "db57c1c99ccc5d9f3cfe5d255045991b794fe2d62e086da2395b86ddf74d675c",
+      "syntax": {
+        "status": "success",
+        "isValid": true,
+        "diagnostics": [
+          {
+            "line": 26,
+            "column": 22,
+            "message": "dependencies is never used, if this is intentional, prefix it with an underscore: _dependencies",
+            "severity": "hint",
+            "code": "unused",
+            "source": "emmylua_check",
+            "category": "unused",
+            "endLine": 26,
+            "endColumn": 34
+          },
+          {
+            "line": 84,
+            "column": 47,
+            "message": "previous may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 84,
+            "endColumn": 55
+          },
+          {
+            "line": 88,
+            "column": 53,
+            "message": "previous may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 88,
+            "endColumn": 61
+          },
+          {
+            "line": 116,
+            "column": 16,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 116,
+            "endColumn": 64
+          },
+          {
+            "line": 129,
+            "column": 16,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 129,
+            "endColumn": 102
+          },
+          {
+            "line": 141,
+            "column": 16,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 141,
+            "endColumn": 19
+          },
+          {
+            "line": 162,
+            "column": 16,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 162,
+            "endColumn": 67
+          },
+          {
+            "line": 173,
+            "column": 16,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 173,
+            "endColumn": 67
+          },
+          {
+            "line": 185,
+            "column": 16,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 185,
+            "endColumn": 64
+          },
+          {
+            "line": 191,
+            "column": 12,
+            "message": "Impossible `if` statement: this condition is always falsy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 191,
+            "endColumn": 15
+          },
+          {
+            "line": 216,
+            "column": 24,
+            "message": "Unnecessary `if` statement: this condition is always truthy",
+            "severity": "warning",
+            "code": "unnecessary-if",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 216,
+            "endColumn": 38
+          }
+        ],
+        "lineEnding": "crlf",
+        "truncated": false,
+        "path": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+        "encoding": "utf-8"
+      }
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua",
+      "sha256": "1367ed598b87bfba46c0a4f00778c65366c097ed41cdbed1d846cd4883a6e008",
+      "syntax": {
+        "status": "success",
+        "isValid": true,
+        "diagnostics": [
+          {
+            "line": 136,
+            "column": 39,
+            "message": "Unnecessary assert: this expression is always truthy",
+            "severity": "warning",
+            "code": "unnecessary-assert",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 136,
+            "endColumn": 71
+          },
+          {
+            "line": 161,
+            "column": 53,
+            "message": "({.18,.43,.27})[packet%3+1] value may be nil",
+            "severity": "warning",
+            "code": "need-check-nil",
+            "source": "emmylua_check",
+            "category": "type",
+            "endLine": 161,
+            "endColumn": 80
+          },
+          {
+            "line": 205,
+            "column": 13,
+            "message": "Unnecessary assert: this expression is always truthy",
+            "severity": "warning",
+            "code": "unnecessary-assert",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 205,
+            "endColumn": 99
+          },
+          {
+            "line": 216,
+            "column": 12,
+            "message": "undefined global variable: HF_RUNTIME_SOURCES",
+            "severity": "warning",
+            "code": "undefined-global",
+            "source": "emmylua_check",
+            "category": "undefined",
+            "endLine": 216,
+            "endColumn": 30
+          },
+          {
+            "line": 216,
+            "column": 35,
+            "message": "undefined global variable: HF_RUNTIME_SOURCES",
+            "severity": "warning",
+            "code": "undefined-global",
+            "source": "emmylua_check",
+            "category": "undefined",
+            "endLine": 216,
+            "endColumn": 53
+          },
+          {
+            "line": 229,
+            "column": 40,
+            "message": "undefined global variable: HF_RUNTIME_SOURCES",
+            "severity": "warning",
+            "code": "undefined-global",
+            "source": "emmylua_check",
+            "category": "undefined",
+            "endLine": 229,
+            "endColumn": 58
+          },
+          {
+            "line": 243,
+            "column": 17,
+            "message": "Impossible assert: this expression is always falsy; prefer `error()`",
+            "severity": "warning",
+            "code": "unnecessary-assert",
+            "source": "emmylua_check",
+            "category": "other",
+            "endLine": 243,
+            "endColumn": 72
+          }
+        ],
+        "lineEnding": "lf",
+        "truncated": false,
+        "path": "Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua",
+        "encoding": "utf-8"
+      }
+    }
+  ],
+  "validation": {
+    "suite": "PresentationTests",
+    "passed": 31,
+    "failed": 0,
+    "evidence": "MCP-exported source executed in isolated Lua 5.3 with engine stubs; real KitchenPresentation.OnUpdate invoked by the adapter regression",
+    "baselineRegression": "수정 전 실제 장면 어댑터 테스트에서 rendered customer stopped or jumped 실패 재현",
+    "cases": [
+      "30/60/144 FPS",
+      "180~430ms 불규칙 snapshot 간격",
+      "300ms 간격 실제 어댑터 위치 갱신",
+      "중복·역순·같은 시각 revision",
+      "정지·재개·기술적 중단",
+      "stale 연결과 예측 상한",
+      "세션/epoch 리셋"
+    ],
+    "result": "Isolated runtime: Lua 5.3\r\nEngine stub: __CREATOR__.new only; adapters are test doubles.\r\nPASS first snapshot restores current views without replay\r\nPASS same and older revisions cannot replay\r\nPASS epoch change restores progress without events\r\nPASS new session baseline cannot replay previous rewards\r\nPASS task cancel and resume use distinct task identities\r\nPASS cleanup kind and evidence target match actual service schema\r\nPASS shared pause stops tools without forging completion\r\nPASS progress at 100 percent is not task completion\r\nPASS ownership transfer is observed once\r\nPASS new active order and serving have separate effects\r\nPASS order warning threshold crossed only once\r\nPASS execution success remains cleanup until mission closes\r\nPASS visible evidence does not manufacture suspicion\r\nPASS hidden evidence stays hidden\r\nPASS target identity is not exposed through a special mesh kind\r\nPASS exited NPC is removed and inspector status is projected\r\nPASS inspection warning does not trigger an inspection outcome\r\nPASS only actual suspicion increase triggers warning\r\nPASS authoritative final result survives baseline restoration\r\nPASS technical abort cannot fabricate success result\r\nPASS expired pings and malformed ping IDs are ignored\r\nPASS projection and returned frame do not mutate authoritative state\r\nPASS three recipes and clean dirty plate sources map explicitly\r\nPASS client scene adapter receives only an isolated client-state copy\r\nPASS customer positions advance every frame at 30, 60 and 144 FPS with jittered snapshots\r\nPASS duplicate and command snapshots do not restart the customer clock\r\nPASS stale connection freezes the displayed pose without rewinding\r\nPASS pause, resume and technical abort follow the authoritative clock\r\nPASS display prediction is bounded and never completes an order or customer state\r\nPASS session, epoch and explicit reset discard the previous display clock\r\nPASS real scene adapter keeps walking every frame between 300ms packets\r\nRESULT 31 passed, 0 failed\r\n",
+    "procedure": "run_foundation_tests.py --source-json output/customer-movement/sources.json --runtime-source-json output/customer-movement/runtime.json --lua-library Packages/com.unity.china.luaframework/Plugins/x86_64/tolua.dll --suite PresentationTests",
+    "editorPlaying": false,
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+    "sceneDirty": false,
+    "consoleErrors": 0,
+    "diffCheckPassed": true,
+    "actualUnityPlay": "이번 수정 후 실플레이 화면 재확인 미수행"
+  },
+  "bindings": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "entity": {
+          "name": "HF_KitchenPresentation",
+          "instanceId": 281916,
+          "kind": "client_script",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/HF_KitchenPresentation",
+          "type": "sg.ClientScriptObject",
+          "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+          "isLuaBound": true
+        },
+        "scriptKind": "client",
+        "luaScript": {
+          "assetPath": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+          "name": "KitchenPresentation",
+          "instanceId": 35608
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "entity": {
+          "name": "HF_PresentationDirectorFactory",
+          "instanceId": 281722,
+          "kind": "client_script",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "hierarchyPath": "HF_TestKitchen_Stage01/HF_PresentationDirectorFactory",
+          "type": "sg.ClientScriptObject",
+          "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+          "isLuaBound": true
+        },
+        "scriptKind": "client",
+        "luaScript": {
+          "assetPath": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+          "name": "PresentationDirector",
+          "instanceId": 35566
+        }
+      }
+    }
+  ],
+  "remainingUnconfirmed": [
+    "실제 Unity 플레이 화면에서의 이동 품질",
+    "실제 2인 네트워크 지연 환경"
+  ]
+}

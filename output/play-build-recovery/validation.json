@@ -1,0 +1,1798 @@
+{
+  "title": "Play build recovery and source preservation",
+  "date": "2026-10-18",
+  "project": "HealingForest",
+  "cause": [
+    "Lua source restoration failed when Windows readers denied file rename.",
+    "Repeated build attempts compiled leftover bytecode and replaced recoverable backups."
+  ],
+  "changes": {
+    "restoredLuaFiles": 80,
+    "restoredPaths": [
+      "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Script/SystemCharacterUI.lua",
+      "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua",
+      "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua",
+      "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/JoyStick.lua",
+      "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/ControlButtonUI.lua",
+      "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/InteractPromptUI.lua",
+      "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua",
+      "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/ItemUseSystem.lua",
+      "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/InputController.lua",
+      "Assets/Vulcanus/MyAssets/Script/Tests/RecipeStageTests.lua",
+      "Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua",
+      "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+      "Assets/Vulcanus/MyAssets/Script/Tests/FrameworkTests.lua",
+      "Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/SnapshotService.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/CommandGateway.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/Command.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/ActionTaskService.lua",
+      "Assets/Vulcanus/MyAssets/Script/Network/ActionResult.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/UIObjectLayoutModifier.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ThrownBomb.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/StatueClient.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/SprintServerScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/SelfDestroy.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ScrollUIScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/Respawn_S.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotUIScipt.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotBarUIScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemSprintServerScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemSpawner.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemSlotUIScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelServer.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelClient.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemGiantServerScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemFlyUp.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemBombClientScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemBomb.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockServer.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockClientScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemBatClientScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ItemBat.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/HotKeyScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/FlyUpServer.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/FlyUpClient.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/DragItemSlotUIScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/ControlButtonUI.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantServerScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantClientScript.lua",
+      "Assets/Vulcanus/MyAssets/Script/Mission/FoodMissionRule.lua",
+      "Assets/Vulcanus/MyAssets/Script/Mission/TargetIntelService.lua",
+      "Assets/Vulcanus/MyAssets/Script/Mission/SyncMissionRule.lua",
+      "Assets/Vulcanus/MyAssets/Script/Mission/MissionInstance.lua",
+      "Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua",
+      "Assets/Vulcanus/MyAssets/Script/Mission/MissionConditionReader.lua",
+      "Assets/Vulcanus/MyAssets/Script/Mission/IMissionRule.lua",
+      "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenTestCamera.lua",
+      "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenDebugHUD.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/HudView.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/ClientPresenter.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/CameraController.lua",
+      "Assets/Vulcanus/MyAssets/Script/Presentation/AppLifecycleBridge.lua",
+      "Assets/Vulcanus/MyAssets/Script/Player/PlayerInputController.lua",
+      "Assets/Vulcanus/MyAssets/Script/Player/PingService.lua",
+      "Assets/Vulcanus/MyAssets/Script/Player/Participant.lua",
+      "Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua",
+      "Assets/Vulcanus/MyAssets/Script/Player/InteractionSelector.lua",
+      "Assets/Vulcanus/MyAssets/Script/Player/CarryItem.lua",
+      "Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua"
+    ],
+    "editorDll": "Packages/com.unity.china.usgframework.editor/Editor/USGFramework.Editor.dll",
+    "originalSha256": "fb7f4e1ff02d0689d07bf1b6c3d122a9788e8da998d127b569911208db19f47b",
+    "installedSha256": "3efb20009f28cd70597de21c50ff41505fe057556ace1499c8c543257e41fad0",
+    "modifiedExistingMethods": [
+      "LuaFileBackupUtility.HF_MoveAtomic",
+      "LuaFileBackupUtility.BackupLuaFiles"
+    ],
+    "addedMethods": [
+      "LuaFileBackupUtility.HF_RequireLuaSources"
+    ],
+    "behavior": [
+      "Retry atomic replacement at most 20 times with 100 ms spacing.",
+      "If readers allow writes but deny rename, copy while preserving the pending original until the copy succeeds.",
+      "Reject leftover Lua bytecode before changing the source backup."
+    ],
+    "preservedFeatures": [
+      "customer visits and orders",
+      "smooth customer movement",
+      "jump disabled",
+      "customer wait gauge"
+    ]
+  },
+  "validation": {
+    "syntax": {
+      "checked": 80,
+      "failed": []
+    },
+    "io": {
+      "passed": 5,
+      "cases": [
+        "normal atomic replacement",
+        "reader denies rename: bounded retries followed by successful copy",
+        "exclusive lock preserves source; replacement succeeds after release",
+        "source preflight accepts source text",
+        "source preflight rejects bytecode before backup changes"
+      ],
+      "artifactDirectory": "C:\\Users\\User\\Documents\\GitHub\\HealingForest\\output\\play-build-recovery\\io-check-4a51c4c7604f483bb14fc97bdc26f862"
+    },
+    "freshPlay": {
+      "startedAfter": "2026-10-18T09:14:19Z",
+      "options": {
+        "useLastUgc": false,
+        "launcherCount": 0,
+        "luaDebugTarget": "none"
+      },
+      "observedState": {
+        "isPlaying": true,
+        "isPaused": false,
+        "isCompiling": false,
+        "isUpdating": false,
+        "isPlayingOrWillChangePlaymode": true
+      },
+      "errors": {
+        "source": "unity_console_snapshot",
+        "count": 0,
+        "truncated": false,
+        "logs": []
+      },
+      "logicChecks": {
+        "source": "unity_console_snapshot",
+        "count": 1,
+        "truncated": false,
+        "logs": [
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] LOCAL LOGIC CHECKS: 7 passed / 0 failed. Network and station interactions are not tested."
+          }
+        ]
+      },
+      "stoppedState": {
+        "isPlaying": false,
+        "isPaused": false,
+        "isCompiling": false,
+        "isUpdating": false,
+        "isPlayingOrWillChangePlaymode": false
+      },
+      "postStopSourceCheck": [
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Script/SystemCharacterUI.lua",
+          "contentHash": "dec4af882b87baf4f9a11d932ba3864336825897da7d45a53259229e570ed646",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua",
+          "contentHash": "6ad1bf89b552337b906ab4bc3d9c233893983ed0723724421c461347a44a528f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua",
+          "contentHash": "3d133525e6f95fdc83197a9b399446f8ac085309caf1e8274bafb6f111913143",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/JoyStick.lua",
+          "contentHash": "149b224c7b948ef85938206f11eb0fb982302084358e6f55aeff91700c276dec",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/ControlButtonUI.lua",
+          "contentHash": "e35ca7576f61ffd7d637dedd017a9ba4698455faf0e610a73292d906b14c60d4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/InteractPromptUI.lua",
+          "contentHash": "c40eba9496e5858350659d4f9a117fdf80ccf48c89e84c8b7d10bf5615a16528",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua",
+          "contentHash": "729771683a38c6d0b714c92204f07c88795f1f9cae18eb46338d98cddf88fd17",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/ItemUseSystem.lua",
+          "contentHash": "131460da3fc3db051dd5cd3431bd8001b571bce1c3860709f708e3b961991c62",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/InputController.lua",
+          "contentHash": "f7e36d66091ad4807786228a6f155c877450f489ff1d9636a59417afe2a7335f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/RecipeStageTests.lua",
+          "contentHash": "cecb63ece689876163a29c3c11039e4ff6a3cedb4050a032190910ae121e5f4f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua",
+          "contentHash": "1367ed598b87bfba46c0a4f00778c65366c097ed41cdbed1d846cd4883a6e008",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+          "contentHash": "925f39a66c1a7e462a8c200762995f343ca6311cd5dade28c0871d81c02f64d1",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/FrameworkTests.lua",
+          "contentHash": "e1b30ee54449689d4834b568cd0ab649fd0e51c5050d24fd97284146baa282d3",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua",
+          "contentHash": "dbd488287a34965dc8536dbc27bc08a60f734cfcfdb8810fde2ea51903ef66dc",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua",
+          "contentHash": "931ac0bac283943c1d9f1f11c8c564d9ceb1e043a3fa2c6a4a35da247d64b5c4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/SnapshotService.lua",
+          "contentHash": "9c8c2fb1bf5c59f95653c664b9a6df4debcd7bfbb870f545580cb6345119773d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua",
+          "contentHash": "64d18c4e2088b05dd5f8ae6a1ec0d37b11c341a8df4c29a015ae925426dad4c8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua",
+          "contentHash": "37d726937c3d0df6f81f0b9fe473c2f47203eae96b870d2133e24243df81bb88",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua",
+          "contentHash": "45556a867dd1171dfeb274758c20ac0edaf690a10f6c835fe2a89801ea8f4227",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/CommandGateway.lua",
+          "contentHash": "cdd5fa06edac668a9e108c7f80a300aaede6fce1497584f9934c64fd4412d7aa",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/Command.lua",
+          "contentHash": "990695713fa4738e6871dbf836d3fc75998ed74687fc03b99e122e92c918f074",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua",
+          "contentHash": "4f59315ffafa70252116dd6b0df590fd75cee7af030161cc1d587fcfa6dc0ff9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/ActionTaskService.lua",
+          "contentHash": "bbe9d9be6b506be63f98069dd51529e309a4378374afdb047b69f4bda13a72e9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/ActionResult.lua",
+          "contentHash": "22e9eb46db29da79d8bc0d00a8a095214c97b5365936e713d7a7d0cb65276e37",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/UIObjectLayoutModifier.lua",
+          "contentHash": "6ad1bf89b552337b906ab4bc3d9c233893983ed0723724421c461347a44a528f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ThrownBomb.lua",
+          "contentHash": "fd73499cf5c733ec40b181a807288d053eabea82bc5fcd1d797c1355d538bb92",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua",
+          "contentHash": "a92722e95cfd1b17c9af427dcb74fdb36eeac671f36d0fdf80d388cc905eb600",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/StatueClient.lua",
+          "contentHash": "97f14c5ed83c2eb9a561dab7865271d050f331f88ac68071503caebdb2bbbb34",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/SprintServerScript.lua",
+          "contentHash": "18431c82c24b718b1708b2580606dece31889550cecfc2fa09954ca52375d92a",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/SelfDestroy.lua",
+          "contentHash": "ebac6b93d20b88c66704c928e2018628422d94207919d838e5c854bdf3eae3dd",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ScrollUIScript.lua",
+          "contentHash": "d970154a9caa83e81e8634809316c0403847f3cca4f35fa0e35f9e2db28ce063",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/Respawn_S.lua",
+          "contentHash": "e8ab2688bc880840007213e6db45bf6b2510611ee202f4384f6eb8cc7011ca0b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotUIScipt.lua",
+          "contentHash": "64f2cf5213a809d6c7c60cd9d3c8b7ffdabff71a03c71ea4b4bbc82b8df4f709",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotBarUIScript.lua",
+          "contentHash": "c2ae3c7967dcedd0ee2dd414a71cf76fce4d6b1a31118573eec9f2dc049bf39d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua",
+          "contentHash": "52e2d9dc7f23cb09446a224e8b7d1614ca580a3f2835a4e2d0c84f6c7260141a",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemSprintServerScript.lua",
+          "contentHash": "432a61bb1013acd4d20002cb56740a060ea77af9e024ad42e2a9a4499a7647f3",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemSpawner.lua",
+          "contentHash": "24c0f0c540243ee5b19cad78c9ae9c682fd52672b93b527e5effc52c30a07e8e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemSlotUIScript.lua",
+          "contentHash": "f71b7e81f914cea7badb0b63b3f989b77e01b554d7fe1323c40704aad5339216",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelServer.lua",
+          "contentHash": "9665f6cc254b255a4dba6b69e9fe0b0f88cee31ce03c40ac5e4bc902c8695ef4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelClient.lua",
+          "contentHash": "a232c427da584e8d05b2ce8c12b285cf671c8e35efe24a95c0ad2921236a3d18",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemGiantServerScript.lua",
+          "contentHash": "1e2820e411cd190bb38d095b6b93cd498016dd9c3ead3f76a86d734594a55c5b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemFlyUp.lua",
+          "contentHash": "5574ca3ebe23fe1a660e9e1f5bc6f9985f3c63be581b73e2b815be81dfa1d835",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBombClientScript.lua",
+          "contentHash": "a456ae28226db20513d0badc497271eadfb8a22af643b6abbd108198d0fea063",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBomb.lua",
+          "contentHash": "1df6b99e458a2118fe47a0eedc14f0ac3e5a7279bd8993e572fa5f45a3698d9c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockServer.lua",
+          "contentHash": "035597f07534a2f952de3a977f64de36b1bad104f0834e9ddfc789b0810fc822",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockClientScript.lua",
+          "contentHash": "498d93c9b7864e4a936fc4b3cdb9eb9efc42c8d2803c7a3bff2b55dc169000d9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBatClientScript.lua",
+          "contentHash": "461d8d44019ce16728f38a06dfece0634a630db89dca614ad9aad5fed81135bc",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBat.lua",
+          "contentHash": "122ae27f2bbdef41b84fbfda081a8aac30b42b4ce667519b014985a11d1abbc8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/HotKeyScript.lua",
+          "contentHash": "3d133525e6f95fdc83197a9b399446f8ac085309caf1e8274bafb6f111913143",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/FlyUpServer.lua",
+          "contentHash": "b6c17a3cee9b4f4c3a96b3aa8083722654d91d7462f2e6633646b53f5523f3a0",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/FlyUpClient.lua",
+          "contentHash": "b19512e2ded22afbf9f87592c7b31aba8a05e8f038a81cf8f8b233e78851b7f0",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/DragItemSlotUIScript.lua",
+          "contentHash": "f9b386ce7338f88aa3d6992713d0c91b7dab32056caf15bcb83f2ef5ed83b975",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ControlButtonUI.lua",
+          "contentHash": "941c5b6697bc67fe1765b9e881d1b762e5d093a4a99c591e0924204bbfe74ce3",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantServerScript.lua",
+          "contentHash": "bf34d12eb177abb13930bb357167bb82fd3212308c653a4b393fc26d2d5df293",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantClientScript.lua",
+          "contentHash": "6afbd4504b337d7ee0ccf1841ce84e3b4c0992c9c7ceec201e937e026ae58f75",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/FoodMissionRule.lua",
+          "contentHash": "ceca25b89fd401cf8435e9bfd2492764461da520f27c4117b3535d77413f6a8b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/TargetIntelService.lua",
+          "contentHash": "4ea69cc003ededed0f0bd43329e6bf95f285ff336f8974834b2b267ea9a4a7f7",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/SyncMissionRule.lua",
+          "contentHash": "26466cffd2f89bd04a3f05cccd3863828fd8d2d80fb8e756d760219800ccb068",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionInstance.lua",
+          "contentHash": "8b0c3b0d5d7521de6502f0b64a3e7208d69d426be9a98b60a9c64211777e3462",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua",
+          "contentHash": "87f4b0b1203e5d97c06ab7815c48455cc60eb3736c36576c5062197f80e0d330",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionConditionReader.lua",
+          "contentHash": "07bbf23677fe417995def49a8d25ef3f98751823717c40d00a88eb779d331c0a",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/IMissionRule.lua",
+          "contentHash": "e1ab988ac8fac0d851920b1f9a7893bde154899f02dc92a4639d79d79bc9e958",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenTestCamera.lua",
+          "contentHash": "0e5e37f988bbe3947f2f76fd01e6740758005a165134fc3cac5d482e8a8c0370",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua",
+          "contentHash": "0fdaea7b5a9a9e28aa2586e324c68b907e1cec1b5de7b8051deb51e2aaefa2fe",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+          "contentHash": "db57c1c99ccc5d9f3cfe5d255045991b794fe2d62e086da2395b86ddf74d675c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+          "contentHash": "4cfe8cd32208a35aabb95916a5463a3b25f75a3f0f90a8a13401f354eba464f5",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+          "contentHash": "72e3ab7c98f56750f5c6eecb993345c4bb21ffc3ab9c46993d6c72ca4aba8d5f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenDebugHUD.lua",
+          "contentHash": "bcde8111ba00da7c8e432b1b9a3c89a10a2451baf4c3701703a9daa4849241c8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/HudView.lua",
+          "contentHash": "6f9cccc2697d9b934ec69ffe3e49c6cfbea19d8a21f948183196a95ae9cd7cb9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua",
+          "contentHash": "ffc93bcf7fdec55faeecc689e3fdc70c201764365f5f54efb4915fdf9978c9b9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/ClientPresenter.lua",
+          "contentHash": "3ceeaf36b48ee20b27c213fac70aab7919fa4b7febdbd8367637679c4c0c1115",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/CameraController.lua",
+          "contentHash": "0c17fce6531bd4f588b429f18d96241ba4522e84dd12f6e915992a94c290940e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/AppLifecycleBridge.lua",
+          "contentHash": "d296d5072bbd7d5a0bfce29a7fcc2e6f9bd16877436fcba8b232043750a5fcea",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/PlayerInputController.lua",
+          "contentHash": "509162660932af69e0fb6aa3b09bdd52eac219f8d0dfffadadf1c00851875b4c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/PingService.lua",
+          "contentHash": "5055b1aee8fe7ff3b40342502e356acc753c5adb7906f7e9e24ba8505313d265",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/Participant.lua",
+          "contentHash": "154581c3fd49d38b664572f1fcca184c49f3b199d807dbacff43fe216be6e45c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua",
+          "contentHash": "27fdffcecd5e729e54ad936bec7ba23c66d0d6bf7d5668a11f88517ea314f38e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/InteractionSelector.lua",
+          "contentHash": "4c6d9ef5b9a925a8294fad4354e821d1abbd2994a09c7891df37d7cb9be2810f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/CarryItem.lua",
+          "contentHash": "57bbb0693e8abc13d8c9397051455530149b2a3d05342946300fd01b9f95e9b2",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua",
+          "contentHash": "d0ff3e01538993a283bc1092f1c871f7c04618c15281314d0d6d314fe90874cb",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryUIScript.lua",
+          "contentHash": "809269c62f571ae991c1dd0214d2296cc5047cc79e87ee1b5bb85e42e4c9ec0d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventorySystemUIScript.lua",
+          "contentHash": "1cd71d777decfbd6c96f1f1d891cf558e7f6fff5a9926f61efa3a24da82bbc36",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventorySlotScript.lua",
+          "contentHash": "699052bae64290602d86da9ebea1d0a5f036f906394c0d302e94b1bd565b53a7",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryQuickSlotUIScipt.lua",
+          "contentHash": "e31db16dcf4d5632ee4ee3ec387efcbf69bddb1d255b8a72b6d12fab5d086694",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerServer.lua",
+          "contentHash": "4ea382c2326fbe74d29427a488477a24e41db2ffd446943f6324274b5d6eb528",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerClient.lua",
+          "contentHash": "77363c64f9c8d1879b999aa46a917742498bfb85c374cc7b1bcc7def67a06702",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/WitnessService.lua",
+          "contentHash": "1d6746d6012e46a9a613a63211dd345d85b5ece389905530d342f533248869a4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/SuspicionService.lua",
+          "contentHash": "17dfe329436624a635cb916181e80701cdb8527e1b7392747b72f04bebcae60d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/InspectionDirector.lua",
+          "contentHash": "1744ba24550445a8682ba5a8c550799dd4d4c393c9b3defce6e509628322f202",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceService.lua",
+          "contentHash": "ad9b4be764449aea0b0d0d618a32f6e47f5db5edf77b832ae7526f68a98d33d8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceInstance.lua",
+          "contentHash": "f770a4ab957fb2c2126a19e18d5086239a3611c2bcdca3852ef0a22ef2ed8b09",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua",
+          "contentHash": "fdbb15df5ff75b299f385e69df04bee0fbfe3708d374bc45c69f80d9323ba63b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/ServingService.lua",
+          "contentHash": "a4adbc8c6e30053cfc81f896f881926a5a09290e59ae8874f83d03158fc19421",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua",
+          "contentHash": "8c6862ea4b4633b3644a7926be39b736c69cc44afd07249082584e2fa6e3c593",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/Order.lua",
+          "contentHash": "81eaf5e1955da93c3f9884a6ed4a1f792451cda500d0b902573bcab2eabd053c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/FoodItem.lua",
+          "contentHash": "61f91ceaf6134286322767ea9a4e90370adf5297e6476d89453d080050d2bf70",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/DiningTable.lua",
+          "contentHash": "62f6c492be09f85e3361f0bf6091397aaac4ec20d0f59b9c6618df973e20367e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingStation.lua",
+          "contentHash": "cdccce5b7f021c1b840857de82b7087e111acd27cc757cb89c96c5cb6e542a57",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingService.lua",
+          "contentHash": "393eeaeb45c4ee5e6c333e7d1d71baa491c1598d19ffcee537b394c429e00f90",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/WorldAdapter.lua",
+          "contentHash": "8a2439f4bdbea78e0b3692eaf1b97a866861aae21d3de2e1a40d2b5818bfcb16",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/TargetBehavior.lua",
+          "contentHash": "9f82366ee920a42fdb21ba467eeb170df006e86dc593a5406805fdff3d7cb8e7",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/PerceptionService.lua",
+          "contentHash": "df8b4f2d00c5917e8001733663facb664041792ce08e5fa91643d78645ba0493",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/NpcAgent.lua",
+          "contentHash": "ce151f9d634c5f7d5a8f10f63c7068681ed28bb9698cf0e94360c027e7296b08",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/InspectorBehavior.lua",
+          "contentHash": "263ac12980909a5953dbcff5bb963ac50c63dfbf0734fff70466c6fdf173c528",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/GuardBehavior.lua",
+          "contentHash": "b06f14edd549a4f0e6aba90a4bd4e2ff8db0d87af7c391fe48593835639b2542",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua",
+          "contentHash": "4671d3f10a0ff86e1baf0b541cdbd926574e88b50254d9d9cf459a8f7a8e4d23",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/TargetProfile.lua",
+          "contentHash": "bffc401b2fdc395e6b8c792017d7b1d65dbab150a87617e0dfeac9a6a3e8aefd",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/StageData.lua",
+          "contentHash": "44f5ce9dfd4178a2b4f57b8b3bf23b3e9f78391aa1ed37ffd39e0e2b886b93c9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/TelemetryRecorder.lua",
+          "contentHash": "3d88666d4afc303851b65a1ea60dc38f0001aabafc85f0fa03f3eefebc97d182",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/ScoreData.lua",
+          "contentHash": "8085dd6084918c083d12bfd2336567096c364982acfd281239e4080b39edd372",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua",
+          "contentHash": "eaf4d89213eb8a88a3a0358f15d9ff6aedc77b7c2400dac76fd88f52188f50e8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/PerformanceProfile.lua",
+          "contentHash": "71cb0382f86370207684515b91d930bac4ae4a5a500a4d8d1eab1b58f95053ed",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/MobileUXData.lua",
+          "contentHash": "d2e8898939cf642fa6dfa1c3f2007f54586ddadb8efe5cf152e781b5d5077917",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/MissionData.lua",
+          "contentHash": "88b455e8ee471d2bf606b1a897834fbfad199fac79c4e79e5c01485b90f8576e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/InspectionData.lua",
+          "contentHash": "5e1576e8507d4e834b7467c9344588538a1f04974c1729c5a2d987cf11687fef",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/EvidenceData.lua",
+          "contentHash": "8425436425fa3a145d191afe9d656f12b969c7ad3db75f8e471eaee14b7dc404",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/CustomerProfile.lua",
+          "contentHash": "500e47966c65c6f86f959645d43e115e20988b221ef14fb4fc7a144d4b1ed36b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/StageResult.lua",
+          "contentHash": "444113ae7489355f787580d822e9cdc6b88f4cfa17cda88040835cb99e146cad",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/BalanceData.lua",
+          "contentHash": "c1a3815a9bddd835b42554e978071d876e115b6154586680d8cea2e6c1e3d49b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/StageDirector.lua",
+          "contentHash": "2acc5a72cc4588b7fd66bd79fd606a132f0df7409b34a2bc63056d9cc7632b63",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/SessionRecovery.lua",
+          "contentHash": "8d13d4e65eb1e2e07a047531bb9df331c81c65e865539c4b9f9de8182f317234",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/AIProfile.lua",
+          "contentHash": "3ece42c25ad10107574c472a6e8c1218605b5094d93d23bf553a98d49c8a96f1",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua",
+          "contentHash": "5b0e59c15a85eafbd5e2427618488665b4cd4995fe65ef10f9e62959c7d4ee09",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/ProgressionService.lua",
+          "contentHash": "880dc19d866fa81fb13085a422780ff4df67e833a7bbee651cf7408d51528edf",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/GameSession.lua",
+          "contentHash": "1fbf403a09cceced6e3bc8406dcdf4cc2dc53c4ce778763c7c011587391f7c2d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/GameClock.lua",
+          "contentHash": "0248c3f4fde5f78e977534e9780993624a8e6489deddeac8f5eb1ca5e12b75ea",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkSupport.lua",
+          "contentHash": "2c008d12e98221f7fcea411926c810ed55751167155e8fe70067659743286053",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkBootstrap.lua",
+          "contentHash": "33af2887fd8fb41942d66a5e78da2a8ae32d69a3f722c2db41c59dd57ab75c01",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/DomainEventBus.lua",
+          "contentHash": "fd3f463d5b464ae217a03a56c2168f1771f133d561307168ecdc7dff07335e73",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/ConfigurationCatalog.lua",
+          "contentHash": "ad9b157f21399ad9cb87a80ccc088d3baafd978ed5674623fc52f7b036c4d437",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenLevelSmokeTest.lua",
+          "contentHash": "dfcbd359f132781b98225fc9c391b23f5466262524ab13316bc12832da390cdd",
+          "matches": true,
+          "bytecode": false
+        }
+      ]
+    },
+    "subsequentExternallyStartedPlay": {
+      "observedAt": "2026-10-18T09:17:19Z",
+      "logOptions": {
+        "useLastUgc": false,
+        "launcherCount": 1
+      },
+      "state": {
+        "isPlaying": true,
+        "isPaused": false,
+        "isCompiling": false,
+        "isUpdating": false,
+        "isPlayingOrWillChangePlaymode": true
+      },
+      "errors": {
+        "source": "unity_console_snapshot",
+        "count": 0,
+        "truncated": false,
+        "logs": []
+      },
+      "sourceCheck": [
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Script/SystemCharacterUI.lua",
+          "contentHash": "dec4af882b87baf4f9a11d932ba3864336825897da7d45a53259229e570ed646",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua",
+          "contentHash": "6ad1bf89b552337b906ab4bc3d9c233893983ed0723724421c461347a44a528f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua",
+          "contentHash": "3d133525e6f95fdc83197a9b399446f8ac085309caf1e8274bafb6f111913143",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/JoyStick.lua",
+          "contentHash": "149b224c7b948ef85938206f11eb0fb982302084358e6f55aeff91700c276dec",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/ControlButtonUI.lua",
+          "contentHash": "e35ca7576f61ffd7d637dedd017a9ba4698455faf0e610a73292d906b14c60d4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/InteractPromptUI.lua",
+          "contentHash": "c40eba9496e5858350659d4f9a117fdf80ccf48c89e84c8b7d10bf5615a16528",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua",
+          "contentHash": "729771683a38c6d0b714c92204f07c88795f1f9cae18eb46338d98cddf88fd17",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/ItemUseSystem.lua",
+          "contentHash": "131460da3fc3db051dd5cd3431bd8001b571bce1c3860709f708e3b961991c62",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/InputController.lua",
+          "contentHash": "f7e36d66091ad4807786228a6f155c877450f489ff1d9636a59417afe2a7335f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/RecipeStageTests.lua",
+          "contentHash": "cecb63ece689876163a29c3c11039e4ff6a3cedb4050a032190910ae121e5f4f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua",
+          "contentHash": "1367ed598b87bfba46c0a4f00778c65366c097ed41cdbed1d846cd4883a6e008",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+          "contentHash": "925f39a66c1a7e462a8c200762995f343ca6311cd5dade28c0871d81c02f64d1",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/FrameworkTests.lua",
+          "contentHash": "e1b30ee54449689d4834b568cd0ab649fd0e51c5050d24fd97284146baa282d3",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua",
+          "contentHash": "dbd488287a34965dc8536dbc27bc08a60f734cfcfdb8810fde2ea51903ef66dc",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua",
+          "contentHash": "931ac0bac283943c1d9f1f11c8c564d9ceb1e043a3fa2c6a4a35da247d64b5c4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/SnapshotService.lua",
+          "contentHash": "9c8c2fb1bf5c59f95653c664b9a6df4debcd7bfbb870f545580cb6345119773d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua",
+          "contentHash": "64d18c4e2088b05dd5f8ae6a1ec0d37b11c341a8df4c29a015ae925426dad4c8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua",
+          "contentHash": "37d726937c3d0df6f81f0b9fe473c2f47203eae96b870d2133e24243df81bb88",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua",
+          "contentHash": "45556a867dd1171dfeb274758c20ac0edaf690a10f6c835fe2a89801ea8f4227",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/CommandGateway.lua",
+          "contentHash": "cdd5fa06edac668a9e108c7f80a300aaede6fce1497584f9934c64fd4412d7aa",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/Command.lua",
+          "contentHash": "990695713fa4738e6871dbf836d3fc75998ed74687fc03b99e122e92c918f074",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua",
+          "contentHash": "4f59315ffafa70252116dd6b0df590fd75cee7af030161cc1d587fcfa6dc0ff9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/ActionTaskService.lua",
+          "contentHash": "bbe9d9be6b506be63f98069dd51529e309a4378374afdb047b69f4bda13a72e9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Network/ActionResult.lua",
+          "contentHash": "22e9eb46db29da79d8bc0d00a8a095214c97b5365936e713d7a7d0cb65276e37",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/UIObjectLayoutModifier.lua",
+          "contentHash": "6ad1bf89b552337b906ab4bc3d9c233893983ed0723724421c461347a44a528f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ThrownBomb.lua",
+          "contentHash": "fd73499cf5c733ec40b181a807288d053eabea82bc5fcd1d797c1355d538bb92",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua",
+          "contentHash": "a92722e95cfd1b17c9af427dcb74fdb36eeac671f36d0fdf80d388cc905eb600",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/StatueClient.lua",
+          "contentHash": "97f14c5ed83c2eb9a561dab7865271d050f331f88ac68071503caebdb2bbbb34",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/SprintServerScript.lua",
+          "contentHash": "18431c82c24b718b1708b2580606dece31889550cecfc2fa09954ca52375d92a",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/SelfDestroy.lua",
+          "contentHash": "ebac6b93d20b88c66704c928e2018628422d94207919d838e5c854bdf3eae3dd",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ScrollUIScript.lua",
+          "contentHash": "d970154a9caa83e81e8634809316c0403847f3cca4f35fa0e35f9e2db28ce063",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/Respawn_S.lua",
+          "contentHash": "e8ab2688bc880840007213e6db45bf6b2510611ee202f4384f6eb8cc7011ca0b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotUIScipt.lua",
+          "contentHash": "64f2cf5213a809d6c7c60cd9d3c8b7ffdabff71a03c71ea4b4bbc82b8df4f709",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotBarUIScript.lua",
+          "contentHash": "c2ae3c7967dcedd0ee2dd414a71cf76fce4d6b1a31118573eec9f2dc049bf39d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua",
+          "contentHash": "52e2d9dc7f23cb09446a224e8b7d1614ca580a3f2835a4e2d0c84f6c7260141a",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemSprintServerScript.lua",
+          "contentHash": "432a61bb1013acd4d20002cb56740a060ea77af9e024ad42e2a9a4499a7647f3",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemSpawner.lua",
+          "contentHash": "24c0f0c540243ee5b19cad78c9ae9c682fd52672b93b527e5effc52c30a07e8e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemSlotUIScript.lua",
+          "contentHash": "f71b7e81f914cea7badb0b63b3f989b77e01b554d7fe1323c40704aad5339216",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelServer.lua",
+          "contentHash": "9665f6cc254b255a4dba6b69e9fe0b0f88cee31ce03c40ac5e4bc902c8695ef4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelClient.lua",
+          "contentHash": "a232c427da584e8d05b2ce8c12b285cf671c8e35efe24a95c0ad2921236a3d18",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemGiantServerScript.lua",
+          "contentHash": "1e2820e411cd190bb38d095b6b93cd498016dd9c3ead3f76a86d734594a55c5b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemFlyUp.lua",
+          "contentHash": "5574ca3ebe23fe1a660e9e1f5bc6f9985f3c63be581b73e2b815be81dfa1d835",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBombClientScript.lua",
+          "contentHash": "a456ae28226db20513d0badc497271eadfb8a22af643b6abbd108198d0fea063",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBomb.lua",
+          "contentHash": "1df6b99e458a2118fe47a0eedc14f0ac3e5a7279bd8993e572fa5f45a3698d9c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockServer.lua",
+          "contentHash": "035597f07534a2f952de3a977f64de36b1bad104f0834e9ddfc789b0810fc822",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockClientScript.lua",
+          "contentHash": "498d93c9b7864e4a936fc4b3cdb9eb9efc42c8d2803c7a3bff2b55dc169000d9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBatClientScript.lua",
+          "contentHash": "461d8d44019ce16728f38a06dfece0634a630db89dca614ad9aad5fed81135bc",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ItemBat.lua",
+          "contentHash": "122ae27f2bbdef41b84fbfda081a8aac30b42b4ce667519b014985a11d1abbc8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/HotKeyScript.lua",
+          "contentHash": "3d133525e6f95fdc83197a9b399446f8ac085309caf1e8274bafb6f111913143",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/FlyUpServer.lua",
+          "contentHash": "b6c17a3cee9b4f4c3a96b3aa8083722654d91d7462f2e6633646b53f5523f3a0",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/FlyUpClient.lua",
+          "contentHash": "b19512e2ded22afbf9f87592c7b31aba8a05e8f038a81cf8f8b233e78851b7f0",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/DragItemSlotUIScript.lua",
+          "contentHash": "f9b386ce7338f88aa3d6992713d0c91b7dab32056caf15bcb83f2ef5ed83b975",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/ControlButtonUI.lua",
+          "contentHash": "941c5b6697bc67fe1765b9e881d1b762e5d093a4a99c591e0924204bbfe74ce3",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantServerScript.lua",
+          "contentHash": "bf34d12eb177abb13930bb357167bb82fd3212308c653a4b393fc26d2d5df293",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantClientScript.lua",
+          "contentHash": "6afbd4504b337d7ee0ccf1841ce84e3b4c0992c9c7ceec201e937e026ae58f75",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/FoodMissionRule.lua",
+          "contentHash": "ceca25b89fd401cf8435e9bfd2492764461da520f27c4117b3535d77413f6a8b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/TargetIntelService.lua",
+          "contentHash": "4ea69cc003ededed0f0bd43329e6bf95f285ff336f8974834b2b267ea9a4a7f7",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/SyncMissionRule.lua",
+          "contentHash": "26466cffd2f89bd04a3f05cccd3863828fd8d2d80fb8e756d760219800ccb068",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionInstance.lua",
+          "contentHash": "8b0c3b0d5d7521de6502f0b64a3e7208d69d426be9a98b60a9c64211777e3462",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua",
+          "contentHash": "87f4b0b1203e5d97c06ab7815c48455cc60eb3736c36576c5062197f80e0d330",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionConditionReader.lua",
+          "contentHash": "07bbf23677fe417995def49a8d25ef3f98751823717c40d00a88eb779d331c0a",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Mission/IMissionRule.lua",
+          "contentHash": "e1ab988ac8fac0d851920b1f9a7893bde154899f02dc92a4639d79d79bc9e958",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenTestCamera.lua",
+          "contentHash": "0e5e37f988bbe3947f2f76fd01e6740758005a165134fc3cac5d482e8a8c0370",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua",
+          "contentHash": "0fdaea7b5a9a9e28aa2586e324c68b907e1cec1b5de7b8051deb51e2aaefa2fe",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+          "contentHash": "db57c1c99ccc5d9f3cfe5d255045991b794fe2d62e086da2395b86ddf74d675c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+          "contentHash": "4cfe8cd32208a35aabb95916a5463a3b25f75a3f0f90a8a13401f354eba464f5",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+          "contentHash": "72e3ab7c98f56750f5c6eecb993345c4bb21ffc3ab9c46993d6c72ca4aba8d5f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenDebugHUD.lua",
+          "contentHash": "bcde8111ba00da7c8e432b1b9a3c89a10a2451baf4c3701703a9daa4849241c8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/HudView.lua",
+          "contentHash": "6f9cccc2697d9b934ec69ffe3e49c6cfbea19d8a21f948183196a95ae9cd7cb9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua",
+          "contentHash": "ffc93bcf7fdec55faeecc689e3fdc70c201764365f5f54efb4915fdf9978c9b9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/ClientPresenter.lua",
+          "contentHash": "3ceeaf36b48ee20b27c213fac70aab7919fa4b7febdbd8367637679c4c0c1115",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/CameraController.lua",
+          "contentHash": "0c17fce6531bd4f588b429f18d96241ba4522e84dd12f6e915992a94c290940e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Presentation/AppLifecycleBridge.lua",
+          "contentHash": "d296d5072bbd7d5a0bfce29a7fcc2e6f9bd16877436fcba8b232043750a5fcea",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/PlayerInputController.lua",
+          "contentHash": "509162660932af69e0fb6aa3b09bdd52eac219f8d0dfffadadf1c00851875b4c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/PingService.lua",
+          "contentHash": "5055b1aee8fe7ff3b40342502e356acc753c5adb7906f7e9e24ba8505313d265",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/Participant.lua",
+          "contentHash": "154581c3fd49d38b664572f1fcca184c49f3b199d807dbacff43fe216be6e45c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua",
+          "contentHash": "27fdffcecd5e729e54ad936bec7ba23c66d0d6bf7d5668a11f88517ea314f38e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/InteractionSelector.lua",
+          "contentHash": "4c6d9ef5b9a925a8294fad4354e821d1abbd2994a09c7891df37d7cb9be2810f",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/CarryItem.lua",
+          "contentHash": "57bbb0693e8abc13d8c9397051455530149b2a3d05342946300fd01b9f95e9b2",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua",
+          "contentHash": "d0ff3e01538993a283bc1092f1c871f7c04618c15281314d0d6d314fe90874cb",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryUIScript.lua",
+          "contentHash": "809269c62f571ae991c1dd0214d2296cc5047cc79e87ee1b5bb85e42e4c9ec0d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventorySystemUIScript.lua",
+          "contentHash": "1cd71d777decfbd6c96f1f1d891cf558e7f6fff5a9926f61efa3a24da82bbc36",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventorySlotScript.lua",
+          "contentHash": "699052bae64290602d86da9ebea1d0a5f036f906394c0d302e94b1bd565b53a7",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryQuickSlotUIScipt.lua",
+          "contentHash": "e31db16dcf4d5632ee4ee3ec387efcbf69bddb1d255b8a72b6d12fab5d086694",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerServer.lua",
+          "contentHash": "4ea382c2326fbe74d29427a488477a24e41db2ffd446943f6324274b5d6eb528",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerClient.lua",
+          "contentHash": "77363c64f9c8d1879b999aa46a917742498bfb85c374cc7b1bcc7def67a06702",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/WitnessService.lua",
+          "contentHash": "1d6746d6012e46a9a613a63211dd345d85b5ece389905530d342f533248869a4",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/SuspicionService.lua",
+          "contentHash": "17dfe329436624a635cb916181e80701cdb8527e1b7392747b72f04bebcae60d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/InspectionDirector.lua",
+          "contentHash": "1744ba24550445a8682ba5a8c550799dd4d4c393c9b3defce6e509628322f202",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceService.lua",
+          "contentHash": "ad9b4be764449aea0b0d0d618a32f6e47f5db5edf77b832ae7526f68a98d33d8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceInstance.lua",
+          "contentHash": "f770a4ab957fb2c2126a19e18d5086239a3611c2bcdca3852ef0a22ef2ed8b09",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua",
+          "contentHash": "fdbb15df5ff75b299f385e69df04bee0fbfe3708d374bc45c69f80d9323ba63b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/ServingService.lua",
+          "contentHash": "a4adbc8c6e30053cfc81f896f881926a5a09290e59ae8874f83d03158fc19421",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua",
+          "contentHash": "8c6862ea4b4633b3644a7926be39b736c69cc44afd07249082584e2fa6e3c593",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/Order.lua",
+          "contentHash": "81eaf5e1955da93c3f9884a6ed4a1f792451cda500d0b902573bcab2eabd053c",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/FoodItem.lua",
+          "contentHash": "61f91ceaf6134286322767ea9a4e90370adf5297e6476d89453d080050d2bf70",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/DiningTable.lua",
+          "contentHash": "62f6c492be09f85e3361f0bf6091397aaac4ec20d0f59b9c6618df973e20367e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingStation.lua",
+          "contentHash": "cdccce5b7f021c1b840857de82b7087e111acd27cc757cb89c96c5cb6e542a57",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingService.lua",
+          "contentHash": "393eeaeb45c4ee5e6c333e7d1d71baa491c1598d19ffcee537b394c429e00f90",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/WorldAdapter.lua",
+          "contentHash": "8a2439f4bdbea78e0b3692eaf1b97a866861aae21d3de2e1a40d2b5818bfcb16",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/TargetBehavior.lua",
+          "contentHash": "9f82366ee920a42fdb21ba467eeb170df006e86dc593a5406805fdff3d7cb8e7",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/PerceptionService.lua",
+          "contentHash": "df8b4f2d00c5917e8001733663facb664041792ce08e5fa91643d78645ba0493",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/NpcAgent.lua",
+          "contentHash": "ce151f9d634c5f7d5a8f10f63c7068681ed28bb9698cf0e94360c027e7296b08",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/InspectorBehavior.lua",
+          "contentHash": "263ac12980909a5953dbcff5bb963ac50c63dfbf0734fff70466c6fdf173c528",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/GuardBehavior.lua",
+          "contentHash": "b06f14edd549a4f0e6aba90a4bd4e2ff8db0d87af7c391fe48593835639b2542",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua",
+          "contentHash": "4671d3f10a0ff86e1baf0b541cdbd926574e88b50254d9d9cf459a8f7a8e4d23",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/TargetProfile.lua",
+          "contentHash": "bffc401b2fdc395e6b8c792017d7b1d65dbab150a87617e0dfeac9a6a3e8aefd",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/StageData.lua",
+          "contentHash": "44f5ce9dfd4178a2b4f57b8b3bf23b3e9f78391aa1ed37ffd39e0e2b886b93c9",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/TelemetryRecorder.lua",
+          "contentHash": "3d88666d4afc303851b65a1ea60dc38f0001aabafc85f0fa03f3eefebc97d182",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/ScoreData.lua",
+          "contentHash": "8085dd6084918c083d12bfd2336567096c364982acfd281239e4080b39edd372",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua",
+          "contentHash": "eaf4d89213eb8a88a3a0358f15d9ff6aedc77b7c2400dac76fd88f52188f50e8",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/PerformanceProfile.lua",
+          "contentHash": "71cb0382f86370207684515b91d930bac4ae4a5a500a4d8d1eab1b58f95053ed",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/MobileUXData.lua",
+          "contentHash": "d2e8898939cf642fa6dfa1c3f2007f54586ddadb8efe5cf152e781b5d5077917",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/MissionData.lua",
+          "contentHash": "88b455e8ee471d2bf606b1a897834fbfad199fac79c4e79e5c01485b90f8576e",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/InspectionData.lua",
+          "contentHash": "5e1576e8507d4e834b7467c9344588538a1f04974c1729c5a2d987cf11687fef",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/EvidenceData.lua",
+          "contentHash": "8425436425fa3a145d191afe9d656f12b969c7ad3db75f8e471eaee14b7dc404",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/CustomerProfile.lua",
+          "contentHash": "500e47966c65c6f86f959645d43e115e20988b221ef14fb4fc7a144d4b1ed36b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/StageResult.lua",
+          "contentHash": "444113ae7489355f787580d822e9cdc6b88f4cfa17cda88040835cb99e146cad",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/BalanceData.lua",
+          "contentHash": "c1a3815a9bddd835b42554e978071d876e115b6154586680d8cea2e6c1e3d49b",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/StageDirector.lua",
+          "contentHash": "2acc5a72cc4588b7fd66bd79fd606a132f0df7409b34a2bc63056d9cc7632b63",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/SessionRecovery.lua",
+          "contentHash": "8d13d4e65eb1e2e07a047531bb9df331c81c65e865539c4b9f9de8182f317234",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Data/AIProfile.lua",
+          "contentHash": "3ece42c25ad10107574c472a6e8c1218605b5094d93d23bf553a98d49c8a96f1",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua",
+          "contentHash": "5b0e59c15a85eafbd5e2427618488665b4cd4995fe65ef10f9e62959c7d4ee09",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/ProgressionService.lua",
+          "contentHash": "880dc19d866fa81fb13085a422780ff4df67e833a7bbee651cf7408d51528edf",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/GameSession.lua",
+          "contentHash": "1fbf403a09cceced6e3bc8406dcdf4cc2dc53c4ce778763c7c011587391f7c2d",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/GameClock.lua",
+          "contentHash": "0248c3f4fde5f78e977534e9780993624a8e6489deddeac8f5eb1ca5e12b75ea",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkSupport.lua",
+          "contentHash": "2c008d12e98221f7fcea411926c810ed55751167155e8fe70067659743286053",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkBootstrap.lua",
+          "contentHash": "33af2887fd8fb41942d66a5e78da2a8ae32d69a3f722c2db41c59dd57ab75c01",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/DomainEventBus.lua",
+          "contentHash": "fd3f463d5b464ae217a03a56c2168f1771f133d561307168ecdc7dff07335e73",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/Core/ConfigurationCatalog.lua",
+          "contentHash": "ad9b157f21399ad9cb87a80ccc088d3baafd978ed5674623fc52f7b036c4d437",
+          "matches": true,
+          "bytecode": false
+        },
+        {
+          "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenLevelSmokeTest.lua",
+          "contentHash": "dfcbd359f132781b98225fc9c391b23f5466262524ab13316bc12832da390cdd",
+          "matches": true,
+          "bytecode": false
+        }
+      ],
+      "leftRunning": true
+    },
+    "sceneAfterOwnedTest": {
+      "activeScene": {
+        "name": "Base",
+        "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "isLoaded": true,
+        "isDirty": false,
+        "isActive": true
+      },
+      "loadedScenes": [
+        {
+          "name": "Base",
+          "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "isLoaded": true,
+          "isDirty": false
+        }
+      ]
+    }
+  },
+  "backupFiles": [
+    "USGFramework.Editor.before-recovery.dll",
+    "prebuild-sources.json",
+    "prebuild-hashes.json",
+    "verified-sources.json",
+    "recovery-preflight.json"
+  ],
+  "limitations": [
+    "Editor SDK updates require revalidating this local DLL patch.",
+    "Two physical mobile devices and full customer gameplay were not tested in this recovery.",
+    "Runtime emitted a Log-level ItemUseSystem message about missing InventoryManager; no Unity Error-level entry or play startup failure was observed."
+  ],
+  "evidenceNote": "MCP isPlayingOrWillChangePlaymode means playing OR transitioning and is expected true during stable Play; isPlaying plus compile/update flags were used. Source checks use authoritative MCP source text and content hashes."
+}

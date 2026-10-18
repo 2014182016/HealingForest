@@ -150,6 +150,108 @@ function this.Create()
                 Adapters={presentScene=function(v) called=called+1;v.suspicion=99;return true end}})
             assert(client.Refresh() and called==1 and s.suspicion==0)
         end)
+        check("customer positions advance every frame at 30, 60 and 144 FPS with jittered snapshots",function()
+            for _,fps in ipairs({30,60,144}) do
+                local d,s=start();local last=0;local nextPacket=.18;local packet=0
+                local npc={motion={startedAt=0,duration=50,times={0,50},points={{x=0,y=0,z=0},{x=100,y=0,z=0}}}}
+                for i=1,fps*4 do
+                    local now=i/fps;d.AdvanceNpcClock(1/fps,true)
+                    if now>=nextPacket then
+                        packet=packet+1;s.stageTime=math.max(s.stageTime,now-.07)
+                        advance(d,s);nextPacket=now+({.18,.43,.27})[packet%3+1]
+                    end
+                    local p=d.NpcPose(npc,d.NpcTime());local step=p.x-last
+                    assert(step>=1.5/fps-.00001 and step<=2.5/fps+.00001,"customer stopped, reversed or jumped")
+                    last=p.x
+                end
+            end
+        end)
+        check("duplicate and command snapshots do not restart the customer clock",function()
+            local d,s=start()
+            for _=1,5 do
+                d.AdvanceNpcClock(.1,true);advance(d,s);d.Apply(s)
+            end
+            assert(math.abs(d.NpcTime()-.5)<.00001)
+            local older=copy(s);older.revision=1;older.stageTime=99;d.Apply(older)
+            assert(math.abs(d.NpcTime()-.5)<.00001)
+            s.stageTime=.2;advance(d,s);local before=d.NpcTime()
+            assert(before==.5);d.AdvanceNpcClock(.1,true)
+            assert(d.NpcTime()>before and d.NpcTime()<=before+.12501)
+        end)
+        check("stale connection freezes the displayed pose without rewinding",function()
+            local d,s=start();d.AdvanceNpcClock(.7,true);local at=d.NpcTime()
+            for _=1,60 do d.AdvanceNpcClock(1/60,false) end
+            assert(d.NpcTime()==at)
+            s.stageTime=.8;advance(d,s);assert(d.NpcTime()==at)
+            d.AdvanceNpcClock(.1,true);assert(d.NpcTime()>at and d.NpcTime()<=at+.12501)
+        end)
+        check("pause, resume and technical abort follow the authoritative clock",function()
+            local d,s=start();d.AdvanceNpcClock(.7,true)
+            s.stageTime=.6;s.phase="Suspended";advance(d,s)
+            d.AdvanceNpcClock(5,true);assert(d.NpcTime()==.6)
+            s.phase="Running";advance(d,s);d.AdvanceNpcClock(.1,true)
+            assert(math.abs(d.NpcTime()-.7)<.00001)
+            s.stageTime=.65;s.phase="TechnicalAbort";advance(d,s)
+            d.AdvanceNpcClock(5,true);assert(d.NpcTime()==.65)
+        end)
+        check("display prediction is bounded and never completes an order or customer state",function()
+            local d=factories.PresentationDirector.Create({});local s=state()
+            s.orders.a={state="Active",deadline=1}
+            s.npcs.a={kind="Customer",behaviors={CustomerBehavior="Entering"},motion={
+                startedAt=0,duration=1,times={0,1},points={{x=0,y=0,z=0},{x=0,y=0,z=2}}}}
+            local before=copy(s);local f=d.Apply(s);d.AdvanceNpcClock(10,true)
+            assert(d.NpcTime()==3)
+            assert(d.NpcPose(f.npcs.a,d.NpcTime()).z==2)
+            assert(s.orders.a.state=="Active" and s.npcs.a.behaviors.CustomerBehavior=="Entering")
+            assert(s.revision==before.revision and s.stageTime==before.stageTime)
+            advance(d,s);d.AdvanceNpcClock(1,true);assert(d.NpcTime()==3)
+        end)
+        check("session, epoch and explicit reset discard the previous display clock",function()
+            local d,s=start();d.AdvanceNpcClock(2,true)
+            s.epoch=2;s.stageTime=.1;advance(d,s);assert(d.NpcTime()==.1)
+            d.AdvanceNpcClock(1,true);s.sessionId="next";s.revision=1;s.stageTime=0
+            d.Apply(s);assert(d.NpcTime()==0);d.AdvanceNpcClock(.5,true)
+            d.Reset();assert(d.NpcTime()==0)
+        end)
+        if HF_RUNTIME_SOURCES and HF_RUNTIME_SOURCES.KitchenPresentation then
+            check("real scene adapter keeps walking every frame between 300ms packets",function()
+                local current=state();local body
+                current.npcs.a={kind="Customer",behaviors={CustomerBehavior="Entering"},motion={
+                    startedAt=0,duration=10,times={0,10},points={{x=0,y=0,z=0},{x=0,y=0,z=10}}}}
+                local empty=function() return nil end
+                local env=setmetatable({
+                    __CREATOR__={new=function()return{}end},
+                    __EX_VARIABLE__={clientScript=empty,worldEntity=empty,uiEntity=empty,component={text=empty}},
+                    typeof=function(v)return v end,
+                    sg={WorldObject={},Vector3={New=function(x,y,z)return{x=x,y=y,z=z}end},
+                        Quaternion={New=function(x,y,z,w)return{x=x,y=y,z=z,w=w}end}}
+                },{__index=_G})
+                local view=assert(load(HF_RUNTIME_SOURCES.KitchenPresentation.."\nreturn this","KitchenPresentation","t",env))()
+                view.DirectorFactory={GetLua=function()return factories.PresentationDirector end}
+                view.Runtime={GetLua=function()return{GetPresentationState=function()return current,true,nil,math.huge end}end}
+                view.Library={Find=function(_,key)
+                    local original={key=key};function original:CastByType()return true,self end;return original
+                end}
+                view.serviceApi={playerService={GetPlayers=function()return{}end},world={
+                    Instantiate=function(_,original)
+                        local entity={SetActive=function()end}
+                        function entity:SetTransform(p,r)self.position=p;self.rotation=r end
+                        if original.key=="HF_Model_ActorBody" then body=entity end
+                        return entity
+                    end}}
+                for _=1,8 do view.OnUpdate(1/60) end
+                assert(body and body.position,"customer model missing")
+                local previousZ=body.position.z
+                for i=1,120 do
+                    if i%18==0 then
+                        current=copy(current);current.revision=current.revision+1;current.stageTime=i/60
+                    end
+                    view.OnUpdate(1/60);local delta=body.position.z-previousZ
+                    assert(delta>=.75/60-.00001 and delta<=1.25/60+.00001,"rendered customer stopped or jumped")
+                    previousZ=body.position.z
+                end
+            end)
+        end
         return report
     end
     return api

@@ -1,0 +1,175 @@
+{
+  "change": "Remove customer patience bars and radial countdowns",
+  "files": [
+    "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+    "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+    "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua"
+  ],
+  "deletedUI": [
+    {
+      "key": "WaitProgressRoot1",
+      "name": "HF_WaitBar1",
+      "instanceId": 607270,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails/HF_WaitBar1",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    },
+    {
+      "key": "WaitProgressRoot2",
+      "name": "HF_WaitBar1(Clone)",
+      "instanceId": 607144,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_WaitBar1(Clone)",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    },
+    {
+      "key": "WaitProgressRoot3",
+      "name": "HF_WaitBar1(Clone)",
+      "instanceId": 607540,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_WaitBar1(Clone)",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    },
+    {
+      "key": "WaitProgressRoot4",
+      "name": "HF_WaitBar1(Clone)",
+      "instanceId": 606822,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_WaitBar1(Clone)",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    },
+    {
+      "key": "OrderRing1",
+      "name": "HF_OrderCountdown1",
+      "instanceId": 606098,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails/HF_OrderCountdown1",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    },
+    {
+      "key": "OrderRing2",
+      "name": "HF_OrderCountdown1(Clone)",
+      "instanceId": 606646,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    },
+    {
+      "key": "OrderRing3",
+      "name": "HF_OrderCountdown1(Clone)",
+      "instanceId": 608024,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    },
+    {
+      "key": "OrderRing4",
+      "name": "HF_OrderCountdown1(Clone)",
+      "instanceId": 606814,
+      "kind": "ui",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "VServices/UIEditorOffset/UIService/MainCanvas/HF_RecipeDetails(Clone)/HF_OrderCountdown1(Clone)",
+      "type": "sg.UI.UIObject",
+      "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+      "isLuaBound": true,
+      "deleted": true
+    }
+  ],
+  "preserved": [
+    "order icons",
+    "server patience deadlines, expiration and gold deduction",
+    "cooking and shift progress meters",
+    "existing exposed-member order"
+  ],
+  "sourceHashes": {
+    "client": "1923d5bf0461a495f14ee06145ebc4bb68ad6775e5e7c08dde73261acdee147f",
+    "tests": "48e3042770c54a31cf564a20acc08bfad249eed6da8182812024fe33362ecfea"
+  },
+  "validation": {
+    "syntax": [
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+        "isValid": true
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+        "isValid": true
+      }
+    ],
+    "existingBehaviorSuite": {
+      "chunk_id": "ace68d",
+      "wall_time_seconds": 0.0000064,
+      "exit_code": 0,
+      "original_token_count": 11,
+      "output": "KitchenRuntimeTests: 23 passed, 0 failed\r\n"
+    },
+    "scene": {
+      "activeScene": {
+        "name": "Base",
+        "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "isLoaded": true,
+        "isDirty": false,
+        "isActive": true
+      },
+      "loadedScenes": [
+        {
+          "name": "Base",
+          "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+          "isLoaded": true,
+          "isDirty": false
+        }
+      ]
+    },
+    "playState": {
+      "isPlaying": false,
+      "isPaused": false,
+      "isCompiling": false,
+      "isUpdating": false,
+      "isPlayingOrWillChangePlaymode": false
+    },
+    "console": {
+      "source": "unity_console_snapshot",
+      "count": 0,
+      "truncated": false,
+      "logs": []
+    },
+    "allDeletedGaugeBindingsNull": true,
+    "runtimeScope": "23 isolated Lua integration cases; Unity Play was not started for this UI removal."
+  }
+}

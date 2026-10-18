@@ -1,0 +1,352 @@
+{
+  "task": "문을 통한 손님 입장, 착석 후 무작위 주문, 대기 게이지, 시간 초과 골드 차감, 식사·시간 초과 후 퇴장",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+  "implementation": {
+    "entrance": "남쪽 홀 경계에 열린 문과 손님 입장 지점 배치",
+    "firstVisitSeconds": 10,
+    "arrivalIntervalSeconds": 30,
+    "scheduledVisits": 6,
+    "maxActiveOrdersIncludingArrivals": 2,
+    "maxPresentCustomers": 4,
+    "patienceSecondsFromSeating": 90,
+    "mealSeconds": 5,
+    "timeoutGoldPenalty": 30,
+    "goldScope": "현재 영업의 팀 골드; 보유액보다 많이 차감하지 않음",
+    "menu": "현재 스테이지의 recipePool에서 서버가 착석 시 무작위 선택",
+    "flow": "Entering → Seated/Ordering → Waiting → Eating 또는 Leaving → Exited",
+    "duplicateProtection": "주문별 차감 기록과 서버 상태 전이를 한 트랜잭션으로 처리",
+    "tuningEntity": "HF_TestKitchen_Stage01/HF_KitchenRuntimeServer",
+    "tuningFields": [
+      "CustomerEntrance",
+      "CustomerInterval",
+      "CustomerPatience",
+      "CustomerTimeoutGold"
+    ]
+  },
+  "changedFiles": [
+    {
+      "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "purpose": "문, 남쪽 경계 통로, 입장 지점, 서버 참조 및 설정 저장"
+    },
+    {
+      "path": "Assets/AddressableAssetsData/AssetGroups/GF_User_Lua.asset",
+      "purpose": "Editor가 새 테스트 Lua 자산 등록"
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua",
+      "sha256": "4671d3f10a0ff86e1baf0b541cdbd926574e88b50254d9d9cf459a8f7a8e4d23",
+      "lineCount": 181
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Data/StageData.lua",
+      "sha256": "44f5ce9dfd4178a2b4f57b8b3bf23b3e9f78391aa1ed37ffd39e0e2b886b93c9",
+      "lineCount": 154
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua",
+      "sha256": "8c6862ea4b4633b3644a7926be39b736c69cc44afd07249082584e2fa6e3c593",
+      "lineCount": 105
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua",
+      "sha256": "0fdaea7b5a9a9e28aa2586e324c68b907e1cec1b5de7b8051deb51e2aaefa2fe",
+      "lineCount": 607
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+      "sha256": "b07df90189f72b117512adb903e52087ccf1e2f9ed3a8f7959769a742ab09a33",
+      "lineCount": 198
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+      "sha256": "e5e1e5df86d2d97a33ff702c1626e7c42425284324c53a59a963ec57ac2cd460",
+      "lineCount": 422
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+      "sha256": "29bea0957adbbe81f20a2d58f412af6200271aad8555adfd375f5079b2a752e4",
+      "lineCount": 938
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua",
+      "sha256": "dbd488287a34965dc8536dbc27bc08a60f734cfcfdb8810fde2ea51903ef66dc",
+      "lineCount": 192
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+      "sha256": "cd2033bde63092e092a0cec9a63660103208a56343a8a6d47afae0b0ff072244",
+      "lineCount": 376
+    },
+    {
+      "path": "Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua.meta",
+      "purpose": "Editor가 생성한 Lua 자산 메타데이터"
+    }
+  ],
+  "validation": {
+    "evidenceType": "MCP source read-back + Editor state inspection + isolated Lua 5.3 execution with engine and network test doubles",
+    "sourceHashReadBack": true,
+    "syntax": [
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": false,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Data/StageData.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": false,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": false,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": true,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": false,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": false,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": false,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": false,
+        "errorCount": 0
+      },
+      {
+        "path": "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+        "status": "success",
+        "isValid": true,
+        "diagnosticsTruncated": true,
+        "errorCount": 0
+      }
+    ],
+    "suites": [
+      {
+        "name": "CustomerVisitTests",
+        "passed": 17,
+        "failed": 0
+      },
+      {
+        "name": "RecipeStageTests",
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "name": "PresentationTests",
+        "passed": 24,
+        "failed": 0
+      },
+      {
+        "name": "KitchenRuntimeTests",
+        "passed": 22,
+        "failed": 0
+      }
+    ],
+    "totalPassed": 85,
+    "totalFailed": 0,
+    "procedure": "Tests/run_foundation_tests.py --source-json output/customer-visits/sources.json --lua-library Packages/com.unity.china.luaframework/Plugins/x86_64/tolua.dll --suite <suite>; KitchenRuntimeTests additionally --runtime-source-json output/customer-visits/runtime.json",
+    "sceneSavedAndClean": true,
+    "entranceObserved": {
+      "name": "HF_CustomerEntrance",
+      "instanceId": 212376,
+      "kind": "world",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "HF_TestKitchen_Stage01/Stage01_Architecture/HF_CustomerEntrance",
+      "type": "sg.WorldObject",
+      "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+      "isLuaBound": true,
+      "worldPosition": [
+        8,
+        0,
+        -8
+      ],
+      "worldRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "lossyScale": [
+        1,
+        1,
+        1
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "right": [
+        1,
+        0,
+        0
+      ]
+    },
+    "doorObserved": {
+      "name": "Door_1_A",
+      "instanceId": 213082,
+      "kind": "world",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "HF_TestKitchen_Stage01/Stage01_Architecture/Door_1_A",
+      "type": "sg.WorldObject",
+      "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+      "isLuaBound": true,
+      "worldPosition": [
+        6.400000095367432,
+        0,
+        -8
+      ],
+      "worldRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "lossyScale": [
+        1,
+        1.2000000476837158,
+        1.600000023841858
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "right": [
+        1,
+        0,
+        0
+      ]
+    },
+    "settingsObserved": [
+      {
+        "key": "CustomerBehaviorFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 213580,
+          "name": "HF_Server_CustomerBehavior",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CustomerEntrance",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 212376,
+          "name": "HF_CustomerEntrance",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CustomerInterval",
+        "valueType": "System.Single",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "float",
+          "numberValue": 30
+        }
+      },
+      {
+        "key": "CustomerPatience",
+        "valueType": "System.Single",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "float",
+          "numberValue": 90
+        }
+      },
+      {
+        "key": "CustomerTimeoutGold",
+        "valueType": "System.Int32",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "int",
+          "integerValue": 30
+        }
+      }
+    ],
+    "diffCheck": "Lua 변경 부분에는 공백 오류 없음. Unity가 저장한 Base.unity의 빈 필드 7줄은 엔진 출력의 끝 공백으로 검출되어 직접 수정하지 않음.",
+    "actualUnityPlayTest": "게임 시작 전 빌드 도구의 Lua 원본 복원 실패로 실행 검증 미완료. 실패 후 75개 원본을 해시 대조하여 복구함."
+  },
+  "buildRecovery": {
+    "toolCallId": "f83022a67b1f4ec7877ac95ae0554638",
+    "toolName": "editor.play_test",
+    "status": "Failed",
+    "failureStage": "build_and_request_play_test",
+    "completedStages": [
+      "play_test_debugger_configured"
+    ],
+    "changeState": "partial",
+    "rollbackStatus": "not_attempted",
+    "automaticRetryAllowed": false,
+    "message": "Atomic Lua file replacement failed; original and pending file were preserved: .../Mission/MissionDirector.lua",
+    "restoredFiles": 75,
+    "userAuthorized": true,
+    "allHashesMatchedPrebuildBackup": true,
+    "noLuaBytecodeRemains": true,
+    "receipt": "output/customer-visits/recovery-receipt.json",
+    "backupsRetained": ".zammysmith/Backup/Lua",
+    "pendingArtifactPreservedOutsideAssets": "output/customer-visits/build-recovery"
+  },
+  "remainingUnconfirmed": [
+    "실제 Unity 플레이에서 손님 이동·착석·게이지의 최종 외관",
+    "실제 2인 네트워크 플레이 및 모바일 2대 접속·중단·재입장",
+    "플레이 테스트 빌드 도구의 Lua 원본 복원 오류 재발 여부"
+  ]
+}
