@@ -689,9 +689,6 @@ local function renderProgress(station,activeTask,fresh)
             end
         end
     end
-    local duration=state and state.metadata.stage.duration or 1
-    local shift=state and math.max(0,duration-displayClock()) or duration
-    setMeter("ShiftProgress",shift/math.max(1,duration),stopped and "paused" or (shift<=30 and "coral" or "moss"))
 end
 
 -- Atlas cells are generated from the checked RecipeData ingredient / operation lists.
@@ -770,7 +767,7 @@ local function renderHUD(station,distance)
     setText(this.KitchenTakeLabel,heldText)
     if not state then
         setText(this.Label,"<b>플레이어 연결 중</b>");setText(this.TimerLabel,"--:--")
-        setText(this.GoldLabel,"팀 골드\n-- G")
+        setText(this.GoldLabel,"팀 골드 -- G")
         for _,label in ipairs({this.RecipeDetails,this.Order2,this.Order3,this.Order4}) do setText(label,"") end
         return
     end
@@ -788,9 +785,9 @@ local function renderHUD(station,distance)
     end
     local remaining=math.max(0,state.metadata.stage.duration-state.stageTime)
     local warning=running and remaining<=30
-    setText(this.TimerLabel,"<size=14>"..(not fresh and "연결 확인" or (state.phase=="Suspended" and "일시정지" or (warning and "마감 임박" or "영업 시간"))).."</size>\n<size=34><b>"..
+    setText(this.TimerLabel,"<size=12>"..(not fresh and "연결 확인" or (state.phase=="Suspended" and "일시정지" or (warning and "마감 임박" or "영업"))).."</size> <size=24><b>"..
         (warning and "<color=#BA472D>" or "")..clockText(remaining)..(warning and "</color>" or "").."</b></size>")
-    setText(this.GoldLabel,"<size=14>팀 골드</size>\n<size=28><b>"..string.format("%.0f",state.metadata.gold).." G</b></size>")
+    setText(this.GoldLabel,"<size=12>팀 골드</size> <size=20><b>"..string.format("%.0f",state.metadata.gold).." G</b></size>")
     if elapsed<noticeUntil and notice:find("Rejected",1,true) then setText(this.KitchenTakeLabel,"<size=14>"..notice.."</size>") end
 end
 -- Authorized read-only snapshot for the local presentation companion.
@@ -915,15 +912,14 @@ local function updateOrderPositions()
             local order=station and tableOrder(station)
             local show=order~=nil and orderCamera~=nil
             if show then
-                local point=orderCamera:WorldToScreenPoint(sg.Vector3.New(station.x,station.y+2.9,station.z))
+                local seat=station.customerSeat or station
+                local point=orderCamera:WorldToScreenPoint(sg.Vector3.New(seat.x,seat.y+2.6,seat.z))
                 show=point.z>0 and point.x>=0 and point.x<=orderCamera.pixelWidth
                     and point.y>=0 and point.y<=orderCamera.pixelHeight
                 if show then
                     local ui=this.serviceApi.uiService
                     local depth=ui:WorldToScreenPoint(root.position).z
-                    -- Keep the compact 99px icon stack clear of the top HUD.
-                    local cardY=math.min(point.y,orderCamera.pixelHeight*0.68)
-                    root.position=ui:ScreenToWorldPoint(sg.Vector3.New(point.x,cardY,depth))
+                    root.position=ui:ScreenToWorldPoint(sg.Vector3.New(point.x,point.y,depth))
                 end
             end
             showUI("OrderRoot"..i,show==true)

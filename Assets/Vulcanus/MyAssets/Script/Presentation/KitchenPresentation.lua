@@ -264,8 +264,9 @@ local function renderActors()
             local wave=math.sin(animationTime*(walking and 8 or 3))
             local bob=walking and math.abs(wave)*.06 or 0
             local yaw=poseYaw or npc.yaw or 0; local r=math.rad(yaw)
+            local actorScale=npc.kind=="Customer" and 1.35 or 1
             local function joint(view,x,y,z,pitch,roll)
-                place(view,p.x+x*math.cos(r)+z*math.sin(r),(p.y or 0)+y+bob,p.z-x*math.sin(r)+z*math.cos(r),pitch,yaw,roll)
+                place(view,p.x+(x*math.cos(r)+z*math.sin(r))*actorScale,(p.y or 0)+(y+bob)*actorScale,p.z+(-x*math.sin(r)+z*math.cos(r))*actorScale,pitch,yaw,roll,actorScale)
             end
             local base=seated and .62 or .48
             joint(actor.body,0,base,0)

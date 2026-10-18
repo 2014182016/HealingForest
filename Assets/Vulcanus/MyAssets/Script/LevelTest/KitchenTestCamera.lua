@@ -24,7 +24,7 @@ function this.OnStart()
     camera:SetTarget(this.Target)
     camera:SetTopViewAngles(65, 0)
     camera:SetTopViewDistanceRange(8, 40)
-    camera:SetTopViewDistance(23)
+    camera:SetTopViewDistance(17)
     camera:SetViewModeImmediate(sg.PlayerCameraController.ViewMode.TopView)
 end
 function this.OnUpdate()
