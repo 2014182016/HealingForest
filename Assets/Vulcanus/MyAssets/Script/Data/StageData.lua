@@ -140,7 +140,7 @@ function this.Create(dependencies)
         end
         if not dense(stage.deliveryRoutes) or #stage.deliveryRoutes==0 then return false,"DELIVERY_ROUTES_REQUIRED" end
         for _,id in ipairs(stage.deliveryRoutes) do
-            if (id~="PassNorth" and id~="PassSouth") or not stage.stations[id] then return false,"INVALID_DELIVERY_ROUTE" end
+            if (id~="Plate" and id~="PassNorth" and id~="PassSouth") or not stage.stations[id] then return false,"INVALID_DELIVERY_ROUTE" end
         end
         return true
     end

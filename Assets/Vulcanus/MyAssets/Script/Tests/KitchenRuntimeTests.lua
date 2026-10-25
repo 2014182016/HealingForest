@@ -37,7 +37,7 @@ function this.Create()
             for key,value in pairs(result) do if value==builder then result[key]=nil end end
             return result
         end
-        local function session(stageId)
+        local function session(stageId,editLayout)
             local server=instance("KitchenRuntimeServer");local clients={};local players={}
             local apiPlayer={OnPlayerJoin={}}
             apiPlayer.OnPlayerJoin.AddListener=function(_,fn) apiPlayer.join=fn end
@@ -69,6 +69,7 @@ function this.Create()
             server.scriptObject={Log=function()end,CallOwner=function(_,_,connection,method,payload,result)
                 local client=clients[connection];if client then client[method](payload,result) end
             end}
+            if editLayout then editLayout(server) end
             server.OnAwake()
             players[2]=player("connection-2","runner");apiPlayer.join(players[2])
             for _,p in ipairs(players) do
@@ -151,6 +152,29 @@ function this.Create()
             end
             return r
         end
+        check("rear hall entrance and removed pass counters preserve all stage menus",function()
+            for stageId=1,6 do
+                local r=session(stageId,function(server)
+                    server.PassNorth=nil;server.PassSouth=nil
+                    server.CustomerEntrance.position={x=0,y=0,z=9.8}
+                    for i=1,4 do server["Chair"..i].position={x=12.5-i*5,y=0,z=4.3} end
+                end)
+                local s=r.registry.StateStore.Read()
+                assert(not s.stations.PassNorth and not s.stations.PassSouth)
+                assert(#s.metadata.stage.deliveryRoutes==1 and s.metadata.stage.deliveryRoutes[1]=="Plate")
+                if stageId==5 then
+                    local operations={}
+                    for _,op in ipairs(s.stations.Plate.operations) do operations[op]=true end
+                    assert(operations.FillCup and operations.Finish,"cafe finishing stays available at plating")
+                end
+                r.tick(10);s=r.registry.StateStore.Read()
+                local order=s.orders[s.stations.Table1.orderId]
+                local npc=s.npcs[order.customerId]
+                assert(math.abs(npc.entryRoute[1].z-12.8)<.001,"customer starts outside the rear entrance")
+                assert(npc.entryRoute[2].x==0 and math.abs(npc.entryRoute[2].z-9.8)<.001)
+                assert(npc.entryRoute[3].z==s.stations.Table1.customerSeat.z+1.1)
+            end
+        end)
         for stage=1,6 do
             check("runtime stage "..stage.." boot, RPC snapshots, physical supplies and HUD",function()
                 local r=session(stage);local c=r.client()

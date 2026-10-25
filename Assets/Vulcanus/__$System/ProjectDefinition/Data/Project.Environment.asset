@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Project.Environment
   m_EditorClassIdentifier: 
   _authoringDisplayName: 
-  _skyboxMaterial: {fileID: 2100000, guid: 202144ff0ee84e04784703d523fb201a, type: 2}
+  _skyboxMaterial: {fileID: 0}
   _ambientLight: {r: 1, g: 1, b: 1, a: 1}
-  _fog: 1
+  _fog: 0
   _fogColor: {r: 0.627451, g: 0.8745099, b: 0.97647065, a: 1}
   _fogMode: 1
   _fogStartDistance: 100
   _fogEndDistance: 500
-  _threshold: 0
+  _threshold: 1.05
   _intensity: 0
-  _scatter: 0
+  _scatter: 0.5
   _contrast: 0
   _saturation: 0

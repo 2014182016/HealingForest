@@ -279,8 +279,14 @@ local function canSwap(station,item)
     return station and station.kind=="Supply" and canReturnRaw(item)
         and station.ingredients and station.ingredients[1]~=item.token
 end
+local function isInVillage()
+    local views = state and state.metadata.actorViews
+    local view = views and views[state.participantId]
+    return view ~= nil and view.level == "Village"
+end
 local function floorCommand(action,item)
     if not state or not item then return end
+    if isInVillage() then notice="소지품은 가게 안에서 사용할 수 있어요";return end
     local p=state.participants[state.participantId]
     send({action=action,targetId="Ground",itemId=item.id,itemVersion=item.version,expectedVersions={
         {collection="participants",id=p.id,version=p.version},
@@ -717,11 +723,12 @@ end
 local function renderHUD(station,distance)
     hideUnusedControls()
     local fresh=state~=nil and elapsed-lastSnapshot<=3
+    local village=isInVillage()
     local running=fresh and state.phase=="Running"
     local p=state and state.participants[state.participantId];local item=p and heldItem(p)
     local task=p and p.taskId and state.tasks[p.taskId]
     local working=task and task.state=="Running"
-    local near=running and station and distance<=station.range
+    local near=running and not village and station and distance<=station.range
     local hint,usable,iconKey=actionHint(near and station or nil,item)
     local equipmentId=near and state.locks["station:"..station.id]
     local equipment=equipmentId and state.tasks[equipmentId]
@@ -736,6 +743,7 @@ local function renderHUD(station,distance)
     end
     if not running then hint,iconKey="대기","ActionWait";usable=false end
     if pending then hint,iconKey="확인 중","ActionWait";usable=false end
+    if village then hint,iconKey="가게로 이동","ActionWait";usable=false end
     renderProgress(station and distance<=station.range and station or nil,activeTask,fresh)
     showUI("ActionGaugeRoot",false);showUI("PromptRoot",false);showUI("CancelRoot",false)
     showUI("MenuRoot",false);showUI("IngredientRoot",false)
@@ -744,7 +752,7 @@ local function renderHUD(station,distance)
     local swap=near and not working and not pending and not equipment and canSwap(station,item)
     local canTake=near and not item and not working and not pending and not equipment and
         (station.kind=="Supply" or #stationItems(station)>0 or (station.kind=="Table" and tableOrder(station) and tableOrder(station).state=="Served"))
-    if this.KitchenTake then this.KitchenTake.interactable=running and not working and not pending and (item~=nil or canTake) or false end
+    if this.KitchenTake then this.KitchenTake.interactable=running and not village and not working and not pending and (item~=nil or canTake) or false end
     if this.KitchenCancel then this.KitchenCancel.interactable=running and cancelTask~=nil or false end
     renderActionVisual(hint,iconKey,running and usable and not pending and not working or false)
     setText(this.KitchenCancelLabel,"취소")
@@ -764,6 +772,9 @@ local function renderHUD(station,distance)
     if working then
         heldText="<size=14>작업 중</size>\n<b>중단하려면 취소 버튼</b>"
     end
+    if village then
+        heldText="<size=14>마을 · "..(item and (item.label or "소지품 보관 중") or "빈손").."</size>\n<b>중앙 가게 문으로 걸어가면 입장</b>"
+    end
     setText(this.KitchenTakeLabel,heldText)
     if not state then
         setText(this.Label,"<b>플레이어 연결 중</b>");setText(this.TimerLabel,"--:--")
@@ -775,6 +786,7 @@ local function renderHUD(station,distance)
     local status=running and "영업 중" or (({Lobby="동료 입장 대기",Suspended="일시정지",Closed="영업 마감",TechnicalAbort="연결 중단"})[state.phase] or state.phase)
     if state.phase=="Lobby" and state.metadata.startCountdown then status="시작까지 "..state.metadata.startCountdown.."초" end
     if not fresh then status="서버 연결 확인 중" end
+    status=(village and "마을 · " or "요리 가게 · ")..status
     local specialty=p.role=="P1" and "임무 음식 준비" or "인계·위험 실행"
     setText(this.Label,"<b>"..p.role.." · "..specialty.."</b>\n<size=14>동료 "..(connected>0 and "연결됨" or "대기 중").."  |  "..status.."</size>")
     local labels={this.RecipeDetails,this.Order2,this.Order3,this.Order4}

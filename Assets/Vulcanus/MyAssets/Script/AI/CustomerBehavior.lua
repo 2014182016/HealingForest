@@ -87,8 +87,9 @@ function this.Create(dependencies)
         local seat=station.customerSeat
         local entrance=state.metadata.customerEntrance
         if not seat or not entrance then return false,"CUSTOMER_ROUTE_REQUIRED" end
-        -- Enter down the centre aisle, approach behind the chair, then sit facing its table.
-        local route={{x=entrance.x,y=entrance.y,z=entrance.z-3},
+        -- Start outside whichever end of the room contains the entrance.
+        local outsideZ=entrance.z+(entrance.z>seat.z and 3 or -3)
+        local route={{x=entrance.x,y=entrance.y,z=outsideZ},
             {x=entrance.x,y=entrance.y,z=entrance.z},
             {x=entrance.x,y=seat.y,z=seat.z+1.1},
             {x=seat.x,y=seat.y,z=seat.z+1.1},copy(seat)}

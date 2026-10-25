@@ -58,6 +58,12 @@ this.CustomerEntrance = __EX_VARIABLE__.worldEntity():group("Customers")
 this.CustomerInterval = __EX_VARIABLE__.float(30):group("Customers")
 this.CustomerPatience = __EX_VARIABLE__.float(90):group("Customers")
 this.CustomerTimeoutGold = __EX_VARIABLE__.int(30):group("Customers")
+-- Append portal bindings without changing existing serialized reference slots.
+this.VillageLevel = __EX_VARIABLE__.worldEntity()
+this.KitchenExit = __EX_VARIABLE__.worldEntity()
+this.KitchenArrival = __EX_VARIABLE__.worldEntity()
+this.VillageEntry = __EX_VARIABLE__.worldEntity()
+this.VillageArrival = __EX_VARIABLE__.worldEntity()
 ---@type table|nil
 local d = nil
 local connections, users, heartbeats = {}, {}, {}
@@ -119,37 +125,76 @@ local function playerObject(id)
     end
     return nil
 end
--- Roles are assigned by GameSession, never by GetPlayers() ordering.
--- Reapply only when the Character instance changes; repeated Hello keeps position.
+-- Roles and physical level membership are server-owned, separately for each player.
 ---@type table<string, sg.Character>
 local placedCharacters = {}
+local playerLevels, portalReadyAt, portalArmed = {}, {}, {}
+local function atDoor(position, door, margin)
+    if door == nil then return false end
+    local point = door.position
+    local padding = margin or 0
+    return math.abs(position.x-point.x)<=1.2+padding and math.abs(position.z-point.z)<=.9+padding
+        and math.abs(position.y-point.y)<=1.4
+end
 local function keepPlayersInPlayArea()
+    local villageOrigin = this.VillageLevel and this.VillageLevel.position
+    if not d or not villageOrigin or not this.KitchenExit or not this.KitchenArrival
+        or not this.VillageEntry or not this.VillageArrival then return end
     local state = d.StateStore.Read()
+    local canTravel = state.phase=="Lobby" or (state.phase=="Running" and not d.GameClock.IsClosed())
     for id, participant in pairs(state.participants) do
         local player = playerObject(id)
         local character = player and player.character
         if character == nil then
-            placedCharacters[id] = nil
+            placedCharacters[id], playerLevels[id], portalReadyAt[id], portalArmed[id] = nil, nil, nil, nil
         elseif participant.role == "P1" or participant.role == "P2" then
             local position = character.position
             local x, y, z = position.x, position.y, position.z
             local needsSpawn = placedCharacters[id] ~= character
-            if needsSpawn or y < -1 then
-                x, y, z = participant.role == "P1" and -6.7 or 6.7, 0.2, 0
-            else
-                -- Match the rectangular fence, inset by one unit.
-                z = math.max(-7.2, math.min(8.8, z))
-                local halfWidth = 13.2
-                x = math.max(-halfWidth, math.min(halfWidth, x))
+            local level = needsSpawn and "Restaurant" or (playerLevels[id] or "Restaurant")
+            local nextLevel, arrival = level, nil
+            local door = level=="Village" and this.VillageEntry or this.KitchenExit
+            -- Arrival is on the doorway. Leave its padded area before entering it again.
+            -- A time delay alone would send an idle player straight back after one second.
+            if not needsSpawn and not atDoor(position, door, .25) then portalArmed[id] = true end
+            if needsSpawn then
+                x, y, z = participant.role=="P1" and -8 or -1, .2, participant.role=="P1" and -6.5 or 10
+            elseif y < -1 then
+                arrival = level=="Village" and this.VillageArrival or this.KitchenArrival
+            elseif canTravel and portalArmed[id] and elapsed >= (portalReadyAt[id] or 0) then
+                if atDoor(position, door) then
+                    nextLevel = level=="Village" and "Restaurant" or "Village"
+                    arrival = nextLevel=="Village" and this.VillageArrival or this.KitchenArrival
+                end
+            end
+            if arrival then
+                local point = arrival.position
+                x, y, z = point.x, point.y, point.z
+            elseif not needsSpawn then
+                if level=="Village" then
+                    local origin = villageOrigin
+                    x = math.max(origin.x-40, math.min(origin.x+40, x))
+                    z = math.max(origin.z-12.6, math.min(origin.z+62, z))
+                else
+                    x = math.max(-17.2, math.min(17.2, x))
+                    z = math.max(-12.6, math.min(14.5, z))
+                end
                 y = math.min(2.5, y)
             end
-            if needsSpawn or x ~= position.x or y ~= position.y or z ~= position.z then
-                if character:Teleport(sg.Vector3.New(x, y, z)) then
-                    placedCharacters[id] = character
+            if needsSpawn or arrival or x~=position.x or y~=position.y or z~=position.z then
+                -- Commit membership/cooldown only after the server accepts Teleport.
+                local accepted = character:Teleport(sg.Vector3.New(x,y,z), arrival and arrival.rotation or character.rotation)
+                if accepted then
+                    placedCharacters[id], playerLevels[id] = character, nextLevel
+                    if needsSpawn or arrival then
+                        portalReadyAt[id], portalArmed[id] = elapsed+1, false
+                    end
                 end
             end
         end
     end
+    -- Existing task validation cancels work out of range on this same update.
+    -- Independent stove heating continues; carried items and the session are retained.
 end
 local function reach(id, targetId, range)
     local p = playerObject(id)
@@ -242,6 +287,23 @@ local function initialize()
     end
     if not stage then return fail(stageError) end
     if not this.CustomerEntrance then return fail("CUSTOMER_ENTRANCE_REQUIRED") end
+    if not this.VillageLevel or not this.KitchenExit or not this.KitchenArrival
+        or not this.VillageEntry or not this.VillageArrival then return fail("LEVEL_PORTALS_REQUIRED") end
+    -- A Scene may omit pass counters; plating remains the shared pickup point.
+    local deliveryRoutes={}
+    for _,key in ipairs(stage.deliveryRoutes) do
+        if this[key] then
+            deliveryRoutes[#deliveryRoutes+1]=key
+        else
+            local removed=stage.stations[key]
+            for _,operation in ipairs(removed.operations) do
+                stage.stations.Plate.operations[#stage.stations.Plate.operations+1]=operation
+            end
+            stage.stations[key]=nil
+        end
+    end
+    if #deliveryRoutes==0 then deliveryRoutes[1]="Plate" end
+    stage.deliveryRoutes=deliveryRoutes
     local flow=stage.customerFlow
     flow.arrivalInterval=this.CustomerInterval;flow.patienceSeconds=this.CustomerPatience
     flow.timeoutGoldPenalty=this.CustomerTimeoutGold
@@ -276,7 +338,7 @@ local function initialize()
         local entrance=this.CustomerEntrance.position
         s.metadata.customerEntrance={x=entrance.x,y=entrance.y,z=entrance.z}
         for _,spec in ipairs(stationDefs) do
-            if spec[3]~="Supply" or stage.supplies[spec[1]] then
+            if (spec[3]~="Supply" or stage.supplies[spec[1]]) and (spec[3]~="Pass" or stage.stations[spec[1]]) then
                 local ref=this[spec[1]]
                 if not ref then return false,"STATION_REFERENCE_MISSING:"..spec[1] end
                 local p=ref.position
@@ -321,7 +383,7 @@ local function initialize()
         local player=playerObject(id);local character=player and player.character
         if not character then return response(false,"WORLD_NOT_READY") end
         local pos=character.position
-        if pos.x < -13.2 or pos.x > 13.2 or pos.z < -7.2 or pos.z > 8.8 or pos.y > .8 or pos.y < -.2 then
+        if pos.x < -17.2 or pos.x > 17.2 or pos.z < -12.6 or pos.z > 14.2 or pos.y > .8 or pos.y < -.2 then
             return response(false,"OUTSIDE_COOKING_FLOOR")
         end
         local ok,why=d.StateStore.Commit(nil,function(s)
@@ -492,7 +554,7 @@ local function send(id, result, hello)
     for actorId in pairs(state.participants) do
         local player=playerObject(actorId);local character=player and player.character
         if player then
-            local view={connectionId=player.id}
+            local view={connectionId=player.id,level=playerLevels[actorId] or "Restaurant"}
             if character then
                 local position,forward,rotation=character.position,character.forward,character.rotation
                 view.position={x=position.x,y=position.y,z=position.z}
