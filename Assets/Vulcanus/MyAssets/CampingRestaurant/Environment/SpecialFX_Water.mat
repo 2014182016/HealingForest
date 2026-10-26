@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SpecialFX_Water
+  m_Shader: {fileID: 4800000, guid: 3146dab1c2d25cc47b2c32c7e81fa6ca, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _TRANSFORMSPACEMODE_WORLD
+  - _USE_DEPTH_OF_FIELD
+  - _USE_FOAM_EFFECT
+  - _USE_LIGHTING
+  - _USE_REFLECTION
+  - _USE_SCENE_CAUSTICS
+  - _USE_SPECULAR_LIGHTING
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CausticsMap:
+        m_Texture: {fileID: 2800000, guid: d32bd2688610b504a929fe24b285ce89, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FoamMask:
+        m_Texture: {fileID: 2800000, guid: 2b7decacf4cc56746a38cd7e347b88af, type: 3}
+        m_Scale: {x: 500, y: 500}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 0247324a5bb7f454993bd2b145de1fd6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap2:
+        m_Texture: {fileID: 2800000, guid: d50bc30375bd71749b20e63f97f8c638, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SurfaceFaomMap:
+        m_Texture: {fileID: 2800000, guid: 2cb728ea010fa2e47b326e1ffc7cbb36, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WaveNormalMap:
+        m_Texture: {fileID: 2800000, guid: 965220782c25f6e459afa3fa75b5953c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1.08
+    - _CausticsBrightness: 5
+    - _Cull: 2
+    - _DepthOfField: 0.15
+    - _FoamStrength: 1
+    - _HeightAnimation: 0.1
+    - _Reflectness: 0.4
+    - _Refraction: 0.1
+    - _RimColorPower: 1
+    - _RimPower: 100
+    - _RippleSpeed: 0.01
+    - _Smoothness: 0.8
+    - _TransformSpaceMode: 1
+    - _USE_DEPTH_OF_FIELD: 1
+    - _USE_FOAM_EFFECT: 1
+    - _USE_LIGHTING: 1
+    - _USE_OPAQUE_TEXTURE: 0
+    - _USE_REFLECTION: 1
+    - _USE_RIM_LIGHT: 0
+    - _USE_SCENE_CAUSTICS: 1
+    - _USE_SPECULAR_LIGHTING: 1
+    - _USE_SURFACE_CAUSTICS: 0
+    - _USE_WAVE_EFFECT: 0
+    - _WaveAmplitude: 1500
+    - _WaveAmplitude2: 1500
+    - _WaveBrightness: 1.5
+    - _WaveLength: 30
+    - _WaveLength2: 30
+    - _WaveSpeed: 8
+    - _WaveSpeed2: 4
+    - _WaveSteepness: 19.2
+    - _WaveSteepness2: 21.3
+    - _ZTest: 4
+    - _ZWrite: 0
+    m_Colors:
+    - _BumpScale: {r: 5, g: 5, b: 1, a: 1}
+    - _Color: {r: 0.070576705, g: 0.12070982, b: 0.24528301, a: 1}
+    - _FoamColor: {r: 1, g: 1, b: 1, a: 1}
+    - _RimColor: {r: 0.3679245, g: 0.3679245, b: 0.3679245, a: 1}
+    - _SpecColor: {r: 16, g: 16, b: 16, a: 0.74509805}
+    - _TexTiling: {r: 0.05, g: 0.04, b: 0.15, a: 0.1}
+    - _UVAnimation: {r: -0.05, g: 0.05, b: 2, a: 2}
+  m_BuildTextureStacks: []

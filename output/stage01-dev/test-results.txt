@@ -1,0 +1,6 @@
+KitchenRuntimeTests: 41 passed, 0 failed
+Runtime: isolated Lua 5.3 via project tolua.dll; fake engine and RPC adapters.
+Source snapshot: sources-current.json and runtime-sources.json.
+Unity Test Play, rendering and physical two-device networking: unverified.
+Initial run: 40 passed, 1 failed (test fixture asserted pickup text while a deliberate rejection notice was still visible).
+Fixture adjusted to wait for the existing four-second notification before checking pickup text; final run: 41 passed, 0 failed.

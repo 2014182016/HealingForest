@@ -1,0 +1,1402 @@
+{
+  "date": "2026-10-26",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+  "scope": "Solo camping/beach farming, shared depot, two recipes, serving; existing Base preserved",
+  "tests": {
+    "chunk_id": "df4da8",
+    "wall_time_seconds": 0.4103331,
+    "exit_code": 0,
+    "original_token_count": 298,
+    "output": "Isolated runtime: Lua 5.3\r\nEngine stub: __CREATOR__.new only; adapters are test doubles.\r\nPASS heat boundary scores\r\nPASS tip rounding and affinity tiers\r\nPASS cut backtracking never adds credit\r\nPASS off-line cutting loses accuracy\r\nPASS stir no input zero / 90 percent full\r\nPASS harvest is finite and day-only\r\nPASS bag capacity checked before task\r\nPASS moving away cancels harvest without reward\r\nPASS deposit keeps personal warehouse separate\r\nPASS duplicate harvest command cannot award twice\r\nPASS conflicting command payload rejected\r\nPASS unrelated user cannot operate solo restaurant\r\nPASS menu reserves ingredients once\r\nPASS cancel/resume consumes ingredients once and keeps work\r\nPASS fish complete path and duplicate serving payout\r\nPASS heat continues outside panel and range, burnt food unsellable\r\nPASS soup evaluation with no input still completes three portions\r\nPASS soup valid circular input earns quality\r\nPASS close unreserves raw stock; next day refreshes nodes and rejects old epoch\r\nPASS prepared food carries across close and reserves no duplicate materials\r\nPASS wrong-order plate can be parked and retrieved without changing quality\r\nRESULT 21 passed, 0 failed\r\n"
+  },
+  "syntax": {
+    "CRCookingRules": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 26,
+          "column": 15,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 26,
+          "endColumn": 23
+        },
+        {
+          "line": 47,
+          "column": 23,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 47,
+          "endColumn": 27
+        },
+        {
+          "line": 47,
+          "column": 61,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 47,
+          "endColumn": 65
+        },
+        {
+          "line": 47,
+          "column": 99,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 47,
+          "endColumn": 103
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCookingRules.lua",
+      "encoding": "utf-8"
+    },
+    "CRCampingSession": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 77,
+          "column": 26,
+          "message": "s is never used, if this is intentional, prefix it with an underscore: _s",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 77,
+          "endColumn": 27
+        },
+        {
+          "line": 84,
+          "column": 25,
+          "message": "s is never used, if this is intentional, prefix it with an underscore: _s",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 84,
+          "endColumn": 26
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingSession.lua",
+      "encoding": "utf-8"
+    },
+    "CRGameplayServer": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 58,
+          "column": 18,
+          "message": "session may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 58,
+          "endColumn": 25
+        },
+        {
+          "line": 58,
+          "column": 18,
+          "message": "Cannot call expression of type `never`.",
+          "severity": "warning",
+          "code": "call-non-callable",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 58,
+          "endColumn": 36
+        },
+        {
+          "line": 63,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 63,
+          "endColumn": 19
+        },
+        {
+          "line": 64,
+          "column": 27,
+          "message": "Undefined field `CallOwner`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 64,
+          "endColumn": 36
+        },
+        {
+          "line": 64,
+          "column": 70,
+          "message": "json may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 64,
+          "endColumn": 74
+        },
+        {
+          "line": 64,
+          "column": 70,
+          "message": "Cannot call expression of type `never`.",
+          "severity": "warning",
+          "code": "call-non-callable",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 64,
+          "endColumn": 81
+        },
+        {
+          "line": 64,
+          "column": 116,
+          "message": "json may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 64,
+          "endColumn": 120
+        },
+        {
+          "line": 64,
+          "column": 116,
+          "message": "Cannot call expression of type `never`.",
+          "severity": "warning",
+          "code": "call-non-callable",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 64,
+          "endColumn": 127
+        },
+        {
+          "line": 67,
+          "column": 38,
+          "message": "Cannot resolve module `cjson`.",
+          "severity": "warning",
+          "code": "unresolved-require",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 67,
+          "endColumn": 45
+        },
+        {
+          "line": 68,
+          "column": 1,
+          "message": "undefined global variable: __SERVER_CALL__",
+          "severity": "warning",
+          "code": "undefined-global",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 68,
+          "endColumn": 16
+        },
+        {
+          "line": 81,
+          "column": 1,
+          "message": "undefined global variable: __SERVER_CALL__",
+          "severity": "warning",
+          "code": "undefined-global",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 81,
+          "endColumn": 16
+        },
+        {
+          "line": 89,
+          "column": 26,
+          "message": "json may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 89,
+          "endColumn": 30
+        },
+        {
+          "line": 89,
+          "column": 26,
+          "message": "expected `sync fun(...: unknown) -> unknown` but found `never`. ",
+          "severity": "warning",
+          "code": "param-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 89,
+          "endColumn": 37
+        },
+        {
+          "line": 96,
+          "column": 5,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 96,
+          "endColumn": 12
+        },
+        {
+          "line": 96,
+          "column": 24,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 96,
+          "endColumn": 29
+        },
+        {
+          "line": 97,
+          "column": 8,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 97,
+          "endColumn": 29
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayServer.lua",
+      "encoding": "utf-8"
+    },
+    "CRGameplayClient": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 52,
+          "column": 23,
+          "message": "Undefined field `CallServer`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 52,
+          "endColumn": 33
+        },
+        {
+          "line": 52,
+          "column": 56,
+          "message": "json may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 52,
+          "endColumn": 60
+        },
+        {
+          "line": 52,
+          "column": 56,
+          "message": "Cannot call expression of type `never`.",
+          "severity": "warning",
+          "code": "call-non-callable",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 52,
+          "endColumn": 67
+        },
+        {
+          "line": 54,
+          "column": 56,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 54,
+          "endColumn": 73
+        },
+        {
+          "line": 55,
+          "column": 62,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 55,
+          "endColumn": 79
+        },
+        {
+          "line": 64,
+          "column": 49,
+          "message": "state may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 64,
+          "endColumn": 54
+        },
+        {
+          "line": 82,
+          "column": 44,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 82,
+          "endColumn": 45
+        },
+        {
+          "line": 85,
+          "column": 1,
+          "message": "undefined global variable: __CLIENT_CALL__",
+          "severity": "warning",
+          "code": "undefined-global",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 85,
+          "endColumn": 16
+        },
+        {
+          "line": 87,
+          "column": 22,
+          "message": "json may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 87,
+          "endColumn": 26
+        },
+        {
+          "line": 87,
+          "column": 22,
+          "message": "expected `sync fun(...: unknown) -> unknown` but found `never`. ",
+          "severity": "warning",
+          "code": "param-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 87,
+          "endColumn": 33
+        },
+        {
+          "line": 88,
+          "column": 17,
+          "message": "Undefined field `sessionId`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 88,
+          "endColumn": 26
+        },
+        {
+          "line": 88,
+          "column": 47,
+          "message": "Undefined field `sessionId`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 88,
+          "endColumn": 56
+        },
+        {
+          "line": 88,
+          "column": 79,
+          "message": "Undefined field `revision`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 88,
+          "endColumn": 87
+        },
+        {
+          "line": 92,
+          "column": 24,
+          "message": "json may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 92,
+          "endColumn": 28
+        },
+        {
+          "line": 92,
+          "column": 24,
+          "message": "expected `sync fun(...: unknown) -> unknown` but found `never`. ",
+          "severity": "warning",
+          "code": "param-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 92,
+          "endColumn": 35
+        },
+        {
+          "line": 93,
+          "column": 19,
+          "message": "Undefined field `reason`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 93,
+          "endColumn": 25
+        },
+        {
+          "line": 93,
+          "column": 48,
+          "message": "Undefined field `reason`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 93,
+          "endColumn": 54
+        },
+        {
+          "line": 93,
+          "column": 61,
+          "message": "Undefined field `reason`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 93,
+          "endColumn": 67
+        },
+        {
+          "line": 94,
+          "column": 23,
+          "message": "Undefined field `ok`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 94,
+          "endColumn": 25
+        },
+        {
+          "line": 100,
+          "column": 16,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 100,
+          "endColumn": 17
+        },
+        {
+          "line": 100,
+          "column": 24,
+          "message": "Undefined field `[1]`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 100,
+          "endColumn": 25
+        },
+        {
+          "line": 100,
+          "column": 30,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 100,
+          "endColumn": 31
+        },
+        {
+          "line": 100,
+          "column": 38,
+          "message": "Undefined field `1`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 100,
+          "endColumn": 41
+        },
+        {
+          "line": 105,
+          "column": 42,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 105,
+          "endColumn": 43
+        },
+        {
+          "line": 105,
+          "column": 48,
+          "message": "Undefined field `Fish`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 105,
+          "endColumn": 52
+        },
+        {
+          "line": 105,
+          "column": 53,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 105,
+          "endColumn": 54
+        },
+        {
+          "line": 105,
+          "column": 59,
+          "message": "Undefined field `Clam`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 105,
+          "endColumn": 63
+        },
+        {
+          "line": 105,
+          "column": 64,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 105,
+          "endColumn": 65
+        },
+        {
+          "line": 105,
+          "column": 70,
+          "message": "Undefined field `Herb`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 105,
+          "endColumn": 74
+        },
+        {
+          "line": 110,
+          "column": 8,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 110,
+          "endColumn": 12
+        },
+        {
+          "line": 126,
+          "column": 13,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 126,
+          "endColumn": 14
+        },
+        {
+          "line": 126,
+          "column": 38,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 126,
+          "endColumn": 39
+        },
+        {
+          "line": 127,
+          "column": 46,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 127,
+          "endColumn": 47
+        },
+        {
+          "line": 128,
+          "column": 87,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 128,
+          "endColumn": 88
+        },
+        {
+          "line": 129,
+          "column": 30,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 129,
+          "endColumn": 31
+        },
+        {
+          "line": 135,
+          "column": 20,
+          "message": "p may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 135,
+          "endColumn": 21
+        },
+        {
+          "line": 143,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 143,
+          "endColumn": 21
+        },
+        {
+          "line": 144,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 144,
+          "endColumn": 24
+        },
+        {
+          "line": 145,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 145,
+          "endColumn": 24
+        },
+        {
+          "line": 146,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 146,
+          "endColumn": 24
+        },
+        {
+          "line": 148,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 148,
+          "endColumn": 23
+        },
+        {
+          "line": 150,
+          "column": 12,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 150,
+          "endColumn": 58
+        },
+        {
+          "line": 160,
+          "column": 18,
+          "message": "Cannot resolve module `cjson`.",
+          "severity": "warning",
+          "code": "unresolved-require",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 160,
+          "endColumn": 25
+        },
+        {
+          "line": 164,
+          "column": 11,
+          "message": "Cannot assign `sg.PlayerCameraController?` to `sg.PlayerCameraController`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 164,
+          "endColumn": 17
+        },
+        {
+          "line": 165,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 165,
+          "endColumn": 14
+        },
+        {
+          "line": 172,
+          "column": 5,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 172,
+          "endColumn": 12
+        },
+        {
+          "line": 172,
+          "column": 24,
+          "message": "Cannot assign `number` to `integer`. ",
+          "severity": "warning",
+          "code": "assign-type-mismatch",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 172,
+          "endColumn": 28
+        },
+        {
+          "line": 175,
+          "column": 12,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 175,
+          "endColumn": 23
+        },
+        {
+          "line": 175,
+          "column": 47,
+          "message": "Undefined field `CallServer`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 175,
+          "endColumn": 57
+        },
+        {
+          "line": 176,
+          "column": 12,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 176,
+          "endColumn": 17
+        },
+        {
+          "line": 185,
+          "column": 8,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 185,
+          "endColumn": 13
+        },
+        {
+          "line": 186,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 186,
+          "endColumn": 16
+        },
+        {
+          "line": 187,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 187,
+          "endColumn": 22
+        },
+        {
+          "line": 188,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 188,
+          "endColumn": 19
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayClient.lua",
+      "encoding": "utf-8"
+    },
+    "CRCampingTests": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 55,
+          "column": 75,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 55,
+          "endColumn": 76
+        },
+        {
+          "line": 55,
+          "column": 77,
+          "message": "cut is never used, if this is intentional, prefix it with an underscore: _cut",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 55,
+          "endColumn": 80
+        },
+        {
+          "line": 55,
+          "column": 81,
+          "message": "stock is never used, if this is intentional, prefix it with an underscore: _stock",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 55,
+          "endColumn": 86
+        },
+        {
+          "line": 57,
+          "column": 91,
+          "message": "ok is never used, if this is intentional, prefix it with an underscore: _ok",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 57,
+          "endColumn": 93
+        },
+        {
+          "line": 57,
+          "column": 94,
+          "message": "why is never used, if this is intentional, prefix it with an underscore: _why",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 57,
+          "endColumn": 97
+        },
+        {
+          "line": 58,
+          "column": 83,
+          "message": "ok is never used, if this is intentional, prefix it with an underscore: _ok",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 58,
+          "endColumn": 85
+        },
+        {
+          "line": 58,
+          "column": 86,
+          "message": "why is never used, if this is intentional, prefix it with an underscore: _why",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 58,
+          "endColumn": 89
+        },
+        {
+          "line": 60,
+          "column": 63,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 60,
+          "endColumn": 64
+        },
+        {
+          "line": 60,
+          "column": 65,
+          "message": "cut is never used, if this is intentional, prefix it with an underscore: _cut",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 60,
+          "endColumn": 68
+        },
+        {
+          "line": 60,
+          "column": 117,
+          "message": "why is never used, if this is intentional, prefix it with an underscore: _why",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 60,
+          "endColumn": 120
+        },
+        {
+          "line": 62,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 62,
+          "endColumn": 20
+        },
+        {
+          "line": 62,
+          "column": 21,
+          "message": "cut is never used, if this is intentional, prefix it with an underscore: _cut",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 62,
+          "endColumn": 24
+        },
+        {
+          "line": 70,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 70,
+          "endColumn": 20
+        },
+        {
+          "line": 78,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 78,
+          "endColumn": 20
+        },
+        {
+          "line": 82,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 82,
+          "endColumn": 20
+        },
+        {
+          "line": 82,
+          "column": 21,
+          "message": "cut is never used, if this is intentional, prefix it with an underscore: _cut",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 82,
+          "endColumn": 24
+        },
+        {
+          "line": 88,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 88,
+          "endColumn": 20
+        },
+        {
+          "line": 88,
+          "column": 21,
+          "message": "cut is never used, if this is intentional, prefix it with an underscore: _cut",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 88,
+          "endColumn": 24
+        },
+        {
+          "line": 97,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 97,
+          "endColumn": 20
+        },
+        {
+          "line": 97,
+          "column": 21,
+          "message": "cut is never used, if this is intentional, prefix it with an underscore: _cut",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 97,
+          "endColumn": 24
+        },
+        {
+          "line": 97,
+          "column": 70,
+          "message": "ok is never used, if this is intentional, prefix it with an underscore: _ok",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 97,
+          "endColumn": 72
+        },
+        {
+          "line": 97,
+          "column": 73,
+          "message": "why is never used, if this is intentional, prefix it with an underscore: _why",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 97,
+          "endColumn": 76
+        },
+        {
+          "line": 102,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 102,
+          "endColumn": 20
+        },
+        {
+          "line": 109,
+          "column": 19,
+          "message": "h is never used, if this is intentional, prefix it with an underscore: _h",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 109,
+          "endColumn": 20
+        },
+        {
+          "line": 109,
+          "column": 21,
+          "message": "cut is never used, if this is intentional, prefix it with an underscore: _cut",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 109,
+          "endColumn": 24
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingTests.lua",
+      "encoding": "utf-8"
+    }
+  },
+  "providedImports": [
+    {
+      "guid": "ec82bdb78bea00c47881e25bc2aaee32",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 3개 / 리소스 2개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Awning.png",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Awning_Mask.tga",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.mat"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "ec83970e9ec132549b9fb6088da3012c",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 4개 / 리소스 4개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Board_Display.png",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Board_Display_Mask.tga",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Screen.png",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Display_Board.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display.mat",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display_Screen.mat"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "034f18279d7fbb844ab207c44c166c87",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 3개 / 리소스 2개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Wood.png",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Wood_Mask.tga",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.mat"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "044e01abfeca40349814a722342f1880",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 3개 / 리소스 2개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Sand_Rect.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_01.png",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_01_Mask.tga",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Sand_Rect.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Rect.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Sand_Rect.mat"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "3f536ea151d19fe48ada48039b526159",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 3개 / 리소스 2개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.mat"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "a8fd22e9a0ee93d408769674711a91dd",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 5개 / 리소스 3개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/S1_Co_Carp_Idle.anim",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/S1_Un_Mackerel_Idle.anim",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Fish_Mackerel.tga",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/S1_Un_Mackerel_Override.overrideController",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.mat",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Item_Base.controller"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "cb7f2017b518ebe439b0a9f93aab3ffe",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 5개 / 리소스 4개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/Pet_Idle_1.anim",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/Pet_Cat_Idle_1.anim",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Pet_Cat.tga",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Pet_Cat_U.tga",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat_OverriedInfo.overrideController",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.mat",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Ctrl.controller"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "4cdc7f6bace30e14e9dff51d47ce8cbe",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 3개 / 리소스 2개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Spear_Wood.png",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Spear_Wood_Mask.tga",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.fbx",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.mat"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    },
+    {
+      "guid": "8be560543b1b8dd4a9c2673aee6c6719",
+      "result": {
+        "status": "Copied",
+        "success": true,
+        "message": "혼합 복사 완료: 사본 4개 / 리소스 5개",
+        "effectiveGuid": null,
+        "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolume.prefab",
+        "copiedPaths": [
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Caustics_00 1.png",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Foam 5.png",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/water_07.jpeg",
+          "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/water_00.jpg",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolume.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolumeScript_C.lua",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterScreen.prefab",
+          "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/SpecialFX_Water.mat"
+        ],
+        "reissuedCount": 0,
+        "revealedInPalette": true,
+        "mayCreateDuplicateOnRepeatedImport": true
+      }
+    }
+  ],
+  "userHandoff": "User chose to continue manual Test Play. No further runtime UI actions or stopping the test.",
+  "manualVerified": [
+    "Fresh UGC build and single local server/client start",
+    "Own profile restored without errors",
+    "Top-view camp/beach/water/stations/HUD rendered",
+    "Keyboard movement and authoritative herb harvesting; bag updated",
+    "Fish harvest observed during user input"
+  ],
+  "manualNotVerified": [
+    "Full cut/grill/serve GUI sequence",
+    "Full stir/soup serving GUI sequence",
+    "Mobile touch and two-device connection",
+    "Friend visits",
+    "Persistent mutable revenue/affinity"
+  ],
+  "notes": [
+    "Initial editor.play reused stale UGC; subsequent editor.play_test useLastUgc=false rebuilt current Scene.",
+    "Runtime Character position staging via Editor transform did not synchronize both views; restored immediately, then verified actual keyboard movement. Not counted as network teleport support.",
+    "Plain UI Entity creation partially failed without RectTransform; exact created entities reconciled then UI/Image added to provide required RectTransform.",
+    "AssetBox importer emitted two ManagedBundleList IOException messages during imports; imported assets confirmed in Palette and subsequent fresh UGC built and rendered. No manual manifest rewrite.",
+    "Cooking uses legacy FoodItem/CookingStation/Order/StateStore/CommandLedger/ServingService factories; custom camping rules are not provider Lua."
+  ],
+  "lastConsole": {
+    "source": "unity_console_snapshot",
+    "count": 0,
+    "truncated": false,
+    "logs": []
+  },
+  "finalPlayState": {
+    "isPlaying": false,
+    "isPaused": false,
+    "isCompiling": false,
+    "isUpdating": false,
+    "isPlayingOrWillChangePlaymode": false
+  }
+}

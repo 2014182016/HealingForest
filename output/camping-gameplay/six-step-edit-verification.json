@@ -1,0 +1,2169 @@
+{
+  "date": "2026-10-26 KST",
+  "scope": "Menu ingredient combinations, six-step cooking UI, food artwork, campsite scene dressing",
+  "verificationMode": "Lua syntax, source and Editor reference read-back only. User performs play validation.",
+  "unityPlayStartedByAssistant": false,
+  "isolatedTestsRun": false,
+  "userPlayObservedAtFinalRead": true,
+  "gameplayCompletionVerified": false,
+  "updatedTestCaseCount": 36,
+  "previous30PassingTestsApplyTo": "input-farming-verification.json before six-step changes",
+  "sourceHashes": {
+    "CRGameplayClient": "2b25faa41931e375caaa7fe97c4769675dbb519995ce4d1896351e93e2b005ad",
+    "CRCampingSession": "c6477cacc5dc3e451ae43e609c64fa87875729a813f1120071d8adc9081df0e4",
+    "CRCampingTests": "270c901493b961d290222521db9efdeb303fc30113158a5e89dae80364ef5424"
+  },
+  "syntax": {
+    "CRGameplayClient": {
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayClient.lua",
+      "status": "success",
+      "isValid": true,
+      "errorCount": 0,
+      "warningCount": 69
+    },
+    "CRCampingSession": {
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingSession.lua",
+      "status": "success",
+      "isValid": true,
+      "errorCount": 0,
+      "warningCount": 4
+    },
+    "CRCampingTests": {
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingTests.lua",
+      "status": "success",
+      "isValid": true,
+      "errorCount": 0,
+      "warningCount": 4
+    }
+  },
+  "images": {
+    "CR_FoodArt": [
+      {
+        "entity": {
+          "name": "CR_FoodArt",
+          "instanceId": 518988,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_FoodArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 518984,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      },
+      {
+        "entity": {
+          "name": "CR_FoodArt",
+          "instanceId": 520866,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_FoodArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 520862,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      }
+    ],
+    "CR_OrderArt": [
+      {
+        "entity": {
+          "name": "CR_OrderArt",
+          "instanceId": 518722,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_OrderArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 518724,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      },
+      {
+        "entity": {
+          "name": "CR_OrderArt",
+          "instanceId": 520600,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_OrderArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 520602,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      }
+    ],
+    "CR_IngredientFish": [
+      {
+        "entity": {
+          "name": "CR_IngredientFish",
+          "instanceId": 518438,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MixFish/CR_IngredientFish",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 518434,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      },
+      {
+        "entity": {
+          "name": "CR_IngredientFish",
+          "instanceId": 520316,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MixFish/CR_IngredientFish",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 520312,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      }
+    ],
+    "CR_IngredientHerb": [
+      {
+        "entity": {
+          "name": "CR_IngredientHerb",
+          "instanceId": 518202,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MixHerb/CR_IngredientHerb",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 518198,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.25,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      },
+      {
+        "entity": {
+          "name": "CR_IngredientHerb",
+          "instanceId": 520080,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MixHerb/CR_IngredientHerb",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 520076,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.25,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      }
+    ],
+    "CR_IngredientClam": [
+      {
+        "entity": {
+          "name": "CR_IngredientClam",
+          "instanceId": 518950,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MixClam/CR_IngredientClam",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 518946,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.5,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      },
+      {
+        "entity": {
+          "name": "CR_IngredientClam",
+          "instanceId": 520828,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MixClam/CR_IngredientClam",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 520824,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.5,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      }
+    ],
+    "CR_MenuFishArt": [
+      {
+        "entity": {
+          "name": "CR_MenuFishArt",
+          "instanceId": 518126,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MenuFishArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 518122,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      },
+      {
+        "entity": {
+          "name": "CR_MenuFishArt",
+          "instanceId": 520004,
+          "kind": "ui",
+          "activeSelf": false,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MenuFishArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 520000,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0.5,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      }
+    ],
+    "CR_MenuSoupArt": [
+      {
+        "entity": {
+          "name": "CR_MenuSoupArt",
+          "instanceId": 518404,
+          "kind": "ui",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MenuSoupArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 518400,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      },
+      {
+        "entity": {
+          "name": "CR_MenuSoupArt",
+          "instanceId": 520282,
+          "kind": "ui",
+          "activeSelf": false,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "GameVo/UIService/AnchoredCanvas/CR_Panel/CR_MenuSoupArt",
+          "type": "sg.UI.UIObject",
+          "systemType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isLuaBound": true
+        },
+        "componentInstanceId": 520278,
+        "properties": {
+          "m_Texture": {
+            "instanceId": 506246,
+            "name": "cr_cooking_atlas",
+            "type": null,
+            "systemType": "UnityEngine.Texture2D",
+            "isLuaBound": false
+          },
+          "m_UVRect": {
+            "x": 0.75,
+            "y": 0,
+            "width": 0.25,
+            "height": 0.5
+          },
+          "m_RaycastTarget": false
+        }
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "entity": {
+        "name": "CR_CRGameplayClient",
+        "instanceId": 518638,
+        "kind": "client_script",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+        "hierarchyPath": "CR_Foundation/CR_Client/CR_CRGameplayClient",
+        "type": "sg.ClientScriptObject",
+        "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+        "isLuaBound": true
+      },
+      "variables": [
+        {
+          "key": "Server",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518992,
+            "name": "CR_CRGameplayServer",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Hud",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518224,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Hint",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518234,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Use",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518326,
+            "name": "CR_Use",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "UseText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 519086,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Alternate",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518818,
+            "name": "CR_Alternate",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "AlternateText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518602,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Cancel",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518416,
+            "name": "CR_Cancel",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Panel",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518454,
+            "name": "CR_Panel",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "PanelText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518538,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "PanelMin",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518618,
+            "name": "CR_PanelMin",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "PanelMax",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518394,
+            "name": "CR_PanelMax",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CutLines",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518762,
+            "name": "CR_CutLines",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Customer",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 519108,
+            "name": "Pet_Cat",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FishDisplay",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518206,
+            "name": "Fish_Mackerel",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "HerbDisplay",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518900,
+            "name": "Grass_BroadLeaf_S",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "ClamDisplay",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518238,
+            "name": "Rock_Flat_Moss",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FoodVisual",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518716,
+            "name": "Plate_1_A",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowPrimary",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518154,
+            "name": "CR_FlowPrimary",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowPrimaryText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 519004,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowSecondary",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518482,
+            "name": "CR_FlowSecondary",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowSecondaryText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518090,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixFish",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518870,
+            "name": "CR_MixFish",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixFishText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518368,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixHerb",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518846,
+            "name": "CR_MixHerb",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixHerbText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518100,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixClam",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518796,
+            "name": "CR_MixClam",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixClamText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 518628,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        }
+      ]
+    },
+    {
+      "entity": {
+        "name": "CR_CRGameplayClient",
+        "instanceId": 520516,
+        "kind": "client_script",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+        "hierarchyPath": "CR_Foundation/CR_Client/CR_CRGameplayClient",
+        "type": "sg.ClientScriptObject",
+        "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+        "isLuaBound": true
+      },
+      "variables": [
+        {
+          "key": "Server",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520870,
+            "name": "CR_CRGameplayServer",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Hud",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520102,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Hint",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520112,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Use",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520204,
+            "name": "CR_Use",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "UseText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520964,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Alternate",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520696,
+            "name": "CR_Alternate",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "AlternateText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520480,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Cancel",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520294,
+            "name": "CR_Cancel",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Panel",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520332,
+            "name": "CR_Panel",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "PanelText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520416,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "PanelMin",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520496,
+            "name": "CR_PanelMin",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "PanelMax",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520272,
+            "name": "CR_PanelMax",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CutLines",
+          "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520640,
+            "name": "CR_CutLines",
+            "type": "GameFramework.Runtime.World.UIGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Customer",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520986,
+            "name": "Pet_Cat",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FishDisplay",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520084,
+            "name": "Fish_Mackerel",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "HerbDisplay",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520778,
+            "name": "Grass_BroadLeaf_S",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "ClamDisplay",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520116,
+            "name": "Rock_Flat_Moss",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FoodVisual",
+          "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520594,
+            "name": "Plate_1_A",
+            "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowPrimary",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520032,
+            "name": "CR_FlowPrimary",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowPrimaryText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520882,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowSecondary",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520360,
+            "name": "CR_FlowSecondary",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "FlowSecondaryText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 519968,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixFish",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520748,
+            "name": "CR_MixFish",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixFishText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520246,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixHerb",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520724,
+            "name": "CR_MixHerb",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixHerbText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 519978,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixClam",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520674,
+            "name": "CR_MixClam",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "MixClamText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 520506,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        }
+      ]
+    }
+  ],
+  "readErrors": [],
+  "finalReadContext": "User started Play after the edit-mode scene save. Requeried both loaded instances read-only. Did not start/stop or control gameplay.",
+  "priorStaleRead": {
+    "tool": "gameframework.get_component_properties",
+    "entityInstanceId": -308340,
+    "failureStage": "validate",
+    "changeState": "none",
+    "rollbackStatus": "not_needed",
+    "reason": "Saved scene instances replaced during user-started Play; re-identified current entities before reads"
+  },
+  "sceneSaveBeforeUserPlay": {
+    "saved": true,
+    "path": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "isDirty": false
+  },
+  "baseSceneDiffExitCode": 0,
+  "gitDiffCheck": {
+    "scope": "whole repository",
+    "exitCode": 1,
+    "note": "Trailing whitespace in Packages/com.unity.vulcanus.usgstartupsetting/Runtime/ScriptableObject/StartUpSettingDataSO.asset; outside task source changes, preserved during user Play"
+  },
+  "placementResults": [
+    {
+      "instanceId": -309828,
+      "name": "Stump",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Stump",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -11,
+        0,
+        -5
+      ],
+      "localRotationEuler": [
+        0,
+        20.000001907348633,
+        0
+      ],
+      "localScale": [
+        0.8999999761581421,
+        0.8999999761581421,
+        0.8999999761581421
+      ],
+      "entities": [
+        {
+          "name": "Stump",
+          "instanceId": -309832,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Stump",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -309848,
+      "name": "Stump",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Stump",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -4,
+        0,
+        -7
+      ],
+      "localRotationEuler": [
+        0,
+        60.000003814697266,
+        0
+      ],
+      "localScale": [
+        0.699999988079071,
+        0.699999988079071,
+        0.699999988079071
+      ],
+      "entities": [
+        {
+          "name": "Stump",
+          "instanceId": -309852,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Stump",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -309868,
+      "name": "Crate_Wood",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Crate_Wood",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -11.5,
+        0,
+        7.800000190734863
+      ],
+      "localRotationEuler": [
+        0,
+        9.999999046325684,
+        0
+      ],
+      "localScale": [
+        0.800000011920929,
+        0.800000011920929,
+        0.800000011920929
+      ],
+      "entities": [
+        {
+          "name": "Crate_Wood",
+          "instanceId": -309872,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Crate_Wood",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -309888,
+      "name": "Crate_Wood",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Crate_Wood",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -1,
+        0,
+        8.300000190734863
+      ],
+      "localRotationEuler": [
+        0,
+        348,
+        0
+      ],
+      "localScale": [
+        0.6499999761581421,
+        0.6499999761581421,
+        0.6499999761581421
+      ],
+      "entities": [
+        {
+          "name": "Crate_Wood",
+          "instanceId": -309892,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Crate_Wood",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -309908,
+      "name": "Lamp_Star",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Lamp_Star",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -10.800000190734863,
+        1,
+        7.800000190734863
+      ],
+      "localRotationEuler": [
+        0,
+        0,
+        0
+      ],
+      "localScale": [
+        0.550000011920929,
+        0.550000011920929,
+        0.550000011920929
+      ],
+      "entities": [
+        {
+          "name": "Lamp_Star",
+          "instanceId": -309912,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Lamp_Star",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -309928,
+      "name": "Lamp_Star",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Lamp_Star",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -4,
+        1,
+        -7
+      ],
+      "localRotationEuler": [
+        0,
+        30.000001907348633,
+        0
+      ],
+      "localScale": [
+        0.550000011920929,
+        0.550000011920929,
+        0.550000011920929
+      ],
+      "entities": [
+        {
+          "name": "Lamp_Star",
+          "instanceId": -309932,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Lamp_Star",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310644,
+      "name": "Tree_Birch",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/ImportAssets/Tree_Birch.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Tree_Birch",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        3.5,
+        0,
+        10.5
+      ],
+      "localRotationEuler": [
+        0,
+        25,
+        0
+      ],
+      "localScale": [
+        0.8999999761581421,
+        0.8999999761581421,
+        0.8999999761581421
+      ],
+      "entities": [
+        {
+          "name": "Tree_Birch",
+          "instanceId": -310648,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Tree_Birch",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        },
+        {
+          "name": "Tree_Birch_Bl",
+          "instanceId": -310658,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Tree_Birch/Tree_Birch_Bl",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        },
+        {
+          "name": "Tree_Birch_Wood",
+          "instanceId": -310670,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Tree_Birch/Tree_Birch_Wood",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310680,
+      "name": "Tree_Birch",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/ImportAssets/Tree_Birch.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Tree_Birch",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -6,
+        0,
+        11.5
+      ],
+      "localRotationEuler": [
+        0,
+        60.000003814697266,
+        0
+      ],
+      "localScale": [
+        0.800000011920929,
+        0.800000011920929,
+        0.800000011920929
+      ],
+      "entities": [
+        {
+          "name": "Tree_Birch",
+          "instanceId": -310684,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Tree_Birch",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        },
+        {
+          "name": "Tree_Birch_Bl",
+          "instanceId": -310694,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Tree_Birch/Tree_Birch_Bl",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        },
+        {
+          "name": "Tree_Birch_Wood",
+          "instanceId": -310706,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Tree_Birch/Tree_Birch_Wood",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310716,
+      "name": "Stool_Wood",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Stool_Wood",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -9,
+        0,
+        -4
+      ],
+      "localRotationEuler": [
+        0,
+        90,
+        0
+      ],
+      "localScale": [
+        0.8999999761581421,
+        0.8999999761581421,
+        0.8999999761581421
+      ],
+      "entities": [
+        {
+          "name": "Stool_Wood",
+          "instanceId": -310720,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Stool_Wood",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310736,
+      "name": "Stool_Wood",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Stool_Wood",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -5,
+        0,
+        -4
+      ],
+      "localRotationEuler": [
+        0,
+        270,
+        0
+      ],
+      "localScale": [
+        0.8999999761581421,
+        0.8999999761581421,
+        0.8999999761581421
+      ],
+      "entities": [
+        {
+          "name": "Stool_Wood",
+          "instanceId": -310740,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Stool_Wood",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310322,
+      "name": "Awning",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Awning",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -1.5,
+        0,
+        10
+      ],
+      "localRotationEuler": [
+        0,
+        345,
+        0
+      ],
+      "localScale": [
+        1.100000023841858,
+        1.0499999523162842,
+        1.2000000476837158
+      ],
+      "entities": [
+        {
+          "name": "Awning",
+          "instanceId": -310326,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Awning",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310756,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -5,
+        0,
+        6.5
+      ],
+      "localRotationEuler": [
+        0.0000025044780613825424,
+        -0.00001001791224553017,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310760,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310788,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -3.9393398761749268,
+        0,
+        6.060660362243652
+      ],
+      "localRotationEuler": [
+        0,
+        43,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310792,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310808,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -3.5,
+        0,
+        5
+      ],
+      "localRotationEuler": [
+        0,
+        86,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310812,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310828,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -3.9393398761749268,
+        0,
+        3.9393398761749268
+      ],
+      "localRotationEuler": [
+        0,
+        129,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310832,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310848,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -5,
+        0,
+        3.5
+      ],
+      "localRotationEuler": [
+        0,
+        172,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310852,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310868,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -6.060660362243652,
+        0,
+        3.9393398761749268
+      ],
+      "localRotationEuler": [
+        0,
+        215,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310872,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310888,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -6.5,
+        0,
+        5
+      ],
+      "localRotationEuler": [
+        0,
+        258,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310892,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    },
+    {
+      "instanceId": -310908,
+      "name": "Rock_Round",
+      "prefabAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Camp/Rock_Round",
+      "parentInstanceId": 477876,
+      "localPosition": [
+        -6.060660362243652,
+        0,
+        6.060660362243652
+      ],
+      "localRotationEuler": [
+        0,
+        301,
+        0
+      ],
+      "localScale": [
+        0.2199999988079071,
+        0.1599999964237213,
+        0.2199999988079071
+      ],
+      "entities": [
+        {
+          "name": "Rock_Round",
+          "instanceId": -310912,
+          "kind": "world",
+          "activeSelf": true,
+          "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+          "hierarchyPath": "CR_Camp/Rock_Round",
+          "type": "sg.WorldObject",
+          "systemType": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "isLuaBound": true
+        }
+      ]
+    }
+  ],
+  "lampPositionCorrections": [
+    {
+      "entityInstanceId": -309912,
+      "localPosition": [
+        -11.5,
+        0.72,
+        7.8
+      ],
+      "localScale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    {
+      "entityInstanceId": -309932,
+      "localPosition": [
+        -4,
+        0.57,
+        -7
+      ],
+      "localScale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    }
+  ],
+  "originalAwningCorrection": {
+    "entityInstanceId": 478006,
+    "localPosition": [
+      -10,
+      0,
+      10
+    ],
+    "localScale": [
+      1.25,
+      1.05,
+      1.2
+    ],
+    "localRotationEuler": [
+      0,
+      15,
+      0
+    ]
+  },
+  "imports": {
+    "c4e0c49b17d2dd1428344f25123b3093": {
+      "status": "Copied",
+      "success": true,
+      "message": "혼합 복사 완료: 사본 3개 / 리소스 1개",
+      "effectiveGuid": null,
+      "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.prefab",
+      "copiedPaths": [
+        "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Crate_Wood.png",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.prefab",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.fbx",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.mat"
+      ],
+      "reissuedCount": 0,
+      "revealedInPalette": true,
+      "mayCreateDuplicateOnRepeatedImport": true
+    },
+    "7ccbbbc14b283a549870be4b15e113da": {
+      "status": "Copied",
+      "success": true,
+      "message": "혼합 복사 완료: 사본 3개 / 리소스 2개",
+      "effectiveGuid": null,
+      "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.prefab",
+      "copiedPaths": [
+        "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump.png",
+        "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump_Mask.tga",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.prefab",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.fbx",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.mat"
+      ],
+      "reissuedCount": 0,
+      "revealedInPalette": true,
+      "mayCreateDuplicateOnRepeatedImport": true
+    },
+    "94eafb9f5d58e1a4fac964b9d4255e61": {
+      "status": "Copied",
+      "success": true,
+      "message": "혼합 복사 완료: 사본 4개 / 리소스 2개",
+      "effectiveGuid": null,
+      "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.prefab",
+      "copiedPaths": [
+        "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Star.png",
+        "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Star_U.png",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.prefab",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.fbx",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star_Light.mat",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.mat"
+      ],
+      "reissuedCount": 0,
+      "revealedInPalette": true,
+      "mayCreateDuplicateOnRepeatedImport": true
+    },
+    "f432fa379db02d6429bcb501337fe296": {
+      "status": "Copied",
+      "success": true,
+      "message": "혼합 복사 완료: 사본 3개 / 리소스 2개",
+      "effectiveGuid": null,
+      "primaryAssetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "copiedPaths": [
+        "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Round.png",
+        "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Round_Mask.tga",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.fbx",
+        "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.mat"
+      ],
+      "reissuedCount": 0,
+      "revealedInPalette": true,
+      "mayCreateDuplicateOnRepeatedImport": true
+    }
+  },
+  "foodArt": {
+    "origin": "Custom built-in ImageGen; not ZammySmith-provided art",
+    "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/cr_cooking_atlas.png",
+    "promptFile": "output/camping-gameplay/cooking-art-prompt.txt"
+  },
+  "remaining": [
+    "Human mouse/touch and six-step cooking/serving completion",
+    "Resolution layout, scene appearance and walk paths",
+    "Friend visits / mobile two-device play deferred",
+    "Session menu/economy persistence remains unimplemented"
+  ]
+}

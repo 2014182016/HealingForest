@@ -1,0 +1,187 @@
+{
+  "Head": "5e8d886ef0ec34dc0d54439db557ee85039096e8",
+  "OriginMain": "7b65f265a4bc57c05826e68a39748666eb8ed7ac",
+  "Purpose": "Preserve local changes before user-requested assassination-only rollback",
+  "Files": [
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Mission/Stage01FoodMission.lua",
+      "SHA256": "ACCE06FE8D751FB999EF1569551D77F3B008FC6EC729B1C573CBC96A886CD04A"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Mission/Stage01FoodMission.lua.meta",
+      "SHA256": "4EA1F8C0E065E4D64E85D1D0C6EAFD12AC46F2F78F3A6C14C1CACE0B346A1A56"
+    },
+    {
+      "Path": "Project_sources/12-CAMPING_RESTAURANT_DESIGN.md",
+      "SHA256": "DBD234C1A11BB6659FECDC2A540711A9FF77381A0130EC3536B1CCC8DD0BCBAE"
+    },
+    {
+      "Path": "Project_sources/13-ZAMMYSMITH_RESOURCE_USAGE.md",
+      "SHA256": "30D96AF46A9CB1C562975AF95D06B874CFE04D1A338E67490B03321E579D2A08"
+    },
+    {
+      "Path": "Project_sources/concepts/WITCH_GARDEN_MULTIPLAYER_DESIGN.md",
+      "SHA256": "705EE732C4F6C593E7C9FFE8B7E838F6F3E27C5B13E10D66755C53943D41BAD1"
+    },
+    {
+      "Path": "Project_sources/legacy-stage01/10-GAMEPLAY_CONTRACT.md",
+      "SHA256": "814396DCBB150B7980FB5DA08A209AF8A4F694B651C14885BA2B2BE9E80D2B09"
+    },
+    {
+      "Path": "Project_sources/legacy-stage01/11-STATE_COMMAND_CONTRACT.md",
+      "SHA256": "6FE5A61810BD240B2081068F76FA276AD0AE61E6667C31CBF03A1A58CADF85D2"
+    },
+    {
+      "Path": "output/stage01-c2/editor-evidence.json",
+      "SHA256": "354F3B93761C806BF445E2C838886FB7BC1D79FB07784AE5104DC71C9ED167B3"
+    },
+    {
+      "Path": "output/stage01-c2/implementation-notes.txt",
+      "SHA256": "FE5188982C4A1112654DE20ECD7A555CFB7B2A1A3DFAB0C75F5F00DFDDB5CB82"
+    },
+    {
+      "Path": "output/stage01-c2/runtime-sources.json",
+      "SHA256": "4BE35C34FCEAE69D9335A983335B4FFD90338CDF8D21EA3F37935C5733DA2422"
+    },
+    {
+      "Path": "output/stage01-c2/sources.json",
+      "SHA256": "A52F00C8E8B26A5F1D2B5CAB7056464BF2E77926EAFB873783E4F0DF76DFA16C"
+    },
+    {
+      "Path": "output/stage01-c2/test-results.txt",
+      "SHA256": "A44BC8DD0FF4DA464254F1C58029F0AF13233CCFE7693CBF3A3E57266109C5A4"
+    },
+    {
+      "Path": "output/stage01-dev/implementation-notes.txt",
+      "SHA256": "4AC618DE1D0B8C9A66C84B1929FC338B97C35F6514A8AC2BE6E0307D6C4E535B"
+    },
+    {
+      "Path": "output/stage01-dev/runtime-sources.json",
+      "SHA256": "E2223993E5AE80E58BE81BFA6C91E92BD0DE87D9D8D9C09687527341CBA24F41"
+    },
+    {
+      "Path": "output/stage01-dev/scene-binding-verification.json",
+      "SHA256": "14CFB9855606AD4C7348F7C3742D34BC950337215771E0A77B9334217A49BB44"
+    },
+    {
+      "Path": "output/stage01-dev/sources-current.json",
+      "SHA256": "5E40CB4D676BF9C34F810FA1E990F8DDE80B6DBDE5A188AFB2BA30C1CAB4280D"
+    },
+    {
+      "Path": "output/stage01-dev/sources.json",
+      "SHA256": "E1DC46292D14B5C41A2160B8A9B13610627B572B068D367843B67A8F108E3B58"
+    },
+    {
+      "Path": "output/stage01-dev/test-results.txt",
+      "SHA256": "1ABBFC83ED2896C86EE665A4AD9136CCA0AAA852446C1C02681796D3E1E6C4BF"
+    },
+    {
+      "Path": "output/stage01-dev/unity-playtest-evidence.json",
+      "SHA256": "EFC2F9CE95BAD509D262898F11B9654837988C75FEC93FAF8245D8050B4FDC06"
+    },
+    {
+      "Path": "output/stage01-dev/unity-playtest-results.txt",
+      "SHA256": "412A04BB844BACE4CB4D901D67DA882CCEC6E197A38C7F242F1B395DBB75EB04"
+    },
+    {
+      "Path": "output/stage01-spirit/runtime-sources.json",
+      "SHA256": "AEEAC611B501342361B084C5D2E1FED562F9CDE347CBFFFA45A1570D847D17E5"
+    },
+    {
+      "Path": "output/stage01-spirit/runtime-tests.txt",
+      "SHA256": "35233D1DCD11C44E45447CEE569DB313AF3FBA23AEEE8976EE0BADB9F9DE29CD"
+    },
+    {
+      "Path": "output/stage01-spirit/saved-scene-bindings.json",
+      "SHA256": "1E2BCB6A2D98D21577361977F23D1727E16BEE7CE735F3E29C8BCA9D389E19AD"
+    },
+    {
+      "Path": "output/stage01-spirit/sources-current.json",
+      "SHA256": "AEACA9C6B8BA1F4C5CC83C076EDF80B190031EA5D62468B45C64404106919CA3"
+    },
+    {
+      "Path": "output/stage01-spirit/unity-run1-evidence.json",
+      "SHA256": "07781E1954824B25B64CC06B7930A1B3F51F189900844B289960481095A25AC1"
+    },
+    {
+      "Path": "output/stage01-spirit/unity-run2-evidence.json",
+      "SHA256": "286C91AA6329FF476973847B62C510B433DD230D3EDEA50E0C09D21F0744AC09"
+    },
+    {
+      "Path": "output/stage01-spirit/verification.txt",
+      "SHA256": "04E99B9BB4613F3DB7AB0AAE5E01C4431C860831D3712E5A984687A1A69AA2B1"
+    },
+    {
+      "Path": "AGENTS.md",
+      "SHA256": "FC1A1E11C988EC6B0CA59B2E8ED6B1DAE57D6D9BB5AB1DB4154524E550DF8D35"
+    },
+    {
+      "Path": "Assets/AddressableAssetsData/AssetGroups/GF_User_Lua.asset",
+      "SHA256": "67DCE996468CB5611E48CD9795C1E495915E879DF0F6881361EFA9CED7FE9D84"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "SHA256": "2476EBF13024D0BA0ED3F3FD441CDDF27CCA4B393784489685F3C33A8CA7E7BA"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua",
+      "SHA256": "AAC7148542DE8796374B09FE597432602B18EA515A7756E46D914D20C10671B4"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua",
+      "SHA256": "991A5F7C5BD04A1284DE30E8ACD5BEFCD1576119495D31B5894C45FD6A833ED2"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua",
+      "SHA256": "2A18D3CE5B4D0C28ACB73BF92421CFDDF287389E62A90B521B6A8011375B64F5"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua",
+      "SHA256": "DB44D8EE0EDB4845857217F0CB465CC0BFF38C34A6D951596EDCFEE4D5B08A83"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua",
+      "SHA256": "704BBF9BE11805A9704FE05B844E4FABC212AF7EA07DD54417EF6F827A126F96"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua",
+      "SHA256": "A8D8D0BED371801DDFC212DDA20FB9988B98729557885AEB6087B2455E04AB06"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+      "SHA256": "2ECC6DF37191B718E1EDAC7B7E736BCE3796CD00EFEA579BD4DA7F8517AB1168"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+      "SHA256": "2A5C1CC9D099FAED6FE4195415AB20C464D7D83877A53FB4FA9FADCB3ED5CEC0"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+      "SHA256": "7C2688F63768A2FE01B11757FE304C9C0B2DDF896CC202CB7722F781C8D506D4"
+    },
+    {
+      "Path": "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+      "SHA256": "DE760915BE00C763D8A70789CE058DFAABB8EE7FE5694A24168C37E24F7C0F1C"
+    },
+    {
+      "Path": "Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Katuri_Merged.asset",
+      "SHA256": "C3DC39D3D8421CBCDE6A2AA11F4B68A97F2287FAEAC0FC00F6A4CCF0462D89C6"
+    },
+    {
+      "Path": "Packages/com.vulcanus.gameframework/GameFrameworkPackingConfig.asset",
+      "SHA256": "E334C00886F403BD437DC200F8B26BD9F9CF8A867D0FC81AC9DD0774886565A3"
+    },
+    {
+      "Path": "Project_sources/00_PROJECT_RULES.md",
+      "SHA256": "67577B0EA803C496B458CF97ED0B6825F3EDA4F4851B03C59A43FFFBD9B3CCAA"
+    },
+    {
+      "Path": "Project_sources/10-GAMEPLAY_CONTRACT.md",
+      "SHA256": "E6E16BD76C44D42C5F5E6AEBC00BE7A0766488E0280E43052C31BB7EFAD2340B"
+    },
+    {
+      "Path": "Project_sources/11-STATE_COMMAND_CONTRACT.md",
+      "SHA256": "AA04B2AB696024B242E8CCDCE90D4CD63D2845305B576845E3856C26E86CBC75"
+    }
+  ]
+}

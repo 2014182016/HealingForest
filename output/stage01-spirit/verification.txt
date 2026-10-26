@@ -1,0 +1,63 @@
+Stage_01 빛 정령의 만찬 — 구현 및 검증 기록
+검증일: 2026-10-24 (KST)
+
+완료 범위
+- 공개 타깃 + 현재 주문 음식에 독 투입 + 두 역할 공통 준비/서빙/정리.
+- 서빙 후 10초 식사, 2초 제거 표현, 3초 증거 정리, 300초 최종 판정.
+- 공연 시작/종료, 좌우 이동, 3초 충전/4초 절정/6초 재사용, NPC 시선 및 물리 차폐 판정.
+- 시각 목격/소리 반응/증거 노출을 서버에서 별도로 판정. 확정 의심은 공연으로 초기화하지 않음.
+- 공개 타깃/공연/NPC 주의/의심/증거를 기존 인증 명령 및 snapshot 경로에 연결.
+- 개발 HUD: 혼자 시작, P1/P2 전환, 시간 이동/+30초, 순간 이동, 일반 완성 음식 지급, 보조 공연, 시간 정지/+1초.
+- 임무 행동 버튼은 기존 상호작용 버튼 위에 배치. 9개 새 버튼의 27개 참조 연결 확인.
+- 제거 후 같은 식탁의 새 손님에게 일반 음식을 서빙하지 못하던 조건 수정.
+
+변경한 주요 파일 (기존 작업 위에 수정; 이 목록은 git 전체 변경 목록과 다름)
+project_sources/00_PROJECT_RULES.md
+project_sources/10-GAMEPLAY_CONTRACT.md — 개정 기획서 및 테스트 순서. 원본 첨부 기획서 보존.
+project_sources/11-STATE_COMMAND_CONTRACT.md
+Assets/Vulcanus/MyAssets/Script/Mission/Stage01FoodMission.lua
+Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua
+Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua
+Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua
+Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua
+Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua
+Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua
+Assets/Vulcanus/MyAssets/Scenes/Base.unity — 공연/개발 UI, 참조, 글꼴 및 배치.
+
+검증 결과
+1. 변경 Lua의 Editor 분석기 문법 검사 통과.
+2. KitchenRuntimeTests: 43 passed, 0 failed (runtime-tests.txt). 실제 Lua 5.3과 프로젝트 서버/클라이언트 소스 사용, 엔진/RPC/차폐는 가짜 어댑터.
+   기존 요리 흐름, 양 역할 조리/준비/서빙, 잘못된 요청/버전/거리, 중복 처리, 준비 재개, 공연 점유/충전, 소리 대응, 시각 목격, 차폐, 증거 점유/재개, 타깃 식탁 재사용, 마감 경계, 단독 개발 권한을 검사.
+3. Unity 실제 단독 플레이 A: P1 준비/서빙 → 보조 공연 → 소리 가림 → 증거 정리 → P2 전환/직접 공연 → 300초 Success / BUSINESS_CLOSED.
+   최종 의심 0, 증거 1/1. unity-run1-evidence.json에 관찰과 명령 로그 기록.
+4. Unity 실제 단독 플레이 B: P2 전환 → 준비/서빙 → 공연 없이 제거 → 의심 36 → 정리 → 직접 공연 좌우/절정 → 300초 Success / BUSINESS_CLOSED.
+   공연 관객 2명과 NPC 시선 전환, 절정 4초 표시 확인. 공연 후에도 확정 의심 36 유지. unity-run2-evidence.json 참고.
+5. 두 완주 후 Unity Console Error 각각 0건, 결과 제한 없음. Console을 지우지 않음.
+6. 최종 Editor Play 중지, Base 씬 isDirty=false. 저장 후 서버 개발 설정=1, 임무 설정=1, 클라이언트 152개 노출 변수 중 새 UI 27개 참조 확인 (saved-scene-bindings.json).
+
+혼자 재현
+Unity Test Play → [개발] 혼자 시작 → 90초로 이동 → 시계 정지 → 음식 지급 → 준비대로 → 접시에 독 넣기 → +1초 3회
+→ 보조 공연 켜기 → 타깃으로 → 임무 음식 서빙 → +1초 10회 → 증거 정리 → +1초 3회
+→ 보조 공연 끄기 → P1/P2 전환 확인 → 다음 시각으로 300초까지 이동 → 개발 테스트 성공 확인.
+비교 실행에서는 보조 공연을 끄고 제거와 증거 노출 후 의심 증가를 확인한다.
+실제 요리를 확인하려면 음식 지급 대신 기존 재료/손질/가열/플레이팅을 수행한다.
+
+미확인 및 후속 조정
+- 두 실제 계정/모바일 2대 연결, 앱 중단/재입장, 권한 유지, 실네트워크 지연/역순 패킷은 미검증.
+- 실제 Unity 조리 전 과정을 이번 수동 완주에서는 음식 지급으로 단축함. 조리 경로는 자동 테스트로 검증.
+- 효과와 음원은 기존 프로젝트 자산을 재사용한 프로토타입. 전용 정령 모델/공연 음악/제거 음원 및 청감·음량 밸런스는 후속 작업.
+- 작은 모바일 화면 터치 배치와 2인 동시 플레이 난이도는 별도 검증 필요.
+- 이번 결과는 씬 저장 및 로컬 Test Play 완료이며 Build/Publish/출시 완료가 아님.
+
+확인한 공식 API
+PhysicsService.Linecast: https://developers-v2.gate8.com/en/01-editor/06-api-reference/Service/PhysicsService/Method/Linecast
+Character.Teleport: 서버 전용 호출 계약 확인; 실제 개발 순간 이동으로 실행 검증.
+
+최종 Lua contentHash
+Mission/Stage01FoodMission: acce06fe8d751fb999ef1569551d77f3b008fc6ec729b1c573cbc96a886cd04a
+Player/ActionPolicy: a8d8d0bed371801ddfc212dda20fb9988b98729557885aeb6087b2455e04ab06
+LevelTest/KitchenRuntimeServer: db44d8ee0edb4845857217f0cb465cc0bff38c34a6d951596edcfee4d5b08a83
+Presentation/KitchenRuntimeClient: 56e6eb91c9baab6769a26326a98b1f369aa36cae435afca7bbba510f17f65cec
+Presentation/KitchenPresentation: 2ecc6df37191b718e1edac7b7e736bce3796cd00efea579bd4da7f8517ab1168
+Presentation/PresentationDirector: 7c2688f63768a2fe01b11757fe304c9c0b2ddf896cc202cb7722f781c8d506d4
+Tests/KitchenRuntimeTests: de760915be00c763d8a70789ce058dfaabb8ee7fe5694a24168c37e24f7c0f1c

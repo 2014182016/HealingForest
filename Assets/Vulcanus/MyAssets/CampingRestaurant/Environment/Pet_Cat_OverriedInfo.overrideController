@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pet_Cat_OverriedInfo
+  m_Controller: {fileID: 9100000, guid: 107b1761985b401e87bb42dbd2c7855c, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: ee8285f87042d8d459a293cc84f64b19, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 76e6dd80aa09f874faa99d4d4ef6bddc, type: 2}

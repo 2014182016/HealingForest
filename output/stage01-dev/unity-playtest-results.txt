@@ -1,0 +1,80 @@
+Stage_01 Unity 직접 플레이 검증 — 2026-10-24
+
+결과
+Unity Editor 로컬 서버+클라이언트, 실제 접속자 1명, 개발용 P1/P2 전환으로 C2 전체 흐름을 실행했다.
+마지막 전체 흐름 실행에서 300초에 [개발 테스트] Success · BUSINESS_CLOSED를 화면으로 확인했다.
+임무 완료(Closed), 증거 수습 1/1, P1 준비 완료/P2 인수, 음식 Consumed, 서버 revision 17193.
+이 판의 명령 로그와 Console/최종 소스 해시는 unity-playtest-evidence.json에 보관했다.
+
+실제 확인 순서
+1. 개발 HUD '혼자 시작' → P1 시작, DevStartSolo 서버 승인.
+2. 재료 집기 → Prep 혼합(3초) → 집기 → Plate 담기(1초) → 집기.
+3. 90초 시간 이동 → 공개된 의뢰 확인 → 숲열매 장식(3초).
+4. 준비 완료 음식을 PassNorth 배식대에 놓기 → HUD P1→P2 전환.
+   역할 전환 직후 양 역할 소지품 Empty, 배식대 음식은 유지됨.
+5. P2가 같은 음식을 집기 → HUD P1 완료/P2 인수와 P2 실행 준비 확인.
+6. Table1 방문객 A 관찰: 숲열매의 새콤한 맛을 좋아하고 장식부터 먹음.
+   이번 판 의뢰는 꿀의 단맛을 좋아하고 장식을 옆에 남기는 손님이므로 실행하지 않음.
+7. Table2 방문객 B 관찰: 꿀의 단맛을 좋아하고 장식을 접시 옆에 남김.
+   대상 확인 #20 revision 14214→14215 승인.
+   1초 뒤 별도 ExecuteMission #21 revision 14303→14304 승인.
+8. 음식 소비, 손님 퇴장, Table2 증거 접시 생성, 수습 0/1, 실행 성공/정리 대기 확인.
+9. 일반 상호작용 위의 '증거 정리 · 3.0초' 클릭 → P2 Cleanup #22 승인.
+   진행 게이지, 완료 후 접시 제거·임무 완료·수습 1/1 확인.
+10. 다음 시간 경계 210초 → 임무 완료 유지. 300초 → 최종 Success/BUSINESS_CLOSED.
+    결과 화면에서 역할/시간 버튼 비활성화 및 줄바꿈 정상 확인.
+
+추가 실제 검증
+- 앞선 판에서 210초에 실행 기회가 만료되고, 300초에 Failure/MISSION_INCOMPLETE 확인.
+- 대상 확인 5초 유효시간을 넘겨 누르면 새로운 확인을 요구하며 실행되지 않음을 확인.
+- 실제 서버 명령/클라이언트 응답 로그 쌍으로 준비·인수·관찰·확인·실행·정리·시간 이동 확인.
+- 일반 조리, 임무 장식, 정리의 진행 표시 및 임무 버튼이 일반 상호작용 위에 있는 것을 화면으로 확인.
+
+수정한 제품 소스
+- Presentation/KitchenRuntimeClient.lua
+  일반 조리 중 '장식 작업 중'이라고 표시하던 오류 수정.
+  Cleanup / PrepareMission / 일반 작업을 구분해 문구 표시.
+  장식 완료 후 플레이팅대로 되돌아가라는 안내를 배식대 인계 안내로 수정.
+  P2가 아직 음식을 인수하지 않았을 때 배식대 인수 안내 표시.
+- Presentation/KitchenPresentation.lua
+  결과/영업 마감 문구의 이중 이스케이프 때문에 화면에 그대로 출력되던 backslash-n을 실제 줄바꿈으로 수정.
+- 서버의 영구 로직 변경 없음. 최종 KitchenRuntimeServer는 테스트 전 SHA-256과 일치.
+- 기존 미커밋 변경, Scene 연결, Addressable/폰트/packing 자동 변경 및 sites는 유지.
+
+검증 방법의 한계
+화면 자동화 도구는 키를 지속해서 누르는 기능이 없어 이동에 임시 개발 waypoint 명령을 사용했다.
+공식 Character:Teleport로 실제 서버 캐릭터만 이동시켰으며 기존 거리 검사·소유권·작업 시간은 유지했다.
+도구의 화면 판독/입력 간격이 확인 유효시간 5초보다 길어 반복 만료되는 것을 확인했다.
+마지막 전체 흐름에서는 임시 클라이언트 보조 코드가 대상 확인 후 1초 뒤 기존 MissionAction을 한 번 호출했다.
+확인과 실행은 다른 명령으로 기존 CallServer/Command 경로를 거쳤고 서버의 0.5초 준비/5초 만료 검사를 변경하지 않았다.
+따라서 전체 흐름은 실제 Unity 런타임 검증이지만, 연속 걷기와 5초 내 두 번째 실행 클릭의 수동 조작감 검증은 제외한다.
+임시 DevTestMove, V/B 이동 바인딩, 실행 보조 변수/호출은 모두 제거했다.
+제거 후 최종 코드로 Test Play를 다시 시작해 HUD/혼자 시작 및 V 키로 더 이상 이동하지 않음을 확인했다.
+
+최종 검사
+- 최종 MCP 소스를 다시 내보내 KitchenRuntimeTests: 41 passed, 0 failed.
+  Lua 5.3 격리 VM/가짜 엔진·RPC 테스트이며 위 Unity 실행 증거와 별개.
+- 변경 클라이언트/표시 스크립트와 복원한 서버: Editor syntax isValid=true, error 없음.
+  대형 클라이언트/서버의 경고·힌트 목록은 truncated=true.
+- 전체 흐름 및 임시 코드 제거 후 재실행의 Console Error 조회: count=0, truncated=false.
+- 기존 템플릿 ItemUseSystem은 일반 Log 등급으로 'Error, Failed to find InventoryManager'를 출력.
+  해당 소스는 world:Find("InventoryManager")가 nil이면 Log하고 반환한다.
+  C2 흐름은 성공했으나 기본 템플릿 인벤토리 기능의 Scene 구성은 별도 미확인으로 남김.
+- Convex Mesh 256 polygon 제한 Warning 3건: Round_Bush_S, GlowMushroom_Bl, Oak_Barrel.
+  부분 충돌체가 사용된다는 엔진 경고이며 이번 C2 흐름을 중단시키지 않았다. 메시 재작성은 하지 않음.
+- 변경 Lua git diff --check 통과. 임시 QA 식별자 검색 결과 없음.
+- 최종 Unity isPlaying=false, isPaused=false, isCompiling=false, isUpdating=false,
+  isPlayingOrWillChangePlaymode=false. Base 로드됨, isDirty=false; 불필요한 Scene 저장은 하지 않음.
+- Play 중 isPlayingOrWillChangePlaymode=true는 현재 도구 스키마의 'playing OR transitioning' 의미와 일치한다.
+  스킬 문서의 Play 중 false 대기 지침과 달라 실제 isPlaying/컴파일/업데이트/UI 진행 증거로 판단했다.
+- Test Play가 내부적으로 UGC 번들을 다시 만들었다(useLastUgc=false). 별도 출시 Build/Publish는 하지 않음.
+- 모바일 2대 접속, 실제 서로 다른 두 사용자, 앱 중단·재입장·권한 서버 유지·보상 영속성은 미확인.
+
+사용자가 재현하는 순서
+Base → 서버와 클라이언트 Test Play → 혼자 시작 → 디저트 조리/집기 → 90초 이동
+→ Plate에서 숲열매 장식 → 배식대에 놓기 → P2 전환 → 집기
+→ 120초 이후 후보에게 접근해 관찰 → 단서와 일치하는 대상 확인
+→ 0.5초 후~5초 이내 위험 실행 → 증거 접시 옆에서 정리 3초
+→ 수습 1/1 확인 → 210초/300초 이동 → Success/BUSINESS_CLOSED.
+타겟 단서는 판마다 다를 수 있으므로 이번 기록의 Table2를 항상 정답으로 취급하지 않는다.
+

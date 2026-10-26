@@ -1,0 +1,97 @@
+Stage_01 개발용 HUD와 증거 정리 — 2026-10-24
+
+최신 검증: 같은 날 Unity 직접 Play 후 전체 C2 흐름과 Success/BUSINESS_CLOSED 확인.
+아래 연결 작업 당시의 미확인 기록은 역사 기록이며, 최신 실행 범위·한계·수정사항은
+unity-playtest-results.txt 및 unity-playtest-evidence.json을 따른다.
+
+구현한 동작
+- 서버 EnableDevelopmentTools 기본값 0. Scene에서 1로 활성화하고 실제 접속자가 한 명일 때만 개발 명령 허용.
+- [개발] 혼자 시작: 첫 사용자(P1)에 별도 P2 논리 참가자를 연결. 실제 Player를 생성하지 않음.
+- [개발] P1 ↔ P2: 한 캐릭터의 현재 위치를 유지하며 논리 참가자만 전환. 소지품은 역할별 유지.
+- 역할 전환 시 모든 진행 작업 취소, 객체별 진행률 보존, 대상 확인 폐기, 양측 epoch 갱신.
+- [개발] 다음 경계: 90 → 120 → 210 → 300초. 별도 +30초 버튼. 과거 시각으로 되감기 불가.
+- 시계 이동 구간의 작업/손님/주문/임무 경계를 서버의 실제 진행 함수로 처리. 중복 명령은 다시 진행하지 않음.
+- 다른 실제 사용자 접속 시 단독 테스트는 무패널티 TechnicalAbort. 정상 2인 플레이에서 개발 명령 거부.
+- 테스트 결과 testOnly=true. 실제 2인 접속 검증/영구 보상/진행 저장을 의미하지 않음.
+- 암살/임무 상호작용 버튼: MainCanvas 직속, 우하단 anchor/pivot (1,0), 위치 (-32,176), 크기 240x56.
+  일반 상호작용 버튼 위치 (-32,28), 크기 132x132. 위쪽에 16 단위 간격.
+- 개발 버튼 4개: 기존 좌상단 C2 HUD 바로 아래 2x2 배치.
+- 증거 접시는 기존 DirtyPlate 모델로 실행된 식탁에 표시.
+- P1/P2 공통 3초 정리, 증거별 점유, 취소/거리 이탈 시 진행률 보존, 다른 역할이 이어서 정리 가능.
+- 남은 증거가 있는 식탁은 다음 손님에게 배정하지 않음.
+- 증거 처리와 임무 Closed를 같은 상태 변경으로 확정. 영업은 계속하고 300초에 최종 성공/실패 판정.
+
+검증
+- KitchenRuntimeTests: 41 passed, 0 failed (기존 32 + 신규 9).
+- 실제 Lua 서버/클라이언트 소스를 MCP로 읽어 프로젝트 tolua.dll의 Lua 5.3 격리 VM에서 실행.
+- 가짜 엔진/RPC를 사용한 실행 테스트이며 Unity Test Play/실제 네트워크 검증과 구분.
+- 정상 C2 전체 흐름, 비공개 타겟 정보 제거, 중복 요청, 정리 점유, 취소/재개, 거리 이탈,
+  300초 경계 실패, 개발 설정 꺼짐/실제 2인 시 명령 차단, 역할별 소유권, 오래된 epoch,
+  시간 이동 중 기한 처리, 개발 중 다른 사용자 입장 시 중단을 확인.
+- 변경 Lua: Editor syntax isValid=true. 대형 서버/클라이언트/테스트의 경고·힌트 목록은 truncated=true.
+- Unity Console에는 이전 동기화 실패 Error 2건이 남아 있다. 이번 연결/저장 뒤 추가 Error는 없었다.
+  이전 오류: KitchenRuntimeClient 공개 변수 자동 동기화 중 Base.unity 교체 실패.
+  [LuaSchemaSync] stage=persist result=failed error="바꿀 파일을 제거할 수 없습니다"
+  [LuaSchemaSync] stage=end result=failed ... candidates=1 modified=0 sceneSaved=0 assetFailures=1
+- Base 씬 UI/추가 factory Scene 객체 및 서버/클라이언트의 모든 새 참조 저장 후 isDirty=false.
+- 클라이언트 13개 HUD 참조의 저장 후 읽기 재확인 완료. 기존 112개 공개 변수 값은 변경되지 않음.
+- git diff --check: 수정 Lua 공백 오류 없음.
+- Scene까지 포함한 diff --check는 Unity가 저장한 빈 m_Name/m_EditorClassIdentifier/value 뒤 공백을 보고했다.
+  Scene 직렬화 텍스트는 수동으로 정리하지 않았다. 참조/저장 상태 판단은 Editor MCP 읽기 결과를 사용했다.
+- 실제 Play/렌더링/모바일 2대 접속, 앱 중단·재입장 지원은 미확인.
+
+연결 완료
+사용자가 HF_KitchenRuntimeClient Inspector 화면을 제공한 뒤 Editor MCP에서도 새 13개 항목을 확인했다.
+전체 125개 공개 변수 키와 순서가 Lua 선언과 일치함을 확인하고, 실제 Scene Entity/Component를 조회해
+아래 참조를 연결했다. Base 씬 저장 성공 및 저장 후 13개 값 일치, 기존 값 유지, isDirty=false를 확인했다.
+서버 EnableDevelopmentTools=1 및 두 factory 참조도 저장 후 다시 확인했다.
+이전 LuaSchemaSync 파일 교체 실패의 근본 원인은 미확인이나, 현재 공개 항목/참조/저장은 확인됐다.
+이번 후속 작업에서 Lua 소스를 다시 작성하거나 실행 테스트를 시작하지 않았다.
+
+서버 HF_KitchenRuntimeServer — 연결/저장/읽기 재확인 완료
+- EnableDevelopmentTools = 1 (이 개발 Scene 테스트용)
+- EvidenceServiceFactory -> HF_TestKitchen_Stage01/HF_Server_EvidenceService
+- CleanupServiceFactory -> HF_TestKitchen_Stage01/HF_Server_CleanupService
+위 두 Scene ScriptObject 생성, Lua 바인딩 및 서버 factory 참조를 모두 저장했다.
+
+클라이언트 HF_KitchenRuntimeClient — 연결/저장/읽기 재확인 완료
+- MissionActionRoot -> MainCanvas/HF_C2MissionAction
+- DevStartRoot/Button/Label -> MainCanvas/HF_DevStart / Button Component / 자식 Text (TMP) Component
+- DevRoleRoot/Button/Label -> MainCanvas/HF_DevRole / Button Component / 자식 Text (TMP) Component
+- DevTimeRoot/Button/Label -> MainCanvas/HF_DevTime / Button Component / 자식 Text (TMP) Component
+- DevAdvanceRoot/Button/Label -> MainCanvas/HF_DevAdvance / Button Component / 자식 Text (TMP) Component
+모든 instanceId는 세션 전용이므로 씬 재로드 후 이름/계층으로 재조회한다.
+
+수동 테스트 절차 (최신 Unity 실행 결과와 도구 보조 범위는 unity-playtest-results.txt 참조)
+1. Base에서 서버/클라이언트 테스트로 사용자 1명 접속. [개발] 혼자 시작.
+2. P1 디저트 조리: 재료 -> 손질대 3초 -> 플레이팅 1초 -> 집기.
+3. [개발] 90초로 이동. Plate 근처에서 숲열매 장식 3초.
+4. 배식대에 놓기 -> [개발] P1 → P2 -> 같은 음식 집기.
+5. [개발] 120초로 이동. 후보 관찰 -> 단서와 일치하는 손님 대상 확인 -> 0.5초 뒤 위험 실행.
+6. 증거가 표시된 식탁 근처에서 증거 정리 3초. Closed/임무 완료, 정리 1/1 확인.
+7. 다음 경계 버튼으로 210초, 300초 이동. [개발 테스트] Success / BUSINESS_CLOSED 확인.
+실행 없이 210초로 이동하면 실행 기회가 종료된다. 손님/주문도 함께 진행하므로 +30초는 주의해서 사용한다.
+새 판은 테스트 종료 후 다시 실행한다. 별도 재시작/일시정지 버튼은 이번 요청 범위에 넣지 않았다.
+
+재현 명령 (저장된 MCP 소스 스냅샷 기준; 코드 수정 후에는 다시 내보내야 함)
+python Assets/Vulcanus/MyAssets/Script/Tests/run_foundation_tests.py
+ --source-json output/stage01-dev/sources-current.json
+ --runtime-source-json output/stage01-dev/runtime-sources.json
+ --lua-library Packages/com.unity.china.luaframework/Plugins/x86_64/tolua.dll
+ --suite KitchenRuntimeTests
+
+변경 소스
+Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua
+Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua
+Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua
+Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua
+Assets/Vulcanus/MyAssets/Script/Mission/Stage01FoodMission.lua
+Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua
+Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua
+Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua
+Assets/Vulcanus/MyAssets/Scenes/Base.unity
+project_sources/10-GAMEPLAY_CONTRACT.md
+output/stage01-dev/*
+
+기존 C2 작업의 미커밋 변경, 에디터가 관리하는 Addressable/폰트/packing 설정 및 무관한 sites 경로를
+되돌리지 않았다. Build/Publish는 실행하지 않았다.

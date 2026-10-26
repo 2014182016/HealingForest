@@ -1,0 +1,33 @@
+Isolated runtime: Lua 5.3
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS heat boundary scores
+PASS tip rounding and affinity tiers
+PASS cut backtracking never adds credit
+PASS off-line cutting loses accuracy
+PASS stir no input zero / 90 percent full
+PASS harvest is finite and day-only
+PASS bag capacity checked before task
+PASS moving away cancels harvest without reward
+PASS deposit keeps personal warehouse separate
+PASS duplicate harvest command cannot award twice
+PASS conflicting command payload rejected
+PASS unrelated user cannot operate solo restaurant
+PASS menu reserves ingredients once
+PASS cancel/resume consumes ingredients once and keeps work
+PASS fish complete path and duplicate serving payout
+PASS heat continues outside panel and range, burnt food unsellable
+PASS soup evaluation with no input still completes three portions
+PASS soup valid circular input earns quality
+PASS close unreserves raw stock; next day refreshes nodes and rejects old epoch
+PASS prepared food carries across close and reserves no duplicate materials
+PASS wrong-order plate can be parked and retrieved without changing quality
+PASS fish never auto-harvests and miss gives no reward
+PASS spear delayed impact rewards once and rejects stale task
+PASS buried clam cannot be collected by basket shortcut
+PASS clam cancellation resets sand but keeps already acquired materials
+PASS herb is immediate and daily harvest is three each
+PASS release after the final cut is acknowledged without stale-work error
+PASS fast clam sweeps count at low input frame rates
+PASS personal panel cannot advance day during farming
+PASS client flushes release coordinates and accepts the next stroke
+RESULT 30 passed, 0 failed

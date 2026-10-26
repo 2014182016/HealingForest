@@ -1,0 +1,273 @@
+{
+  "date": "2026-10-24",
+  "scene": {
+    "scene": {
+      "name": "Base",
+      "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "isLoaded": true,
+      "wasDirty": true,
+      "isDirty": false
+    },
+    "saved": true
+  },
+  "client": {
+    "entity": {
+      "name": "HF_KitchenRuntimeClient",
+      "instanceId": 443772,
+      "kind": "client_script",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "HF_TestKitchen_Stage01/HF_KitchenRuntimeClient",
+      "type": "sg.ClientScriptObject",
+      "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+      "isLuaBound": true
+    },
+    "variables": [
+      {
+        "key": "MissionActionRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 440982,
+          "name": "HF_C2MissionAction",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStartRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 440970,
+          "name": "HF_DevStart",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStartButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 440964,
+          "name": "HF_DevStart",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStartLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442080,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevRoleRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442118,
+          "name": "HF_DevRole",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevRoleButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442112,
+          "name": "HF_DevRole",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevRoleLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442790,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevTimeRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 443734,
+          "name": "HF_DevTime",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevTimeButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 443728,
+          "name": "HF_DevTime",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevTimeLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442034,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAdvanceRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442284,
+          "name": "HF_DevAdvance",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAdvanceButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442278,
+          "name": "HF_DevAdvance",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAdvanceLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 441884,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      }
+    ],
+    "sourceHash": "4cec8fada40e340b14c595cb0f069af97e63e6a8aa06781ca7cbd4749093cd20",
+    "exposedKeyOrderVerified": true,
+    "existingValuesUnchanged": true
+  },
+  "server": {
+    "entity": {
+      "name": "HF_KitchenRuntimeServer",
+      "instanceId": 443766,
+      "kind": "server_script",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "HF_TestKitchen_Stage01/HF_KitchenRuntimeServer",
+      "type": "sg.ServerScriptObject",
+      "systemType": "GameFramework.Runtime.World.ServerScriptVo",
+      "isLuaBound": true
+    },
+    "variables": [
+      {
+        "key": "EnableDevelopmentTools",
+        "valueType": "System.Int32",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "int",
+          "integerValue": 1
+        }
+      },
+      {
+        "key": "EvidenceServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 442994,
+          "name": "HF_Server_EvidenceService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CleanupServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 441406,
+          "name": "HF_Server_CleanupService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      }
+    ]
+  },
+  "unityTestPlayVerified": false,
+  "console": {
+    "existingImportErrors": 2,
+    "newErrorsDuringBinding": 0,
+    "rootCauseOfEarlierImportError": "unconfirmed"
+  }
+}

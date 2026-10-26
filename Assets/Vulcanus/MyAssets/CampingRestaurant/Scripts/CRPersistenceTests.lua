@@ -1,0 +1,254 @@
+-- Isolated fault-injection tests. Never attach this suite to a Scene.
+---@class CRPersistenceTests: MetaTables
+---@type CRPersistenceTests: MetaTables
+local this = __CREATOR__.new()
+function this.GetClassName() return "CRPersistenceTests" end
+function this.Create(_d)
+    local api = {}
+    function api.Run(f)
+        local report = {passed=0,failed=0,cases={}}
+        local function test(name, body)
+            local ok, reason = pcall(body)
+            report.cases[#report.cases+1]={name=name,passed=ok,reason=tostring(reason)}
+            if ok then report.passed=report.passed+1 else report.failed=report.failed+1 end
+        end
+        local function eq(a,b) assert(a==b,tostring(a).." ~= "..tostring(b)) end
+        local d={}
+        for _,name in ipairs({"CRDataRules","CRRestaurantState","CRPlayerState"}) do d[name]=f[name].Create(d) end
+        local records=f.CRProfileRecords.Create(d)
+        local actor={userId="1234567890123456789",connectionId=7}
+        local keys=records.Keys(actor.userId)
+        -- Persistence stub survives repository reconstruction; callbacks can be withheld or duplicated.
+        local function backend()
+            local b={data={},writes=0,reads=0,queue={},hold=false,failPlayer=false}
+            b.gateway={}
+            function b.gateway.Read(store,key,current,done)
+                b.reads=b.reads+1
+                local function complete()
+                    if current() then
+                        local value=b.data[store.."/"..key]
+                        done(value and {status="Found",record=value} or {status="Missing"})
+                    end
+                end
+                if b.hold then b.queue[#b.queue+1]=complete else complete() end
+            end
+            function b.gateway.CreateMissing(store,key,value,current,done)
+                if not current() then return end
+                if store=="p" and b.failPlayer then done({status="Unknown",reason="TEST_WRITE_LOST"});return end
+                local address=store.."/"..key
+                if b.data[address] then done({status="Found",record=b.data[address]});return end
+                b.data[address]=value;b.writes=b.writes+1;done({status="Created",record=value})
+            end
+            function b.repo() return f.CRProfileRepository.Create({Records=records,Gateway=b.gateway,Stores={Restaurant="r",Player="p"},TimeoutSeconds=3}) end
+            return b
+        end
+        test("int64 account key is preserved",function()
+            eq(keys.Restaurant,"restaurant_1234567890123456789")
+            assert(not records.IsUserId("0"));assert(not records.IsUserId("1e18"));assert(not records.IsUserId("01"))
+        end)
+        test("identity uses authenticated account not connection id",function()
+            local a=records.Identity({userId=actor.userId,id=7});eq(a.userId,actor.userId);eq(a.connectionId,7)
+            eq(records.Identity(nil),nil)
+        end)
+        test("first create and fresh repository read-only restore",function()
+            local b=backend();local result
+            b.repo().OpenOwn(actor,true,function(r)result=r end)
+            eq(result.status,"Ready");eq(b.writes,2)
+            b.repo().OpenOwn(actor,false,function(r)result=r end)
+            eq(result.status,"Ready");eq(result.created.Restaurant,false);eq(result.created.Player,false);eq(b.writes,2)
+        end)
+        test("two accounts have separate restaurant and personal records",function()
+            local b=backend();local a,z
+            b.repo().OpenOwn(actor,true,function(r)a=r end)
+            b.repo().OpenOwn({userId="987",connectionId=9},true,function(r)z=r end)
+            assert(a.Restaurant.restaurantId~=z.Restaurant.restaurantId)
+            assert(a.Player.personalInventory~=z.Player.personalInventory)
+            eq(z.Restaurant.ownerUserId,"987");eq(b.writes,4)
+        end)
+        test("existing wallet and sales are restored without writes",function()
+            local b=backend();b.repo().OpenOwn(actor,true,function()end)
+            b.data["r/"..keys.Restaurant].salesBalance=83;b.data["p/"..keys.Player].wallet=29
+            local result;b.repo().OpenOwn(actor,true,function(r)result=r end)
+            eq(result.Restaurant.salesBalance,83);eq(result.Player.wallet,29);eq(b.writes,2)
+        end)
+        test("partial save recovers missing half without reset",function()
+            local b=backend();local result;b.failPlayer=true
+            b.repo().OpenOwn(actor,true,function(r)result=r end)
+            eq(result.status,"Unknown");eq(b.writes,1)
+            b.data["r/"..keys.Restaurant].salesBalance=17;b.failPlayer=false
+            b.repo().OpenOwn(actor,true,function(r)result=r end)
+            eq(result.status,"Ready");eq(result.Restaurant.salesBalance,17);eq(b.writes,2)
+        end)
+        for _,damage in ipairs({"owner","schema","balance"}) do
+            test("reject "..damage.." without replacing stored data",function()
+                local b=backend();local value=records.New("Restaurant",actor.userId)
+                if damage=="owner" then value.ownerUserId="987"
+                elseif damage=="schema" then value.schemaVersion=9 else value.salesBalance=-1 end
+                b.data["r/"..keys.Restaurant]=value
+                local result;b.repo().OpenOwn(actor,true,function(r)result=r end)
+                eq(result.status,"Error");eq(b.writes,0);eq(b.data["r/"..keys.Restaurant],value)
+            end)
+        end
+        test("read-only missing record never initializes",function()
+            local b=backend();local result;b.repo().OpenOwn(actor,false,function(r)result=r end)
+            eq(result.reason,"MISSING_READ_ONLY");eq(b.writes,0)
+        end)
+        test("pending same-account request is busy",function()
+            local b=backend();b.hold=true;local repo=b.repo();local result
+            repo.OpenOwn(actor,true,function()end)
+            repo.OpenOwn(actor,true,function(r)result=r end)
+            eq(result.status,"Busy");eq(b.reads,1)
+        end)
+        for _,ending in ipairs({"leave","dispose","timeout"}) do
+            test(ending.." ignores late reads before any write",function()
+                local b=backend();b.hold=true;local repo=b.repo();local calls=0;local result
+                repo.OpenOwn(actor,true,function(r)calls=calls+1;result=r end)
+                if ending=="leave" then repo.Leave(7) elseif ending=="dispose" then repo.Dispose() else repo.Tick(3) end
+                b.queue[1]();eq(b.writes,0)
+                if ending=="timeout" then eq(calls,1);eq(result.status,"Unknown") else eq(calls,0) end
+            end)
+        end
+        -- Raw adapter tests reproduce the provider's lossy no-data signal.
+        local function raw(options)
+            options=options or {}
+            local t={sets=0,gets=0,calls=0,current=true}
+            local store={}
+            function store:GetAsync(_key,cb)
+                t.gets=t.gets+1
+                if options.hold then t.callback=cb;return end
+                cb(options.code or 110704,"",options.value)
+                if options.duplicate then cb(options.code or 110704,"",options.value) end
+            end
+            function store:SetAsync(_key,payload,cb)
+                t.sets=t.sets+1
+                cb(options.writeCode or 1,"",options.echoFalse and "" or payload)
+                if options.duplicate then cb(1,"",payload) end
+            end
+            local device={}
+            function device.LoadData(_store,_key,cb)
+                if options.deviceFalse then return false end
+                cb(options.loadCode or 1,"",options.record,options.record==nil)
+                if options.duplicate then cb(1,"",nil,true) end
+                return true
+            end
+            t.gateway=f.CRProfileGateway.Create({device=device,getStore=function()return store end,encode=function()return "encoded" end})
+            function t.currentFn() return t.current end
+            function t.done(r)t.calls=t.calls+1;t.result=r end
+            return t
+        end
+        for _,code in ipairs({110703,110704}) do
+            test("only explicit absent code "..code.." permits initialization",function()
+                local t=raw({code=code})
+                t.gateway.Read("r","key",t.currentFn,t.done);eq(t.result.status,"Missing")
+                t.gateway.CreateMissing("r","key",{},t.currentFn,t.done);eq(t.result.status,"Created");eq(t.sets,1)
+            end)
+        end
+        for _,value in ipairs({"", "invalid-json", false, 0}) do
+            test("existing ambiguous "..tostring(value).." is never overwritten",function()
+                local t=raw({code=1,value=value})
+                t.gateway.Read("r","key",t.currentFn,t.done);eq(t.result.status,"Error");eq(t.sets,0)
+            end)
+        end
+        test("success code without value is not absence",function()
+            local t=raw({code=1});t.gateway.Read("r","key",t.currentFn,t.done)
+            eq(t.result.reason,"AMBIGUOUS_OR_CORRUPT_DATA");eq(t.sets,0)
+        end)
+        test("read failure never writes",function()
+            local t=raw({loadCode=500});t.gateway.Read("r","key",t.currentFn,t.done)
+            eq(t.result.reason,"LOAD_FAILED");eq(t.sets,0)
+        end)
+        test("device not ready is explicit error",function()
+            local t=raw({deviceFalse=true});t.gateway.Read("r","key",t.currentFn,t.done);eq(t.result.reason,"DEVICE_NOT_READY")
+        end)
+        test("write must return actual matching payload",function()
+            local t=raw({echoFalse=true});t.gateway.CreateMissing("r","key",{},t.currentFn,t.done)
+            eq(t.result.status,"Unknown");eq(t.result.reason,"WRITE_NOT_CONFIRMED")
+        end)
+        test("duplicate callbacks create and complete once",function()
+            local t=raw({duplicate=true});t.gateway.CreateMissing("r","key",{},t.currentFn,t.done)
+            eq(t.sets,1);eq(t.calls,1)
+        end)
+        test("record appearing before create is read without overwrite",function()
+            local value={ownerUserId="123"};local t=raw({code=1,record=value})
+            t.gateway.CreateMissing("r","key",{},t.currentFn,t.done)
+            eq(t.result.status,"Found");eq(t.result.record,value);eq(t.sets,0)
+        end)
+        test("cancelled precheck cannot start write",function()
+            local t=raw({hold=true});t.gateway.CreateMissing("r","key",{},t.currentFn,t.done)
+            t.current=false;t.callback(110704,"",nil);eq(t.sets,0);eq(t.calls,0)
+        end)
+        test("invalid datastore key cannot reach backend",function()
+            local t=raw();t.gateway.Read("r","../bad",t.currentFn,t.done)
+            eq(t.result.reason,"INVALID_KEY");eq(t.gets,0)
+        end)
+        -- RPC composition tests use exported source and simulated framework boundaries, not a live backend.
+        local function serverHarness()
+            local h={players={},reads=0,replies={},events={}}
+            local codec={values={},nextId=0}
+            function codec.encode(value) codec.nextId=codec.nextId+1;local k=tostring(codec.nextId);codec.values[k]=value;return k end
+            function codec.decode(value)return codec.values[value]end
+            local env=setmetatable({
+                __CREATOR__={new=function()return {}end},
+                __EX_VARIABLE__={serverScript=function()end,clientScript=function()end,
+                    string=function(v)return v end,bool=function(v)return v end},
+                __SERVER_CALL__=function()end,sg={Type={int=1}},
+                require=function(name)assert(name=="cjson");return codec end
+            },{__index=_G})
+            local chunk=assert(load(HF_RUNTIME_SOURCES.CRServerBootstrap.."\nreturn this","server","t",env))
+            local server=chunk()
+            for name,factory in pairs(f) do
+                local reference={};function reference:GetLua()return factory end
+                server[name.."Factory"]=reference
+            end
+            local device={}
+            function device.LoadData(store,key,cb)
+                h.reads=h.reads+1
+                local kind=store=="cr_restaurant_v1" and "Restaurant" or "Player"
+                local uid=key:match("_(%d+)$")
+                local function complete()cb(1,"",records.New(kind,uid),false)end
+                if h.hold then h.pending=complete else complete()end
+                return true
+            end
+            server.StorageProvider={GetLua=function()return device end}
+            server.Client={}
+            local event={}
+            function event:AddListener(fn)h.events.leave=fn end
+            function event:RemoveListener(fn)eq(fn,h.events.leave);h.events.leave=nil end
+            server.serviceApi={playerService={OnPlayerLeave=event,
+                GetPlayer=function(_self,id)return h.players[id]end}}
+            server.scriptObject={
+                Log=function()end,
+                CallOwner=function(_self,target,id,handler,request,payload)
+                    eq(target,server.Client);eq(handler,"ProfileStatus")
+                    h.replies[#h.replies+1]={id=id,request=request,result=codec.decode(payload)}
+                end
+            }
+            h.server=server
+            h.players[7]={id=7,userId=actor.userId}
+            server.OnStart()
+            return h
+        end
+        test("RPC rejects absent authenticated caller",function()
+            local h=serverHarness();h.server.RequestOwnProfile(1);eq(h.reads,0);eq(#h.replies,0)
+        end)
+        test("RPC restores authenticated profile and replies only to requester",function()
+            local h=serverHarness();h.server.callerPlayer=h.players[7];h.server.RequestOwnProfile(4)
+            eq(h.reads,2);eq(#h.replies,1);eq(h.replies[1].id,7);eq(h.replies[1].request,4)
+            eq(h.replies[1].result.status,"Ready");eq(h.replies[1].result.userId,nil)
+            eq(h.server.GetOwnProfile(h.players[7]).userId,actor.userId)
+            eq(h.server.GetOwnProfile({id=7,userId="987"}),nil)
+        end)
+        test("leaving clears restored server state",function()
+            local h=serverHarness();h.server.callerPlayer=h.players[7];h.server.RequestOwnProfile(1)
+            h.events.leave(h.players[7]);eq(h.server.GetOwnProfile(h.players[7]),nil)
+            h.server.OnDestroy();eq(h.events.leave,nil)
+        end)
+        test("connection reused by another account receives no old response",function()
+            local h=serverHarness();h.hold=true;h.server.callerPlayer=h.players[7];h.server.RequestOwnProfile(1)
+            h.players[7]={id=7,userId="987"};h.hold=false;h.pending()
+            eq(#h.replies,0);eq(h.server.GetOwnProfile(h.players[7]),nil)
+        end)
+        return report
+    end
+    return api
+end

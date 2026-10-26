@@ -1,0 +1,1145 @@
+{
+  "date": "2026-10-26",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+  "runtime": {
+    "testMode": "server_with_client",
+    "additionalClients": 0,
+    "flow": {
+      "source": "unity_console_snapshot",
+      "count": 7,
+      "truncated": false,
+      "logs": [
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRClientBootstrap][CRPERSIST] CLIENT_STATUS Error LOAD_FAILED"
+        },
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] Error LOAD_FAILED"
+        },
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READ cr_restaurant_v1/restaurant_250705589"
+        },
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRClientBootstrap][CRPERSIST] CLIENT_STATUS Error LOAD_FAILED"
+        },
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] Error LOAD_FAILED"
+        },
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READ cr_restaurant_v1/restaurant_250705589"
+        },
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] SERVER_STARTED create=true"
+        }
+      ]
+    },
+    "dataStore": {
+      "source": "unity_console_snapshot",
+      "count": 2,
+      "truncated": false,
+      "logs": [
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[Datastore_S][DataStore] [Error] GetAsync failed. storeName=cr_restaurant_v1, entryKey=restaurant_250705589, code=76001, message=Network Error: Http StatusCode is 403 - Api ErrorCode : 100001"
+        },
+        {
+          "level": "Log",
+          "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[Datastore_S][DataStore] [Error] GetAsync failed. storeName=cr_restaurant_v1, entryKey=restaurant_250705589, code=76001, message=Network Error: Http StatusCode is 403 - Api ErrorCode : 100001"
+        }
+      ]
+    },
+    "consoleErrors": {
+      "source": "unity_console_snapshot",
+      "count": 0,
+      "truncated": false,
+      "logs": []
+    },
+    "sourceHashesAtPlay": {
+      "CRServerBootstrap": "e6c2859d5f12e6bfd3b5cdd4c63108b45e4481413f319181aa9fbd8bb0e24784",
+      "CRClientBootstrap": "fa14b89ad637ebc9f5bb3fda3abb0355d8aa56cbd3f692d598bb7499ae9bb112"
+    },
+    "finalBootstrapChanges": "Typed locals; keep loaded profile on server and clear on leave; add non-RPC GetOwnProfile and error code logging. Validated by isolated RPC tests; not replayed after registration blocker."
+  },
+  "platform": {
+    "evidence": "Computer Use observation",
+    "projectId": "none",
+    "generateAction": "Opened Game Registration form only",
+    "registrationSubmitted": false,
+    "proposedTitle": "캠핑식당",
+    "displayedGroup": "Eager Almond Marshmallow 99"
+  },
+  "providerSourceHash": "3e75c1ba6c14cbf439d8317d88bd6b426ae9d04c7c8a919ae42a194aed99b673",
+  "syntax": {
+    "CRProfileRecords": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRecords.lua",
+      "encoding": "utf-8"
+    },
+    "CRProfileGateway": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileGateway.lua",
+      "encoding": "utf-8"
+    },
+    "CRProfileRepository": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRepository.lua",
+      "encoding": "utf-8"
+    },
+    "CRServerBootstrap": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 86,
+          "column": 20,
+          "message": "Cannot resolve module `cjson`.",
+          "severity": "warning",
+          "code": "unresolved-require",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 86,
+          "endColumn": 27
+        },
+        {
+          "line": 93,
+          "column": 1,
+          "message": "undefined global variable: __SERVER_CALL__",
+          "severity": "warning",
+          "code": "undefined-global",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 93,
+          "endColumn": 16
+        },
+        {
+          "line": 103,
+          "column": 12,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 103,
+          "endColumn": 21
+        },
+        {
+          "line": 119,
+          "column": 12,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 119,
+          "endColumn": 23
+        },
+        {
+          "line": 119,
+          "column": 47,
+          "message": "Undefined field `CallOwner`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 119,
+          "endColumn": 56
+        },
+        {
+          "line": 123,
+          "column": 34,
+          "message": "records may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 123,
+          "endColumn": 41
+        },
+        {
+          "line": 125,
+          "column": 5,
+          "message": "repository may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 125,
+          "endColumn": 15
+        },
+        {
+          "line": 151,
+          "column": 8,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 151,
+          "endColumn": 61
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRServerBootstrap.lua",
+      "encoding": "utf-8"
+    },
+    "CRClientBootstrap": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 23,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 23,
+          "endColumn": 23
+        },
+        {
+          "line": 33,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 33,
+          "endColumn": 25
+        },
+        {
+          "line": 35,
+          "column": 23,
+          "message": "Undefined field `CallServer`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 35,
+          "endColumn": 33
+        },
+        {
+          "line": 39,
+          "column": 20,
+          "message": "Cannot resolve module `cjson`.",
+          "severity": "warning",
+          "code": "unresolved-require",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 39,
+          "endColumn": 27
+        },
+        {
+          "line": 42,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 42,
+          "endColumn": 25
+        },
+        {
+          "line": 48,
+          "column": 1,
+          "message": "undefined global variable: __CLIENT_CALL__",
+          "severity": "warning",
+          "code": "undefined-global",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 48,
+          "endColumn": 16
+        },
+        {
+          "line": 54,
+          "column": 8,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 54,
+          "endColumn": 25
+        },
+        {
+          "line": 76,
+          "column": 16,
+          "message": "Unnecessary `if` statement: this condition is always truthy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 76,
+          "endColumn": 33
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRClientBootstrap.lua",
+      "encoding": "utf-8"
+    },
+    "CRPersistenceTests": {
+      "status": "success",
+      "isValid": true,
+      "diagnostics": [
+        {
+          "line": 33,
+          "column": 20,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 33,
+          "endColumn": 26
+        },
+        {
+          "line": 37,
+          "column": 20,
+          "message": "Impossible `if` statement: this condition is always falsy",
+          "severity": "warning",
+          "code": "unnecessary-if",
+          "source": "emmylua_check",
+          "category": "other",
+          "endLine": 37,
+          "endColumn": 47
+        },
+        {
+          "line": 56,
+          "column": 16,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 56,
+          "endColumn": 22
+        },
+        {
+          "line": 58,
+          "column": 16,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 58,
+          "endColumn": 22
+        },
+        {
+          "line": 58,
+          "column": 42,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 58,
+          "endColumn": 48
+        },
+        {
+          "line": 58,
+          "column": 57,
+          "message": "Undefined field `Restaurant`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 58,
+          "endColumn": 67
+        },
+        {
+          "line": 58,
+          "column": 78,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 58,
+          "endColumn": 84
+        },
+        {
+          "line": 58,
+          "column": 93,
+          "message": "Undefined field `Player`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 58,
+          "endColumn": 99
+        },
+        {
+          "line": 64,
+          "column": 20,
+          "message": "a may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 64,
+          "endColumn": 21
+        },
+        {
+          "line": 64,
+          "column": 33,
+          "message": "Undefined field `restaurantId`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 64,
+          "endColumn": 45
+        },
+        {
+          "line": 64,
+          "column": 47,
+          "message": "z may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 64,
+          "endColumn": 48
+        },
+        {
+          "line": 64,
+          "column": 60,
+          "message": "Undefined field `restaurantId`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 64,
+          "endColumn": 72
+        },
+        {
+          "line": 65,
+          "column": 20,
+          "message": "a may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 65,
+          "endColumn": 21
+        },
+        {
+          "line": 65,
+          "column": 29,
+          "message": "Undefined field `personalInventory`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 65,
+          "endColumn": 46
+        },
+        {
+          "line": 65,
+          "column": 48,
+          "message": "z may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 65,
+          "endColumn": 49
+        },
+        {
+          "line": 65,
+          "column": 57,
+          "message": "Undefined field `personalInventory`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 65,
+          "endColumn": 74
+        },
+        {
+          "line": 66,
+          "column": 16,
+          "message": "z may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 66,
+          "endColumn": 17
+        },
+        {
+          "line": 66,
+          "column": 29,
+          "message": "Undefined field `ownerUserId`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 66,
+          "endColumn": 40
+        },
+        {
+          "line": 72,
+          "column": 16,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 72,
+          "endColumn": 22
+        },
+        {
+          "line": 72,
+          "column": 34,
+          "message": "Undefined field `salesBalance`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 72,
+          "endColumn": 46
+        },
+        {
+          "line": 72,
+          "column": 54,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 72,
+          "endColumn": 60
+        },
+        {
+          "line": 72,
+          "column": 68,
+          "message": "Undefined field `wallet`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 72,
+          "endColumn": 74
+        },
+        {
+          "line": 77,
+          "column": 16,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 77,
+          "endColumn": 22
+        },
+        {
+          "line": 80,
+          "column": 16,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 80,
+          "endColumn": 22
+        },
+        {
+          "line": 80,
+          "column": 42,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 80,
+          "endColumn": 48
+        },
+        {
+          "line": 80,
+          "column": 60,
+          "message": "Undefined field `salesBalance`. ",
+          "severity": "warning",
+          "code": "undefined-field",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 80,
+          "endColumn": 72
+        },
+        {
+          "line": 89,
+          "column": 20,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 89,
+          "endColumn": 26
+        },
+        {
+          "line": 94,
+          "column": 16,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 94,
+          "endColumn": 22
+        },
+        {
+          "line": 100,
+          "column": 16,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 100,
+          "endColumn": 22
+        },
+        {
+          "line": 108,
+          "column": 58,
+          "message": "result may be nil",
+          "severity": "warning",
+          "code": "need-check-nil",
+          "source": "emmylua_check",
+          "category": "type",
+          "endLine": 108,
+          "endColumn": 64
+        },
+        {
+          "line": 116,
+          "column": 27,
+          "message": "Implicit self is never used, if this is intentional, please use '.' instead of ':' to define the method",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 116,
+          "endColumn": 28
+        },
+        {
+          "line": 122,
+          "column": 27,
+          "message": "Implicit self is never used, if this is intentional, please use '.' instead of ':' to define the method",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 122,
+          "endColumn": 28
+        },
+        {
+          "line": 197,
+          "column": 37,
+          "message": "undefined global variable: HF_RUNTIME_SOURCES",
+          "severity": "warning",
+          "code": "undefined-global",
+          "source": "emmylua_check",
+          "category": "undefined",
+          "endLine": 197,
+          "endColumn": 55
+        },
+        {
+          "line": 200,
+          "column": 54,
+          "message": "Implicit self is never used, if this is intentional, please use '.' instead of ':' to define the method",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 200,
+          "endColumn": 55
+        },
+        {
+          "line": 215,
+          "column": 27,
+          "message": "Implicit self is never used, if this is intentional, please use '.' instead of ':' to define the method",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 215,
+          "endColumn": 28
+        },
+        {
+          "line": 216,
+          "column": 27,
+          "message": "Implicit self is never used, if this is intentional, please use '.' instead of ':' to define the method",
+          "severity": "hint",
+          "code": "unused",
+          "source": "emmylua_check",
+          "category": "unused",
+          "endLine": 216,
+          "endColumn": 28
+        }
+      ],
+      "lineEnding": "lf",
+      "truncated": false,
+      "path": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRPersistenceTests.lua",
+      "encoding": "utf-8"
+    }
+  },
+  "partialUiCreation": {
+    "toolName": "gameframework.create_entity",
+    "status": "failed",
+    "result": {
+      "failureStage": "configure_created_entity",
+      "completedStages": [
+        "object_created",
+        "object_created"
+      ],
+      "changeState": "partial",
+      "recovery": {
+        "rollbackStatus": "not_attempted",
+        "action": "inspect_created_objects",
+        "objects": [
+          {
+            "kind": "entity",
+            "instanceId": -164592,
+            "name": "CR_ProfileStatus",
+            "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+            "assetPath": null,
+            "created": true,
+            "gameObjectInstanceId": -164582,
+            "exists": true
+          },
+          {
+            "kind": "game_object",
+            "instanceId": -164582,
+            "name": "CR_ProfileStatus",
+            "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+            "assetPath": null,
+            "created": true,
+            "gameObjectInstanceId": -164582,
+            "exists": true
+          }
+        ],
+        "observations": [],
+        "errors": [],
+        "automaticRetryAllowed": false,
+        "scope": "This invocation only. Undo rollback covers tracked serialized memory state, not arbitrary callback effects. Instance IDs require re-query after reload. Inspect state before cleanup; no deletion is requested."
+      }
+    },
+    "error": {
+      "code": "GameFrameworkToolFailed",
+      "message": "There is no 'RectTransform' attached to the \"CR_ProfileStatus\" game object, but a script is trying to access it.\nYou probably need to add a RectTransform to the game object \"CR_ProfileStatus\". Or your script needs to check if the component is attached before using it.",
+      "details": null
+    }
+  },
+  "uiRecovery": "Confirmed single empty partial object -164592, deleted only it, recreated using standard button control; read back and saved.",
+  "isolatedTests": {
+    "passed": 32,
+    "failed": 0,
+    "stubbedBoundaries": [
+      "DataStore",
+      "PlayerService",
+      "RPC",
+      "cjson",
+      "events"
+    ],
+    "source": "test-sources-final.json",
+    "runtimeSource": "runtime-sources.json"
+  },
+  "verificationLimits": [
+    "Actual SetAsync success and read-only reconnect not yet verified",
+    "Second real account and mobile two devices not tested",
+    "Cross-server mutable writes unsupported",
+    "Final panel reposition verified in Editor only"
+  ],
+  "bindings": {
+    "server": {
+      "entity": {
+        "name": "CRServerBootstrap",
+        "instanceId": 201708,
+        "kind": "server_script",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+        "hierarchyPath": "CR_Foundation/CR_Server/CRServerBootstrap",
+        "type": "sg.ServerScriptObject",
+        "systemType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isLuaBound": true
+      },
+      "variables": [
+        {
+          "key": "CRDataRulesFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201658,
+            "name": "CRDataRules",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRRestaurantStateFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201846,
+            "name": "CRRestaurantState",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRPlayerStateFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201834,
+            "name": "CRPlayerState",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRVisitSessionStateFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201728,
+            "name": "CRVisitSessionState",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRWorkStateFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201690,
+            "name": "CRWorkState",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRActionPolicyFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201722,
+            "name": "CRActionPolicy",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRRecipeCatalogFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201698,
+            "name": "CRRecipeCatalog",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRCommandGuardFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201744,
+            "name": "CRCommandGuard",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRServicePortsFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201716,
+            "name": "CRServicePorts",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "InventoryProvider",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201800,
+            "name": "InventoryManagerServer",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "StorageProvider",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201664,
+            "name": "Datastore_S",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Client",
+          "valueType": "GameFramework.Runtime.World.ClientScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201790,
+            "name": "CRClientBootstrap",
+            "type": "GameFramework.Runtime.World.ClientScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRProfileRecordsFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201646,
+            "name": "CRProfileRecords",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRProfileGatewayFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201704,
+            "name": "CRProfileGateway",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "CRProfileRepositoryFactory",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201840,
+            "name": "CRProfileRepository",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "RestaurantStore",
+          "valueType": "System.String",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "string",
+            "stringValue": "cr_restaurant_v1"
+          }
+        },
+        {
+          "key": "PlayerStore",
+          "valueType": "System.String",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "string",
+            "stringValue": "cr_player_v1"
+          }
+        },
+        {
+          "key": "AllowInitialCreate",
+          "valueType": "System.Boolean",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "bool",
+            "boolValue": true
+          }
+        }
+      ]
+    },
+    "client": {
+      "entity": {
+        "name": "CRClientBootstrap",
+        "instanceId": 201790,
+        "kind": "client_script",
+        "activeSelf": true,
+        "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+        "hierarchyPath": "CR_Foundation/CR_Client/CRClientBootstrap",
+        "type": "sg.ClientScriptObject",
+        "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+        "isLuaBound": true
+      },
+      "variables": [
+        {
+          "key": "CRClientStateFactory",
+          "valueType": "GameFramework.Runtime.World.ClientScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201634,
+            "name": "CRClientState",
+            "type": "GameFramework.Runtime.World.ClientScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "InventoryProvider",
+          "valueType": "GameFramework.Runtime.World.ClientScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201798,
+            "name": "InventoryManagerClient",
+            "type": "GameFramework.Runtime.World.ClientScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "Server",
+          "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201708,
+            "name": "CRServerBootstrap",
+            "type": "GameFramework.Runtime.World.ServerScriptVo",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "StatusText",
+          "valueType": "TMPro.TextMeshProUGUI",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201624,
+            "name": "Text (TMP)",
+            "type": "TMPro.TextMeshProUGUI",
+            "assetPath": null
+          }
+        },
+        {
+          "key": "ReloadButton",
+          "valueType": "UnityEngine.UI.Button",
+          "isList": false,
+          "itemType": null,
+          "count": null,
+          "value": {
+            "kind": "object",
+            "instanceId": 201816,
+            "name": "CR_ReloadProfile",
+            "type": "UnityEngine.UI.Button",
+            "assetPath": null
+          }
+        }
+      ]
+    }
+  },
+  "finalScene": {
+    "activeScene": {
+      "name": "CampingRestaurant",
+      "path": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "isLoaded": true,
+      "isDirty": false,
+      "isActive": true
+    },
+    "loadedScenes": [
+      {
+        "name": "CampingRestaurant",
+        "path": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+        "isLoaded": true,
+        "isDirty": false
+      }
+    ]
+  },
+  "finalPlayState": {
+    "isPlaying": false,
+    "isPaused": false,
+    "isCompiling": false,
+    "isUpdating": false,
+    "isPlayingOrWillChangePlaymode": false
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-26",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+  "scope": "Input and V1.0 farming corrections before illustrated cooking-flow follow-up",
+  "tests": {
+    "passed": 30,
+    "failed": 0,
+    "artifact": "input-farming-test-results.txt"
+  },
+  "runtime": {
+    "panelVisible": true,
+    "mousePressNormalized": true,
+    "farmPointerServerReceived": true,
+    "consoleErrors": 0,
+    "completedClamMouseGesture": false,
+    "completedCookingMouseGesture": false
+  },
+  "limitations": [
+    "Full real pointer gesture completion not verified; automatic drag only showed Press/server delivery",
+    "Mobile and two-player tests skipped at user request",
+    "Session economy not persisted"
+  ],
+  "sourceHashes": {
+    "CRGameplayClient": "72e98cf8a97aa99b9a04b9df2619ceb57ddfd436613a54ed06508aa58c443b3a",
+    "CRGameplayServer": "24a84884f70b0ccf173b347444aba7725752111337392dfeb721e33dd79f2486",
+    "CRCampingSession": "42d06da0db8eacf0977349af0d1b64e33dbc30e94288c363e54a5fd8068a483d",
+    "CRCampingTests": "828c512c912c60451a68c6d6a48ed0042a3d84fa1b911fc57878b482eb81a177"
+  }
+}

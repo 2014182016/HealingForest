@@ -1,0 +1,106 @@
+Stage_01 음식 C2 구현 및 확인 기록 — 2026-10-24
+
+소재 레퍼런스
+볼트레이 Sword x Staff를 기준으로 조사했다.
+공식 앱 페이지: https://apps.apple.com/us/app/sword-x-staff/id6751270546
+커뮤니티 요리 도감: https://www.purrwikimania.com/cookbook
+교차 확인용 음식 목록: https://lootandwaifus.com/sword-x-staff-food-database/
+원작 레시피의 한국어 이름은 설명을 위한 번역이며 공식 한국어 명칭으로 확인하지 않았다.
+- Rounberry Cake: Green Grains 2, Plump Rounberry 3, Blue Bird Egg 7.
+- Honeyed Roast: Tender Meat 2, Honey 10.
+- Moonlight Delight: Mushroom 2, Cobalt Bird Egg 2, Skimmed Butter 2, Camel Milk 16.
+원작의 재료·숲속 음식 분위기를 참고해 우리 게임의 '숲열매 디저트'를 구성했다.
+암살 효과, 임무 장식, 후보의 식습관은 우리 게임의 가상 설정이다. 원작 자산을 다운로드하거나 복제하지 않았다.
+이번 구현은 기존 DessertBase 및 Dessert 모델을 사용한다. 별도 열매 수집·아이콘·장식 모델은 포함하지 않는다.
+
+구현 범위
+- Base 씬의 HF_KitchenRuntimeServer에서 StageId=1, EnableFoodMission=1.
+- 기존 Dessert 조리(재료 혼합 3초 → 컵에 담기 1초)를 유지.
+- 90초에 의뢰 공개. P1이 완성 디저트를 들고 Plate 근처에서 임무 버튼으로 3초 장식.
+- 일반 요리의 preparedBy는 cookedBy로 보존하고 임무 장식 완료에 새 preparedBy를 기록한다.
+- 취소·거리 이탈 시 같은 음식과 attemptId에 장식 진행률을 보존한다.
+- P1은 북쪽/남쪽 배식대에 완성된 임무 음식을 놓고 P2가 집는다. P1 회수와 재인계도 가능하다.
+- 준비 중/완료 음식은 폐기통에서 버리면 임무 음식·시도 번호를 초기화하여 다시 준비할 수 있다.
+- 첫 두 방문객을 후보로 사용하며, 실행 창 종료까지 착석 상태를 유지한다. 기존 총 6명 예약, 동시 4명, 주문 상한은 유지.
+- 두 후보 중 정답은 서버에서 선택한다. 관찰한 이름·식습관·테이블을 두 플레이어에게 공유한다.
+- 120초 이상 210초 미만에 P2가 임무 음식으로 손님을 관찰 → 대상 확인 → 위험 실행.
+- 확인은 서버 발급, 최소 0.5초 대기, 최대 5초 유효. 취소 가능.
+- 실행 시 역할, 연결/세션/epoch, 자원 버전, 착석, 거리, 소유권, 동일 음식·attempt, 확인 토큰과 시간을 재검사.
+- 적법하게 확정한 잘못된 손님 실행은 즉시 FATAL_TARGET_ERROR.
+- 검사관 등 실행 불가 대상, 확인 없는 요청, 오래된 epoch/버전, 거리 이탈은 실패 판정이나 음식 소비 없이 거절.
+- 일반 서빙으로 임무 음식을 소비하거나 실행할 수 없다.
+- 정상 실행은 음식 소비·대상 퇴장·증거 1개 생성·Cleanup 진입을 한 트랜잭션으로 처리한다.
+- Cleanup은 최종 성공이 아니다. 이번 범위에 증거 정리 조작은 없으므로 300초까지 Closed가 아니면 MISSION_INCOMPLETE.
+- 식습관은 HUD 텍스트로 관찰하며, 별도 외형 차별화/암살 애니메이션은 후속 작업이다.
+
+HUD
+MainCanvas/HF_C2MissionHUD, 350×300, 좌상단 (16,-104).
+의뢰·준비·인수·실행·정리 대기, 후보 단서, 실행 시간, 서버 revision, 동기화 상태, P1/P2 기록, 응답 사유 표시.
+전용 임무 버튼은 역할·거리·진행 상태에 따라 관찰/장식/확인/실행으로 바뀐다.
+기존 취소 버튼은 장식 취소 및 대상 확인 취소에 사용한다.
+Hierarchy, RectTransform, 한글 폰트, 버튼/텍스트 참조를 Editor MCP로 확인하고 Base 씬을 저장했다.
+실제 렌더링·모바일 배치 검사는 아직 수행하지 않았다.
+
+네트워크 검증 경계
+docs-confirmed:
+https://developers-v2.gate8.com/en/01-editor/06-api-reference/Entity/ClientScriptObject/Method/CallServer
+https://developers-v2.gate8.com/en/01-editor/06-api-reference/Entity/ServerScriptObject/Method/CallOwner
+source-observed:
+KitchenRuntimeClient → CallServer(Server,"Command",JSON string)
+KitchenRuntimeServer → __SERVER_CALL__(this,sg.Type.string) Command(payload)
+KitchenRuntimeServer → CallOwner(Client,인증된 현재 연결 ID,"Welcome"/"Snapshot",상태 JSON string,결과 JSON string)
+KitchenRuntimeClient → __CLIENT_CALL__(this,sg.Type.string,sg.Type.string) Welcome/Snapshot
+Hello/Poll은 인자 없는 대응 마커를 사용한다.
+게임 권한은 callerPlayer와 서버 참가자 매핑으로 확인하며 전송된 역할/플레이어 ID를 신뢰하지 않는다.
+commandId/epoch/세션 기반 기존 ledger를 재사용한다.
+Project()는 분리된 스냅샷에서 정답 targetId, 비공개 프로필, 타인의 확인 토큰을 제거한다.
+editor-observed:
+서버·클라이언트의 양방향 참조와 공통 부모 HF_TestKitchen_Stage01까지 Networked 확인.
+모바일 2대 실제 접속: 미확인.
+실제 모바일 역할 유지: 미확인.
+앱 백그라운드/중단: 미확인. 현재 코드는 연결 중단 시 무패널티 TechnicalAbort 처리.
+재입장·상태 보존 복귀: 미확인/구현되지 않음. 이번 작업으로 지원을 주장하지 않는다.
+새 프로토콜 추가 없이 기존 인증 RPC에 C2 명령과 필터링된 상태를 연결했다.
+
+확인 결과
+- MCP로 읽어 내보낸 실제 Lua 소스를 프로젝트 tolua.dll의 격리 Lua 5.3 VM에서 실행.
+- KitchenRuntimeTests: 기존 23개 + C2 9개 = 32 passed, 0 failed.
+- 실제 서버/클라이언트 컨트롤러를 가짜 엔진·RPC 어댑터로 실행한 테스트이며 Unity 플레이나 실제 네트워크 결과가 아니다.
+- C2 검증: 전체 조리→장식→인계→확인→실행, 중복 실행, 비공개 정보 제거, 진행률 보존, 역할 거부, 일반 서빙 방지,
+  오인 실행 실패, 확인 취소/만료, 대상 변경/Inspector/거리/epoch 거부, 폐기 재설정, 210초 만료/300초 종료.
+- 변경 Lua의 Editor syntax check: isValid=true. 기존 동적 엔진 API/타입 관련 warning과 hint가 있으며 대형 파일 진단 목록은 truncated=true.
+- 마지막 Unity Console Error 조회: 0건.
+- Base 씬 저장 후 isDirty=false.
+- git diff --check: Lua 소스에는 공백 오류 없음. Unity가 저장한 Scene의 빈 m_Name/m_EditorClassIdentifier 값 뒤 공백은 검사에 보고됨. Scene 직렬화 파일을 수동 정리하지 않음.
+- 실제 Test Play, 모바일 2대 네트워크, 빌드, 배포는 수행하지 않음.
+
+수동 플레이 확인 절차
+1. 서로 다른 사용자 2명이 Base 씬에 접속. 먼저 입장한 참가자는 P1, 두 번째는 P2.
+2. P1이 디저트 재료를 가져와 손질대 혼합, 플레이팅 후 완성 디저트를 집는다.
+3. 90초 이후 Plate 근처에서 '숲열매 장식'을 누른다. 중간 취소 시 같은 음식으로 남은 시간부터 재개되는지 확인한다.
+4. P1이 배식대에 놓고 P2가 집는다. HUD에 P1 완료/P2 인수가 표시되는지 확인한다.
+5. 후보 손님 근처에서 단서를 관찰하고 의뢰 문구와 비교한다.
+6. 120–210초 사이 대상 확인, 0.5초 후 위험 실행. 확인 후 이동·취소·5초 만료도 확인한다.
+7. 정답 실행은 Cleanup/증거 1개, 잘못된 손님 실행은 즉시 Failure를 확인한다.
+8. 동일 명령 재전송 시 음식·증거·결과가 중복 생성되지 않는지 확인한다.
+9. 모바일 2대의 백그라운드 전환/재접속 테스트는 별도 기록하여 지원 여부를 결정한다.
+
+변경 파일
+Assets/Vulcanus/MyAssets/Script/Mission/Stage01FoodMission.lua (+ .meta)
+Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua
+Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua
+Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua
+Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua
+Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua
+Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua
+Assets/Vulcanus/MyAssets/Scenes/Base.unity
+output/stage01-c2/* — MCP 소스 내보내기, 테스트 결과, Editor 증거, 본 기록.
+작업 중 Katuri_Merged.asset 변경과 관련 없는 sites/ 경로가 관찰됐다. 직접 편집하거나 되돌리지 않았다.
+폰트 변경 원인의 정확한 귀속은 미확인이다.
+
+Editor 복구 기록
+처음 UI create_entity 호출은 RectTransform 누락으로 부분 실패했다. 반환된 잔여 객체를 검사하고 지원되는 UI 컴포넌트/컨트롤로 복구했다.
+신규 Expose가 재조회에도 나타나지 않아 지침에 따라 참조 설정을 중단했다.
+이후 씬 재로드가 관찰되어 모든 이전 instanceId를 폐기했고, 신규 필드가 나타난 새 ScriptObject를 확인했다.
+로드 후 사라진 미저장 추가 객체의 부재를 확인하고 한 번 재생성하여 참조 설정·read-back·Scene Save를 완료했다.
+

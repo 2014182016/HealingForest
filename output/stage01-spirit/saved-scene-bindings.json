@@ -1,0 +1,2856 @@
+{
+  "client": {
+    "entity": {
+      "name": "HF_KitchenRuntimeClient",
+      "instanceId": 1298660,
+      "kind": "client_script",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "HF_TestKitchen_Stage01/HF_KitchenRuntimeClient",
+      "type": "sg.ClientScriptObject",
+      "systemType": "GameFramework.Runtime.World.ClientScriptVo",
+      "isLuaBound": true
+    },
+    "variables": [
+      {
+        "key": "Server",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298654,
+          "name": "HF_KitchenRuntimeServer",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Label",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295640,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "InteractButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297730,
+          "name": "HF_Use_F",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ReadyButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "CancelButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296970,
+          "name": "HF_Cancel_T",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusSupplyA",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296758,
+          "name": "HF_WorldStatus_SupplyA",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusSupplyB",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296522,
+          "name": "HF_WorldStatus_SupplyB",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusPrep",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298066,
+          "name": "HF_WorldStatus_Prep",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusStove",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298546,
+          "name": "HF_WorldStatus_Stove",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusPlate",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298264,
+          "name": "HF_WorldStatus_Plate",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusPassNorth",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297532,
+          "name": "HF_WorldStatus_PassNorth",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusPassSouth",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297140,
+          "name": "HF_WorldStatus_PassSouth",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusTable1",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295508,
+          "name": "HF_WorldStatus_Table1",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusTable2",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297858,
+          "name": "HF_WorldStatus_Table2",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusTable3",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296808,
+          "name": "HF_WorldStatus_Table3",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusTable4",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296614,
+          "name": "HF_WorldStatus_Table4",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusWash",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295732,
+          "name": "HF_WorldStatus_Wash",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusTrash",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296268,
+          "name": "HF_WorldStatus_Trash",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusChair1",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296278,
+          "name": "HF_WorldStatus_Chair1",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusChair2",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296346,
+          "name": "HF_WorldStatus_Chair2",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusChair3",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298400,
+          "name": "HF_WorldStatus_Chair3",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StatusChair4",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295786,
+          "name": "HF_WorldStatus_Chair4",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "TimerLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297638,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "PromptLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297248,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "PromptRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297728,
+          "name": "HF_Use_F",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ReadyRoot",
+        "valueType": "GameFramework.Runtime.World.UIEntityVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "CancelRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296976,
+          "name": "HF_Cancel_T",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "GoldLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295546,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "FoodRaw",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297076,
+          "name": "HF_Model_StewRaw",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "FoodChopped",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297548,
+          "name": "HF_Model_StewChopped",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "FoodCooked",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298162,
+          "name": "HF_Model_StewCooked",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "FoodReady",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298416,
+          "name": "HF_Model_StewReady",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "FoodDirty",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296656,
+          "name": "HF_Model_DirtyPlate",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ActionGauge",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297934,
+          "name": "HF_ActionGauge",
+          "type": "UnityEngine.UI.Slider",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ActionGaugeRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297932,
+          "name": "HF_ActionGauge",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Presentation",
+        "valueType": "GameFramework.Runtime.World.ClientScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298672,
+          "name": "HF_KitchenPresentation",
+          "type": "GameFramework.Runtime.World.ClientScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "RecipeSelect",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298758,
+          "name": "HF_RecipeSelect",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "RecipeSelectLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297954,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "IngredientSelect",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296582,
+          "name": "HF_IngredientSelect",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "IngredientSelectLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298478,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "KitchenUse",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297218,
+          "name": "HF_KitchenUse",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "KitchenUseLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296784,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "KitchenTake",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "KitchenTakeLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "KitchenCancel",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295848,
+          "name": "HF_KitchenCancel",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "KitchenCancelLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296246,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "RecipeDetails",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296648,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Order2",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298288,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Order3",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297618,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Order4",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296290,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "MenuRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298764,
+          "name": "HF_RecipeSelect",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "IngredientRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296588,
+          "name": "HF_IngredientSelect",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CancelActionRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295852,
+          "name": "HF_KitchenCancel",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "PreviewRoot",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298222,
+          "name": "HF_IngredientPreview",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SuppliesRoot",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295932,
+          "name": "HF_IngredientDisplays",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CrateLibrary",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296318,
+          "name": "HF_CrateLibrary",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderIcon1",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295886,
+          "name": "HF_OrderIcon1",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderIcon2",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298302,
+          "name": "HF_OrderIcon1(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderIcon3",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296304,
+          "name": "HF_OrderIcon1(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderIcon4",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295524,
+          "name": "HF_OrderIcon1(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "IconStew",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35224,
+          "name": "hf_soup",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_soup.png"
+        }
+      },
+      {
+        "key": "IconSteak",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35704,
+          "name": "hf_fry",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_fry.png"
+        }
+      },
+      {
+        "key": "IconDessert",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35706,
+          "name": "hf_serve",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_serve.png"
+        }
+      },
+      {
+        "key": "IconBurger",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35708,
+          "name": "hf_bread",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_bread.png"
+        }
+      },
+      {
+        "key": "IconPizza",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35710,
+          "name": "hf_tomato",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_tomato.png"
+        }
+      },
+      {
+        "key": "ActionIcon",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296330,
+          "name": "HF_OrderIcon1(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ActionPickup",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35062,
+          "name": "hf_interact",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_interact.png"
+        }
+      },
+      {
+        "key": "ActionPlace",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35712,
+          "name": "hf_handoff",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_handoff.png"
+        }
+      },
+      {
+        "key": "ActionPrep",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35714,
+          "name": "hf_prep",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_prep.png"
+        }
+      },
+      {
+        "key": "ActionCook",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35716,
+          "name": "hf_cook",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_cook.png"
+        }
+      },
+      {
+        "key": "ActionFry",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35704,
+          "name": "hf_fry",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_fry.png"
+        }
+      },
+      {
+        "key": "ActionPlate",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35718,
+          "name": "hf_plate",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_plate.png"
+        }
+      },
+      {
+        "key": "ActionServe",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35706,
+          "name": "hf_serve",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_serve.png"
+        }
+      },
+      {
+        "key": "ActionWash",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35720,
+          "name": "hf_cleanup",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_cleanup.png"
+        }
+      },
+      {
+        "key": "ActionDiscard",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35198,
+          "name": "hf_close",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_close.png"
+        }
+      },
+      {
+        "key": "ActionWait",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 35722,
+          "name": "hf_timer",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_timer.png"
+        }
+      },
+      {
+        "key": "OrderRoot1",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297452,
+          "name": "HF_RecipeDetails",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderRoot2",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295998,
+          "name": "HF_RecipeDetails(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderRoot3",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296706,
+          "name": "HF_RecipeDetails(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderRoot4",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297580,
+          "name": "HF_RecipeDetails(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "WorkProgressRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295928,
+          "name": "HF_WorkProgress",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "WorkProgress",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295840,
+          "name": "HF_WorkBar",
+          "type": "UnityEngine.UI.Slider",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "WorkProgressLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295536,
+          "name": "Text (TMP)(Clone)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "WorkProgressFill",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296992,
+          "name": "Fill",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "HeatProgressRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298568,
+          "name": "HF_WorkProgress(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "HeatProgress",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298692,
+          "name": "HF_WorkBar",
+          "type": "UnityEngine.UI.Slider",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "HeatProgressLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295568,
+          "name": "Text (TMP)(Clone)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "HeatProgressFill",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297498,
+          "name": "Fill",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "WaitProgress1",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgress1Fill",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgressRoot1",
+        "valueType": "GameFramework.Runtime.World.UIEntityVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgress2",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgress2Fill",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgressRoot2",
+        "valueType": "GameFramework.Runtime.World.UIEntityVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgress3",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgress3Fill",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgressRoot3",
+        "valueType": "GameFramework.Runtime.World.UIEntityVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgress4",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgress4Fill",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "WaitProgressRoot4",
+        "valueType": "GameFramework.Runtime.World.UIEntityVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "null"
+        }
+      },
+      {
+        "key": "ShiftProgress",
+        "valueType": "UnityEngine.UI.Slider",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296232,
+          "name": "HF_WaitBar1(Clone)",
+          "type": "UnityEngine.UI.Slider",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ShiftProgressFill",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297886,
+          "name": "Fill",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderAtlas",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 34806,
+          "name": "hf_order_atlas",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/CompactOrders/hf_order_atlas.png"
+        }
+      },
+      {
+        "key": "OrderRing1",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296314,
+          "name": "HF_OrderCountdown1",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderRing2",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295748,
+          "name": "HF_OrderCountdown1(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderRing3",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295912,
+          "name": "HF_OrderCountdown1(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderRing4",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296106,
+          "name": "HF_OrderCountdown1(Clone)",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderRingAtlas",
+        "valueType": "UnityEngine.Texture2D",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 34940,
+          "name": "hf_order_ring",
+          "type": "UnityEngine.Texture2D",
+          "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/CompactOrders/hf_order_ring.png"
+        }
+      },
+      {
+        "key": "MissionRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297014,
+          "name": "HF_C2MissionHUD",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "MissionLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298710,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "MissionButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295688,
+          "name": "HF_C2MissionAction",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "MissionButtonLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297518,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "MissionActionRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295694,
+          "name": "HF_C2MissionAction",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStartRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295682,
+          "name": "HF_DevStart",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStartButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295676,
+          "name": "HF_DevStart",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStartLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296846,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevRoleRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296884,
+          "name": "HF_DevRole",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevRoleButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296878,
+          "name": "HF_DevRole",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevRoleLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297608,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevTimeRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298610,
+          "name": "HF_DevTime",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevTimeButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298604,
+          "name": "HF_DevTime",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevTimeLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296800,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAdvanceRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297072,
+          "name": "HF_DevAdvance",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAdvanceButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297066,
+          "name": "HF_DevAdvance",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAdvanceLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296638,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritToggleRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296936,
+          "name": "HF_SpiritToggle",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritToggleButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296930,
+          "name": "HF_SpiritToggle",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritToggleLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296384,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritLeftRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298140,
+          "name": "HF_SpiritLeft",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritLeftButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298134,
+          "name": "HF_SpiritLeft",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritLeftLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297412,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritRightRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297758,
+          "name": "HF_SpiritRight",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritRightButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297752,
+          "name": "HF_SpiritRight",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritRightLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298170,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritPeakRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296694,
+          "name": "HF_SpiritPeak",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritPeakButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296688,
+          "name": "HF_SpiritPeak",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SpiritPeakLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297336,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevWarpRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298122,
+          "name": "HF_DevWarp",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevWarpButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298116,
+          "name": "HF_DevWarp",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevWarpLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295650,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevDishRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296342,
+          "name": "HF_DevDish",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevDishButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296336,
+          "name": "HF_DevDish",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevDishLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297132,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAssistRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298800,
+          "name": "HF_DevAssist",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAssistButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298794,
+          "name": "HF_DevAssist",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevAssistLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297000,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevFreezeRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298622,
+          "name": "HF_DevFreeze",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevFreezeButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298616,
+          "name": "HF_DevFreeze",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevFreezeLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296210,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStepRoot",
+        "valueType": "GameFramework.Runtime.World.UIGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297844,
+          "name": "HF_DevStep",
+          "type": "GameFramework.Runtime.World.UIGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStepButton",
+        "valueType": "UnityEngine.UI.Button",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297838,
+          "name": "HF_DevStep",
+          "type": "UnityEngine.UI.Button",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "DevStepLabel",
+        "valueType": "TMPro.TextMeshProUGUI",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296168,
+          "name": "Text (TMP)",
+          "type": "TMPro.TextMeshProUGUI",
+          "assetPath": null
+        }
+      }
+    ]
+  },
+  "server": {
+    "entity": {
+      "name": "HF_KitchenRuntimeServer",
+      "instanceId": 1298654,
+      "kind": "server_script",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "hierarchyPath": "HF_TestKitchen_Stage01/HF_KitchenRuntimeServer",
+      "type": "sg.ServerScriptObject",
+      "systemType": "GameFramework.Runtime.World.ServerScriptVo",
+      "isLuaBound": true
+    },
+    "variables": [
+      {
+        "key": "Client",
+        "valueType": "GameFramework.Runtime.World.ClientScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298660,
+          "name": "HF_KitchenRuntimeClient",
+          "type": "GameFramework.Runtime.World.ClientScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "FrameworkSupportFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295658,
+          "name": "HF_Server_FrameworkSupport",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "GameClockFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296982,
+          "name": "HF_Server_GameClock",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StateStoreFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297630,
+          "name": "HF_Server_StateStore",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CommandLedgerFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295796,
+          "name": "HF_Server_CommandLedger",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ActionPolicyFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297426,
+          "name": "HF_Server_ActionPolicy",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ActionTaskServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297388,
+          "name": "HF_Server_ActionTaskService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "GameSessionFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296154,
+          "name": "HF_Server_GameSession",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "WorldAdapterFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296456,
+          "name": "HF_Server_WorldAdapter",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CommandGatewayFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297234,
+          "name": "HF_Server_CommandGateway",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CookingServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297256,
+          "name": "HF_Server_CookingService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ServingServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298374,
+          "name": "HF_Server_ServingService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "InventoryServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297674,
+          "name": "HF_Server_InventoryService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SupplyA",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297658,
+          "name": "HF_Display_SupplyA",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SupplyB",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297124,
+          "name": "HF_Display_SupplyB",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Prep",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297094,
+          "name": "CraftingTable",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Stove",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298252,
+          "name": "Stove",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Plate",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296916,
+          "name": "CraftingTable",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "PassNorth",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296138,
+          "name": "CraftingTable",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "PassSouth",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295962,
+          "name": "CraftingTable",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Table1",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297228,
+          "name": "Table_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Table2",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296042,
+          "name": "Table_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Table3",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298526,
+          "name": "Table_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Table4",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296002,
+          "name": "Table_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Wash",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297928,
+          "name": "CraftingTable",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Trash",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297420,
+          "name": "Barrel_Oak",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Chair1",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295986,
+          "name": "Chair_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Chair2",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295612,
+          "name": "Chair_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Chair3",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298430,
+          "name": "Chair_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Chair4",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298556,
+          "name": "Chair_Dining",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "RecipeGoldJson",
+        "valueType": "System.String",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "string",
+          "stringValue": "{\"VegetableSoup\":100}"
+        }
+      },
+      {
+        "key": "RecipeDataFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296070,
+          "name": "HF_Server_RecipeData",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StageDataFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296008,
+          "name": "HF_Server_StageData",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StageId",
+        "valueType": "System.String",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "string",
+          "stringValue": "1"
+        }
+      },
+      {
+        "key": "StageVariant",
+        "valueType": "System.String",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "string",
+          "stringValue": ""
+        }
+      },
+      {
+        "key": "SupplyC",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297794,
+          "name": "HF_Display_SupplyC",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SupplyD",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297978,
+          "name": "HF_Display_SupplyD",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SupplyE",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1295478,
+          "name": "HF_Display_SupplyE",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SupplyF",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296112,
+          "name": "HF_Display_SupplyF",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SupplyG",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297906,
+          "name": "HF_Display_SupplyG",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "OrderSchedulerFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298750,
+          "name": "HF_Server_OrderScheduler",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CustomerBehaviorFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298636,
+          "name": "HF_Server_CustomerBehavior",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "SupplyLayoutRoot",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298222,
+          "name": "HF_IngredientPreview",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CustomerEntrance",
+        "valueType": "GameFramework.Runtime.World.WorldGameObjectVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297312,
+          "name": "HF_CustomerEntrance",
+          "type": "GameFramework.Runtime.World.WorldGameObjectVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CustomerInterval",
+        "valueType": "System.Single",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "float",
+          "numberValue": 30
+        }
+      },
+      {
+        "key": "CustomerPatience",
+        "valueType": "System.Single",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "float",
+          "numberValue": 90
+        }
+      },
+      {
+        "key": "CustomerTimeoutGold",
+        "valueType": "System.Int32",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "int",
+          "integerValue": 30
+        }
+      },
+      {
+        "key": "EnableFoodMission",
+        "valueType": "System.Int32",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "int",
+          "integerValue": 1
+        }
+      },
+      {
+        "key": "FoodMissionRuleFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1298036,
+          "name": "HF_FoodMissionRule",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "MissionConditionReaderFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296364,
+          "name": "HF_MissionConditionReader",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "MissionDirectorFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296478,
+          "name": "HF_MissionDirector",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "ResultEvaluatorFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297996,
+          "name": "HF_ResultEvaluator",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Stage01FoodMissionFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297204,
+          "name": "HF_Stage01FoodMission",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "EnableDevelopmentTools",
+        "valueType": "System.Int32",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "int",
+          "integerValue": 1
+        }
+      },
+      {
+        "key": "EvidenceServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1297824,
+          "name": "HF_Server_EvidenceService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CleanupServiceFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 1296118,
+          "name": "HF_Server_CleanupService",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      }
+    ]
+  }
+}

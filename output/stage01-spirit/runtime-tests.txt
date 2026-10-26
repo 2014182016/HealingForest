@@ -1,0 +1,46 @@
+Isolated runtime: Lua 5.3
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS runtime stage 1 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 2 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 3 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 4 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 5 boot, RPC snapshots, physical supplies and HUD
+PASS runtime stage 6 boot, RPC snapshots, physical supplies and HUD
+PASS order icons stay visible on suspension and hide safely outside active play
+PASS burger full client inputs, automatic heat, assembly, handoff, reward and wash
+PASS pizza actual client combines raw toppings and oven continues while far away
+PASS world task cancellation through client resumes same item and ignores duplicate retry
+PASS closing processes earlier heat deadlines and cancels heat exactly at closing
+PASS automatic work is cancelled on disconnect without consuming ingredients
+PASS inventory reports held recipe and action controls stay separate
+PASS remote physical display pickup is rejected and changes no inventory
+PASS both clients render both carried items even without remote account IDs
+PASS missing remote Character uses server pose and recovers without duplicate visual
+PASS floor drop, teammate pickup and retries keep one item identity
+PASS distant and stale floor pickup reject without cloning or removing item
+PASS outside floor drop preserves held food and ongoing cooking is not bypassed
+PASS raw supply swap is atomic, duplicate-safe and same ingredient is unchanged
+PASS supply preserves partially prepared, cooked and ready food
+PASS scheduled arrivals cap active orders, defer without timers and cancel after cutoff
+PASS customer timeout exits and frees table; pause advances neither visits nor patience
+PASS target is public on entry for both clients without observation or confirmation
+PASS both roles cook, poison and serve the target; eating delay and replay are authoritative
+PASS poison preparation cancels and resumes the same item and attempt
+PASS shared pass is optional and duplicate pickup never duplicates mission plate
+PASS wrong table, inspector, distance and stale epoch never consume the poisoned dish
+PASS discard resets mission attempt and replay cannot resurrect the dish
+PASS performance requires empty hands and range, owns an actor, charges and validates lane/peak
+PASS climax attracts observers and masks removal sound without compulsory role handoff
+PASS an unmasked sound creates a recovery window; moving spirit prevents the pending suspicion
+PASS unanswered noise raises suspicion once; later performance never erases confirmed suspicion
+PASS seeing the removal raises suspicion even during a masking climax
+PASS blocked line of sight prevents both audience attraction and visual witnesses
+PASS shared cleanup is exclusive, resumable and required for final success
+PASS a replacement customer at the former target table accepts ordinary food after cleanup
+PASS a mission left unfinished expires at 280 and cannot succeed at closing
+PASS cleanup completing at the 300-second boundary cannot retroactively succeed
+PASS development controls require opt-in and a single real player
+PASS solo HUD supplies a plain dish, pauses, steps, assists, switches roles and completes the real mission
+PASS role switching preserves inventories, cancels task, and rejects old-epoch commands
+PASS development time commands deduplicate and a second real join aborts solo safely
+RESULT 43 passed, 0 failed

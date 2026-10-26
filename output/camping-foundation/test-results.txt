@@ -1,0 +1,19 @@
+Isolated runtime: Lua 5.3
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS Restaurant and personal ownership stay separate
+PASS Personal ingredients never auto-share
+PASS Drafts do not alias tables or claim saved state
+PASS Invalid identities and non-integral epochs rejected
+PASS One owner can receive cooperative permissions
+PASS Visitors can farm cook serve deposit propose and donate
+PASS Visitor cannot manage by spoofing owner or role
+PASS Owner management permission and unknown action denial
+PASS Restaurant mismatch and disconnected member rejected
+PASS Envelope key stable and bound to authenticated participant
+PASS Other restaurant session day and stale epoch rejected
+PASS Missing version envelope and actor spoof rejected
+PASS Work state separate from transient input attempt
+PASS Recipe yields and portions use camping design
+PASS Unimplemented ports never claim save or reward success
+PASS Client starts blocked without snapshot and has isolated pending
+RESULT 16 passed, 0 failed

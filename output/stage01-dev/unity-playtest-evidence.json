@@ -1,0 +1,603 @@
+{
+  "date": "2026-10-24",
+  "mode": "Unity Editor local server_with_client",
+  "launcherCount": 0,
+  "useLastUgc": false,
+  "finalResultObservedInHUD": {
+    "stageTime": 300,
+    "outcome": "Success",
+    "reason": "BUSINESS_CLOSED",
+    "developmentTest": true,
+    "missionState": "Closed (임무 완료)",
+    "evidenceCleared": 1,
+    "evidenceTotal": 1,
+    "stateRevision": 17193
+  },
+  "scope": "One actual connection; logical P1/P2 developer role switch. Temporary Character.Teleport waypoint adapter and one-shot execution input helper used for runtime automation; removed after test. No server validation, confirmation expiry, recipe, or result rules bypassed.",
+  "console": {
+    "source": "unity_console_snapshot",
+    "count": 126,
+    "truncated": false,
+    "logs": [
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #24.0 Completed · 개발 시간 이동 · 300.0초 revision=17193.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #24.0 DevJumpTime duplicate=false Completed 개발 시간 이동 · 300.0초 revision=17186->17193 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #23.0 Completed · 개발 시간 이동 · 210.0초 revision=16547.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #23.0 DevJumpTime duplicate=false Completed 개발 시간 이동 · 210.0초 revision=16543->16547 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #22.0 Started · 증거 정리 시작 revision=14982.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #22.0 Cleanup duplicate=false Started 증거 정리 시작 revision=14981->14982 items=1 locks=1 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #21.0 Completed · 임무 실행 완료 · 증거 정리 대기 revision=14304.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #21.0 ExecuteMission duplicate=false Completed 임무 실행 완료 · 증거 정리 대기 revision=14303->14304 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #20.0 Completed · 대상 확인: 오인 실행은 즉시 실패합니다. 다시 눌러 실행하세요. revision=14215.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #20.0 ConfirmMission duplicate=false Completed 대상 확인: 오인 실행은 즉시 실패합니다. 다시 눌러 실행하세요. revision=14214->14215 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #19.0 Completed · 손님 단서 공유 완료 revision=13401.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #19.0 Observe duplicate=false Completed 손님 단서 공유 완료 revision=13400->13401 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #18.0 Completed · QA 이동 · Table2 revision=12795.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #18.0 DevTestMove duplicate=false Completed QA 이동 · Table2 revision=12795->12795 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #17.0 Completed · 손님 단서 공유 완료 revision=12218.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #17.0 Observe duplicate=false Completed 손님 단서 공유 완료 revision=12217->12218 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #16.0 Completed · QA 이동 · Table1 revision=11350.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #16.0 DevTestMove duplicate=false Completed QA 이동 · Table1 revision=11350->11350 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #15.0 Completed ·  revision=10727.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #15.0 Pickup duplicate=false Completed  revision=10726->10727 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #14.0 DevSwitchP2 duplicate=false Completed 개발 역할 전환 · 소지품은 역할별 유지 revision=10117->10118 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #13.0 Completed ·  revision=9551.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #13.0 Drop duplicate=false Completed  revision=9550->9551 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #12.0 Completed · QA 이동 · PassNorth revision=8961.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #12.0 DevTestMove duplicate=false Completed QA 이동 · PassNorth revision=8961->8961 items=1 locks=0 P1:Ready,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #11.0 Started · 임무 장식 시작 revision=8261.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #11.0 PrepareMission duplicate=false Started 임무 장식 시작 revision=8260->8261 items=1 locks=3 P1:Ready,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #10.0 Completed · 개발 시간 이동 · 90.0초 revision=7407.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #10.0 DevJumpTime duplicate=false Completed 개발 시간 이동 · 90.0초 revision=7406->7407 items=1 locks=0 P1:Ready,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #9.0 Completed ·  revision=6746.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #9.0 Pickup duplicate=false Completed  revision=6745->6746 items=1 locks=0 P1:Ready,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #8.0 Started · 작업 시작 revision=6144.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #8.0 Drop duplicate=false Started 작업 시작 revision=6143->6144 items=1 locks=2 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #7.0 Completed · QA 이동 · Plate revision=5236.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #7.0 DevTestMove duplicate=false Completed QA 이동 · Plate revision=5236->5236 items=1 locks=0 P1:Chopped,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #6.0 Completed ·  revision=4591.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #6.0 Pickup duplicate=false Completed  revision=4590->4591 items=1 locks=0 P1:Chopped,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #5.0 Started · 작업 시작 revision=3247.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #5.0 Drop duplicate=false Started 작업 시작 revision=3246->3247 items=1 locks=2 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #4.0 Completed · QA 이동 · Prep revision=2284.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #4.0 DevTestMove duplicate=false Completed QA 이동 · Prep revision=2284->2284 items=1 locks=0 P1:Raw,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #3.0 Completed ·  revision=1491.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #3.0 Pickup duplicate=false Completed  revision=1490->1491 items=1 locks=0 P1:Raw,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.CreatorHub : System / [MATCH_FINISH] room-match-finish"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : FinishMatch / Room(WaitingPlayerJoin/True)/room-match-finish"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #2.0 Completed · QA 이동 · SupplyC revision=715.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #2.0 DevTestMove duplicate=false Completed QA 이동 · SupplyC revision=715->715 items=0 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #1.0 Completed · 개발용 혼자 테스트 시작 · P1 revision=5.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #1.0 DevStartSolo duplicate=false Completed 개발용 혼자 테스트 시작 · P1 revision=4->5 items=0 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[KitchenTestCamera][HF Kitchen] camera topView=true live=true distance=17.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : RaiseCreateCharacterEvent / character-create/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.CreatorHub : System / [CHARACTER_CREATE] character-create/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : RaiseCreateCharacterEvent / character-create/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : PlayerReady / player-ready/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.CreatorHub : System / [PLAYER_READY] player-ready/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : PlayerReady / player-ready/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.CreatorHub : System / [PLAYER_JOIN] player-join/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnClientJoined / player-join/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnServerGameStartMessageReceived / user-game-ready/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] PASS Suspicion 100 outranks closing success "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] PASS Closed mission succeeds only at closing "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] PASS Unfinished cleanup fails at close "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] PASS Paused clock stays fixed; 300 seconds closes actions "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] PASS Rejected transaction does not leak state "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] PASS Shared cooking; P1-only mission preparation "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] PASS Two ready players required "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[LocalTest_Runner][HF Kitchen] LOCAL LOGIC CHECKS: 7 passed / 0 failed. Network and station interactions are not tested."
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[ItemUseSystem]Error, Failed to find InventoryManager"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[InputController_C]platform key mobile"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[ControlButtonUIScript]Start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[Script]Start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-game-ready"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-terrain-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-terrain-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-scene-objects-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-scene-objects-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-network-scene-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-network-scene-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-scene-load-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-scene-load-start/Base"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-game-state-sync-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-game-state-sync-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-framework-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnServerClientCharacterInfo / user-info/1/CCLHoney049)"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Lua : 18:21:14.122-21: LuaState start, "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Lua : 18:21:14.121-21: Register GameFramework Lua types cost time: 0.004626274, "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Lua : 18:21:14.113-21: lua version:503, "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-framework-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-asset-load-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-asset-load-start/C:\\Users\\user\\Documents\\GitHub\\HealingForest\\Bundles\\V_GFUser_StandaloneWindows64W.unity3d"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.CreatorHub : System / [MATCH_START] room-match-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : StartWaitingEnter / Room(WaitingPlayerEnter/False)/room-match-start/20/20"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.CreatorHub : System / [PLAYER_ENTER] player-enter/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnClientEntered / player-enter/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnServerEnterGameZoneMessageInternal / user-enter-zone/1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnServerAuthenticated / user-login-success/1/127.0.0.xxx"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnServerConnectInternal / user-connect/-1"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-network-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.CreatorHub : System / [ROOM_START] room-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : FrameworkStart / Room(None/False)/room-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-game-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-terrain-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-terrain-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-scene-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-network-scene-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-scene-load-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-scene-load-start/Base"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-framework-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Lua : 18:21:13.360-12: LuaState start, "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Lua : 18:21:13.351-12: Register GameFramework Lua types cost time: 0.07482815, "
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Lua : 18:21:13.235-12: lua version:503, "
+      },
+      {
+        "level": "Warning",
+        "message": "Couldn't create a Convex Mesh from source mesh \"Round_Bush_S\" within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh."
+      },
+      {
+        "level": "Warning",
+        "message": "Couldn't create a Convex Mesh from source mesh \"GlowMushroom_Bl\" within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh."
+      },
+      {
+        "level": "Warning",
+        "message": "Couldn't create a Convex Mesh from source mesh \"Oak_Barrel\" within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh."
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-framework-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-asset-load-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-asset-load-start/C:\\Users\\user\\Documents\\GitHub\\HealingForest\\Bundles\\V_GFUser_StandaloneWindows64W.unity3d"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-init-complete"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : OnStateChanged / zone-init-network-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Force : UpdateInitializeFlow / zone-init-start"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Unity : Launcher version: 0.23.0, build on: 202609301403142"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Unity : ZoneManager awakening"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Unity :  VulcanusPlayer Initialize Host"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Unity : Handler initialized"
+      }
+    ]
+  },
+  "errors": {
+    "source": "unity_console_snapshot",
+    "count": 0,
+    "truncated": false,
+    "logs": []
+  },
+  "postRemovalSmokeErrors": {
+    "source": "unity_console_snapshot",
+    "count": 0,
+    "truncated": false,
+    "logs": []
+  },
+  "finalPlayState": {
+    "isPlaying": false,
+    "isPaused": false,
+    "isCompiling": false,
+    "isUpdating": false,
+    "isPlayingOrWillChangePlaymode": false
+  },
+  "finalScene": {
+    "activeScene": {
+      "name": "Base",
+      "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "isLoaded": true,
+      "isDirty": false,
+      "isActive": true
+    },
+    "loadedScenes": [
+      {
+        "name": "Base",
+        "path": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+        "isLoaded": true,
+        "isDirty": false
+      }
+    ]
+  },
+  "finalSources": {
+    "server": "5a6590122c3c81ea4b6a8f22f5bcf4bc39be196bb888dba5c69f4aaccd97ced4",
+    "client": "0fb94e59e13145e5d0b6cb6e7784fe012314db8bf523cbd37ac7bd1a3c5a2bed",
+    "presentation": "fe7fe9d715bca0eb123dd2f1cf93a3515a78310b296e3c9f3e2f47bb8a29662a"
+  },
+  "qaRemoved": true,
+  "serverRestoredToPreTestHash": true,
+  "isolatedRegression": {
+    "suite": "KitchenRuntimeTests",
+    "passed": 41,
+    "failed": 0,
+    "engine": "Lua 5.3 with fake engine/RPC",
+    "sourceHashes": {
+      "Core/GameClock.lua": "4458104cbf433b484ffdb6511c8b8a8cb0fd65a0c90bb2457a38e9b9a7b64850",
+      "Core/FrameworkSupport.lua": "327dd65975d4f663ce4145865fb6757bca2a6567b59914d8b56d0f34ef69a715",
+      "Data/StageData.lua": "44f5ce9dfd4178a2b4f57b8b3bf23b3e9f78391aa1ed37ffd39e0e2b886b93c9",
+      "AI/WorldAdapter.lua": "0eb3ce09629dfaa6e86b5c202c2b2f00dd04f5c6b89071e9ceaf6d2b2ff28c0e",
+      "Network/StateStore.lua": "90c7dad09ff15748e275b94726e792e813542abdd77fa04c8771153caae38626",
+      "Player/ActionPolicy.lua": "497287aff0cc034cb57ef4e00e69a50ed1b2dd853cd7250a5222d6b560789271",
+      "Network/CommandGateway.lua": "1f06a1a29d030a5f7ea4cc3fa653e1b9c870d6353154574b3ff028627933a076",
+      "Cooking/CookingService.lua": "393eeaeb45c4ee5e6c333e7d1d71baa491c1598d19ffcee537b394c429e00f90",
+      "Core/GameSession.lua": "8c471e9b53a615b5bed9fd8bba74582f38e49569cb2e7c18932246081ab67398",
+      "AI/CustomerBehavior.lua": "aac7148542de8796374b09fe597432602b18ea515a7756e46d914d20c10671b4",
+      "Mission/MissionDirector.lua": "704bbf9be11805a9704fe05b844e4fabc212af7ea07dd54417ef6f827a126f96",
+      "Evidence/CleanupService.lua": "2a18d3ce5b4d0c28acb73bf92421cfddf287389e62a90b521b6a8011375b64f5",
+      "Mission/MissionConditionReader.lua": "af03ea452ba05f6fab484f0210ec3baa57391974a041102feacc9a10c76f4cbc",
+      "Player/InventoryService.lua": "c29abdaca64de1bc696d5fc8b022c993172fdef89b40f5c025651bedd0f04d82",
+      "Tests/KitchenRuntimeTests.lua": "9e3aec468af6dce548971c7205421db70efb3b01a26d3b7b39ae735f87b4f4a5",
+      "Cooking/OrderScheduler.lua": "8c6862ea4b4633b3644a7926be39b736c69cc44afd07249082584e2fa6e3c593",
+      "Cooking/ServingService.lua": "094f62d848d6aaa4a295feba23e38a6a130ab8ce60ae3909054b1d14673c329c",
+      "Evidence/EvidenceService.lua": "7a5e6e32eac2408ce8fe75e52289f7fb455b3072cc477f9b23fb36827a4e7d83",
+      "Network/CommandLedger.lua": "078b45f15fe866f9c2b9c44666e3a8a8e9d56e969ac9205ed69f7a5624090064",
+      "Network/ActionTaskService.lua": "bbe9d9be6b506be63f98069dd51529e309a4378374afdb047b69f4bda13a72e9",
+      "Mission/FoodMissionRule.lua": "808c5f194ca5d152605af8410ba00d1ff7acc692d35cf6e9d4f1b0c655e2ffbf",
+      "Data/RecipeData.lua": "8362c635dd36e5891ef7b2f1f50134ce1ffa41a185ffa3b7a7287c3ce4085b9d",
+      "Core/ResultEvaluator.lua": "991a5f7c5bd04a1284de30e8acd5befcd1576119495d31b5894c45fd6a833ed2",
+      "Mission/Stage01FoodMission.lua": "3e114ecf178ba1bfc2c373eb67aaff8e75291550bbbf892faca87ed4a5c8cffc"
+    }
+  }
+}

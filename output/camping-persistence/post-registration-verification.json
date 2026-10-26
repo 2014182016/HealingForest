@@ -1,0 +1,939 @@
+{
+  "date": "2026-10-26",
+  "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+  "registration": {
+    "requestedTitle": "healingforest",
+    "performedBy": "user",
+    "projectId": "um01m5w4w06wj12",
+    "evidence": "Unity Data > Project: screenshot visual read 2026-10-26",
+    "titleVerifiedInHub": false
+  },
+  "previousEvidence": "verification.json: pre-registration HTTP 403; retained as historical evidence",
+  "runtime": {
+    "mode": "server_with_client",
+    "additionalLaunchers": 0,
+    "useLastUgc": false,
+    "userId": "250705589",
+    "initialCreate": {
+      "startedAtUtc": "2026-10-26T13:03:38.222Z",
+      "playResult": {
+        "requestedNetworkMode": "server_with_client",
+        "luaDebugTarget": "none",
+        "useLastUgc": false,
+        "launcherCount": 0,
+        "isPlaying": false,
+        "isPaused": false,
+        "isCompiling": false,
+        "isUpdating": false,
+        "isPlayingOrWillChangePlaymode": false
+      },
+      "logs": {
+        "source": "unity_console_snapshot",
+        "count": 72,
+        "truncated": false,
+        "logs": [
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRClientBootstrap][CRPERSIST] CLIENT_STATUS Ready nil"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READY user=250705589 restaurantCreated=true playerCreated=true"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] CREATE_CONFIRMED cr_player_v1/player_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] CREATE_REQUEST cr_player_v1/player_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READ cr_player_v1/player_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] CREATE_CONFIRMED cr_restaurant_v1/restaurant_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] CREATE_REQUEST cr_restaurant_v1/restaurant_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READ cr_restaurant_v1/restaurant_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : RaiseCreateCharacterEvent / character-create/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [CHARACTER_CREATE] character-create/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : RaiseCreateCharacterEvent / character-create/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : PlayerReady / player-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [PLAYER_READY] player-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : PlayerReady / player-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [PLAYER_JOIN] player-join/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnClientJoined / player-join/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerGameStartMessageReceived / user-game-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[ControlButtonUIScript]Start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[Script]Start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-game-ready"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-terrain-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-terrain-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-scene-objects-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-scene-objects-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-network-scene-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-scene-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-scene-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-scene-load-start/CampingRestaurant"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-game-state-sync-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-game-state-sync-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-framework-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerClientCharacterInfo / user-info/1/CCLHoney049)"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:04:20.540-204: LuaState start, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:04:20.539-204: Register GameFramework Lua types cost time: 0.005412102, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:04:20.531-204: lua version:503, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-framework-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-asset-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-asset-load-start/C:\\Users\\user\\Documents\\GitHub\\HealingForest\\Bundles\\V_GFUser_StandaloneWindows64W.unity3d"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [MATCH_START] room-match-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : StartWaitingEnter / Room(WaitingPlayerEnter/False)/room-match-start/20/20"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [PLAYER_ENTER] player-enter/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnClientEntered / player-enter/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerEnterGameZoneMessageInternal / user-enter-zone/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerAuthenticated / user-login-success/1/127.0.0.xxx"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerConnectInternal / user-connect/-1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] SERVER_STARTED create=true"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [ROOM_START] room-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : FrameworkStart / Room(None/False)/room-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-game-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-terrain-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-terrain-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-scene-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-scene-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-scene-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-scene-load-start/CampingRestaurant"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-framework-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:04:19.938-193: LuaState start, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:04:19.929-193: Register GameFramework Lua types cost time: 0.08516979, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:04:19.795-193: lua version:503, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-framework-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-asset-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-asset-load-start/C:\\Users\\user\\Documents\\GitHub\\HealingForest\\Bundles\\V_GFUser_StandaloneWindows64W.unity3d"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity : Launcher version: 0.23.0, build on: 202609301403142"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity : ZoneManager awakening"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity :  VulcanusPlayer Initialize Host"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity : Handler initialized"
+          }
+        ]
+      },
+      "consoleErrors": {
+        "source": "unity_console_snapshot",
+        "count": 0,
+        "truncated": false,
+        "logs": []
+      },
+      "observedUi": "나만의 식당이 준비되었습니다. 식당 매출: 0.0 개인 지갑: 0.0",
+      "restaurantCreated": true,
+      "playerCreated": true
+    },
+    "freshReadOnlyRun": {
+      "startedAtUtc": "2026-10-26T13:05:12.718Z",
+      "playResult": {
+        "requestedNetworkMode": "server_with_client",
+        "luaDebugTarget": "none",
+        "useLastUgc": false,
+        "launcherCount": 0,
+        "isPlaying": false,
+        "isPaused": false,
+        "isCompiling": false,
+        "isUpdating": false,
+        "isPlayingOrWillChangePlaymode": false
+      },
+      "logs": {
+        "source": "unity_console_snapshot",
+        "count": 68,
+        "truncated": false,
+        "logs": [
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRClientBootstrap][CRPERSIST] CLIENT_STATUS Ready nil"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READY user=250705589 restaurantCreated=false playerCreated=false"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READ cr_player_v1/player_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] READ cr_restaurant_v1/restaurant_250705589"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : RaiseCreateCharacterEvent / character-create/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [CHARACTER_CREATE] character-create/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : RaiseCreateCharacterEvent / character-create/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : PlayerReady / player-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [PLAYER_READY] player-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : PlayerReady / player-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [PLAYER_JOIN] player-join/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnClientJoined / player-join/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerGameStartMessageReceived / user-game-ready/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[ControlButtonUIScript]Start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[Script]Start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-game-ready"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-terrain-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-terrain-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-scene-objects-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-scene-objects-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : CompleteNetworkSceneInitializeImmediately / zone-init-network-scene-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-scene-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-scene-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-scene-load-start/CampingRestaurant"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-game-state-sync-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-game-state-sync-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-framework-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerClientCharacterInfo / user-info/1/CCLHoney049)"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:05:44.839-191: LuaState start, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:05:44.838-191: Register GameFramework Lua types cost time: 0.004242897, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:05:44.832-191: lua version:503, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-framework-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-asset-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-asset-load-start/C:\\Users\\user\\Documents\\GitHub\\HealingForest\\Bundles\\V_GFUser_StandaloneWindows64W.unity3d"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [MATCH_START] room-match-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : StartWaitingEnter / Room(WaitingPlayerEnter/False)/room-match-start/20/20"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [PLAYER_ENTER] player-enter/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnClientEntered / player-enter/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerEnterGameZoneMessageInternal / user-enter-zone/1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerAuthenticated / user-login-success/1/127.0.0.xxx"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnServerConnectInternal / user-connect/-1"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[CRServerBootstrap][CRPERSIST] SERVER_STARTED create=false"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.CreatorHub : System / [ROOM_START] room-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : FrameworkStart / Room(None/False)/room-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-game-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-terrain-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-terrain-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-scene-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-scene-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-scene-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-scene-load-start/CampingRestaurant"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-framework-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:05:44.224-180: LuaState start, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:05:44.212-180: Register GameFramework Lua types cost time: 0.1012764, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Lua : 22:05:44.55-180: lua version:503, "
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-framework-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-asset-load-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-asset-load-start/C:\\Users\\user\\Documents\\GitHub\\HealingForest\\Bundles\\V_GFUser_StandaloneWindows64W.unity3d"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-network-init-complete"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : OnStateChanged / zone-init-network-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Force : UpdateInitializeFlow / zone-init-start"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity : Launcher version: 0.23.0, build on: 202609301403142"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity : ZoneManager awakening"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity :  VulcanusPlayer Initialize Host"
+          },
+          {
+            "level": "Log",
+            "message": "VLog.Unity : Handler initialized"
+          }
+        ]
+      },
+      "consoleErrors": {
+        "source": "unity_console_snapshot",
+        "count": 0,
+        "truncated": false,
+        "logs": []
+      },
+      "allowInitialCreate": false,
+      "restaurantCreated": false,
+      "playerCreated": false,
+      "createRequestCount": 0,
+      "observedUi": "내 식당을 다시 불러왔습니다. 식당 매출: 0.0 개인 지갑: 0.0"
+    }
+  },
+  "verifiedSourceHashes": {
+    "CRServerBootstrap": "3b8cc53fb3bf2a66b0c23db242c0f4b6227a11ae555ee08ea9777576a49b6041",
+    "CRClientBootstrap": "81beb69fd97d56e96616ee8d26640cc49d4d40b2c498ff499bb690bfd511cd13",
+    "CRProfileRecords": "9d8792e2058374d5a4c5f1461cc71eb2afd19c25db8c260f156e97cf41e4243e",
+    "CRProfileGateway": "c55e1ac0a8d77797ccf3570ea43c0d62f5a774c5d02c105fc428300ae7511442",
+    "CRProfileRepository": "55db21b6f19c5d2c7cc334e18c1ca9dc5f35f7832089af4ac49e7690294904a3"
+  },
+  "panelVisualVerification": "Top anchored status panel legible and separated from character nameplate in both 16:9 Editor Game views. Mobile not verified.",
+  "finalServerBindings": {
+    "entity": {
+      "name": "CRServerBootstrap",
+      "instanceId": 266372,
+      "kind": "server_script",
+      "activeSelf": true,
+      "scenePath": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "hierarchyPath": "CR_Foundation/CR_Server/CRServerBootstrap",
+      "type": "sg.ServerScriptObject",
+      "systemType": "GameFramework.Runtime.World.ServerScriptVo",
+      "isLuaBound": true
+    },
+    "variables": [
+      {
+        "key": "CRDataRulesFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266322,
+          "name": "CRDataRules",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRRestaurantStateFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266510,
+          "name": "CRRestaurantState",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRPlayerStateFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266498,
+          "name": "CRPlayerState",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRVisitSessionStateFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266392,
+          "name": "CRVisitSessionState",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRWorkStateFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266354,
+          "name": "CRWorkState",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRActionPolicyFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266386,
+          "name": "CRActionPolicy",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRRecipeCatalogFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266362,
+          "name": "CRRecipeCatalog",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRCommandGuardFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266408,
+          "name": "CRCommandGuard",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRServicePortsFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266380,
+          "name": "CRServicePorts",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "InventoryProvider",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266464,
+          "name": "InventoryManagerServer",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "StorageProvider",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266328,
+          "name": "Datastore_S",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "Client",
+        "valueType": "GameFramework.Runtime.World.ClientScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266454,
+          "name": "CRClientBootstrap",
+          "type": "GameFramework.Runtime.World.ClientScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRProfileRecordsFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266310,
+          "name": "CRProfileRecords",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRProfileGatewayFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266368,
+          "name": "CRProfileGateway",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "CRProfileRepositoryFactory",
+        "valueType": "GameFramework.Runtime.World.ServerScriptVo",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "object",
+          "instanceId": 266504,
+          "name": "CRProfileRepository",
+          "type": "GameFramework.Runtime.World.ServerScriptVo",
+          "assetPath": null
+        }
+      },
+      {
+        "key": "RestaurantStore",
+        "valueType": "System.String",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "string",
+          "stringValue": "cr_restaurant_v1"
+        }
+      },
+      {
+        "key": "PlayerStore",
+        "valueType": "System.String",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "string",
+          "stringValue": "cr_player_v1"
+        }
+      },
+      {
+        "key": "AllowInitialCreate",
+        "valueType": "System.Boolean",
+        "isList": false,
+        "itemType": null,
+        "count": null,
+        "value": {
+          "kind": "bool",
+          "boolValue": true
+        }
+      }
+    ]
+  },
+  "finalScene": {
+    "activeScene": {
+      "name": "CampingRestaurant",
+      "path": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "isLoaded": true,
+      "isDirty": false,
+      "isActive": true
+    },
+    "loadedScenes": [
+      {
+        "name": "CampingRestaurant",
+        "path": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+        "isLoaded": true,
+        "isDirty": false
+      }
+    ]
+  },
+  "finalPlayState": {
+    "isPlaying": false,
+    "isPaused": false,
+    "isCompiling": false,
+    "isUpdating": false,
+    "isPlayingOrWillChangePlaymode": false
+  },
+  "playStateNote": "Current provider's isPlayingOrWillChangePlaymode remains true throughout active Play, as its live schema states (playing OR transitioning). Non-compiling/non-updating/non-paused active Play and completed Ready logs were verified. Stop requested once per owned session; subsequent read confirmed all flags false.",
+  "remainingLimits": [
+    "Second real account not tested",
+    "Mobile two-device join/interruption/reentry not tested",
+    "Initial profile creation/restore only; mutable inventory/revenue/rewards not implemented",
+    "Cross-server write exclusion and multi-key transaction not verified",
+    "Creator Hub title was requested as healingforest and registration reported by user; title not independently re-read in Hub",
+    "Publish not performed"
+  ]
+}

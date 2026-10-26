@@ -1,0 +1,208 @@
+{
+  "date": "2026-10-24",
+  "mode": "Unity local server_with_client, launcherCount=0, development solo",
+  "observations": [
+    "Started solo, paused at 4 seconds and changed P1 to P2.",
+    "Jumped to 90 seconds; target public at Table1 with ForestStew order.",
+    "P2 granted plain ready food, teleported to preparation and started poison task. Advancing to 120 completed it.",
+    "P2 teleported to target and served. HUD countdown 10 seconds, ordinary button Eating.",
+    "No performance/assist was active at removal. At 150 seconds: removal sound exposed, evidence 0/1, suspicion 36/100 (latest event evidence +12).",
+    "P2 cleaned evidence. At 180 seconds: Closed, evidence 1/1, suspicion still 36.",
+    "P2 performed manually: 2 audience, charge 0/33/66/100 percent via +1, moved spirit left, climax 4 seconds. Visible orb/motes and NPC gaze. Confirmed suspicion stayed 36.",
+    "Stopped performance, jumped 210 and 300. HUD: Success / BUSINESS_CLOSED, testOnly, evidence1/1, suspicion36/100.",
+    "Unity Console Error snapshot: 0, not truncated."
+  ],
+  "errors": {
+    "source": "unity_console_snapshot",
+    "count": 0,
+    "truncated": false,
+    "logs": []
+  },
+  "commandLogs": {
+    "source": "unity_console_snapshot",
+    "count": 45,
+    "truncated": false,
+    "logs": [
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #23.0 Completed · 개발 시간 이동 · 300.0초 revision=3512.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #23.0 DevJumpTime duplicate=false Completed 개발 시간 이동 · 300.0초 revision=2603->3512 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #22.0 Completed · 개발 시간 이동 · 210.0초 revision=2603.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #22.0 DevJumpTime duplicate=false Completed 개발 시간 이동 · 210.0초 revision=2332->2603 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #21.0 Completed · 공연 상태 변경 revision=2332.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #21.0 SpiritStop duplicate=false Completed 공연 상태 변경 revision=2331->2332 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #20.0 Completed · 공연 상태 변경 revision=2331.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #20.0 SpiritPeak duplicate=false Completed 공연 상태 변경 revision=2330->2331 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #19.0 Completed · 공연 상태 변경 revision=2330.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #19.0 SpiritMove duplicate=false Completed 공연 상태 변경 revision=2329->2330 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #18.0 Completed · 개발 시간 이동 · 183.0초 revision=2329.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #18.0 DevAdvance1 duplicate=false Completed 개발 시간 이동 · 183.0초 revision=2318->2329 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #17.0 Completed · 개발 시간 이동 · 182.0초 revision=2318.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #17.0 DevAdvance1 duplicate=false Completed 개발 시간 이동 · 182.0초 revision=2307->2318 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #16.0 Completed · 개발 시간 이동 · 181.0초 revision=2307.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #16.0 DevAdvance1 duplicate=false Completed 개발 시간 이동 · 181.0초 revision=2296->2307 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #15.0 Completed · 공연 상태 변경 revision=2296.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #15.0 SpiritStart duplicate=false Completed 공연 상태 변경 revision=2295->2296 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #14.0 Completed · 개발 이동 완료 revision=2295.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #14.0 DevWarp duplicate=false Completed 개발 이동 완료 revision=2295->2295 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #13.0 Completed · 개발 시간 이동 · 180.0초 revision=2295.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #13.0 DevAdvance30 duplicate=false Completed 개발 시간 이동 · 180.0초 revision=1992->2295 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #12.0 Started · 증거 정리 시작 revision=1992.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #12.0 Cleanup duplicate=false Started 증거 정리 시작 revision=1991->1992 items=1 locks=1 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #11.0 Completed · 개발 시간 이동 · 150.0초 revision=1991.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #11.0 DevAdvance30 duplicate=false Completed 개발 시간 이동 · 150.0초 revision=1685->1991 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #10.0 Completed · 식사 시작 · 제거 예고를 보고 공연 절정을 준비하세요 revision=1685.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #10.0 ExecuteMission duplicate=false Completed 식사 시작 · 제거 예고를 보고 공연 절정을 준비하세요 revision=1684->1685 items=1 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #9.0 Completed · 개발 이동 완료 revision=1684.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #9.0 DevWarp duplicate=false Completed 개발 이동 완료 revision=1684->1684 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #8.0 Completed · 개발 시간 이동 · 120.0초 revision=1684.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #8.0 DevAdvance30 duplicate=false Completed 개발 시간 이동 · 120.0초 revision=1382->1684 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #7.0 Started · 독 투입 시작 revision=1382.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #7.0 PrepareMission duplicate=false Started 독 투입 시작 revision=1381->1382 items=1 locks=3 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #6.0 Completed · 개발 이동 완료 revision=1381.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #6.0 DevWarp duplicate=false Completed 개발 이동 완료 revision=1381->1381 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #5.0 Completed · 1381.0 revision=1381.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #5.0 DevDish duplicate=false Completed 1381 revision=1380->1381 items=1 locks=0 P1:Empty,P2:Ready gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P2 #4.0 Completed · 개발 시간 이동 · 90.0초 revision=1380.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P2 #4.0 DevJumpTime duplicate=false Completed 개발 시간 이동 · 90.0초 revision=518->1380 items=0 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #3.0 DevSwitchP2 duplicate=false Completed 개발 역할 전환 · 소지품은 역할별 유지 revision=517->518 items=0 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #2.0 Completed · 개발 시계 정지/재개 revision=517.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #2.0 DevFreeze duplicate=false Completed 개발 시계 정지/재개 revision=516->517 items=0 locks=0 P1:Empty,P2:Empty gold=0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeClient][HF EXCEPTION CLIENT] P1 #1.0 Completed · 개발용 혼자 테스트 시작 · P1 revision=5.0"
+      },
+      {
+        "level": "Log",
+        "message": "VLog.Creator : <color=cyan>[Lua Script]</color>[HF_KitchenRuntimeServer][HF EXCEPTION SERVER] P1 #1.0 DevStartSolo duplicate=false Completed 개발용 혼자 테스트 시작 · P1 revision=4->5 items=0 locks=0 P1:Empty,P2:Empty gold=0"
+      }
+    ]
+  }
+}
