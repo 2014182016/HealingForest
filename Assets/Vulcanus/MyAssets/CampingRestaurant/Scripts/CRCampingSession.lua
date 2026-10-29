@@ -1,46 +1,62 @@
 -- Server-owned solo day loop built on the existing cooking value objects and atomic ServingService.
--- Session economy only: this module never writes persisted restaurant/player profiles.
+-- Version 2 solo state. Persistence transport is separate; Export/Restore use one owner snapshot.
 ---@class CRCampingSession: MetaTables
 ---@type CRCampingSession: MetaTables
 local this = __CREATOR__.new()
 function this.GetClassName() return "CRCampingSession" end
 function this.Create(d)
     local store,rules=d.StateStore,d.CRCookingRules
+    local cfg=rules.Config
+    local function stats() return {sales=0,tips=0,used={Fish=0,Clam=0,Herb=0},completed=0,sold=0,affinity=0} end
     local api={}
     local now,serial=0,0
     local F,S="HerbGrilledFish","ClamSoup"
     local function id(prefix) serial=serial+1;return prefix..serial end
     local function count(b) return (b.Fish or 0)+(b.Clam or 0)+(b.Herb or 0) end
-    local function activeOrder(s) return s.metadata.orderId and s.orders[s.metadata.orderId] end
+    local function activeOrder(s,key)
+        for _,oid in ipairs(s.metadata.orderIds or {}) do local o=s.orders[oid];if o.tableId==(key or "Table") and o.state=="Active" then return o end end
+    end
     local function issue(s)
         local m=s.metadata
-        local recipe=m.queue[m.issued+1]
-        if not recipe then m.orderId=nil;return end
-        m.issued=m.issued+1
-        local key=id("order")
-        s.orders[key]=d.Order.New({id=key,tableId="Table",recipeId=recipe,deadline=1000000000,preferred=m.issued%2==1})
-        m.orderId=key
+        for _,tableKey in ipairs(m.tableIds) do
+            local busy=false
+            for _,o in pairs(s.orders) do if o.tableId==tableKey and o.customerState~="Exited" then busy=true end end
+            if not busy then
+                for _,oid in ipairs(m.orderIds) do
+                    local o=s.orders[oid]
+                    if o.customerState=="Queued" then o.tableId=tableKey;o.customerState="Entering";o.customerTime=0;break end
+                end
+            end
+        end
+        m.orderId=nil
+        for _,oid in ipairs(m.orderIds) do local o=s.orders[oid];if o.state=="Active" then m.orderId=oid;break end end
     end
     d.GameClock={Now=function() return now end,IsActionTime=function() return true end}
     d.CompleteServiceMission=function(s,food,order)
         if s.metadata.period~="Business" then return false,"BUSINESS_CLOSED" end
-        local revenue,affinity,satisfaction=rules.Reward(food.recipeId,food.score or 0,order.preferred)
+        local linked=false;for _,oid in ipairs(food.orderIds or {}) do if oid==order.id then linked=true end end
+        if not linked or order.rewarded then return false,"ORDER_LINK_MISMATCH" end
+        local revenue,affinity,satisfaction,base,tip,bonus=rules.Reward(food.recipeId,food.score or 0,order.preferred)
         local m=s.metadata
-        m.revenue=m.revenue+revenue;m.affinity=m.affinity+affinity;m.served=m.served+1
-        m.lastSale={revenue=revenue,quality=food.score,satisfaction=satisfaction}
-        if m.affinity>=20 and not m.decoration then m.decoration=true end
-        local p=s.participants[food.cookId]
-        if p then p.served=(p.served or 0)+1 end
-        issue(s)
-        return true
+        order.rewarded=true;order.customerState="Eating";order.customerTime=0;order.kitchenStatus="Served"
+        m.revenue=m.revenue+revenue;m.coins=m.coins+revenue;m.affinity=m.affinity+affinity;m.served=m.served+1
+        m.friendship[order.customerId]=(m.friendship[order.customerId] or 0)+affinity
+        m.stats.sales=m.stats.sales+base;m.stats.tips=m.stats.tips+tip;m.stats.sold=m.stats.sold+1;m.stats.affinity=m.stats.affinity+affinity
+        m.lastSale={orderId=order.id,recipeId=food.recipeId,revenue=revenue,quality=food.score,satisfaction=satisfaction,
+            price=base,tip=tip,bonus=bonus,affinity=affinity,scores=food.scores}
+        local p=s.participants[food.cookId];if p then p.served=(p.served or 0)+1 end
+        issue(s);return true
     end
     local serving=d.ServingFactory.Create(d)
     local function release(s,p)
         if p.workId then
             local w=s.items[p.workId]
-            if w then w.operator=nil;if w.cut then w.cut.down=false end;w.lastPointer=nil;w.goodUntil=0 end
+            if w then w.operator=nil;w.status="Interrupted";if w.cut then w.cut.down=false;w.cut.last=nil end;w.lastPointer=nil;w.washPointer=nil;w.goodUntil=0;w.arc=0 end
         end
-        if p.harvest then s.stations[p.harvest].operator=nil end
+        if p.harvest then
+            local node=s.stations[p.harvest];node.operator=nil;node.farm=p.farming
+            if node.farm then node.farm.down=false;node.farm.dragging=false;node.farm.strikeAt=nil;node.farm.status="Interrupted" end
+        end
         p.workId=nil;p.taskId=nil;p.harvest=nil;p.farming=nil
     end
     function api.Initialize(uid,sessionId,stations,day)
@@ -49,10 +65,12 @@ function this.Create(d)
             s.phase="Running";s.epoch=1
             s.participants[uid]={id=uid,connected=true,slots={},bag={Fish=0,Clam=0,Herb=0},served=0}
             s.metadata={ownerId=uid,period="Day",day=math.max(1,day or 1),revenue=0,affinity=0,served=0,issued=0,menu=1,registered={},
-                bin={Fish=0,Clam=0,Herb=0},reserved={Fish=0,Clam=0,Herb=0},queue={},sessionOnly=true}
+                bin={Fish=0,Clam=0,Herb=0},reserved={Fish=0,Clam=0,Herb=0},queue={},sessionOnly=false,
+                coins=0,stats=stats(),friendship={},orderIds={},tableIds={"Table"},layout={},nextSerial=0}
             for key,v in pairs(stations) do
                 v.id=key;v.kind=key;s.stations[key]=d.CookingStation.New(v)
-                if key=="Fish" or key=="Clam" or key=="Herb" then s.stations[key].remaining=3 end
+                if cfg.daily[key] then s.stations[key].remaining=cfg.daily[key] end
+                if key=="Table" then s.metadata.layout.Table={x=v.x,z=v.z,rotation=0} end
             end
             return true
         end)
@@ -63,20 +81,23 @@ function this.Create(d)
     end
     local function award(s,p,key)
         local node=s.stations[key]
-        if node.remaining<=0 or count(p.bag)>=12 then return false end
+        if node.remaining<=0 or count(p.bag)>=cfg.bagCapacity then return false end
         node.remaining=node.remaining-1;p.bag[key]=p.bag[key]+1
         p.acquisitions=p.acquisitions or {}
-        p.acquisitions[#p.acquisitions+1]={id=id("harvest"),ingredient=key,quantity=1,sessionId=s.sessionId,epoch=s.epoch}
+        local acquired={id=id("harvest"),ingredient=key,quantity=1,sessionId=s.sessionId,epoch=s.epoch}
+        p.acquisitions[#p.acquisitions+1]=acquired;s.metadata.lastHarvest=acquired
         return true
     end
     local function resetFarm(p)
-        p.farming={elapsed=0,aimX=.4,aimY=.5,fishX=.4,fishY=.5,sand=0,sweeps=0,dragging=false}
+        p.farming={elapsed=0,aimX=.4,aimY=.5,fishX=.4,fishY=.5,sand=0,sweeps=0,dragging=false,status="Started",leaves={false,false,false,false}}
     end
     local function fishPosition(f)
-        -- Swim for three seconds, rest for two. The strike resolves on the server after wind-up.
-        local t=math.min(f.elapsed%5,3)
-        f.fishX=.4+.22*math.sin(t*2*math.pi/3)
-        f.fishY=.5+.22*math.sin(t*math.pi/3)
+        f.fishes={}
+        for i=1,cfg.fishCount do
+            local t=f.elapsed*cfg.fishSpeed+i*1.9
+            f.fishes[i]={x=.38+.25*math.sin(t),y=.5+.3*math.cos(t*.77)}
+        end
+        f.fishX=f.fishes[1].x;f.fishY=f.fishes[1].y
     end
     local function farmPointer(s,p,c)
         local f=p.farming
@@ -88,6 +109,26 @@ function this.Create(d)
         if c.edge~="Press" and c.edge~="Drag" and c.edge~="Release" then return false,"BAD_POINTER" end
         if p.harvest=="Fish" then
             if x>=0 and x<=.75 and y>=0 and y<=1 and not f.strikeAt then f.aimX=x;f.aimY=y end
+            return true
+        end
+        f.status="Progress"
+        if p.harvest=="Herb" then
+            if c.edge=="Press" then
+                f.leaf=nil;f.dragging=false
+                for i,leaf in ipairs(cfg.leaves) do
+                    if (x-leaf.x)^2+(y-leaf.y)^2<.09^2 and not f.leaves[i] then
+                        if not leaf.mature then f.result="어린잎은 조금 더 자라도록 두세요";return true end
+                        f.leaf=i;f.dragging=true;f.leafX=x;f.leafY=y;f.moved=false;break
+                    end
+                end
+            elseif c.edge=="Drag" and f.dragging then f.leafX=x;f.leafY=y;f.moved=true
+            elseif c.edge=="Release" then
+                if f.dragging and f.moved and x>.76 and y<.4 and y>.05 then
+                    f.leaves[f.leaf]=true;award(s,p,"Herb");f.result="성숙한 허브 +1"
+                    if f.leaves[1] and f.leaves[2] and f.leaves[3] then f.leaves={false,false,false,false} end
+                end
+                f.dragging=false
+            end
             return true
         end
         if f.sand<1 then
@@ -104,8 +145,10 @@ function this.Create(d)
                     if f.travel>=.25 and f.completedDirection~=dir then
                         f.sweeps=f.sweeps+1;f.completedDirection=dir;f.travel=0;f.sand=math.min(1,f.sweeps/4)
                     end
+                    -- Keep the anchor until movement clears the dead zone. Slow drags
+                    -- accumulate real distance instead of being discarded every frame.
+                    f.lastX=x;f.lastY=y
                 end
-                f.lastX=x;f.lastY=y
             end
         elseif c.edge=="Press" then
             f.dragging=(x-.42)^2+(y-.5)^2<=.12^2;f.moved=false
@@ -115,7 +158,7 @@ function this.Create(d)
         elseif c.edge=="Release" then
             if f.dragging and f.moved and x>=.76 and x<=1 and y>=.05 and y<=.4 then
                 award(s,p,"Clam")
-                if s.stations.Clam.remaining<=0 or count(p.bag)>=12 then release(s,p)
+                if s.stations.Clam.remaining<=0 or count(p.bag)>=cfg.bagCapacity then release(s,p)
                 else resetFarm(p) end
             else f.dragging=false;f.clamX=.42;f.clamY=.5 end
         end
@@ -129,13 +172,13 @@ function this.Create(d)
         local needs=recipe==F and {Fish=1,Herb=1} or {Clam=3}
         for key,n in pairs(needs) do
             local reserved=math.min(n,m.reserved[key]);m.reserved[key]=m.reserved[key]-reserved
-            m.bin[key]=m.bin[key]-(n-reserved)
+            m.bin[key]=m.bin[key]-(n-reserved);m.stats.used[key]=m.stats.used[key]+n
         end
     end
     local function begin(s,p,w)
         if w.operator and w.operator~=p.id then return false,"WORK_BUSY" end
         if p.taskId then return false,"PLAYER_BUSY" end
-        w.operator=p.id;w.taskId=id("task");p.workId=w.id;p.taskId=w.taskId
+        w.operator=p.id;w.taskId=id("task");w.status="Progress";p.workId=w.id;p.taskId=w.taskId
         w.lastPointer=nil;w.goodUntil=0
         return true
     end
@@ -149,11 +192,11 @@ function this.Create(d)
         if key=="Fish" or key=="Clam" or key=="Herb" then
             if m.period~="Day" and m.period~="Prepare" then return false,"HARVEST_DAY_ONLY" end
             if p.taskId or p.slots[1] then return false,"HANDS_BUSY" end
-            if count(p.bag)>=12 then return false,"BAG_FULL" end
+            if count(p.bag)>=cfg.bagCapacity then return false,"BAG_FULL" end
             if station.remaining<=0 then return false,"NODE_EMPTY" end
             if station.operator then return false,"WORK_BUSY" end
-            if key=="Herb" then award(s,p,key);return true end
-            station.operator=p.id;p.taskId=id("farm");p.harvest=key;resetFarm(p)
+            station.operator=p.id;p.taskId=id("farm");p.harvest=key
+            if station.farm then p.farming=station.farm;p.farming.status="Progress" else resetFarm(p) end
             return true
         end
         if key=="Depot" then
@@ -176,49 +219,35 @@ function this.Create(d)
             if m.period=="Day" then m.period="Prepare";return true end
             if m.period=="Prepare" then
                 if not m.registered[F] and not m.registered[S] then return false,"NO_REGISTERED_MENU" end
-                local prepared,pots=0,0
-                for _,w in pairs(s.items) do
-                    if w.location~="Discarded" and w.location~="Consumed" then
-                        if w.stage=="Cut" or w.stage=="Prepared" then prepared=prepared+1
-                        elseif w.stage=="Soup" then pots=pots+1 end
-                    end
-                end
-                local fish=m.registered[F] and (math.min(m.bin.Fish,m.bin.Herb)+prepared) or 0
-                local soup=m.registered[S] and (math.floor(m.bin.Clam/3)+pots)*3 or 0
+                local fish=m.registered[F] and rules.Available(m.bin,F) or 0
+                local soup=m.registered[S] and rules.Available(m.bin,S)*3 or 0
                 local queue={}
-                for i=1,3 do
-                    local choose=(i%2==1 and fish>0) or soup<=0
-                    if choose and fish>0 then queue[#queue+1]=F;fish=fish-1
+                for i=1,cfg.maxOrders do
+                    if ((i%2==1 and fish>0) or soup<=0) and fish>0 then queue[#queue+1]=F;fish=fish-1
                     elseif soup>0 then queue[#queue+1]=S;soup=soup-1 end
                 end
                 if #queue==0 then return false,"NO_MENU_INGREDIENTS" end
-                local nf,ns=0,0
-                for _,r in ipairs(queue) do if r==F then nf=nf+1 else ns=ns+1 end end
-                m.reserved={Fish=math.max(0,nf-prepared),Herb=math.max(0,nf-prepared),Clam=math.max(0,math.ceil(ns/3)-pots)*3}
-                for k,n in pairs(m.reserved) do m.bin[k]=m.bin[k]-n end
+                m.orderIds={}
+                for i,recipe in ipairs(queue) do
+                    local oid=id("order");local customerId="penguin"..(((i-1)%3)+1)
+                    local o=d.Order.New({id=oid,tableId="Queue",recipeId=recipe,deadline=1000000000,preferred=cfg.preferences[(i-1)%3+1]==recipe})
+                    o.state="Queued";o.customerState="Queued";o.customerId=customerId;o.kitchenStatus="Waiting";o.customerTime=0
+                    s.orders[oid]=o;m.orderIds[#m.orderIds+1]=oid
+                end
                 m.queue=queue;m.period="Business";m.issued=0;m.servedToday=0;issue(s);return true
             end
             if m.period=="Business" then
-                for _,other in pairs(s.participants) do
-                    release(s,other)
-                    local held=other.slots[1] and s.items[other.slots[1]]
-                    if held and held.quality=="Ready" then other.slots={} end
-                end
-                for _,food in pairs(s.items) do
-                    if food.quality=="Ready" or food.stage=="Grill" or food.stage=="Plating" or food.stage=="SoupReady" then food.location="Discarded";food.heating=false end
-                end
-                for _,key2 in ipairs({"Grill","Soup","Depot"}) do
-                    local keyId=s.stations[key2].itemId
-                    if keyId and s.items[keyId].location=="Discarded" then s.stations[key2].itemId=nil end
-                end
-                for k,n in pairs(m.reserved) do m.bin[k]=m.bin[k]+n;m.reserved[k]=0 end
-                for _,o in pairs(s.orders) do if o.state=="Active" then o.state="Closed" end end
+                for _,o in pairs(s.orders) do if o.customerState~="Exited" then return false,"CUSTOMERS_REMAIN" end end
+                for _,other in pairs(s.participants) do release(s,other) end
+                -- Closing never destroys paid ingredients or a work in progress.
+                m.summary=d.FrameworkSupport.Copy(m.stats);m.summary.day=m.day
                 m.orderId=nil;m.period="Closed";return true
             end
             if m.period=="Closed" then
-                m.day=m.day+1;m.period="Day";m.queue={};m.issued=0
+                m.day=m.day+1;m.period="Day";m.queue={};m.issued=0;m.orderIds={};m.stats=stats();s.orders={};for _,participant in pairs(s.participants) do participant.acquisitions={} end
+                for itemId,item in pairs(s.items) do if item.location=="Consumed" or item.location=="Discarded" then s.items[itemId]=nil end end
                 s.epoch=s.epoch+1
-                for k,n in pairs({Fish=3,Clam=3,Herb=3}) do s.stations[k].remaining=n end
+                for k,n in pairs(cfg.daily) do s.stations[k].remaining=n;s.stations[k].farm=nil end
                 return true
             end
         end
@@ -237,9 +266,16 @@ function this.Create(d)
             if not confirmed then return false,"SELECT_MATERIALS" end
             if not m.registered[recipe] then return false,"MENU_DISABLED" end
             if not canPay(m,recipe) then return false,"MATERIALS_MISSING" end
+            local linked={}
+            for _,oid in ipairs(m.orderIds) do local o=s.orders[oid]
+                if o.recipeId==recipe and not o.workId and o.state~="Served" then linked[#linked+1]=oid end
+                if #linked>=cfg.recipes[recipe].yield then break end
+            end
+            if #linked==0 then return false,"NO_UNASSIGNED_ORDER" end
             pay(m,recipe)
-            food=d.FoodItem.New({id=id("work"),recipeId=recipe,location=key,stage=key=="Prep" and "Cut" or "Soup",
-                cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0})
+            food=d.FoodItem.New({id=id("work"),recipeId=recipe,location=key,stage=key=="Prep" and "Cut" or "Wash",
+                cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0,scores={},dirt={0,0,0,0,0,0},amounts={0,0,0},liquid=3,orderIds=linked})
+            for _,oid in ipairs(linked) do s.orders[oid].workId=food.id;s.orders[oid].kitchenStatus="Cooking" end
             s.items[food.id]=food;station.itemId=food.id
             return begin(s,p,food)
         end
@@ -252,6 +288,8 @@ function this.Create(d)
                 food.heat={0,0};food.face=1;food.heating=true;station.itemId=food.id
                 return true
             end
+            if p.slots[1] then return false,"HANDS_BUSY" end
+            if food.stage=="Plating" and not (food.placed.fish and food.placed.herb) then return begin(s,p,food) end
             return false,"USE_PLATE_ACTION"
         end
         return false,"USE_ANOTHER_ACTION"
@@ -266,6 +304,70 @@ function this.Create(d)
         local ok,reason
         if c.action=="Cancel" then
             ok,reason=store.Commit(nil,function(s) release(s,s.participants[pid]);return true end)
+        elseif c.action=="Transfer" or c.action=="FinishStage" or c.action=="Discard" or c.action=="PlaceTable" then
+            ok,reason=store.Commit(nil,function(s)
+                local m,p=s.metadata,s.participants[pid]
+                if c.action=="Transfer" then
+                    if p.taskId or not reachable(pid,"Depot") then return false,"OUT_OF_RANGE" end
+                    if not cfg.items[c.item] or not rules.Integer(c.quantity) or c.quantity<1 then return false,"BAD_QUANTITY" end
+                    local from,to
+                    if c.direction=="Deposit" then from,to=p.bag,m.bin
+                    elseif c.direction=="Withdraw" then from,to=m.bin,p.bag
+                    else return false,"BAD_DIRECTION" end
+                    if from[c.item]<c.quantity then return false,"MATERIALS_MISSING" end
+                    if to==p.bag and count(p.bag)+c.quantity>cfg.bagCapacity then return false,"BAG_FULL" end
+                    from[c.item]=from[c.item]-c.quantity;to[c.item]=to[c.item]+c.quantity;return true
+                elseif c.action=="PlaceTable" then
+                    if m.period~="Closed" or p.taskId then return false,"CLOSED_REQUIRED" end
+                    if not rules.Finite(c.x) or not rules.Finite(c.z) or not rules.Integer(c.rotation) or c.rotation%90~=0 then return false,"BAD_PLACEMENT" end
+                    -- Camp land rectangle, coastal boundary, and a central north/south service lane.
+                    if c.x< -10 or c.x>5 or c.z< -9 or c.z>5 or math.abs(c.x)<1.7 then return false,"BLOCKED_PLACEMENT" end
+                    for key,st in pairs(s.stations) do
+                        if key~=c.tableId and (st.x-c.x)^2+(st.z-c.z)^2<3.2^2 then return false,"BLOCKED_PLACEMENT" end
+                    end
+                    for _,blocker in ipairs(cfg.placementBlockers) do if (blocker.x-c.x)^2+(blocker.z-c.z)^2<blocker.radius^2 then return false,"BLOCKED_PLACEMENT" end end
+                    local key=c.tableId
+                    if key then
+                        if not m.layout[key] then return false,"UNKNOWN_TABLE" end
+                    else
+                        if #m.tableIds>=cfg.maxTables then return false,"TABLE_LIMIT" end
+                        if m.coins<cfg.tableCost then return false,"NOT_ENOUGH_COINS" end
+                        key="Table"..(#m.tableIds+1);m.coins=m.coins-cfg.tableCost;m.tableIds[#m.tableIds+1]=key
+                    end
+                    local original=s.stations.Table
+                    m.layout[key]={x=c.x,z=c.z,rotation=c.rotation%360}
+                    s.stations[key]=d.CookingStation.New({id=key,kind="Table",x=c.x,y=original.y,z=c.z,range=3.8})
+                    return true
+                end
+                local w=c.workId and s.items[c.workId]
+                if not w or not reachable(pid,w.location) or w.location=="Consumed" or w.location=="Discarded" then return false,"STALE_WORK" end
+                if c.action=="Discard" then
+                    if w.operator and w.operator~=pid then return false,"WORK_BUSY" end
+                    for _,oid in ipairs(w.orderIds or {}) do
+                        local o=s.orders[oid]
+                        if o and not o.rewarded then
+                            o.workId=nil;o.kitchenStatus="Waiting"
+                            if not canPay(m,w.recipeId) then
+                                o.state="Cancelled";o.kitchenStatus="Cancelled";o.customerState=o.tableId=="Queue" and "Exited" or "Leaving";o.customerTime=0
+                            end
+                        end
+                    end
+                    if p.workId==w.id then release(s,p) end
+                    w.location="Discarded";w.status="Discarded";w.heating=false
+                    for _,st in pairs(s.stations) do if st.itemId==w.id then st.itemId=nil end end
+                    return true
+                end
+                if p.workId~=w.id or p.taskId~=c.taskId then return false,"STALE_WORK" end
+                if w.stage=="Wash" then
+                    w.scores.wash=rules.WashScore(w);w.washPointer=nil;w.stage="Soup";w.elapsed=0;w.good=0
+                elseif w.stage=="Portion" then
+                    if w.liquid>.001 then return false,"PORTION_REMAINS" end
+                    w.scores.portion=rules.DistributionScore(w.amounts);w.score=rules.Quality(S,w.scores)
+                    w.stage="SoupReady";w.portions=3;release(s,p);w.status="Completed";m.stats.completed=m.stats.completed+3
+                    for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
+                else return false,"WRONG_STAGE" end
+                return true
+            end)
         elseif c.action=="RegisterMenu" then
             ok,reason=store.Commit(nil,function(s)
                 local m,p=s.metadata,s.participants[pid]
@@ -299,15 +401,15 @@ function this.Create(d)
                 if not w or w.id~=c.workId then return false,"STALE_WORK" end
                 if c.action=="FinishCooking" then
                     if c.target~="Grill" or w.stage~="Grill" then return false,"WRONG_STAGE" end
-                    if w.heat[1]>=100 or w.heat[2]>=100 then return false,"BURNT_DISCARD" end
-                    if w.heat[1]<65 or w.heat[2]<65 then return false,"BOTH_SIDES_REQUIRED" end
-                    w.score=math.floor((w.prepScore*.3+(rules.HeatScore(w.heat[1])+rules.HeatScore(w.heat[2]))*.35)+.5)
-                    w.stage="Plating";w.heating=false;return true
+                    w.scores.cut=w.prepScore;w.scores.grill=(rules.HeatScore(w.heat[1])+rules.HeatScore(w.heat[2]))/2
+                    w.score=rules.Quality(F,w.scores)
+                    w.stage="Plating";w.heating=false;w.placed={};return begin(s,p,w)
                 end
                 if w.stage=="Plating" then
-                    w.quality="Ready";w.stage="Ready";hold(s,p,w);station.itemId=nil
+                    if not w.placed.fish or not w.placed.herb then return false,"PLATING_REQUIRED" end
+                    w.quality="Ready";w.stage="Ready";w.status="Completed";hold(s,p,w);station.itemId=nil
                 elseif w.stage=="SoupReady" then
-                    local bowl=d.FoodItem.New({id=id("bowl"),recipeId=S,quality="Ready",score=w.score,cookId=w.cookId})
+                    local bowl=d.FoodItem.New({id=id("bowl"),recipeId=S,quality="Ready",score=w.score,cookId=w.cookId,scores=w.scores,orderIds=w.orderIds,batchId=w.id})
                     s.items[bowl.id]=bowl;hold(s,p,bowl);w.portions=w.portions-1
                     if w.portions==0 then w.location="Consumed";station.itemId=nil end
                 else return false,"WRONG_STAGE" end
@@ -321,7 +423,7 @@ function this.Create(d)
                 if c.action=="FarmPointer" then return farmPointer(s,p,c) end
                 if p.harvest~="Fish" then return false,"NOT_FISHING" end
                 if f.strikeAt or now<(f.cooldownUntil or 0) then return false,"SPEAR_COOLDOWN" end
-                f.strikeAt=now+.3;f.strikeX=f.aimX;f.strikeY=f.aimY;f.result="준비"
+                f.strikeAt=now+cfg.spearDelay;f.strikeX=f.aimX;f.strikeY=f.aimY;f.result="준비"
                 return true
             end)
         elseif c.action=="Pointer" then
@@ -338,25 +440,36 @@ function this.Create(d)
                 if type(x)~="number" or type(y)~="number" or x~=x or y~=y or math.abs(x)>2 or math.abs(y)>2 then return false,"BAD_POINTER" end
                 if w.stage=="Cut" then
                     if rules.Cut(w.cut,x,y,c.edge=="Press",c.edge=="Release") then
-                        w.prepScore=rules.CutScore(w.cut);w.stage="Prepared";w.prepared=true;release(s,p)
+                        w.prepScore=rules.CutScore(w.cut);w.scores.cut=w.prepScore;w.stage="Prepared";w.prepared=true;release(s,p)
                     end
-                elseif w.stage=="Soup" then
-                    local radius=math.sqrt((x-.5)^2+(y-.5)^2)
-                    local angle=rules.Angle(x-.5,y-.5)
-                    if c.edge=="Release" then w.lastPointer=nil;w.goodUntil=0
-                    elseif radius>.18 and radius<.43 then
-                        local last=w.lastPointer
-                        if last and now>last.at then
-                            local speed=math.abs(rules.AngleDelta(angle,last.angle))/(now-last.at)
-                            if now-last.at<=.25 and speed>=.8 and speed<=4 then w.goodUntil=now+.12 else w.goodUntil=0 end
+                elseif w.stage=="Wash" then rules.Wash(w,x,y,c.edge)
+                elseif w.stage=="Soup" then rules.Stir(w,x,y,c.edge,now)
+                elseif w.stage=="Portion" then
+                    if c.edge=="Press" then w.ladle=(x-.18)^2+(y-.7)^2<.12^2
+                    elseif c.edge=="Release" then
+                        if w.ladle and w.liquid>0 then
+                            for i=1,3 do if (x-(.4+(i-1)*.22))^2+(y-.3)^2<.1^2 then
+                                local amount=math.min(.25,w.liquid);w.amounts[i]=w.amounts[i]+amount;w.liquid=w.liquid-amount;break end end
                         end
-                        w.lastPointer={angle=angle,at=now}
-                    else w.lastPointer=nil;w.goodUntil=0 end
+                        w.ladle=false
+                    end
+                elseif w.stage=="Plating" then
+                    if c.edge=="Press" then
+                        w.dragItem=(x-.2)^2+(y-.55)^2<.13^2 and "fish" or ((x-.78)^2+(y-.78)^2<.1^2 and "herb" or nil)
+                    elseif c.edge=="Release" then
+                        if w.dragItem and (x-.65)^2+(y-.4)^2<.17^2 then w.placed[w.dragItem]=true end
+                        w.dragItem=nil
+                        if w.placed.fish and w.placed.herb then
+                            s.metadata.stats.completed=s.metadata.stats.completed+1
+                            for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
+                            release(s,p);w.status="Completed"
+                        end
+                    end
                 end
                 return true
             end)
-        elseif c.action=="Use" and c.target=="Table" then
-            local p=snapshot.participants[pid];local food=p.slots[1] and snapshot.items[p.slots[1]];local o=activeOrder(snapshot)
+        elseif c.action=="Use" and type(c.target)=="string" and c.target:match("^Table") then
+            local p=snapshot.participants[pid];local food=p.slots[1] and snapshot.items[p.slots[1]];local o=activeOrder(snapshot,c.target)
             if food and o then ok,reason=serving.Serve(pid,food.id,o.id,food.version,o.version) else ok,reason=false,"MATCHING_PLATE_REQUIRED" end
         elseif c.action=="Use" or c.action=="StartCooking" or c.action=="Alternate" then
             if not snapshot.stations[c.target] or not reachable(pid,c.target) then ok,reason=false,"OUT_OF_RANGE"
@@ -374,8 +487,7 @@ function this.Create(d)
                     local w=s.stations.Grill.itemId and s.items[s.stations.Grill.itemId]
                     if not w then return false,"GRILL_EMPTY" end
                     if w.stage~="Grill" then return false,"WRONG_STAGE" end
-                    if w.heat[1]>=100 or w.heat[2]>=100 then w.location="Discarded";w.heating=false;s.stations.Grill.itemId=nil
-                    else w.face=3-w.face end
+                    w.face=3-w.face
                     return true
                 end
                 return false,"NO_ALTERNATE"
@@ -388,7 +500,20 @@ function this.Create(d)
     function api.Tick(dt)
         now=now+dt
         return store.Commit(nil,function(s)
-            s.stageTime=now
+            s.stageTime=now;s.metadata.nextSerial=serial
+            if s.metadata.period=="Business" then
+                for _,o in pairs(s.orders) do
+                    o.customerTime=(o.customerTime or 0)+dt
+                    local transition={Entering={cfg.entrySeconds,"Walking"},Walking={cfg.walkSeconds,"Seated"},Seated={.5,"Ordering"},
+                        Ordering={.5,"Waiting"},Eating={cfg.eatSeconds,"Paying"},Paying={1,"Leaving"},Leaving={cfg.exitSeconds,"Exited"}}
+                    local nextState=transition[o.customerState]
+                    if nextState and o.customerTime>=nextState[1] then
+                        o.customerState=nextState[2];o.customerTime=0
+                        if o.customerState=="Waiting" then o.state="Active" end
+                    end
+                end
+                issue(s)
+            end
             for pid,p in pairs(s.participants) do
                 if p.harvest then
                     local node=s.stations[p.harvest]
@@ -396,11 +521,12 @@ function this.Create(d)
                     elseif p.harvest=="Fish" then
                         local f=p.farming;f.elapsed=f.elapsed+dt;fishPosition(f)
                         if f.strikeAt and now>=f.strikeAt then
-                            local hit=(f.fishX-f.strikeX)^2+(f.fishY-f.strikeY)^2<=.1^2
-                            f.strikeAt=nil;f.cooldownUntil=now+(hit and .6 or 1.2)
+                            local hit=false
+                            for _,fish in ipairs(f.fishes) do if (fish.x-f.strikeX)^2+(fish.y-f.strikeY)^2<=cfg.fishRadius^2 then hit=true;break end end
+                            f.strikeAt=nil;f.cooldownUntil=now+cfg.spearCooldown;f.revealUntil=hit and now+.8 or nil
                             f.result=hit and "적중! 생선 +1" or "빗나감 · 물고기가 흩어졌어요"
                             if hit then award(s,p,"Fish") end
-                            if node.remaining<=0 or count(p.bag)>=12 then release(s,p) end
+                            if node.remaining<=0 or count(p.bag)>=cfg.bagCapacity then release(s,p) end
                         end
                     end
                 end
@@ -408,19 +534,50 @@ function this.Create(d)
                     local w=s.items[p.workId]
                     if not reachable(pid,w.location) then release(s,p)
                     elseif w.stage=="Soup" then
-                        local previous=w.elapsed;w.elapsed=math.min(9,w.elapsed+dt)
-                        if now<=(w.goodUntil or 0) then w.good=w.good+math.max(0,w.elapsed-math.max(1,previous)) end
-                        if w.elapsed>=9 then
-                            w.stage="SoupReady";w.portions=3;w.score=math.floor(rules.StirScore(w.good)+.5);release(s,p)
+                        w.elapsed=math.min(cfg.stirSeconds,w.elapsed+dt)
+                        if w.elapsed>=cfg.stirSeconds then
+                            w.scores.stir=rules.StirScore(w.good);w.stage="Portion";w.lastPointer=nil
                         end
                     end
                 end
             end
             for _,w in pairs(s.items) do
-                if w.stage=="Grill" and w.heating then w.heat[w.face]=math.min(110,w.heat[w.face]+dt*8) end
+                if w.stage=="Grill" and w.heating then w.heat[w.face]=math.min(110,w.heat[w.face]+dt*cfg.heatRate) end
             end
             return true
         end)
+    end
+    function api.Export()
+        local s=store.Read();s.metadata.nextSerial=serial
+        return {schemaVersion=2,ownerId=s.metadata.ownerId,state=s,serial=serial,now=now}
+    end
+    function api.Restore(record,uid)
+        if type(record)~="table" or record.schemaVersion~=2 or record.ownerId~=uid or type(record.state)~="table" then return false,"INVALID_SAVE" end
+        local saved=record.state;local m=saved.metadata;local p=saved.participants and saved.participants[uid]
+        if not m or m.ownerId~=uid or not p or not rules.Integer(m.day) or m.day<1 or not rules.Integer(m.coins) then return false,"INVALID_SAVE" end
+        for _,bag in ipairs({p.bag,m.bin,m.reserved}) do
+            if type(bag)~="table" then return false,"INVALID_SAVE" end
+            for key in pairs(cfg.items) do if not rules.Integer(bag[key]) then return false,"INVALID_SAVE" end end
+        end
+        if not rules.Integer(record.serial) or not rules.Finite(record.now) then return false,"INVALID_SAVE" end
+        local ok,why=store.Commit(nil,function(s)
+            local currentId=s.sessionId
+            for key,value in pairs(saved) do if key~="sessionId" and key~="revision" then s[key]=d.FrameworkSupport.Copy(value) end end
+            s.sessionId=currentId;s.epoch=(saved.epoch or 0)+1
+            for _,w in pairs(s.items) do
+                if w.cut and w.cut.coverage then local normalized={};for bin,n in pairs(w.cut.coverage) do normalized[string.format("%d",tonumber(bin))]=n end;w.cut.coverage=normalized end
+            end
+            for _,participant in pairs(s.participants) do
+                release(s,participant);participant.connected=true
+                if participant.slots["1"] then participant.slots[1]=participant.slots["1"];participant.slots["1"]=nil end
+            end
+            for _,st in pairs(s.stations) do
+                if st.farm and st.farm.leaves then local normalized={};for i=1,4 do normalized[i]=st.farm.leaves[i] or st.farm.leaves[tostring(i)] or false end;st.farm.leaves=normalized end
+            end
+            return true
+        end)
+        if ok then now=record.now;serial=record.serial end
+        return ok,why
     end
     function api.Disconnect(pid)
         return store.Commit(nil,function(s) local p=s.participants[pid];if p then release(s,p);p.connected=false end;return true end)

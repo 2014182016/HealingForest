@@ -1,6 +1,6 @@
 # 재미스미스 리소스·기능 활용 기록
 
-**Version:** 1.7 / 2026-10-27 (KST)
+**Version:** 1.8 / 2026-10-27 (KST)
 
 **기준:** [프로젝트 규칙 9절](00_PROJECT_RULES.md#9-제공-리소스기능-활용과-평가-기준-프로젝트-결정), [캠핑식당 기획](12-CAMPING_RESTAURANT_DESIGN.md), [행동 계약](10-GAMEPLAY_CONTRACT.md), [상태·명령 계약](11-STATE_COMMAND_CONTRACT.md).
 
@@ -281,3 +281,132 @@
 | 2026-10-26 | 새 CampingRestaurant Scene의 InventoryManager·Data store Manager·기본 UI·공식 Lua 기반 활용 USE-001~004 등록. 실제 배치·참조 및 격리 테스트와 미구현 플레이를 구분. 로컬 암살 기능 복원은 14번 문서에 기록. |
 | 2026-10-26 | 리소스 중심 배치 후보 18종과 Palette의 같은 파일명 후보 7종 확인, 구역별 배치안 기록. 사용자 요청으로 실행 중 테스트 유지. 가져오기·Scene 배치·저장 미수행. |
 | 2026-10-26 | USE-002·004·005에 DataStore 초기 생성·계정별 RPC·제공 UI 성공 안내 적용. 등록 전 403 이력과 격리 테스트 32건 보존. 사용자의 healingforest 등록 후 실제 두 기록 생성·새 실행 읽기 전용 복원·상단 UI 표시 확인, 제공 원본과 자체 확장 및 모바일/협동 미검증 범위 구분. |
+
+## 9. 싱글플레이 하루 흐름 확장 — 2026-10-27
+
+이번 사용자 요청은 기존 문서의 협동/암살 설정보다 우선한다. 기존 장치·제공 Lua 원본은 유지하고 자체 `CRCookingRules`, `CRCampingSession`, `CRGameplayServer`, `CRGameplayClient`, `CRCampingTests`를 확장했다.
+
+### USE-014 — 기존 이동·주문·서빙 기반과 공식 카메라로 구성한 개인 작업
+
+- 출처: 기존 FrameworkSupport/StateStore/CommandLedger/FoodItem/CookingStation/Order/ServingService와 표준 Joystick을 재사용. 새 조리·채집 판정은 자체 Lua이며 제공 원본 실적으로 세지 않는다.
+- 수정: 한 번만 재료 차감, 작업 보존/명시적 폐기, workId/taskId/주문 연결, 수프 배치 3인분, 서빙 소비·보상 원자 처리, 단계 점수/만족도/판매가/팁 분리.
+- 추가: 허브 성숙 잎 드래그, 조개 좌우 이동량/바구니 지급, 물고기 그림자와 작살 도착 판정, 손질 구간 중복 방지, 원형 젓기/3그릇 분배, 고객 상태와 여러 주문, 일별 실제 집계, 테이블 미리보기/회전/이동/구매, 고객별 친밀도.
+- 공식 API: PlayerCameraController.EnterFirstPerson/ExitFirstPerson/EnterTopView/SetHideMyModelInFirstPerson, InputService.OnActionPosition/OnButtonAction 및 gate, UIEntity/RectTransform 좌표 변환, GameCamera.WorldToScreenPoint. 일반 Unity C# API를 Lua에서 호출하지 않는다.
+- 실제 적용: CampingRestaurant의 기존 CR_Panel과 신규 CR_Leaf*, CR_Dirt*, CR_Bowl*, CR_Save/Discard, CR_OrderBadge*, CR_TargetBadge, CR_OrderList. 기존 28 Expose 순서를 유지하고 추가 참조를 뒤에 연결했다.
+- 입력 주의: 작업 배경 CR_ModalShade의 Image.raycastTarget을 false로 바꿨다. 작업용 그래픽은 Touch를 가로채지 않고 실제 버튼은 클릭을 받는다. 조작 전환 잠금·단일 포인터·진입별 taskId를 함께 검사한다.
+- 자산: 실제 존재하는 Penguin.fbx와 Stump.prefab을 손님/추가 테이블 풀에 재사용. CharacterSetting의 기본 캐릭터 사용을 켜서 플레이어 Penguin_Character를 실제 실행 확인했다. 고객용 장신구·식사 애니메이션은 별도 미구현이다. 전용 작은 텐트는 확인되지 않아 기존 차양을 임시 대체물로 유지했다. 잎/오염/국자/그릇 작업 도형은 교체 가능한 임시 UI이다. 기존 자체 생성 아틀라스를 재사용했고 참고 이미지 속 글자를 잘라 쓰지 않았다.
+- 조명: 편집 씬의 기존 Directional Light 복제본을 푸른 밤 광원으로 설정하고 Expose로 주야를 전환. 기존 따뜻한 화구 Point Light를 유지. 공식 environmentService.renderSetting.ambientLight만 런타임 변경한다. 모바일 실기기 조명/성능은 미검증이다.
+- 검증: 프로젝트의 Lua 5.3/tolua 및 내장 cjson으로 34개 규칙 테스트 통과. 정상 하루, 중단/재진입/오래된 입력, 중복 차감/지급, 잘못된 메뉴, 수프 3인분, JSON 손질 구간/허브 잎 보존, 5인분 혼합 영업→테이블 구매→다음 날→재시작 복원 포함. 월드 거리 어댑터는 격리 테스트 대역이므로 실제 이동·터치 검증과 구분한다.
+
+### USE-015 — 공식 DataStore로 저장하는 개인 싱글플레이 상태
+
+- 제공 API: DataStoreService.GetDataStore, DataStore.GetAsync/SetAsync, ScriptObject.CallServer/CallOwner. 사용자 연결 정보는 기존 CRServerBootstrap/GetOwnProfile에서 얻는다. 임의의 외부 API·키·인증 정보를 만들지 않았다.
+- 자체 구현: cr_solo_v2 저장소의 owner_<인증 사용자 ID> 키에 JSON 문자열로 저장. 기존 cr_restaurant_v1/cr_player_v1 기록은 마이그레이션하거나 덮어쓰지 않는다.
+- 범위: 날짜·재화·가방/보관함·채집 진행·조리 단계/점수·음식/주문·배치·친밀도·집계·지급 표시. 조작 후 자동 저장과 수동 저장. 쓰는 동안 플레이는 계속되며 이후 변경은 다음 저장으로 연결한다.
+- 보장/경계: 실제 SetAsync 성공 코드와 반환 payload 일치를 확인한 후 저장 완료로 표시. 명시적 데이터 없음 코드만 새 게임을 만들며 손상/권한/연결 오류는 초기화하지 않는다. 시간 초과나 결과 미확인 상태는 자동 중복 재시도하지 않는다. 단일 소유자/단일 플레이 서버 범위이며 다중 기기 동시 쓰기 CAS는 공식 연결 확인이 없어 구현하지 않았다.
+- 실행 확인: 실제 로컬 server_with_client Test Play에서 v2 최초 저장 CONFIRMED, 별도 재실행 SESSION_READY restored=true와 HUD 복원 완료를 확인. Console Lua Error 0. Round_Bush_S/Oak_Barrel의 기존 convex mesh 한도 경고 2개는 남아 있다.
+- 실행 위치: Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity. Room은 FreeEntry, maxPlayers=1. Lua 테스트는 run_foundation_tests.py에 MCP read-back source JSON과 프로젝트 tolua.dll을 지정한다. 에디터 실행 확인은 모바일 배포·실기기 검증과 같지 않다.
+
+
+### 2026-10-27 최종 통합 검증 갱신
+
+- 실제 로컬 server_with_client 엔진에서 첫날 허브/생선 채집, 같은 잎 재진입 중복 차단, 보관함 수량 이동, 메뉴 등록, 야간 생선 손질/굽기/접시 배치, 서빙/품질 결과, 50G 보상, 정산, 테이블 이동, 2일차 저장을 통과했다.
+- 별도 실행에서 2일차·50G를 복원한 뒤 조개 3개 채집, 세척/원형 젓기/3그릇 분배, 수프 세 손님 서빙과 각 25G 지급, 판매액 45G 집계, 테이블 60G 구매, 반복 확정의 추가 차감 차단, 3일차·65G·테이블 2개 저장을 통과했다. 각 실행 Console Error 0.
+- 검증 방법: 이동 키와 실제 버튼 클릭은 Windows UI로 확인했다. 자동 마우스 도구는 한 프레임에 누름/놓음이 끝점으로 합쳐져 연속 드래그 검증에 부적합했다. 따라서 임시 클라이언트 검증 루틴에서 프레임별 OnPointer를 호출하고 실제 CallServer/CallOwner·거리 검사·조리 규칙·DataStore 경로를 사용했다. 시험 위치 설정에만 공식 서버 Character.Teleport를 사용했다. 테스트 후 임시 자동 실행/이동 RPC/진단 로그를 제거했다. 이 결과를 모바일 실기기의 물리적 터치 검증으로 표현하지 않는다.
+- 실제 화면에서 확인한 후 야간 Directional Light를 intensity 0.8, color (0.55,0.65,0.85)로 보정했다. 폐기 버튼은 좌측 상단으로 옮겨 닫기 버튼과 분리했고, 젓기 가이드의 기본 Button 글자를 지웠다.
+- 실제 고정 의자 (-9,-4),(-5,-4),(-7,-6)와 그루터기 (-11,-5),(-4,-7)를 배치 금지 데이터에 추가했다. 재료 소진 상태에서 명시적으로 요리를 폐기하면 연결된 미서빙 주문을 취소하고 손님이 퇴장하므로 하루 마감이 막히지 않는다. 사용 재료는 복구하지 않고 취소 주문 보상은 지급하지 않는다.
+- 미완료: 작은 텐트의 전용 모델, 손님 장신구·정교한 식사 모션, 일부 채집/배분 도형의 최종 아트, 모바일 실기기 성능/멀티터치, 멀티플레이·다중 서버 동시 저장. 구현한 월드와 Lua는 기존 프로젝트에 직접 반영했다.
+
+최종 소스 재실행 확인: 임시 QA 제거 후 SESSION_READY restored=true, HUD 3일차·65G·복원 완료와 추가 그루터기 테이블을 화면에서 확인했다. Console Error 0. 최종 변경 파일/검증 보고/화면 캡처는 C:/Users/user/Documents/Codex/2026-10-27/new-chat/outputs에 보관했다.
+
+### USE-016 — 상호작용 UI 전용 표시와 드래그 입력 수정 (2026-10-27)
+
+- 사용자 최신 결정: 채집·조리·보관함 등의 상호작용에서는 현재 카메라를 이동하지 않고 UI만 연다. USE-014의 FirstPerson 전환 및 직전 작업의 별도 3D 작업 카메라 선택은 이 결정으로 대체한다.
+- 원인과 수정: PlayerCameraController의 FirstPerson 모드에서 마우스 좌표가 중앙에 고정되는 현상을 실제 로그로 확인했다. 작업 진입·완료·나가기에서 EnterFirstPerson/ExitFirstPerson/EnterTopView 및 카메라 priority 변경을 모두 제거했다. 게임 시작 시 일반 캠핑장 카메라 초기화는 유지한다.
+- 공식 기능 재사용: InputService.OnActionPosition, UIService, RectTransform.ScreenToLocalPoint, 기존 Button/RawImage와 조이스틱을 사용한다. 열린 패널에서는 이동을 차단하고 커서를 해제하며, 닫으면 입력을 복원한다. 작업 taskId·단일 포인터·재료 소비·획득·조리·서빙의 서버 상태는 유지한다.
+- UI: 기존 채집/조리 아틀라스와 작업 도형을 다시 사용한다. 확대한 입력 영역과 손질/젓기 그림·도구의 좌표를 맞추고, 드래그 중 잎·조개·담기 재료는 UI에서 즉시 포인터를 따라 표시한다. 3D 작업물을 화면 좌표에 투영하는 매 프레임 처리와 해당 작업 카메라 전환을 제거했다.
+- 관련 수정: 조개 문지르기에서 dead zone 이하의 느린 이동도 기준점에 누적하여 유효 이동량에 도달하면 진행한다. 가만히 누르기는 진행되지 않는다.
+- 자산 출처 구분: 직전 작업에서 추가한 WorkModels의 텐트·해안·조개·잎·바구니·작업 바닥은 직접 만든 교체용 OBJ이다. 별도 작업용 생선·칼·솥·그릇은 기존 외부 Cooking Kitchen Restaurant 자산 재사용이며 제공 원본 실적으로 세지 않는다. CR_Work* 작업 모델과 CR_WorkCamera는 이번 UI 전용 방식에서 비활성 상태로 유지하며 게임 플레이에 사용하지 않는다.
+- 검증 구분: 공식 MCP의 최신 source/hash를 사용해 패치했고 기존 36개 Expose 순서 유지와 Lua syntax success를 확인했다. setPanelMode의 카메라 조작 호출 0개를 소스에서 확인했다. 실제 사용자 패널 드래그에서 이동/놓음 좌표가 기록된 사실과 전체 채집→조리→서빙 검증 완료는 구분하며, 후자는 아직 미완료다. 이번 UI 열기/닫기 카메라 유지의 실행 결과는 아래에 별도 기록한다.
+
+- 추가 수정(허브/작살 패널 미표시): 실제 Console에서 Use/Herb와 Use/Fish가 NODE_EMPTY로 거절된 것을 확인했다. 대상 선택 즉시 HarvestGate UI를 열고 서버 승인 시 채집 작업으로 전환한다. 소진/가방 가득 참/야간 등 거절 사유는 주기적 Hello 응답에 지워지지 않게 패널 안내로 유지하며, 남은 수량·가방·보관함을 표시한다. 서버의 일별 채집 제한과 지급 검사는 변경하지 않았다.
+
+- 실행 확인(2026-10-27, UI 전용 수정본): 실제 WASD 이동과 마우스 클릭으로 보관함, 소진된 허브밭, 소진된 작살 낚시의 패널 표시·닫기를 확인했다. Callbacks 직접 호출 없이 수행했다. 열기 전/보관함/허브/작살/닫기 후의 GameCamera 위치·회전이 모두 일치했다. 현재 Console Error 0. 검증을 위해 시작한 Play Test를 종료했다. 이번 확인은 UI 진입과 카메라 유지에 한정되며, 정상 채집→조리→서빙 전체 재검증은 미완료다. 근거: Codex outputs/UI상호작용_검증.json.
+
+
+### USE-017 — UI 근접 작업 표시 실험 및 현재 검증 범위 (2026-10-27)
+
+- 사용자 확인: 이번 변경 전에 마우스 드래그 정상화와 실제 하루 플레이 검증을 사용자가 완료했다고 확인했다. 이번 작업은 화면 표시 개선이며 서버 재료·주문·보상·저장 규칙은 변경하지 않았다.
+- 제공 API 재사용: 공식 SecondaryCamera.CaptureAsync/GetCapturedImage/ReleaseCapturedImage/SetCullingMask, GameEntity.SetParent/GetChildren, 기존 UIEntity 및 RawImage를 사용했다. 캠핑장 GameCamera는 전환하지 않는다. 이 방식은 정지 모델 캡처를 UI 레이어로 합성하는 방식이며 실시간 3D RenderTexture를 구현했다고 표현하지 않는다.
+- 자체 구현: CR_WorkCapture와 촬영용 Point Light, UI 도구 레이어, 16개 캡처의 순차 준비·캐시·종료 해제, 작업 종류별 근접 표시를 추가했다. 촬영마다 활성화 후 대기하고 매 프레임 새 텍스처를 생성하지 않는다. Point Light는 Unity 컴포넌트의 편집기 설정이며 제공 Device 사용 실적으로 세지 않는다.
+- 실제 발견과 수정: 외부 프리팹 MeshFilter가 런타임에 Combined Mesh (root: scene)로 정적 배칭되어 이동 캡처에서 누락됐다. 작업 전용 Fish/Knife/Board/Pot/Spoon/Plate/Pan/Bowl1 인스턴스만 같은 기존 에셋의 FBX로 교체해 표시를 확인했다. 원본 외부 자산과 캠핑장 소품은 변경하지 않았다. 기존 채집/조리 도형의 Image 22개를 RawImage로 전환했다.
+- 자산 구분: Cooking Kitchen Restaurant의 생선·칼·도마·팬·접시·그릇은 기존 외부 에셋 재사용이다. WorkModels/ClosePot.obj, CloseLadle.obj, closeup_props.mtl은 직접 만든 교체용 저폴리곤 열린 솥·국자이며 재미스미스 제공 원본 실적으로 세지 않는다. 기존 자체 모래/잎/조개/바구니/그림자 모델도 재사용했다. 작살은 기존 제공 모델이다.
+- 확인: 엔진에서 16/16 캡처 완료, 외부 모델 누락 해결, 허브·작살·조개·손질·굽기·젓기 표시를 시각 확인했다. 종료 전 Console Error 0. 표시 검증용 임시 화면은 게임 상태와 저장을 변경하지 않았으며 이후 소스에서 제거했다. 제거본 Lua syntax success 및 read-back 일치를 확인했다. 이 결과는 변경본의 전체 물리 마우스 플레이 재검증이나 모바일 실기기 검증을 뜻하지 않는다.
+- 미완료: 레퍼런스와 동일한 아트 품질·일관된 근접 구도, 일부 도구의 접촉점/방향, 팬과 생선 비율, 허브 식물의 배경 구성 등은 추가 보정이 필요하다. 마지막 임시 미리보기 제거본은 재실행 검증 전이다. 새 Inspector 참조 동기화에 의존하지 않고 공식 GetChildren으로 기존 안내문 UI를 재사용한다. 기존 36개 Expose 선언의 상대 순서를 유지했다.
+- 상태: 사용자가 레퍼런스 구현 방식과 플러그인 필요 여부를 질문하여 방향 설명 단계다. 완료된 아트 작업으로 보고하지 않는다.
+
+
+### USE-018 — 이미지 생성 기반 2.5D 허브 채집 화면 (2026-10-27)
+
+- 사용자 요청: 이미지 생성 도구로 레퍼런스 15의 허브 근접 화면을 구현하고 캠핑장 카메라는 고정한다. 허브 화면의 USE-017 임시 모델 캡처 표현을 교체했다. 다른 채집/조리 화면은 이번 아트 교체 범위에서 제외한다.
+- 자체 생성 아트: built-in image_gen으로 레퍼런스 15를 참고한 허브밭+바구니 배경과 투명 잎 PNG를 생성했다. Project의 UI/Herb/herb_garden_v1.png 및 herb_leaf_v1.png에 저장하고 Palette에서 Texture2D로 가져온 것을 확인했다. 재미스미스 제공 원본 리소스로 계산하지 않는다. 글자/버튼을 생성 이미지에서 잘라 사용하지 않았다.
+- 제공 기능 재사용: 기존 UIEntity/RawImage, Katuri_Merged 한글 폰트, InputService.OnActionPosition, RectTransform.ScreenToLocalPoint, 기존 FarmPointer/Command/CallServer 경로를 사용한다. 일반 Unity C# API를 런타임 Lua에 추가하지 않았다.
+- UI 구현: 큰 허브밭과 독립적인 성숙 잎 3개/어린잎, 잎 그림자, 드래그 최상단 레이어, 서버 획득 이후 바구니 속 잎 표시, 한글 제목·안내·소진 표시를 연결했다. 모든 신규 장식의 raycastTarget=false. 기존 36개 Expose의 키와 상대 순서를 보존했다. 신규 Inspector 필드를 요구하지 않는다.
+- 입력 구현: 회전된 잎의 보이는 영역에서 잡은 지점을 유지하며 매 프레임 로컬 표시를 갱신한다. 서버에는 기존 잎 중심 좌표계로 변환한 Press/Drag/Release를 전송한다. 실제 바구니 입구 타원에 놓은 경우에만 기존 서버 바구니 구역으로 Release를 변환한다. 바깥에 놓으면 원위치 복귀, 서버의 남은 수량 감소 확인 후 바구니로 수납 연출한다. 중복 지급·작업 상태·저장 규칙은 서버의 기존 구현을 유지한다. CRCampingSession의 변경 전후 해시가 동일하다.
+- 실행 확인: 에디터 Play Test의 임시 표시 검증 화면에서 생성 배경·잎·그림자·제목·바구니·안내 배치를 시각 확인했다. 첫 검사에서 제목이 배경 뒤에 가려져 UI 형제 순서를 수정한 후 다시 확인했다. 임시 표시 코드는 제거하고 최종 소스를 재실행했다. 실제 키 이동과 마우스 클릭으로 소진된 허브밭 진입/닫기, 소진 안내, 일반 화면 복귀를 확인했다. 게임플레이 콜백을 직접 호출하지 않았다.
+- 카메라/오류: 같은 실행에서 진입 전·열림·닫힘 후 클라이언트 GameCamera 위치 (1,34,-24), 회전 (58,0,0)이 모두 일치했다. 서버 쪽 별도 GameCamera 관측값은 클라이언트 화면과 구분해 기록했다. Console Error 0. 4일차/108G/가방 생선3·조개9·허브9가 유지된 화면을 확인했다. 테스트 Play를 종료했다.
+- 검증 한계: 실제 저장된 허브 remaining=0이므로 새 아트의 연속 마우스 드래그/바구니 지급은 이번 실행에서 재검증하지 못했다. 변경 전 드래그와 하루 플레이를 사용자가 확인한 사실과 이번 검증 범위를 구분한다. 모바일 실기기 입력/성능은 미검증이다. 마지막 남은 수량 정수 표기 및 잎 투명 여백의 Press 무시 보정은 공식 read-back 및 syntax success로 확인했고, 해당 두 보정 후 별도 재실행하지 않았다.
+- 근거: Codex outputs/herb-2_5d의 herb-art-review.png(명시적인 아트 표시 검증), source-audit.json, camera-validation.json, generation-prompts.json, implementation-report.txt. 저장 리셋·검증용 상태 주입·자동 획득 코드는 최종 소스에 없다.
+
+### USE-019 — ZIP 02~05·15 기준 채집 아트 교체 (2026-10-28)
+
+- 사용자 지정 출처: 처음 첨부한 ZIP의 02~05·15번 이미지. 별도 Higgsfield 사이트의 미확인 이미지를 사용하지 않았다. 이미지 생성 도구로 구도·색감·작업 대상을 참고한 배경과 투명 개체 9종을 제작했다. 생성 이미지의 글자·버튼은 사용하지 않고 기존 한글 UI로 표시한다.
+- 적용: `UI/ReferenceFarming/*_v2.png`, CampingRestaurant 씬의 `CR_Ref*` RawImage, CRGameplayClient. 허브는 큰 식물·상단 바구니·잡은 위치를 유지하는 독립 잎, 작살은 물속 그림자·조준 도구·포획 후 생선, 조개는 사용자 요구에 맞춘 해변 모래·드러나는 조개·바구니로 구성했다. 조개 안내 포인터가 모래 레이어에 가려지지 않도록 순서를 보정했다.
+- 제공 기능: 기존 UIEntity/RawImage, InputService.OnActionPosition, RectTransform.ScreenToLocalPoint, 기존 서버 FarmPointer와 재고·저장 경로를 재사용한다. 배경·투명 개체는 자체 생성 외부 아트이며 재미스미스 제공 에셋 실적으로 계산하지 않는다. 카메라 전환은 추가하지 않았다.
+- 실제 실행 확인: 정상 Test Play에서 키 이동과 마우스 조작으로 허브/작살/조개 화면 진입. 작살 조준 변경 및 찌르기 클릭으로 실제 생선 1개 지급과 서버 harvest=Fish 로그 확인. 클라이언트 GameCamera는 (1,34,-24), (58,0,0) 유지. Console Error 0.
+- 검증 한계: 자동 마우스 도구는 해당 실행에서 누른 상태의 연속 이동 샘플이 0개였다. 연속 잎 이동·모래 문지르기·드래그 투입을 자동화로 검증했다고 표현하지 않는다. 허브는 당시 일일 수량 소진 상태였다. 사용자 실제 플레이 로그와 자동화 확인 범위를 구분한다. 모바일 실기기는 미검증이다.
+- 근거: Codex outputs/reference-farming의 원본 이미지·생성 프롬프트·herb-runtime.png·fishing-runtime.png, work/reference-ui-author.json, reference-client-patch.json, reference-validation.json.
+
+### USE-020 — 생선 손질의 표시·입력 좌표 일치 (2026-10-28)
+
+- 발견: 실제 가이드의 부모 CR_CutLines가 Panel 기준 Y=-35였지만 입력은 Panel 기준으로 정규화했다. 표시선과 판정선의 차이 35/420=0.0833이 시작 허용치 0.07보다 커서, 보이는 선을 그어도 손질이 시작되지 않았다. 실제 사용자 드래그의 이동 샘플은 Console에 도착하고 있었다.
+- 수정: CR_CutLines의 부모 오프셋을 (0,0)으로 정리했다. 생선 몸통에 맞춘 cutArea(width=760,height=200,bottom=-110)를 입력 변환·세 줄 가이드·시작/끝 표시·칼 표시가 함께 사용한다. 로컬 UIEntity/RawImage/한글 Text를 재사용하며 카메라는 고정한다. 신규 시작/끝 UI는 Button 없이 raycastTarget=false다. 기존 36개 Expose 선언과 순서를 유지했다.
+- 판정/데이터: 서버 CRCookingRules/CRCampingSession/CRGameplayServer/CRDataRules는 변경하지 않았다. 왼쪽 시작 조건, 실제 절단 구간·거리 점수, 반복 문지르기 감점, 재료·작업·저장 처리도 유지했다.
+- 검증: 공식 MCP hash-guarded patch, read-back 일치, lua.check_syntax isValid=true. 엔진 Lua의 격리된 규칙 검사에서 기존 좌표 오류 재현, 새 세 줄 좌표 일치, 클릭·중간 시작 거부, 세 줄 완료, 지난 줄 재입력 거부, 중단 후 재개 시 구간 중복 점수 방지, 난잡한 문지르기 저점수를 확인했다. 이는 실제 마우스 플레이 검증과 별개다.
+- 실행 검증 범위: 정상 Test Play에서 기존 저장의 손질 작업 재진입과 안내선 표시를 확인했다. 자동 마우스 드래그는 중간 이동 샘플이 누락되어 완료 검증이 제한됐다. 콜백 직접 호출이나 저장 상태 주입으로 실제 플레이 검증을 대체하지 않았다. 최종 화면·오류 증거는 Codex outputs/cut-drag-fix에 기록한다.
+
+### USE-020 추가 수정 — 표시 가장자리·끝점 판정 (2026-10-28)
+
+- 이전 좌표 보정 이후 사용자가 실제 드래그에서도 1/3에 머문다고 확인했다. 위 기록의 좌표 수정만으로 정상 플레이가 해결됐다고 판단하지 않는다.
+- 관측: 실제 사용자 이동 샘플 6~34개와 서버에 보존된 cut.frontier=0.84551134611431, good=0.37162753241403을 확인했다. 서버에 입력과 일부 절단 진행이 기록됐다. 자동 마우스는 별도 진단에서 Press 자체가 끝점 x=0.899646...로 전달되어 시작 조건을 만족하지 않는 것도 확인했다. 물리 사용자 입력 문제와 자동 도구의 제약은 구분한다.
+- 추가 문제: 42px 높이의 시작 표시가 200px 입력 영역에서 반높이 0.105인데 시작 허용치는 0.07이었다. 끝 표시 왼쪽 가장자리는 약 x=0.854인데 완료 조건은 x>=0.88이었다. 보이는 표시 일부가 판정 밖이었다.
+- 수정: CRCookingRules.Config에 cutStartMaxX=.18, cutStartToleranceY=.13, cutFinishX=.84를 추가했다. 정상 시작 후 끝 표시 영역에 도달해 놓으면 현재 줄을 한 번 완료한다. 시작 때 frontier를 초기화하여 이전 드래그의 끝점으로 완료되지 않는다. 가이드 중앙 끝 x=.9에 도달하면 기존처럼 즉시 진행하며, 점수는 실제 경로·구간으로만 계산한다. 단순 클릭, 잘못된 시작, 반복 Release는 다음 줄을 완료하지 않는다.
+- 표시: CRGameplayClient에서 서버의 down/frontier를 기준으로 '손질 중·진행률' 안내를 표시하고 칼끝 오프셋을 보정했다. CRGameplayServer는 손질 Press/Release의 좌표·인정 여부·줄 번호만 제한적으로 기록한다. 임시 전체 cut 테이블 로그는 제거했다. 게임 콜백을 자동 호출하거나 상태를 주입하는 코드는 없다.
+- 검사: CRCampingTests에 표시 가장자리, 실제 기록된 끝점, 중복 Release/재진입, 잘못된 시작 회귀 항목을 추가했다. 공식 MCP 최신 소스로 기존 하루 흐름·저장·서빙·수프·배치 검사를 포함하여 37 passed, 0 failed. 수정된 Lua 4개 모두 syntax isValid=true.
+- 실제 마우스 확인: 시작 표시 가장자리 x=.1003535, y=.3412598의 Press를 서버가 down=true, ok=true로 인정했고 클릭 후에는 줄 1을 유지했다. Console Error 0. 저장 날짜/재화는 5일/108G로 유지됐고 손질 패널을 열어두었다. 최종 연속 물리 드래그로 3줄을 완료하는 검증은 사용자 응답 대기이며 완료로 보고하지 않는다.
+- 근거: work/cut2-trace-actual.json, cut2-regression.json, cut2-final-runtime.json, cut2-test-sources.json 및 outputs/cut-drag-fix/report.txt.
+
+- 최종 실제 입력 확인: 사용자의 물리 마우스 드래그 후 서버 기록에서 line 1→2→3 진행을 확인했고, 실제 게임 화면에서 '손질 완료', 손질 점수, '손질 생선 집기' 버튼으로 전환된 것을 확인했다. 콜백 직접 호출·강제 상태 변경 없이 수행했다. 완료 후 Console Error 0, 저장 CONFIRMED day=5 coins=108. 위의 최종 드래그 미확인 상태를 이번 확인으로 갱신한다. 근거: outputs/cut-drag-fix/physical-mouse-result.png 및 cut2-final-runtime.json. 굽기·서빙 전체 재검증과 모바일 실기기는 이번 추가 수정의 검증 범위에 포함하지 않는다.
+
+### USE-021 — 손질 칼끝·완성 요리 집기·수프 시작 수정 (2026-10-29)
+
+- 실제 상태: 저장 복원 시 손에 든 것은 Prepared 단계의 손질 생선이었다. 기존 HUD는 레시피 이름만 사용해 이를 완성된 허브 생선구이로 표시했다. 손이 차 있으면 완성 요리를 집거나 새 수프를 시작할 수 없지만 안내는 보이지 않았고, Depot의 기존 Use 동작으로 음식을 내려놓는 UI 경로도 없었다.
+- 수정: CRGameplayClient가 손질 생선/완성 요리 이름·아이콘을 구분한다. Depot에서 음식 임시 보관/다시 집기 및 재료 보관함으로 이동할 수 있다. 손이 차 있거나 주문·재료·메뉴 조건이 부족하면 준비 화면에서 이유를 안내한다. 재료 계산은 예약분과 보관함 수량을 함께 쓴다. 새 버튼 조건의 false/nil 혼동은 실제 수프 버튼 테스트에서 발견해 `not blocked`로 바로 수정했다.
+- 집기: Prepared/Counter/Ready 버튼은 서버의 commandId 일치 성공 응답을 받은 뒤에만 패널을 닫는다. 실패하면 화면을 유지하고 이유를 표시한다. CRCampingSession은 다른 요리를 든 채 기존 생선 Plating 작업에 진입하는 경로를 차단한다. 실제 담기 소품의 시작 위치·잡은 위치 오프셋·접시 표시 영역을 기존 권위 판정 좌표로 매핑한다. UI에서 재료/음식/보상을 생성하지 않는다.
+- 칼끝: CR_FxKnife의 기존 cr_cooking_fx_atlas 이미지 사용. 스프라이트 칼끝 위치를 기준으로 패널 로컬 입력 좌표에 고정하며 흔들림·회전·입력 좌표 클램프의 표시 오차를 제거했다. 카메라 위치/회전 전환을 추가하지 않았다. UI는 화면 표시와 요청만 담당한다.
+- 리소스: 기존 이미지/모델을 재사용. 공식 Editor UI 도구로 root canvas에 CR_CarryBadge(RawImage,76x76)와 CR_ActionNotice(Image/Text,1040x64)를 추가했다. 기존 36개 Expose 순서를 보존하고 ActionNoticeText만 마지막에 추가(37개). 공식 get_exposed_variables로 기존 연결과 신규 Text 연결을 확인한 뒤 Scene 저장했다. 새 UI의 raycastTarget=false.
+- 실제 입력 검증: CUA 마우스로 Depot 음식 내려놓기, 수프 조리 시작, 닫기/재진입, 화구 완성 요리 집기, 식탁 서빙/결과 확인 버튼을 눌렀다. 이동은 실제 WASD 키 입력이다. StartCooking/Soup 성공, 조개 7→4, 재진입 후 4 유지. Plate/Grill 성공 후 운반 HUD·음식 배지·1번 식탁 안내 표시. Use/Table 성공, 40G 지급(108→148), 손은 비고 저장 CONFIRMED day=5 coins=148. 게임 콜백 직접 호출이나 저장 주입으로 대체하지 않았다.
+- 검사: 공식 hash-guarded Lua patch와 read-back 일치, 수정된 Lua syntax isValid=true. 격리 서버 회귀 40 passed/0 failed(기존 37+보관→수프→서빙·저장 복원·손이 찬 담기 진입 3개). MCP로 읽은 실제 클라이언트에 테스트 더블을 연결한 별도 검사 10 passed/0 failed(시작 조건·예약분·집기 응답·실패 유지·표시·칼끝 좌표). 격리 검사는 실제 입력 검증과 구분한다. 최종 Console Error 0.
+- 제한: 자동 드래그는 Press와 Release가 모두 x=.899646..., y=.250502로 전달되고 중간 이동 samples=0이었다. 그러므로 연속 물리 드래그의 칼 추종을 자동 검증 완료로 보고하지 않는다. 수정된 손질 화면을 열어 사용자 확인을 요청했다. 수프 세척/젓기/나눠담기 전체와 모바일 실기기 재검증은 이번 수정 범위에서 수행하지 않았다.
+- 변경: CRGameplayClient.lua, CRCampingSession.lua, CRCampingTests.lua, CampingRestaurant.unity, 본 문서. 근거: Codex outputs/cooking-input-fix 및 work/cook3-client-refine-patch.json, cook3-bind-after.json, cook3-final-runtime.json, cook3-client-tests.txt, cut2-test-sources.json.
+
+### USE-021 추가 수정 — 칼 표시와 절단 입력의 수명 분리 (2026-10-29)
+
+- 사용자 확인에서 이전 칼끝 수정 후에도 어긋난다고 보고됐다. 앞선 좌표 계산 검사만으로 연속 드래그 해결을 확정하지 않는다.
+- source-observed: 기존 OnPointer는 얇은 손질 판정 영역 밖의 Press를 반환하여 칼 이미지 손잡이/도마에서 누르면 표시가 갱신되지 않았다. Release 후에는 pointerId가 nil이 되어 칼이 마지막 입력 위치 대신 현재 줄 시작점으로 되돌아갔다.
+- 수정: CRGameplayClient에 표시 전용 cutPreviewId/cutPreviewTask를 두고 판정 영역 검사 전에 Panel 범위의 실제 Touch 입력을 추적한다. 마지막 위치를 Release 후에도 유지한다. 다른 손가락은 무시하며 패널 닫기/작업 변경 때 상태를 해제한다. 판정 영역 밖 입력은 칼 표시만 갱신하고 서버 Pointer 명령은 보내지 않는다. 기존 절단 시작·점수·재료·완료 규칙은 그대로다.
+- editor-observed: 실행 중 칼/표시점 모두 CR_Panel의 직접 자식, 중앙 앵커/피벗, scale=(1,1,1), layout driver 없음. 서버/클라이언트 양쪽 UI 후보를 읽어 런타임 크기 260x260인 칼 표시를 구분했다. 커서 템플릿은 공식 소스로 SetIcon(9,8)을 확인했으나 변경하지 않았다. 새로운 위치·커서 API를 임의 사용하지 않았다.
+- runtime-observed: 실제 CUA 클릭 (1010,518), (1120,650), (794,583)과 CUA drag 최종점 (970,660)에서 칼끝/표시점이 요청 위치에 남는 것을 화면으로 확인했다. 두 번째/드래그 최종점은 기존 절단 영역 밖이며 줄은 1/3 유지. 시작점 실제 Press는 서버 down=true, Release는 down=false, 줄 1을 유지했다. 호출로 게임 콜백을 흉내내지 않았다.
+- 검증: 공식 hash-guarded patch/read-back 일치, syntax isValid=true, 기존 Expose 37개 상대 순서 그대로. 실제 소스의 UI 테스트 더블 검사 13 passed/0 failed: 기존 10개와 영역 밖 표시·Release 위치 유지/다중 포인터·취소 정리 추가. Console Error 0. 저장 5일/148G 확인.
+- 범위/제한: 이번 변경 파일은 CRGameplayClient.lua와 본 기록이다. Scene/서버 규칙/보상/레시피 변경 없음. 자동 도구의 중간 드래그 이벤트 누락은 여전하므로 위 화면 확인은 클릭·최종점 기준이다. 수정본의 연속 물리 드래그는 사용자 응답 대기다. 수정 손질 화면을 열어두었다.
+- 근거: work/knife4-inspect.json, knife4-layouts.json, knife4-client-patch.json, knife4-client-tests.txt, knife4-final-runtime.json, outputs/cooking-input-fix/knife4-*.png 및 knife4-report.txt.

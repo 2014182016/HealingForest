@@ -1,4 +1,4 @@
--- Isolated rules and integration tests. Never attached to a Scene.
+-- Isolated solo loop regression tests; use only MCP-exported project source.
 ---@class CRCampingTests: MetaTables
 ---@type CRCampingTests: MetaTables
 local this=__CREATOR__.new()
@@ -6,275 +6,192 @@ function this.Create()
  local api={}
  function api.Run(f)
     local report={cases={},passed=0,failed=0}
-    local function test(name,fn)
-        local ok,why=pcall(fn)
-        report.cases[#report.cases+1]={name=name,passed=ok,reason=tostring(why)}
-        if ok then report.passed=report.passed+1 else report.failed=report.failed+1 end
-    end
+    local function test(name,fn) local ok,why=pcall(fn);report.cases[#report.cases+1]={name=name,passed=ok,reason=tostring(why)};if ok then report.passed=report.passed+1 else report.failed=report.failed+1 end end
     local function eq(a,b) assert(a==b,tostring(a).." ~= "..tostring(b)) end
-    local function setup(noMenu)
-        local d={}
-        for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
-        local reachable=true
-        d.WorldAdapter={CanReach=function() return reachable end};d.ServingFactory=f.ServingService
-        local session=f.CRCampingSession.Create(d)
-        local stations={};for _,key in ipairs({"Herb","Fish","Clam","Depot","Prep","Grill","Soup","Table","Board"}) do stations[key]={x=0,y=0,z=0} end
-        assert(session.Initialize("owner","session",stations,1))
-        -- Existing integration fixtures start with recipes already learned; menu tests start empty.
-        if not noMenu then d.StateStore.Commit(nil,function(s)
-            s.metadata.registered={HerbGrilledFish=true,ClamSoup=true};return true
-        end) end
-        local seq=0
-        local function cmd(action,target,extra)
-            seq=seq+1;local c=extra or {};local s=session.Read()
-            c.commandId=seq;c.sessionId=s.sessionId;c.epoch=s.epoch;c.action=action;c.target=target
-            if (action=="Plate" or action=="FinishCooking") and not c.workId then c.workId=s.stations[target].itemId end
-            local ok,why=session.Command("owner",c);return ok,why,c
+    local function setup()
+        local d={};for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
+        local near=true;d.WorldAdapter={CanReach=function() return near end};d.ServingFactory=f.ServingService
+        local s=f.CRCampingSession.Create(d)
+        local stations={Herb={x=-13,y=0,z=0},Fish={x=17,y=0,z=4},Clam={x=10,y=0,z=-5},Depot={x=-1,y=0,z=2},Prep={x=-9,y=0,z=5},Grill={x=-5,y=0,z=5},Soup={x=-1,y=0,z=5},Table={x=-7,y=0,z=-4},Board={x=2,y=0,z=-2}}
+        assert(s.Initialize("owner","session",stations,1));local seq=0
+        local function c(action,target,extra)
+            seq=seq+1;local cmd=extra or {};local state=s.Read();cmd.action=action;cmd.target=target;cmd.commandId=seq;cmd.sessionId=state.sessionId;cmd.epoch=state.epoch
+            local ok,why=s.Command("owner",cmd);return ok,why,cmd
         end
-        local function harvest(key,n)
-            for _=1,n do
-                assert(cmd("Use",key))
-                if key=="Fish" then
-                    session.Tick(3.2)
-                    local p=session.Read().participants.owner;local v=p.farming
-                    assert(cmd("FarmPointer",nil,{taskId=p.taskId,x=v.fishX,y=v.fishY,edge="Press"}))
-                    assert(cmd("Spear",nil,{taskId=p.taskId}));session.Tick(.31)
-                    cmd("Cancel")
-                elseif key=="Clam" then
-                    local task=session.Read().participants.owner.taskId
-                    local function point(x,y,edge) assert(cmd("FarmPointer",nil,{taskId=task,x=x,y=y,edge=edge})) end
-                    point(.2,.5,"Press")
-                    for sweep=1,4 do
-                        for step=0,4 do point(sweep%2==1 and .2+step*.1 or .6-step*.1,.5,"Drag") end
-                    end
-                    point(.2,.5,"Release");point(.42,.5,"Press");point(.87,.22,"Drag");point(.87,.22,"Release")
-                    cmd("Cancel")
-                end
+        local function tick(seconds) for i=1,math.ceil(seconds/.05) do assert(s.Tick(.05)) end end
+        local function point(x,y,edge)
+            local p=s.Read().participants.owner;return c(p.farming and "FarmPointer" or "Pointer",nil,{x=x,y=y,edge=edge,workId=p.workId,taskId=p.taskId})
+        end
+        local function herb() assert(c("Use","Herb"));local leaf;for i,v in ipairs(d.CRCookingRules.Config.leaves) do if v.mature and not s.Read().participants.owner.farming.leaves[i] then leaf=v;break end end;assert(point(leaf.x,leaf.y,"Press"));point(.87,.22,"Drag");assert(point(.87,.22,"Release"));c("Cancel") end
+        local function clam()
+            assert(c("Use","Clam"));point(.2,.5,"Press")
+            for i=1,4 do point(i%2==1 and .6 or .2,.5,"Drag") end
+            point(.2,.5,"Release");point(.42,.5,"Press");point(.87,.22,"Drag");assert(point(.87,.22,"Release"));c("Cancel")
+        end
+        local function fish()
+            tick(d.CRCookingRules.Config.spearCooldown)
+            assert(c("Use","Fish"));local p=s.Read().participants.owner
+            local t=(p.farming.elapsed+.3)*d.CRCookingRules.Config.fishSpeed+1.9
+            point(.38+.25*math.sin(t),.5+.3*math.cos(t*.77),"Press")
+            assert(c("Spear",nil,{taskId=p.taskId}));tick(.31);c("Cancel")
+        end
+        local function open(fishCount,soupBatches)
+            for i=1,fishCount do fish();herb() end
+            for i=1,soupBatches*3 do clam() end
+            c("Use","Depot")
+            if fishCount>0 then assert(c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1}})) end
+            if soupBatches>0 then assert(c("RegisterMenu","Board",{ingredients={Clam=3}})) end
+            assert(c("Use","Board"));tick(6)
+        end
+        local function finishStage()
+            local p=s.Read().participants.owner;return c("FinishStage",nil,{taskId=p.taskId,workId=p.workId})
+        end
+        local function cookFish(burn)
+            assert(c("StartCooking","Prep"))
+            for line=1,3 do point(.1,line*.25,"Press");for i=1,32 do point(.1+i*.025,line*.25,"Drag") end;point(.9,line*.25,"Release") end
+            assert(c("Use","Prep"));assert(c("Use","Grill"));tick(burn and 14 or 9);assert(c("Alternate","Grill"));tick(9)
+            local id=s.Read().stations.Grill.itemId;assert(c("FinishCooking","Grill",{workId=id}))
+            point(.2,.55,"Press");point(.65,.4,"Drag");assert(point(.65,.4,"Release"))
+            point(.78,.78,"Press");point(.65,.4,"Drag");assert(point(.65,.4,"Release"))
+            assert(c("Plate","Grill",{workId=id}));return id
+        end
+        local function cookSoup(unbalanced)
+            assert(c("StartCooking","Soup"))
+            for _,patch in ipairs(d.CRCookingRules.Config.dirt) do
+                point(patch.x-.04,patch.y,"Press")
+                for i=1,20 do point(patch.x+(i%2==1 and .04 or -.04),patch.y,"Drag") end
+                point(patch.x,patch.y,"Release")
             end
+            assert(finishStage());point(.8,.5,"Press")
+            for i=1,100 do tick(.1);point(.5+.3*math.cos(i*.2),.5+.3*math.sin(i*.2),"Drag") end
+            point(.8,.5,"Release")
+            for i=1,3 do for j=1,4 do point(.18,.7,"Press");point(unbalanced and .4 or (.4+(i-1)*.22),.3,"Drag");point(unbalanced and .4 or (.4+(i-1)*.22),.3,"Release") end end
+            assert(finishStage());return s.Read().stations.Soup.itemId
         end
-        local function cut()
-            local w=session.Read().participants.owner.workId;local task=session.Read().participants.owner.taskId
-            for line=1,3 do
-                assert(cmd("Pointer",nil,{workId=w,taskId=task,x=.1,y=.25*line,edge="Press"}))
-                for step=1,8 do assert(cmd("Pointer",nil,{workId=w,taskId=task,x=.1+step*.1,y=.25*line,edge="Drag"})) end
-            end
-        end
-        local function stock()
-            harvest("Fish",2);harvest("Herb",2);harvest("Clam",3);assert(cmd("Use","Depot"))
-        end
-        return session,cmd,harvest,cut,stock,function(v)reachable=v end,d
+        return {s=s,c=c,tick=tick,point=point,herb=herb,clam=clam,fish=fish,open=open,cookFish=cookFish,cookSoup=cookSoup,finish=finishStage,d=d,near=function(v)near=v end}
     end
-    local rules=f.CRCookingRules.Create()
-    test("heat boundary scores",function() eq(rules.HeatScore(0),0);eq(rules.HeatScore(65),100);eq(rules.HeatScore(80),100);eq(rules.HeatScore(90),50);eq(rules.HeatScore(100),0) end)
-    test("tip rounding and affinity tiers",function() local a,b=rules.Reward("ClamSoup",90,false);eq(a,19);eq(b,4);local c,d=rules.Reward("HerbGrilledFish",59,false);eq(c,40);eq(d,1) end)
-    test("cut backtracking never adds credit",function() local c=rules.NewCut();rules.Cut(c,.1,.25,true);rules.Cut(c,.5,.25);local before=c.good;rules.Cut(c,.2,.25);rules.Cut(c,.5,.25);eq(c.good,before) end)
-    test("off-line cutting loses accuracy",function() local c=rules.NewCut();for line=1,3 do rules.Cut(c,.1,.25*line,true);rules.Cut(c,.9,1) end;assert(rules.CutScore(c)<40) end)
-    test("stir no input zero / 90 percent full",function()eq(rules.StirScore(0),0);eq(rules.StirScore(7.2),100)end)
-    test("harvest is finite and day-only",function()
-        local s,c,h=setup();h("Fish",3);eq(s.Read().stations.Fish.remaining,0);eq(c("Use","Fish"),false)
-        c("Use","Depot");h("Herb",1);c("Use","Depot");c("Use","Board");c("Use","Board");eq(c("Use","Clam"),false)
-    end)
-    test("bag capacity checked before task",function()
-        local s,c,h,cut,stock,reach,d=setup()
-        d.StateStore.Commit(nil,function(v)v.participants.owner.bag.Fish=12;return true end)
-        eq(c("Use","Clam"),false);eq(s.Read().stations.Clam.remaining,3)
-    end)
-    test("moving away cancels harvest without reward",function()local s,c,h,cut,stock,reach=setup();c("Use","Fish");reach(false);s.Tick(2);eq(s.Read().participants.owner.bag.Fish,0);eq(s.Read().stations.Fish.remaining,3)end)
-    test("deposit keeps personal warehouse separate",function()local s,c,h=setup();h("Herb",2);c("Use","Depot");eq(s.Read().metadata.bin.Herb,2);eq(s.Read().participants.owner.bag.Herb,0);eq(s.Read().metadata.personalWarehouse,nil)end)
-    test("duplicate harvest command cannot award twice",function()local s,c=setup();local ok,why,command=c("Use","Herb");assert(s.Command("owner",command));eq(s.Read().participants.owner.bag.Herb,1);eq(#s.Read().participants.owner.acquisitions,1)end)
-    test("conflicting command payload rejected",function()local s,c=setup();local ok,why,command=c("Use","Fish");command.target="Herb";eq(s.Command("owner",command),false)end)
-    test("unrelated user cannot operate solo restaurant",function()local s=setup();eq(s.Command("visitor",{commandId=1,sessionId="session",epoch=1,action="Use",target="Fish"}),false)end)
-    test("menu reserves ingredients once",function()local s,c,h,cut,stock=setup();stock();c("Use","Board");local ok,why,command=c("Use","Board");assert(ok);assert(s.Command("owner",command));eq(s.Read().metadata.reserved.Fish,2);eq(s.Read().metadata.bin.Clam,0)end)
-    test("cancel/resume consumes ingredients once and keeps work",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Prep")
-        local before=s.Read();local w=before.participants.owner.workId
-        c("Pointer",nil,{workId=w,taskId=before.participants.owner.taskId,x=.1,y=.25,edge="Press"})
-        c("Pointer",nil,{workId=w,taskId=before.participants.owner.taskId,x=.5,y=.25,edge="Drag"})
-        c("Cancel");c("Use","Prep")
-        eq(s.Read().participants.owner.workId,w);eq(s.Read().metadata.reserved.Fish,1);eq(s.Read().items[w].cut.frontier,.5)
-    end)
-    test("fish complete path and duplicate serving payout",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");assert(c("StartCooking","Prep"));cut();assert(c("Use","Prep"))
-        assert(c("Use","Grill"));eq(c("Use","Grill"),false);s.Tick(8.75);assert(c("Alternate","Grill"));s.Tick(8.75)
-        assert(c("FinishCooking","Grill"));assert(c("Plate","Grill"));local item=s.Read().items[s.Read().participants.owner.slots[1]];eq(item.score,100)
-        local ok,why,command=c("Use","Table");assert(ok,why);eq(s.Read().metadata.revenue,50)
-        assert(s.Command("owner",command));eq(s.Read().metadata.revenue,50);eq(s.Read().metadata.served,1)
-        eq(c("Use","Table"),false)
-    end)
-    test("heat continues outside panel and range, burnt food unsellable",function()
-        local s,c,h,cut,stock,reach=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Prep");cut();c("Use","Prep");c("Use","Grill")
-        c("Cancel");reach(false);s.Tick(13);reach(true);eq(c("Use","Grill"),false);assert(c("Alternate","Grill"));eq(s.Read().stations.Grill.itemId,nil)
-    end)
-    test("soup evaluation with no input still completes three portions",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Soup");s.Tick(9)
-        local w=s.Read().items[s.Read().stations.Soup.itemId];eq(w.portions,3);eq(w.score,0)
-        assert(c("Plate","Soup"));eq(s.Read().items[s.Read().participants.owner.slots[1]].score,0);eq(s.Read().items[w.id].portions,2)
-        eq(c("Use","Soup"),false)
-    end)
-    test("soup valid circular input earns quality",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Soup")
-        local p=s.Read().participants.owner;local w=p.workId
-        for i=1,90 do
-            s.Tick(.1)
-            if s.Read().participants.owner.workId then c("Pointer",nil,{workId=w,taskId=p.taskId,x=.5+.3*math.cos(i*.2),y=.5+.3*math.sin(i*.2),edge=i==1 and "Press" or "Drag"}) end
+    local r=f.CRCookingRules.Create()
+    test("cut accepts visible start badge edges without free progress",function()
+        for _,offset in ipairs({-.105,.105}) do
+            local c=r.NewCut();r.Cut(c,.1,.25+offset,true,false);eq(c.down,true);eq(c.good,0)
+            r.Cut(c,.1,.25+offset,false,true);eq(c.line,1)
         end
-        s.Tick(.1);assert(s.Read().items[w].score>=95,tostring(s.Read().items[w].score))
     end)
-    test("close unreserves raw stock; next day refreshes nodes and rejects old epoch",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");local ok,why,old=c("Use","Board")
-        c("Use","Board");eq(s.Read().metadata.bin.Fish,2);eq(s.Read().metadata.bin.Clam,3)
-        c("Use","Board");eq(s.Read().metadata.day,2);eq(s.Read().stations.Fish.remaining,3);eq(s.Command("owner",old),false)
+    test("recorded finish badge release advances once and survives reentry",function()
+        local a=setup();a.open(1,0);assert(a.c("StartCooking","Prep"))
+        local id=a.s.Read().participants.owner.workId
+        assert(a.point(.1,.25,"Press"))
+        for i=1,16 do assert(a.point(.1+(.84551134611431-.1)*i/16,.25,"Drag")) end
+        eq(a.s.Read().items[id].cut.line,1)
+        assert(a.point(.84551134611431,.25,"Release"));eq(a.s.Read().items[id].cut.line,2)
+        assert(a.point(.84551134611431,.25,"Release"));eq(a.s.Read().items[id].cut.line,2)
+        assert(a.c("Cancel"));assert(a.c("Use","Prep"));eq(a.s.Read().items[id].cut.line,2)
+        eq(a.s.Read().metadata.stats.used.Fish,1);eq(a.s.Read().metadata.stats.used.Herb,1)
     end)
-    test("prepared food carries across close and reserves no duplicate materials",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Prep");cut();c("Use","Prep")
-        assert(c("Use","Depot"));local saved=s.Read().stations.Depot.itemId
-        c("Use","Board");c("Use","Board");c("Use","Board");assert(c("Use","Board"))
-        eq(s.Read().items[saved].stage,"Prepared");eq(s.Read().metadata.reserved.Fish,1)
-        assert(c("Use","Depot"));eq(s.Read().participants.owner.slots[1],saved)
-    end)
-    test("wrong-order plate can be parked and retrieved without changing quality",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Soup");s.Tick(9);c("Plate","Soup")
-        local held=s.Read().participants.owner.slots[1];eq(c("Use","Table"),false);assert(c("Use","Depot"))
-        eq(s.Read().participants.owner.slots[1],nil);eq(s.Read().stations.Depot.itemId,held)
-        assert(c("Use","Depot"));eq(s.Read().participants.owner.slots[1],held);eq(s.Read().items[held].score,0)
-    end)
-    test("fish never auto-harvests and miss gives no reward",function()
-        local s,c=setup();c("Use","Fish");s.Tick(30)
-        eq(s.Read().participants.owner.bag.Fish,0)
-        local task=s.Read().participants.owner.taskId
-        c("FarmPointer",nil,{taskId=task,x=0,y=0,edge="Press"});c("Spear",nil,{taskId=task})
-        eq(c("Spear",nil,{taskId=task}),false);s.Tick(.31)
-        eq(s.Read().participants.owner.bag.Fish,0);eq(s.Read().stations.Fish.remaining,3)
-        eq(c("Spear",nil,{taskId=task}),false)
-    end)
-    test("spear delayed impact rewards once and rejects stale task",function()
-        local s,c=setup();c("Use","Fish");s.Tick(3.2)
-        local p=s.Read().participants.owner
-        c("FarmPointer",nil,{taskId=p.taskId,x=.4,y=.5,edge="Press"})
-        local ok,why,command=c("Spear",nil,{taskId=p.taskId})
-        eq(s.Read().participants.owner.bag.Fish,0);s.Tick(.31)
-        assert(s.Command("owner",command));s.Tick(.4)
-        eq(s.Read().participants.owner.bag.Fish,1);eq(#s.Read().participants.owner.acquisitions,1)
-        c("Cancel");c("Use","Fish");eq(c("Spear",nil,{taskId=p.taskId}),false)
-    end)
-    test("buried clam cannot be collected by basket shortcut",function()
-        local s,c=setup();c("Use","Clam");local p=s.Read().participants.owner
-        for _,edge in ipairs({"Press","Drag","Release"}) do c("FarmPointer",nil,{taskId=p.taskId,x=.87,y=.22,edge=edge}) end
-        s.Tick(20);eq(s.Read().participants.owner.bag.Clam,0);eq(s.Read().participants.owner.farming.sand,0)
-    end)
-    test("clam cancellation resets sand but keeps already acquired materials",function()
-        local s,c,h=setup();h("Clam",1);c("Use","Clam");local task=s.Read().participants.owner.taskId
-        c("FarmPointer",nil,{taskId=task,x=.2,y=.5,edge="Press"})
-        for i=1,4 do c("FarmPointer",nil,{taskId=task,x=.2+i*.1,y=.5,edge="Drag"}) end
-        assert(s.Read().participants.owner.farming.sand>0);c("Cancel");c("Use","Clam")
-        eq(s.Read().participants.owner.farming.sand,0);eq(s.Read().participants.owner.bag.Clam,1)
-        eq(c("FarmPointer",nil,{taskId=task,x=.5,y=.5,edge="Drag"}),false)
-    end)
-    test("herb is immediate and daily harvest is three each",function()
-        local s,c=setup();assert(c("Use","Herb"));eq(s.Read().participants.owner.bag.Herb,1)
-        eq(s.Read().participants.owner.taskId,nil)
-        eq(s.Read().stations.Fish.remaining,3);eq(s.Read().stations.Clam.remaining,3)
-    end)
-    test("release after the final cut is acknowledged without stale-work error",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Prep")
-        local p=s.Read().participants.owner;cut()
-        assert(c("Pointer",nil,{workId=p.workId,taskId=p.taskId,x=.9,y=.75,edge="Release"}))
-        eq(s.Read().items[p.workId].stage,"Prepared")
-    end)
-    test("fast clam sweeps count at low input frame rates",function()
-        local s,c=setup();c("Use","Clam");local task=s.Read().participants.owner.taskId
-        for i=1,4 do
-            local a,b=i%2==1 and .2 or .6,i%2==1 and .6 or .2
-            c("FarmPointer",nil,{taskId=task,x=a,y=.5,edge="Press"})
-            c("FarmPointer",nil,{taskId=task,x=b,y=.5,edge="Drag"})
-            c("FarmPointer",nil,{taskId=task,x=b,y=.5,edge="Release"})
+    test("cut middle start and off-guide start cannot complete a line",function()
+        for _,start in ipairs({{.5,.25},{.1,.5}}) do
+            local c=r.NewCut();r.Cut(c,start[1],start[2],true,false)
+            r.Cut(c,.9,.25,false,false);r.Cut(c,.9,.25,false,true);eq(c.line,1);eq(c.good,0)
         end
-        eq(s.Read().participants.owner.farming.sand,1)
-        eq(s.Read().participants.owner.bag.Clam,0)
     end)
-    test("personal panel cannot advance day during farming",function()
-        local s,c=setup();c("Use","Fish");eq(c("Use","Board"),false);eq(s.Read().metadata.period,"Day")
+    test("specified 90/80 quality and 46 gold example",function()eq(r.Quality("HerbGrilledFish",{cut=90,grill=80}),83);local gold,aff,s,base,tip,bonus=r.Reward("HerbGrilledFish",83,true);eq(gold,46);eq(aff,3);eq(s,88);eq(base,40);eq(tip,6);eq(bonus,5)end)
+    test("fixed tips per soup serving",function()for _,x in ipairs({{90,25,4},{80,21,3},{60,18,2},{59,15,1}}) do local gold,aff=r.Reward("ClamSoup",x[1],false);eq(gold,x[2]);eq(aff,x[3]) end end)
+    test("soup weighted quality and rounding",function()eq(r.Quality("ClamSoup",{wash=90,stir=80,portion=70}),79)end)
+    test("static touch cannot wash",function()local w={};for i=1,50 do r.Wash(w,.22,.4,i==1 and "Press" or "Drag") end;eq(r.WashScore(w),0)end)
+    test("straight back and forth cannot stir",function()local w={good=0};for i=1,100 do r.Stir(w,i%2==1 and .2 or .8,.5,"Drag",i*.1) end;eq(w.good,0)end)
+    test("small arc reversal cannot stir",function()local w={good=0};for i=1,100 do local a=i%2==1 and .2 or .3;r.Stir(w,.5+.3*math.cos(a),.5+.3*math.sin(a),"Drag",i*.1) end;eq(w.good,0)end)
+    test("random cutting does not earn high score",function()local w=r.NewCut();for i=1,3 do r.Cut(w,.1,i*.25,true);r.Cut(w,.9,1) end;assert(r.CutScore(w)<35)end)
+    test("new game has no free materials or money",function()local a=setup();eq(a.s.Read().metadata.coins,0);eq(a.s.Read().participants.owner.bag.Herb,0)end)
+    test("herb must drag mature leaf",function()local a=setup();a.c("Use","Herb");eq(a.s.Read().participants.owner.bag.Herb,0);a.point(.4,.27,"Press");a.point(.87,.22,"Release");eq(a.s.Read().participants.owner.bag.Herb,0);a.point(.22,.45,"Press");a.point(.87,.22,"Drag");a.point(.87,.22,"Release");eq(a.s.Read().participants.owner.bag.Herb,1);a.point(.87,.22,"Release");eq(a.s.Read().participants.owner.bag.Herb,1)end)
+    test("clam discovery separate from inventory award",function()local a=setup();a.c("Use","Clam");a.point(.2,.5,"Press");for i=1,4 do a.point(i%2==1 and .6 or .2,.5,"Drag") end;eq(a.s.Read().participants.owner.farming.sand,1);eq(a.s.Read().participants.owner.bag.Clam,0);a.c("Cancel");a.c("Use","Clam");eq(a.s.Read().participants.owner.farming.sand,1)end)
+    test("stationary clam touch cannot reveal",function()local a=setup();a.c("Use","Clam");a.point(.2,.5,"Press");for i=1,20 do a.point(.2,.5,"Drag") end;eq(a.s.Read().participants.owner.farming.sand,0)end)
+    test("spear resolves at impact and cooldown rejects duplicates",function()local a=setup();a.fish();eq(a.s.Read().participants.owner.bag.Fish,1);a.c("Use","Fish");local p=a.s.Read().participants.owner;local ok,why,cmd=a.c("Spear",nil,{taskId=p.taskId});eq(ok,false)end)
+    test("quantity transfer atomic and duplicate safe",function()local a=setup();a.herb();local ok,why,cmd=a.c("Transfer",nil,{item="Herb",quantity=1,direction="Deposit"});assert(ok);assert(a.s.Command("owner",cmd));eq(a.s.Read().metadata.bin.Herb,1);eq(a.s.Read().participants.owner.bag.Herb,0);assert(a.c("Transfer",nil,{item="Herb",quantity=1,direction="Withdraw"}));eq(a.s.Read().metadata.bin.Herb,0)end)
+    test("invalid quantity cannot alter stock",function()local a=setup();a.herb();eq(a.c("Transfer",nil,{item="Herb",quantity=-1,direction="Deposit"}),false);eq(a.c("Transfer",nil,{item="Herb",quantity=.5,direction="Deposit"}),false);eq(a.s.Read().participants.owner.bag.Herb,1)end)
+    test("insufficient ingredients never start cooking",function()local a=setup();eq(a.c("StartCooking","Prep"),false);eq(a.s.Read().stations.Prep.itemId,nil)end)
+    test("cooking charges once and restores on reentry",function()local a=setup();a.open(1,0);assert(a.c("StartCooking","Prep"));local w=a.s.Read().participants.owner.workId;a.point(.1,.25,"Press");a.point(.5,.25,"Drag");a.c("Cancel");assert(a.c("Use","Prep"));eq(a.s.Read().participants.owner.workId,w);eq(a.s.Read().metadata.stats.used.Fish,1);assert(a.s.Read().items[w].cut.good>0)end)
+    test("wrong attempt pointer rejected after reopen",function()local a=setup();a.open(1,0);a.c("StartCooking","Prep");local p=a.s.Read().participants.owner;a.c("Cancel");a.c("Use","Prep");eq(a.c("Pointer",nil,{workId=p.workId,taskId=p.taskId,x=.9,y=.25,edge="Drag"}),false)end)
+    test("grilled fish completes through drag plating",function()local a=setup();a.open(1,0);local id=a.cookFish();eq(a.s.Read().items[id].quality,"Ready");eq(a.s.Read().items[id].status,"Completed");eq(a.s.Read().metadata.stats.completed,1);assert(a.s.Read().items[id].score>=95)end)
+    test("late burnt fish still yields lower quality",function()local a=setup();a.open(1,0);local id=a.cookFish(true);local q=a.s.Read().items[id].score;assert(q>=0 and q<70)end)
+    test("wrong dish is not consumed",function()local a=setup();a.open(1,1);local batch=a.cookSoup();a.c("Plate","Soup",{workId=batch});local held=a.s.Read().participants.owner.slots[1];eq(a.c("Use","Table"),false);eq(a.s.Read().participants.owner.slots[1],held);eq(a.s.Read().metadata.coins,0)end)
+    test("one order cannot pay twice even with new command",function()local a=setup();a.open(1,0);a.cookFish();local ok,why,cmd=a.c("Use","Table");assert(ok,why);local gold=a.s.Read().metadata.coins;assert(a.s.Command("owner",cmd));eq(a.c("Use","Table"),false);eq(a.s.Read().metadata.coins,gold);eq(a.s.Read().metadata.stats.sold,1)end)
+    test("soup three portions consume exactly three clams",function()local a=setup();a.open(0,1);local id=a.cookSoup();eq(a.s.Read().items[id].portions,3);eq(a.s.Read().metadata.stats.used.Clam,3);for i=1,3 do assert(a.c("Plate","Soup",{workId=id}));a.tick(8);assert(a.c("Use","Table"));a.tick(8) end;eq(a.s.Read().metadata.stats.sold,3);eq(a.s.Read().stations.Soup.itemId,nil);eq(a.c("Plate","Soup",{workId=id}),false)end)
+    test("uneven portions lower distribution score",function()local a=setup();a.open(0,1);local id=a.cookSoup(true);assert(a.s.Read().items[id].scores.portion<50)end)
+    test("close refuses customers still present",function()local a=setup();a.open(1,0);eq(a.c("Use","Board"),false);eq(a.s.Read().metadata.period,"Business")end)
+    test("full day summary and next day retain earnings",function()local a=setup();a.open(1,0);a.cookFish();assert(a.c("Use","Table"));a.tick(8);assert(a.c("Use","Board"));local m=a.s.Read().metadata;eq(m.summary.sales,40);eq(m.summary.sold,1);eq(m.summary.used.Fish,1);assert(a.c("Use","Board"));eq(a.s.Read().metadata.day,2);eq(a.s.Read().metadata.coins,m.coins);eq(a.s.Read().metadata.stats.sold,0)end)
+    test("save restore preserves work and prevents old epoch replay",function()local a=setup();a.open(1,0);local ok,why,cmd=a.c("StartCooking","Prep");assert(ok);a.point(.1,.25,"Press");a.point(.5,.25,"Drag");local record=a.s.Export();local b=setup();assert(b.s.Restore(record,"owner"));eq(b.s.Read().metadata.stats.used.Fish,1);eq(b.s.Read().participants.owner.taskId,nil);assert(b.c("Use","Prep"));eq(b.s.Command("owner",cmd),false);eq(b.s.Read().metadata.stats.used.Fish,1)end)
+    test("wrong owner and corrupt save are rejected",function()local a=setup();local record=a.s.Export();local b=setup();eq(b.s.Restore(record,"intruder"),false);record.state.metadata.coins=-3;eq(b.s.Restore(record,"owner"),false)end)
+    test("placement rejects sea, lane, furniture and duplicate debit",function()local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.metadata.coins=100;return true end);eq(a.c("PlaceTable",nil,{x=17,z=0,rotation=0}),false);eq(a.c("PlaceTable",nil,{x=0,z=-5,rotation=0}),false);eq(a.c("PlaceTable",nil,{x=-7,z=-4,rotation=0}),false);local ok,why,cmd=a.c("PlaceTable",nil,{x=4,z=-7,rotation=90});assert(ok,why);assert(a.s.Command("owner",cmd));eq(a.s.Read().metadata.coins,40);eq(#a.s.Read().metadata.tableIds,2);assert(a.c("PlaceTable",nil,{tableId="Table2",x=4,z=-7,rotation=0}));eq(a.s.Read().metadata.coins,40)end)
+    test("out of range and alien user cannot mutate",function()local a=setup();a.near(false);eq(a.c("Use","Herb"),false);eq(a.s.Command("alien",{action="Use",target="Herb",sessionId="session",epoch=1,commandId=1}),false)end)
+    test("real JSON round trip preserves cut coverage without duplicate credit",function()
+        local json=require("cjson");local a=setup();a.open(1,0);a.c("StartCooking","Prep")
+        a.point(.1,.25,"Press");a.point(.5,.25,"Drag")
+        local record=json.decode(json.encode(a.s.Export()));local b=setup();assert(b.s.Restore(record,"owner"))
+        assert(b.c("Use","Prep"));local wid=b.s.Read().participants.owner.workId;local before=b.s.Read().items[wid].cut.good
+        b.point(.1,.25,"Press");b.point(.5,.25,"Drag")
+        assert(b.s.Read().items[wid].cut.good<=before+.03);eq(b.s.Read().metadata.stats.used.Fish,1)
     end)
-    test("client flushes release coordinates and accepts the next stroke",function()
-        assert(HF_RUNTIME_SOURCES and HF_RUNTIME_SOURCES.CRGameplayClient,"runtime source export required")
-        local callbacks,sent={},{}
-        local function event() return {AddListener=function(_,fn)callbacks[#callbacks+1]=fn end,RemoveListener=function()end} end
-        local env=setmetatable({},{__index=_G})
-        env.sg={ButtonState={Press=0,Release=1,Drag=2},Type={string="string"},
-            Vector2={New=function(x,y)return{x=x,y=y}end},CursorLockMode={None=0}}
-        env.typeof=function(v)return v end
-        env.__CLIENT_CALL__=function()end
-        env.__EX_VARIABLE__=setmetatable({component={text=function()return{}end,button=function()return{}end}},{__index=function()return function()return{}end end})
-        env.require=function()return {encode=function(v)return v end,decode=function(v)return v end}end
-        local client=assert(load(HF_RUNTIME_SOURCES.CRGameplayClient.."\nreturn this","client-input-test","t",env))()
-        local ui={SetActive=function()end,rectTransform={ScreenToLocalPoint=function(_,v)return v end}}
-        client.Panel=ui;client.CutLines=ui
-        for _,k in ipairs({"Use","Alternate","Cancel"}) do client[k]={onClick=event()} end
-        local input={OnButtonAction=event(),OnActionPosition=event()}
-        client.serviceApi={inputService=input,uiService={Find=function()return nil end,FindAll=function()return{}end},world={Find=function()return nil end}}
-        client.scriptObject={CallServer=function(_,target,method,payload)sent[#sent+1]=payload end}
-        client.OnStart()
-        local state={sessionId="session",epoch=1,revision=1,metadata={ownerId="owner"},
-            participants={owner={workId="work",taskId="task"}},items={work={id="work"}}}
-        client.Snapshot(state,{})
-        client.OnPointer("Touch",0,{x=-168,y=-87.5},-1)
-        client.OnPointer("Touch",1,{x=168,y=-87.5},-1)
-        eq(#sent,3);eq(sent[1].edge,"Press");eq(sent[2].edge,"Drag");eq(sent[3].edge,"Release")
-        assert(math.abs(sent[2].x-.9)<.0001);eq(sent[2].taskId,"task")
-        client.OnPointer("Touch",0,{x=-168,y=-35},-1);eq(#sent,4)
-        client.OnPointer("Touch",0,{x=-168,y=-35},2);eq(#sent,4)
-        client.OnDestroy()
+    test("real JSON round trip preserves mature leaf acquisition",function()
+        local json=require("cjson");local a=setup();a.c("Use","Herb")
+        a.point(.48,.7,"Press");a.point(.87,.22,"Drag");a.point(.87,.22,"Release")
+        local b=setup();assert(b.s.Restore(json.decode(json.encode(a.s.Export())),"owner"));assert(b.c("Use","Herb"))
+        b.point(.48,.7,"Press");b.point(.87,.22,"Drag");b.point(.87,.22,"Release")
+        eq(b.s.Read().participants.owner.bag.Herb,1)
     end)
-    test("menu starts empty and opening requires a registered combination",function()
-        local s,c,h,cut,stock=setup(true);stock();c("Use","Board")
-        local ok,why=c("Use","Board");eq(ok,false);eq(why,"NO_REGISTERED_MENU")
-        eq(s.Read().metadata.period,"Prepare")
+    test("complete mixed-menu day furniture purchase and JSON restart",function()
+        local json=require("cjson");local a=setup();a.open(2,1)
+        a.cookFish();assert(a.c("Use","Table"));a.tick(8)
+        local batch=a.cookSoup();assert(a.c("Plate","Soup",{workId=batch}));assert(a.c("Use","Table"));a.tick(8)
+        a.cookFish();assert(a.c("Use","Table"));a.tick(8)
+        for i=1,2 do a.tick(6);assert(a.c("Plate","Soup",{workId=batch}));assert(a.c("Use","Table"));a.tick(8) end
+        assert(a.c("Use","Board"));local m=a.s.Read().metadata
+        eq(m.summary.sold,5);eq(m.summary.completed,5);eq(m.summary.sales,125)
+        eq(m.summary.used.Fish,2);eq(m.summary.used.Herb,2);eq(m.summary.used.Clam,3)
+        assert(a.c("PlaceTable",nil,{x=4,z=-7,rotation=90}));assert(a.c("Use","Board"))
+        local before=a.s.Read();local b=setup();assert(b.s.Restore(json.decode(json.encode(a.s.Export())),"owner"))
+        local after=b.s.Read();eq(after.metadata.day,2);eq(after.metadata.coins,before.metadata.coins)
+        eq(#after.metadata.tableIds,2);eq(after.metadata.layout.Table2.rotation,90)
+        eq(after.metadata.friendship.penguin1,before.metadata.friendship.penguin1)
     end)
-    test("register recipe does not consume or reserve ingredients",function()
-        local s,c,h,cut,stock=setup(true);stock()
-        local ok,why,command=c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1,Clam=0}})
-        assert(ok,why);assert(s.Command("owner",command))
-        eq(s.Read().metadata.bin.Fish,2);eq(s.Read().metadata.reserved.Fish,0)
-        eq(s.Read().metadata.registered.HerbGrilledFish,true);eq(s.Read().metadata.registered.ClamSoup,nil)
-        assert(c("RegisterMenu","Board",{ingredients={Clam=3}}));assert(c("Use","Board"))
-        eq(s.Read().metadata.period,"Business");eq(c("RegisterMenu","Board",{ingredients={Clam=3}}),false)
+
+    test("discarded unaffordable work lets guests leave without reward",function()
+        local a=setup();a.open(1,0);assert(a.c("StartCooking","Prep"));local id=a.s.Read().participants.owner.workId
+        assert(a.c("Discard","Prep",{workId=id}));a.tick(8);assert(a.c("Use","Board"))
+        eq(a.s.Read().metadata.coins,0);eq(a.s.Read().metadata.stats.sold,0);eq(a.s.Read().metadata.stats.used.Fish,1)
     end)
-    test("invalid mixtures and remote or busy menu registration are rejected",function()
-        local s,c,h,cut,stock,reach=setup(true)
-        for _,mix in ipairs({{Fish=1},{Fish=1,Herb=1,Clam=1},{Clam=2},{Clam=3,Bad=0},{Fish=-1},{Clam=0/0}}) do
-            eq(c("RegisterMenu","Board",{ingredients=mix}),false)
-        end
-        reach(false);eq(c("RegisterMenu","Board",{ingredients={Clam=3}}),false)
-        reach(true);c("Use","Fish");eq(c("RegisterMenu","Board",{ingredients={Clam=3}}),false)
-        eq(s.Read().metadata.registered.ClamSoup,nil)
+    test("placement blocks actual lamp stump and fixed chairs",function()
+        local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.metadata.coins=100;return true end)
+        eq(a.c("PlaceTable",nil,{x=-4,z=-7,rotation=0}),false)
+        eq(a.c("PlaceTable",nil,{tableId="Table",x=-7,z=-7,rotation=0}),false)
+        eq(a.s.Read().metadata.coins,100)
     end)
-    test("material confirmation charges once and direct station use cannot skip it",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board")
-        local before=s.Read().metadata.reserved.Fish
-        eq(c("Use","Prep"),false);eq(s.Read().metadata.reserved.Fish,before)
-        local ok,why,command=c("StartCooking","Prep");assert(ok,why);assert(s.Command("owner",command))
-        eq(s.Read().metadata.reserved.Fish,before-1)
-        eq(c("StartCooking","Prep"),false);eq(s.Read().metadata.reserved.Fish,before-1)
+
+    test("held fish can be parked, soup started once, and fish retrieved for serving",function()
+        local a=setup();a.open(1,1);local dish=a.cookFish()
+        local before=a.s.Read().metadata.bin.Clam
+        local ok,why=a.c("StartCooking","Soup");eq(ok,false);eq(why,"HANDS_BUSY");eq(a.s.Read().metadata.bin.Clam,before)
+        assert(a.c("Use","Depot"));eq(a.s.Read().participants.owner.slots[1],nil);eq(a.s.Read().stations.Depot.itemId,dish)
+        local ok,why,cmd=a.c("StartCooking","Soup");assert(ok,why);assert(a.s.Command("owner",cmd));eq(a.s.Read().metadata.stats.used.Clam,3)
+        assert(a.c("Cancel"));assert(a.c("Use","Depot"));eq(a.s.Read().participants.owner.slots[1],dish)
+        assert(a.c("Use","Table"));eq(a.s.Read().metadata.stats.sold,1)
+        assert(a.c("Use","Soup"));eq(a.s.Read().metadata.stats.used.Clam,3)
     end)
-    test("fish must leave the heat before plating and cannot serve early",function()
-        local s,c,h,cut,stock=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Prep");cut();c("Use","Prep");c("Use","Grill")
-        eq(c("FinishCooking","Grill"),false);eq(c("Plate","Grill"),false)
-        s.Tick(8.75);c("Alternate","Grill");s.Tick(8.75)
-        local ok,why,finish=c("FinishCooking","Grill");assert(ok,why);assert(s.Command("owner",finish))
-        local id=s.Read().stations.Grill.itemId;eq(s.Read().items[id].stage,"Plating")
-        eq(c("Use","Grill"),false);eq(c("Use","Table"),false)
-        s.Tick(40);eq(s.Read().items[id].heat[2],70)
-        local plated,why,command=c("Plate","Grill");assert(plated,why);assert(s.Command("owner",command))
-        eq(s.Read().participants.owner.slots[1],id);eq(c("Alternate","Grill"),false)
-        assert(c("Use","Table"));eq(s.Read().metadata.served,1)
+    test("parked completed dish survives JSON restore and serves only once",function()
+        local a=setup();a.open(1,1);local dish=a.cookFish();assert(a.c("Use","Depot"))
+        local json=require("cjson");local b=setup();assert(b.s.Restore(json.decode(json.encode(a.s.Export())),"owner"))
+        eq(b.s.Read().stations.Depot.itemId,dish);assert(b.c("Use","Depot"))
+        local ok,why,cmd=b.c("Use","Table");assert(ok,why);assert(b.s.Command("owner",cmd))
+        eq(b.s.Read().metadata.stats.sold,1);eq(b.s.Read().participants.owner.slots[1],nil)
+        assert(b.c("StartCooking","Soup"));eq(b.s.Read().metadata.stats.used.Clam,3)
     end)
-    test("plating rechecks distance and stale work identity",function()
-        local s,c,h,cut,stock,reach=setup();stock();c("Use","Board");c("Use","Board");c("StartCooking","Soup");s.Tick(9)
-        local id=s.Read().stations.Soup.itemId
-        eq(c("Plate","Soup",{workId="old"}),false);reach(false);eq(c("Plate","Soup"),false)
-        eq(s.Read().items[id].portions,3);reach(true)
-        local ok,why,command=c("Plate","Soup");assert(ok,why);assert(s.Command("owner",command))
-        eq(s.Read().items[id].portions,2);eq(c("Plate","Soup"),false)
+    test("cannot resume plating with another finished dish in hand",function()
+        local a=setup();a.open(2,0);local held=a.cookFish();assert(a.c("Use","Depot"))
+        assert(a.c("StartCooking","Prep"))
+        for line=1,3 do a.point(.1,line*.25,"Press");a.point(.9,line*.25,"Drag");a.point(.9,line*.25,"Release") end
+        assert(a.c("Use","Prep"));assert(a.c("Use","Grill"));local id=a.s.Read().stations.Grill.itemId
+        assert(a.c("FinishCooking","Grill",{workId=id}));assert(a.c("Cancel"));assert(a.c("Use","Depot"))
+        local ok,why=a.c("Use","Grill");eq(ok,false);eq(why,"HANDS_BUSY");eq(a.s.Read().participants.owner.slots[1],held)
+        eq(a.s.Read().participants.owner.taskId,nil);eq(a.s.Read().items[id].stage,"Plating")
     end)
     return report
  end

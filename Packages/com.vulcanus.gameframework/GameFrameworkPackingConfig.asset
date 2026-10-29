@@ -85,6 +85,7 @@ MonoBehaviour:
     - {fileID: 3197790163808091308, guid: 12f1184e6b1745cba99062b9812f577a, type: 3}
     - {fileID: 2073645189457007609, guid: 3d9ad9974189414f918e4451bb8ec656, type: 3}
     - {fileID: 8640837776287792018, guid: 972fba8a5eca4b6b9406754c23b0f524, type: 3}
+    - {fileID: 1466439014663594322, guid: 00f916bb7090851448df46aa6beee53c, type: 3}
     - {fileID: 3871421657171150743, guid: ef5df5dde43cc80439c65793686e7683, type: 3}
     - {fileID: 8222583937182444432, guid: 71c3ad6ab94f4a31b5c13455b92fdc8a, type: 3}
     - {fileID: 377459650960081556, guid: 3d1863bae44f484ba6f529e21f3d0e07, type: 3}
@@ -129,6 +130,11 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Materials/SpecialFX/Tex_Base_01.tga
     localId: -1
+  - guid: 00f916bb7090851448df46aa6beee53c
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Kitchen
+      Cookware/Bowl_1_A.prefab
+    localId: -1
   - guid: 013d9b3d185daa34a8f13bffac4d8c1c
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -154,6 +160,10 @@ MonoBehaviour:
   - guid: 01bf5429166fd4849a3dbb9bfaa7dc22
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/PenguinFigure.prefab
+    localId: -1
+  - guid: 01d76e2b0de6bf64d993b1d945078b34
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkBench.obj
     localId: -1
   - guid: 0247324a5bb7f454993bd2b145de1fd6
     asset: {fileID: 0}
@@ -1486,6 +1496,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Prefap/Bridge_FootPad_Rolloff.prefab
     localId: -1
+  - guid: 40e55553ff14d934aa76b88e3ec41977
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/clam_v2.png
+    localId: -1
   - guid: 41085ad4cb38a9845b2cb889c76f454a
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua
@@ -1672,6 +1686,11 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Fx_Direction.png
     localId: 21300000
+  - guid: 489f52d1f29273943b5c80c60d6e0e8d
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Kitchen Cookware/Bowl_1_A.fbx
+    localId: -1
   - guid: 48b4a1c726e83ad4187a2876add9e5b6
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -1859,6 +1878,11 @@ MonoBehaviour:
   - guid: 505875188876ffd40a13aee4dc2d67c1
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Vo_Death_L_01.asset
+    localId: -1
+  - guid: 505bcae909ae38c4b9e7d8b82c691275
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Kitchen Cookware/Spoon_1.fbx
     localId: -1
   - guid: 50626309d9b796142ac69fcc92037121
     asset: {fileID: 0}
@@ -2161,6 +2185,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Damage_L_02.wav
     localId: -1
+  - guid: 5d5c28af1ea364a41920a8882c28f49a
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkSand.obj
+    localId: -1
   - guid: 5d610547c01beea4d8fef128da0380ba
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Round.png
@@ -2184,6 +2212,19 @@ MonoBehaviour:
   - guid: 5d9c2af90372bb342b6a58853278777b
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/DataFields/MotionProfile/HumanoidMaleMotionProfileDataList.asset
+    localId: -1
+  - guid: 5db5d216e06e21c46b41e72ad71867b2
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/fish_v2.png
+    localId: -1
+  - guid: 5dea1b4011cb52a4aa832f01e9e3092d
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/HarvestBasket.obj
+    localId: -1
+  - guid: 5deaae808e2e6df4190eb31e487027c4
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Kitchen Cookware/Plate_1_A.fbx
     localId: -1
   - guid: 5e5bfd17c5d853a45ad6af7ab7fe4420
     asset: {fileID: 0}
@@ -2393,6 +2434,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/BlurWithAlpha_GF.shader
     localId: -1
+  - guid: 679604b7a3fcbe9468677f0142b36f02
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CurvedCoast.obj
+    localId: -1
   - guid: 67b8695d277a7e64285ee73b4517bc7f
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Texture/Party_Penguin02_Maskmap.tga
@@ -2452,6 +2497,10 @@ MonoBehaviour:
   - guid: 6986957e79d2f5a42adf8a01c6807670
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua
+    localId: -1
+  - guid: 69aac653e564b0741b8dfd990ef97b46
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/spear_v2.png
     localId: -1
   - guid: 69d8dae7a91b4a54890e6957e8146ee0
     asset: {fileID: 0}
@@ -3380,6 +3429,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.vulcanus.gameframework/Runtime/0_Framework/Lua/Core/lua/VRect.lua
     localId: -1
+  - guid: 91de772c63b32614e94a462a2f2b97f3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CampTent.obj
+    localId: -1
   - guid: 920089880967e3347830a7ad4a39e89a
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua
@@ -3543,6 +3596,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/VC_Icon_Item_Sample.png
     localId: 21300000
+  - guid: 98cb078c0625d0c40a4aa13c60c157d8
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/herb_leaf_v2.png
+    localId: -1
   - guid: 98f5d0ac5b8d0e948b19b17005ac236f
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -3598,6 +3655,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Block_Spear_Loop.anim
+    localId: -1
+  - guid: 9c88c657082fa9f47aa8620e830300b6
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/ClosePot.obj
     localId: -1
   - guid: 9d0b1223d8d4a95418027c739c1d7c49
     asset: {fileID: 0}
@@ -3743,6 +3804,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_Brown_Alpha_01.mat
     localId: -1
+  - guid: a308b669fe9cad8439e18b9412aa7436
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/basket_v2.png
+    localId: -1
   - guid: a33d6e65ef91abb3d7f6171cf6479630
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Animation/Btn_Scale_Skill.controller
@@ -3823,6 +3888,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Stumble_Loop.anim
     localId: -1
+  - guid: a7117c5f59f2b9044ac3a63c45c09cb7
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/HerbLeaf.obj
+    localId: -1
   - guid: a71bc7d6cc744954f99a3dec9eeb20de
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/Foot/M_Foot_SocksSneakers.fbx
@@ -3871,6 +3940,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/Script/Cooking/CookingService.lua
     localId: -1
+  - guid: a9b06d958b9b10948922f4a9ba4ba8d2
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/sand_v2.png
+    localId: -1
   - guid: a9d0d07c4f286c74db3ef436f6c33faa
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Flyaway_02.wav
@@ -3888,6 +3961,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Swim_Tread.anim
+    localId: -1
+  - guid: ab30b6ddcd3ed644caa360a3681f6559
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/FishShadow.obj
     localId: -1
   - guid: ab4d36b67cb7d7a44b480fc4d3f7262d
     asset: {fileID: 0}
@@ -4414,6 +4491,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Death_S_01.wav
     localId: -1
+  - guid: c07af49f4c010234da0bbb7519c013a2
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/BeachClam.obj
+    localId: -1
   - guid: c08f7b51d89fb8549a169d0b2e58fac4
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Dash_S_01.wav
@@ -4451,6 +4532,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_Wait.anim
+    localId: -1
+  - guid: c218ad8d556132a43a0d04560bad14db
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/fish_background_v2.png
     localId: -1
   - guid: c2529b605af550a6192ba6e58c5853f1
     asset: {fileID: 0}
@@ -4504,9 +4589,17 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/Party_Penguin_Down_Lava.anim
     localId: -1
+  - guid: c4564a0cc46831c4a848b2441f435099
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/clam_background_v2.png
+    localId: -1
   - guid: c5226efd433bf0547bd471443d571610
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/cr_cooking_fx_atlas.png
+    localId: -1
+  - guid: c53670041148b61498438db05d2e2f33
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkWater.obj
     localId: -1
   - guid: c55c8b3a6da819e4988090673635a92c
     asset: {fileID: 0}
@@ -4593,6 +4686,15 @@ MonoBehaviour:
   - guid: c8342aaf3a1809948bc9468d13560238
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_Green.mat
+    localId: -1
+  - guid: c84ea3b3f3e68a64680ff0947134ed5a
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/FBX/Penguin.fbx
+    localId: -1
+  - guid: c8a5779e82443fb4ea5e467295479095
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Kitchen Cookware/CuttingBoard_1_A.fbx
     localId: -1
   - guid: c8d0245ed894fd34b91ef6f195aec24f
     asset: {fileID: 0}
@@ -4899,6 +5001,11 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/cjson/util.lua
     localId: -1
+  - guid: d6b6f470d727d95488290662472a6b35
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Kitchen Cookware/Knife_2_A.fbx
+    localId: -1
   - guid: d76547464bd37644d8939bb28f70f312
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Effect/VFX_Penguin_Spawn_Start.prefab
@@ -4931,6 +5038,10 @@ MonoBehaviour:
   - guid: d9642f8133c1dac4aae5f70abe7d54e8
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/Script/Evidence/SuspicionService.lua
+    localId: -1
+  - guid: d987f0223aecb0c4ca7d94189c3eed04
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CloseLadle.obj
     localId: -1
   - guid: d98abbd8fcf09f74c8f56e511cd10ae1
     asset: {fileID: 0}
@@ -5323,6 +5434,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Block_Hammer_End.anim
     localId: -1
+  - guid: e8bf3afbb10d7174fbab6d1e5b5b7a60
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/herb_background_v2.png
+    localId: -1
   - guid: e8c78755190f69b4da2fc05e1c566df0
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Hit_Big.wav
@@ -5450,6 +5565,11 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua
     localId: -1
+  - guid: ee0619ceba99bd446a430e1701b2ccc6
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Food/Fish_1_A.fbx
+    localId: -1
   - guid: ee243eacdb31ee047b09fbbd5b0d6239
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -5539,6 +5659,14 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/P_JumpLanding_Bat.anim
     localId: -1
+  - guid: f14402882a4358b47a0b4d584eb38fae
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/PaletteIcons/ItemE_MushRoom.png
+    localId: -1
+  - guid: f14402882a4358b47a0b4d584eb38fae
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/PaletteIcons/ItemE_MushRoom.png
+    localId: 21300000
   - guid: f14b0806992bc3748b9c150c684518f6
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation

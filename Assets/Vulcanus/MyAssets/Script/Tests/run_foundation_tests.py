@@ -51,6 +51,13 @@ def main():
 
     try:
         library.luaL_openlibs(state)
+        if hasattr(library, 'luaopen_cjson'):
+            library.luaopen_cjson.argtypes = [ctypes.c_void_p]
+            library.luaopen_cjson.restype = ctypes.c_int
+            library.lua_setglobal.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+            library.luaopen_cjson(state)
+            library.lua_setglobal(state, b'cjson')
+            execute('package.loaded.cjson = cjson')
         version = execute('return _VERSION')
         execute('__CREATOR__ = {new = function() return {} end}; HF_FACTORIES = {}')
         if args.runtime_source_json:

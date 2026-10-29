@@ -22,28 +22,35 @@ this.Grill=__EX_VARIABLE__.worldEntity()
 this.Soup=__EX_VARIABLE__.worldEntity()
 this.Table=__EX_VARIABLE__.worldEntity()
 this.Board=__EX_VARIABLE__.worldEntity()
-local json,session,owner
+local json,session,owner,config
 local elapsed,pulse=0,0
+local alive=true
+local saveStore,saveKey,loadPending,writePending,loaded,dirty,saveAt,dirtySince
+local persistence={status="Loading"}
+local saveGeneration=0
 local budgets={}
 local keys={"Herb","Fish","Clam","Depot","Prep","Grill","Soup","Table","Board"}
 local function canReach(uid,key,range)
     local ref=this[key]
-    if not ref then return false,"TARGET_MISSING" end
+    local stored=session and session.Read().stations[key]
+    if not ref and not stored then return false,"TARGET_MISSING" end
     for _,p in ipairs(this.serviceApi.playerService:GetPlayers()) do
         if tostring(p.userId)==uid and p.character then
-            local a,b=p.character.position,ref.position
+            local a=p.character.position
+            local b=stored or ref.position
             return (a.x-b.x)^2+(a.z-b.z)^2<=(range+1)^2 and math.abs(a.y-b.y)<3,"OUT_OF_RANGE"
         end
     end
     return false,"CHARACTER_NOT_READY"
 end
-local function initialize(player,profile)
+local function initialize(player,profile,record)
     local d={}
     for _,name in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do
         local ref=this[name.."Factory"];local f=ref and ref:GetLua()
         if not f or type(f.Create)~="function" then return false,"FACTORY_NOT_READY:"..name end
         d[name]=f.Create(d)
     end
+    config=d.CRCookingRules.Config
     d.ServingFactory=this.ServingServiceFactory:GetLua()
     d.WorldAdapter={CanReach=canReach}
     local stations={}
@@ -56,13 +63,32 @@ local function initialize(player,profile)
     owner=tostring(player.userId)
     session=this.CRCampingSessionFactory:GetLua().Create(d)
     local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,profile.Restaurant.dayIndex)
-    this.scriptObject:Log("[CRCAMP] SESSION_READY owner="..owner.." day="..tostring(profile.Restaurant.dayIndex))
+    if ok and record then ok,why=session.Restore(record,owner) end
+    if not ok then session=nil end
+    this.scriptObject:Log("[CRCAMP] SESSION_READY restored="..tostring(record~=nil).." ok="..tostring(ok))
     return ok,why
 end
 local function reply(player,result)
     if this.Client then
-        this.scriptObject:CallOwner(this.Client,player.id,"Snapshot",json.encode(session and session.Read() or {}),json.encode(result or {}))
+        this.scriptObject:CallOwner(this.Client,player.id,"Snapshot",json.encode((function() local s=session and session.Read() or {};s.persistence=persistence;s.config=config;return s end)()),json.encode(result or {}))
     end
+end
+local function requestSave(player)
+    if writePending or not session or not saveStore or not loaded or persistence.status=="Unknown" then return false end
+    local record=session.Export();local payload=json.encode(record)
+    saveGeneration=saveGeneration+1;local generation=saveGeneration
+    writePending=true;dirty=false;dirtySince=nil;persistence={status="Saving",revision=record.state.revision};saveAt=elapsed
+    local handled=false
+    saveStore:SetAsync(saveKey,payload,function(code,message,value)
+        if not alive or handled or generation~=saveGeneration then return end
+        handled=true;writePending=false
+        if code==1 and value==payload then
+            persistence={status=dirty and "Unsaved" or "Saved",revision=record.state.revision}
+            this.scriptObject:Log("[CRCAMP_SAVE] CONFIRMED day="..record.state.metadata.day.." coins="..record.state.metadata.coins)
+        else persistence={status="Unknown",reason=tostring(code).." "..tostring(message)} end
+        if player then reply(player) end
+    end)
+    return true
 end
 function this.OnStart() json=require("cjson") end
 __SERVER_CALL__(this)
@@ -72,8 +98,30 @@ function this.Hello()
     local profile=this.Profile and this.Profile:GetLua().GetOwnProfile(p)
     if not profile then reply(p,{reason="PROFILE_LOADING"});return end
     if not session then
-        local ok,why=initialize(p,profile)
-        if not ok then reply(p,{reason=why});return end
+        if loadPending then reply(p,{reason="SAVE_LOADING"});return end
+        if persistence.status=="Error" or persistence.status=="Unknown" then reply(p,{reason="SAVE_LOAD_FAILED"});return end
+        local service=this.serviceApi.dataStoreService
+        if not service or not this.serviceApi.room then reply(p,{reason="STORE_NOT_READY"});return end
+        owner=tostring(p.userId);saveKey="owner_"..owner;saveStore=service:GetDataStore("cr_solo_v2")
+        if not saveStore then reply(p,{reason="STORE_NOT_READY"});return end
+        loadPending=true;saveAt=elapsed;local handled=false;local generation=saveGeneration
+        saveStore:GetAsync(saveKey,function(code,message,value)
+            if not alive or handled or generation~=saveGeneration then return end
+            handled=true;loadPending=false
+            local record
+            if code==1 and type(value)=="string" then
+                local parsed;parsed,record=pcall(json.decode,value)
+                if not parsed or type(record)~="table" then persistence={status="Error",reason="CORRUPT_SAVE"};reply(p);return end
+            elseif tonumber(code)~=110703 and tonumber(code)~=110704 then
+                persistence={status="Error",reason=tostring(code).." "..tostring(message)};reply(p);return
+            end
+            local ok,why=initialize(p,profile,record)
+            loaded=ok
+            if ok then persistence={status=record and "Restored" or "New"};dirty=not record;dirtySince=dirty and elapsed or nil
+            else persistence={status="Error",reason=why} end
+            reply(p,{reason=ok and nil or why})
+        end)
+        return
     end
     if tostring(p.userId)~=owner then reply(p,{reason="OWNER_ONLY_SOLO_BUILD"});return end
     reply(p)
@@ -88,12 +136,36 @@ function this.Command(payload)
     if b.n>40 then return end
     local parsed,c=pcall(json.decode,payload)
     if not parsed or type(c)~="table" then return end
+    if c.action=="Save" then
+        local snapshot=session.Read()
+        if c.sessionId~=snapshot.sessionId or c.epoch~=snapshot.epoch then return end
+        requestSave(p);reply(p);return
+    end
     local ok,why=session.Command(owner,c)
+    -- Bounded evidence for real cut gestures; never invoke or synthesize input here.
+    if c.action=="Pointer" and (c.edge=="Press" or c.edge=="Release") then
+        local s=session.Read();local w=s.items[c.workId];local cut=w and w.cut
+        if cut and (w.stage=="Cut" or w.stage=="Prepared") then
+            this.scriptObject:Log("[CR_CUT] "..json.encode({edge=c.edge,x=c.x,y=c.y,ok=ok,reason=why,line=cut.line,down=cut.down,frontier=cut.frontier,stage=w.stage}))
+        end
+    end
+    if ok then
+        if not dirty then dirtySince=elapsed end;dirty=true
+        if persistence.status~="Unknown" and not writePending then persistence.status="Unsaved" end
+    end
     if c.action~="Pointer" and c.action~="FarmPointer" then this.scriptObject:Log("[CRCAMP] "..tostring(c.action).."/"..tostring(c.target).." "..tostring(ok).." "..tostring(why)) end
     reply(p,{ok=ok,reason=why,commandId=c.commandId})
 end
 function this.OnUpdate(dt)
     elapsed=elapsed+dt;pulse=pulse+dt
-    if session and pulse>=.1 then session.Tick(pulse);pulse=0 end
+    if session and pulse>=.1 then session.Tick(math.min(pulse,.2));pulse=0 end
+    if (loadPending or writePending) and elapsed-(saveAt or elapsed)>30 then
+        persistence={status="Unknown",reason="TIMEOUT"};loadPending=false;writePending=false;saveGeneration=saveGeneration+1
+    end
+    -- Export is a StateStore copy. Play continues while one write is in flight.
+    -- A fresh dirty interval starts for subsequent input and is saved after this acknowledgement.
+    if session and dirty and not writePending and persistence.status~="Unknown" and elapsed-(dirtySince or elapsed)>=3 then requestSave() end
 end
 function this.GetRuntimeState() return session and session.Read() end
+
+function this.OnDestroy() alive=false;saveGeneration=saveGeneration+1 end
