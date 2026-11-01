@@ -1,0 +1,275 @@
+[
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "ClientScript",
+    "hierarchy": "CR_Camp/WaterVolume/ClientScript",
+    "scriptKind": "client",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Environment/WaterVolumeScript_C.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRClientBootstrap",
+    "hierarchy": "CR_Foundation/CR_Client/CRClientBootstrap",
+    "scriptKind": "client",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRClientBootstrap.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRClientState",
+    "hierarchy": "CR_Foundation/CR_Client/CRClientState",
+    "scriptKind": "client",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRClientState.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_CRGameplayClient",
+    "hierarchy": "CR_Foundation/CR_Client/CR_CRGameplayClient",
+    "scriptKind": "client",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRGameplayClient.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "InventoryManagerClient",
+    "hierarchy": "InventoryManager/InventoryManagerClient",
+    "scriptKind": "client",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryManagerClient.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "Script",
+    "hierarchy": "VServices/UIEditorOffset/UIService/AnchoredCanvas/JoyStickUI/Script",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/JoyStick.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "UIObjectLayoutModifier_C",
+    "hierarchy": "VServices/UIEditorOffset/UIService/AnchoredCanvas/JoyStickUI/UIObjectLayoutModifier_C",
+    "scriptKind": "client",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/UIObjectLayoutModifier.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "ControlButtonUIScript",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlButtonUIScript",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/ControlButtonUI.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "HotKeyScript_C",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Dash/HotKey/HotKeyScript_C",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "UIObjectLayoutModifier_C",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Dash/HotKey/UIObjectLayoutModifier_C",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "UIObjectLayoutModifier_C",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Dash/UIObjectLayoutModifier_C",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "HotKeyScript_C",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Jump/HotKey/HotKeyScript_C",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "UIObjectLayoutModifier_C",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Jump/HotKey/UIObjectLayoutModifier_C",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "UIObjectLayoutModifier_C",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Jump/UIObjectLayoutModifier_C",
+    "scriptKind": "client",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRActionPolicy",
+    "hierarchy": "CR_Foundation/CR_Server/CRActionPolicy",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRActionPolicy.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRCommandGuard",
+    "hierarchy": "CR_Foundation/CR_Server/CRCommandGuard",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCommandGuard.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRDataRules",
+    "hierarchy": "CR_Foundation/CR_Server/CRDataRules",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRDataRules.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRPlayerState",
+    "hierarchy": "CR_Foundation/CR_Server/CRPlayerState",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRPlayerState.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRProfileGateway",
+    "hierarchy": "CR_Foundation/CR_Server/CRProfileGateway",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileGateway.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRProfileRecords",
+    "hierarchy": "CR_Foundation/CR_Server/CRProfileRecords",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileRecords.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRProfileRepository",
+    "hierarchy": "CR_Foundation/CR_Server/CRProfileRepository",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileRepository.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRRecipeCatalog",
+    "hierarchy": "CR_Foundation/CR_Server/CRRecipeCatalog",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRecipeCatalog.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRRestaurantState",
+    "hierarchy": "CR_Foundation/CR_Server/CRRestaurantState",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRestaurantState.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRServerBootstrap",
+    "hierarchy": "CR_Foundation/CR_Server/CRServerBootstrap",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRServerBootstrap.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRServicePorts",
+    "hierarchy": "CR_Foundation/CR_Server/CRServicePorts",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRServicePorts.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRVisitSessionState",
+    "hierarchy": "CR_Foundation/CR_Server/CRVisitSessionState",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRVisitSessionState.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CRWorkState",
+    "hierarchy": "CR_Foundation/CR_Server/CRWorkState",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRWorkState.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_CRCampingSession",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CRCampingSession",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCampingSession.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_CRCookingRules",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CRCookingRules",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCookingRules.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_CRGameplayServer",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CRGameplayServer",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRGameplayServer.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_CommandLedger",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CommandLedger",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/CommandLedger.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_CookingStation",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CookingStation",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/CookingStation.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_FoodItem",
+    "hierarchy": "CR_Foundation/CR_Server/CR_FoodItem",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/FoodItem.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_FrameworkSupport",
+    "hierarchy": "CR_Foundation/CR_Server/CR_FrameworkSupport",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/FrameworkSupport.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_Order",
+    "hierarchy": "CR_Foundation/CR_Server/CR_Order",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/Order.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_ServingService",
+    "hierarchy": "CR_Foundation/CR_Server/CR_ServingService",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/ServingService.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "CR_StateStore",
+    "hierarchy": "CR_Foundation/CR_Server/CR_StateStore",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/StateStore.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "Datastore_S",
+    "hierarchy": "DatastoreManager/Datastore_S",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Providers/DataStoreManager_S.lua"
+  },
+  {
+    "scene": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity",
+    "name": "InventoryManagerServer",
+    "hierarchy": "InventoryManager/InventoryManagerServer",
+    "scriptKind": "server",
+    "lua": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryManagerServer.lua"
+  }
+]

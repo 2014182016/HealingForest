@@ -1,0 +1,275 @@
+[
+  {
+    "name": "ClientScript",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolumeScript_C.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "CR_Camp/WaterVolume/ClientScript"
+  },
+  {
+    "name": "CRClientBootstrap",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRClientBootstrap.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "CR_Foundation/CR_Client/CRClientBootstrap"
+  },
+  {
+    "name": "CRClientState",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRClientState.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "CR_Foundation/CR_Client/CRClientState"
+  },
+  {
+    "name": "CR_CRGameplayClient",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayClient.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "CR_Foundation/CR_Client/CR_CRGameplayClient"
+  },
+  {
+    "name": "InventoryManagerClient",
+    "lua": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerClient.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "InventoryManager/InventoryManagerClient"
+  },
+  {
+    "name": "Script",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/JoyStick.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/AnchoredCanvas/JoyStickUI/Script"
+  },
+  {
+    "name": "UIObjectLayoutModifier_C",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Template/UIObjectLayoutModifier.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/AnchoredCanvas/JoyStickUI/UIObjectLayoutModifier_C"
+  },
+  {
+    "name": "ControlButtonUIScript",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/ControlButtonUI.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlButtonUIScript"
+  },
+  {
+    "name": "HotKeyScript_C",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Dash/HotKey/HotKeyScript_C"
+  },
+  {
+    "name": "UIObjectLayoutModifier_C",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Dash/HotKey/UIObjectLayoutModifier_C"
+  },
+  {
+    "name": "UIObjectLayoutModifier_C",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Dash/UIObjectLayoutModifier_C"
+  },
+  {
+    "name": "HotKeyScript_C",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/HotKeyScript.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Jump/HotKey/HotKeyScript_C"
+  },
+  {
+    "name": "UIObjectLayoutModifier_C",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Jump/HotKey/UIObjectLayoutModifier_C"
+  },
+  {
+    "name": "UIObjectLayoutModifier_C",
+    "lua": "Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/UIObjectLayoutModifier.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "client",
+    "hierarchy": "VServices/UIEditorOffset/UIService/MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Jump/UIObjectLayoutModifier_C"
+  },
+  {
+    "name": "CRActionPolicy",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRActionPolicy.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRActionPolicy"
+  },
+  {
+    "name": "CRCommandGuard",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCommandGuard.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRCommandGuard"
+  },
+  {
+    "name": "CRDataRules",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRDataRules.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRDataRules"
+  },
+  {
+    "name": "CRPlayerState",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRPlayerState.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRPlayerState"
+  },
+  {
+    "name": "CRProfileGateway",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileGateway.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRProfileGateway"
+  },
+  {
+    "name": "CRProfileRecords",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRecords.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRProfileRecords"
+  },
+  {
+    "name": "CRProfileRepository",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRepository.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRProfileRepository"
+  },
+  {
+    "name": "CRRecipeCatalog",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRRecipeCatalog.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRRecipeCatalog"
+  },
+  {
+    "name": "CRRestaurantState",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRRestaurantState.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRRestaurantState"
+  },
+  {
+    "name": "CRServerBootstrap",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRServerBootstrap.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRServerBootstrap"
+  },
+  {
+    "name": "CRServicePorts",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRServicePorts.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRServicePorts"
+  },
+  {
+    "name": "CRVisitSessionState",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRVisitSessionState.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRVisitSessionState"
+  },
+  {
+    "name": "CRWorkState",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRWorkState.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CRWorkState"
+  },
+  {
+    "name": "CR_CRCampingSession",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingSession.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CRCampingSession"
+  },
+  {
+    "name": "CR_CRCookingRules",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCookingRules.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CRCookingRules"
+  },
+  {
+    "name": "CR_CRGameplayServer",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayServer.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CRGameplayServer"
+  },
+  {
+    "name": "CR_CommandLedger",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CommandLedger"
+  },
+  {
+    "name": "CR_CookingStation",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingStation.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_CookingStation"
+  },
+  {
+    "name": "CR_FoodItem",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Cooking/FoodItem.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_FoodItem"
+  },
+  {
+    "name": "CR_FrameworkSupport",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkSupport.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_FrameworkSupport"
+  },
+  {
+    "name": "CR_Order",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Cooking/Order.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_Order"
+  },
+  {
+    "name": "CR_ServingService",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Cooking/ServingService.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_ServingService"
+  },
+  {
+    "name": "CR_StateStore",
+    "lua": "Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "CR_Foundation/CR_Server/CR_StateStore"
+  },
+  {
+    "name": "Datastore_S",
+    "lua": "Assets/Vulcanus/MyAssets/CampingRestaurant/Providers/DataStoreManager_S.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "DatastoreManager/Datastore_S"
+  },
+  {
+    "name": "InventoryManagerServer",
+    "lua": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerServer.lua",
+    "scene": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+    "scriptKind": "server",
+    "hierarchy": "InventoryManager/InventoryManagerServer"
+  }
+]

@@ -1,0 +1,3871 @@
+{
+  "status": "ready-for-editor-preflight",
+  "projectRoot": "C:/Users/User/Documents/GitHub/HealingForest",
+  "createdAt": "2026-11-01",
+  "constraints": [
+    "Preserve ImportAssets and its metadata completely",
+    "No Shared folder",
+    "Place project-owned assets under Assets/Vulcanus/MyAssets/HealingForest",
+    "Preserve asset GUIDs and Lua source contents",
+    "Retain deferred assets and Base scene",
+    "Recheck live Editor dependency data before deletion"
+  ],
+  "blockedBy": null,
+  "candidateDeletionCount": 204,
+  "plannedMoveCountAfterCandidateDeletion": 495,
+  "deleteCandidates": [
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/Herb/herb_garden_v1.png",
+      "guid": "7e0d47adff7b82644a8e984a43975cb2",
+      "bytes": 1933664
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/Herb/herb_leaf_v1.png",
+      "guid": "f23fbe605d30a414a9b15fac76945231",
+      "bytes": 797498
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffFlyup.prefab",
+      "guid": "af03a64c551fe454aad8c003ce3eebd2",
+      "bytes": 7914
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffGiant.prefab",
+      "guid": "006566669dcc2c34fb6371814e683521",
+      "bytes": 7457
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffSprint.prefab",
+      "guid": "b2bb44e8b5d99b045a9389cea102c6f4",
+      "bytes": 5501
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffStatue.prefab",
+      "guid": "b4de1470f22f98143a2c5ef951fab880",
+      "bytes": 7622
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Default_Avatar_Body_Override.overrideController",
+      "guid": "514d61627fb6750418b0463788cd1dbd",
+      "bytes": 353
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Bat.fbx",
+      "guid": "bbf4624d2c81c314c95ad7762e8c03b8",
+      "bytes": 50128
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Bomb.fbx",
+      "guid": "ac7733353a702484189839c2bae2ecfc",
+      "bytes": 79552
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Fbx_fx_Round_03.fbx",
+      "guid": "81f156ea72551ef4abde76c05a44e230",
+      "bytes": 20172
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Glass_rock.FBX",
+      "guid": "a4308878822728c4d9de4b514d1178fb",
+      "bytes": 456944
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Item_RigidBlock.fbx",
+      "guid": "da22d8ca296be4148992b374bcdd5e29",
+      "bytes": 30416
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Item_Shovel.fbx",
+      "guid": "4958e5de56dc6654880d1a061ebbf705",
+      "bytes": 975712
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Mesh_Helix_01.FBX",
+      "guid": "fa379e614987eb246b4ea3dcd6cd32d6",
+      "bytes": 31856
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Mesh_Led_02.fbx",
+      "guid": "01e06b080325f6f4c83d2d9b2279d4dd",
+      "bytes": 16160
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/MushRoom_Arrow.fbx",
+      "guid": "d6bbc58902fdffe4895479da2d15117d",
+      "bytes": 58384
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Party_Item_Zipperlighter_Machine.fbx",
+      "guid": "0cfc2acf94b1759489bd647004f88a9a",
+      "bytes": 90496
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FBX/Sneakers.fbx",
+      "guid": "8dd42749fd6413c4b8f0a93c5909d26b",
+      "bytes": 464381
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Building_Cube.fbx",
+      "guid": "bfa2a1dc174541f09519f74f7ec735ee",
+      "bytes": 97936
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Building_Cube.mat",
+      "guid": "ddf54595df7a4f5e8979d9ce98f7fb18",
+      "bytes": 5219
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Building_Cube.prefab",
+      "guid": "9627ee5196eb438a985413a111d94bed",
+      "bytes": 3565
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Bat.mat",
+      "guid": "f202ecac529d27849939a425cdf0f7ae",
+      "bytes": 3513
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Bomb.mat",
+      "guid": "57d4ada1f85989944ac3297c79d50718",
+      "bytes": 5310
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/FX_MAT_Dirt_05.mat",
+      "guid": "3b3b1d9783b853f48a3a52546da37c4b",
+      "bytes": 3722
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/FX_MAT_Matcap_Glass_01.mat",
+      "guid": "972db5d7e4a7a874fa47a807274d7d3a",
+      "bytes": 4134
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Fresnel001.mat",
+      "guid": "f6a63e3aa033c14469232621a1a6ece8",
+      "bytes": 14329
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Glow01.mat",
+      "guid": "be58f7c9bb00b4f44b5ec70ac23bb02f",
+      "bytes": 4058
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Golden.mat",
+      "guid": "10279a418a44b7c438ff61f1653a9e3f",
+      "bytes": 4887
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Golden2.mat",
+      "guid": "06e3278426d216a419e3c6169f592a1e",
+      "bytes": 4860
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/ItemE_MushRoom.mat",
+      "guid": "4461a4691cf0f7a41ae5ab8bb2689b92",
+      "bytes": 3990
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/ItemE_MushRoom_Add.mat",
+      "guid": "b15c8e0b452c53f4fb001764911ea083",
+      "bytes": 5337
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Item_RigidBlock.mat",
+      "guid": "9a0fc82b9f552e94d8a8789c0fa2f50d",
+      "bytes": 5202
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Item_Shovel.mat",
+      "guid": "b102702bdddb46e4ea24a0bf76118075",
+      "bytes": 5199
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_CartoonSmoke_01.mat",
+      "guid": "048b8e534874d894e9d118da22e2bb4d",
+      "bytes": 4240
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_Circle_Step_02.mat",
+      "guid": "fd74b9abfd315af4b830b78395dd73d5",
+      "bytes": 2130
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_FireDisslove_01a.mat",
+      "guid": "986fb2708d842fe4fbab8b427cc4003a",
+      "bytes": 6172
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_Flare_01a.mat",
+      "guid": "64abc3bb1e602ae4aa6dbe08c5a88fc7",
+      "bytes": 1913
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_Flare_05a.mat",
+      "guid": "a2cb9cbc737810e4c9ad8b70397bcbb5",
+      "bytes": 2707
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_Smoke_Rgb_04.mat",
+      "guid": "dc3c15de659e4d541841239282aa0cf0",
+      "bytes": 4224
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_Stretch_02.mat",
+      "guid": "f9fb4ad351ade384b9f560282091cc36",
+      "bytes": 2892
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Mat_Stretch_Step_03.mat",
+      "guid": "18467269253de2b44b1badc584631c8a",
+      "bytes": 4166
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Particle_Opaque_Billboard.mat",
+      "guid": "f2f65bb7b6128924bb934c715220281f",
+      "bytes": 1285
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Particle_Opaque_Billboard_02.mat",
+      "guid": "c6f2ce71e37569f4c97cf1f0b22c3ca0",
+      "bytes": 1286
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Particle_Opaque_Mesh.mat",
+      "guid": "be2dc6f5f91a1fb4d8ff7e910da70e4c",
+      "bytes": 1280
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent.mat",
+      "guid": "d71fef93e7e18c043a9c7825000a7005",
+      "bytes": 1287
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent3.mat",
+      "guid": "b9b79dcb319e67840aa1a920eb504a7e",
+      "bytes": 1184
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent3_AlphaBlend.mat",
+      "guid": "be6473ef83eede94db4fd6c366e4c1fc",
+      "bytes": 1196
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent_Distortion_02.mat",
+      "guid": "529a2baa9a4dbad49a9b07baa1e24376",
+      "bytes": 5660
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Party_Item_Shovel_Snow.mat",
+      "guid": "b101d6af3c6bcd24abf3929ff9dd4898",
+      "bytes": 5066
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Party_Item_Zipperlighter_Machine.mat",
+      "guid": "51b2a0fe1046d514ab923c16df1c02d3",
+      "bytes": 5344
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Materials/Sneakers.mat",
+      "guid": "ea8733abf6bf90a409d2e266a914eab7",
+      "bytes": 5235
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Party_Penguin.mat",
+      "guid": "7d65c14b2b614b269cca58ded9fd8817",
+      "bytes": 6749
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/PenguinMotionProfileData.asset",
+      "guid": "154d331b53a44349848d32b6e01dbe51",
+      "bytes": 2494
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/PenguinPhysicMaterial.physicMaterial",
+      "guid": "014737e0e6c34133af37f30b2fb06477",
+      "bytes": 348
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Penguin_Animation.overrideController",
+      "guid": "a8d1c1300be444d880415331e9b4f9ab",
+      "bytes": 3870
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Penguin_Character.prefab",
+      "guid": "1e3c0966770f4d31ac433f70b7451327",
+      "bytes": 159735
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Prop/Items/Lighter_Rocket.prefab",
+      "guid": "6d9ad434658967147a52b9a1924be617",
+      "bytes": 3598
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Prop/Items/Rigid_Block.prefab",
+      "guid": "1267c7b65d84949408fc8467b6f6e4e8",
+      "bytes": 4206
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Action_Interaction.anim",
+      "guid": "23a74fad1c5641248879c71891fbe659",
+      "bytes": 180531
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_End.anim",
+      "guid": "11f44cf673af29c409000167c304feb2",
+      "bytes": 1489003
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_Loop.anim",
+      "guid": "8492d42ecab468245a90fc0029f089cb",
+      "bytes": 646037
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_Start.anim",
+      "guid": "05c83aeb719e2e04faca002d7b13f7a1",
+      "bytes": 790416
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Death.anim",
+      "guid": "3d7dc116c5ff75d4d83f17fb811b6639",
+      "bytes": 1911825
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_FastRun.anim",
+      "guid": "54c575d2d6a05f045ba156431a2a3393",
+      "bytes": 857940
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Hit.anim",
+      "guid": "3856c0001f94b274987d4aae23eca58d",
+      "bytes": 1013120
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Hit_R.anim",
+      "guid": "5e71762f7746b3e4c81fc34e74431c58",
+      "bytes": 960798
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump.anim",
+      "guid": "17540c6646a41434982d67964b7e3d4d",
+      "bytes": 1087053
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump_Falling.anim",
+      "guid": "33f0bc0924e71b34ab62b2f5b852e18e",
+      "bytes": 966640
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump_Landing.anim",
+      "guid": "f61b45b5e236dec4794eee454811efda",
+      "bytes": 1760600
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Run.anim",
+      "guid": "0505eb6e9a43d8d44ab58a990607d16d",
+      "bytes": 245395
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Wait.anim",
+      "guid": "213ff56e5d7345e4ea67e625e50bbdce",
+      "bytes": 430323
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Wakeup.anim",
+      "guid": "2eeecc6d7f5ed9540b1e8e01452a6220",
+      "bytes": 507529
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Models/Coins.anim",
+      "guid": "453660029ffd45e4ebc75b1db8e98ed4",
+      "bytes": 12364
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Models/Vfx_Giant_Balloon.anim",
+      "guid": "cba4a4e4fb087a04bac35f9ae62a7dba",
+      "bytes": 7444
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Coins.controller",
+      "guid": "b31c60da84e530a46a78af628881c43b",
+      "bytes": 2021
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Vfx_Giant_Balloon.controller",
+      "guid": "19e3aa79b6ca15240b9c2d055aad1e1d",
+      "bytes": 2039
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Bat_Swing_01.wav",
+      "guid": "d22c82f1fa5e54c42b895375706dec60",
+      "bytes": 25268
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Foot01.wav",
+      "guid": "19489eb894a088443b16ef5a5fa432dd",
+      "bytes": 26152
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Foot02.wav",
+      "guid": "bf0ff3fe5903759429e31951b9e3d027",
+      "bytes": 26152
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Move_Fast.wav",
+      "guid": "2fc8e388ed7995e49a0c809eca5caa61",
+      "bytes": 233296
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Mushroom_Sizeup.wav",
+      "guid": "977d9cdcfe4ce8647a8660e79ce920da",
+      "bytes": 139504
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_01.wav",
+      "guid": "82edddc68c60e104494451ffa1474b2f",
+      "bytes": 61328
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_02.wav",
+      "guid": "c0b784f10de2fd04cad4a110846a4c58",
+      "bytes": 61328
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_03.wav",
+      "guid": "61497651601ed0c46b5996bce5fa9885",
+      "bytes": 61328
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_01.wav",
+      "guid": "46e2d71e946f3b2498bff1db65692f73",
+      "bytes": 56778
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_02.wav",
+      "guid": "8fbfb1fbfc17c9242b255afc8a501f20",
+      "bytes": 60654
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_03.wav",
+      "guid": "f44146b473eda754eb7dd75188149b7e",
+      "bytes": 61156
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_04.wav",
+      "guid": "3aef08d1d36411a48b089e0a29d3b018",
+      "bytes": 59840
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_05.wav",
+      "guid": "22e1382847ac34642aff22e656551823",
+      "bytes": 60828
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_01.wav",
+      "guid": "0b2bd57ed470b7d48a369876ff38d0de",
+      "bytes": 32736
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_02.wav",
+      "guid": "ccd309f4a4c02574fb379d67d1fb2258",
+      "bytes": 34470
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_03.wav",
+      "guid": "c7c1d2931dcd5a347a7e239771d698ea",
+      "bytes": 32188
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_04.wav",
+      "guid": "f369bb4a2f4833046a83a387f2f647f8",
+      "bytes": 29076
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_05.wav",
+      "guid": "b4f1c94aacdc6514f90117a8c2df3f9e",
+      "bytes": 25982
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Bat_Hit_Block_01.wav",
+      "guid": "700def2dbdebeef40b956da8dc4e13d8",
+      "bytes": 34082
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Bat_Hit_Block_02.wav",
+      "guid": "1c5393dc7914ddf40bacbe8af5a12c31",
+      "bytes": 36530
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Bat_Hit_Block_03.wav",
+      "guid": "9917f8c04cf356a44aacd0d28374e696",
+      "bytes": 38522
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Block_Place.wav",
+      "guid": "9139edc2946f975479d05d84a123fba8",
+      "bytes": 40106
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Bomb_Explosion_03.wav",
+      "guid": "8fb06a140682f0f42baa60aed4cce73e",
+      "bytes": 188498
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Item_Bomb.wav",
+      "guid": "cab012c8d4086f0438ab2e6fa3ba569a",
+      "bytes": 94918
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Mushroom_Sizedown.wav",
+      "guid": "914a87316ecb00446bde3bd88735daf1",
+      "bytes": 150020
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Statue_Use_01.wav",
+      "guid": "099a60c4372d22340a8a6d1d12256a14",
+      "bytes": 550968
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Zippo_Fire.wav",
+      "guid": "238ace1d80bd60c41965611ae2abf1a7",
+      "bytes": 120486
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Bat.png",
+      "guid": "95b79e11f9cbc884aa0bb4d5d47ba54b",
+      "bytes": 1901
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Block.png",
+      "guid": "3d22f5cf950fbca45abef68df2afb083",
+      "bytes": 2610
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Bomb.png",
+      "guid": "27762fedfa8716a498901b325efd53d3",
+      "bytes": 2424
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Dash.png",
+      "guid": "f4223da69f550b146be21a7b916d0920",
+      "bytes": 3222
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Mission_UseItem_ZippoLighter.png",
+      "guid": "0275cb03f14e3e24182aded644e1a6ae",
+      "bytes": 3079
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Mushroom.png",
+      "guid": "b632e74d41d1678449f4ab26a0d2427c",
+      "bytes": 3191
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Snow_Shovel.png",
+      "guid": "82809095840e0f349954a464529fb55a",
+      "bytes": 3235
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Statue.png",
+      "guid": "9f91410bf7cb417459937ce9814ffe2f",
+      "bytes": 3590
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_Basemap.tga",
+      "guid": "e4dbd368637216945a3f91251578885f",
+      "bytes": 786476
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_Maskmap.tga",
+      "guid": "5b14852ee56f1b3428f0c8fdaef94924",
+      "bytes": 1048620
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_ubermap.tga",
+      "guid": "d2d7a185e3933884cb784bd66224b712",
+      "bytes": 786476
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/FX-00224.png",
+      "guid": "45bc9166007b4e84e9aed228bc5947ad",
+      "bytes": 8952
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/ItemE_MushRoom.png",
+      "guid": "15e4c402e11e24e41b0b8a2c12233521",
+      "bytes": 35938
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Noise_001.png",
+      "guid": "37fdfcd01ba4cef49b4cf95ce4621df1",
+      "bytes": 107070
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Base_01.tga",
+      "guid": "5e77e3348abcee24a84c2c082e5708f6",
+      "bytes": 4194348
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Base_02.tga",
+      "guid": "c81b918f925f16f478704b8dab0dbe12",
+      "bytes": 4194348
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Base_03.tga",
+      "guid": "130013e27981c814486fd89c4df84c51",
+      "bytes": 4194348
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_CartoonSmoke_01.png",
+      "guid": "d755d056f65d9a842922622905495124",
+      "bytes": 62732
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Circle_Glow_invert_01.png",
+      "guid": "6263a0e9a951bf44dba57cd6785465ce",
+      "bytes": 14032
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Circle_Ring_Wave_01.png",
+      "guid": "9caba8f18a49e7a438dd467a6e662a94",
+      "bytes": 34880
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Circle_Round_01.tga",
+      "guid": "8292c9b6d1871f047a279c25d0d243a6",
+      "bytes": 786476
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Claw_01.TGA",
+      "guid": "6e5687cebf2d1dc4089486e0bf53866e",
+      "bytes": 65580
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Dirt_01.tga",
+      "guid": "8312cd270c3966b408ef173ef0dc62b4",
+      "bytes": 196652
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Flare_05a.png",
+      "guid": "6c84960efbf2fde47ba3050b00e8b6e8",
+      "bytes": 5357
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Gra_W_03a.png",
+      "guid": "e37c6567c5b46bc4489ba3c43509f932",
+      "bytes": 68422
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Hit_02.tga",
+      "guid": "661cf6e7d7b6a3c4c815ed5115a7472a",
+      "bytes": 196652
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_MatCap_01.tga",
+      "guid": "26f27b4eedd3e354a8c7abd87f2026f5",
+      "bytes": 65580
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_02.png",
+      "guid": "7c1c7a23914c70d40aeb4e2ee9ed1bd1",
+      "bytes": 63556
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_10.tga",
+      "guid": "23154cc3082691442a963a9e38c6737e",
+      "bytes": 196652
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_17.png",
+      "guid": "4612a9213a7a1cc418d5a989fdead159",
+      "bytes": 638689
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_28.png",
+      "guid": "4e3951c538fc8a647a4a10a99b480987",
+      "bytes": 196544
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Smoke_RGB_04.tga",
+      "guid": "6ce755ca9e84b764c8d39fe33f383042",
+      "bytes": 196652
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Stretch_Line_01_Clamp.png",
+      "guid": "20812ee076e8098478f48d8845d9d95a",
+      "bytes": 11218
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Items/Bat.tga",
+      "guid": "b71dd07df22fcf14d9e0695b500df815",
+      "bytes": 262188
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Items/Bat_U.tga",
+      "guid": "853905b4e77dfb4428562238b415fd69",
+      "bytes": 196652
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Items/Party_Item_Zipperlighter_Machine.png",
+      "guid": "a76725677688eb44f8c1b33cc5b6f8d8",
+      "bytes": 148358
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bomb.png",
+      "guid": "decaf641bc45b5e488b0ba62ef58f56f",
+      "bytes": 5340
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Building_Cube.png",
+      "guid": "84efafc785065424e99feca6dbce52fa",
+      "bytes": 1199561
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Building_Cube_U.png",
+      "guid": "f32802e8e3aad1b49a04e254575639e9",
+      "bytes": 25578
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Item_RigidBlock_Basemap.tga",
+      "guid": "53d60ff3bab3ae446a7b4f6a8b9f1d00",
+      "bytes": 786476
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Item_RigidBlock_ubermap.tga",
+      "guid": "25afc85faf6c3ae4d9efb4013122834b",
+      "bytes": 786476
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Party_Item_Shovel_Snow_Basemap.tga",
+      "guid": "01024431cc63164498d4e59ea53f7e4c",
+      "bytes": 786476
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Party_Item_Shovel_Snow_ubermap.tga",
+      "guid": "344bea9810543e244957188aea3ede07",
+      "bytes": 786476
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Sneakers.png",
+      "guid": "8b0f1140a5c9d3b4896f9878fa2d459e",
+      "bytes": 482552
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_coral.png",
+      "guid": "de8d00f5586b97e4d9166030043d7b9b",
+      "bytes": 866
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_moss.png",
+      "guid": "09bd0a6f8df27d04e8ca95a2e858ed6b",
+      "bytes": 874
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_paused.png",
+      "guid": "d058abad50113364a91d54147a62fd48",
+      "bytes": 842
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_sky.png",
+      "guid": "7220d3bd240110348b895de5d0f471e5",
+      "bytes": 866
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_state_chip.png",
+      "guid": "daea5f85842370349ad0ff8d01949ab8",
+      "bytes": 1797
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_arrow.png",
+      "guid": "abd1291fde61408590d946a004943faf",
+      "bytes": 21408
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_danger.png",
+      "guid": "ac57498686754fbcb3c295bf5ccbae26",
+      "bytes": 66906
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_disabled.png",
+      "guid": "efaca7114d4f4ebb8c5dad7e30c71492",
+      "bytes": 68513
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_normal.png",
+      "guid": "6ba1bc2d73e441369272fa2f5418fec5",
+      "bytes": 71069
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_pressed.png",
+      "guid": "9424e43ed8a64f06a739f2b88f6a3dc2",
+      "bytes": 70079
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_selected.png",
+      "guid": "5cc964aab9224eed91e3a06b46e11394",
+      "bytes": 72636
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_carrot.png",
+      "guid": "3e7c426fc13f4d5da10de2d8313c1840",
+      "bytes": 37716
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_chef.png",
+      "guid": "d4a29ee553854e6da48d3bc64bdaec92",
+      "bytes": 43651
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_clue.png",
+      "guid": "3c083c28b6b6415f92832695a6c0a3ff",
+      "bytes": 39744
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_completion_badge.png",
+      "guid": "e8542266ef15427d99b5743cfc2745e2",
+      "bytes": 73009
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_confirm.png",
+      "guid": "cee31222e98644b9a20d2145e786ff03",
+      "bytes": 42671
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_coop.png",
+      "guid": "9bb19e6c6da649c89fa388823f56ce64",
+      "bytes": 38422
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_danger.png",
+      "guid": "9db1161d0e0d4fcfb29204c31e502c3f",
+      "bytes": 30880
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_disconnect.png",
+      "guid": "db21bb8dec2a423d85d1a5a3ebd3e59b",
+      "bytes": 43347
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_evidence.png",
+      "guid": "e88d17a6bb864ba88fe8f88be74c72b0",
+      "bytes": 45104
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_header_ribbon.png",
+      "guid": "388ee229b9c64d528b194958cb8c3dec",
+      "bytes": 54911
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_inventory_slot.png",
+      "guid": "71fdddefe31b4ef6adcda5e38e8418b6",
+      "bytes": 34341
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_joystick_ring.png",
+      "guid": "8f064e92307a4ff3b14addb9a58809e8",
+      "bytes": 65856
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_leaf.png",
+      "guid": "4139a40bb7c9475d907568c4b3ba75c6",
+      "bytes": 30711
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_lettuce.png",
+      "guid": "e8388e2f46d045d380f1f460b9cc8857",
+      "bytes": 56534
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_lock.png",
+      "guid": "3a79b0eb373e471087b859a616d4d191",
+      "bytes": 38327
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_mushroom.png",
+      "guid": "eff44a52c2c0468b9a721b3c5528311e",
+      "bytes": 41850
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_orders.png",
+      "guid": "ca185e3b12984f6d8a0317dd3b6d91dc",
+      "bytes": 36356
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_pause.png",
+      "guid": "1dce624a253a4fc2bb9be0cd161c0a75",
+      "bytes": 39052
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_ping.png",
+      "guid": "90ce90673dd54ea39d94ffd63bf0e177",
+      "bytes": 46373
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_progress_fill.png",
+      "guid": "27960dbbb6c343b6a660257367c338d4",
+      "bytes": 23761
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_progress_track.png",
+      "guid": "9a7964bfbf8240e0ae67e49bfdd08def",
+      "bytes": 28900
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_retry.png",
+      "guid": "95271651d39e40e9acf8b0cfa5a0d243",
+      "bytes": 37082
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_settings.png",
+      "guid": "9fb1ad645b9d412fa775634a9e4c83d7",
+      "bytes": 45365
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_sound.png",
+      "guid": "d6d22b7a092344ce99f28a3e94bf38a5",
+      "bytes": 33702
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_speech_bubble.png",
+      "guid": "b5a3003671b248e3aa362bc4229b9ea1",
+      "bytes": 50834
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_star.png",
+      "guid": "e8c47f9852974669bf3b1d6451753417",
+      "bytes": 33492
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_suspicion.png",
+      "guid": "bac8a3753bb64d6c91bfe71a873a769d",
+      "bytes": 33900
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_trophy.png",
+      "guid": "aa1a07a15ce74e4ba0444f3eae071d73",
+      "bytes": 43771
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_unseen.png",
+      "guid": "fb4b0a54f4db4b0d92f49d3c5a541427",
+      "bytes": 38594
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/UI/VegetableSoupMission.png",
+      "guid": "05bfbcb1fdebe3d4da9a9e0f4b816323",
+      "bytes": 1450072
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/VFX/BoomEffect.prefab",
+      "guid": "7b71d19e7be7d1a46ba03eafb692b550",
+      "bytes": 730072
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/VFX/VFX_Act_FastRun_Dust.prefab",
+      "guid": "1576dbe07c3df164599e748b4b6d2cff",
+      "bytes": 241963
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/VFX/VFX_Farting_Root.prefab",
+      "guid": "a530ec09b83e7174b95f4114b1e68f9c",
+      "bytes": 475108
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/VFX/Vfx_item_Statue_Shine.prefab",
+      "guid": "0844c75a9f3d12e418489c38897ab39e",
+      "bytes": 355925
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/VFX/Vfx_item_Statue_Unuse.prefab",
+      "guid": "7242f62618226064080732a0f9eab759",
+      "bytes": 2031764
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/VFX/Vfx_item_Statue_Use.prefab",
+      "guid": "ca09333ab3220584b918dd4ca1333a24",
+      "bytes": 1319127
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemBat.prefab",
+      "guid": "fd09aeccc65af9745a1757ea60ec62ef",
+      "bytes": 620762
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemBlock.prefab",
+      "guid": "b14d25bba9178fb4bb06ced3f779c356",
+      "bytes": 617493
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemBomb.prefab",
+      "guid": "a529bb6019c56ed49930ca73869f94a1",
+      "bytes": 619464
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemFlyup.prefab",
+      "guid": "a08fdee4664763945ae545d5beec8a14",
+      "bytes": 614883
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemGiant.prefab",
+      "guid": "6fc7af3d7fd7e7840952b219c2d86ff4",
+      "bytes": 732358
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemShovel.prefab",
+      "guid": "45de95a4e40f0e6409629a5cfaa3db4e",
+      "bytes": 623641
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemSprint.prefab",
+      "guid": "01441220e164c874fbe28315f68fc781",
+      "bytes": 610984
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemStatue.prefab",
+      "guid": "d8bbd86c401a290468693a1183b40ae6",
+      "bytes": 610993
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/Thrown Bomb.prefab",
+      "guid": "aa20210fa786686438bf5ed3e27d806d",
+      "bytes": 2160511
+    },
+    {
+      "assetPath": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Spawner.prefab",
+      "guid": "eaf90477c845e4f47b938794065753fb",
+      "bytes": 7560
+    }
+  ],
+  "moves": [
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Buildings/Awning/Awning.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Buildings/Awning/Awning.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Buildings/Awning/Awning.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Board_Display.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Board_Display.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display_Screen.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Board_Display_Screen.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Crate/Crate_Wood.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Crate/Crate_Wood.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Crate/Crate_Wood.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Display_Board.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Display_Board.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Item_Base.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Item_Base.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Mackerel.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Mackerel.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Mackerel.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Grass_Rect.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Grass_Rect.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Grass_Rect.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Rect.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Rect.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Sand_Rect.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Sand_Rect.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Sand_Rect.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Sand_Rect.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star_Light.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star_Light.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat_OverriedInfo.overrideController",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat_OverriedInfo.overrideController"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Ctrl.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Ctrl.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Rock/Rock_Round.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Rock/Rock_Round.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Rock/Rock_Round.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/S1_Un_Mackerel_Override.overrideController",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/S1_Un_Mackerel_Override.overrideController"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Spear/Spear_Wood.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Spear/Spear_Wood.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Spear/Spear_Wood.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/SpecialFX_Water.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Water/SpecialFX_Water.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stool/Stool_Wood.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stool/Stool_Wood.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stool/Stool_Wood.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stump.fbx/Stump.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stump.mat/Stump.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stump.prefab/Stump.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterScreen.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Water/WaterScreen.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolume.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Water/WaterVolume.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolumeScript_C.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Environment/WaterVolumeScript_C.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Providers/DatastoreManager.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Storage/DatastoreManager.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Providers/DataStoreManager_S.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Providers/DataStoreManager_S.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRActionPolicy.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRActionPolicy.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingSession.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCampingSession.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRCampingTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRClientBootstrap.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRClientBootstrap.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRClientState.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRClientState.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCommandGuard.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCommandGuard.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCookingRules.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCookingRules.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRDataRules.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRDataRules.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRFoundationTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRFoundationTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayClient.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRGameplayClient.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRGameplayServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRPersistenceTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRPersistenceTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRPlayerState.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRPlayerState.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileGateway.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileGateway.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRecords.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileRecords.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRepository.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileRepository.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRRecipeCatalog.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRecipeCatalog.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRRestaurantState.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRestaurantState.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRServerBootstrap.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRServerBootstrap.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRServicePorts.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRServicePorts.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRVisitSessionState.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRVisitSessionState.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRWorkState.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRWorkState.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/cr_cooking_atlas.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/cr_cooking_atlas.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/cr_cooking_fx_atlas.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/cr_cooking_fx_atlas.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/Herb/herb_garden_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/herb_garden_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/Herb/herb_leaf_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/herb_leaf_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/brush_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/brush_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/cut_bg_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/cut_bg_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/grilled_fish_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/grilled_fish_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/grill_bg_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/grill_bg_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/knife_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/knife_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/ladle_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/ladle_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/plate_bg_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/plate_bg_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/portion_bg_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/portion_bg_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/soup_fill_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/soup_fill_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/spatula_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/spatula_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/stir_bg_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/stir_bg_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/wash_bg_v1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/wash_bg_v1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/basket_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/basket_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/clam_background_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/clam_background_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/clam_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/clam_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/fish_background_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/fish_background_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/fish_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/fish_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/herb_background_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/herb_background_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/herb_leaf_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/herb_leaf_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/sand_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/sand_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/spear_v2.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/spear_v2.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/BeachClam.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/BeachClam.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CampTent.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/CampTent.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/camp_work.mtl",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/camp_work.mtl"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CloseLadle.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/CloseLadle.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/ClosePot.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/ClosePot.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/closeup_props.mtl",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/closeup_props.mtl"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CurvedCoast.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/CurvedCoast.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/FishShadow.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/FishShadow.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/HarvestBasket.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/HarvestBasket.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/HerbLeaf.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/HerbLeaf.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkBench.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/WorkBench.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkSand.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/WorkSand.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkWater.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Work/WorkWater.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffFlyup.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/Buffs/BuffFlyup.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffGiant.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/Buffs/BuffGiant.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffSprint.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/Buffs/BuffSprint.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/Buff/Buff Core/BuffStatue.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/Buffs/BuffStatue.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUnityChan.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/HaonUnityChan/HaonUnityChan.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUnityChan.overrideController",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/HaonUnityChan/HaonUnityChan.overrideController"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUnityChanCharacter.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/HaonUnityChan/HaonUnityChanCharacter.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/HaonUnityChan/HaonUpperBody.mask",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/HaonUnityChan/HaonUpperBody.mask"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Character/HaonUnityChan/SuriyunCatCharacter.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/SuriyunCatCharacter.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Default_Avatar_Body_Override.overrideController",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/Default_Avatar_Body_Override.overrideController"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Editor/HaonCharacterSetup.cs",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Editor/HaonCharacterSetup.cs"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Editor/RenderPipelineDiagnostics.cs",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Editor/RenderPipelineDiagnostics.cs"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Bat.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Bat.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Bomb.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Bomb.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Cube.FBX",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Primitives/Cube.FBX"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Fbx_fx_Round_03.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Fbx_fx_Round_03.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Glass_rock.FBX",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Glass_rock.FBX"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Item_RigidBlock.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Item_RigidBlock.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Item_Shovel.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Item_Shovel.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Mesh_Helix_01.FBX",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Mesh_Helix_01.FBX"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Mesh_Led_02.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Mesh_Led_02.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/MushRoom_Arrow.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/MushRoom_Arrow.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Party_Item_Zipperlighter_Machine.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Party_Item_Zipperlighter_Machine.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Penguin.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/Penguin.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FBX/Sneakers.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Items/Sneakers.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Barrel_Oak.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Barrel_Oak/Barrel_Oak.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Barrel_Oak.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Barrel_Oak/Barrel_Oak.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Barrel_Oak.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Barrel_Oak/Barrel_Oak.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Building_Cube.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Building_Cube/Building_Cube.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Building_Cube.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Building_Cube/Building_Cube.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Building_Cube.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Building_Cube/Building_Cube.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Chair_Dining.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Chair_Dining/Chair_Dining.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Chair_Dining.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Chair_Dining/Chair_Dining.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Chair_Dining.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Chair_Dining/Chair_Dining.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/CraftingTable.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/CraftingTable/CraftingTable.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/CraftingTable.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/CraftingTable/CraftingTable.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/CraftingTable.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/CraftingTable/CraftingTable.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/CraftingTable.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/CraftingTable/CraftingTable.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/CraftingTable_U.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/CraftingTable/CraftingTable_U.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/git_recovery_candidates.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/git_recovery_candidates.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/HUD_VALIDATION.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/HUD_VALIDATION.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/inspect_file_lock.py",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/inspect_file_lock.py"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/inspect_mapped_lua.py",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/inspect_mapped_lua.py"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/known_source_recovery.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/known_source_recovery.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/LEVEL_GUIDE.html",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/LEVEL_GUIDE.html"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/level_validation.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/level_validation.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/LUA_BUILD_LOCK_VALIDATION.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/LUA_BUILD_LOCK_VALIDATION.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Mushroom_Glow/Mushroom_Glow.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Mushroom_Glow/Mushroom_Glow.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Mushroom_Glow.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Mushroom_Glow/Mushroom_Glow.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/patch_editor_common_shader_preservation.ps1",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/patch_editor_common_shader_preservation.ps1"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/patch_editor_lua_atomic_io.ps1",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/patch_editor_lua_atomic_io.ps1"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/PlantPot_Ceramic.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/PlantPot_Ceramic/PlantPot_Ceramic.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/PlantPot_Ceramic.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/PlantPot_Ceramic/PlantPot_Ceramic.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/PlantPot_Ceramic.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/PlantPot_Ceramic/PlantPot_Ceramic.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/playable_recovery_result.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/playable_recovery_result.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/recovery_preflight.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/recovery_preflight.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/recovery_result.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/recovery_result.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/recover_verified_sources.py",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/recover_verified_sources.py"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/session_recovery_candidates.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/session_recovery_candidates.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/smoke_sources.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/smoke_sources.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Stove.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stove/Stove.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Stove.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stove/Stove.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Table_Dining.fbx",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Table_Dining/Table_Dining.fbx"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Table_Dining.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Table_Dining/Table_Dining.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Table_Dining.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Table_Dining/Table_Dining.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/FrameworkTestLevel/Winter_Theme.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Winter_Theme.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Gameplay/System/InventoryManager.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Inventory/InventoryManager.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Generic_Avatar_Body.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/Generic_Avatar_Body.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/LuaCallAssets/.gitkeep",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/LuaCallAssets/.gitkeep"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Material/BasicPlate_Check.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/BasicPlate_Check.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Bat.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Bat.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Bomb.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Bomb.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Default.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Default.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Fresnel001.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Fresnel001.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/FX_MAT_Dirt_05.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/FX_MAT_Dirt_05.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/FX_MAT_Matcap_Glass_01.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/FX_MAT_Matcap_Glass_01.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Glow01.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Glow01.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Golden.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Golden.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Golden2.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Golden2.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/ItemE_MushRoom.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/ItemE_MushRoom.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/ItemE_MushRoom_Add.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/ItemE_MushRoom_Add.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Item_RigidBlock.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Item_RigidBlock.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Item_Shovel.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Item_Shovel.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_CartoonSmoke_01.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_CartoonSmoke_01.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_Circle_Step_02.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_Circle_Step_02.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_FireDisslove_01a.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_FireDisslove_01a.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_Flare_01a.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_Flare_01a.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_Flare_05a.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_Flare_05a.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_Smoke_Rgb_04.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_Smoke_Rgb_04.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_Stretch_02.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_Stretch_02.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Mat_Stretch_Step_03.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Mat_Stretch_Step_03.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Particle_Opaque_Billboard.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Particle_Opaque_Billboard.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Particle_Opaque_Billboard_02.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Particle_Opaque_Billboard_02.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Particle_Opaque_Mesh.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Particle_Opaque_Mesh.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Particle_Transparent.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent3.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Particle_Transparent3.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent3_AlphaBlend.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Particle_Transparent3_AlphaBlend.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Particle_Transparent_Distortion_02.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Particle_Transparent_Distortion_02.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Party_Item_Shovel_Snow.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Party_Item_Shovel_Snow.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Party_Item_Zipperlighter_Machine.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Party_Item_Zipperlighter_Machine.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Run Skybox.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Run Skybox.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/Sneakers.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/Sneakers.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/UIFX_Circle_01.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/UIFX_Circle_01.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/UIFX_Circle_02.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/UIFX_Circle_02.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/UIFX_Glow_01.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/UIFX_Glow_01.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/UIFX_Glow_02.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/UIFX_Glow_02.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/UIFX_Glow_Star_02.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/UIFX_Glow_Star_02.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Materials/UIFX_Sparkle.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Materials/UIFX_Sparkle.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerClient.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryManagerClient.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Module Script/InventoryManagerServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryManagerServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Module Script/InventoryQuickSlotUIScipt.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryQuickSlotUIScipt.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Module Script/InventorySlotScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventorySlotScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Module Script/InventorySystemUIScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventorySystemUIScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Module Script/InventoryUIScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryUIScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Party_Penguin.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/Penguin/Party_Penguin.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PenguinMotionProfileData.asset",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/Penguin/PenguinMotionProfileData.asset"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PenguinPhysicMaterial.physicMaterial",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/Penguin/PenguinPhysicMaterial.physicMaterial"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Penguin_Animation.overrideController",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/Penguin/Penguin_Animation.overrideController"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Penguin_Character.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/Penguin/Penguin_Character.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PostProcessing/KitchenPixelArt.mat",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/PostProcessing/KitchenPixelArt.mat"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PostProcessing/KitchenPixelArt.shader",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/PostProcessing/KitchenPixelArt.shader"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Boil.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Boil.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Cancel.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Cancel.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Chop.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Chop.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Complete.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Complete.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Countdown.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Countdown.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Pickup.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Pickup.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Result.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Result.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Start.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Start.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Warning.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Warning.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Wash.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Wash.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/foundation-test-sources.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/Presentation/foundation-test-sources.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/generate_audio.py",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Editor/Generators/generate_audio.py"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/generate_models.py",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Editor/Generators/generate_models.py"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorArm.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_ActorArm.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorBody.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_ActorBody.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorHead.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_ActorHead.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ActorLeg.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_ActorLeg.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Alert.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Alert.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Bubble.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Bubble.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ChefHat.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_ChefHat.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_ChoppingBoard.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_ChoppingBoard.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_CleanPlate.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_CleanPlate.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Cloth.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Cloth.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Chopped.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Dessert_Chopped.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Cooked.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Dessert_Cooked.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Raw.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Dessert_Raw.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Dessert_Ready.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Dessert_Ready.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_DirtyPlate.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_DirtyPlate.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_EvidenceSpill.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_EvidenceSpill.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_InspectorCap.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_InspectorCap.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Knife.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Knife.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Ladle.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Ladle.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Notebook.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Notebook.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Palette.mtl",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Palette.mtl"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Pot.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Pot.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_SelectionRing.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_SelectionRing.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Spark.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Spark.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Chopped.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Steak_Chopped.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Cooked.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Steak_Cooked.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Raw.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Steak_Raw.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steak_Ready.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Steak_Ready.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Steam.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Steam.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Chopped.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Stew_Chopped.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Cooked.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Stew_Cooked.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Raw.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Stew_Raw.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Stew_Ready.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Stew_Ready.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/Models/HF_Tray.obj",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Models/Legacy/HF_Tray.obj"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/PresentationAssets/presentation-test-sources.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/Presentation/presentation-test-sources.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Prop/Items/Lighter_Rocket.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Items/Lighter_Rocket.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Prop/Items/Rigid_Block.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Items/Rigid_Block.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/Pet_Cat_Idle_1.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/Pet_Cat_Idle_1.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/Pet_Idle_1.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/Pet_Idle_1.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/S1_Co_Carp_Idle.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/S1_Co_Carp_Idle.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/S1_Un_Mackerel_Idle.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/S1_Un_Mackerel_Idle.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Action_Interaction.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Action_Interaction.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_End.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_DashAttack_End.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_Loop.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_DashAttack_Loop.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_Start.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_DashAttack_Start.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Death.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Death.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_FastRun.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_FastRun.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Hit.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Hit.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Hit_R.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Hit_R.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Jump.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump_Falling.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Jump_Falling.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump_Landing.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Jump_Landing.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Run.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Run.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Wait.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Wait.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Wakeup.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Characters/Penguin/Party_Penguin_Wakeup.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Models/Coins.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Models/Coins.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Models/Vfx_Giant_Balloon.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Models/Vfx_Giant_Balloon.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/Btn_ActionIdle.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/UI/Btn_ActionIdle.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/Btn_ActionOpen.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/UI/Btn_ActionOpen.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/InventoryClose.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/UI/InventoryClose.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/InventoryOpen.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/UI/InventoryOpen.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/QuickSlotClose.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/UI/QuickSlotClose.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/QuickSlotOpen.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/UI/QuickSlotOpen.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/UI/StarItem_Use_Pointer.anim",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/UI/StarItem_Use_Pointer.anim"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Btn_Scale.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/Btn_Scale.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Btn_Scale_Jump.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/Btn_Scale_Jump.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Btn_Scale_Skill.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/Btn_Scale_Skill.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Coins.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/Coins.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/InventoryOpenClose.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/InventoryOpenClose.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Inven_Btn_Scale.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/Inven_Btn_Scale.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/QuickSlotOpenClose.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/QuickSlotOpenClose.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/StarItem_Use_Pointer.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/StarItem_Use_Pointer.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Animator/Vfx_Giant_Balloon.controller",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Animations/Controllers/Vfx_Giant_Balloon.controller"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Bat_Swing_01.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Bat_Swing_01.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Foot01.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Foot01.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Foot02.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Foot02.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Move_Fast.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Move_Fast.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Mushroom_Sizeup.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Mushroom_Sizeup.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_01.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_01.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_02.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_02.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_03.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Shovel_Item_Swing_03.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_01.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_L_01.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_02.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_L_02.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_03.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_L_03.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_04.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_L_04.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_L_05.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_L_05.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_01.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_S_01.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_02.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_S_02.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_03.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_S_03.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_04.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_S_04.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Characters/SFX_Penguin_Vo_Atk_S_05.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Characters/SFX_Penguin_Vo_Atk_S_05.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Bat_Hit_Block_01.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Bat_Hit_Block_01.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Bat_Hit_Block_02.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Bat_Hit_Block_02.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Bat_Hit_Block_03.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Bat_Hit_Block_03.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Block_Place.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Penguin_Block_Place.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Bomb_Explosion_03.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Penguin_Bomb_Explosion_03.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Item_Bomb.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Penguin_Item_Bomb.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Mushroom_Sizedown.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Penguin_Mushroom_Sizedown.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Statue_Use_01.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Penguin_Statue_Use_01.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Audios/SFX/Models/SFX_Penguin_Zippo_Fire.wav",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/Models/SFX_Penguin_Zippo_Fire.wav"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/PaletteIcons/ItemE_MushRoom.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/PaletteIcons/ItemE_MushRoom.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/Fx_Glow.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/Fx_Glow.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Base_Cir_100.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Base_Cir_100.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Base_Squ_02.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Base_Squ_02.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Bat.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Bat.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Block.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Block.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Bomb.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Bomb.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Dash.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Dash.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_DashAttack.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_DashAttack.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Jump.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Jump.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Key_Arrow.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Key_Arrow.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Key_Mouse_Center.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Key_Mouse_Center.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Key_Space.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Key_Space.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Mission_UseItem_ZippoLighter.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Mission_UseItem_ZippoLighter.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Mushroom.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Mushroom.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Snow_Shovel.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Snow_Shovel.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Icon_Statue.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Icon_Statue.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Img_Cursor.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Img_Cursor.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Key_Keyboard.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Key_Keyboard.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Key_Mouse.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Key_Mouse.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Fish_Mackerel.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Animals/Fish_Mackerel.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Pet_Cat.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Animals/Pet_Cat.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Pet_Cat_U.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Animals/Pet_Cat_U.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_Basemap.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Characters/Party_Penguin02_Basemap.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_Maskmap.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Characters/Party_Penguin02_Maskmap.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_ubermap.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Characters/Party_Penguin02_ubermap.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/FX-00224.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/FX-00224.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/ItemE_MushRoom.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/ItemE_MushRoom.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Noise_001.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Noise_001.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Run Skybox.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Run Skybox.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Base_01.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Base_01.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Base_02.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Base_02.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Base_03.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Base_03.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Bulletline_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Bulletline_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_CartoonSmoke_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_CartoonSmoke_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Circle_Glow_invert_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Circle_Glow_invert_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Circle_Ring_Wave_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Circle_Ring_Wave_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Circle_Round_01.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Circle_Round_01.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Claw_01.TGA",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Claw_01.TGA"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Dirt_01.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Dirt_01.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Flare_05a.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Flare_05a.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Gra_W_03a.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Gra_W_03a.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Hit_02.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Hit_02.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_MatCap_01.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_MatCap_01.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_02.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Noise_02.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_10.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Noise_10.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_17.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Noise_17.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Noise_28.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Noise_28.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Smoke_RGB_04.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Smoke_RGB_04.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Effects/Tex_Stretch_Line_01_Clamp.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Effects/Tex_Stretch_Line_01_Clamp.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Items/Bat.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Items/Bat.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Items/Bat_U.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Items/Bat_U.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Items/Party_Item_Zipperlighter_Machine.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Items/Party_Item_Zipperlighter_Machine.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Awning.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Awning.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Awning_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Awning_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Barrel_Oak.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Barrel_Oak_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Barrel_Oak_U.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_U.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Board_Display.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Board_Display.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Board_Display_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Board_Display_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bomb.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Bomb.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Building_Cube.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Building_Cube.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Building_Cube_U.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Building_Cube_U.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_S.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Bush_Round_S.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_S_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Bush_Round_S_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Caustics_00 1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Caustics_00 1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Chair_Dining.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Chair_Dining.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Chair_Dining_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Chair_Dining_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Check_Pattern.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Check_Pattern.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Crate_Wood.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Crate_Wood.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Floor_Stone_Pattern.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Floor_Stone_Pattern.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Floor_Stone_Pattern_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Floor_Stone_Pattern_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Foam 5.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Foam 5.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Grass_BroadLeaf_S.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Grass_BroadLeaf_S.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Grass_BroadLeaf_S_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Grass_BroadLeaf_S_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_01_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_01_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_02.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_02.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_02_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_02_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Item_RigidBlock_Basemap.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Item_RigidBlock_Basemap.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Item_RigidBlock_ubermap.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Item_RigidBlock_ubermap.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Star.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Lamp_Star.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Star_U.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Lamp_Star_U.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Street.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Lamp_Street.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Street_U.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Lamp_Street_U.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/MaskPack_00 1.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/MaskPack_00 1.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/MaskPack_00.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/MaskPack_00.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Mushroom_Glow.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Mushroom_Glow.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Mushroom_Glow_U.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Mushroom_Glow_U.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Party_Item_Shovel_Snow_Basemap.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Party_Item_Shovel_Snow_Basemap.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Party_Item_Shovel_Snow_ubermap.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Party_Item_Shovel_Snow_ubermap.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/PlantPot_Ceramic.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/PlantPot_Ceramic.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/PlantPot_Ceramic_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/PlantPot_Ceramic_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Flat_Moss.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Flat_Moss.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Flat_Moss_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Flat_Moss_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Round.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Round.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Round_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Round_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Roof_Gable_Dormer.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Roof_Gable_Dormer.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Roof_Gable_Dormer_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Roof_Gable_Dormer_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Roof_Gable_Plain.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Roof_Gable_Plain.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Roof_Gable_Plain_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Roof_Gable_Plain_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Screen.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Screen.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Sneakers.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Sneakers.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Spear_Wood.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Spear_Wood.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Spear_Wood_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Spear_Wood_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Wood.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stool_Wood.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Wood_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stool_Wood_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Store.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Store.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Store_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Store_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stump.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stump_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Table_Dining.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Table_Dining.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Table_Dining_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Table_Dining_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Birch.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch_N.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Birch_N.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch_U.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Birch_U.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Pine.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Pine.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Pine_U.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Pine_U.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Utility.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Utility.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Wall_Brick_DoorArch.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Wall_Brick_DoorArch.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Wall_Brick_DoorArch_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Wall_Brick_DoorArch_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Wall_Brick_WindowSquare.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Wall_Brick_WindowSquare.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Wall_Brick_WindowSquare_Mask.tga",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Wall_Brick_WindowSquare_Mask.tga"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/water_00.jpg",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/water_00.jpg"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/water_07.jpeg",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/water_07.jpeg"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Winter_Theme.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Winter_Theme.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Winter_Theme_U.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Winter_Theme_U.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/BG_Inven_Slot.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/BG_Inven_Slot.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/Icon_Inventory.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/Icon_Inventory.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/MaskPack_00.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/MaskPack_00.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Circle_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UIFX_Circle_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Circle_02.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UIFX_Circle_02.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Glow_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UIFX_Glow_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Glow_02.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UIFX_Glow_02.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Glow_Star_02.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UIFX_Glow_Star_02.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UIFX_Sparkle.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UIFX_Sparkle.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UI_Base_Cir_10.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UI_Base_Cir_10.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UI_Base_Cir_half_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UI_Base_Cir_half_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UI_Base_HalfCir_100.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UI_Base_HalfCir_100.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UI_Base_Squ_01.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UI_Base_Squ_01.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UI_Img_ItemTargeting.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UI_Img_ItemTargeting.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Raw Resource/Textures/UI/UI_Img_ItemTargeting_Stroke.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Textures/UI_Img_ItemTargeting_Stroke.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Scenes/Base.unity",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/Base.unity"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/CustomerBehavior.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/AI/GuardBehavior.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/GuardBehavior.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/AI/InspectorBehavior.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/InspectorBehavior.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/AI/NpcAgent.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/NpcAgent.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/AI/PerceptionService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/PerceptionService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/AI/TargetBehavior.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/TargetBehavior.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/AI/WorldAdapter.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/WorldAdapter.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/CookingService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Cooking/CookingStation.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/CookingStation.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Cooking/DiningTable.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/DiningTable.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Cooking/FoodItem.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/FoodItem.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Cooking/Order.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/Order.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/OrderScheduler.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Cooking/ServingService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/ServingService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/ConfigurationCatalog.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/ConfigurationCatalog.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/DomainEventBus.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/DomainEventBus.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkBootstrap.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/FrameworkBootstrap.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/FrameworkSupport.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/FrameworkSupport.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/GameClock.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/GameClock.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/GameSession.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/GameSession.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/ProgressionService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/ProgressionService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/ResultEvaluator.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/SessionRecovery.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/SessionRecovery.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/StageDirector.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/StageDirector.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/StageResult.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/StageResult.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Core/TelemetryRecorder.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/TelemetryRecorder.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/AIProfile.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/AIProfile.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/BalanceData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/BalanceData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/CustomerProfile.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/CustomerProfile.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/EvidenceData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/EvidenceData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/InspectionData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/InspectionData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/MissionData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/MissionData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/MobileUXData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/MobileUXData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/PerformanceProfile.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/PerformanceProfile.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/RecipeData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/ScoreData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/ScoreData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/StageData.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/StageData.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Data/TargetProfile.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/TargetProfile.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/CleanupService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceInstance.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/EvidenceInstance.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/EvidenceService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Evidence/InspectionDirector.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/InspectionDirector.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Evidence/SuspicionService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/SuspicionService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Evidence/WitnessService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/WitnessService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/FRAMEWORK_README.md",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/FRAMEWORK_README.md"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenLevelSmokeTest.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/KitchenLevelSmokeTest.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/KitchenRuntimeServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua.hf_pending_93a4451abf2c43e4ad5df19fc409b15b",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/KitchenRuntimeServer.lua.hf_pending_93a4451abf2c43e4ad5df19fc409b15b"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenTestCamera.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/KitchenTestCamera.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/LevelTest/run_smoke_tests.py",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/run_smoke_tests.py"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Mission/FoodMissionRule.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/FoodMissionRule.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Mission/IMissionRule.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/IMissionRule.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Mission/MissionConditionReader.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/MissionConditionReader.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/MissionDirector.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Mission/MissionInstance.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/MissionInstance.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Mission/SyncMissionRule.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/SyncMissionRule.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Mission/TargetIntelService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/TargetIntelService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/ActionResult.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/ActionResult.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/ActionTaskService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/ActionTaskService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/ClientStateStore.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/Command.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/Command.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/CommandGateway.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/CommandGateway.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/CommandLedger.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/NetworkBridge.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/SessionSnapshot.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/SnapshotService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/SnapshotService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/StateStore.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/ActionPolicy.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Player/CarryItem.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/CarryItem.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Player/InteractionSelector.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/InteractionSelector.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/InventoryService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Player/Participant.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/Participant.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Player/PingService.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/PingService.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Player/PlayerInputController.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/PlayerInputController.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/AppLifecycleBridge.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/AppLifecycleBridge.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/CameraController.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/CameraController.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/ClientPresenter.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/ClientPresenter.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/FeedbackPresenter.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/HudView.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/HudView.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenDebugHUD.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/KitchenDebugHUD.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/KitchenPresentation.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/KitchenRuntimeClient.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/PresentationDirector.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantClientScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/BuffGiantClientScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/BuffGiantServerScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/BuffGiantServerScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ControlButtonUI.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ControlButtonUI.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/DragItemSlotUIScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/DragItemSlotUIScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/FlyUpClient.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/FlyUpClient.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/FlyUpServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/FlyUpServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/HotKeyScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/HotKeyScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemBat.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBat.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemBatClientScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBatClientScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockClientScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBlockClientScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemBlockServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBlockServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemBomb.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBomb.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemBombClientScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBombClientScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemFlyUp.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemFlyUp.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemGiantServerScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemGiantServerScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelClient.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemShovelClient.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemShovelServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemShovelServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemSlotUIScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemSlotUIScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemSpawner.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemSpawner.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemSprintServerScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemSprintServerScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemStatueServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotBarUIScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/QuickSlotBarUIScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/QuickSlotUIScipt.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/QuickSlotUIScipt.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/Respawn_S.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/Respawn_S.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ScrollUIScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ScrollUIScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/SelfDestroy.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/SelfDestroy.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/SprintServerScript.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/SprintServerScript.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/StatueClient.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/StatueClient.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/StatueServer.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/ThrownBomb.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ThrownBomb.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Template/UIObjectLayoutModifier.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/UIObjectLayoutModifier.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/CustomerVisitTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Tests/foundation_validation.json",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/foundation_validation.json"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Tests/FrameworkTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/KitchenRuntimeTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/PresentationTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Tests/RecipeStageTests.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/RecipeStageTests.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/Script/Tests/run_foundation_tests.py",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/run_foundation_tests.py"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/SuriyunCat.overrideController",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/SuriyunCat.overrideController"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/TemplateAssets/Prefabs/SoundListener.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Audio/Prefabs/SoundListener.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/InputController.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/InputController.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/ItemUseSystem.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemUseSystem.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/ItemUseSystem.lua.hf_pending_6d66d887833f46ebaeffbd81b6c0c9ed",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemUseSystem.lua.hf_pending_6d66d887833f46ebaeffbd81b6c0c9ed"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/SoundListener.lua"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/Controls/UI_ControlButton.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Controls/UI_ControlButton.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/Controls/UI_HotKey.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Controls/UI_HotKey.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/Features/UI_Inventory.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Inventory/UI_Inventory.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/CompactOrders/hf_order_atlas.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Orders/hf_order_atlas.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/CompactOrders/hf_order_ring.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Orders/hf_order_ring.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_arrow.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_arrow.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_bread.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_bread.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_circle.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_button_circle.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_danger.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_button_danger.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_disabled.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_button_disabled.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_normal.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_button_normal.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_pressed.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_button_pressed.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_secondary.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_button_secondary.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_button_selected.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_button_selected.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_carrot.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_carrot.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_chef.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_chef.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_cleanup.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_cleanup.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_close.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_close.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_clue.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_clue.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_completion_badge.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_completion_badge.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_confirm.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_confirm.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_cook.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_cook.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_coop.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_coop.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_danger.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_danger.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_disconnect.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_disconnect.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_evidence.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_evidence.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_fry.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_fry.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_handoff.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_handoff.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_header_ribbon.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_header_ribbon.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_interact.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_interact.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_inventory_slot.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_inventory_slot.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_joystick_ring.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_joystick_ring.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_leaf.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_leaf.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_lettuce.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_lettuce.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_lock.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_lock.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_modal_panel.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_modal_panel.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_mushroom.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_mushroom.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_orders.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_orders.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_order_card.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_order_card.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_pause.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_pause.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_ping.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_ping.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_plate.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_plate.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_prep.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_prep.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_progress_fill.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_progress_fill.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_progress_track.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_progress_track.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_retry.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_retry.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_serve.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_serve.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_settings.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_settings.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_sound.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_sound.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_soup.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_soup.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_speech_bubble.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_speech_bubble.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_star.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_star.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_suspicion.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_suspicion.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_timer.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_timer.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_tomato.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_tomato.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_trophy.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_trophy.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/hf_unseen.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_unseen.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_coral.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_fill_coral.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_honey.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_fill_honey.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_moss.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_fill_moss.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_neutral.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_fill_neutral.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_paused.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_fill_paused.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_sky.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_fill_sky.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_track.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_track.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_heat_panel.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_heat_panel.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_state_chip.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_state_chip.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_wait_track.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_wait_track.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_work_panel.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_work_panel.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/UI/VegetableSoupMission.png",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/UI/Menus/VegetableSoupMission.png"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/VFX/BoomEffect.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/Items/BoomEffect.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/VFX/VFX_Act_FastRun_Dust.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/Items/VFX_Act_FastRun_Dust.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/VFX/VFX_Farting_Root.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/Items/VFX_Farting_Root.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/VFX/Vfx_item_Statue_Shine.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/Items/Vfx_item_Statue_Shine.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/VFX/Vfx_item_Statue_Unuse.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/Items/Vfx_item_Statue_Unuse.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/VFX/Vfx_item_Statue_Use.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/VFX/Items/Vfx_item_Statue_Use.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemBat.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemBat.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemBlock.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemBlock.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemBomb.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemBomb.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemFlyup.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemFlyup.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemGiant.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemGiant.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemShovel.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemShovel.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemSprint.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemSprint.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/ItemStatue.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/ItemStatue.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Core/Thrown Bomb.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/Thrown Bomb.prefab"
+    },
+    {
+      "source": "Assets/Vulcanus/MyAssets/World Gimmick/Items/Item Spawner.prefab",
+      "destination": "Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Items/Item Spawner.prefab"
+    }
+  ],
+  "requiredPathUpdates": [
+    {
+      "file": "Assets/Vulcanus/MyAssets/HealingForest/Editor/HaonCharacterSetup.cs",
+      "changes": "Update character destination and Base scene path; preserve ImportAssets source path"
+    },
+    {
+      "file": "Assets/Vulcanus/MyAssets/HealingForest/Editor/Generators/generate_audio.py",
+      "changes": "Point generator at HealingForest/Audio/SFX"
+    },
+    {
+      "file": "Assets/Vulcanus/MyAssets/HealingForest/Editor/Generators/generate_models.py",
+      "changes": "Point generator at HealingForest/Models/Legacy"
+    },
+    {
+      "file": "Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTestLevel/recover_verified_sources.py",
+      "changes": "Resolve repository root dynamically and remap recorded legacy target paths without changing recorded source snapshots"
+    },
+    {
+      "file": "project_sources/13-ZAMMYSMITH_RESOURCE_USAGE.md",
+      "changes": "Record actual moves, removals, provenance and validation after completion"
+    }
+  ],
+  "verification": [
+    "Stable editor edit mode and clean saved scenes",
+    "Editor dependency recheck of deletion candidates",
+    "No GUID changes for retained assets",
+    "ImportAssets file and metadata integrity",
+    "Current Scene Lua bindings preserved",
+    "Character settings and renderer resources preserved",
+    "Console compilation/import errors",
+    "Active scene new path and saved state",
+    "Git diff and status review"
+  ],
+  "gitHead": "22bc19829268a58c736a01e9e82c9317ed75e63e",
+  "outputRoot": "output/healingforest-asset-organization"
+}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameFrameworkPackingConfig
   m_EditorClassIdentifier: 
   scenePaths:
-  - Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity
+  - Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity
   luaExecutionOrderPaths: []
   sceneNames:
   - CampingRestaurant
@@ -147,7 +147,7 @@ MonoBehaviour:
     localId: -1
   - guid: 0166e8eb76532ad4da6b3a25b39c40aa
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/portion_bg_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/portion_bg_v1.png
     localId: -1
   - guid: 018e5ed98540ef80eb69416f2c6c659d
     asset: {fileID: 0}
@@ -167,11 +167,11 @@ MonoBehaviour:
     localId: -1
   - guid: 01d76e2b0de6bf64d993b1d945078b34
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkBench.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/WorkBench.obj
     localId: -1
   - guid: 0247324a5bb7f454993bd2b145de1fd6
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/water_07.jpeg
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/water_07.jpeg
     localId: -1
   - guid: 025456ad207c07b449dcbf8cebe63331
     asset: {fileID: 0}
@@ -208,7 +208,7 @@ MonoBehaviour:
     localId: -1
   - guid: 04131d8e407d480c86cca9c82d648aa7
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Table_Dining.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Table_Dining/Table_Dining.prefab
     localId: -1
   - guid: 0449223b1bc806742bdfb5e72131b0fd
     asset: {fileID: 0}
@@ -232,7 +232,7 @@ MonoBehaviour:
     localId: -1
   - guid: 04a014e99223c5f4895e38a83b14f813
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/StageData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/StageData.lua
     localId: -1
   - guid: 04b51baefc63b784b8e13be8bd983db5
     asset: {fileID: 0}
@@ -271,23 +271,23 @@ MonoBehaviour:
     localId: -1
   - guid: 05f1ee7b939fa4c4e885e9a518886c3a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/CommandGateway.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/CommandGateway.lua
     localId: -1
   - guid: 060123d0a7a715546a542c62d9d138fb
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Module Script/InventoryQuickSlotUIScipt.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryQuickSlotUIScipt.lua
     localId: -1
   - guid: 065ef5da3a3f9a44992d9b2ef78f4b45
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/EvidenceService.lua
     localId: -1
   - guid: 06e2e2fe0bd341559ff0f2c2cde38b91
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Providers/DatastoreManager.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Storage/DatastoreManager.prefab
     localId: -1
   - guid: 070b76a5dececf546a3a5ceaec198b67
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/S1_Un_Mackerel_Idle.anim
+    path: Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/S1_Un_Mackerel_Idle.anim
     localId: -1
   - guid: 070cfbc2c6a0dd24586bdeda75403d37
     asset: {fileID: 0}
@@ -304,7 +304,7 @@ MonoBehaviour:
     localId: -1
   - guid: 079a24a102947b143bbf8ebb535d61d8
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/spatula_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/spatula_v1.png
     localId: -1
   - guid: 085589bc9415b274d823afdeffdd8ff2
     asset: {fileID: 0}
@@ -321,7 +321,7 @@ MonoBehaviour:
     localId: -1
   - guid: 08d44db5287fc0c4e9466d82e71b7948
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Winter_Theme_U.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Winter_Theme_U.png
     localId: -1
   - guid: 093503df1029d584481080d7b3abdd3f
     asset: {fileID: 0}
@@ -372,7 +372,7 @@ MonoBehaviour:
     localId: -1
   - guid: 0c0e7a1ed918c1644a7c5dd0e4eb84ca
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Mission/MissionInstance.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/MissionInstance.lua
     localId: -1
   - guid: 0ca08f899c4b9e9468fe93edcef60270
     asset: {fileID: 0}
@@ -384,7 +384,7 @@ MonoBehaviour:
     localId: -1
   - guid: 0cb5bf15cf5c00440ac3dfd916a5b91c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/BuffGiantServerScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/BuffGiantServerScript.lua
     localId: -1
   - guid: 0cc9185f7171893febbc2f4a74de5380
     asset: {fileID: 0}
@@ -392,7 +392,7 @@ MonoBehaviour:
     localId: -1
   - guid: 0d1a4e0e89c26294dad0a5c64ac1d86e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRCampingTests.lua
     localId: -1
   - guid: 0d40e3021fc489645a5524986ba80b03
     asset: {fileID: 0}
@@ -443,11 +443,11 @@ MonoBehaviour:
     localId: -1
   - guid: 105cfb9de92185944825084c12f343f6
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/StageDirector.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/StageDirector.lua
     localId: -1
   - guid: 107b1761985b401e87bb42dbd2c7855c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Ctrl.controller
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Ctrl.controller
     localId: -1
   - guid: 1090d5da4165c6147968f5e7a04d01a9
     asset: {fileID: 0}
@@ -464,11 +464,11 @@ MonoBehaviour:
     localId: -1
   - guid: 119f66f88a014245bc5744d214188726
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat.prefab
     localId: -1
   - guid: 11acec0ca3101e946a28059a8f601bd7
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Cooking/CookingStation.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/CookingStation.lua
     localId: -1
   - guid: 11e315f0b49d4284088953fb5ec10f38
     asset: {fileID: 0}
@@ -489,11 +489,11 @@ MonoBehaviour:
     localId: -1
   - guid: 12c47483ddb8c4844a0974f4399af1dd
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Spear_Wood.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Spear_Wood.png
     localId: -1
   - guid: 12f1184e6b1745cba99062b9812f577a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Grass_Rect.prefab
     localId: -1
   - guid: 130460c9efa2d02459295e3481059f1a
     asset: {fileID: 0}
@@ -502,7 +502,7 @@ MonoBehaviour:
     localId: -1
   - guid: 13447b5c8a81de240a779e7ee67f42d3
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemSpawner.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemSpawner.lua
     localId: -1
   - guid: 1360466735e83664db2330e75b4dd1f3
     asset: {fileID: 0}
@@ -544,7 +544,7 @@ MonoBehaviour:
     localId: -1
   - guid: 1516e85c62038c24f8a2a405aa8e1f03
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_02_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_02_Mask.tga
     localId: -1
   - guid: 158413043523c3a498fc1a326d187691
     asset: {fileID: 0}
@@ -576,7 +576,7 @@ MonoBehaviour:
     localId: -1
   - guid: 18011e6932f2e9443b76773bc189c40e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Barrel_Oak_U.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_U.png
     localId: -1
   - guid: 184d2e11187ea2044abd1a0bad69beda
     asset: {fileID: 0}
@@ -585,11 +585,11 @@ MonoBehaviour:
     localId: -1
   - guid: 1866b2bc40f094d48abe78d46f9cf765
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/StatueClient.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/StatueClient.lua
     localId: -1
   - guid: 187907e437e30ab498f6bf685eac7b9b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/BuffGiantClientScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/BuffGiantClientScript.lua
     localId: -1
   - guid: 18b60bf924c3e144ab0723a8ad6c754c
     asset: {fileID: 0}
@@ -666,7 +666,7 @@ MonoBehaviour:
     localId: -1
   - guid: 1c621f534b5ca6e4aa92b1d4c0bdd738
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Table_Dining.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Table_Dining.png
     localId: -1
   - guid: 1d1d47cb22107304d80a2dc1dcfef890
     asset: {fileID: 0}
@@ -679,7 +679,7 @@ MonoBehaviour:
     localId: -1
   - guid: 1dc890b4aa740c241a9e86a6baf4a35e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemBlockClientScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBlockClientScript.lua
     localId: -1
   - guid: 1df172a869119a741828a95e1d2e748e
     asset: {fileID: 0}
@@ -701,15 +701,15 @@ MonoBehaviour:
     localId: -1
   - guid: 1e5c4cc5996945f6899d20128bbd915b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Sand_Rect.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Sand_Rect.prefab
     localId: -1
   - guid: 1e65e6516c72a9e4f98255e3921f7e49
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemBomb.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBomb.lua
     localId: -1
   - guid: 1f002a1dc2b460549a015d454fce3666
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRRestaurantState.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRestaurantState.lua
     localId: -1
   - guid: 1f52377b11e66d740b0f0760857fcee8
     asset: {fileID: 0}
@@ -737,7 +737,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: 20733a9eac7361d47a932a8a16a19f72
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemBat.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBat.lua
     localId: -1
   - guid: 209e83764932d974287e82cda5febaf7
     asset: {fileID: 0}
@@ -745,7 +745,7 @@ MonoBehaviour:
     localId: -1
   - guid: 20eb8bb41bb5e644b9ebf87a4017a1c3
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/DomainEventBus.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/DomainEventBus.lua
     localId: -1
   - guid: 211922a7f7067024b96235a5536447ab
     asset: {fileID: 0}
@@ -769,35 +769,35 @@ MonoBehaviour:
     localId: 21300000
   - guid: 21cef39cdf5935c48b870f95c3307891
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Base_Squ_02.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Base_Squ_02.png
     localId: -1
   - guid: 21cef39cdf5935c48b870f95c3307891
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/UI/UI_Base_Squ_02.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/UI/UI_Base_Squ_02.png
     localId: 21300000
   - guid: 21fb7147f1a6d8b4f8b06ff1973da969
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/TelemetryRecorder.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/TelemetryRecorder.lua
     localId: -1
   - guid: 22123ab1dfe3455f979d381a6a97cf3e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Crate/Crate_Wood.mat
     localId: -1
   - guid: 2258fb7961dd4d9eaf5d37f5c9d69c94
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Stove.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stove/Stove.prefab
     localId: -1
   - guid: 225e778d875ab8241830005f316fbf5a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/grill_bg_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/grill_bg_v1.png
     localId: -1
   - guid: 22606b4c95bc4855bbe2c32245cb1d23
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Mackerel.mat
     localId: -1
   - guid: 22792b715ea85744fb090b2e24c4748b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Cooking/FoodItem.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/FoodItem.lua
     localId: -1
   - guid: 22a76a00067700043a52ca6f165c7250
     asset: {fileID: 0}
@@ -805,7 +805,7 @@ MonoBehaviour:
     localId: -1
   - guid: 22e6eaf00f5481f4d9bd419bfc92f21f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/FrameworkBootstrap.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/FrameworkBootstrap.lua
     localId: -1
   - guid: 2367812531c1ac44683ba417f909f847
     asset: {fileID: 0}
@@ -813,7 +813,7 @@ MonoBehaviour:
     localId: -1
   - guid: 237e5c131dd6cd94f92ee052295e8353
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/StateStore.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/StateStore.lua
     localId: -1
   - guid: 23afbc0bc9f841d4f98f59493f65215f
     asset: {fileID: 0}
@@ -862,7 +862,7 @@ MonoBehaviour:
     localId: -1
   - guid: 25ae632b93d0404c9c28082d80bffa34
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stool/Stool_Wood.mat
     localId: -1
   - guid: 25fb42e47bafd5d4caf1152a18726027
     asset: {fileID: 0}
@@ -884,7 +884,7 @@ MonoBehaviour:
     localId: -1
   - guid: 26f42a97ffc511249aba377149cb29aa
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Flat_Moss.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Flat_Moss.png
     localId: -1
   - guid: 271ca6a9020c0f7f70f9c5e503088fb3
     asset: {fileID: 0}
@@ -896,7 +896,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: 277e8463506343aca233e594d8ebd657
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/SpecialFX_Water.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Water/SpecialFX_Water.mat
     localId: -1
   - guid: 278b53d12aeb60149a793525eaf79b15
     asset: {fileID: 0}
@@ -908,7 +908,7 @@ MonoBehaviour:
     localId: -1
   - guid: 28278a621a3d675469ecbb43660c0daa
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/StatueServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/StatueServer.lua
     localId: -1
   - guid: 2865a8b3a18fe064fb430166cd60291f
     asset: {fileID: 0}
@@ -916,11 +916,11 @@ MonoBehaviour:
     localId: -1
   - guid: 287b81a3c41522149bc5a527fb4399e2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayClient.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRGameplayClient.lua
     localId: -1
   - guid: 289c0bcb596c4666beb64c4716576b1e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Spear/Spear_Wood.fbx
     localId: -1
   - guid: 28c3bd0e6aa87e64c9fe72bd7b12a825
     asset: {fileID: 0}
@@ -946,7 +946,7 @@ MonoBehaviour:
     localId: -1
   - guid: 29720c0cd32348a7b4ac2606caf28589
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Board_Display.mat
     localId: -1
   - guid: 299ba2a71147bdc488688aec5fa4e6ec
     asset: {fileID: 0}
@@ -968,11 +968,11 @@ MonoBehaviour:
     localId: -1
   - guid: 2b7decacf4cc56746a38cd7e347b88af
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Foam 5.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Foam 5.png
     localId: -1
   - guid: 2b996470a2779c944afc873d74585275
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemStatueServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemStatueServer.lua
     localId: -1
   - guid: 2c2bcae7fb6cd994ab041421095e5728
     asset: {fileID: 0}
@@ -980,7 +980,7 @@ MonoBehaviour:
     localId: -1
   - guid: 2d0ab05fe9374bc4398934f47cece965
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Module Script/InventoryManagerServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryManagerServer.lua
     localId: -1
   - guid: 2d239ad41efb74c44a93c70f5e9ca8ba
     asset: {fileID: 0}
@@ -1024,11 +1024,11 @@ MonoBehaviour:
     localId: -1
   - guid: 2ec5431790448e74fa44dd449df1271a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Grass_BroadLeaf_S_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Grass_BroadLeaf_S_Mask.tga
     localId: -1
   - guid: 2f24d330dafc2f94b9b9ef8163181193
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/Respawn_S.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/Respawn_S.lua
     localId: -1
   - guid: 2f4d86bcd531a1f44bfe25c0eac7cf58
     asset: {fileID: 0}
@@ -1045,7 +1045,7 @@ MonoBehaviour:
     localId: -1
   - guid: 2fcd477aec9a42fda1bf3b3b4d6b78f9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Grass_Rect.fbx
     localId: -1
   - guid: 2ff0e5a90e28c0946a5148589f71ac9f
     asset: {fileID: 0}
@@ -1063,15 +1063,15 @@ MonoBehaviour:
     localId: -1
   - guid: 302d7fb8d5600e34889600e1a2acf19b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Table_Dining_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Table_Dining_Mask.tga
     localId: -1
   - guid: 303544b1a10be484db019469aa762728
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Player/InventoryService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/InventoryService.lua
     localId: -1
   - guid: 3040ea344b3e09b4f87db3dad6326c65
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Tests/PresentationTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/PresentationTests.lua
     localId: -1
   - guid: 30b6586fb70459840833fdedb456c9c6
     asset: {fileID: 0}
@@ -1148,7 +1148,7 @@ MonoBehaviour:
     localId: -1
   - guid: 353c58e08728ebc46874cd6fa5ce51fa
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/TargetProfile.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/TargetProfile.lua
     localId: -1
   - guid: 35641bae4014a64428cf652ff3429770
     asset: {fileID: 0}
@@ -1183,7 +1183,7 @@ MonoBehaviour:
     localId: -1
   - guid: 366f0efd02dbee64f83d7746e999a460
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/AppLifecycleBridge.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/AppLifecycleBridge.lua
     localId: -1
   - guid: 3697c841f98720444b380cc2756c17ea
     asset: {fileID: 0}
@@ -1248,7 +1248,7 @@ MonoBehaviour:
     localId: -1
   - guid: 38f05dd00970fce44a9026ac93f0bd58
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemSlotUIScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemSlotUIScript.lua
     localId: -1
   - guid: 38f5fddfd722c65746756f9bf811772a
     asset: {fileID: 0}
@@ -1300,7 +1300,7 @@ MonoBehaviour:
     localId: -1
   - guid: 3a3522b986754b218151dec858d376b9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Spear/Spear_Wood.mat
     localId: -1
   - guid: 3a5935343ddb8a22cc876fc6ebabad7a
     asset: {fileID: 0}
@@ -1334,7 +1334,7 @@ MonoBehaviour:
     localId: -1
   - guid: 3b99c4b2d057a724eb241e6f7144eb1b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/cut_bg_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/cut_bg_v1.png
     localId: -1
   - guid: 3bb87a80d8d5ca74a9729cd21c56a4a6
     asset: {fileID: 0}
@@ -1351,11 +1351,11 @@ MonoBehaviour:
     localId: -1
   - guid: 3cadb0bb59a72dd489da13d82d367368
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/ActionTaskService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/ActionTaskService.lua
     localId: -1
   - guid: 3cb32962a8ac0974da3199b13aaa9d21
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Board_Display_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Board_Display_Mask.tga
     localId: -1
   - guid: 3cb3ad8be0f474f4c997acf1b791b133
     asset: {fileID: 0}
@@ -1380,7 +1380,7 @@ MonoBehaviour:
     localId: -1
   - guid: 3d45ec7d403872e41a79bb12929ce7f4
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/KitchenRuntimeClient.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/KitchenRuntimeClient.lua
     localId: -1
   - guid: 3d6009a041a4b0d43ae156b21f111b02
     asset: {fileID: 0}
@@ -1425,11 +1425,11 @@ MonoBehaviour:
     localId: -1
   - guid: 3f0ac8c36d8a03543ac294e0ae89f851
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRecords.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileRecords.lua
     localId: -1
   - guid: 3f152e27d1ea4e959d274791a076b042
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/S1_Un_Mackerel_Override.overrideController
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/S1_Un_Mackerel_Override.overrideController
     localId: -1
   - guid: 3f163e33f9a2e064f8b4170227ca8aee
     asset: {fileID: 0}
@@ -1459,7 +1459,7 @@ MonoBehaviour:
     localId: -1
   - guid: 3fb6caaf307b86348ab98793f733b5f2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/SessionRecovery.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/SessionRecovery.lua
     localId: -1
   - guid: 4064b678035943a4685bafa0fe5a4953
     asset: {fileID: 0}
@@ -1477,11 +1477,11 @@ MonoBehaviour:
     localId: -1
   - guid: 40e55553ff14d934aa76b88e3ec41977
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/clam_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/clam_v2.png
     localId: -1
   - guid: 41085ad4cb38a9845b2cb889c76f454a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/AI/CustomerBehavior.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/CustomerBehavior.lua
     localId: -1
   - guid: 413d3a4d59c39ea48b62dbb8f1b361c3
     asset: {fileID: 0}
@@ -1509,7 +1509,7 @@ MonoBehaviour:
     localId: -1
   - guid: 42b80479efd4464ca8872782acdb3354
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolume.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Water/WaterVolume.prefab
     localId: -1
   - guid: 42da0c7e88a793f4cacd2cf99cd74f4d
     asset: {fileID: 0}
@@ -1517,7 +1517,7 @@ MonoBehaviour:
     localId: -1
   - guid: 4367a2d6868ec294b8fa8e81ba45e533
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/AI/PerceptionService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/PerceptionService.lua
     localId: -1
   - guid: 436d981c3546acd44a03048767c0d85a
     asset: {fileID: 0}
@@ -1530,7 +1530,7 @@ MonoBehaviour:
     localId: -1
   - guid: 439f0e9888774b50a96e8667135b85bb
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Rock/Rock_Round.mat
     localId: -1
   - guid: 439f5fccdc3d9234fb7aba83283a4dc9
     asset: {fileID: 0}
@@ -1576,7 +1576,7 @@ MonoBehaviour:
     localId: -1
   - guid: 447abae5c0e02704d8589ea78ce7e6e4
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Evidence/EvidenceInstance.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/EvidenceInstance.lua
     localId: -1
   - guid: 447e50e6907d06242ab2bb943117b8cc
     asset: {fileID: 0}
@@ -1755,11 +1755,11 @@ MonoBehaviour:
     localId: -1
   - guid: 4b392ecd5f0d46e6ba45b4c04144035c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stump.prefab/Stump.prefab
     localId: -1
   - guid: 4b4eaaf9f99271d45ba64d9d57b7d0b6
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Pet_Cat.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Animals/Pet_Cat.tga
     localId: -1
   - guid: 4baf1a40ece56277e3f93e44ac596adc
     asset: {fileID: 0}
@@ -1783,7 +1783,7 @@ MonoBehaviour:
     localId: -1
   - guid: 4d3feaa781694addb36f642ab96cef6f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stump.fbx/Stump.fbx
     localId: -1
   - guid: 4df6e3671aafc8e4d82fee6a2cf5948e
     asset: {fileID: 0}
@@ -1791,7 +1791,7 @@ MonoBehaviour:
     localId: -1
   - guid: 4e2f9a7f3979c944c954383a9d76ace0
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Mission/MissionConditionReader.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/MissionConditionReader.lua
     localId: -1
   - guid: 4e3c1a43a5299024291a3ce05a990006
     asset: {fileID: 0}
@@ -1800,11 +1800,11 @@ MonoBehaviour:
     localId: -1
   - guid: 4e4c4f1c7b0aed447ab3d2761a83c28e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/ResultEvaluator.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/ResultEvaluator.lua
     localId: -1
   - guid: 4e695bd96b3377f488beea1fbad3dc8d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemFlyUp.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemFlyUp.lua
     localId: -1
   - guid: 4e78dc9d05d0cf74ba34034f591887c5
     asset: {fileID: 0}
@@ -1813,7 +1813,7 @@ MonoBehaviour:
     localId: -1
   - guid: 4e9e48077cefbd04abc771964afba24c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/KitchenDebugHUD.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/KitchenDebugHUD.lua
     localId: -1
   - guid: 4f36c2faa83235f4c9a013452c57b1ea
     asset: {fileID: 0}
@@ -1822,11 +1822,11 @@ MonoBehaviour:
     localId: -1
   - guid: 4f46e46565dd66d42bcdff8438f33df9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Complete.wav
+    path: Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Complete.wav
     localId: -1
   - guid: 4f590aa2e2fe1e74da85dd4cf9a24fae
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRServicePorts.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRServicePorts.lua
     localId: -1
   - guid: 4f6edbf4785280c4bb9807cfad5fa755
     asset: {fileID: 0}
@@ -1891,7 +1891,7 @@ MonoBehaviour:
     localId: -1
   - guid: 52de217ec11e44719a796dffa1185cf0
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Mackerel.prefab
     localId: -1
   - guid: 53308312a8a44a97af75ad3cb6ea4f25
     asset: {fileID: 0}
@@ -1899,7 +1899,7 @@ MonoBehaviour:
     localId: -1
   - guid: 53dd198749dc1f74e9f7f5f9774ae202
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/SoundListener.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/SoundListener.lua
     localId: -1
   - guid: 53e3e43d53e2e5b40806aba8c7255b9d
     asset: {fileID: 0}
@@ -1952,7 +1952,7 @@ MonoBehaviour:
     localId: -1
   - guid: 55bfa32ebb613044a8229ed67595a7d7
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/SnapshotService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/SnapshotService.lua
     localId: -1
   - guid: 55c75bec9a9aaf147905faecf0304150
     asset: {fileID: 0}
@@ -1989,7 +1989,7 @@ MonoBehaviour:
     localId: -1
   - guid: 56b1cb0e1f81d334685352dcbc02f481
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/HudView.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/HudView.lua
     localId: -1
   - guid: 56cdf03dd5d7e17409943f6504c5bf00
     asset: {fileID: 0}
@@ -2034,7 +2034,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5884512099730844493f7aa3c6d13a9d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_fill_honey.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_fill_honey.png
     localId: -1
   - guid: 588c2102794f9d84d9db12f2583b5660
     asset: {fileID: 0}
@@ -2063,7 +2063,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5a3becfd7783a9e4791d6020eaed3742
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Tests/CustomerVisitTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/CustomerVisitTests.lua
     localId: -1
   - guid: 5a61001060d790244ac8f7f66b514b8d
     asset: {fileID: 0}
@@ -2085,11 +2085,11 @@ MonoBehaviour:
     localId: -1
   - guid: 5b44632960ebabe449aaae631a64215b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Mission/TargetIntelService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/TargetIntelService.lua
     localId: -1
   - guid: 5b7235b0332d82e4d94b99dd58bc72e5
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRFoundationTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRFoundationTests.lua
     localId: -1
   - guid: 5bb179aaa5406d840a950116900b1395
     asset: {fileID: 0}
@@ -2112,7 +2112,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5c3c21a2322343b5a35db55846d017a8
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Board_Display.prefab
     localId: -1
   - guid: 5c41ebf39ad30944c8ee86cff8cd31a2
     asset: {fileID: 0}
@@ -2120,7 +2120,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5c5da997bac6ac7439636ca2e646ec26
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Boil.wav
+    path: Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Boil.wav
     localId: -1
   - guid: 5c7c1474729ea4e4384ad1192fa714eb
     asset: {fileID: 0}
@@ -2146,7 +2146,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5d087a8fe473d714d9697377688b9f31
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/S1_Co_Carp_Idle.anim
+    path: Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/S1_Co_Carp_Idle.anim
     localId: -1
   - guid: 5d397044d84c0bf468173840036b40e7
     asset: {fileID: 0}
@@ -2154,11 +2154,11 @@ MonoBehaviour:
     localId: -1
   - guid: 5d5c28af1ea364a41920a8882c28f49a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkSand.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/WorkSand.obj
     localId: -1
   - guid: 5d610547c01beea4d8fef128da0380ba
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Round.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Round.png
     localId: -1
   - guid: 5d7024b49748a504b9da93067de57abc
     asset: {fileID: 0}
@@ -2170,7 +2170,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5d7ca6d2ff6e88742b284f58b780d563
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Evidence/WitnessService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/WitnessService.lua
     localId: -1
   - guid: 5d883c372e00d9c4c8fee255d381ad91
     asset: {fileID: 0}
@@ -2182,11 +2182,11 @@ MonoBehaviour:
     localId: -1
   - guid: 5db5d216e06e21c46b41e72ad71867b2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/fish_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/fish_v2.png
     localId: -1
   - guid: 5dea1b4011cb52a4aa832f01e9e3092d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/HarvestBasket.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/HarvestBasket.obj
     localId: -1
   - guid: 5deaae808e2e6df4190eb31e487027c4
     asset: {fileID: 0}
@@ -2195,7 +2195,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5e5bfd17c5d853a45ad6af7ab7fe4420
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/ConfigurationCatalog.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/ConfigurationCatalog.lua
     localId: -1
   - guid: 5f0b5eb903971c641845b50fec99cc42
     asset: {fileID: 0}
@@ -2203,7 +2203,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5f2644a31f92486ba2f84ac9dacedacd
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Rock/Rock_Round.prefab
     localId: -1
   - guid: 5f4682dd9cf3da14aae306a711cc5cd0
     asset: {fileID: 0}
@@ -2212,7 +2212,7 @@ MonoBehaviour:
     localId: -1
   - guid: 5f7333a6a07a4f3c97604d98ba973f04
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Spear_Wood.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Spear/Spear_Wood.prefab
     localId: -1
   - guid: 5fa0e6725789c0c4b828a1a8cad786dd
     asset: {fileID: 0}
@@ -2225,7 +2225,7 @@ MonoBehaviour:
     localId: -1
   - guid: 604cdab7c6f6b284aba23adbfc24b175
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/InputController.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/InputController.lua
     localId: -1
   - guid: 605547a5245bec241a91a538920b9fd6
     asset: {fileID: 0}
@@ -2245,7 +2245,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6110d2490b74b004fa93de588a3f5dfb
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Awning.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Awning.png
     localId: -1
   - guid: 612769469ac5b8f49831cb31da99698c
     asset: {fileID: 0}
@@ -2263,7 +2263,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6264ac42284c7214b97cc8f3dc639a3e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/ActionResult.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/ActionResult.lua
     localId: -1
   - guid: 62876db61c32bf6499db08ea59ccff1f
     asset: {fileID: 0}
@@ -2331,7 +2331,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6498f119a5aed584681d8926420fb129
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Gameplay/System/InventoryManager.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Inventory/InventoryManager.prefab
     localId: -1
   - guid: 64a56e27cd296a74d994a9c23076cf50
     asset: {fileID: 0}
@@ -2383,15 +2383,15 @@ MonoBehaviour:
     localId: -1
   - guid: 66fb7b6e64c892d47a001bad254ba3cc
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Fish_Mackerel.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Animals/Fish_Mackerel.tga
     localId: -1
   - guid: 675b80d73d1cd514190dcabacf4b90e7
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/AI/TargetBehavior.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/TargetBehavior.lua
     localId: -1
   - guid: 67614d855aa34557b234fece02e04061
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterVolumeScript_C.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Environment/WaterVolumeScript_C.lua
     localId: -1
   - guid: 6763fb2dc4f04e842b8ecbec60de5792
     asset: {fileID: 0}
@@ -2399,7 +2399,7 @@ MonoBehaviour:
     localId: -1
   - guid: 679604b7a3fcbe9468677f0142b36f02
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CurvedCoast.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/CurvedCoast.obj
     localId: -1
   - guid: 67b8695d277a7e64285ee73b4517bc7f
     asset: {fileID: 0}
@@ -2459,7 +2459,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6986957e79d2f5a42adf8a01c6807670
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenRuntimeServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/KitchenRuntimeServer.lua
     localId: -1
   - guid: 69887b248fdf7e64abf63a884b391a4d
     asset: {fileID: 0}
@@ -2468,7 +2468,7 @@ MonoBehaviour:
     localId: -1
   - guid: 69aac653e564b0741b8dfd990ef97b46
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/spear_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/spear_v2.png
     localId: -1
   - guid: 69d8dae7a91b4a54890e6957e8146ee0
     asset: {fileID: 0}
@@ -2490,7 +2490,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6aba828ad563c69448167790c3ce722d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRGameplayServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRGameplayServer.lua
     localId: -1
   - guid: 6abb015ece6b36e43b3bc1d3d28e72c7
     asset: {fileID: 0}
@@ -2517,7 +2517,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6b923d92dfedea74b978c518c7bc736a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/UI/HealingForest/Progress/hf_bar_track.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/HUD/Progress/hf_bar_track.png
     localId: -1
   - guid: 6bf349368f59b194cace5f718c6ec704
     asset: {fileID: 0}
@@ -2534,7 +2534,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: 6bfe3a00df523624eb1a68057c4a0940
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_01_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_01_Mask.tga
     localId: -1
   - guid: 6c628841bea851f4c955d8d5bee91424
     asset: {fileID: 0}
@@ -2542,7 +2542,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6c7eef8eaef209445b99f2a9ee52faa4
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Module Script/InventoryManagerClient.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryManagerClient.lua
     localId: -1
   - guid: 6c962a9e71cb41049a4e4279c754fda3
     asset: {fileID: 0}
@@ -2567,15 +2567,15 @@ MonoBehaviour:
     localId: -1
   - guid: 6d6b5268eb238034d8e11ef499c4767b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/CameraController.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/CameraController.lua
     localId: -1
   - guid: 6d9183e931fe42679febc7dc977e2d1e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star.mat
     localId: -1
   - guid: 6da2064371331344d81760e060743bc9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_S_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Bush_Round_S_Mask.tga
     localId: -1
   - guid: 6db6c853837e93946acf85adea9d6688
     asset: {fileID: 0}
@@ -2583,7 +2583,7 @@ MonoBehaviour:
     localId: -1
   - guid: 6dbb1353c684e2f45a6b27eb392bf77f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Cooking/Order.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/Order.lua
     localId: -1
   - guid: 6dbe2783c0a4b1941adef73874b7511b
     asset: {fileID: 0}
@@ -2679,7 +2679,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: 710ce6ddfe1956145805305da79339e2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/SessionSnapshot.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/SessionSnapshot.lua
     localId: -1
   - guid: 718adebb9142a3b4c9783ab691a093f9
     asset: {fileID: 0}
@@ -2692,15 +2692,15 @@ MonoBehaviour:
     localId: -1
   - guid: 71aa303bfc65f6c4682be42af362da2d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemBombClientScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBombClientScript.lua
     localId: -1
   - guid: 71c3ad6ab94f4a31b5c13455b92fdc8a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Crate/Crate_Wood.prefab
     localId: -1
   - guid: 71c73751c5df1a546a53221942583542
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Mission/FoodMissionRule.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/FoodMissionRule.lua
     localId: -1
   - guid: 725806e0c3e453103d85fb5fe362f90a
     asset: {fileID: 0}
@@ -2724,7 +2724,7 @@ MonoBehaviour:
     localId: -1
   - guid: 732c010f3f950f449bc34e17dcaf5da7
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Tests/RecipeStageTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/RecipeStageTests.lua
     localId: -1
   - guid: 733e1ea72725cc945a33663c9b650e7a
     asset: {fileID: 0}
@@ -2741,7 +2741,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: 73993ab7bdf0b1d44a683de6e3d4c367
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/ScoreData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/ScoreData.lua
     localId: -1
   - guid: 739b8686b89b4ecc989db0eb81df7fc5
     asset: {fileID: 0}
@@ -2753,7 +2753,7 @@ MonoBehaviour:
     localId: -1
   - guid: 73b330a9827c01844b09363db2b78f7e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ThrownBomb.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ThrownBomb.lua
     localId: -1
   - guid: 73d03c0e90cb27b4e9768939d706fa64
     asset: {fileID: 0}
@@ -2765,7 +2765,7 @@ MonoBehaviour:
     localId: -1
   - guid: 741ae5700172a03488c51c6de7c4e61f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRPlayerState.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRPlayerState.lua
     localId: -1
   - guid: 743bf9142fa9f4fe9629a3a37b04e267
     asset: {fileID: 0}
@@ -2773,15 +2773,15 @@ MonoBehaviour:
     localId: -1
   - guid: 744175d8704d9064f8f3c4f2c936eb74
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/GameClock.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/GameClock.lua
     localId: -1
   - guid: 7462c78da1b9f1b45bca107b44239d0b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/AIProfile.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/AIProfile.lua
     localId: -1
   - guid: 74c0f6a5c0f49aa468ad513bbc9d5852
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stump_Mask.tga
     localId: -1
   - guid: 74d1b3815a74a3e49adba7b812297199
     asset: {fileID: 0}
@@ -2807,7 +2807,7 @@ MonoBehaviour:
     localId: -1
   - guid: 761534e23bc14488aed7b7f18d793a05
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Buildings/Awning/Awning.prefab
     localId: -1
   - guid: 761b3da1b35729a46be9d9b6b03e8b33
     asset: {fileID: 0}
@@ -2832,7 +2832,7 @@ MonoBehaviour:
     localId: -1
   - guid: 76e6dd80aa09f874faa99d4d4ef6bddc
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/Pet_Cat_Idle_1.anim
+    path: Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/Pet_Cat_Idle_1.anim
     localId: -1
   - guid: 771772f3f855f984fa0892aa0a9bb6d1
     asset: {fileID: 0}
@@ -2854,7 +2854,7 @@ MonoBehaviour:
     localId: -1
   - guid: 777c4eb4c6c39824b94470dc94465aab
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Cooking/ServingService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/ServingService.lua
     localId: -1
   - guid: 781abe629b1593e4590838f05550aa64
     asset: {fileID: 0}
@@ -2867,11 +2867,11 @@ MonoBehaviour:
     localId: -1
   - guid: 784535c7bcc8a7d4b9f4f34c1493588d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCampingSession.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCampingSession.lua
     localId: -1
   - guid: 785f13b7134c6ca4294e2f96dc6ddfd9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/PresentationDirector.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/PresentationDirector.lua
     localId: -1
   - guid: 78b8ba284d726bf48803904bd5ada5c4
     asset: {fileID: 0}
@@ -2949,7 +2949,7 @@ MonoBehaviour:
     localId: -1
   - guid: 7cbce8116fb09f741b8991c790300c71
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/AI/GuardBehavior.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/GuardBehavior.lua
     localId: -1
   - guid: 7ceb9702ba4cda92614b5453152b1a10
     asset: {fileID: 0}
@@ -2965,7 +2965,7 @@ MonoBehaviour:
     localId: -1
   - guid: 7d8138dab1b546b79b32dbd3c14c2c8f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Stove.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stove/Stove.fbx
     localId: -1
   - guid: 7db43f340602be34a9a23cd4cec0cb10
     asset: {fileID: 0}
@@ -2983,7 +2983,7 @@ MonoBehaviour:
     localId: -1
   - guid: 7e1115f68a3e00c45944b6399e4c5393
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenLevelSmokeTest.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/KitchenLevelSmokeTest.lua
     localId: -1
   - guid: 7e25afc21e113674e8d2113e7f283375
     asset: {fileID: 0}
@@ -2996,15 +2996,15 @@ MonoBehaviour:
     localId: -1
   - guid: 7e4e3965ff90bbc47a31c6e0107182a5
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Module Script/InventorySlotScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventorySlotScript.lua
     localId: -1
   - guid: 7e83c430f3d233d45a03447606b98ac0
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/HotKeyScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/HotKeyScript.lua
     localId: -1
   - guid: 7eb3d18e1764e374e9e189b7e41d3fa5
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Evidence/CleanupService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/CleanupService.lua
     localId: -1
   - guid: 7ed2df2eb6d4d9742854c9f0026e7824
     asset: {fileID: 0}
@@ -3021,7 +3021,7 @@ MonoBehaviour:
     localId: -1
   - guid: 7f9f8bccdb6a03542aa6e8aeed20d9bf
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Mission/IMissionRule.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/IMissionRule.lua
     localId: -1
   - guid: 8001ea740d8e94a4a8168d7900889b5a
     asset: {fileID: 0}
@@ -3030,7 +3030,7 @@ MonoBehaviour:
     localId: -1
   - guid: 803390689f1b41acad240a909e460c44
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Table_Dining.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Table_Dining/Table_Dining.fbx
     localId: -1
   - guid: 80480d3d29ecb70429e7363cf4b41970
     asset: {fileID: 0}
@@ -3055,11 +3055,11 @@ MonoBehaviour:
     localId: -1
   - guid: 8130517cf18be264dae739da8e2cd06a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Pickup.wav
+    path: Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Pickup.wav
     localId: -1
   - guid: 816aa51da44340f29ea4bc0b5251d028
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stump.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stump.mat/Stump.mat
     localId: -1
   - guid: 818c168dd09f4254c70d25e839b42570
     asset: {fileID: 0}
@@ -3159,7 +3159,7 @@ MonoBehaviour:
     localId: -1
   - guid: 86586980d748dbd468fa579316b7cf51
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/StageResult.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/StageResult.lua
     localId: -1
   - guid: 868513d7f1f075c4ba929716ea04d69c
     asset: {fileID: 0}
@@ -3217,7 +3217,7 @@ MonoBehaviour:
     localId: -1
   - guid: 8ac45feec4b5fa24992a46471763dcf0
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/cr_cooking_atlas.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/cr_cooking_atlas.png
     localId: -1
   - guid: 8b15f899ef7dadd26d00f9cdd4f845a4
     asset: {fileID: 0}
@@ -3234,7 +3234,7 @@ MonoBehaviour:
     localId: -1
   - guid: 8bad06f9d70812a4fa0193a4e942911e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/QuickSlotBarUIScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/QuickSlotBarUIScript.lua
     localId: -1
   - guid: 8bb3f596a575d3d448f20f5c629c5382
     asset: {fileID: 0}
@@ -3292,7 +3292,7 @@ MonoBehaviour:
     localId: -1
   - guid: 8dd463e89a2782b4bb3a2715d4703185
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Mission/MissionDirector.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/MissionDirector.lua
     localId: -1
   - guid: 8df3d16baf29f524682e9323d220542b
     asset: {fileID: 0}
@@ -3315,7 +3315,7 @@ MonoBehaviour:
     localId: -1
   - guid: 8ef4f297d90da224d8cddd4dd0ca94e9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Flat_Moss_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Flat_Moss_Mask.tga
     localId: -1
   - guid: 8f040abc17dc0704d9c079ca831fd8ed
     asset: {fileID: 0}
@@ -3344,11 +3344,11 @@ MonoBehaviour:
     localId: -1
   - guid: 908931f8f3bf45c6a13d64837f72f441
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Buildings/Awning/Awning.mat
     localId: -1
   - guid: 908e7aa7d4e74524eb302e4c667477f5
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Module Script/InventorySystemUIScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventorySystemUIScript.lua
     localId: -1
   - guid: 909714a299e33694fac8f3e99f143d84
     asset: {fileID: 0}
@@ -3365,7 +3365,7 @@ MonoBehaviour:
     localId: -1
   - guid: 90cd7c44ed3348a19267f7524fcadc87
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star_Light.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star_Light.mat
     localId: -1
   - guid: 9114b29e4cb4d1449bf03a81363cc28e
     asset: {fileID: 0}
@@ -3383,15 +3383,15 @@ MonoBehaviour:
     localId: -1
   - guid: 91de772c63b32614e94a462a2f2b97f3
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CampTent.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/CampTent.obj
     localId: -1
   - guid: 920089880967e3347830a7ad4a39e89a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/ClientStateStore.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/ClientStateStore.lua
     localId: -1
   - guid: 921f413b32830444eb8db1e4606bba70
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/stir_bg_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/stir_bg_v1.png
     localId: -1
   - guid: 922c604b7296a08438f2f2ad92790094
     asset: {fileID: 0}
@@ -3399,7 +3399,7 @@ MonoBehaviour:
     localId: -1
   - guid: 93672f1516319224983c6789adaf4d40
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Crate_Wood.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Crate_Wood.png
     localId: -1
   - guid: 9375099d97a9707488b69c08cbef8be0
     asset: {fileID: 0}
@@ -3408,7 +3408,7 @@ MonoBehaviour:
     localId: -1
   - guid: 9398c92f325840e48b5357f9e9d426ab
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Rect.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Rect.fbx
     localId: -1
   - guid: 93bf7f8e4e87c864995a4fa8cdc5f28c
     asset: {fileID: 0}
@@ -3416,7 +3416,7 @@ MonoBehaviour:
     localId: -1
   - guid: 93e864dbcd94aaa48849698dd320de26
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/SelfDestroy.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/SelfDestroy.lua
     localId: -1
   - guid: 941b3b82e6b606d4c85d72fbcf7c5a37
     asset: {fileID: 0}
@@ -3442,19 +3442,19 @@ MonoBehaviour:
     localId: 21300000
   - guid: 954716adf6ec5624db37ed171a9f6d10
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_02.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_02.png
     localId: -1
   - guid: 95561ed04fcd81c41ba1c820501e88e2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/FeedbackPresenter.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/FeedbackPresenter.lua
     localId: -1
   - guid: 956c67933247801449e11c054b9a585b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/MobileUXData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/MobileUXData.lua
     localId: -1
   - guid: 959397c7eb0897540b4cc36aa1586329
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Grass_BroadLeaf_S.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Grass_BroadLeaf_S.png
     localId: -1
   - guid: 95a1cf02c76227b428b98f18445247c2
     asset: {fileID: 0}
@@ -3476,11 +3476,11 @@ MonoBehaviour:
     localId: -1
   - guid: 965220782c25f6e459afa3fa75b5953c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/water_00.jpg
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/water_00.jpg
     localId: -1
   - guid: 96b041412092c16488eafb8b03e43d91
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Winter_Theme.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Winter_Theme.png
     localId: -1
   - guid: 96b25fa64ddfe354b8419b11d4ef794a
     asset: {fileID: 0}
@@ -3511,7 +3511,7 @@ MonoBehaviour:
     localId: -1
   - guid: 972fba8a5eca4b6b9406754c23b0f524
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Barrel_Oak.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Barrel_Oak/Barrel_Oak.prefab
     localId: -1
   - guid: 9743f232842733e4c9e3b478b8adbffd
     asset: {fileID: 0}
@@ -3545,7 +3545,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: 98cb078c0625d0c40a4aa13c60c157d8
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/herb_leaf_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/herb_leaf_v2.png
     localId: -1
   - guid: 98f5d0ac5b8d0e948b19b17005ac236f
     asset: {fileID: 0}
@@ -3554,7 +3554,7 @@ MonoBehaviour:
     localId: -1
   - guid: 99abfdbc89e58c041a75c3b5218edabb
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Generic_Avatar_Body.controller
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/Generic_Avatar_Body.controller
     localId: -1
   - guid: 99e0d332d92e1c44ca56267a2b3bdcf9
     asset: {fileID: 0}
@@ -3596,11 +3596,11 @@ MonoBehaviour:
     localId: 21300000
   - guid: 9bdea07caf434323b32ff7250612a22f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Providers/DataStoreManager_S.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Providers/DataStoreManager_S.lua
     localId: -1
   - guid: 9c30a40b2be4c1143b8c695d1d66c0f6
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ControlButtonUI.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ControlButtonUI.lua
     localId: -1
   - guid: 9c31159088a0caa4e904c8453294f7a4
     asset: {fileID: 0}
@@ -3609,7 +3609,7 @@ MonoBehaviour:
     localId: -1
   - guid: 9c88c657082fa9f47aa8620e830300b6
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/ClosePot.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/ClosePot.obj
     localId: -1
   - guid: 9d0b1223d8d4a95418027c739c1d7c49
     asset: {fileID: 0}
@@ -3617,7 +3617,7 @@ MonoBehaviour:
     localId: -1
   - guid: 9d15cb75c5fc5ce409c7df336a02b9c5
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Wood_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stool_Wood_Mask.tga
     localId: -1
   - guid: 9d2a26368306d2141abaf4139e86e686
     asset: {fileID: 0}
@@ -3644,15 +3644,15 @@ MonoBehaviour:
     localId: -1
   - guid: 9e4a98c44480b45439ac8ad8674ad12c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/ladle_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/ladle_v1.png
     localId: -1
   - guid: 9e528af6ca565884f9821f85fe0be892
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/Command.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/Command.lua
     localId: -1
   - guid: 9e65f52b8e4f97c43bcdeebea3766f7c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/CustomerProfile.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/CustomerProfile.lua
     localId: -1
   - guid: 9e80a6795370b3eaf7d3633bae9210c2
     asset: {fileID: 0}
@@ -3685,7 +3685,7 @@ MonoBehaviour:
     localId: -1
   - guid: a03e723a4a7c42f39c7ec1a20b025d60
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stool/Stool_Wood.fbx
     localId: -1
   - guid: a04725b9a61ce5e47805e7928ef59d4d
     asset: {fileID: 0}
@@ -3697,7 +3697,7 @@ MonoBehaviour:
     localId: -1
   - guid: a062f8c270db6cf4a8077592e59d5f95
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/AI/WorldAdapter.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/WorldAdapter.lua
     localId: -1
   - guid: a0712c7aae335434dba765cc35dfe10d
     asset: {fileID: 0}
@@ -3745,7 +3745,7 @@ MonoBehaviour:
     localId: -1
   - guid: a200e3d107174b8fb77321ec14110c6d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat_OverriedInfo.overrideController
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat_OverriedInfo.overrideController
     localId: -1
   - guid: a269008decb9587458720edd2150ca09
     asset: {fileID: 0}
@@ -3753,7 +3753,7 @@ MonoBehaviour:
     localId: -1
   - guid: a308b669fe9cad8439e18b9412aa7436
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/basket_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/basket_v2.png
     localId: -1
   - guid: a33d6e65ef91abb3d7f6171cf6479630
     asset: {fileID: 0}
@@ -3761,7 +3761,7 @@ MonoBehaviour:
     localId: -1
   - guid: a35233efa2790df4b91278e5333b5965
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/grilled_fish_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/grilled_fish_v1.png
     localId: -1
   - guid: a3824322a1301384eb890d6a01bed0e1
     asset: {fileID: 0}
@@ -3773,7 +3773,7 @@ MonoBehaviour:
     localId: -1
   - guid: a405dd07f0f230340987d8ab6be3dbe1
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/PerformanceProfile.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/PerformanceProfile.lua
     localId: -1
   - guid: a476096c7c892174593cc82b7e1bcbb5
     asset: {fileID: 0}
@@ -3785,7 +3785,7 @@ MonoBehaviour:
     localId: -1
   - guid: a4f5f82c7b763154cbd3c4cd3f02772a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/wash_bg_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/wash_bg_v1.png
     localId: -1
   - guid: a4fe3b824c0113741ac3727385adee02
     asset: {fileID: 0}
@@ -3793,7 +3793,7 @@ MonoBehaviour:
     localId: -1
   - guid: a5552a1e2a4c4dd1801cc7b48332ede0
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Board_Display_Screen.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Board_Display_Screen.mat
     localId: -1
   - guid: a5573839364d3ee4c8677df3afd43fe8
     asset: {fileID: 0}
@@ -3810,7 +3810,7 @@ MonoBehaviour:
     localId: -1
   - guid: a5e1dc7009104201b46ab9960bd4c69f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Barrel_Oak.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Barrel_Oak/Barrel_Oak.fbx
     localId: -1
   - guid: a5fb8c21a993a554fbfc8c80bf237505
     asset: {fileID: 0}
@@ -3841,7 +3841,7 @@ MonoBehaviour:
     localId: -1
   - guid: a7117c5f59f2b9044ac3a63c45c09cb7
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/HerbLeaf.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/HerbLeaf.obj
     localId: -1
   - guid: a71bc7d6cc744954f99a3dec9eeb20de
     asset: {fileID: 0}
@@ -3867,11 +3867,11 @@ MonoBehaviour:
     localId: -1
   - guid: a87f960f331b34945aab6bb877fef0ef
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_S.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Bush_Round_S.png
     localId: -1
   - guid: a89c379b506312649b5b0d0fbcb936e9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemBatClientScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBatClientScript.lua
     localId: -1
   - guid: a8bb9463c6ea71d49b0eebe1ad673058
     asset: {fileID: 0}
@@ -3889,11 +3889,11 @@ MonoBehaviour:
     localId: -1
   - guid: a9a84494dd3d18b41abf3184e9966b79
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Cooking/CookingService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/CookingService.lua
     localId: -1
   - guid: a9b06d958b9b10948922f4a9ba4ba8d2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/sand_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/sand_v2.png
     localId: -1
   - guid: a9d0d07c4f286c74db3ef436f6c33faa
     asset: {fileID: 0}
@@ -3915,11 +3915,11 @@ MonoBehaviour:
     localId: -1
   - guid: ab30b6ddcd3ed644caa360a3681f6559
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/FishShadow.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/FishShadow.obj
     localId: -1
   - guid: ab318535581c0934881fcc7a086631c4
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/knife_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/knife_v1.png
     localId: -1
   - guid: ab4d36b67cb7d7a44b480fc4d3f7262d
     asset: {fileID: 0}
@@ -3932,7 +3932,7 @@ MonoBehaviour:
     localId: -1
   - guid: abb69b079e80a71409fecc59f7fb8098
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Utility.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Utility.png
     localId: -1
   - guid: abd35a3c691c52d45885291e3e7c74a2
     asset: {fileID: 0}
@@ -3941,7 +3941,7 @@ MonoBehaviour:
     localId: -1
   - guid: abd79bd2da689f3468030321cc17366f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/InspectionData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/InspectionData.lua
     localId: -1
   - guid: abda83727399f204d858374c8fc8c0aa
     asset: {fileID: 0}
@@ -3953,7 +3953,7 @@ MonoBehaviour:
     localId: -1
   - guid: ac82c5fd9f127ab4fa21e4bf6fded8ad
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Round_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Rock_Round_Mask.tga
     localId: -1
   - guid: ac82ed3d94f0f9f4b85b60e91b22001e
     asset: {fileID: 0}
@@ -3992,7 +3992,7 @@ MonoBehaviour:
     localId: -1
   - guid: ae2acaa8e4f558a4a8c24172756a81e1
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemShovelServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemShovelServer.lua
     localId: -1
   - guid: ae6b141720c449e459a1cf6ab87e3c2c
     asset: {fileID: 0}
@@ -4005,7 +4005,7 @@ MonoBehaviour:
     localId: -1
   - guid: aec0203aee96410bb0183ea30c601367
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat.mat
     localId: -1
   - guid: aec29a668c4d0f24180c867e41717364
     asset: {fileID: 0}
@@ -4035,15 +4035,15 @@ MonoBehaviour:
     localId: -1
   - guid: afe8e961838a47ff9c6edc2b5ed9af7c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Barrel_Oak.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Barrel_Oak/Barrel_Oak.mat
     localId: -1
   - guid: b017b915403f0d64e8cc7abd38f39958
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Star.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Lamp_Star.png
     localId: -1
   - guid: b021a51a8c01475588987b962b7ecbe0
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Crate_Wood.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Crate/Crate_Wood.fbx
     localId: -1
   - guid: b029e49e0fdb51d4994a136953c8ea52
     asset: {fileID: 0}
@@ -4104,7 +4104,7 @@ MonoBehaviour:
     localId: -1
   - guid: b2945e11cd114aa792d726923ff263ad
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Sand_Rect.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Sand_Rect.mat
     localId: -1
   - guid: b2ce1a1318f140e4582576efb06565d0
     asset: {fileID: 0}
@@ -4113,7 +4113,7 @@ MonoBehaviour:
     localId: -1
   - guid: b317b9518e6ae3646bcb5af63965f927
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/PresentationAssets/Audio/HF_Chop.wav
+    path: Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Chop.wav
     localId: -1
   - guid: b331e19f94f24060b96249ac172783ee
     asset: {fileID: 0}
@@ -4133,7 +4133,7 @@ MonoBehaviour:
     localId: -1
   - guid: b4dde8b174f98f64c9d2ee4cc517f9c7
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/DragItemSlotUIScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/DragItemSlotUIScript.lua
     localId: -1
   - guid: b52fcb8094874fb08dca5652d5105b80
     asset: {fileID: 0}
@@ -4141,7 +4141,7 @@ MonoBehaviour:
     localId: -1
   - guid: b537140190c1ca042b6541c2d1d86875
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Mission/SyncMissionRule.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/SyncMissionRule.lua
     localId: -1
   - guid: b548bb398015efa4cbce767956fcd546
     asset: {fileID: 0}
@@ -4170,7 +4170,7 @@ MonoBehaviour:
     localId: -1
   - guid: b65fa2cfd7437cc4281ac2f01b2eb42b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Player/ActionPolicy.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/ActionPolicy.lua
     localId: -1
   - guid: b684e7ab1d2efc84b89c99bf19fac124
     asset: {fileID: 0}
@@ -4223,11 +4223,11 @@ MonoBehaviour:
     localId: -1
   - guid: b81f3831cbf39014a9339e7d475123cc
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRDataRules.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRDataRules.lua
     localId: -1
   - guid: b867284791ae2c446b9534feaf1f976c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/AI/NpcAgent.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/NpcAgent.lua
     localId: -1
   - guid: b8b8dba0d647c3a41b72afdceb02263b
     asset: {fileID: 0}
@@ -4249,7 +4249,7 @@ MonoBehaviour:
     localId: -1
   - guid: b8ee929707424c11a3d12a02cd1ba409
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/WaterScreen.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Water/WaterScreen.prefab
     localId: -1
   - guid: b96cc095fed53394faf071041d59bbd0
     asset: {fileID: 0}
@@ -4270,7 +4270,7 @@ MonoBehaviour:
     localId: -1
   - guid: ba19c837c2245ed4a92d8ff6b0fb9273
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRClientBootstrap.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRClientBootstrap.lua
     localId: -1
   - guid: ba2619480bde8b3da5fae112a3412605
     asset: {fileID: 0}
@@ -4282,7 +4282,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: ba4362af40506764aac7189cc0276258
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRActionPolicy.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRActionPolicy.lua
     localId: -1
   - guid: bb0f26fdbbc894d40a50f0ded2e505c3
     asset: {fileID: 0}
@@ -4307,15 +4307,15 @@ MonoBehaviour:
     localId: -1
   - guid: bb958e765bf50a44abdb5b3ad7277758
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Tests/FrameworkTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/FrameworkTests.lua
     localId: -1
   - guid: bba6c1c696568834fbefc567d751870b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Spear_Wood_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Spear_Wood_Mask.tga
     localId: -1
   - guid: bc4d94a4585d36d48a84c28f9cdb0c87
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/FlyUpClient.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/FlyUpClient.lua
     localId: -1
   - guid: bc8181e6244125146a87c5b83c380a92
     asset: {fileID: 0}
@@ -4323,11 +4323,11 @@ MonoBehaviour:
     localId: -1
   - guid: bc879f2cb4b74be4b3411d275ec63f70
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star.prefab
     localId: -1
   - guid: bca0713701034c2eb19896613a8e9bf3
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Item_Base.controller
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Item_Base.controller
     localId: -1
   - guid: bceb6b9936e4d764f9b4fedbf9ff8b24
     asset: {fileID: 0}
@@ -4336,7 +4336,7 @@ MonoBehaviour:
     localId: -1
   - guid: bd26494308874c79af2f5538ade072ea
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Pet_Cat.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/NPC/PetCat/Pet_Cat.fbx
     localId: -1
   - guid: bd8ccac60b9024845993074e9246cd3d
     asset: {fileID: 0}
@@ -4360,11 +4360,11 @@ MonoBehaviour:
     localId: -1
   - guid: be13525bbcd443c0bcd47d6c7af05bfc
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Lamp_Star.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Lamp/Lamp_Star.fbx
     localId: -1
   - guid: be664a40986fe7a4482270c895b01290
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/BalanceData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/BalanceData.lua
     localId: -1
   - guid: be7691dc3db92304db0d875368bc8375
     asset: {fileID: 0}
@@ -4377,7 +4377,7 @@ MonoBehaviour:
     localId: -1
   - guid: bf1d5e8bcb2ea51418506f04c11961e2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Barrel_Oak.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak.png
     localId: -1
   - guid: bf2be4fd5c5cb0b4f884f5dfcb3439c9
     asset: {fileID: 0}
@@ -4428,7 +4428,7 @@ MonoBehaviour:
     localId: -1
   - guid: c0039e504f52a8a43bf77a545203e30f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch_U.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Birch_U.png
     localId: -1
   - guid: c0262e40f2f2e4a43bc568176a1c9de5
     asset: {fileID: 0}
@@ -4436,11 +4436,11 @@ MonoBehaviour:
     localId: -1
   - guid: c0575f140ad52ed49af9d0fb80acc9bb
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/SuriyunCat.overrideController
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/SuriyunCat.overrideController
     localId: -1
   - guid: c07af49f4c010234da0bbb7519c013a2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/BeachClam.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/BeachClam.obj
     localId: -1
   - guid: c08f7b51d89fb8549a169d0b2e58fac4
     asset: {fileID: 0}
@@ -4468,7 +4468,7 @@ MonoBehaviour:
     localId: -1
   - guid: c1bc2aad7d6fb5f428670698d84853af
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Lamp_Star_U.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Lamp_Star_U.png
     localId: -1
   - guid: c1cd05c99a927674db1b53758bd91e02
     asset: {fileID: 0}
@@ -4482,7 +4482,7 @@ MonoBehaviour:
     localId: -1
   - guid: c218ad8d556132a43a0d04560bad14db
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/fish_background_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/fish_background_v2.png
     localId: -1
   - guid: c2529b605af550a6192ba6e58c5853f1
     asset: {fileID: 0}
@@ -4508,11 +4508,11 @@ MonoBehaviour:
     localId: -1
   - guid: c32170a4d221db247a0a8e8f0aaf4f7e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/FrameworkSupport.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/FrameworkSupport.lua
     localId: -1
   - guid: c33ccea7859049f7b985577ea0d9f305
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Rock_Round.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Rock/Rock_Round.fbx
     localId: -1
   - guid: c37dd2c2465a4794487f9fe7dc3dc78e
     asset: {fileID: 0}
@@ -4542,15 +4542,15 @@ MonoBehaviour:
     localId: -1
   - guid: c4564a0cc46831c4a848b2441f435099
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/clam_background_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/clam_background_v2.png
     localId: -1
   - guid: c5226efd433bf0547bd471443d571610
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/cr_cooking_fx_atlas.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/cr_cooking_fx_atlas.png
     localId: -1
   - guid: c53670041148b61498438db05d2e2f33
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/WorkWater.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/WorkWater.obj
     localId: -1
   - guid: c55c8b3a6da819e4988090673635a92c
     asset: {fileID: 0}
@@ -4566,7 +4566,7 @@ MonoBehaviour:
     localId: -1
   - guid: c593b2da93670fd4689f957ec1da3d4c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/plate_bg_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/plate_bg_v1.png
     localId: -1
   - guid: c5af8cf53bd312346a2d25008d3009d3
     asset: {fileID: 0}
@@ -4602,7 +4602,7 @@ MonoBehaviour:
     localId: -1
   - guid: c6a9ae4a741b21a4b8121790f70fc623
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/ClientPresenter.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/ClientPresenter.lua
     localId: -1
   - guid: c6b34bff624a63e4189320e0ce064b5c
     asset: {fileID: 0}
@@ -4644,7 +4644,7 @@ MonoBehaviour:
     localId: -1
   - guid: c84ea3b3f3e68a64680ff0947134ed5a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FBX/Penguin.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/Penguin.fbx
     localId: -1
   - guid: c8a5779e82443fb4ea5e467295479095
     asset: {fileID: 0}
@@ -4666,7 +4666,7 @@ MonoBehaviour:
     localId: -1
   - guid: c940212be3c11224782d7dd61e5062e4
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Presentation/KitchenPresentation.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/KitchenPresentation.lua
     localId: -1
   - guid: c986b29297066564389669a128eae6bd
     asset: {fileID: 0}
@@ -4680,7 +4680,7 @@ MonoBehaviour:
     localId: -1
   - guid: ca5032038b7e39a4d94f8aa4f9378fc8
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemSprintServerScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemSprintServerScript.lua
     localId: -1
   - guid: cadd5aaff12c4e34c91ab11f45a91916
     asset: {fileID: 0}
@@ -4699,7 +4699,7 @@ MonoBehaviour:
     localId: -1
   - guid: cb3977852096e4f46abf99a7ad0e58e2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Tests/KitchenRuntimeTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/KitchenRuntimeTests.lua
     localId: -1
   - guid: cb528758402a3de4d859e70bf54f920e
     asset: {fileID: 0}
@@ -4722,7 +4722,7 @@ MonoBehaviour:
     localId: -1
   - guid: cbb9dd2ee11344ba898261a3a66a6ba2
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Display_Board.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Display_Board.fbx
     localId: -1
   - guid: cbc7acf848ed7fe4fb122054aedae109
     asset: {fileID: 0}
@@ -4730,7 +4730,7 @@ MonoBehaviour:
     localId: -1
   - guid: cbd4cd2c620a09f47b21a4a467508376
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/SprintServerScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/SprintServerScript.lua
     localId: -1
   - guid: cbf4d623545788e46af48845935a3d43
     asset: {fileID: 0}
@@ -4805,7 +4805,7 @@ MonoBehaviour:
     localId: -1
   - guid: ce15a7e3a889b6c49a4c59e7a16ee720
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemBlockServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBlockServer.lua
     localId: -1
   - guid: cf9b656f6210195479ecafc1d5c1b4e7
     asset: {fileID: 0}
@@ -4850,7 +4850,7 @@ MonoBehaviour:
     localId: -1
   - guid: d13a3c8ed3166bf4e914bde137957a04
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Character/HaonUnityChan/SuriyunCatCharacter.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/SuriyunCatCharacter.prefab
     localId: -1
   - guid: d16a9b9c0c700d746885c3dfbc069855
     asset: {fileID: 0}
@@ -4894,7 +4894,7 @@ MonoBehaviour:
     localId: -1
   - guid: d32bd2688610b504a929fe24b285ce89
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Caustics_00 1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Caustics_00 1.png
     localId: -1
   - guid: d33f82f98693ed0827507b42917bb83d
     asset: {fileID: 0}
@@ -4958,7 +4958,7 @@ MonoBehaviour:
     localId: -1
   - guid: d6264a532e829c94cba4a17640afdc66
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Player/PingService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/PingService.lua
     localId: -1
   - guid: d638329ec94a66943b2e508ee5a24703
     asset: {fileID: 0}
@@ -4980,15 +4980,15 @@ MonoBehaviour:
     localId: -1
   - guid: d783eb38b6596134ab49e5ce208e6a22
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/brush_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/brush_v1.png
     localId: -1
   - guid: d854b34c66870ef4bb68da8e1632df51
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Screen.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Screen.png
     localId: -1
   - guid: d87017df285395f4d8bfc863531ab861
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/RecipeData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/RecipeData.lua
     localId: -1
   - guid: d88b508d8c614756ad387d598d76879b
     asset: {fileID: 0}
@@ -5005,15 +5005,15 @@ MonoBehaviour:
     localId: -1
   - guid: d8d7190328182da4cbe6c4e6526cf196
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/NetworkBridge.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/NetworkBridge.lua
     localId: -1
   - guid: d9642f8133c1dac4aae5f70abe7d54e8
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Evidence/SuspicionService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/SuspicionService.lua
     localId: -1
   - guid: d987f0223aecb0c4ca7d94189c3eed04
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/WorkModels/CloseLadle.obj
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/CloseLadle.obj
     localId: -1
   - guid: d98abbd8fcf09f74c8f56e511cd10ae1
     asset: {fileID: 0}
@@ -5025,7 +5025,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: da3b43bc15416bc478493fb5873f418e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRWorkState.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRWorkState.lua
     localId: -1
   - guid: da44638b9593edf46ac857c64ab8e7e8
     asset: {fileID: 0}
@@ -5034,7 +5034,7 @@ MonoBehaviour:
     localId: -1
   - guid: da47379c6bc887145833e74781a3cbd8
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/LevelTest/KitchenTestCamera.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Legacy/LevelTest/KitchenTestCamera.lua
     localId: -1
   - guid: da69fb81ab5fbe04397030023144161f
     asset: {fileID: 0}
@@ -5048,15 +5048,15 @@ MonoBehaviour:
     localId: -1
   - guid: dabf155736d030342a8fe6f843d4b25c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/QuickSlotUIScipt.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/QuickSlotUIScipt.lua
     localId: -1
   - guid: dac483ed8a92d444b9fd87789f99527e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Module Script/InventoryUIScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryUIScript.lua
     localId: -1
   - guid: db63f1b844cc12d47be103572285897f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Evidence/InspectionDirector.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Evidence/InspectionDirector.lua
     localId: -1
   - guid: db63f77a947a8ad408eddcc1d3a572ff
     asset: {fileID: 0}
@@ -5064,7 +5064,7 @@ MonoBehaviour:
     localId: -1
   - guid: dbfc39f166ff4704f86bcdda39955c9a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Rect_01.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Ground_Rect_01.png
     localId: -1
   - guid: dc39546ade687a34aa81fc52ec7f95df
     asset: {fileID: 0}
@@ -5086,7 +5086,7 @@ MonoBehaviour:
     localId: -1
   - guid: dd407f7938b799c4584a4ef66dca8b0e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRServerBootstrap.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRServerBootstrap.lua
     localId: -1
   - guid: dd6e72615db3f14428052cfce0f19398
     asset: {fileID: 0}
@@ -5124,11 +5124,11 @@ MonoBehaviour:
     localId: 21300000
   - guid: de3e1fe3316967d4089e75925864af07
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemShovelClient.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemShovelClient.lua
     localId: -1
   - guid: de6722b70d4e6494f8322a8047a6a6e1
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch_N.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Birch_N.png
     localId: -1
   - guid: de85e885e9e7671438098a96f3668c8d
     asset: {fileID: 0}
@@ -5150,11 +5150,11 @@ MonoBehaviour:
     localId: -1
   - guid: df152c4885bb2f244be8246a3a2d3dfc
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Animals/Pet_Cat_U.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Animals/Pet_Cat_U.tga
     localId: -1
   - guid: df52c27b8a6e45b282459323a6bd1581
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Table_Dining.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Table_Dining/Table_Dining.mat
     localId: -1
   - guid: dfc6992ff37d5cc4fb4e584c9f9264e3
     asset: {fileID: 0}
@@ -5180,7 +5180,7 @@ MonoBehaviour:
     localId: -1
   - guid: e09bec6dadd84aefbb04a43fc03fa20f
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/MaskPack_00 1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/MaskPack_00 1.png
     localId: -1
   - guid: e0f5d107e4c6b8e44b549177104e09ed
     asset: {fileID: 0}
@@ -5193,7 +5193,7 @@ MonoBehaviour:
     localId: -1
   - guid: e1053fc7cdf85544d88f54e981a33393
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Player/Participant.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/Participant.lua
     localId: -1
   - guid: e10ab4f6eb453ed4ea372e45e4389ea2
     asset: {fileID: 0}
@@ -5202,11 +5202,11 @@ MonoBehaviour:
     localId: -1
   - guid: e1584950fa7e4f9f8653a0780ff809d9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/UIObjectLayoutModifier.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/UIObjectLayoutModifier.lua
     localId: -1
   - guid: e186848453d577846a53b50fc9f7c84d
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Cooking/DiningTable.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/DiningTable.lua
     localId: -1
   - guid: e1ee45e98c99c274ea7c642eb52165e6
     asset: {fileID: 0}
@@ -5232,7 +5232,7 @@ MonoBehaviour:
     localId: -1
   - guid: e234d7c3c47b5fd49ab9e77083b2c6da
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/TemplateAssets/Scripts/ItemUseSystem.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemUseSystem.lua
     localId: -1
   - guid: e249e7e13a5c28b42b0473ede0551fbd
     asset: {fileID: 0}
@@ -5257,23 +5257,23 @@ MonoBehaviour:
     localId: -1
   - guid: e3b9728e06471b34ca6f64b2945caede
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ScrollUIScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ScrollUIScript.lua
     localId: -1
   - guid: e3c4ccfbb641bcd42a6f9c7419cdbe6c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Cooking/OrderScheduler.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Cooking/OrderScheduler.lua
     localId: -1
   - guid: e4200959828ab104697f3f9c6ad59e06
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Board_Display.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Board_Display.png
     localId: -1
   - guid: e4206501067e7b148a4e46ef80b60043
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRClientState.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRClientState.lua
     localId: -1
   - guid: e4207640fff55fb4785d76bee2914146
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/MissionData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/MissionData.lua
     localId: -1
   - guid: e4350a7b9383996499775ecfd69d0af3
     asset: {fileID: 0}
@@ -5299,7 +5299,7 @@ MonoBehaviour:
     localId: -1
   - guid: e52b801662ded554d92f40c8266406cb
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/AI/InspectorBehavior.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/AI/InspectorBehavior.lua
     localId: -1
   - guid: e5d8aeae2f0a20e4396eefb2f2dc4268
     asset: {fileID: 0}
@@ -5311,15 +5311,15 @@ MonoBehaviour:
     localId: -1
   - guid: e5ff26883eaca72418b7632da042d7ef
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRVisitSessionState.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRVisitSessionState.lua
     localId: -1
   - guid: e621521dcdc9cb94ba45f08ee16c7692
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCookingRules.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCookingRules.lua
     localId: -1
   - guid: e6505cb6c808c7f409eda2bb4e694501
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Wood.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stool_Wood.png
     localId: -1
   - guid: e66ac4e7de4191e42ad102e5a02e5c9d
     asset: {fileID: 0}
@@ -5332,11 +5332,11 @@ MonoBehaviour:
     localId: -1
   - guid: e67b8df8eaf2ebb47a6c06cb8221370c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Awning_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Awning_Mask.tga
     localId: -1
   - guid: e6a0c0a22dea4f5aa2db959fe409ac8e
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Fish_Mackerel.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/Farming/Fish/Fish_Mackerel.fbx
     localId: -1
   - guid: e6b41f64995181d4b95efbed5f101e7c
     asset: {fileID: 0}
@@ -5357,11 +5357,11 @@ MonoBehaviour:
     localId: -1
   - guid: e6fef0864ade4044bbbe62755c0ea97a
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/FrameworkTestLevel/Winter_Theme.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Materials/Winter_Theme.mat
     localId: -1
   - guid: e71562ecfcb94e77885d2e9894dc5eb1
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Ground_Grass_Rect.mat
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Terrain/Ground/Ground_Grass_Rect.mat
     localId: -1
   - guid: e7747cdcea479ff49a82484197e0767d
     asset: {fileID: 0}
@@ -5369,7 +5369,7 @@ MonoBehaviour:
     localId: -1
   - guid: e79ef63189a938b4ebced17eb8485890
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Network/CommandLedger.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/CommandLedger.lua
     localId: -1
   - guid: e7bbcd56f61a02148ac8b005f50f3cf9
     asset: {fileID: 0}
@@ -5387,7 +5387,7 @@ MonoBehaviour:
     localId: -1
   - guid: e7ffbcf62f1a813449c2aeb0c4e02ac9
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/FlyUpServer.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/FlyUpServer.lua
     localId: -1
   - guid: e83d256a881de8f4ab20afb40ff611f7
     asset: {fileID: 0}
@@ -5408,7 +5408,7 @@ MonoBehaviour:
     localId: -1
   - guid: e8bf3afbb10d7174fbab6d1e5b5b7a60
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceFarming/herb_background_v2.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Farming/herb_background_v2.png
     localId: -1
   - guid: e8c78755190f69b4da2fc05e1c566df0
     asset: {fileID: 0}
@@ -5440,7 +5440,7 @@ MonoBehaviour:
     localId: -1
   - guid: eb12e9c9930309d4db02790b43cb2db1
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Player/InteractionSelector.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/InteractionSelector.lua
     localId: -1
   - guid: eb1cdc2449ccd8645af5557aa2b7d2b1
     asset: {fileID: 0}
@@ -5468,15 +5468,15 @@ MonoBehaviour:
     localId: -1
   - guid: ec539f069c16fce4c99d947cec2b7e96
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRCommandGuard.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCommandGuard.lua
     localId: -1
   - guid: ec6a22444e2e418980fc8d83ad556d67
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_modal_panel.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_modal_panel.png
     localId: -1
   - guid: ec6a22444e2e418980fc8d83ad556d67
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/UI/HealingForest/hf_modal_panel.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_modal_panel.png
     localId: 21300000
   - guid: ec827698db241f58b644a503b61eccb9
     asset: {fileID: 0}
@@ -5515,7 +5515,7 @@ MonoBehaviour:
     localId: -1
   - guid: ed72b73deef4c5a4e8b7ac151d513aaf
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Template/ItemGiantServerScript.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemGiantServerScript.lua
     localId: -1
   - guid: ed8549c4398b97e4db1e1a59b4753e4c
     asset: {fileID: 0}
@@ -5541,7 +5541,7 @@ MonoBehaviour:
     localId: -1
   - guid: ee68641f6657a45488e5503be589b21b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/ProgressionService.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/ProgressionService.lua
     localId: -1
   - guid: ee6de23219c050d40bdd5a9795027782
     asset: {fileID: 0}
@@ -5550,7 +5550,7 @@ MonoBehaviour:
     localId: -1
   - guid: ee8285f87042d8d459a293cc84f64b19
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Animals/Pet_Idle_1.anim
+    path: Assets/Vulcanus/MyAssets/HealingForest/Animations/Animals/Pet_Idle_1.anim
     localId: -1
   - guid: eec77b0a02094cdcbe68598be7c58ca5
     asset: {fileID: 0}
@@ -5590,7 +5590,7 @@ MonoBehaviour:
     localId: -1
   - guid: f078c808aa7747cf81ec54d61ad82934
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Awning.fbx
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Buildings/Awning/Awning.fbx
     localId: -1
   - guid: f09eed9097cedf345a848c6ffbf57daf
     asset: {fileID: 0}
@@ -5612,7 +5612,7 @@ MonoBehaviour:
     localId: -1
   - guid: f0fbd00dc6d69d441995ff5af3b17842
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Birch.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Tree_Birch.tga
     localId: -1
   - guid: f11b6e145e4a1644daa4f1f96bc5bbd3
     asset: {fileID: 0}
@@ -5621,11 +5621,11 @@ MonoBehaviour:
     localId: -1
   - guid: f14402882a4358b47a0b4d584eb38fae
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/PaletteIcons/ItemE_MushRoom.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/PaletteIcons/ItemE_MushRoom.png
     localId: -1
   - guid: f14402882a4358b47a0b4d584eb38fae
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Sprites/PaletteIcons/ItemE_MushRoom.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/Template/PaletteIcons/ItemE_MushRoom.png
     localId: 21300000
   - guid: f14b0806992bc3748b9c150c684518f6
     asset: {fileID: 0}
@@ -5683,7 +5683,7 @@ MonoBehaviour:
     localId: -1
   - guid: f39f31d70a9a8f14eaee83cbeee1d8e1
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRRecipeCatalog.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRecipeCatalog.lua
     localId: -1
   - guid: f3fbcad2780c1f5429f7bec6fccec8c8
     asset: {fileID: 0}
@@ -5715,7 +5715,7 @@ MonoBehaviour:
     localId: -1
   - guid: f4dc92f2d424a4841a6dae3bbb6e9b00
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Player/PlayerInputController.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/PlayerInputController.lua
     localId: -1
   - guid: f4e7810ff88bd814bad7354a17de93ea
     asset: {fileID: 0}
@@ -5811,7 +5811,7 @@ MonoBehaviour:
     localId: -1
   - guid: f9259bdcdeae445fba32a4d7af262f08
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Environment/Stool_Wood.prefab
+    path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stool/Stool_Wood.prefab
     localId: -1
   - guid: f97472bc419005c4dae69412d5ddc7b6
     asset: {fileID: 0}
@@ -5834,11 +5834,11 @@ MonoBehaviour:
     localId: -1
   - guid: fa5a99e694bf6b0448efafeee8dfccca
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stump.png
     localId: -1
   - guid: fa8bb2104fa0cd24cb9f6ace2892c79b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileRepository.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileRepository.lua
     localId: -1
   - guid: faac98b6368d562a3805360f50e571f7
     asset: {fileID: 0}
@@ -5862,7 +5862,7 @@ MonoBehaviour:
     localId: -1
   - guid: fb1cd160537b40a4f8f002ce5b536843
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRProfileGateway.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileGateway.lua
     localId: -1
   - guid: fb2e356428f49ab44b775a141e195f31
     asset: {fileID: 0}
@@ -5887,7 +5887,7 @@ MonoBehaviour:
     localId: -1
   - guid: fbbea198d41c0af4c830019be115452c
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/CRPersistenceTests.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRPersistenceTests.lua
     localId: -1
   - guid: fbc95a40dca6ccf448ff2a7f1905e751
     asset: {fileID: 0}
@@ -5908,11 +5908,11 @@ MonoBehaviour:
     localId: -1
   - guid: fd8d126654b413449b56ee770c42db1b
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Barrel_Oak_Mask.tga
+    path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_Mask.tga
     localId: -1
   - guid: fe0f51cc944e02c4c880ccf77a1061a3
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/CampingRestaurant/UI/ReferenceCooking/soup_fill_v1.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cooking/soup_fill_v1.png
     localId: -1
   - guid: fe2f3ba185bf03240a72787af31e8db0
     asset: {fileID: 0}
@@ -5934,7 +5934,7 @@ MonoBehaviour:
     localId: -1
   - guid: fe95727003d484f4a90c8dc67df404f5
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Player/CarryItem.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Player/CarryItem.lua
     localId: -1
   - guid: fee0ee58be366cd408ccdbe164f14adb
     asset: {fileID: 0}
@@ -5967,7 +5967,7 @@ MonoBehaviour:
     localId: 21300000
   - guid: ffc3e9923c0beb64e928ae2e9066a865
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Data/EvidenceData.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/EvidenceData.lua
     localId: -1
   - guid: ffecc30c95a0388ec89c2e069aa8a209
     asset: {fileID: 0}
@@ -5975,7 +5975,7 @@ MonoBehaviour:
     localId: -1
   - guid: fff44a6ad23ed9149af5f35a0dbede15
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/Script/Core/GameSession.lua
+    path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/GameSession.lua
     localId: -1
   _editorDefinitionSceneDependencies:
   - {fileID: 102900000, guid: f451f02bc87988140925c0fdc5d9ff49, type: 3}

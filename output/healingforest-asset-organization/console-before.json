@@ -1,0 +1,31 @@
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"source\":\"unity_console_snapshot\",\"count\":0,\"truncated\":false,\"logs\":[]}"
+      }
+    ],
+    "structuredContent": {
+      "source": "unity_console_snapshot",
+      "count": 0,
+      "truncated": false,
+      "logs": []
+    },
+    "isError": false,
+    "_meta": {
+      "zammy/toolName": "console.get_logs",
+      "zammy/toolCallId": "97cd518216754925ae8febf9efb106cb",
+      "zammy/status": "success",
+      "zammy/elapsedMs": 38,
+      "zammy/resultSizeBytes": 73,
+      "zammy/originalSizeBytes": null,
+      "zammy/truncated": false,
+      "zammy/truncationReason": null,
+      "zammy/artifactRef": null,
+      "zammy/redacted": false
+    }
+  },
+  "id": 2,
+  "jsonrpc": "2.0"
+}
