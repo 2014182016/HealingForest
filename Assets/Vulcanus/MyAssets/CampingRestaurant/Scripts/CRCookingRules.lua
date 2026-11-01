@@ -7,15 +7,16 @@ function this.Create()
     local api={}
     local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
     api.Clamp=clamp
-    api.Config={bagCapacity=30,daily={Fish=5,Clam=9,Herb=5},fishCount=3,fishSpeed=.65,fishRadius=.075,
+    -- GDD V4 0.4: daily harvest is per participant; customersPerPlayer fixes the day's guests by headcount.
+    api.Config={bagCapacity=12,daily={Fish=3,Clam=3,Herb=3},fishCount=3,fishSpeed=.65,fishRadius=.075,
         spearDelay=.3,spearCooldown=.9,cutStartMaxX=.18,cutStartToleranceY=.13,cutFinishX=.84,heatRate=8,stirSeconds=10,stirMin=.8,stirMax=4,
-        tableCost=60,maxTables=3,maxOrders=6,entrySeconds=2,walkSeconds=2,eatSeconds=3,exitSeconds=2,
+        tableCost=60,maxTables=3,customersPerPlayer=3,entrySeconds=2,walkSeconds=2,eatSeconds=3,exitSeconds=2,
         placementBlockers={{x=-9,z=-4,radius=2},{x=-5,z=-4,radius=2},{x=-7,z=-6,radius=2},{x=-11,z=-5,radius=1.7},{x=-4,z=-7,radius=1.7}},
         recipes={HerbGrilledFish={name="허브 생선구이",needs={Fish=1,Herb=1},yield=1,price=40},
-            ClamSoup={name="조개 수프",needs={Clam=3},yield=3,price=15}},
+            ClamSoup={name="조개 수프",needs={Clam=3},yield=3,price=28}},
         items={Fish="생선",Clam="조개",Herb="허브"},
         preferences={"HerbGrilledFish","ClamSoup","HerbGrilledFish"},
-        rewardTiers={{min=90,tip=10,affinity=4},{min=80,tip=6,affinity=3},{min=60,tip=3,affinity=2},{min=0,tip=0,affinity=1}},
+        rewardTiers={{min=90,tipRate=.25,affinity=4},{min=80,tipRate=.15,affinity=3},{min=60,tipRate=.05,affinity=2},{min=0,tipRate=0,affinity=1}},
         leaves={{x=.22,y=.45,mature=true},{x=.48,y=.7,mature=true},{x=.62,y=.43,mature=true},{x=.4,y=.27,mature=false}},
         dirt={{x=.22,y=.4},{x=.3,y=.63},{x=.48,y=.43},{x=.53,y=.68},{x=.7,y=.4},{x=.76,y=.62}}}
     function api.Finite(v) return type(v)=="number" and v==v and math.abs(v)<1000000000 end
@@ -68,7 +69,8 @@ function this.Create()
         local a=math.atan(y/x);if x<0 then a=a+(y>=0 and math.pi or -math.pi) end;return a
     end
     function api.AngleDelta(a,b) return (a-b+math.pi)%(2*math.pi)-math.pi end
-    function api.StirScore(good) return clamp(good/api.Config.stirSeconds*100,0,100) end
+    -- 90% of the evaluation window in valid circular motion earns full marks.
+    function api.StirScore(good) return clamp(good/api.Config.stirSeconds/.9*100,0,100) end
     function api.Stir(w,x,y,edge,at)
         if edge=="Release" then w.lastPointer=nil;w.arc=0;return end
         local radius=math.sqrt((x-.5)^2+(y-.5)^2);local angle=api.Angle(x-.5,y-.5)
@@ -114,7 +116,7 @@ function this.Create()
         local base=api.Config.recipes[recipe].price
         local bonus=preferred and 5 or 0;local satisfaction=clamp(math.floor(q+bonus+.5),0,100)
         for _,tier in ipairs(api.Config.rewardTiers) do
-            if satisfaction>=tier.min then return base+tier.tip,tier.affinity,satisfaction,base,tier.tip,bonus end
+            if satisfaction>=tier.min then local tip=math.floor(base*tier.tipRate+.5);return base+tip,tier.affinity,satisfaction,base,tip,bonus end
         end
     end
     function api.Available(bin,recipe) local n=1000000;for k,v in pairs(api.Config.recipes[recipe].needs) do n=math.min(n,math.floor((bin[k] or 0)/v)) end;return n end

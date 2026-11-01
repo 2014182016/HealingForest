@@ -13,6 +13,8 @@ function this.Create(d)
     local F,S="HerbGrilledFish","ClamSoup"
     local function id(prefix) serial=serial+1;return prefix..serial end
     local function count(b) return (b.Fish or 0)+(b.Clam or 0)+(b.Herb or 0) end
+    -- Participants in this session (solo build: always the owner). Scales harvest and guests.
+    local function headcount(s) local n=0;for _ in pairs(s.participants) do n=n+1 end;return math.max(1,n) end
     local function activeOrder(s,key)
         for _,oid in ipairs(s.metadata.orderIds or {}) do local o=s.orders[oid];if o.tableId==(key or "Table") and o.state=="Active" then return o end end
     end
@@ -69,7 +71,7 @@ function this.Create(d)
                 coins=0,stats=stats(),friendship={},orderIds={},tableIds={"Table"},layout={},nextSerial=0}
             for key,v in pairs(stations) do
                 v.id=key;v.kind=key;s.stations[key]=d.CookingStation.New(v)
-                if cfg.daily[key] then s.stations[key].remaining=cfg.daily[key] end
+                if cfg.daily[key] then s.stations[key].remaining=cfg.daily[key]*headcount(s) end
                 if key=="Table" then s.metadata.layout.Table={x=v.x,z=v.z,rotation=0} end
             end
             return true
@@ -222,7 +224,7 @@ function this.Create(d)
                 local fish=m.registered[F] and rules.Available(m.bin,F) or 0
                 local soup=m.registered[S] and rules.Available(m.bin,S)*3 or 0
                 local queue={}
-                for i=1,cfg.maxOrders do
+                for i=1,cfg.customersPerPlayer*headcount(s) do
                     if ((i%2==1 and fish>0) or soup<=0) and fish>0 then queue[#queue+1]=F;fish=fish-1
                     elseif soup>0 then queue[#queue+1]=S;soup=soup-1 end
                 end
@@ -247,7 +249,7 @@ function this.Create(d)
                 m.day=m.day+1;m.period="Day";m.queue={};m.issued=0;m.orderIds={};m.stats=stats();s.orders={};for _,participant in pairs(s.participants) do participant.acquisitions={} end
                 for itemId,item in pairs(s.items) do if item.location=="Consumed" or item.location=="Discarded" then s.items[itemId]=nil end end
                 s.epoch=s.epoch+1
-                for k,n in pairs(cfg.daily) do s.stations[k].remaining=n;s.stations[k].farm=nil end
+                for k,n in pairs(cfg.daily) do s.stations[k].remaining=n*headcount(s);s.stations[k].farm=nil end
                 return true
             end
         end
