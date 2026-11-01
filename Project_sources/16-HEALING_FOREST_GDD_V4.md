@@ -8,7 +8,7 @@
 
 **출처**
 
-- `힐링포레스트_게임기획서_V3.1_모바일_설명보완.docx`: 문서 구조, 모바일 입력·HUD·성능·QA 기준. 암살 관련 내용은 이 문서로 대체한다.
+- [`legacy-stage01/힐링포레스트_게임기획서_V3.1_모바일_설명보완.docx`](legacy-stage01/힐링포레스트_게임기획서_V3.1_모바일_설명보완.docx) (2026-11-01 legacy로 이동): 문서 구조, 모바일 입력·HUD·성능·QA 기준. 암살 관련 내용은 이 문서로 대체한다.
 - `힐링포레스트_식당운영_개발기획서_V1.2.docx` (2026-11-01): 운영 규칙과 수치. 원본은 보존한다.
 - [12-CAMPING_RESTAURANT_DESIGN.md](12-CAMPING_RESTAURANT_DESIGN.md), [10-GAMEPLAY_CONTRACT.md](10-GAMEPLAY_CONTRACT.md), [11-STATE_COMMAND_CONTRACT.md](11-STATE_COMMAND_CONTRACT.md), [00_PROJECT_RULES.md](00_PROJECT_RULES.md)
 
