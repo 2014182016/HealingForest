@@ -1,8 +1,8 @@
 # 내 식당 최초 생성·복원 연결
 
-**Version:** 1.1 / 2026-10-26 (KST)
+**Version:** 1.2 / 2026-11-01 (KST)
 
-**현재 상태:** 초기 생성·복원 코드, Scene 배선, 상태 UI 완료. 격리 테스트 32/32 통과. 사용자가 `healingforest` 이름으로 등록을 진행한 뒤 Project ID 연결을 확인했다. 실제 저장 서버에 식당·개인 초기 기록을 각각 생성했고, Play를 종료한 뒤 신규 생성을 끈 새 실행에서 같은 계정의 두 기록이 쓰기 요청 없이 복원됐다. 실제 다른 계정·모바일 2대·친구 방문·잔액/재고 변경 저장은 아직 미검증/미구현이다.
+**현재 상태:** 초기 생성·복원 코드, Scene 배선, 상태 UI 완료. 격리 테스트 32/32 통과. 사용자가 `healingforest` 이름으로 등록을 진행한 뒤 Project ID 연결을 확인했다. 실제 저장 서버에 식당·개인 초기 기록을 각각 생성했고, Play를 종료한 뒤 신규 생성을 끈 새 실행에서 같은 계정의 두 기록이 쓰기 요청 없이 복원됐다. 실제 다른 계정·모바일 2대·친구 방문·재고 변경 저장은 미구현이다. 식당 매출 잔액 갱신은 2026-11-01에 추가했다(7절).
 
 ## 1. 범위와 구조
 
@@ -11,11 +11,11 @@
 | 자체 파일 | 역할과 위치 |
 |---|---|
 | CRProfileRecords.lua | CR_Server. 인증된 Player.userId를 문자열로 보존하고 계정 키·초기 기록·소유자·schemaVersion·금액 형식을 검증 |
-| CRProfileGateway.lua | CR_Server. 제공 LoadData를 재사용하고 명시적 없음 판별·최초 SetAsync 결과 검증을 보강 |
-| CRProfileRepository.lua | CR_Server. 식당 → 개인 순서로 로드/최초 생성, 둘 모두 유효해야 Ready. 부분 저장 복구·계정별 진행 중 요청·시간 초과·이탈 정리 |
-| CRServerBootstrap.lua | 인증 callerPlayer에서 계정 결정, 서비스·팩토리 조립, 접속자에게만 결과 전송, 본인 로드 결과를 서버 메모리에 보관 |
+| CRProfileGateway.lua | CR_Server. 제공 LoadData를 재사용하고 명시적 없음 판별·최초 SetAsync 결과 검증을 보강 · 식당 장부 갱신 Update(실제 SetAsync 반환 확인) |
+| CRProfileRepository.lua | CR_Server. 식당 → 개인 순서로 로드/최초 생성, 둘 모두 유효해야 Ready. 부분 저장 복구·계정별 진행 중 요청·시간 초과·이탈 정리 · SaveRestaurant(version+1, Busy, 미확인 시 1회 재전송) |
+| CRServerBootstrap.lua | 인증 callerPlayer에서 계정 결정, 서비스·팩토리 조립, 접속자에게만 결과 전송, 본인 로드 결과를 서버 메모리에 보관 · 같은 서버 전용 SaveOwnRestaurant |
 | CRClientBootstrap.lua | 자동 첫 조회·수동 다시 불러오기, 로딩/생성/복원/오류/결과 미확인 표시, 이전 요청 결과 무시 |
-| CRPersistenceTests.lua | Scene에 연결하지 않는 격리 테스트 32건. 실제 플랫폼 테스트가 아님 |
+| CRPersistenceTests.lua | Scene에 연결하지 않는 격리 테스트 40건(2026-11-01). 실제 플랫폼 테스트가 아님 |
 
 경로: `Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/`. 기존 CRServicePorts의 다른 서비스는 미구현 상태를 유지한다. `GetOwnProfile(player)`는 같은 서버의 후속 기능을 위한 조회이며 RPC로 등록하지 않았다. 입장 확정·친구 방문·영업을 자동 시작하지 않는다.
 
@@ -32,7 +32,7 @@
 - 제공 SaveData는 실제 반환값 대신 요청 JSON을 콜백에 돌려준다. 초기 생성은 공식 SetAsync를 직접 호출해 code=1과 실제 반환 payload 일치를 검사한다. 제공 원본은 유지한다.
 - 식당 저장 후 개인 저장 실패 시 Ready로 표시하지 않는다. 재시도는 먼저 읽어서 이미 저장된 식당을 유지하고 없는 개인 기록만 생성한다.
 - 결과 중복은 한 번만 처리한다. 이탈·종료 뒤 콜백을 무시하고, 30초 미확인 결과는 Unknown으로 처리한다. 이미 보낸 원격 쓰기가 취소됐다고 주장하지 않는다. 자동 쓰기 재시도는 없다.
-- 두 저장소 생성은 원자적 트랜잭션이 아니다. DataStore의 같은 ref 요청 순서는 여러 서버 간 배타 잠금이 아니다. CAS/조건부 갱신을 확인하지 못했으므로 **기존 잔액·재고 갱신, 정산, 교환 API는 제공하지 않는다.** GetAsync의 캐시와 다중 서버를 고려하면 precheck는 일반적인 overwrite 방지 잠금으로 사용할 수 없다. 현재 초기화 전용 범위를 넘어설 때 작성자 단일화·일관성 설계가 선행되어야 한다.
+- 두 저장소 생성은 원자적 트랜잭션이 아니다. DataStore의 같은 ref 요청 순서는 여러 서버 간 배타 잠금이 아니다. CAS/조건부 갱신을 확인하지 못했다. GetAsync의 캐시와 다중 서버를 고려하면 precheck는 일반적인 overwrite 방지 잠금으로 사용할 수 없다. 식당 매출 잔액 갱신(7절)은 **주인 서버 1곳이 유일한 작성자**라는 전제로만 제공한다. 개인 지갑·재고·정산·교환 갱신 API는 여전히 없다.
 
 ## 3. Scene·UI·RPC 연결
 
@@ -74,10 +74,35 @@ python Assets/Vulcanus/MyAssets/Script/Tests/run_foundation_tests.py --source-js
 
 1. 실제 다른 계정에서도 자기 기록만 보이는지 검증한다. 격리 테스트의 두 계정은 실제 온라인 두 계정 테스트를 대신하지 않는다.
 2. 주인 캠핑장 접속·친구 방문과 관리 권한을 구현하고, 초기 단계에 모바일 2대·앱 중단·재입장·주인 이탈을 검증한다. 현재 지원 여부는 미확인이다.
-3. 재료·매출·협동 보상 변경 저장 전에 작성자 단일화·동시 갱신·중복 반영·부분 실패 복구를 확정한다. 초기 프로필의 생성·복원 성공을 경제 시스템 저장 완료로 해석하지 않는다.
+3. 재료·협동 보상 변경 저장 전에 동시 갱신·중복 반영·부분 실패 복구를 확정한다. 식당 매출 잔액은 단일 작성자 전제로 7절에서 연결했으며, 친구 방문(다중 서버) 단계에서 작성자 단일화를 다시 검증한다.
 
 ## 6. 공식 근거·제공 활용
 
 공식 문서는 2026-10-26 `zammy_docs`로 본문을 확인했다. [DataStore](https://developers-v2.gate8.com/en/01-editor/06-api-reference/DataType/DataStore), [GetAsync](https://developers-v2.gate8.com/en/01-editor/06-api-reference/DataType/DataStore/Method/GetAsync), [SetAsync](https://developers-v2.gate8.com/en/01-editor/06-api-reference/DataType/DataStore/Method/SetAsync), [저장 실습](https://developers-v2.gate8.com/en/01-editor/05-tutorials/08-save-data), [실패 진단](https://developers-v2.gate8.com/en/01-editor/07-troubleshooting/06-data-not-saved), [Inspector 선언](https://developers-v2.gate8.com/en/01-editor/04-lua/05-inspector-variables).
 
 제공 LoadData·UI·이벤트·ScriptObject·RPC의 실제 역할, 원본/자체 확장 구분, 창의적 활용과 미검증 범위는 [13번 USE-002·004·005](13-ZAMMYSMITH_RESOURCE_USAGE.md)에 같은 작업에서 갱신했다.
+
+## 7. 식당 돈 장부 통합 (2026-11-01)
+
+결정: 16번 0.4 — 식당 돈의 정본은 `cr_restaurant_v1/restaurant_<userId>`의 salesBalance 하나다. `cr_solo_v2/owner_<userId>` 세션 스냅샷은 진행 중 작업 복구용이며 돈을 기록하지 않는다.
+
+변경 전(source-observed): 세션 저장이 `metadata.coins`(서빙 +, 테이블 구매 −)를 3초 디바운스 SetAsync로 기록했고, `cr_restaurant_v1`은 최초 생성 1회만 써서 salesBalance가 항상 0이었다. 두 값 사이 동기화는 없었다.
+
+| 파일 | 변경 |
+|---|---|
+| CRProfileGateway.lua | `Update(store,key,record)`: 공식 SetAsync, code=1과 실제 반환 payload 일치 시 Saved. 그 외 Unknown |
+| CRProfileRepository.lua | OpenOwn 완료 시 식당 기록 보관. `SaveRestaurant(uid,{salesBalance,dayIndex,ledgerMigrated})`: 마지막 확인 기록 복사 → version+1 → Validate → Update. 동시 요청 Busy, 이탈 시 정리. 결과 미확인(Unknown, 30초 타임아웃 포함)이면 5초 뒤 같은 레코드·같은 version을 1회 재전송. 첫 시도의 늦은 성공은 완료로 받고 늦은 실패는 무시. 결과에 attempts 포함 |
+| CRServerBootstrap.lua | `SaveOwnRestaurant(player,changes,done)`(같은 서버 전용, RPC 아님). 성공 시 보관 프로필 갱신. GetFoundationStatus.mutablePersistenceEnabled는 repository 준비 여부 |
+| CRCampingSession.lua | `SetBalance(n)` 추가. Export가 coins를 빼고, Restore는 기록의 coins를 무시하고 현재 장부 값을 유지. 스키마 v2 유지(이전 기록 읽힘) |
+| CRGameplayServer.lua | 세션 시작 시 salesBalance로 SetBalance. 저장 1회 = cr_solo_v2 확인 → 잔액·날짜가 바뀌었으면 SaveOwnRestaurant. 둘 다 확인돼야 `[CRCAMP_SAVE] CONFIRMED day=… balance=…`. 실패 시 `[CRCAMP_SAVE] FAILED day=… balance=… reason=…`(재시도 성공 시 `LEDGER_RETRY_OK`). 장부 쓰기 중에는 자체 30초 타임아웃을 멈춘다. `SESSION_READY`에 `ledgerDay`/`snapshotDay` 표시 |
+
+쓰기 순서 근거: 세션 확인 뒤 장부를 쓰므로 중간 실패 시 최대 디바운스 1회분 매출이 빠질 수 있지만, 같은 주문 대금이 두 번 들어가는 일은 없다. 재전송은 같은 전체 레코드이므로 먼저 보낸 쓰기가 반영됐어도 두 번 적용되지 않는다. 최종 실패 후에는 persistence=Unknown이 되어 그 실행 동안 자동 저장이 멈춘다(기존 동작 유지).
+
+1회 마이그레이션: 로드 시 식당 기록에 `ledgerMigrated`가 없으면 cr_solo_v2 기록의 정수 coins(≥0)와 day(≥1)를 salesBalance·dayIndex로 옮기고 `ledgerMigrated="cr_solo_v2"`를 함께 쓴다(기록이 없으면 현재 값 유지 + 표시만). 성공 로그 `[CRCAMP_SAVE] LEDGER_MIGRATED`. 실패 시 세션을 시작하지 않고 SAVE_LOAD_FAILED를 돌려준다. 이후 cr_solo_v2에 남은 coins는 읽지 않는다.
+
+검증:
+- 격리 Lua 5.3(tolua): CRPersistenceTests **40/40**(장부 갱신·version·새 repository 복원, 미로드/음수·소수 거부, 미확인 후 재전송·Busy, 두 번째도 미확인이면 Unknown·version 유지, 타임아웃 재시도 후 늦은 응답 무시, 첫 시도 늦은 성공으로 완료, 이탈 후 무시, raw Update echo·중복 콜백·잘못된 키). CRCampingTests **50/50**(스냅샷에 coins 없음·Restore가 장부 값 유지, SetBalance 거부 포함). 결과: [output/camping-ledger](../output/camping-ledger/). 소스 묶음은 `output/camping-ledger/build_sources.py`가 패치 파일의 SHA-256을 MCP contentHash와 대조한 뒤 만든다.
+- lua.check_syntax: 변경 7개 파일 isValid=true(동적 전역 등 기존 유형 경고만).
+- 에디터 Play(server_with_client, 사용자 수동 플레이 포함): 첫 행동 뒤 `CONFIRMED day=3 balance=321`, 판매 3건 321→371→399→449 CONFIRMED, Stop→Play 후 `balance=449` 유지. 다음 날 전환 저장 1회는 장부 쓰기가 확인되지 않아(`ledgerDay=3 snapshotDay=4`, 원인 미확인·당시 로그 소실) 진단 로그와 1회 재시도를 추가했다. 이후 플레이 뒤 재시작에서 `SESSION_READY restored=true ok=true balance=491.0 ledgerDay=4.0 snapshotDay=4.0` — 판매와 날짜가 모두 cr_restaurant_v1에 저장됐다. Console Warning/Error 0. 재시도가 실제로 발동했는지는 로그가 남지 않아 미확인.
+
+미확인: 다중 서버·다중 기기 동시 쓰기, 동일 키 연속 쓰기 제한(공식 문서에 없음), DataStore 수명·한도(16번 16.3), 모바일 앱 재입장, 주인 이탈 중 쓰기 결과.

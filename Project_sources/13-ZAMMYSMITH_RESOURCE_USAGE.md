@@ -280,6 +280,7 @@
 | 2026-10-26 | 사용자 평가 기준에 따라 활용 기록 신설. 실제 적용 기록 양식과 검증 상태를 정의하고, 직전 검토의 후보 12건을 분리 등록. 리소스 도입·코드·Scene 변경 없음. |
 | 2026-10-26 | 새 CampingRestaurant Scene의 InventoryManager·Data store Manager·기본 UI·공식 Lua 기반 활용 USE-001~004 등록. 실제 배치·참조 및 격리 테스트와 미구현 플레이를 구분. 로컬 암살 기능 복원은 14번 문서에 기록. |
 | 2026-10-26 | 리소스 중심 배치 후보 18종과 Palette의 같은 파일명 후보 7종 확인, 구역별 배치안 기록. 사용자 요청으로 실행 중 테스트 유지. 가져오기·Scene 배치·저장 미수행. |
+| 2026-11-01 | USE-015에 식당 돈 장부 통합 추가: cr_restaurant_v1 갱신에 공식 SetAsync 재사용, 미확인 시 1회 재전송, cr_solo_v2에서 coins 제거, 1회 마이그레이션. 격리 테스트 40·50건 통과, 에디터 재시작 후 잔액·날짜 유지 확인(15번 7절). |
 | 2026-10-26 | USE-002·004·005에 DataStore 초기 생성·계정별 RPC·제공 UI 성공 안내 적용. 등록 전 403 이력과 격리 테스트 32건 보존. 사용자의 healingforest 등록 후 실제 두 기록 생성·새 실행 읽기 전용 복원·상단 UI 표시 확인, 제공 원본과 자체 확장 및 모바일/협동 미검증 범위 구분. |
 
 ## 9. 싱글플레이 하루 흐름 확장 — 2026-10-27
@@ -301,11 +302,12 @@
 ### USE-015 — 공식 DataStore로 저장하는 개인 싱글플레이 상태
 
 - 제공 API: DataStoreService.GetDataStore, DataStore.GetAsync/SetAsync, ScriptObject.CallServer/CallOwner. 사용자 연결 정보는 기존 CRServerBootstrap/GetOwnProfile에서 얻는다. 임의의 외부 API·키·인증 정보를 만들지 않았다.
-- 자체 구현: cr_solo_v2 저장소의 owner_<인증 사용자 ID> 키에 JSON 문자열로 저장. 기존 cr_restaurant_v1/cr_player_v1 기록은 마이그레이션하거나 덮어쓰지 않는다.
+- 자체 구현: cr_solo_v2 저장소의 owner_<인증 사용자 ID> 키에 JSON 문자열로 저장. 기존 cr_restaurant_v1/cr_player_v1 기록은 마이그레이션하거나 덮어쓰지 않는다(2026-11-01 장부 통합 전까지).
 - 범위: 날짜·재화·가방/보관함·채집 진행·조리 단계/점수·음식/주문·배치·친밀도·집계·지급 표시. 조작 후 자동 저장과 수동 저장. 쓰는 동안 플레이는 계속되며 이후 변경은 다음 저장으로 연결한다.
 - 보장/경계: 실제 SetAsync 성공 코드와 반환 payload 일치를 확인한 후 저장 완료로 표시. 명시적 데이터 없음 코드만 새 게임을 만들며 손상/권한/연결 오류는 초기화하지 않는다. 시간 초과나 결과 미확인 상태는 자동 중복 재시도하지 않는다. 단일 소유자/단일 플레이 서버 범위이며 다중 기기 동시 쓰기 CAS는 공식 연결 확인이 없어 구현하지 않았다.
 - 실행 확인: 실제 로컬 server_with_client Test Play에서 v2 최초 저장 CONFIRMED, 별도 재실행 SESSION_READY restored=true와 HUD 복원 완료를 확인. Console Lua Error 0. Round_Bush_S/Oak_Barrel의 기존 convex mesh 한도 경고 2개는 남아 있다.
 - 실행 위치: Assets/Vulcanus/MyAssets/Scenes/CampingRestaurant.unity. Room은 FreeEntry, maxPlayers=1. Lua 테스트는 run_foundation_tests.py에 MCP read-back source JSON과 프로젝트 tolua.dll을 지정한다. 에디터 실행 확인은 모바일 배포·실기기 검증과 같지 않다.
+- 2026-11-01 장부 통합(16번 0.4): 식당 돈은 `cr_restaurant_v1`의 salesBalance 하나에만 쓴다. cr_solo_v2 스냅샷은 coins를 빼고 작업만 저장한다. 공식 `SetAsync`를 자체 `CRProfileGateway.Update`에서 식당 기록 갱신에도 쓰며 최초 생성과 같은 방식(code=1 + 실제 반환 payload 일치)으로 확인하고, 미확인 결과는 같은 레코드로 1회 재전송한다. 기존 cr_solo_v2 coins는 `ledgerMigrated`로 1회 이관. 제공 DataStoreManager 원본은 수정하지 않았다. 다중 서버 동시 쓰기 보호는 없음(미확인). 상세는 15번 7절.
 
 
 ### 2026-10-27 최종 통합 검증 갱신

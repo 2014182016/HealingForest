@@ -6,7 +6,8 @@ function this.GetClassName() return "CRProfileGateway" end
 
 -- Reuses the supplied device for table loads. Ambiguous missing data is checked with raw GetAsync.
 -- Initial writes inspect the real SetAsync response; the supplied SaveData echoes its request JSON.
--- This adapter never updates or deletes an existing record. Multi-server mutable writes are unsupported.
+-- Update replaces a record only for the single owner-side ledger writer; it never deletes.
+-- Multi-server concurrent writes remain unsupported and unverified.
 ---@param d table device, getStore, encode, trace (optional)
 ---@return table
 function this.Create(d)
@@ -100,6 +101,38 @@ function this.Create(d)
             end)
         end)
         if not invoked then finish({status="Error",reason="READ_EXCEPTION"}) end
+    end
+    -- Restaurant ledger update. The caller owns the single writer and the next version;
+    -- success requires the real SetAsync echo, exactly like CreateMissing.
+    ---@param storeName string
+    ---@param key string
+    ---@param record table Complete validated record
+    ---@param current function
+    ---@param done function
+    function api.Update(storeName,key,record,current,done)
+        local finish=once(current,done)
+        if not validKey(storeName) or not validKey(key) or type(record)~="table" then
+            finish({status="Error",reason="INVALID_UPDATE"});return
+        end
+        local store=d.getStore(storeName)
+        if not store then finish({status="Error",reason="STORE_NOT_READY"});return end
+        local encoded,payload=pcall(d.encode,record)
+        if not encoded or type(payload)~="string" then finish({status="Error",reason="ENCODE_FAILED"});return end
+        trace("UPDATE_REQUEST",storeName,key)
+        local writeHandled=false
+        local sent=pcall(function()
+            store:SetAsync(key,payload,function(writeCode,_writeMessage,writtenValue)
+                if writeHandled or not current() then return end
+                writeHandled=true
+                if writeCode==1 and writtenValue==payload then
+                    trace("UPDATE_CONFIRMED",storeName,key)
+                    finish({status="Saved",record=record})
+                else
+                    finish({status="Unknown",reason="WRITE_NOT_CONFIRMED",code=writeCode})
+                end
+            end)
+        end)
+        if not sent then finish({status="Unknown",reason="WRITE_EXCEPTION"}) end
     end
     return api
 end

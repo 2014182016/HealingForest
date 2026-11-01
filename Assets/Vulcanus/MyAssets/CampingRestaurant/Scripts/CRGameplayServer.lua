@@ -26,6 +26,10 @@ local json,session,owner,config
 local elapsed,pulse=0,0
 local alive=true
 local saveStore,saveKey,loadPending,writePending,loaded,dirty,saveAt,dirtySince
+-- Money ledger: cr_restaurant_v1 salesBalance is the only record of restaurant money (GDD V4 0.4).
+-- cr_solo_v2 holds in-progress work only. ledger is the last confirmed restaurant balance/day.
+-- ledgerWaiting: the repository owns ledger write timeouts and its single retry, so the local timeout pauses.
+local ledger,ledgerPlayer,ledgerWaiting
 local persistence={status="Loading"}
 local saveGeneration=0
 local budgets={}
@@ -43,7 +47,7 @@ local function canReach(uid,key,range)
     end
     return false,"CHARACTER_NOT_READY"
 end
-local function initialize(player,profile,record)
+local function initialize(player,restaurant,record)
     local d={}
     for _,name in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do
         local ref=this[name.."Factory"];local f=ref and ref:GetLua()
@@ -62,10 +66,13 @@ local function initialize(player,profile,record)
     end
     owner=tostring(player.userId)
     session=this.CRCampingSessionFactory:GetLua().Create(d)
-    local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,profile.Restaurant.dayIndex)
+    local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,restaurant.dayIndex)
     if ok and record then ok,why=session.Restore(record,owner) end
-    if not ok then session=nil end
-    this.scriptObject:Log("[CRCAMP] SESSION_READY restored="..tostring(record~=nil).." ok="..tostring(ok))
+    if ok then ok,why=session.SetBalance(restaurant.salesBalance) end
+    if ok then ledger={salesBalance=restaurant.salesBalance,dayIndex=restaurant.dayIndex} else session=nil end
+    local snapshotDay=record and type(record.state)=="table" and type(record.state.metadata)=="table" and record.state.metadata.day or nil
+    this.scriptObject:Log("[CRCAMP] SESSION_READY restored="..tostring(record~=nil).." ok="..tostring(ok).." balance="..tostring(restaurant.salesBalance)..
+        " ledgerDay="..tostring(restaurant.dayIndex).." snapshotDay="..tostring(snapshotDay))
     return ok,why
 end
 local function reply(player,result)
@@ -73,20 +80,41 @@ local function reply(player,result)
         this.scriptObject:CallOwner(this.Client,player.id,"Snapshot",json.encode((function() local s=session and session.Read() or {};s.persistence=persistence;s.config=config;return s end)()),json.encode(result or {}))
     end
 end
+-- One save = work snapshot to cr_solo_v2, then (only after it is confirmed) the changed balance/day to
+-- cr_restaurant_v1. A failure between the two can lose one debounce of sales but never pays twice.
 local function requestSave(player)
-    if writePending or not session or not saveStore or not loaded or persistence.status=="Unknown" then return false end
+    local who=player or ledgerPlayer
+    if writePending or not session or not saveStore or not loaded or not ledger or not who or persistence.status=="Unknown" then return false end
+    local m=session.Read().metadata;local balance,day=m.coins,m.day
     local record=session.Export();local payload=json.encode(record)
     saveGeneration=saveGeneration+1;local generation=saveGeneration
     writePending=true;dirty=false;dirtySince=nil;persistence={status="Saving",revision=record.state.revision};saveAt=elapsed
+    local function settle(ok,reason)
+        writePending=false
+        if ok then
+            persistence={status=dirty and "Unsaved" or "Saved",revision=record.state.revision}
+            this.scriptObject:Log("[CRCAMP_SAVE] CONFIRMED day="..day.." balance="..ledger.salesBalance)
+        else
+            persistence={status="Unknown",reason=reason}
+            this.scriptObject:Log("[CRCAMP_SAVE] FAILED day="..tostring(day).." balance="..tostring(balance).." reason="..tostring(reason))
+        end
+        if player then reply(player) end
+    end
     local handled=false
     saveStore:SetAsync(saveKey,payload,function(code,message,value)
         if not alive or handled or generation~=saveGeneration then return end
-        handled=true;writePending=false
-        if code==1 and value==payload then
-            persistence={status=dirty and "Unsaved" or "Saved",revision=record.state.revision}
-            this.scriptObject:Log("[CRCAMP_SAVE] CONFIRMED day="..record.state.metadata.day.." coins="..record.state.metadata.coins)
-        else persistence={status="Unknown",reason=tostring(code).." "..tostring(message)} end
-        if player then reply(player) end
+        handled=true
+        if code~=1 or value~=payload then settle(false,tostring(code).." "..tostring(message));return end
+        if balance==ledger.salesBalance and day==ledger.dayIndex then settle(true);return end
+        ledgerWaiting=true
+        this.Profile:GetLua().SaveOwnRestaurant(who,{salesBalance=balance,dayIndex=day},function(result)
+            ledgerWaiting=false
+            if not alive or generation~=saveGeneration then return end
+            if result.status~="Saved" then settle(false,"LEDGER_"..tostring(result.reason).." attempts="..tostring(result.attempts));return end
+            if (result.attempts or 1)>1 then this.scriptObject:Log("[CRCAMP_SAVE] LEDGER_RETRY_OK attempts="..tostring(result.attempts)) end
+            ledger={salesBalance=result.record.salesBalance,dayIndex=result.record.dayIndex}
+            settle(true)
+        end)
     end)
     return true
 end
@@ -115,11 +143,35 @@ function this.Hello()
             elseif tonumber(code)~=110703 and tonumber(code)~=110704 then
                 persistence={status="Error",reason=tostring(code).." "..tostring(message)};reply(p);return
             end
-            local ok,why=initialize(p,profile,record)
-            loaded=ok
-            if ok then persistence={status=record and "Restored" or "New"};dirty=not record;dirtySince=dirty and elapsed or nil
-            else persistence={status="Error",reason=why} end
-            reply(p,{reason=ok and nil or why})
+            local function start(restaurant)
+                local ok,why=initialize(p,restaurant,record)
+                loaded=ok;ledgerPlayer=ok and p or nil
+                if ok then persistence={status=record and "Restored" or "New"};dirty=not record;dirtySince=dirty and elapsed or nil
+                else persistence={status="Error",reason=why} end
+                reply(p,{reason=ok and nil or why})
+            end
+            local restaurant=profile.Restaurant
+            if restaurant.ledgerMigrated~=nil then start(restaurant);return end
+            -- One-time migration: older cr_solo_v2 records carried the money. Move it to the ledger once;
+            -- afterwards the ledgerMigrated mark makes any leftover snapshot coins irrelevant.
+            local legacy=record and type(record.state)=="table" and type(record.state.metadata)=="table" and record.state.metadata or {}
+            local function count(v,min) return type(v)=="number" and v%1==0 and v>=min end
+            local changes={ledgerMigrated="cr_solo_v2",
+                salesBalance=count(legacy.coins,0) and legacy.coins or restaurant.salesBalance,
+                dayIndex=count(legacy.day,1) and legacy.day or restaurant.dayIndex}
+            loadPending=true;saveAt=elapsed
+            ledgerWaiting=true
+            this.Profile:GetLua().SaveOwnRestaurant(p,changes,function(result)
+                ledgerWaiting=false
+                if not alive or generation~=saveGeneration then return end
+                loadPending=false
+                if result.status~="Saved" then
+                    persistence={status=result.status=="Unknown" and "Unknown" or "Error",reason="LEDGER_MIGRATION_"..tostring(result.reason)}
+                    reply(p,{reason="SAVE_LOAD_FAILED"});return
+                end
+                this.scriptObject:Log("[CRCAMP_SAVE] LEDGER_MIGRATED balance="..result.record.salesBalance.." day="..result.record.dayIndex.." legacyCoins="..tostring(legacy.coins))
+                start(result.record)
+            end)
         end)
         return
     end
@@ -159,7 +211,8 @@ end
 function this.OnUpdate(dt)
     elapsed=elapsed+dt;pulse=pulse+dt
     if session and pulse>=.1 then session.Tick(math.min(pulse,.2));pulse=0 end
-    if (loadPending or writePending) and elapsed-(saveAt or elapsed)>30 then
+    if (loadPending or writePending) and not ledgerWaiting and elapsed-(saveAt or elapsed)>30 then
+        this.scriptObject:Log("[CRCAMP_SAVE] FAILED reason=TIMEOUT load="..tostring(loadPending==true).." write="..tostring(writePending==true))
         persistence={status="Unknown",reason="TIMEOUT"};loadPending=false;writePending=false;saveGeneration=saveGeneration+1
     end
     -- Export is a StateStore copy. Play continues while one write is in flight.

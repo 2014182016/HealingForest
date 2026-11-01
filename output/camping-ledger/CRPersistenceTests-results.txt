@@ -1,0 +1,43 @@
+Isolated runtime: Lua 5.3
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS int64 account key is preserved
+PASS identity uses authenticated account not connection id
+PASS first create and fresh repository read-only restore
+PASS two accounts have separate restaurant and personal records
+PASS existing wallet and sales are restored without writes
+PASS partial save recovers missing half without reset
+PASS reject owner without replacing stored data
+PASS reject schema without replacing stored data
+PASS reject balance without replacing stored data
+PASS read-only missing record never initializes
+PASS pending same-account request is busy
+PASS leave ignores late reads before any write
+PASS dispose ignores late reads before any write
+PASS timeout ignores late reads before any write
+PASS only explicit absent code 110703 permits initialization
+PASS only explicit absent code 110704 permits initialization
+PASS existing ambiguous  is never overwritten
+PASS existing ambiguous invalid-json is never overwritten
+PASS existing ambiguous false is never overwritten
+PASS existing ambiguous 0 is never overwritten
+PASS success code without value is not absence
+PASS read failure never writes
+PASS device not ready is explicit error
+PASS write must return actual matching payload
+PASS duplicate callbacks create and complete once
+PASS record appearing before create is read without overwrite
+PASS cancelled precheck cannot start write
+PASS invalid datastore key cannot reach backend
+PASS ledger update bumps version and fresh restore reads it
+PASS ledger update needs a restored record and a valid balance
+PASS unconfirmed ledger write is resent once with the same record
+PASS second unconfirmed ledger write reports Unknown and keeps the version
+PASS timeout retries once, then late results are ignored
+PASS late success of the first attempt completes the write without a resend
+PASS leave ends a pending ledger write and ignores the late result
+PASS raw ledger update confirms echo without a create precheck
+PASS RPC rejects absent authenticated caller
+PASS RPC restores authenticated profile and replies only to requester
+PASS leaving clears restored server state
+PASS connection reused by another account receives no old response
+RESULT 40 passed, 0 failed

@@ -1,4 +1,4 @@
--- Own-account initialization and restore. No mutable economy or visitor operations.
+-- Own-account initialization, restore, and the owner's restaurant ledger update. No visitor operations.
 ---@class CRServerBootstrap: MetaTables
 ---@type CRServerBootstrap: MetaTables
 local this = __CREATOR__.new()
@@ -154,5 +154,20 @@ end
 
 function this.GetFoundationStatus()
     return {state="OwnProfileInitialization", persistenceConfigured=repository~=nil,
-        mutablePersistenceEnabled=false, networkGameplayEnabled=false, rewardsEnabled=false}
+        mutablePersistenceEnabled=repository~=nil, networkGameplayEnabled=false, rewardsEnabled=false}
+end
+
+-- Same-server consumers only. Writes the caller's own restaurant ledger from the last confirmed record.
+---@param player sg.Player
+---@param changes table Optional salesBalance, dayIndex, ledgerMigrated
+---@param done function
+---@return boolean
+function this.SaveOwnRestaurant(player, changes, done)
+    local profile = this.GetOwnProfile(player)
+    if not profile or not repository then done({status="Error", reason="PROFILE_NOT_READY"}); return false end
+    local connectionId = player.id
+    return repository.SaveRestaurant(profile.userId, changes, function(result)
+        if result.status == "Saved" and alive and profiles[connectionId] == profile then profile.Restaurant = result.record end
+        done(result)
+    end)
 end

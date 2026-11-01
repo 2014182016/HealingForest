@@ -1,5 +1,7 @@
 -- Server-owned solo day loop built on the existing cooking value objects and atomic ServingService.
 -- Version 2 solo state. Persistence transport is separate; Export/Restore use one owner snapshot.
+-- Money is not part of the snapshot: metadata.coins is a working copy of the restaurant ledger
+-- (cr_restaurant_v1 salesBalance), seeded by SetBalance and never exported or restored.
 ---@class CRCampingSession: MetaTables
 ---@type CRCampingSession: MetaTables
 local this = __CREATOR__.new()
@@ -78,6 +80,10 @@ function this.Create(d)
         end)
     end
     function api.Read() return store.Read() end
+    function api.SetBalance(balance)
+        if not rules.Integer(balance) or balance<0 then return false,"INVALID_BALANCE" end
+        return store.Commit(nil,function(s) s.metadata.coins=balance;return true end)
+    end
     local function reachable(pid,key)
         return d.WorldAdapter.CanReach(pid,key,2.8)
     end
@@ -555,22 +561,23 @@ function this.Create(d)
         end)
     end
     function api.Export()
-        local s=store.Read();s.metadata.nextSerial=serial
+        local s=store.Read();s.metadata.nextSerial=serial;s.metadata.coins=nil
         return {schemaVersion=2,ownerId=s.metadata.ownerId,state=s,serial=serial,now=now}
     end
     function api.Restore(record,uid)
         if type(record)~="table" or record.schemaVersion~=2 or record.ownerId~=uid or type(record.state)~="table" then return false,"INVALID_SAVE" end
         local saved=record.state;local m=saved.metadata;local p=saved.participants and saved.participants[uid]
-        if not m or m.ownerId~=uid or not p or not rules.Integer(m.day) or m.day<1 or not rules.Integer(m.coins) then return false,"INVALID_SAVE" end
+        if not m or m.ownerId~=uid or not p or not rules.Integer(m.day) or m.day<1 then return false,"INVALID_SAVE" end
         for _,bag in ipairs({p.bag,m.bin,m.reserved}) do
             if type(bag)~="table" then return false,"INVALID_SAVE" end
             for key in pairs(cfg.items) do if not rules.Integer(bag[key]) then return false,"INVALID_SAVE" end end
         end
         if not rules.Integer(record.serial) or not rules.Finite(record.now) then return false,"INVALID_SAVE" end
         local ok,why=store.Commit(nil,function(s)
-            local currentId=s.sessionId
+            -- Legacy v2 records may still carry coins; the current ledger copy always wins.
+            local currentId,balance=s.sessionId,s.metadata and s.metadata.coins or 0
             for key,value in pairs(saved) do if key~="sessionId" and key~="revision" then s[key]=d.FrameworkSupport.Copy(value) end end
-            s.sessionId=currentId;s.epoch=(saved.epoch or 0)+1
+            s.sessionId=currentId;s.epoch=(saved.epoch or 0)+1;s.metadata.coins=balance
             for _,w in pairs(s.items) do
                 if w.cut and w.cut.coverage then local normalized={};for bin,n in pairs(w.cut.coverage) do normalized[string.format("%d",tonumber(bin))]=n end;w.cut.coverage=normalized end
             end
@@ -578,8 +585,10 @@ function this.Create(d)
                 release(s,participant);participant.connected=true
                 if participant.slots["1"] then participant.slots[1]=participant.slots["1"];participant.slots["1"]=nil end
             end
-            for _,st in pairs(s.stations) do
+            for key,st in pairs(s.stations) do
                 if st.farm and st.farm.leaves then local normalized={};for i=1,4 do normalized[i]=st.farm.leaves[i] or st.farm.leaves[tostring(i)] or false end;st.farm.leaves=normalized end
+                -- Saves made under an older, larger daily quota keep only what the current quota allows.
+                if cfg.daily[key] and rules.Finite(st.remaining) then st.remaining=math.min(st.remaining,cfg.daily[key]*headcount(s)) end
             end
             return true
         end)

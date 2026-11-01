@@ -39,6 +39,16 @@ function this.Create(_d)
                 if b.data[address] then done({status="Found",record=b.data[address]});return end
                 b.data[address]=value;b.writes=b.writes+1;done({status="Created",record=value})
             end
+            b.updates=0
+            function b.gateway.Update(store,key,value,current,done)
+                if not current() then return end
+                local function complete()
+                    if not current() then return end
+                    if b.failUpdate then done({status="Unknown",reason="TEST_WRITE_LOST"});return end
+                    b.data[store.."/"..key]=value;b.updates=b.updates+1;done({status="Saved",record=value})
+                end
+                if b.holdUpdate then b.held=b.held or {};b.held[#b.held+1]=complete;b.pendingUpdate=complete else complete() end
+            end
             function b.repo() return f.CRProfileRepository.Create({Records=records,Gateway=b.gateway,Stores={Restaurant="r",Player="p"},TimeoutSeconds=3}) end
             return b
         end
@@ -180,6 +190,67 @@ function this.Create(_d)
         test("invalid datastore key cannot reach backend",function()
             local t=raw();t.gateway.Read("r","../bad",t.currentFn,t.done)
             eq(t.result.reason,"INVALID_KEY");eq(t.gets,0)
+        end)
+        -- Restaurant ledger: cr_restaurant_v1 salesBalance is the only money record (GDD V4 0.4).
+        test("ledger update bumps version and fresh restore reads it",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local result
+            repo.SaveRestaurant(actor.userId,{salesBalance=55,dayIndex=3,ledgerMigrated="cr_solo_v2"},function(r)result=r end)
+            eq(result.status,"Saved");eq(result.record.version,2);eq(b.updates,1)
+            local stored=b.data["r/"..keys.Restaurant];eq(stored.salesBalance,55);eq(stored.dayIndex,3);eq(stored.version,2)
+            repo.SaveRestaurant(actor.userId,{salesBalance=60},function(r)result=r end)
+            eq(result.record.version,3);eq(result.record.dayIndex,3);eq(result.record.ledgerMigrated,"cr_solo_v2")
+            b.repo().OpenOwn(actor,false,function(r)result=r end)
+            eq(result.Restaurant.salesBalance,60);eq(result.Restaurant.ledgerMigrated,"cr_solo_v2");eq(b.writes,2)
+        end)
+        test("ledger update needs a restored record and a valid balance",function()
+            local b=backend();local repo=b.repo();local result
+            repo.SaveRestaurant(actor.userId,{salesBalance=5},function(r)result=r end);eq(result.reason,"RESTAURANT_NOT_LOADED")
+            repo.OpenOwn(actor,true,function()end)
+            for _,bad in ipairs({-1,1.5,"9"}) do
+                repo.SaveRestaurant(actor.userId,{salesBalance=bad},function(r)result=r end);eq(result.status,"Error")
+            end
+            repo.SaveRestaurant("987",{salesBalance=5},function(r)result=r end);eq(result.reason,"RESTAURANT_NOT_LOADED")
+            eq(b.updates,0);eq(b.data["r/"..keys.Restaurant].salesBalance,0)
+        end)
+        test("unconfirmed ledger write is resent once with the same record",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local result
+            b.failUpdate=true;repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)result=r end);eq(result,nil)
+            local second;repo.SaveRestaurant(actor.userId,{salesBalance=10},function(r)second=r end);eq(second.status,"Busy")
+            b.failUpdate=false;repo.Tick(4.9);eq(result,nil);repo.Tick(.2)
+            eq(result.status,"Saved");eq(result.attempts,2);eq(result.record.version,2);eq(result.record.salesBalance,9);eq(b.updates,1)
+        end)
+        test("second unconfirmed ledger write reports Unknown and keeps the version",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local result
+            b.failUpdate=true;repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)result=r end);repo.Tick(5)
+            eq(result.status,"Unknown");eq(result.attempts,2);eq(b.updates,0)
+            b.failUpdate=false;repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)result=r end)
+            eq(result.status,"Saved");eq(result.attempts,1);eq(result.record.version,2)
+        end)
+        test("timeout retries once, then late results are ignored",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local calls,result=0
+            b.holdUpdate=true;repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)calls=calls+1;result=r end)
+            repo.Tick(3);eq(calls,0);repo.Tick(5);eq(#b.held,2);repo.Tick(3)
+            eq(calls,1);eq(result.status,"Unknown");eq(result.attempts,2)
+            b.held[2]();b.held[1]();eq(calls,1);eq(b.updates,0)
+        end)
+        test("late success of the first attempt completes the write without a resend",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local calls,result=0
+            b.holdUpdate=true;repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)calls=calls+1;result=r end)
+            repo.Tick(3);b.held[1]();eq(calls,1);eq(result.status,"Saved");eq(b.updates,1)
+            repo.Tick(5);eq(#b.held,1);eq(calls,1)
+        end)
+        test("leave ends a pending ledger write and ignores the late result",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local calls,result=0
+            b.holdUpdate=true;repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)calls=calls+1;result=r end)
+            repo.Leave(7);b.pendingUpdate();repo.Tick(10);eq(b.updates,0);eq(calls,0);eq(#b.held,1)
+            repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)result=r end);eq(result.reason,"RESTAURANT_NOT_LOADED")
+        end)
+        test("raw ledger update confirms echo without a create precheck",function()
+            local t=raw();t.gateway.Update("r","key",{},t.currentFn,t.done)
+            eq(t.result.status,"Saved");eq(t.sets,1);eq(t.gets,0)
+            t=raw({echoFalse=true});t.gateway.Update("r","key",{},t.currentFn,t.done);eq(t.result.reason,"WRITE_NOT_CONFIRMED")
+            t=raw({duplicate=true});t.gateway.Update("r","key",{},t.currentFn,t.done);eq(t.sets,1);eq(t.calls,1)
+            t=raw();t.gateway.Update("r","../bad",{},t.currentFn,t.done);eq(t.result.reason,"INVALID_UPDATE");eq(t.sets,0)
         end)
         -- RPC composition tests use exported source and simulated framework boundaries, not a live backend.
         local function serverHarness()
