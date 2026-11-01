@@ -48,6 +48,7 @@ local sequence,elapsed,poll,lastSample=0,0,0,0
 local workCamera,campCamera,panelImage,dragVisual
 local pointerId,pointerTask
 local cutPoint,cutPreviewId,cutPreviewTask,plateDrag,actionReason,pendingFlow
+local spoonPoint,spoonPreviewId,spoonTask,portionDrag,portionReturn
 local noticeUntil=0
 -- UI-only geometry. Server leaf IDs, quantities and acquisition commands are unchanged.
 local herbStyle={{x=.33,y=.40,w=235,h=290,angle=42},{x=.51,y=.43,w=220,h=285,angle=-27},{x=.60,y=.20,w=220,h=285,angle=-76},{x=.135,y=.59,w=74,h=100,angle=12}}
@@ -113,6 +114,58 @@ local function visible(name,on) if graphics[name] then graphics[name]:SetActive(
 -- Shared panel-space mapping for pointer input and the cut guide.
 local workArea={width=860,height=420,bottom=-220}
 local cutArea={width=760,height=200,bottom=-110}
+-- Panel-space art geometry from ZIP 10/11/12/16/17/18. Game state stays on the server.
+local cookAssets={"CR_CookCutBG","CR_CookGrillBG","CR_CookPlateBG","CR_CookWashBG","CR_CookStirBG","CR_CookPortionBG","CR_CookKnife","CR_CookFish","CR_CookSpatula","CR_CookBrush","CR_CookLadle","CR_CookFill"}
+local cookStyle={cutX={-130,0,130},cutTop=35,cutBottom=-155,
+    wash={{x=-385,y=-25},{x=-320,y=-75},{x=-50,y=-35},{x=55,y=-100},{x=290,y=-20},{x=370,y=-70}},
+    fish={x=-310,y=-105},herb={x=450,y=30},plate={x=205,y=-110},
+    bowls={-105,150,430},bowlY=-137,ladleX=-440,ladleY=-5}
+local cookInput={}
+-- Spatula positions use the same panel pixels for rendering and gesture hit testing.
+local grillDrag={}
+local spatulaStyle={w=420,h=238,x=360,y=-170,headU=.22,headV=.72,handleU=.86,handleV=.20,
+    insertX=210,insertY=-45,insertH=55,minInsertTravel=40,lift=100,liftX=230}
+local function spatulaHome() return spatulaStyle.x+(spatulaStyle.headU-.5)*spatulaStyle.w,spatulaStyle.y+(spatulaStyle.headV-.5)*spatulaStyle.h end
+local function spatulaHit(point)
+    local hx,hy=spatulaHome();local dx,dy=point.x-hx,point.y-hy
+    if (dx/72)^2+(dy/64)^2<=1 then return true end
+    local ex=(spatulaStyle.handleU-spatulaStyle.headU)*spatulaStyle.w
+    local ey=(spatulaStyle.handleV-spatulaStyle.headV)*spatulaStyle.h
+    local t=math.max(0,math.min(1,(dx*ex+dy*ey)/(ex*ex+ey*ey)))
+    return (dx-t*ex)^2+(dy-t*ey)^2<=24^2
+end
+local function cutCoordinates(point,line)
+    return .1+(cookStyle.cutTop-point.y)/(cookStyle.cutTop-cookStyle.cutBottom)*.8,
+        line*.25+(point.x-cookStyle.cutX[line])/(cookStyle.cutTop-cookStyle.cutBottom)*.8
+end
+-- Capture-space anchors measured from the existing Spoon/Bowl captures.
+-- The ladle's round head, not the transparent image center, is the pointer hotspot.
+local spoonStyle={w=330,h=296,angle=0,headX=.25,headY=.75,handleX=.87,handleY=.15}
+local portionStyle={x=.18,y=.7,bowlY=.3,bowls={.4,.62,.84},bowlWidth=220,bowlHeight=230,bowlAnchorY=.69}
+local function workPoint(x,y) return -workArea.width/2+x*workArea.width,workArea.bottom+y*workArea.height end
+local function spoonOffset(u,v)
+    local a=spoonStyle.angle*math.pi/180
+    local x,y=(u-spoonStyle.headX)*spoonStyle.w,(v-spoonStyle.headY)*spoonStyle.h
+    return x*math.cos(a)-y*math.sin(a),x*math.sin(a)+y*math.cos(a)
+end
+local function ladleHit(point)
+    local hx,hy=cookStyle.ladleX,cookStyle.ladleY
+    local dx,dy=point.x-hx,point.y-hy
+    if dx*dx+dy*dy<=42^2 then return true end
+    local ex,ey=spoonOffset(spoonStyle.handleX,spoonStyle.handleY)
+    local t=math.max(0,math.min(1,(dx*ex+dy*ey)/(ex*ex+ey*ey)))
+    return (dx-t*ex)^2+(dy-t*ey)^2<=22^2
+end
+local function portionBowl(point)
+    for i,bx in ipairs(portionStyle.bowls) do
+        local x,y=cookStyle.bowls[i],cookStyle.bowlY
+        if ((point.x-x)/88)^2+((point.y-y)/64)^2<=1 then return i end
+    end
+end
+local function clearSpoon()
+    spoonPoint=nil;spoonPreviewId=nil;spoonTask=nil;portionDrag=nil;portionReturn=nil;cookInput={}
+end
+
 local function mark(name,on,x,y,width)
     local ref=graphics[name];if not ref then return end
     ref:SetActive(on==true)
@@ -134,7 +187,7 @@ local function setPanelMode(open,working)
     -- target, rotation or position here (including resume, finish and close).
     for _,n in ipairs({"CR_Use","CR_Save","CR_Hud","CR_Hint"}) do visible(n,not open) end
     if panelOpen==open then return end
-    panelOpen=open;pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+.4
+    panelOpen=open;clearSpoon();pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+.4
     visible("CR_ModalShade",open)
     if input and input.gate then
         if open then input.gate:BlockAction("CR_PersonalPanel","D-padMove") else input.gate:ClearAllActionsByTag("CR_PersonalPanel") end
@@ -234,7 +287,7 @@ function this.FlowOther()
     elseif modal=="HarvestGate" then harvestGateReason=nil;send("Use",flowTarget)
     elseif modal=="Inventory" then transfer("Withdraw")
     elseif modal=="Counter" then modal="Inventory";mix={Fish=0,Herb=0,Clam=0}
-    elseif modal=="Grill" then send("Alternate","Grill")
+    elseif modal=="Grill" then return -- Flipping requires the spatula gesture.
     elseif modal=="Summary" then modal="Placement";place.index=0
     elseif modal=="Placement" then modal="Summary"
     elseif modal=="Discard" then modal=discardReturn;discardReturn=nil
@@ -245,16 +298,41 @@ function this.AlternateNearest()
 end
 function this.CancelWork()
     if elapsed<transitionUntil then return end
-    pointerId=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;plateDrag=nil;pendingFlow=nil;lastWorkId=nil;modal=nil;flowTarget=nil;send("Cancel")
+    clearSpoon();grillDrag={};pointerId=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;plateDrag=nil;pendingFlow=nil;lastWorkId=nil;modal=nil;flowTarget=nil;send("Cancel")
 end
 function this.SaveGame() local p=player();if p and not p.taskId then send("Save") end end
 function this.DiscardWork()
     local p=player();local w=p and p.workId and state.items[p.workId] or stationFood(flowTarget)
-    if w then discardReturn=modal;modal="Discard" end
+    if w then grillDrag={};discardReturn=modal;modal="Discard" end
 end
 function this.OnInput(action,edge)
     if edge~=sg.ButtonState.Press then return end
     if action=="Interaction" then this.UseNearest() elseif action=="Custom Interaction" then this.AlternateNearest() end
+end
+local function spatulaPointer(p,w,kind,point,pid)
+    if p.taskId or p.slots[1] or w.stage~="Grill" or not w.heating then return end
+    if grillDrag.workId and (grillDrag.workId~=w.id or grillDrag.face~=w.face) then grillDrag={} end
+    if kind=="Press" then
+        if grillDrag.id or grillDrag.pending or elapsed<fx.flipAt+.45 or elapsed<pendingUntil or not spatulaHit(point) then return end
+        local hx,hy=spatulaHome()
+        grillDrag={id=pid,workId=w.id,face=w.face,dx=hx-point.x,dy=hy-point.y,x=hx,y=hy,startX=hx,startY=hy,samples=0}
+        return
+    end
+    if grillDrag.id~=pid then return end
+    local g=grillDrag;g.x=point.x+g.dx;g.y=point.y+g.dy
+    if kind=="Drag" then
+        g.samples=g.samples+1
+        local travel=(g.x-g.startX)^2+(g.y-g.startY)^2
+        if not g.inserted and travel>=spatulaStyle.minInsertTravel^2 and math.abs(g.x)<=spatulaStyle.insertX and math.abs(g.y-spatulaStyle.insertY)<=spatulaStyle.insertH then
+            g.inserted=true;g.insertY=g.y
+        end
+    end
+    if kind=="Release" then
+        -- Release is required: one held gesture can never flip multiple times.
+        local valid=g.inserted and g.samples>=2 and g.y-g.insertY>=spatulaStyle.lift and math.abs(g.x)<=spatulaStyle.liftX and g.y<235
+        g.id=nil;g.returnAt=elapsed
+        if valid then g.pending=send("Alternate","Grill",{workId=g.workId,expectedFace=g.face}) end
+    end
 end
 local gestureSamples=0
 function this.OnPointer(action,edge,position,pid)
@@ -270,20 +348,86 @@ function this.OnPointer(action,edge,position,pid)
         if (kind=="Press" or kind=="Drag") and x>=0 and x<=1 and y>=0 and y<=1 then place.x=math.floor((-10+x*15)*2+.5)/2;place.z=math.floor((-9+y*14)*2+.5)/2 end
         return
     end
+    if modal=="Grill" and p then
+        local grilled=stationFood("Grill")
+        if grilled then spatulaPointer(p,grilled,kind,point,pid) end
+        return
+    end
     if modal=="Discard" or not p or not p.taskId or (not w and not p.farming) then return end
-    -- Track the knife independently of scoring. Pressing the visible handle or
-    -- board outside the narrow cut area must still move the tool under the cursor.
-    -- Keep the release position instead of snapping back to the line start.
-    if w and w.stage=="Cut" then
-        if cutPreviewTask~=p.taskId then cutPoint=nil;cutPreviewId=nil;cutPreviewTask=p.taskId end
+    if w and (w.stage=="Portion" or w.stage=="Soup" or w.stage=="Wash") then
+        local token=tostring(p.taskId)..":"..w.stage
+        if spoonTask~=token then clearSpoon();spoonTask=token;pointerId=nil;pointerTask=p.taskId end
+        if w.stage=="Portion" then
+            -- Use the displayed head/handle for pickup and the displayed bowl openings for drop.
+            -- Server Pointer still owns the liquid amount and the one-time release.
+            if kind=="Press" then
+                if portionDrag or portionReturn or w.liquid<=.001 or not ladleHit(point) then return end
+                portionDrag=pid;pointerId=pid;pointerTask=p.taskId
+                spoonPoint={x=point.x,y=point.y};gestureSamples=0
+                send("Pointer",nil,{workId=w.id,taskId=p.taskId,x=.18,y=.7,edge="Press"})
+            elseif portionDrag~=pid then return
+            else spoonPoint={x=point.x,y=point.y} end
+            if kind=="Drag" then gestureSamples=gestureSamples+1 end
+            if kind=="Release" then
+                local bowl=portionBowl(point)
+                send("Pointer",nil,{workId=w.id,taskId=p.taskId,x=bowl and portionStyle.bowls[bowl] or 0,y=bowl and .3 or 0,edge="Release"})
+                this.scriptObject:Log(string.format("[CR_PORTION_INPUT] samples=%d bowl=%s",gestureSamples,tostring(bowl)))
+                portionReturn={x=point.x,y=point.y,at=elapsed};portionDrag=nil;pointerId=nil
+            end
+            return
+        end
         if kind=="Press" then
             local size=this.Panel.sizeDelta
-            if cutPreviewId==nil and math.abs(point.x)<=size.x/2 and math.abs(point.y)<=size.y/2 then cutPreviewId=pid end
+            if spoonPreviewId==nil and math.abs(point.x)<=size.x/2 and math.abs(point.y)<=size.y/2 then spoonPreviewId=pid end
         end
-        if cutPreviewId==pid then
-            cutPoint={x=point.x,y=point.y}
-            if kind=="Release" then cutPreviewId=nil end
+        if spoonPreviewId==pid then spoonPoint={x=point.x,y=point.y};if kind=="Release" then spoonPreviewId=nil end end
+    end
+    if w and (w.stage=="Cut" or w.stage=="Wash" or w.stage=="Soup" or w.stage=="Plating") then
+        local token=tostring(p.taskId)..":"..w.stage
+        if cookInput.token~=token then cookInput={token=token};pointerId=nil;cutPoint=nil end
+        if kind=="Press" then
+            if cookInput.id~=nil or math.abs(point.x)>640 or math.abs(point.y)>360 then return end
+            cookInput.id=pid;cookInput.samples=0;pointerId=pid;pointerTask=p.taskId
+            if w.stage=="Cut" then cookInput.line=math.min(3,w.cut.line);cutPreviewTask=p.taskId
+            elseif w.stage=="Wash" then
+                local best=math.huge
+                for i,v in ipairs(cookStyle.wash) do local d=(point.x-v.x)^2+(point.y-v.y)^2;if d<best then best=d;cookInput.patch=i end end
+                if best>100^2 then cookInput.patch=nil end
+            elseif w.stage=="Plating" then
+                local h,f=cookStyle.herb,cookStyle.fish
+                if not w.placed.herb and ((point.x-h.x)/70)^2+((point.y-h.y)/60)^2<=1 then cookInput.item="herb";cookInput.dx=h.x-point.x;cookInput.dy=h.y-point.y
+                elseif not w.placed.fish and ((point.x-f.x)/195)^2+((point.y-f.y)/80)^2<=1 then cookInput.item="fish";cookInput.dx=f.x-point.x;cookInput.dy=f.y-point.y end
+            end
+        elseif cookInput.id~=pid then return end
+        cookInput.point={x=point.x,y=point.y}
+        if w.stage=="Cut" then cutPoint=cookInput.point end
+        if w.stage=="Wash" or w.stage=="Soup" then spoonPoint=cookInput.point end
+        local sx,sy
+        if w.stage=="Cut" then sx,sy=cutCoordinates(point,cookInput.line)
+        elseif w.stage=="Soup" then sx,sy=.5+point.x/1000,.5+(point.y+5)/610
+        elseif w.stage=="Wash" and cookInput.patch then
+            local v=cookStyle.wash[cookInput.patch];local target=state.config.dirt[cookInput.patch]
+            sx,sy=target.x+(point.x-v.x)/700,target.y+(point.y-v.y)/450
+        elseif w.stage=="Plating" and cookInput.item then
+            sx,sy=cookInput.item=="fish" and .2 or .78,cookInput.item=="fish" and .55 or .78
+            if kind=="Release" then
+                local px,py=point.x+cookInput.dx,point.y+cookInput.dy
+                if ((px-cookStyle.plate.x)/165)^2+((py-cookStyle.plate.y)/85)^2<=1 then sx,sy=.65,.4 else sx,sy=0,0 end
+            end
         end
+        local submit=kind~="Drag" or elapsed-lastSample>=.04
+        if sx and sy and submit then
+            lastSample=elapsed;sx=math.max(-1.9,math.min(1.9,sx));sy=math.max(-1.9,math.min(1.9,sy))
+            local function sample(edgeName) send("Pointer",nil,{workId=w.id,taskId=p.taskId,x=sx,y=sy,edge=edgeName}) end
+            if kind=="Release" and w.stage~="Plating" then sample("Drag") end
+            sample(kind)
+        end
+        if kind=="Drag" then cookInput.samples=cookInput.samples+1 end
+        if kind=="Release" then
+            this.scriptObject:Log(string.format("[CR_COOK_ART_INPUT] stage=%s samples=%d",w.stage,cookInput.samples or 0))
+            cookInput.id=nil;pointerId=nil;cookInput.item=nil;cookInput.patch=nil
+        end
+        return
     end
     if pointerTask~=p.taskId then pointerId=nil;pointerTask=p.taskId;herbReturn=nil;herbDrag={dx=0,dy=0} end
     if kind=="Press" then if pointerId~=nil or x<0 or x>1 or y<0 or y>1 then return end;pointerId=pid;dragVisual=nil;gestureSamples=0
@@ -391,6 +535,7 @@ function this.Snapshot(payload,resultPayload)
     end
     local good,r=pcall(json.decode,resultPayload)
     if good and modal=="HarvestGate" and not r.ok and type(r.reason)=="string" then harvestGateReason=r.reason end
+    if good and grillDrag.pending and r.commandId==grillDrag.pending then grillDrag={} end
     if good and pendingFlow and r.commandId==pendingFlow then
         if r.ok then modal=nil end
         pendingFlow=nil
@@ -438,7 +583,7 @@ local function render()
     this.Cancel.interactable=panelOpen;this.SaveButton.interactable=not p.taskId and not (state.persistence and state.persistence.status=="Saving")
     txt(this.Hint,(panelOpen and notice or (near and ("선택 대상: "..(labels[key] or key)) or "왼쪽 조이스틱 / WASD 이동 · 오른쪽 버튼 / E 상호작용")).."\n"..(panelOpen and "나가기: 진행 보관 · 폐기: 요리 삭제" or "낮 채집 → 보관함 → 메뉴판 → 밤 조리·서빙"))
     local open=w~=nil or f~=nil or modal~=nil
-    local working=f~=nil or w~=nil or modal=="Grill" or (modal=="HarvestGate")
+    local working=f~=nil or w~=nil or modal=="Grill" or modal=="Ready" or modal=="Prepared" or modal=="Materials" or (modal=="HarvestGate")
     this.Panel:SetActive(open);setPanelMode(open,working);visible("CR_Cancel",open)
     if this.Shade then this.Shade.color=sg.Color.New(.14,.22,.22,modal=="Placement" and .28 or .34) end
     if panelImage then panelImage.color=sg.Color.New(.96,.93,.82,1) end
@@ -488,7 +633,7 @@ local function render()
         elseif w.stage=="Portion" then
             mark("CR_Ladle",true,pointerId and touchX or .18,pointerId and touchY or .7)
             for i=1,3 do mark("CR_Bowl"..i,true,.4+(i-1)*.22,.3) end
-            txt(this.PanelText,string.format("<b>세 그릇에 나눠 담기</b> · 남은 양 %.2f\n국자를 그릇으로 옮길 때마다 0.25씩 담아요\n1번 %.2f / 1   2번 %.2f / 1   3번 %.2f / 1",w.liquid,w.amounts[1],w.amounts[2],w.amounts[3]));txt(this.FlowPrimaryText,"수프 3인분 완성");this.FlowPrimary.interactable=w.liquid<.001
+            txt(this.PanelText,string.format("<b>세 그릇에 나눠 담기</b> · 남은 양 %.2f\n국자의 둥근 부분을 잡아 그릇 안에 놓으세요 · 한 번에 0.25\n1번 %.2f / 1   2번 %.2f / 1   3번 %.2f / 1",w.liquid,w.amounts[1],w.amounts[2],w.amounts[3]));txt(this.FlowPrimaryText,"수프 3인분 완성");this.FlowPrimary.interactable=w.liquid<.001
         elseif w.stage=="Plating" then
             mark("CR_PlateZone",true,.65,.4);mark("CR_PlateFish",not w.placed.fish,w.dragItem=="fish" and touchX or .2,w.dragItem=="fish" and touchY or .55);mark("CR_PlateHerb",not w.placed.herb,w.dragItem=="herb" and touchX or .78,w.dragItem=="herb" and touchY or .78)
             txt(this.PanelText,"<b>접시에 담기</b>\n생선과 허브를 각각 접시 영역으로 옮기세요\n배치 단계는 완료 조건이며 품질에 가산하지 않아요")
@@ -530,7 +675,7 @@ local function render()
             txt(this.FlowSecondaryText,"재료 보관함 열기")
         elseif modal=="Prepared" then txt(this.PanelText,"<b>손질 완료</b>\n손질한 생선을 집어 옆 화구로 옮기세요\n손질 점수 "..math.floor(v and v.prepScore or 0));art("CR_FoodArt",5,0,-35,300,210);txt(this.FlowPrimaryText,"손질 생선 집기")
         elseif modal=="Grill" then
-            txt(this.PanelText,string.format("<b>양면 굽기</b>\n앞 %.0f / 뒤 %.0f · 현재 %d면 가열\n65~80에서 뒤집기 · 일찍 또는 늦게 꺼내도 요리는 완성됩니다",v and v.heat[1] or 0,v and v.heat[2] or 0,v and v.face or 1));txt(this.FlowPrimaryText,"불에서 내리기");txt(this.FlowSecondaryText,"뒤집기")
+            txt(this.PanelText,string.format("<b>양면 굽기</b>\n앞 %.0f / 뒤 %.0f · 현재 %d면 가열\n65~80에서 뒤집기 · 일찍 또는 늦게 꺼내도 요리는 완성됩니다",v and v.heat[1] or 0,v and v.heat[2] or 0,v and v.face or 1));txt(this.FlowPrimaryText,"불에서 내리기");visible("CR_FlowSecondary",false)
         elseif modal=="Ready" then txt(this.PanelText,"<b>서빙 준비 완료</b>\n"..(flowTarget=="Soup" and ("남은 수프 "..(v and v.portions or 0).."인분 · 한 번에 1인분 운반") or "허브 생선구이").."\n품질 "..math.floor(v and v.score or 0)..(food and ("\n손에 든 "..foodName(food).."를 먼저 보관함에 내려놓거나 서빙하세요") or ""));art("CR_FoodArt",flowTarget=="Soup" and 8 or 4,0,-35,220,220);txt(this.FlowPrimaryText,"완성 요리 집기");this.FlowPrimary.interactable=not food and v~=nil
         elseif modal=="Result" then
             local r=m.lastSale;local scores=r.scores or {}
@@ -750,6 +895,12 @@ local function closeImage(name,key,x,y,w,h,rotation,r,g,b,a)
     tint(name,r or 1,g or 1,b or 1,a or 1);visible(name,true)
     pose(name,x,y,w,h,rotation or 0);return true
 end
+local function drawSpoon(px,py)
+    local ox,oy=spoonOffset(.5,.5)
+    local raw=arts.CR_CloseTool;local source=originalArt.CR_CookLadle
+    if raw and source then raw.texture=source.texture;raw.uvRect=sg.Rect.New(0,0,1,1);tint("CR_CloseTool",1,1,1,1);visible("CR_CloseTool",true);pose("CR_CloseTool",px+ox,py+oy,spoonStyle.w,spoonStyle.h,spoonStyle.angle) end
+    visible("CR_PointerMark",true);pose("CR_PointerMark",px,py,12,12,0)
+end
 local function closeAt(name,key,x,y,w,h,rotation,r,g,b,a)
     return closeImage(name,key,-430+x*860,-220+y*420,w,h,rotation,r,g,b,a)
 end
@@ -768,7 +919,9 @@ local function restoreCloseup()
     for _,n in ipairs(herbNames) do visible(n,false) end
     for _,n in ipairs(refNames) do visible(n,false) end
     pose("CR_Alternate",460,-285,200,66)
-    herbReturn=nil;herbViewTask=nil
+    pose("CR_FlowPrimary",-175,-280,300,62);pose("CR_FlowSecondary",175,-280,300,62)
+    for _,n in ipairs(cookAssets) do visible(n,false) end
+    herbReturn=nil;herbViewTask=nil;cookInput={}
 end
 local function herbSprite(name,x,y,w,h,angle,alpha,shadow)
     local raw=arts[name];local source=originalArt.CR_Leaf1
@@ -846,14 +999,19 @@ local function drawHerb(p,f)
     end
 end
 local function updateCloseup(dt)
-    tickCaptures()
     local p=player();if not p then return end
+    if modal~="Grill" then grillDrag={} end
     if not workPanel or modal=="Discard" then restoreCloseup();return end
     closeWasOpen=true
-    local w=p.workId and state.items[p.workId] or (modal=="Grill" and stationFood("Grill"))
+    local w=p.workId and state.items[p.workId] or ((modal=="Grill" or modal=="Ready" or modal=="Prepared") and stationFood(flowTarget))
     local f=p.farming;local mode=f and p.harvest or w and w.stage
     if modal=="HarvestGate" then mode=flowTarget;f={leaves={},sand=0,fishes={},aimX=.4,aimY=.5,result=harvestGateReason and reasons[harvestGateReason]} end
+    if modal=="Materials" then mode=flowTarget=="Prep" and "FishMaterials" or "SoupMaterials" end
     if not mode then return end
+    if w and (mode=="Portion" or mode=="Soup" or mode=="Wash") then
+        local token=tostring(p.taskId)..":"..mode
+        if spoonTask~=token then clearSpoon();spoonTask=token;pointerId=nil;pointerTask=p.taskId end
+    end
     if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(0,267);captionEntity.sizeDelta=sg.Vector2.New(930,108) end
     this.Panel.sizeDelta=sg.Vector2.New(1280,720)
     pose("CR_Cancel",557,320,126,48);pose("CR_Discard",-535,320,170,48)
@@ -898,61 +1056,90 @@ local function updateCloseup(dt)
         visible("CR_FoodArt",false)
         if f.revealUntil and state.stageTime<f.revealUntil then refImage("CR_RefFish","CR_RefFish",0,0,420,280,-10) end
         if modal~="HarvestGate" then txt(this.PanelText,"<b>작살 낚시</b> · 남은 "..string.format("%.0f",state.stations.Fish.remaining).."마리\n<size=20>"..(f.result or "물속 그림자를 따라 조준하세요").."</size>") end
-    elseif mode=="Cut" then
-        -- Guides are children of CutLines, while input is relative to Panel.
-        -- Keep the parent at the panel origin: the old -35 Y offset exceeded Cut's hit tolerance.
-        this.CutLines.anchoredPosition=sg.Vector2.New(0,0)
-        this.CutLines.sizeDelta=sg.Vector2.New(cutArea.width,cutArea.height)
-        local guideY=cutArea.bottom+(w.cut.line or 1)*.25*cutArea.height
-        for i=1,3 do pose("CR_CutLine"..i,0,cutArea.bottom+i*.25*cutArea.height,cutArea.width*.8,7) end
-        visible("CR_CutStart",true);visible("CR_CutEnd",true)
-        pose("CR_CutStart",-cutArea.width*.4,guideY,70,42)
-        pose("CR_CutEnd",cutArea.width*.4,guideY,70,42)
-        closeImage("CR_FoodArt","Fish",0,-10,950,510)
-        local x,y=pointerId~=nil and touchX or .12,pointerId~=nil and touchY or (w.cut.line or 1)*.25
-        -- The existing knife sprite has a fixed blade tip at (0.113, 0.054).
-        -- Anchor that pixel to the original panel-space pointer, with no wobble or clamping.
-        local px=cutPoint and cutPoint.x or (-cutArea.width/2+x*cutArea.width)
-        local py=cutPoint and cutPoint.y or (cutArea.bottom+y*cutArea.height)
-        local knife=arts.CR_FxKnife;local source=originalArt.CR_FxKnife
-        visible("CR_CloseTool",false);visible("CR_FxKnife",true)
-        if knife and source then knife.texture=source.texture;knife.uvRect=source.uv end
-        tint("CR_FxKnife",1,1,1,1)
-        pose("CR_FxKnife",px+(0.5-.113)*260,py+(0.5-.054)*260,260,260,0)
-        visible("CR_PointerMark",true);pose("CR_PointerMark",px,py,14,14,0)
-    elseif mode=="Grill" then
-        closeImage("CR_FxGrill","Pan",0,-20,700,580)
-        local flip=math.min(1,math.max(0,(elapsed-fx.flipAt)/.45));local squash=math.max(.15,math.abs(math.cos(flip*math.pi)))
-        local cooked=math.min(1,(w.heat[w.face or 1] or 0)/100)
-        closeImage("CR_FxFish","Fish",-30,-15+math.sin(flip*math.pi)*70,530,330*squash,math.sin(flip*math.pi)*-15,1,1-cooked*.27,1-cooked*.42)
-        visible("CR_FxSpatula",false)
-        closeImage("CR_CloseTool","Spoon",260-math.sin(flip*math.pi)*100,-100+math.sin(flip*math.pi)*70,310,340,-25)
-    elseif mode=="Wash" then
-        visible("CR_FoodArt",false)
-        -- Each dirt patch is a real shell capture. Dirt fades as authoritative wash progress rises.
-        for i,v in ipairs(state.config.dirt) do
-            local clean=math.min(1,w.dirt[i] or 0)
-            closeAt("CR_Dirt"..i,"Clam",v.x,v.y,230,210,(i%2==0 and 12 or -12),.55+clean*.45,.43+clean*.57,.3+clean*.7)
+    elseif mode=="Cut" or mode=="Grill" or mode=="Wash" or mode=="Soup" or mode=="Portion" or mode=="Plating" or mode=="Prepared" or mode=="SoupReady" or mode=="FishMaterials" or mode=="SoupMaterials" then
+        local backgrounds={FishMaterials="CR_CookCutBG",SoupMaterials="CR_CookWashBG",Prepared="CR_CookCutBG",SoupReady="CR_CookPortionBG",Cut="CR_CookCutBG",Grill="CR_CookGrillBG",Wash="CR_CookWashBG",Soup="CR_CookStirBG",Portion="CR_CookPortionBG",Plating="CR_CookPlateBG"}
+        local source=originalArt[backgrounds[mode]]
+        if panelImage and source then panelImage.texture=source.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(1,1,1,1) end
+        visible("CR_FoodArt",false);visible("CR_FxEmbers",false);visible("CR_FxGrill",false);visible("CR_FxSpoon",false);visible("CR_FxSpatula",false)
+        for i=1,2 do visible("CR_FxSteam"..i,false) end
+        local compact=modal~="Ready" and modal~="Prepared" and modal~="Materials"
+        visible("CR_HerbTitle",true);pose("CR_HerbTitle",-90,compact and 298 or 283,940,compact and 82 or 112)
+        if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(-90,compact and 298 or 283);captionEntity.sizeDelta=sg.Vector2.New(915,compact and 70 or 100) end
+        pose("CR_Cancel",455,315,150,54);pose("CR_Discard",-525,-314,180,52)
+        pose("CR_FlowPrimary",400,-314,330,58);pose("CR_FlowSecondary",-275,-314,270,58)
+        if mode=="Prepared" then
+            visible("CR_FxKnife",false);visible("CR_CutStart",false);visible("CR_CutEnd",false)
+        elseif mode=="SoupReady" then
+            for i=1,3 do visible("CR_Bowl"..i,i<=(w.portions or 0));if i<=(w.portions or 0) then refImage("CR_Bowl"..i,"CR_CookFill",cookStyle.bowls[i],cookStyle.bowlY,205,150) end end
+            visible("CR_CloseTool",false)
+        elseif mode=="Cut" then
+            this.CutLines.anchoredPosition=sg.Vector2.New(0,0);this.CutLines.sizeDelta=sg.Vector2.New(1280,720)
+            local line=math.min(3,w.cut.line);local length=cookStyle.cutTop-cookStyle.cutBottom
+            for i=1,3 do pose("CR_CutLine"..i,cookStyle.cutX[i],(cookStyle.cutTop+cookStyle.cutBottom)/2,7,length);visible("CR_CutLine"..i,i>=line) end
+            pose("CR_CutStart",cookStyle.cutX[line],cookStyle.cutTop+20,68,38);pose("CR_CutEnd",cookStyle.cutX[line],cookStyle.cutBottom-24,68,38)
+            visible("CR_CutStart",true);visible("CR_CutEnd",true)
+            local px,py=cutPoint and cutPoint.x or cookStyle.cutX[line],cutPoint and cutPoint.y or cookStyle.cutTop
+            -- Pixel tip measured in the original transparent PNG, bottom-origin UV.
+            refImage("CR_FxKnife","CR_CookKnife",px+(.5-.10)*360,py+(.5-.944)*240,360,240)
+            visible("CR_PointerMark",true);pose("CR_PointerMark",px,py,10,10)
+            txt(this.PanelText,"<b>1 / 3  생선 손질</b>   ·   "..string.format("%.0f",w.cut.line).."번째 칼집\n<size=21>시작에서 끝까지 아래로 드래그하세요 · 칼끝이 커서를 따라갑니다</size>")
+        elseif mode=="Grill" then
+            if grillDrag.workId and (grillDrag.workId~=w.id or grillDrag.face~=w.face) then grillDrag={} end
+            local g=grillDrag
+            local flip=math.min(1,math.max(0,(elapsed-fx.flipAt)/.45));local squash=math.max(.15,math.abs(math.cos(flip*math.pi)))
+            local lift=g.id and g.inserted and math.max(0,math.min(60,(g.y-g.insertY)*.5)) or 0
+            refImage("CR_FxFish","CR_CookFish",0,12+lift+math.sin(flip*math.pi)*65,665,376*squash,math.sin(flip*math.pi)*-12)
+            local burned=math.max(0,math.min(1,((w.heat[w.face or 1] or 0)-80)/35));tint("CR_FxFish",1-burned*.5,1-burned*.65,1-burned*.7,1)
+            local hx,hy=spatulaHome()
+            if g.id then hx,hy=g.x,g.y
+            elseif g.returnAt then local t=math.min(1,(elapsed-g.returnAt)/.2);hx,hy=g.x+(hx-g.x)*t,g.y+(hy-g.y)*t end
+            refImage("CR_CloseTool","CR_CookSpatula",hx+(.5-spatulaStyle.headU)*spatulaStyle.w,hy+(.5-spatulaStyle.headV)*spatulaStyle.h,spatulaStyle.w,spatulaStyle.h)
+            visible("CR_FlowSecondary",false)
+            visible("CR_PointerMark",g.id~=nil);if g.id then pose("CR_PointerMark",hx,hy,10,10) end
+            local guide=g.pending and "뒤집는 중…" or (g.id and (g.inserted and "위로 들어 올린 뒤 놓으세요 ↑" or "뒤집개 머리를 생선 아래로 밀어 넣으세요") or "뒤집개를 잡고 생선 아래 → 위로 들어 올려 놓으세요")
+            for i=1,2 do pose("CR_HeatTrack"..i,(i==1 and -145 or 145),-240,250,18) end
+            txt(this.PanelText,string.format("<b>2 / 3  생선 굽기</b> · %d면 · 앞 %.0f / 뒤 %.0f (적정 65~80)\n<size=21>%s</size>",w.face or 1,w.heat[1],w.heat[2],guide))
+        elseif mode=="Wash" then
+            local sum=0
+            for i,v in ipairs(cookStyle.wash) do
+                local clean=math.min(1,w.dirt[i] or 0);sum=sum+clean
+                refImage("CR_Dirt"..i,"CR_RefSand",v.x,v.y,145,95,(i%2==0 and 15 or -15),1-clean);tint("CR_Dirt"..i,.5,.36,.2,1-clean)
+            end
+            local px,py=spoonPoint and spoonPoint.x or -350,spoonPoint and spoonPoint.y or -50
+            refImage("CR_CloseTool","CR_CookBrush",px+(.5-.32)*320,py+(.5-.65)*240,320,240)
+            visible("CR_PointerMark",true);pose("CR_PointerMark",px,py,10,10)
+            txt(this.PanelText,string.format("<b>1 / 3  조개 세척</b>   ·   깨끗함 %.0f%%\n<size=21>조개 위 갈색 흙을 솔로 문지른 뒤 세척을 마쳐주세요</size>",sum/6*100))
+        elseif mode=="Soup" then
+            visible("CR_StirRing",true);pose("CR_StirRing",0,-5,600,366);tint("CR_StirRing",1,.97,.8,.4)
+            drawSpoon(spoonPoint and spoonPoint.x or 300,spoonPoint and spoonPoint.y or -5)
+            txt(this.PanelText,string.format("<b>2 / 3  수프 끓이기</b>   ·   %.1f / %d초\n<size=21>솥 안의 타원을 따라 천천히 저어주세요 · 적정 속도 %.1f초</size>",w.elapsed,state.config.stirSeconds or 10,w.good))
+        elseif mode=="Portion" then
+            for i=1,3 do
+                local amount=math.min(1,w.amounts[i] or 0)
+                visible("CR_Bowl"..i,amount>0)
+                if amount>0 then refImage("CR_Bowl"..i,"CR_CookFill",cookStyle.bowls[i],cookStyle.bowlY-22+amount*22,205*(.75+amount*.25),150*(.75+amount*.25)) end
+            end
+            visible("CR_Ladle",false)
+            local px,py=cookStyle.ladleX,cookStyle.ladleY
+            if portionReturn then
+                local t=math.min(1,(elapsed-portionReturn.at)/.18);px,py=portionReturn.x+(px-portionReturn.x)*t,portionReturn.y+(py-portionReturn.y)*t
+                if t>=1 then portionReturn=nil;spoonPoint=nil end
+            elseif portionDrag and spoonPoint then px,py=spoonPoint.x,spoonPoint.y end
+            drawSpoon(px,py)
+            txt(this.PanelText,string.format("<b>3 / 3  수프 나눠 담기</b>   ·   남은 양 %.2f\n<size=21>국자를 그릇으로 옮기면 0.25씩 담겨요 · ① %.2f   ② %.2f   ③ %.2f / 1</size>",w.liquid,w.amounts[1],w.amounts[2],w.amounts[3]))
+        elseif mode=="Plating" then
+            visible("CR_PlateZone",false)
+            local fp,hp=cookStyle.fish,cookStyle.herb
+            local fx,fy=w.placed.fish and cookStyle.plate.x or fp.x,w.placed.fish and cookStyle.plate.y or fp.y
+            local hx,hy=w.placed.herb and cookStyle.plate.x+80 or hp.x,w.placed.herb and cookStyle.plate.y+15 or hp.y
+            if cookInput.id and cookInput.point and cookInput.item then
+                if cookInput.item=="fish" then fx,fy=cookInput.point.x+cookInput.dx,cookInput.point.y+cookInput.dy
+                else hx,hy=cookInput.point.x+cookInput.dx,cookInput.point.y+cookInput.dy end
+            end
+            refImage("CR_PlateFish","CR_CookFish",fx,fy,w.placed.fish and 330 or 440,w.placed.fish and 187 or 249)
+            refImage("CR_PlateHerb","CR_Leaf1",hx,hy,100,125,-65)
+            if modal~="Ready" then txt(this.PanelText,"<b>3 / 3  생선 담기</b>\n<size=21>왼쪽 생선과 오른쪽 허브를 흰 접시로 옮겨주세요</size>") end
         end
-        closeAt("CR_CloseTool","Spoon",(pointerId~=nil and touchX or .3)+.07,(pointerId~=nil and touchY or .5)-.1,260,280,-25)
-    elseif mode=="Soup" then
-        closeImage("CR_FoodArt","Pot",0,-15,740,620)
-        visible("CR_FxSpoon",false);visible("CR_StirRing",true);tint("CR_StirRing",1,.94,.7,.22)
-        local x,y=touchX,touchY
-        if pointerId==nil then x=.5+math.cos(elapsed)*.27;y=.5+math.sin(elapsed)*.27 end
-        closeImage("CR_CloseTool","Spoon",-210+x*420+85,-220+y*420-85,340,370,-25+math.sin(elapsed)*8)
-    elseif mode=="Portion" then
-        closeImage("CR_FoodArt","Pot",-345,10,400,380)
-        for i=1,3 do
-            local amount=math.min(1,w.amounts[i] or 0)
-            closeAt("CR_Bowl"..i,"Bowl",.4+(i-1)*.22,.3,220,230,0,1,1-amount*.12,1-amount*.3)
-        end
-        visible("CR_Ladle",false)
-        closeAt("CR_CloseTool","Spoon",(pointerId~=nil and touchX or .18)+.06,(pointerId~=nil and touchY or .7)-.08,270,300,-25)
-    elseif mode=="Plating" then
-        closeAt("CR_PlateZone","Plate",.65,.4,530,440)
-        closeAt("CR_PlateFish","Fish",w.placed.fish and .65 or ((dragVisual=="fish" and pointerId~=nil) and touchX or .2),w.placed.fish and .4 or ((dragVisual=="fish" and pointerId~=nil) and touchY or .55),w.placed.fish and 350 or 410,270,0,1,.82,.6)
-        closeAt("CR_PlateHerb","Leaf",w.placed.herb and .76 or ((dragVisual=="herb" and pointerId~=nil) and touchX or .78),w.placed.herb and .36 or ((dragVisual=="herb" and pointerId~=nil) and touchY or .78),150,160,-25)
     end
 end
 local function startCloseup()
@@ -989,6 +1176,7 @@ function this.OnStart()
     for _,n in ipairs(fxNames) do names[#names+1]=n end
     for _,n in ipairs(herbNames) do names[#names+1]=n end
     for _,n in ipairs(refNames) do names[#names+1]=n end
+    for _,n in ipairs(cookAssets) do names[#names+1]=n end
     for i=1,6 do names[#names+1]="CR_Dirt"..i;if i<=4 then names[#names+1]="CR_Leaf"..i end;if i<=3 then names[#names+1]="CR_Bowl"..i end end
     for _,name in ipairs(names) do
         local ref=this.serviceApi.uiService:Find(name);graphics[name]=ref

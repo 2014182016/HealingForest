@@ -70,6 +70,31 @@ function this.Create()
         end
         return {s=s,c=c,tick=tick,point=point,herb=herb,clam=clam,fish=fish,open=open,cookFish=cookFish,cookSoup=cookSoup,finish=finishStage,d=d,near=function(v)near=v end}
     end
+    local function grillSetup()
+        local a=setup();a.open(1,0);assert(a.c("StartCooking","Prep"))
+        for line=1,3 do a.point(.1,line*.25,"Press");for i=1,32 do a.point(.1+i*.025,line*.25,"Drag") end;a.point(.9,line*.25,"Release") end
+        assert(a.c("Use","Prep"));assert(a.c("Use","Grill"));a.tick(9)
+        return a,a.s.Read().stations.Grill.itemId
+    end
+    test("spatula flip guarded and duplicate release does not undo it",function()
+        local a,id=grillSetup();local heat=a.s.Read().items[id].heat[1]
+        local ok,why,cmd=a.c("Alternate","Grill",{workId=id,expectedFace=1});assert(ok)
+        eq(a.s.Read().items[id].face,2);eq(a.s.Read().items[id].heat[1],heat)
+        assert(a.s.Command("owner",cmd));eq(a.s.Read().items[id].face,2)
+        local ok,why=a.c("Alternate","Grill",{workId=id,expectedFace=1});eq(ok,false);eq(why,"STALE_WORK")
+        eq(a.s.Read().items[id].face,2);a.tick(1);assert(a.s.Read().items[id].heat[2]>0)
+    end)
+    test("spatula flip rejects wrong work, distance and finished food",function()
+        local a,id=grillSetup();local ok,why=a.c("Alternate","Grill",{workId="old-fish",expectedFace=1});eq(ok,false);eq(why,"STALE_WORK")
+        a.near(false);ok,why=a.c("Alternate","Grill",{workId=id,expectedFace=1});eq(ok,false);eq(why,"OUT_OF_RANGE");a.near(true)
+        assert(a.c("FinishCooking","Grill",{workId=id}));ok,why=a.c("Alternate","Grill",{workId=id,expectedFace=1});eq(ok,false);eq(why,"WRONG_STAGE")
+    end)
+    test("spatula flip survives panel exit and save restore with heat intact",function()
+        local a,id=grillSetup();assert(a.c("Alternate","Grill",{workId=id,expectedFace=1}));a.tick(2);assert(a.c("Cancel"))
+        local before=a.s.Read().items[id];local record=a.s.Export();assert(a.s.Restore(record,"owner","restored"))
+        local after=a.s.Read().items[id];eq(after.face,2);eq(after.heat[1],before.heat[1]);eq(after.heat[2],before.heat[2])
+        assert(a.c("Alternate","Grill",{workId=id,expectedFace=2}));eq(a.s.Read().items[id].face,1)
+    end)
     local r=f.CRCookingRules.Create()
     test("cut accepts visible start badge edges without free progress",function()
         for _,offset in ipairs({-.105,.105}) do
@@ -192,6 +217,21 @@ function this.Create()
         assert(a.c("FinishCooking","Grill",{workId=id}));assert(a.c("Cancel"));assert(a.c("Use","Depot"))
         local ok,why=a.c("Use","Grill");eq(ok,false);eq(why,"HANDS_BUSY");eq(a.s.Read().participants.owner.slots[1],held)
         eq(a.s.Read().participants.owner.taskId,nil);eq(a.s.Read().items[id].stage,"Plating")
+    end)
+    test("soup release once, cancel and restore preserve portions without stale ladle",function()
+        local a=setup();a.open(0,1);assert(a.c("StartCooking","Soup"));assert(a.finish());a.tick(11)
+        local id=a.s.Read().participants.owner.workId
+        assert(a.point(.4,.3,"Release"));eq(a.s.Read().items[id].liquid,3)
+        assert(a.point(.18,.7,"Press"));assert(a.point(.4,.3,"Release"));eq(a.s.Read().items[id].liquid,2.75)
+        assert(a.point(.4,.3,"Release"));eq(a.s.Read().items[id].liquid,2.75)
+        assert(a.point(.18,.7,"Press"));assert(a.c("Cancel"));assert(a.c("Use","Soup"));assert(a.point(.62,.3,"Release"))
+        eq(a.s.Read().items[id].liquid,2.75);eq(a.s.Read().items[id].amounts[1],.25)
+        assert(a.point(.18,.7,"Press"));local json=require("cjson");local b=setup();assert(b.s.Restore(json.decode(json.encode(a.s.Export())),"owner"))
+        assert(b.c("Use","Soup"));assert(b.point(.84,.3,"Release"));eq(b.s.Read().items[id].liquid,2.75)
+        eq(b.s.Read().metadata.stats.used.Clam,3)
+        for i=1,3 do for j=1,(i==1 and 3 or 4) do assert(b.point(.18,.7,"Press"));assert(b.point(.4+(i-1)*.22,.3,"Release")) end end
+        eq(b.s.Read().items[id].liquid,0);assert(b.finish());eq(b.s.Read().items[id].portions,3);eq(b.s.Read().items[id].scores.portion,100)
+        eq(b.s.Read().metadata.stats.completed,3);eq(b.finish(),false);eq(b.s.Read().metadata.stats.completed,3)
     end)
     return report
  end

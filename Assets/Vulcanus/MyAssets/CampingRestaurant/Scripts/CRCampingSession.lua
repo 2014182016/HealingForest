@@ -51,7 +51,7 @@ function this.Create(d)
     local function release(s,p)
         if p.workId then
             local w=s.items[p.workId]
-            if w then w.operator=nil;w.status="Interrupted";if w.cut then w.cut.down=false;w.cut.last=nil end;w.lastPointer=nil;w.washPointer=nil;w.goodUntil=0;w.arc=0 end
+            if w then w.operator=nil;w.status="Interrupted";if w.cut then w.cut.down=false;w.cut.last=nil end;w.lastPointer=nil;w.washPointer=nil;w.ladle=false;w.dragItem=nil;w.goodUntil=0;w.arc=0 end
         end
         if p.harvest then
             local node=s.stations[p.harvest];node.operator=nil;node.farm=p.farming
@@ -487,6 +487,11 @@ function this.Create(d)
                     local w=s.stations.Grill.itemId and s.items[s.stations.Grill.itemId]
                     if not w then return false,"GRILL_EMPTY" end
                     if w.stage~="Grill" then return false,"WRONG_STAGE" end
+                    -- A delayed drag must not flip a replacement fish or undo an accepted flip.
+                    if c.workId~=nil and c.workId~=w.id then return false,"STALE_WORK" end
+                    if c.expectedFace~=nil and c.expectedFace~=w.face then return false,"STALE_WORK" end
+                    if p.taskId then return false,"PLAYER_BUSY" end
+                    if p.slots[1] then return false,"HANDS_BUSY" end
                     w.face=3-w.face
                     return true
                 end

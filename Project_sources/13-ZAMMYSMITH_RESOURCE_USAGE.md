@@ -410,3 +410,53 @@
 - 검증: 공식 hash-guarded patch/read-back 일치, syntax isValid=true, 기존 Expose 37개 상대 순서 그대로. 실제 소스의 UI 테스트 더블 검사 13 passed/0 failed: 기존 10개와 영역 밖 표시·Release 위치 유지/다중 포인터·취소 정리 추가. Console Error 0. 저장 5일/148G 확인.
 - 범위/제한: 이번 변경 파일은 CRGameplayClient.lua와 본 기록이다. Scene/서버 규칙/보상/레시피 변경 없음. 자동 도구의 중간 드래그 이벤트 누락은 여전하므로 위 화면 확인은 클릭·최종점 기준이다. 수정본의 연속 물리 드래그는 사용자 응답 대기다. 수정 손질 화면을 열어두었다.
 - 근거: work/knife4-inspect.json, knife4-layouts.json, knife4-client-patch.json, knife4-client-tests.txt, knife4-final-runtime.json, outputs/cooking-input-fix/knife4-*.png 및 knife4-report.txt.
+
+
+### USE-022 — 사용자 요청에 따른 저장 초기화 (2026-10-29)
+
+- 요청: 저장 데이터까지 리셋하여 처음부터 재시험. 현재 인증 사용자 cr_solo_v2/owner_ 저장만 초기화했으며 계정/다른 프로젝트 데이터는 수정하지 않았다.
+- 처리: 기존 GetAsync/SetAsync와 세션 Initialize/Export/Restore를 재사용했다. 원래 payload를 같은 저장소의 bak1029_01_ 사용자 키에 먼저 보관하고 성공 응답을 확인한 뒤 새 1일차 상태를 저장했다. 중복 실행 방지 토큰을 사용했다. 새로운 엔진 API 또는 Unity C# 코드를 추가하지 않았다.
+- 실행 관측: BACKUP_CONFIRMED, INITIALIZED day=1 period=Day coins=0 bag=0,0,0 bin=0,0,0 tables=1 affinity=0 orders=0 remaining=5,9,5, CRCAMP_SAVE CONFIRMED day=1 coins=0을 확인했다. 초기화 확인 직후 사용자가 새 테스트를 시작하여 화면 가방에 생선5/조개9/허브3이 표시됐으며 이 새로운 진행은 다시 초기화하지 않았다.
+- 정리: 임시 서버 코드만 공식 hash-guarded patch로 제거했다. CRGameplayServer.lua가 적용 전 해시 6b49088229f0bd03280b986ea7a2e3e48ea96e0183cd96fa14150c97cc475929와 정확히 일치하며 syntax isValid=true. 클라이언트/게임 규칙/에셋은 변경하지 않았다.
+- 재실행: useLastUgc=false로 정상 원본 서버를 실행하고 SESSION_READY restored=true ok=true, Console Error 0을 확인했다. 새로 진행하는 손질3/3 및 굽기 화면을 관측했다. 재실행 후 저장 CONFIRMED day=1 coins=0도 화면 Console 상태 표시에서 확인했다. 게임은 실행 상태로 유지했다.
+- 근거: Codex work/reset5-read.json, reset5-patch.json, reset5-cleanup.json, reset5-verify.json 및 outputs/save-reset/report.txt, restored-playing.png. 초기화 직후 로그는 이 작업의 공식 MCP 도구 응답으로 관측했으며 reset5-verify.json은 재실행 뒤 마지막 조회 결과다.
+
+
+### USE-023 — 조개 수프 나눠 담기·국자 좌표 수정 (2026-10-29)
+
+- source/runtime-observed 원인: 기존 국자 잡기는 정규화 (.18,.7)의 작은 영역이었지만 표시에는 (+.06,-.08), 캡처 이미지 여백, -25도 회전이 추가되어 실제 둥근 부분은 해당 영역에서 벗어났다. 실제 화면의 국자 중심은 약 (902,536), 판정 시작은 (819,472)였다. 그릇 캡처의 입구도 RawImage 중심보다 위에 있어 보이는 입구와 서버의 작은 놓기 범위가 어긋났다.
+- 수정: 기존 Spoon/Bowl 캡처를 재사용하고 캡처 내부의 둥근 국자 머리/그릇 입구를 기준점으로 삼았다. 국자 머리를 Panel.ScreenToLocalPoint 원본 위치에 정렬하고 임의 보정·클램프·흔들림을 제거했다. 세척·젓기 화면의 국자도 같은 기준을 쓴다. 흰 십자가 실제 잡기/놓기 기준이며 기존 UIEntity/RawImage로 표시한다. 카메라 전환 또는 새 외부 이미지 생성은 없다.
+- 입력: 국자 머리와 손잡이를 잡을 수 있고 이동 중 다른 포인터를 무시한다. 눈에 보이는 세 그릇 입구를 구분하여 기존 서버 Pointer의 시작/Release 좌표로 전달한다. 밖에 놓으면 수프를 소비하지 않고 국자는 솥으로 돌아간다. 서버가 한 번의 유효 Release에 0.25를 배분하며 UI는 수량/품질/음식을 생성하지 않는다. 한 배치 3인분과 분배 점수 계산은 기존 규칙을 유지한다.
+- 중단: CRCampingSession.release에서 ladle/dragItem을 해제하여 취소·거리 이탈·저장 복원 후 오래된 잡기 상태가 남지 않게 했다. 이미 담은 양, 남은 수프, 재료 사용 내역은 그대로 보존한다. 클라이언트도 패널 종료/새 작업/단계 전환 때 국자 표시·반환 상태를 정리한다.
+- 검증: 공식 MCP hash-guarded patch/read-back 일치. 수정된 Lua 3개 syntax isValid=true. CRGameplayClient 분석기 진단 목록은 경고/힌트 개수 제한으로 truncated=true지만 전체 오류 여부를 나타내는 isValid=true/status=success다. 기존 Expose 37개의 내용·순서 유지. 실제 MCP 소스의 격리 서버 검사 41 passed/0 failed, 입력/표시 테스트 더블 검사 23 passed/0 failed. 첫 실행은 이전 scratch runner가 cjson을 로드하지 않아 JSON 관련 5개가 환경 오류로 실패했고, 프로젝트의 cjson 로딩 지원 runner로 실행해 모두 통과했다.
+- runtime-observed: 실제 WASD/마우스로 수프 작업 재진입, 남은 수프3.00/그릇0.00 상태 복원, 새 국자 머리와 십자 위치, 새 그릇 입구 배치를 확인했다. Console Error 0, 저장 1일차/46G 유지. 자동 CUA drag는 끝점만 전달되어 실제 연속 누른 이동/담기 성공을 아직 검증하지 못했다. 사용자에게 수정된 화면에서 실제 드래그 확인을 요청했으며 게임 실행을 유지한다. 테스트 콜백 직접 호출을 실제 입력 검증으로 보고하지 않는다.
+- 변경 파일: CRGameplayClient.lua, CRCampingSession.lua, CRCampingTests.lua, 이 기록. Scene/기존 제공 소스/재료·보상 데이터는 변경하지 않았다.
+- 근거: Codex work/soup6-read.json, soup6-inspect.json, soup6-client-patch.json, soup6-session-patch.json, soup6-tests-patch.json, soup6-runtime.json, cut2-test-sources.json 및 outputs/soup-portion-fix.
+
+
+- 최종 실제 입력 확인 (2026-10-29): 사용자가 “커서가 맞고 0.25 담김”을 확인했다. 공식 실행 로그에서도 실제 연속 입력 samples=16~55 및 bowl=1/2/3을 확인했고, 서버 FinishStage/Soup true nil까지 성공했다. 실제 게임 화면은 완성 요리 집기 단계이며 Console Error 0, 저장 CONFIRMED day=1 coins=46이다. 앞서 남긴 실제 드래그 사용자 확인 대기 상태를 확인 완료로 갱신한다. 자동 콜백이나 상태 주입 없이 사용자가 직접 플레이한 결과다. 이번에 수프 집기·서빙은 추가 조작하지 않았다. 사용자가 열어 둔 데이터 창을 포함하여 현재 UI를 그대로 유지했다. 근거: outputs/soup-portion-fix/soup6-runtime.json, physical-mouse-confirmed.png.
+
+
+### USE-024 — ZIP 10/11/12/16/17/18 기반 조리 UI 교체 (2026-10-29)
+
+- 요청/범위: 사용자가 지정한 ZIP의 원본 6장을 직접 편집 참조로 사용했다. 이미지 생성 도구로 HUD/가이드/움직일 도구를 제거한 배경 6개와 투명 도구·음식 6개를 생성했다. 원본과 유사한 별도 장면을 새로 설계하지 않고 도마·팬·쟁반/접시·세척 물통·솥·세 그릇 구도를 유지했다. 생성 편집 결과이므로 원본 PNG의 무변형 직접 표시와 구분한다.
+- 리소스 구분: UI/ReferenceCooking의 cut_bg, grill_bg, plate_bg, wash_bg, stir_bg, portion_bg, knife, grilled_fish, spatula, brush, ladle, soup_fill의 _v1.png 총12개는 사용자 레퍼런스에서 파생한 생성 아트다. 재미스미스 제공 원본 리소스로 계산하지 않는다. 공식 Palette Custom 폴더를 생성했다. 외부 생성 PNG 전용 가져오기 MCP가 없어 해당 폴더에 파일을 그대로 복사한 뒤 Palette에 12개가 등록된 것을 확인했다. AssetBox import는 카탈로그용이므로 임의 API로 대체하지 않았다.
+- 제공 기능 재사용: 공식 UIEntity/RawImage/Text, 기존 한글 폰트, InputService.OnActionPosition, RectTransform.ScreenToLocalPoint 및 기존 CallServer Pointer 경로를 사용한다. 공식 UI/Component 도구로 CR_Panel에 참조용 RawImage 12개를 만들고 모두 raycastTarget=false로 지정했다. Lua는 시작 시 텍스처를 캐시하고 참조용 오브젝트를 숨긴 뒤 기존 표시 레이어에 그린다. 기존 Expose 37개 내용·순서를 유지한다. 매 프레임 캡처 생성 호출을 제거했다. 카메라 이동이나 일반 Unity C# API를 추가하지 않았다.
+- 입력/표시: 10의 세로 칼집 가이드를 기존 절단 점수 좌표로 변환하고 칼끝을 원본 패널 입력 위치에 맞춘다. 16은 세 조개의 여섯 오염 영역과 솔을 실제 세척 진행에 연결한다. 17은 솥의 화면 타원을 원형 젓기 규칙으로 변환한다. 12의 생선·허브는 잡은 위치를 보존해 실제 접시 영역에 놓는다. 18의 국자 머리/손잡이와 세 그릇 입구를 새 이미지 기준으로 연결한다. 중복 Release, 다른 포인터, 빈 솥, 바깥 놓기, 취소 정리를 유지한다. 완료 수프는 실제 남은 인분만큼 표시한다. 준비/완료 화면도 같은 배경을 유지하며 닫기/기본 메뉴 겹침을 수정했다.
+- 권위/저장: CRGameplayServer, CRCampingSession, CRCookingRules는 작업 전 소스와 동일함을 공식 read-back으로 확인했다. 재료·점수·서빙·보상·저장 규칙을 UI에 복제하지 않는다. 검증 중 실제 정상 시작으로 재료를 사용했으며 저장 초기화나 상태 주입은 수행하지 않았다.
+- 검사: 공식 hash-guarded patch/read-back 일치, syntax isValid=true/error 없음(경고 목록 truncated=true). 실제 클라이언트 소스의 격리 입력/표시 검사24 passed/0 failed, 기존 CRCampingTests 서버 회귀41 passed/0 failed. 격리 검사는 실제 마우스 검증과 구분한다.
+- 실제 실행: 키보드/마우스로 보관·밤 영업·손질 시작/취소·완성 수프 집기/임시 보관·새 수프 시작·세척 완료·나눠 담기 진입을 확인했다. 10/16/18의 화면 표시를 시각 확인했다. 최종 useLastUgc=false 재실행에서 restored=true ok=true, Console Error0. 수프 작업 재진입 시 2일차/183G, 남은2.25/각그릇0.25 상태 표시와 저장 CONFIRMED를 확인했다. 게임은 18 화면에 열어두었다.
+- 제한: 이번 자동 드래그는 중간 이동 samples=0으로 전달됐다. 새 배치의 전체 연속 물리 마우스 플레이, 11/12/17의 실제 실행 시각 확인, 모바일 실기기 검증은 미완료다. 콜백 테스트를 실제 입력 성공으로 보고하지 않는다.
+- 변경: CRGameplayClient.lua, CampingRestaurant.unity, UI/ReferenceCooking/ 및 에디터 메타, 본 문서. 근거: Codex outputs/cooking-reference-ui/report.txt, cut-live.png, wash-live.png, portion-final-live.png, asset-sources.json, generation-prompts.json, work/cookart7-ui.json, cookart7-final-ui-patch.json, cookart7-final-verify.json, cookart7-client-tests.txt.
+
+
+### USE-025 — 생선 굽기 뒤집개 드래그 조작 (2026-10-29)
+
+- 사용자 요청: 뒤집기 버튼 대신 뒤집개를 이용해 직접 뒤집는다. 기존 CR_CloseTool/CR_CookSpatula RawImage와 USE-024의 spatula_v1.png를 재사용하며 새로운 Scene 객체·아트·Expose를 추가하지 않았다.
+- 제공 기능 조합: 기존 InputService.OnActionPosition의 Touch Press/Drag/Release, RectTransform.ScreenToLocalPoint, UIEntity 위치/크기와 RawImage 표시를 조합했다. 뒤집개의 머리/손잡이 영역에서 잡은 지점을 보존하며 실제 패널 좌표로 이동한다. 생선 아래 진입→위로 들어 올리기→Release를 구분하고 한 제스처에 한 번만 요청한다. 삽입 시 안내/생선 들어 올리기, 실패 시 뒤집개 복귀, 서버 면 변경 시 기존 뒤집기 애니메이션을 연결했다. API 추가나 Unity C# 호출 없음. 이미지 자체는 사용자 ZIP 기반 생성 아트로 제공 원본 실적이 아니다.
+- source-observed 변경: CRGameplayClient의 Grill 보조 버튼 표시와 버튼 기반 Alternate 요청을 제거했다. 굽기는 p.workId/taskId를 점유하지 않는 기존 구조이므로 modal=Grill의 stationFood를 대상으로 별도 입력 분기를 뒀다. 배경 클릭·정지 터치·삽입 없는 위쪽 드래그·짧은 들어 올리기·바깥 Release·두 번째 포인터·취소/다른 생선/면 변경·응답 대기 중 반복 입력을 차단한다. '불에서 내리기' 버튼, 익힘/점수 계산, 카메라 고정은 유지한다.
+- 서버 연결: Client send('Alternate','Grill',{workId,expectedFace}) → this.scriptObject:CallServer(this.Server,'Command',json.encode(c)) → CRGameplayServer의 __SERVER_CALL__(this,sg.Type.string)/Command(payload) → 인증된 callerPlayer와 session.Command(owner,c) → CRCampingSession의 기존 Alternate/Grill 처리. 기존 명령 ledger/거리/단계 검사를 재사용하고 전달된 workId/expectedFace가 현재 생선과 다르면 거절한다. 다른 작업 중/손이 찬 경우도 거절한다. UI는 면/열/점수/재료를 확정하지 않는다.
+- 검사: 세 Lua 파일 공식 content-hash-guarded patch, 적용 patch 수/read-back 원문·해시 일치, syntax isValid=true. 기존 Expose 37개 내용·순서 유지. 클라이언트 격리 입력·표시34 passed/0 failed(기존24+신규10), CRCampingTests 서버 회귀44 passed/0 failed(기존41+신규3). 새 서버 검사는 유효 뒤집기·동일 명령 재전송·새 ID의 오래된 면 요청·잘못된 생선·거리·완료 단계·가열/저장 복원을 포함한다. 테스트 더블/순수 규칙 검사이며 실제 마우스와 구분한다.
+- runtime-observed: 공식 useLastUgc=false Test Play로 최종본 로딩, SESSION_READY restored=true ok=true, 현재 Console Error0을 확인했다. 화면은 기존 2일차/291G와 남은 수프 주문을 복원했다. 저장 변경/초기화·재료 소모 없이 확인한 뒤 이 작업에서 시작한 Play만 종료했다.
+- 미확인: 현재 저장에 굽는 생선이 없어 신규 드래그의 실제 뒤집기 성공은 관측하지 못했다. 이전 자동 CUA 도구의 연속 Drag 누락도 있으므로 물리 마우스·모바일 터치 검증 완료로 보고하지 않는다.
+- 변경: CRGameplayClient.lua, CRCampingSession.lua, CRCampingTests.lua, 본 문서. Scene/이미지/CRCookingRules 변경 없음. 근거: Codex outputs/spatula-flip/report.txt, work/flip8-read.json, flip8-apply.json, flip8-client-tests.txt, flip8-verify.json, cut2-test-sources.json.
