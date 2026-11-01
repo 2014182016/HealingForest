@@ -462,3 +462,69 @@
 - runtime-observed: 공식 useLastUgc=false Test Play로 최종본 로딩, SESSION_READY restored=true ok=true, 현재 Console Error0을 확인했다. 화면은 기존 2일차/291G와 남은 수프 주문을 복원했다. 저장 변경/초기화·재료 소모 없이 확인한 뒤 이 작업에서 시작한 Play만 종료했다.
 - 미확인: 현재 저장에 굽는 생선이 없어 신규 드래그의 실제 뒤집기 성공은 관측하지 못했다. 이전 자동 CUA 도구의 연속 Drag 누락도 있으므로 물리 마우스·모바일 터치 검증 완료로 보고하지 않는다.
 - 변경: CRGameplayClient.lua, CRCampingSession.lua, CRCampingTests.lua, 본 문서. Scene/이미지/CRCookingRules 변경 없음. 근거: Codex outputs/spatula-flip/report.txt, work/flip8-read.json, flip8-apply.json, flip8-client-tests.txt, flip8-verify.json, cut2-test-sources.json.
+
+### USE-026 — 같은 지점 소품을 복제해 재료별 야생 채집 지점 2~3곳 구성 (2026-11-01)
+
+- 결정: 16번 0.6·17번 5.7(야생 채집 지점을 재료당 2~3곳으로 분할).
+- 재사용한 것: USE-007의 Fish Mackerel(재미스미스 제공), 기존 Prefab 인스턴스 Rock_Flat_Moss·Grass_BroadLeaf_S(출처 미확정, USE-007 구분 유지)를 `gameframework.duplicate_entity`로 복제했다. 새 에셋 가져오기는 없다. `CR_Camp` 아래 `Fish_Mackerel(Clone)` 1개, `Rock_Flat_Moss(Clone)` 2개, `Grass_BroadLeaf_S(Clone)` 2개.
+- 활용: 기존처럼 모델 자체가 채집 지점의 위치 표지이자 남은 재고 표시다. 조개밭·덤불은 비면 숨겨져 "오늘은 다 캤다"를 알려 주고, 얕은 물(생선)은 보이지 않는 위치 표지로 둔다. 제공 ScriptObject Expose(`__EX_VARIABLE__.worldEntity`)에 서버 앵커 5개와 클라이언트 표시 5개를 연결해 위치·표시를 Inspector에서 바꿀 수 있게 했다.
+- 자체 코드: 지점 키/재료 분리, 지점별 수량 배분, 자동 닫힘, 이전 저장 이관, 남은 수량 이름(`CRCookingRules`·`CRCampingSession`·`CRGameplayServer`·`CRGameplayClient`).
+- 검증: editor-observed 복제·위치·Expose 연결 read-back, Scene 저장 `isDirty=false`. 격리 테스트 56 passed/0 failed. runtime-observed 에디터 Play에서 `SESSION_READY restored=true ok=true`, `Use/Herb1~3·Clam1~3·Fish1 true`, Console Error 0건, 사용자 수동 확인.
+- 미확인: 복제 오브젝트 이름은 `(Clone)` 그대로다(이름 변경 MCP 도구 미사용). 모바일 실기기·2인 접속에서의 지점 동시 점유는 확인하지 않았다(지점 점유는 지점별 `operator`로 분리되어 있고 테스트는 1인 빌드 기준).
+
+### USE-027 — 굽기 1-A: 튕겨 뒤집기·탄 음식 거부·패널 밖 경고 칩 (2026-11-01)
+
+- 결정: 16번 0.6·6.3·6.4, 17번 3.2(굽기)·3.4(패널 밖 알림). USE-025의 두 단계 뒤집개 드래그를 대체한다.
+- 재사용한 제공 기능: `InputService.OnActionPosition`의 Touch Press/Drag/Release와 `RectTransform.ScreenToLocalPoint`로 생선 위 위쪽 스와이프(0.6초 안 110px 이상, 세로 우세)를 판정한다. 화면 고정 UI 영역(AnchoredCanvas, 패널보다 위에 그려짐 [docs-confirmed])에 있는 기존 `CR_ActionNotice`(USE-021에서 공식 도구로 만든 Image+TMP)를 경고하는 동안 화면 위 가운데로 옮겨 쓰고, UIEntity `anchoredPosition`/`sizeDelta` 런타임 쓰기 [docs-confirmed]로 0.8Hz 크기 펄스를 준다. TMP 리치 텍스트 `<color>`로 익힘 단계를 색으로 표시한다. 기존 FlowSecondary 버튼을 탭 뒤집기 대체 입력으로 다시 쓴다. 새 Scene 객체·에셋·Expose 없음.
+- 후보로만 검토: 제공 `UI_HudWarningTop`(AnchoredCanvas 경고 + VTween)은 시간제 표시·Hide 없음·연속 호출 시 이전 닫기 작업 간섭 문서 기록 때문에 "익힘 90 이상 동안 유지" 경고에 맞지 않아 도입하지 않았다. `VTween`, `TargetTracker`/`WorldCanvas` 석쇠 위 링은 1-E 후보.
+- 자체 코드: 가열 12/초와 60/85/90/100 기준값(`CRCookingRules.Config`, `HeatScore`, `GrillVerdict`), 품질 소수 유지, 젓기 같은 서버 시각 입력 무시, `FinishCooking`의 BURNT_FOOD/UNDERCOOKED 거부(`CRCampingSession`), 굽기 패널 단어·색 표시·튕겨 뒤집기·폐기 유도·경고 칩(`CRGameplayClient`).
+- 검증: 격리 테스트 59 passed/0 failed(tolua Lua 5.3, MCP contentHash 일치). 수정 Lua 4개 `lua.check_syntax` success. runtime-observed: server_with_client Play Test 진입, `[CRCAMP_UI] READY`, Console Error 0건.
+- 사용자 수동 확인: 에디터 Play에서 굽기 흐름(튕겨 뒤집기·경고·폐기 포함)을 사용자가 직접 확인해 정상이라고 답했다(2026-11-01). 확인 후 Console Error 0건, 이 작업에서 시작한 Play를 종료했다.
+- 미확인: 모바일 실기기 터치에서 Drag 전달.
+
+### USE-028 — 생선 손질 1-B: 칼 놓기·배 스와이프·가시 탭 (2026-11-01)
+
+- 결정: 16번 0.6·6.3 손질 행, 17번 3.2(손질)·3.4(탭 대체 입력). USE-020의 선 따라 긋기 입력 변환(cutArea·cutCoordinates)을 대체한다.
+- 재사용한 제공 기능: `InputService.OnActionPosition`의 Touch Press/Drag/Release와 `RectTransform.ScreenToLocalPoint`로 패널 작업 영역(860×420) 정규화 좌표를 만들어 서버에 보낸다. UIEntity `anchoredPosition`/`sizeDelta`/`localEulerAngles` 런타임 쓰기로 기존 `CR_CutLine1`(머리 세로선·배 가로선)과 `CR_CutLine2·3`(가시 2개)을 옮겨 쓴다. 새 Scene 객체·에셋·Expose 없음.
+- 재사용한 기존 프로젝트 자산(제공 원본 실적 아님): 칼 `CR_CookKnife`(ReferenceCooking/knife_v1), 반짝임 `CR_FxSpark`(cr_cooking_fx_atlas, 자체 아트), Chop 소리(`HF_Chop.wav`, 기존 프로젝트 음원). 핀셋 아트가 없어 채집용 작살 그림 `CR_RefSpear`(ReferenceFarming 자체 아트)를 72×215로 줄여 끝이 손가락을 따라오게 대체했다. 핀셋 전용 그림은 후속.
+- 자체 코드: `CRCookingRules.Config.cut`·`NewCut`·`Cut`·`CutScore`(세 컷 판정, 허용 폭 [가설]), `CRCampingSession`(Pointer Cut 단계, 중단 시 진행 중 획만 버림, 이전 선 긋기 저장 복원 시 머리 컷부터 다시), `CRGameplayServer` `[CR_CUT]` 로그 항목, `CRGameplayClient` 손질 패널(컷별 안내·칼/핀셋 표시·판정마다 Chop·60점 이상 반짝임·짧은 느낌 문구).
+- 검증: 격리 테스트 61 passed/0 failed(tolua Lua 5.3, MCP contentHash 일치). 수정 Lua 5개 `lua.check_syntax` success. runtime-observed: server_with_client Play Test 진입, 이전 저장 복원 `SESSION_READY restored=true ok=true`, `[CRCAMP_UI] READY`, Console Error·Warning 0건.
+- 미확인: 손가락(마우스) 손질 흐름 사용자 확인, 컷 표시 위치가 도마 그림과 맞는지 화면 확인, 모바일 실기기 터치 Drag 전달, 컷마다 다른 도마 소리(현재 같은 Chop).
+
+### USE-029 — 처음부터 버튼과 밤 채집 (2026-11-01)
+
+- 요청: 사용자가 1일차부터 다시 할 수 있는 리셋 버튼과 밤 채집을 요청했다(16번 5.5).
+- 재사용한 제공 기능: Editor MCP `create_ui_control`(button)로 AnchoredCanvas에 `CR_Reset`(120×54, (380,290), 저장 버튼 왼쪽)을 만들고 기존 `CR_Save`와 같은 Katuri_Merged 글꼴·크기로 "처음부터"를 넣었다. 확인 창은 기존 패널·FlowPrimary/FlowSecondary를 다시 쓴다. 클라이언트 Expose `ResetButton`(`__EX_VARIABLE__.component.button()`, 기존 41개 뒤에 추가)으로 연결한다. 세션 재생성은 기존 서버 `initialize`·`requestSave`·`SaveOwnRestaurant` 경로를 그대로 쓴다.
+- 자체 코드: `CRGameplayServer` Reset 명령(sessionId·epoch 확인, 저장 중이면 SAVE_BUSY, 실패 시 이전 세션 복구), `CRGameplayClient` 버튼·확인 창, `CRCampingSession` 채집 허용 시간(Closed만 차단).
+- 검증: 격리 테스트 62 passed/0 failed. 수정 Lua `lua.check_syntax` success. Scene 저장 `isDirty=false`.
+- Expose: 패치 직후에는 키가 보이지 않았고, 사용자가 Unity 에디터 창을 클릭(포커스)한 뒤 `ResetButton`이 기존 41개 뒤에 나타나 `CR_Reset` Button을 연결했다(기존 순서 유지 확인). Scene 저장 `isDirty=false`.
+- runtime-observed: Play에서 사용자가 리셋 → `[CRCAMP] RESET day=1 balance=0 previousDay=8 previousBalance=733`, `SESSION_READY restored=false ok=true balance=0 ledgerDay=1`, 장부 `UPDATE_CONFIRMED cr_restaurant_v1`, `CRCAMP_SAVE CONFIRMED day=1 balance=0`, 이어서 `Use/Herb1 true`. Console Error·Warning 0건.
+- 미확인: 밤 영업 중 채집의 실제 Play 실행(격리 테스트로만 확인), 모바일 실기기.
+
+### USE-030 — 조개탕 1-C: 씻기 한 획·끓어오름 3회·거품 경고 (2026-11-01)
+
+- 결정: 16번 0.6·6.3 젓기 행, 17번 3.2(씻기·젓기)·3.4(패널 밖 알림 칩). USE-027의 경고 칩과 USE-028의 작업 영역 좌표를 이어 쓴다.
+- 재사용한 제공 기능: `InputService.OnActionPosition`의 Touch Press/Drag/Release와 `RectTransform.ScreenToLocalPoint`(씻기는 손질과 같은 860×420 작업 영역 정규화, 젓기는 기존 솥 타원 좌표). UIEntity `anchoredPosition`/`sizeDelta`/`localEulerAngles` 런타임 쓰기로 기존 `CR_Dirt1~6`(남은 얼룩 0.8Hz 반짝임), `CR_StirRing`(거품 동안 붉은 기·크기 숨쉬기), `CR_FxSteam1·2`(거품 동안 솥 위로 오르는 김)를 움직인다. AnchoredCanvas의 기존 `CR_ActionNotice`(USE-021/027)를 수프 거품 경고에도 쓰고, 생선 경고와 겹치면 TMP 두 줄로 한 칩에 보여 준다. 새 Scene 객체·에셋·Expose 없음.
+- 재사용한 기존 프로젝트 자산(제공 원본 실적 아님): 솔 `CR_CookBrush`, 얼룩 `CR_RefSand`(ReferenceFarming 자체 아트), 김 `CR_FxSteam`(cr_cooking_fx_atlas 자체 아트), 거품 신호 `HF_Boil.wav`(기존 프로젝트 음원 — 전에는 저을 때 1.7초마다, 이제 거품이 오를 때 한 번).
+- 자체 코드: `CRCookingRules.Config.dirt`(세척 그림 표시 자리로 이동)·`Config.wash`·`Wash`·`WashScore`, `Config.soup`·`NewSoup`·`SoupTick`·`Stir`·`StirScore`(이전 `stirSeconds`·`stirMin`·`stirMax` 제거), `CRCampingSession`(Tick items 순회의 냄비 끓음, `soupDone`, FinishStage(Wash) 제거, 중단 시 씻기 획 버림·젓기 기준점만 지움, 이전 저장 Soup/Wash 복원), `CRGameplayClient`(씻기 좌표·반짝임·마치기 버튼 제거, 젓기 단계 문구·회차 결과·김, 거품 Boil 소리, 경고 칩 두 줄, 솥 상호작용 이름).
+- 검증: 격리 테스트 69 passed/0 failed(tolua Lua 5.3, MCP contentHash 일치). 수정 Lua 4개 `lua.check_syntax` success. runtime-observed: Play 진입, 이전 저장 복원 `SESSION_READY restored=true ok=true`, `[CRCAMP_UI] READY`, Console Error·Warning 0건.
+- 미확인: 손가락(마우스) 씻기·젓기 흐름과 김·경고 칩 화면 위치의 사용자 확인, 모바일 실기기 터치, 뽀득·거품 전용 소리(없음), 뚜껑 들썩임(그림 없음).
+
+### USE-031 — 채집 1-D: 조개 기포 탭·길게 쓸기·조개 탭, 허브 잎 탭 (2026-11-01)
+
+- 결정: 17번 3.2 조개·허브 추천안, 3.4(큰 터치 영역·탭 대체), 5.7 지점 구조 유지. 허브 탭 전환은 17번 6절 미결정이었으나 사용자가 1단계 범위로 지정했다. 작살은 바꾸지 않았다.
+- 재사용한 제공 기능: `InputService.OnActionPosition`의 Touch Press/Drag/Release(조개는 패널 작업 영역 정규화 좌표를 그대로, 허브는 회전한 잎 그림 판정 뒤 잎 중심 좌표를 보냄). UIEntity `anchoredPosition`/`sizeDelta`/`localEulerAngles` 런타임 쓰기로 기존 `CR_RefClam`(퐁 튀어나옴·살짝 가라앉음·바구니로 날아감), `CR_RefSandCover`(쓸어 낸 만큼 줄어듦), `CR_PointerMark`(기포 펄스·손바닥), `CR_Leaf1~4`(어린잎 흔들림), `CR_HerbHeld`(누른 잎이 제자리에서 커졌다가 바구니로)를 움직인다. 새 Scene 객체·에셋·Expose 없음.
+- 재사용한 기존 프로젝트 자산(제공 원본 실적 아님): ReferenceFarming 자체 아트(조개·모래·바구니), 허브 이미지 생성 아트(USE-018), 조개가 튀어나올 때 기존 `Chop` 소리를 작게(전용 "퐁" 소리 없음).
+- 자체 코드: `CRCookingRules.Config.clam`·`NewClam`·`Clam`·`NormalizeClam`, `CRCampingSession`(허브 탭 판정, 조개 규칙 연결, `normalizeFarm`으로 중단·이전 저장의 4회 왕복·잎 드래그 상태 변환), `CRGameplayClient`(바구니 드래그 제거, 조개 단계별 표시·문구, 어린잎 흔들림·"아직" 문구).
+- 검증: 격리 테스트 71 passed/0 failed(tolua Lua 5.3, MCP contentHash 일치). 수정 Lua 4개 `lua.check_syntax` success. runtime-observed: Play 진입, 이전 저장 복원 `SESSION_READY restored=true ok=true`, Console Error·Warning 0건.
+- 미확인: 손가락(마우스)으로 조개·허브 채집 흐름과 실제 소요 시간(목표 조개 3~4초·허브 2~3초)의 사용자 확인, 모바일 실기기 터치.
+
+### USE-032 — 패널 전환 UX 1-E: 즉시 열기·닫기, 버튼 재배치, 알림 칩 2개, 판매 결과 칩 (2026-11-01)
+
+- 결정: 17번 3.4 패널 전환 UX 규칙, 조리 검토의 "판매마다 결과 창이 이동을 막음" 지적(사용자가 2.5초 칩으로 결정).
+- 재사용한 제공 기능: UIService AnchoredCanvas의 기존 UI 엔티티 위치·크기를 Lua에서 갱신(`anchoredPosition`·`sizeDelta`, 17번 8.1 docs-confirmed) — 나가기 `CR_Cancel`·폐기 `CR_Discard`·`CR_FlowPrimary/Secondary`·`CR_Alternate`를 Scene 변경 없이 재배치. 1-A의 `CR_ActionNotice`(USE-027) 칩을 최대 2행 알림 칩(TMP 리치 텍스트 색·모양 글리프)으로 확장. `InputService.OnActionPosition` 처리 앞에 로컬 닫힘 검사만 추가.
+- 후보로만 검토: `VTween`(전환 연출) — 3.4의 전환 연출 250ms 이하는 지금처럼 즉시 표시로 충족해 도입하지 않음(Scene 컴포넌트 추가 필요). `UI_HudWarningTop` — 상시 경고·2개 동시 표시와 맞지 않아 계속 후보(USE-027과 같은 이유). 두 번째 칩용 엔티티 복제와 남은 시간 링 이미지 — 승인·자원이 필요해 미도입, 숫자 초로 대신.
+- 자체 코드: `CRGameplayClient` dirty 렌더·입력 잠금 0.15초·`Opening` 대기 패널·로컬 닫힘(`closedTask`)·"이어서 할 수 있어요" 1초·명령별 in-flight 중복 차단·칩 정렬(긴급도→남은 시간)과 굽기·끓어오름·손님 대기(자리)·동료 신호(자리)·판매 결과 원천.
+- 검증: 수정 Lua 1개(contentHash c45cf669…) `lua.check_syntax` success(기존 타입 경고만). 격리 테스트 71 passed/0 failed(서버 규칙 파일 해시 동일). runtime-observed: Play 진입 `[CRCAMP_UI] READY`, Console Error·Warning 0건.
+- 사용자 수동 확인: 에디터 Play에서 패널 열기·닫기와 알림 칩을 사용자가 직접 확인해 정상이라고 답했다(2026-11-01). 확인 후 Console Error 0건, TMP 글리프 누락 경고 없음(Unity 내부 할당 수명 Warning만).
+- 미확인: 판매 칩이 실제 판매 때 뜨는 장면의 별도 확인, 실기기 dp 환산·노치 안전 영역, 2인 네트워크 지연에서 진입·이탈 시간.

@@ -8,9 +8,20 @@ function this.Create()
     local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
     api.Clamp=clamp
     -- GDD V4 0.4: daily harvest is per participant; customersPerPlayer fixes the day's guests by headcount.
+    -- GDD V4 0.6 / 17 5.7: each wild ingredient is split over 2-3 nodes whose shares sum to the daily total.
     api.Config={bagCapacity=12,daily={Fish=3,Clam=3,Herb=3},fishCount=3,fishSpeed=.65,fishRadius=.075,
-        spearDelay=.3,spearCooldown=.9,cutStartMaxX=.18,cutStartToleranceY=.13,cutFinishX=.84,heatRate=8,stirSeconds=10,stirMin=.8,stirMax=4,
+        nodes={Fish={"Fish1","Fish2"},Clam={"Clam1","Clam2","Clam3"},Herb={"Herb1","Herb2","Herb3"}},
+        spearDelay=.3,spearCooldown=.9,heatRate=12,
+        -- GDD V4 0.6 / 6.3 fish prep: three gestures in panel-normalized space (cut_bg_v1 marks).
+        -- near = full marks, far = zero, linear between. Tolerances and the swipe window are [hypothesis].
+        cut={head={x=.305,y=.39},belly={x1=.363,x2=.702,y=.217},bones={{x=.514,y=.436},{x=.63,y=.426}},
+            tapNear=.03,tapFar=.15,boneNear=.025,boneFar=.12,swipeMin=.12,swipeFast=1,swipeSlow=2.5},
+        -- GDD V4 0.6 / 6.3 grill thresholds: perfect 60-85, warning from 90, burnt (unsellable) at 100.
+        grillReady=60,grillPerfectMax=85,grillWarn=90,grillBurnt=100,
         tableCost=60,maxTables=3,customersPerPlayer=3,entrySeconds=2,walkSeconds=2,eatSeconds=3,exitSeconds=2,
+        pourRate=.6,pourMax=1.5,
+        -- Wild nodes regrow one ingredient per respawnSeconds, day or night, up to their share [hypothesis].
+        respawnSeconds=60,
         placementBlockers={{x=-9,z=-4,radius=2},{x=-5,z=-4,radius=2},{x=-7,z=-6,radius=2},{x=-11,z=-5,radius=1.7},{x=-4,z=-7,radius=1.7}},
         recipes={HerbGrilledFish={name="허브 생선구이",needs={Fish=1,Herb=1},yield=1,price=40},
             ClamSoup={name="조개 수프",needs={Clam=3},yield=3,price=28}},
@@ -18,99 +29,238 @@ function this.Create()
         preferences={"HerbGrilledFish","ClamSoup","HerbGrilledFish"},
         rewardTiers={{min=90,tipRate=.25,affinity=4},{min=80,tipRate=.15,affinity=3},{min=60,tipRate=.05,affinity=2},{min=0,tipRate=0,affinity=1}},
         leaves={{x=.22,y=.45,mature=true},{x=.48,y=.7,mature=true},{x=.62,y=.43,mature=true},{x=.4,y=.27,mature=false}},
-        dirt={{x=.22,y=.4},{x=.3,y=.63},{x=.48,y=.43},{x=.53,y=.68},{x=.7,y=.4},{x=.76,y=.62}}}
+        -- 17 3.2 clam dig: hole ellipse (bubble and clam touch area), sand area, swept distance that
+        -- exposes the clam (about one pass across the sand art) and the tremble dead zone [hypothesis].
+        clam={x=.42,y=.5,rx=.19,ry=.25,area={x1=.12,x2=.7,y1=.22,y2=.82},sweepPath=.55,deadZone=.01,tapMax=.03,aspect=420/860},
+        -- GDD V4 0.6 / 17 3.2 wash: dirt marks of the wash art in panel-normalized space; one brush stroke covers them.
+        dirt={{x=.052,y=.464},{x=.128,y=.345},{x=.442,y=.44},{x=.564,y=.286},{x=.837,y=.476},{x=.93,y=.357}},
+        wash={radius=.07,minPath=.3,aspect=420/860},
+        -- GDD V4 0.6 / 6.3 stir: three boil-ups, two circles each. Times, speeds and reaction are [hypothesis].
+        soup={rounds=3,firstCalm=2,calm=2.5,window=7,laps=2,speedMin=2,speedMax=12,radiusMin=.18,radiusMax=.43,
+            reactFull=1.5,reactLate=6,reactFloor=.5}}
     function api.Finite(v) return type(v)=="number" and v==v and math.abs(v)<1000000000 end
     function api.Integer(v) return api.Finite(v) and v%1==0 and v>=0 end
+    -- Ingredient harvested at a wild node key ("Clam2" -> "Clam"), or nil for any other station.
+    function api.NodeKind(key)
+        for kind,list in pairs(api.Config.nodes) do for _,k in ipairs(list) do if k==key then return kind end end end
+    end
+    -- Day stock per node: daily x headcount spread evenly, earlier nodes take the remainder (solo fish 2+1).
+    function api.NodeShares(kind,headcount)
+        local list=api.Config.nodes[kind];local total=api.Config.daily[kind]*math.max(1,headcount or 1)
+        local base,extra,shares=math.floor(total/#list),total%#list,{}
+        for i,key in ipairs(list) do shares[key]=base+(i<=extra and 1 or 0) end
+        return shares
+    end
     function api.HeatScore(h)
-        if h>=100 then return 0 end
-        if h<65 then return clamp(100*h/65,0,100) end
-        if h<=80 then return 100 end
-        return 100-5*(h-80)
+        local c=api.Config
+        if h>=c.grillBurnt then return 0 end
+        if h<c.grillReady then return clamp(100*h/c.grillReady,0,100) end
+        if h<=c.grillPerfectMax then return 100 end
+        return 100-100/(c.grillBurnt-c.grillPerfectMax)*(h-c.grillPerfectMax)
     end
-    function api.NewCut() return {line=1,frontier=.1,good=0,cuts=0,down=false,travel=0,coverage={}} end
-    function api.Cut(c,x,y,pressed,released)
-        if c.line>3 then return true end
-        if released then
-            -- The entire visible end badge (including its touch padding) accepts release.
-            -- Coverage and score still come only from the real sampled path.
-            if c.down and (c.frontier or .1)>=api.Config.cutFinishX then c.cuts=c.cuts+1;c.line=c.line+1;c.frontier=.1 end
-            c.down=false;c.last=nil;return c.line>3
+    -- A fish can leave the grill only when both faces are cooked and neither is burnt.
+    function api.GrillVerdict(heat)
+        local c=api.Config;local a,b=heat[1] or 0,heat[2] or 0
+        if a>=c.grillBurnt or b>=c.grillBurnt then return "BURNT_FOOD" end
+        if a<c.grillReady or b<c.grillReady then return "UNDERCOOKED" end
+    end
+    local function falloff(v,near,far) return clamp((far-v)/(far-near),0,1) end
+    local function distance(ax,ay,bx,by) return math.sqrt((ax-bx)^2+(ay-by)^2) end
+    -- Fish prep (GDD V4 0.6): 1 head = drop the knife on the mark, 2 belly = one quick straight swipe,
+    -- 3 bones = two tweezer taps. Each cut is judged once on release; a low score still moves on.
+    -- v marks this format; saves without it come from the old line-tracing prep (see Restore).
+    function api.NewCut() return {v=2,step=1,down=false,judged=0} end
+    -- Lenient swipe: angle, straightness, length, position and speed each scale the score.
+    -- A press released almost in place is the tap alternative: accuracy to the line's center mark.
+    local function bellyScore(c,x,y,at)
+        local g=api.Config.cut;local b=g.belly;local sx,sy=c.sx,c.sy
+        local dx,dy=x-sx,y-sy;local length=math.sqrt(dx*dx+dy*dy);local mx=(b.x1+b.x2)/2
+        if length<g.swipeMin then return 100*falloff(distance(x,y,mx,b.y),g.tapNear,g.tapFar) end
+        local angle=dx==0 and 90 or math.deg(math.atan(math.abs(dy)/math.abs(dx)))
+        local deviation=0
+        for _,q in ipairs(c.path or {}) do deviation=math.max(deviation,math.abs((q.x-sx)*dy-(q.y-sy)*dx)/length) end
+        local factor=falloff(angle,15,45)*falloff(deviation/length,.1,.4)*clamp((length/(b.x2-b.x1)-.2)/.4,0,1)
+            *falloff(math.abs((sy+y)/2-b.y),.08,.25)*falloff(math.abs((sx+x)/2-mx),.12,.35)
+        local seconds=(at or 0)-(c.at or at or 0)
+        if seconds>g.swipeFast then factor=factor*(1-.5*clamp((seconds-g.swipeFast)/(g.swipeSlow-g.swipeFast),0,1)) end
+        return 100*factor
+    end
+    function api.Cut(c,x,y,edge,at)
+        if c.step>3 then return true end
+        local g=api.Config.cut
+        if edge=="Press" then
+            -- Only presses on the board count, so the panel buttons never spend a cut.
+            c.down=x>=0 and x<=1 and y>=0 and y<=1;c.sx,c.sy,c.at,c.path=x,y,at,{};return false
         end
-        local target=.25*c.line
-        if pressed then
-            c.down=x>=0 and x<=api.Config.cutStartMaxX and math.abs(y-target)<=api.Config.cutStartToleranceY
-            c.last={x=x,y=y};c.frontier=.1;return false
+        if not c.down then return false end
+        if edge=="Drag" then
+            if c.step==2 and #c.path<32 then c.path[#c.path+1]={x=x,y=y} end
+            return false
         end
-        if not c.down or not c.last then return false end
-        local a=c.last;local dx,dy=x-a.x,y-a.y
-        local length=math.sqrt(dx*dx+dy*dy);c.travel=c.travel+length
-        if dx>0 and length>0 then
-            -- Subdivide the real segment; an endpoint on the guide cannot credit an off-guide path.
-            local n=math.max(1,math.ceil(length/.015))
-            for i=1,n do
-                local t=(i-.5)/n;local sx,sy=a.x+dx*t,a.y+dy*t
-                if sx>=.1 and sx<=.9 and math.abs(sy-target)<=.06 then
-                    local bin=string.format("%d",math.min(31,math.floor((sx-.1)/.025))+32*(c.line-1))
-                    local credited=.025*(1-math.abs(sy-target)/.06)
-                    local added=math.max(0,credited-(c.coverage[bin] or 0))
-                    if added>0 then c.coverage[bin]=(c.coverage[bin] or 0)+added;c.good=c.good+added end
-                end
+        if edge~="Release" then return false end
+        local score
+        if c.step==1 then score=100*falloff(distance(x,y,g.head.x,g.head.y),g.tapNear,g.tapFar);c.head=score
+        elseif c.step==2 then score=bellyScore(c,x,y,at);c.belly=score
+        else
+            -- Each tap judges the nearest bone still in place, so a missed tap is spent, not retried.
+            local best,near
+            for i,bone in ipairs(g.bones) do
+                local d=distance(x,y,bone.x,bone.y)
+                if not c["bone"..i] and (not near or d<near) then best,near=i,d end
             end
+            score=100*falloff(near,g.boneNear,g.boneFar);c["bone"..best]=score
+            if c.bone1 and c.bone2 then c.bones=(c.bone1+c.bone2)/2 end
         end
-        c.last={x=x,y=y};c.frontier=math.max(c.frontier,clamp(x,.1,.9))
-        if x>=.9 then c.cuts=c.cuts+1;c.line=c.line+1;c.frontier=.1;c.down=false;c.last=nil end
-        return c.line>3
+        c.lastScore=score;c.judged=(c.judged or 0)+1;c.down=false;c.path=nil
+        if c.step<3 or c.bones then c.step=c.step+1 end
+        return c.step>3
     end
-    function api.CutScore(c)
-        return clamp(c.good/2.4*100*math.min(1,2.4/math.max(2.4,c.travel or 2.4)),0,100)
-    end
+    function api.CutScore(c) return clamp(((c.head or 0)+(c.belly or 0)+(c.bones or 0))/3,0,100) end
     function api.Angle(x,y)
         if x==0 then return y>=0 and math.pi/2 or -math.pi/2 end
         local a=math.atan(y/x);if x<0 then a=a+(y>=0 and math.pi or -math.pi) end;return a
     end
     function api.AngleDelta(a,b) return (a-b+math.pi)%(2*math.pi)-math.pi end
-    -- 90% of the evaluation window in valid circular motion earns full marks.
-    function api.StirScore(good) return clamp(good/api.Config.stirSeconds/.9*100,0,100) end
-    function api.Stir(w,x,y,edge,at)
-        if edge=="Release" then w.lastPointer=nil;w.arc=0;return end
+    -- Soup boil-ups (GDD V4 0.6): the pot boils on its own and each time foam rises, two circles calm it.
+    -- Round score = circle validity x reaction factor; a round left alone boils over and scores 0.
+    function api.NewSoup() return {v=2,round=1,phase="Calm",t=0,scores={},run=0} end
+    local function endRound(sp,score)
+        local g=api.Config.soup
+        sp.scores[sp.round]=score;sp.lastScore=score;sp.round=sp.round+1;sp.t=0
+        sp.progress=nil;sp.swept=nil;sp.first=nil;sp.run=0
+        sp.phase=sp.round>g.rounds and "Done" or "Calm"
+        return sp.phase=="Done"
+    end
+    -- Runs whether or not anyone is at the pot (server Tick). True once every round is over.
+    function api.SoupTick(sp,dt)
+        local g=api.Config.soup
+        if sp.phase=="Done" then return true end
+        sp.t=sp.t+dt
+        if sp.phase=="Calm" then
+            if sp.t>=(sp.round==1 and g.firstCalm or g.calm) then sp.phase="Boil";sp.t=0;sp.progress=0;sp.swept=0;sp.first=nil;sp.run=0 end
+        elseif sp.t>=g.window then return endRound(sp,0) end
+        return false
+    end
+    function api.StirScore(sp)
+        local g=api.Config.soup;local sum=0
+        for i=1,g.rounds do sum=sum+(sp.scores[i] or 0) end
+        return clamp(sum/g.rounds,0,100)
+    end
+    -- Counts only while foam is up. Every in-band arc is swept; arcs in the speed range that keep one
+    -- direction past a quarter turn are progress, so taps, straight strokes and small wiggles never calm it.
+    function api.Stir(sp,x,y,edge,at)
+        if sp.phase=="Done" then return true end
+        if edge=="Release" then sp.last=nil;sp.run=0;return false end
+        local g=api.Config.soup
         local radius=math.sqrt((x-.5)^2+(y-.5)^2);local angle=api.Angle(x-.5,y-.5)
-        if radius<.18 or radius>.43 then w.lastPointer=nil;w.arc=0;return end
-        local last=w.lastPointer
-        if edge~="Press" and last and at>last.at then
-            local dt=at-last.at;local delta=api.AngleDelta(angle,last.angle);local dir=delta>=0 and 1 or -1
-            local speed=math.abs(delta)/dt
-            if dt<=.3 and math.abs(radius-last.radius)<.07 and speed>=api.Config.stirMin and speed<=api.Config.stirMax then
-                if w.direction~=dir then w.arc=0;w.direction=dir end
-                w.arc=(w.arc or 0)+math.abs(delta)
-                if w.arc>=math.pi/2 then w.good=math.min(api.Config.stirSeconds,(w.good or 0)+dt) end
-            else w.arc=0 end
-        else w.arc=0 end
-        w.lastPointer={angle=angle,radius=radius,at=at}
-    end
-    function api.Wash(w,x,y,edge)
-        w.dirt=w.dirt or {0,0,0,0,0,0}
-        if edge=="Release" then w.washPointer=nil;return end
-        local p=w.washPointer
-        if edge~="Press" and p then
-            local dx,dy=x-p.x,y-p.y;local length=math.sqrt(dx*dx+dy*dy)
-            if length>.005 and length<.3 then
-                for i,patch in ipairs(api.Config.dirt) do
-                    local mx,my=(p.x+x)/2,(p.y+y)/2
-                    if (mx-patch.x)^2+(my-patch.y)^2<.1^2 then w.dirt[i]=clamp(w.dirt[i]+length/1.2,0,1) end
-                end
-            end
+        if radius<g.radiusMin or radius>g.radiusMax then sp.last=nil;sp.run=0;return false end
+        local last=sp.last
+        if edge~="Press" and last and at==last.at then
+            -- Pointer input arrives faster than the 0.1 s server Tick. Keep the earlier anchor so the
+            -- next Tick measures the whole arc instead of resetting it on every same-time sample.
+            return false
         end
-        w.washPointer={x=x,y=y}
+        sp.last={angle=angle,radius=radius,at=at}
+        if edge=="Press" or not last or at<last.at or sp.phase~="Boil" then sp.run=0;return false end
+        local dt=at-last.at
+        if dt>.3 or math.abs(radius-last.radius)>=.07 then sp.run=0;return false end
+        local delta=api.AngleDelta(angle,last.angle);local step=math.abs(delta);local dir=delta>=0 and 1 or -1
+        sp.swept=sp.swept+step
+        local speed=step/dt
+        if speed<g.speedMin or speed>g.speedMax then sp.run=0;return false end
+        if sp.direction~=dir then sp.run=0;sp.direction=dir end
+        local before=sp.run or 0;sp.run=before+step
+        if sp.run>=math.pi/2 then
+            if before<math.pi/2 then sp.progress=sp.progress+sp.run;sp.first=sp.first or sp.t else sp.progress=sp.progress+step end
+        end
+        if sp.progress<g.laps*2*math.pi then return false end
+        -- 90% of the swept angle in valid circles earns full validity (same leniency as the old window).
+        local validity=clamp(sp.progress/math.max(sp.swept,sp.progress)/.9,0,1)
+        local late=clamp(((sp.first or sp.t)-g.reactFull)/(g.reactLate-g.reactFull),0,1)
+        return endRound(sp,100*validity*(1-(1-g.reactFloor)*late))
     end
-    function api.WashScore(w) local sum=0;for _,n in ipairs(w.dirt or {}) do sum=sum+n end;return sum/6*100 end
+    -- Wash (GDD V4 0.6): one long brush stroke; every dirt mark the stroke passes over is clean.
+    -- Distances use screen proportions (height 420 / width 860) so the brush reach is round.
+    local function washDistance(px,py,ax,ay,bx,by)
+        local k=api.Config.wash.aspect;py,ay,by=py*k,ay*k,by*k
+        local dx,dy=bx-ax,by-ay;local len2=dx*dx+dy*dy
+        local t=len2>0 and clamp(((px-ax)*dx+(py-ay)*dy)/len2,0,1) or 0
+        return distance(px,py,ax+t*dx,ay+t*dy)
+    end
+    local function covered(w) local n=0;for _,v in ipairs(w.dirt or {}) do if v>=1 then n=n+1 end end;return n end
+    -- True when the stroke ends the wash: every mark covered, or a real stroke released. A tap or a
+    -- tiny scrub is not a stroke; it clears and waits for a proper one, so the wash cannot be skipped.
+    function api.Wash(w,x,y,edge)
+        local g=api.Config.wash;local dirt=api.Config.dirt
+        if edge=="Press" then
+            w.dirt={0,0,0,0,0,0};w.washPath=0
+            w.washPointer=x>=0 and x<=1 and y>=0 and y<=1 and {x=x,y=y} or nil
+        end
+        local p=w.washPointer;if not p then return false end
+        for i,patch in ipairs(dirt) do if washDistance(patch.x,patch.y,p.x,p.y,x,y)<=g.radius then w.dirt[i]=1 end end
+        w.washPath=(w.washPath or 0)+distance(p.x,p.y*g.aspect,x,y*g.aspect);w.washPointer={x=x,y=y}
+        if covered(w)>=#dirt then w.washPointer=nil;return true end
+        if edge=="Release" then
+            w.washPointer=nil
+            if w.washPath>=g.minPath then return true end
+            w.dirt={0,0,0,0,0,0};w.washPath=0
+        end
+        return false
+    end
+    function api.WashScore(w) return covered(w)/#api.Config.dirt*100 end
+    -- Clam dig (17 3.2): tap the bubble, sweep the sand until the swept distance exposes the clam,
+    -- then tap the clam. Progress is never lost; an early tap on the hole only makes the clam dip
+    -- (dip counts it for presentation). Returns true when the clam is picked up.
+    function api.NewClam(f) f.step="Bubble";f.sand=0;f.swept=0;f.down=false;f.grab=nil;f.dip=nil;f.opening=nil;return f end
+    local function onHole(g,x,y) return ((x-g.x)/g.rx)^2+((y-g.y)/g.ry)^2<=1 end
+    function api.Clam(f,x,y,edge)
+        local g=api.Config.clam;local a=g.area
+        if f.step=="Pop" then
+            -- Picked on the release of a press that began on the clam, so no stray Release follows.
+            if edge=="Press" then f.grab=onHole(g,x,y) or nil
+            elseif edge=="Release" and f.grab then f.grab=nil;return true end
+            return false
+        end
+        if edge=="Press" then
+            -- The bubble press may go straight on into the sweep without lifting the finger.
+            if f.step=="Bubble" then if not onHole(g,x,y) then return false end;f.step="Sweep";f.opening=true end
+            f.down=x>=a.x1 and x<=a.x2 and y>=a.y1 and y<=a.y2;f.lastX,f.lastY,f.stroke=x,y,0;return false
+        end
+        if not f.down then return false end
+        if edge=="Release" then
+            f.down=false
+            if not f.opening and (f.stroke or 0)<g.tapMax and onHole(g,x,y) then f.dip=(f.dip or 0)+1 end
+            f.opening=nil;return false
+        end
+        if x<a.x1 or x>a.x2 or y<a.y1 or y>a.y2 then f.down=false;f.opening=nil;return false end
+        -- Keep the anchor inside the dead zone: slow drags still add up, a trembling finger does not.
+        local d=distance(f.lastX,f.lastY*g.aspect,x,y*g.aspect)
+        if d<g.deadZone then return false end
+        f.lastX,f.lastY=x,y;f.stroke=(f.stroke or 0)+d;f.swept=(f.swept or 0)+d
+        f.sand=clamp(f.swept/g.sweepPath,0,1)
+        if f.sand>=1 then f.step="Pop";f.down=false;f.opening=nil end
+        return false
+    end
+    -- Saves from the 4-sweep dig keep their exposure: revealed stays revealed, partial sand keeps its share.
+    function api.NormalizeClam(f)
+        if not f.step then
+            local sand=clamp(type(f.sand)=="number" and f.sand==f.sand and f.sand or 0,0,1)
+            f.sand=sand;f.swept=sand*api.Config.clam.sweepPath;f.step=sand>=1 and "Pop" or (sand>0 and "Sweep" or "Bubble")
+        end
+        f.sweeps,f.travel,f.direction,f.completedDirection,f.clamX,f.clamY=nil,nil,nil,nil,nil,nil
+        f.down=false;f.grab=nil;f.opening=nil;f.lastX,f.lastY,f.stroke=nil,nil,nil
+    end
     function api.DistributionScore(amounts)
         local error=0;for i=1,3 do error=error+math.abs((amounts[i] or 0)-1) end
         return clamp(100-error/3*100,0,100)
     end
+    -- One ladle per bowl: full marks within 0.05 of the line, zero at 0.5 off.
+    function api.PourScore(amount) return clamp(100-math.max(0,math.abs((amount or 0)-1)-.05)/.45*100,0,100) end
     function api.Quality(recipe,scores)
         local v=recipe=="HerbGrilledFish" and ((scores.cut or 0)*.3+(scores.grill or 0)*.7)
             or ((scores.wash or 0)*.2+(scores.stir or 0)*.5+(scores.portion or 0)*.3)
-        return math.floor(clamp(v,0,100)+.5)
+        -- Kept fractional (GDD 6.3); only UI text and satisfaction round.
+        return clamp(v,0,100)
     end
     function api.Reward(recipe,q,preferred)
         local base=api.Config.recipes[recipe].price

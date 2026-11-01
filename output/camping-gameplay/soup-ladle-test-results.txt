@@ -1,0 +1,57 @@
+﻿Source hashes match MCP contentHash: 10 files
+Isolated runtime: Lua 5.3 (tolua.dll)
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS spatula flip guarded and duplicate release does not undo it
+PASS spatula flip rejects wrong work, distance and finished food
+PASS spatula flip survives panel exit and save restore with heat intact
+PASS cut accepts visible start badge edges without free progress
+PASS recorded finish badge release advances once and survives reentry
+PASS cut middle start and off-guide start cannot complete a line
+PASS specified 90/80 quality and 46 gold example
+PASS percentage tips per soup serving at 28 gold
+PASS stir reaches full score at 90 percent of the window
+PASS soup weighted quality and rounding
+PASS static touch cannot wash
+PASS straight back and forth cannot stir
+PASS small arc reversal cannot stir
+PASS random cutting does not earn high score
+PASS new game has no free materials or money
+PASS solo harvest is three per ingredient and bag holds twelve
+PASS solo day admits three guests even with spare portions
+PASS restore caps legacy node remaining to the current quota
+PASS herb must drag mature leaf
+PASS clam discovery separate from inventory award
+PASS stationary clam touch cannot reveal
+PASS spear resolves at impact and cooldown rejects duplicates
+PASS quantity transfer atomic and duplicate safe
+PASS invalid quantity cannot alter stock
+PASS insufficient ingredients never start cooking
+PASS cooking charges once and restores on reentry
+PASS wrong attempt pointer rejected after reopen
+PASS grilled fish completes through drag plating
+PASS late burnt fish still yields lower quality
+PASS wrong dish is not consumed
+PASS one order cannot pay twice even with new command
+PASS soup three portions consume exactly three clams
+PASS ladle on the line scores full, overfilled bowl scores low
+PASS pour stops itself at the brim
+PASS soup bowl serves an order it was not cooked for, once
+PASS close refuses customers still present
+PASS full day summary and next day retain earnings
+PASS save restore preserves work and prevents old epoch replay
+PASS wrong owner and corrupt save are rejected
+PASS placement rejects sea, lane, furniture and duplicate debit
+PASS out of range and alien user cannot mutate
+PASS real JSON round trip preserves cut coverage without duplicate credit
+PASS real JSON round trip preserves mature leaf acquisition
+PASS complete mixed-menu day furniture purchase and JSON restart
+PASS discarded unaffordable work lets guests leave without reward
+PASS placement blocks actual lamp stump and fixed chairs
+PASS held fish can be parked, soup started once, and fish retrieved for serving
+PASS parked completed dish survives JSON restore and serves only once
+PASS cannot resume plating with another finished dish in hand
+PASS leaving mid-ladle keeps every portion and allows a fresh ladle
+PASS legacy split pot restores as a full pot ladled per serving
+PASS session snapshot never carries money and restore keeps the ledger copy
+PASS ledger balance rejects negative and fractional values
+RESULT 53 passed, 0 failed

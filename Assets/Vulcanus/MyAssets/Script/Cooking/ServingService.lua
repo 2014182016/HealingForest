@@ -23,7 +23,8 @@ function this.Create(dependencies)
         local snapshot = store.Read()
         local order = snapshot and snapshot.orders[orderId]
         if not order then return false, "ORDER_MISSING" end
-        local reachable, why = dependencies.WorldAdapter.CanReach(participantId, order.tableId, 1.4)
+        -- Callers may widen the serving reach to match their own interaction range.
+        local reachable, why = dependencies.WorldAdapter.CanReach(participantId, order.tableId, dependencies.ServeRange or 1.4)
         if not reachable then return false, why or "OUT_OF_RANGE" end
         return store.Commit(nil, function(state)
             if state.phase ~= "Running" or not dependencies.GameClock.IsActionTime() then return false, "SESSION_NOT_ACTIVE" end

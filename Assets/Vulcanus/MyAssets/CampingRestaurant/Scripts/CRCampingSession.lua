@@ -17,6 +17,12 @@ function this.Create(d)
     local function count(b) return (b.Fish or 0)+(b.Clam or 0)+(b.Herb or 0) end
     -- Participants in this session (solo build: always the owner). Scales harvest and guests.
     local function headcount(s) local n=0;for _ in pairs(s.participants) do n=n+1 end;return math.max(1,n) end
+    -- Fill every wild node with today's share (GDD V4 0.6); an unfinished panel does not carry over.
+    local function refill(s)
+        for kind in pairs(cfg.nodes) do
+            for key,n in pairs(rules.NodeShares(kind,headcount(s))) do local st=s.stations[key];if st then st.remaining=n;st.farm=nil;st.regen=nil end end
+        end
+    end
     local function activeOrder(s,key)
         for _,oid in ipairs(s.metadata.orderIds or {}) do local o=s.orders[oid];if o.tableId==(key or "Table") and o.state=="Active" then return o end end
     end
@@ -38,8 +44,14 @@ function this.Create(d)
     d.GameClock={Now=function() return now end,IsActionTime=function() return true end}
     d.CompleteServiceMission=function(s,food,order)
         if s.metadata.period~="Business" then return false,"BUSINESS_CLOSED" end
-        local linked=false;for _,oid in ipairs(food.orderIds or {}) do if oid==order.id then linked=true end end
-        if not linked or order.rewarded then return false,"ORDER_LINK_MISMATCH" end
+        -- Any finished dish of the ordered recipe may serve the guest (a pot left from yesterday,
+        -- or a later order). Work links only track who was cooking for whom; move the link here.
+        if order.rewarded or food.recipeId~=order.recipeId then return false,"ORDER_LINK_MISMATCH" end
+        local workId=food.batchId or food.id;local other=order.workId and s.items[order.workId]
+        if other and other.id~=workId and other.orderIds then
+            for i=#other.orderIds,1,-1 do if other.orderIds[i]==order.id then table.remove(other.orderIds,i) end end
+        end
+        order.workId=workId
         local revenue,affinity,satisfaction,base,tip,bonus=rules.Reward(food.recipeId,food.score or 0,order.preferred)
         local m=s.metadata
         order.rewarded=true;order.customerState="Eating";order.customerTime=0;order.kitchenStatus="Served"
@@ -51,17 +63,46 @@ function this.Create(d)
         local p=s.participants[food.cookId];if p then p.served=(p.served or 0)+1 end
         issue(s);return true
     end
+    -- Serve from the same reach the client uses to offer "serve this table" (2.8 + adapter margin).
+    d.ServeRange=2.8
     local serving=d.ServingFactory.Create(d)
+    -- Drops half-finished touches; the tap panels (1-D) keep only their progress: clam step and
+    -- swept sand, picked leaves. Also converts saves from the 4-sweep dig and the leaf drag.
+    local function normalizeFarm(f,kind)
+        if kind=="Clam" then rules.NormalizeClam(f) end
+        f.down=false;f.grab=nil;f.leaf=nil;f.dragging=nil;f.leafX=nil;f.leafY=nil;f.moved=nil
+    end
     local function release(s,p)
         if p.workId then
             local w=s.items[p.workId]
-            if w then w.operator=nil;w.status="Interrupted";if w.cut then w.cut.down=false;w.cut.last=nil end;w.lastPointer=nil;w.washPointer=nil;w.ladle=false;w.dragItem=nil;w.goodUntil=0;w.arc=0 end
+            -- An unfinished stroke is dropped; judged cuts and the current cut number stay (hand-over point).
+            if w then w.operator=nil;w.status="Interrupted";if w.cut then w.cut.down=false;w.cut.path=nil end;w.lastPointer=nil;w.washPointer=nil;w.ladle=false;w.dragItem=nil;w.goodUntil=0;w.arc=0
+                -- The pot keeps boiling and keeps this round's circles; only the stir anchor goes.
+                -- An unfinished wash stroke is dropped, so the next stroke starts on every mark.
+                if w.soup then w.soup.last=nil;w.soup.run=0 end
+                if w.stage=="Wash" then w.dirt={0,0,0,0,0,0};w.washPath=0 end
+                -- Leaving mid-ladle spills nothing: the pot keeps every remaining portion.
+                if w.stage=="Portion" and w.portions then w.stage="SoupReady";w.pouring=false;w.pour=0;w.status="Completed" end
+            end
         end
         if p.harvest then
-            local node=s.stations[p.harvest];node.operator=nil;node.farm=p.farming
-            if node.farm then node.farm.down=false;node.farm.dragging=false;node.farm.strikeAt=nil;node.farm.status="Interrupted" end
+            -- p.node is the wild node in use; saves made before node splitting keyed it by ingredient.
+            local node=s.stations[p.node or p.harvest]
+            if node then
+                node.operator=nil;node.farm=(node.remaining or 0)>0 and p.farming or nil
+                if node.farm then normalizeFarm(node.farm,p.harvest);node.farm.strikeAt=nil;node.farm.status="Interrupted" end
+            end
         end
-        p.workId=nil;p.taskId=nil;p.harvest=nil;p.farming=nil
+        p.workId=nil;p.taskId=nil;p.harvest=nil;p.node=nil;p.farming=nil
+    end
+    -- Every boil-up is over (calmed or boiled over): the pot holds three servings ladled at serving time.
+    local function soupDone(s,w)
+        w.scores.stir=rules.StirScore(w.soup);w.lastPointer=nil
+        w.score=rules.Quality(S,{wash=w.scores.wash,stir=w.scores.stir,portion=100})
+        w.stage="SoupReady";w.portions=3
+        local op=w.operator and s.participants[w.operator];if op and op.workId==w.id then release(s,op) end
+        w.operator=nil;w.status="Completed";s.metadata.stats.completed=s.metadata.stats.completed+3
+        for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
     end
     function api.Initialize(uid,sessionId,stations,day)
         store.Initialize(sessionId)
@@ -72,10 +113,10 @@ function this.Create(d)
                 bin={Fish=0,Clam=0,Herb=0},reserved={Fish=0,Clam=0,Herb=0},queue={},sessionOnly=false,
                 coins=0,stats=stats(),friendship={},orderIds={},tableIds={"Table"},layout={},nextSerial=0}
             for key,v in pairs(stations) do
-                v.id=key;v.kind=key;s.stations[key]=d.CookingStation.New(v)
-                if cfg.daily[key] then s.stations[key].remaining=cfg.daily[key]*headcount(s) end
+                v.id=key;v.kind=rules.NodeKind(key) or key;s.stations[key]=d.CookingStation.New(v)
                 if key=="Table" then s.metadata.layout.Table={x=v.x,z=v.z,rotation=0} end
             end
+            refill(s)
             return true
         end)
     end
@@ -87,17 +128,18 @@ function this.Create(d)
     local function reachable(pid,key)
         return d.WorldAdapter.CanReach(pid,key,2.8)
     end
-    local function award(s,p,key)
-        local node=s.stations[key]
+    -- One ingredient from the node the player occupies (p.node) into their bag.
+    local function award(s,p)
+        local node,kind=s.stations[p.node],p.harvest
         if node.remaining<=0 or count(p.bag)>=cfg.bagCapacity then return false end
-        node.remaining=node.remaining-1;p.bag[key]=p.bag[key]+1
+        node.remaining=node.remaining-1;p.bag[kind]=p.bag[kind]+1
         p.acquisitions=p.acquisitions or {}
-        local acquired={id=id("harvest"),ingredient=key,quantity=1,sessionId=s.sessionId,epoch=s.epoch}
+        local acquired={id=id("harvest"),ingredient=kind,node=p.node,quantity=1,sessionId=s.sessionId,epoch=s.epoch}
         p.acquisitions[#p.acquisitions+1]=acquired;s.metadata.lastHarvest=acquired
         return true
     end
     local function resetFarm(p)
-        p.farming={elapsed=0,aimX=.4,aimY=.5,fishX=.4,fishY=.5,sand=0,sweeps=0,dragging=false,status="Started",leaves={false,false,false,false}}
+        p.farming=rules.NewClam({elapsed=0,aimX=.4,aimY=.5,fishX=.4,fishY=.5,status="Started",leaves={false,false,false,false}})
     end
     local function fishPosition(f)
         f.fishes={}
@@ -110,7 +152,7 @@ function this.Create(d)
     local function farmPointer(s,p,c)
         local f=p.farming
         if not f or c.taskId~=p.taskId then return false,"STALE_WORK" end
-        if not reachable(p.id,p.harvest) then release(s,p);return true end
+        if not reachable(p.id,p.node) then release(s,p);return true end
         local x,y=c.x,c.y
         if type(x)~="number" or type(y)~="number" or x~=x or y~=y
             or x<-.2 or x>1.2 or y<-.2 or y>1.2 then return false,"BAD_POINTER" end
@@ -121,54 +163,29 @@ function this.Create(d)
         end
         f.status="Progress"
         if p.harvest=="Herb" then
+            -- 1-D tap: a press on a mature leaf picks it on that release, wherever the finger ends.
+            -- A young leaf only answers "not yet"; nothing is recorded against the player.
             if c.edge=="Press" then
-                f.leaf=nil;f.dragging=false
+                f.leaf=nil
                 for i,leaf in ipairs(cfg.leaves) do
                     if (x-leaf.x)^2+(y-leaf.y)^2<.09^2 and not f.leaves[i] then
-                        if not leaf.mature then f.result="어린잎은 조금 더 자라도록 두세요";return true end
-                        f.leaf=i;f.dragging=true;f.leafX=x;f.leafY=y;f.moved=false;break
+                        if leaf.mature then f.leaf=i else f.result="아직 어린잎이에요 · 조금 더 자라게 두세요" end
+                        break
                     end
                 end
-            elseif c.edge=="Drag" and f.dragging then f.leafX=x;f.leafY=y;f.moved=true
-            elseif c.edge=="Release" then
-                if f.dragging and f.moved and x>.76 and y<.4 and y>.05 then
-                    f.leaves[f.leaf]=true;award(s,p,"Herb");f.result="성숙한 허브 +1"
-                    if f.leaves[1] and f.leaves[2] and f.leaves[3] then f.leaves={false,false,false,false} end
-                end
-                f.dragging=false
+            elseif c.edge=="Release" and f.leaf then
+                f.leaves[f.leaf]=true;f.leaf=nil;award(s,p);f.result="성숙한 허브 +1"
+                if f.leaves[1] and f.leaves[2] and f.leaves[3] then f.leaves={false,false,false,false} end
+                -- An emptied bush (or a full bag) closes the panel, like the clam bed and the shallows.
+                if s.stations[p.node].remaining<=0 or count(p.bag)>=cfg.bagCapacity then release(s,p);return true end
             end
             return true
         end
-        if f.sand<1 then
-            if c.edge=="Press" then
-                f.down=x>=.12 and x<=.7 and y>=.22 and y<=.82
-                f.lastX=x;f.lastY=y;f.travel=0;f.direction=0
-            elseif c.edge=="Release" then f.down=false
-            elseif f.down then
-                if x<.12 or x>.7 or y<.22 or y>.82 then f.down=false;return true end
-                local dx=x-f.lastX;local dir=dx>=0 and 1 or -1
-                if math.abs(dx)>.015 then
-                    if dir~=f.direction then f.travel=0;f.direction=dir end
-                    f.travel=f.travel+math.abs(dx)
-                    if f.travel>=.25 and f.completedDirection~=dir then
-                        f.sweeps=f.sweeps+1;f.completedDirection=dir;f.travel=0;f.sand=math.min(1,f.sweeps/4)
-                    end
-                    -- Keep the anchor until movement clears the dead zone. Slow drags
-                    -- accumulate real distance instead of being discarded every frame.
-                    f.lastX=x;f.lastY=y
-                end
-            end
-        elseif c.edge=="Press" then
-            f.dragging=(x-.42)^2+(y-.5)^2<=.12^2;f.moved=false
-            f.clamX=.42;f.clamY=.5
-        elseif c.edge=="Drag" and f.dragging then
-            f.clamX=x;f.clamY=y;f.moved=true
-        elseif c.edge=="Release" then
-            if f.dragging and f.moved and x>=.76 and x<=1 and y>=.05 and y<=.4 then
-                award(s,p,"Clam")
-                if s.stations.Clam.remaining<=0 or count(p.bag)>=cfg.bagCapacity then release(s,p)
-                else resetFarm(p) end
-            else f.dragging=false;f.clamX=.42;f.clamY=.5 end
+        -- Clam: bubble tap, one long sweep, tap the clam (CRCookingRules.Clam).
+        if rules.Clam(f,x,y,c.edge) then
+            award(s,p)
+            if s.stations[p.node].remaining<=0 or count(p.bag)>=cfg.bagCapacity then release(s,p)
+            else resetFarm(p) end
         end
         return true
     end
@@ -193,17 +210,28 @@ function this.Create(d)
     local function hold(s,p,food)
         p.slots[1]=food.id;food.ownerId=p.id;food.slot=1;food.location="Held";store.Bump(food)
     end
+    -- The pot holds its portions until serving time; each ladle fills one bowl and scores that bowl.
+    local function pourBowl(s,p,w)
+        local scores=d.FrameworkSupport.Copy(w.scores);scores.portion=rules.PourScore(w.pour)
+        local bowl=d.FoodItem.New({id=id("bowl"),recipeId=S,quality="Ready",score=rules.Quality(S,scores),cookId=w.cookId,scores=scores,orderIds=w.orderIds,batchId=w.id})
+        s.items[bowl.id]=bowl;w.portions=w.portions-1;w.pour=0;w.pouring=false;w.stage="SoupReady"
+        release(s,p);w.status="Completed";hold(s,p,bowl)
+        if w.portions==0 then local st=s.stations[w.location];if st and st.itemId==w.id then st.itemId=nil end;w.location="Consumed" end
+    end
     local function use(s,p,key,confirmed)
         local m,station=s.metadata,s.stations[key]
         if not station then return false,"TARGET_MISSING" end
         if p.taskId then return false,"PLAYER_BUSY" end
-        if key=="Fish" or key=="Clam" or key=="Herb" then
-            if m.period~="Day" and m.period~="Prepare" then return false,"HARVEST_DAY_ONLY" end
+        local kind=rules.NodeKind(key)
+        if kind then
+            -- Harvest is open day and night (user decision 2026-11-01); only the closed summary blocks it.
+            -- Nodes are not refilled at night, so the night uses what the day left.
+            if m.period=="Closed" then return false,"HARVEST_DAY_ONLY" end
             if p.taskId or p.slots[1] then return false,"HANDS_BUSY" end
             if count(p.bag)>=cfg.bagCapacity then return false,"BAG_FULL" end
             if station.remaining<=0 then return false,"NODE_EMPTY" end
             if station.operator then return false,"WORK_BUSY" end
-            station.operator=p.id;p.taskId=id("farm");p.harvest=key
+            station.operator=p.id;p.taskId=id("farm");p.harvest=kind;p.node=key
             if station.farm then p.farming=station.farm;p.farming.status="Progress" else resetFarm(p) end
             return true
         end
@@ -255,7 +283,7 @@ function this.Create(d)
                 m.day=m.day+1;m.period="Day";m.queue={};m.issued=0;m.orderIds={};m.stats=stats();s.orders={};for _,participant in pairs(s.participants) do participant.acquisitions={} end
                 for itemId,item in pairs(s.items) do if item.location=="Consumed" or item.location=="Discarded" then s.items[itemId]=nil end end
                 s.epoch=s.epoch+1
-                for k,n in pairs(cfg.daily) do s.stations[k].remaining=n*headcount(s);s.stations[k].farm=nil end
+                refill(s)
                 return true
             end
         end
@@ -282,7 +310,7 @@ function this.Create(d)
             if #linked==0 then return false,"NO_UNASSIGNED_ORDER" end
             pay(m,recipe)
             food=d.FoodItem.New({id=id("work"),recipeId=recipe,location=key,stage=key=="Prep" and "Cut" or "Wash",
-                cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0,scores={},dirt={0,0,0,0,0,0},amounts={0,0,0},liquid=3,orderIds=linked})
+                cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0,scores={},dirt={0,0,0,0,0,0},orderIds=linked})
             for _,oid in ipairs(linked) do s.orders[oid].workId=food.id;s.orders[oid].kitchenStatus="Cooking" end
             s.items[food.id]=food;station.itemId=food.id
             return begin(s,p,food)
@@ -366,15 +394,8 @@ function this.Create(d)
                     return true
                 end
                 if p.workId~=w.id or p.taskId~=c.taskId then return false,"STALE_WORK" end
-                if w.stage=="Wash" then
-                    w.scores.wash=rules.WashScore(w);w.washPointer=nil;w.stage="Soup";w.elapsed=0;w.good=0
-                elseif w.stage=="Portion" then
-                    if w.liquid>.001 then return false,"PORTION_REMAINS" end
-                    w.scores.portion=rules.DistributionScore(w.amounts);w.score=rules.Quality(S,w.scores)
-                    w.stage="SoupReady";w.portions=3;release(s,p);w.status="Completed";m.stats.completed=m.stats.completed+3
-                    for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
-                else return false,"WRONG_STAGE" end
-                return true
+                -- The wash now ends with its own brush stroke, so no stage is finished by a button.
+                return false,"WRONG_STAGE"
             end)
         elseif c.action=="RegisterMenu" then
             ok,reason=store.Commit(nil,function(s)
@@ -409,6 +430,9 @@ function this.Create(d)
                 if not w or w.id~=c.workId then return false,"STALE_WORK" end
                 if c.action=="FinishCooking" then
                     if c.target~="Grill" or w.stage~="Grill" then return false,"WRONG_STAGE" end
+                    -- GDD 6.3/14.2: a burnt face is unsellable (discard instead); undercooked fish keeps grilling.
+                    local verdict=rules.GrillVerdict(w.heat)
+                    if verdict then return false,verdict end
                     w.scores.cut=w.prepScore;w.scores.grill=(rules.HeatScore(w.heat[1])+rules.HeatScore(w.heat[2]))/2
                     w.score=rules.Quality(F,w.scores)
                     w.stage="Plating";w.heating=false;w.placed={};return begin(s,p,w)
@@ -417,9 +441,8 @@ function this.Create(d)
                     if not w.placed.fish or not w.placed.herb then return false,"PLATING_REQUIRED" end
                     w.quality="Ready";w.stage="Ready";w.status="Completed";hold(s,p,w);station.itemId=nil
                 elseif w.stage=="SoupReady" then
-                    local bowl=d.FoodItem.New({id=id("bowl"),recipeId=S,quality="Ready",score=w.score,cookId=w.cookId,scores=w.scores,orderIds=w.orderIds,batchId=w.id})
-                    s.items[bowl.id]=bowl;hold(s,p,bowl);w.portions=w.portions-1
-                    if w.portions==0 then w.location="Consumed";station.itemId=nil end
+                    -- Ladle one serving now; holding over the bowl pours (Tick), release fills it.
+                    w.stage="Portion";w.pour=0;w.pouring=false;return begin(s,p,w)
                 else return false,"WRONG_STAGE" end
                 return true
             end)
@@ -427,7 +450,7 @@ function this.Create(d)
             ok,reason=store.Commit(nil,function(s)
                 local p=s.participants[pid];local f=p.farming
                 if not f or c.taskId~=p.taskId then return false,"STALE_WORK" end
-                if not reachable(pid,p.harvest) then release(s,p);return true end
+                if not reachable(pid,p.node) then release(s,p);return true end
                 if c.action=="FarmPointer" then return farmPointer(s,p,c) end
                 if p.harvest~="Fish" then return false,"NOT_FISHING" end
                 if f.strikeAt or now<(f.cooldownUntil or 0) then return false,"SPEAR_COOLDOWN" end
@@ -447,20 +470,17 @@ function this.Create(d)
                 local x,y=c.x,c.y
                 if type(x)~="number" or type(y)~="number" or x~=x or y~=y or math.abs(x)>2 or math.abs(y)>2 then return false,"BAD_POINTER" end
                 if w.stage=="Cut" then
-                    if rules.Cut(w.cut,x,y,c.edge=="Press",c.edge=="Release") then
+                    if c.edge~="Press" and c.edge~="Drag" and c.edge~="Release" then return false,"BAD_POINTER" end
+                    if rules.Cut(w.cut,x,y,c.edge,now) then
                         w.prepScore=rules.CutScore(w.cut);w.scores.cut=w.prepScore;w.stage="Prepared";w.prepared=true;release(s,p)
                     end
-                elseif w.stage=="Wash" then rules.Wash(w,x,y,c.edge)
-                elseif w.stage=="Soup" then rules.Stir(w,x,y,c.edge,now)
+                elseif w.stage=="Wash" then
+                    if rules.Wash(w,x,y,c.edge) then w.scores.wash=rules.WashScore(w);w.washPointer=nil;w.stage="Soup";w.soup=rules.NewSoup() end
+                elseif w.stage=="Soup" then
+                    if w.soup and rules.Stir(w.soup,x,y,c.edge,now) then soupDone(s,w) end
                 elseif w.stage=="Portion" then
-                    if c.edge=="Press" then w.ladle=(x-.18)^2+(y-.7)^2<.12^2
-                    elseif c.edge=="Release" then
-                        if w.ladle and w.liquid>0 then
-                            for i=1,3 do if (x-(.4+(i-1)*.22))^2+(y-.3)^2<.1^2 then
-                                local amount=math.min(.25,w.liquid);w.amounts[i]=w.amounts[i]+amount;w.liquid=w.liquid-amount;break end end
-                        end
-                        w.ladle=false
-                    end
+                    if c.edge=="Press" then w.pouring=true
+                    elseif c.edge=="Release" and w.pouring then pourBowl(s,p,w) end
                 elseif w.stage=="Plating" then
                     if c.edge=="Press" then
                         w.dragItem=(x-.2)^2+(y-.55)^2<.13^2 and "fish" or ((x-.78)^2+(y-.78)^2<.1^2 and "herb" or nil)
@@ -514,6 +534,19 @@ function this.Create(d)
         now=now+dt
         return store.Commit(nil,function(s)
             s.stageTime=now;s.metadata.nextSerial=serial
+            -- Node respawn (user request 2026-11-01): day or night, each node below its share regrows one
+            -- ingredient every respawnSeconds. The closed summary pauses it; a full node keeps no timer.
+            if s.metadata.period~="Closed" then
+                for kind in pairs(cfg.nodes) do
+                    for key,share in pairs(rules.NodeShares(kind,headcount(s))) do
+                        local st=s.stations[key]
+                        if st and (st.remaining or 0)<share then
+                            st.regen=(st.regen or 0)+dt
+                            if st.regen>=cfg.respawnSeconds then st.remaining=(st.remaining or 0)+1;st.regen=0 end
+                        elseif st then st.regen=nil end
+                    end
+                end
+            end
             if s.metadata.period=="Business" then
                 for _,o in pairs(s.orders) do
                     o.customerTime=(o.customerTime or 0)+dt
@@ -529,8 +562,8 @@ function this.Create(d)
             end
             for pid,p in pairs(s.participants) do
                 if p.harvest then
-                    local node=s.stations[p.harvest]
-                    if not reachable(pid,p.harvest) then release(s,p)
+                    local node=s.stations[p.node]
+                    if not reachable(pid,p.node) then release(s,p)
                     elseif p.harvest=="Fish" then
                         local f=p.farming;f.elapsed=f.elapsed+dt;fishPosition(f)
                         if f.strikeAt and now>=f.strikeAt then
@@ -538,7 +571,7 @@ function this.Create(d)
                             for _,fish in ipairs(f.fishes) do if (fish.x-f.strikeX)^2+(fish.y-f.strikeY)^2<=cfg.fishRadius^2 then hit=true;break end end
                             f.strikeAt=nil;f.cooldownUntil=now+cfg.spearCooldown;f.revealUntil=hit and now+.8 or nil
                             f.result=hit and "적중! 생선 +1" or "빗나감 · 물고기가 흩어졌어요"
-                            if hit then award(s,p,"Fish") end
+                            if hit then award(s,p) end
                             if node.remaining<=0 or count(p.bag)>=cfg.bagCapacity then release(s,p) end
                         end
                     end
@@ -546,16 +579,16 @@ function this.Create(d)
                 if p.workId then
                     local w=s.items[p.workId]
                     if not reachable(pid,w.location) then release(s,p)
-                    elseif w.stage=="Soup" then
-                        w.elapsed=math.min(cfg.stirSeconds,w.elapsed+dt)
-                        if w.elapsed>=cfg.stirSeconds then
-                            w.scores.stir=rules.StirScore(w.good);w.stage="Portion";w.lastPointer=nil
-                        end
+                    elseif w.stage=="Portion" and w.pouring then
+                        w.pour=math.min(cfg.pourMax,(w.pour or 0)+dt*cfg.pourRate)
+                        if w.pour>=cfg.pourMax then pourBowl(s,p,w) end
                     end
                 end
             end
             for _,w in pairs(s.items) do
-                if w.stage=="Grill" and w.heating then w.heat[w.face]=math.min(110,w.heat[w.face]+dt*cfg.heatRate) end
+                if w.stage=="Grill" and w.heating then w.heat[w.face]=math.min(110,w.heat[w.face]+dt*cfg.heatRate)
+                -- The soup pot boils on its own, panel open or not (GDD V4 0.6).
+                elseif w.stage=="Soup" and w.soup and w.location~="Discarded" and rules.SoupTick(w.soup,dt) then soupDone(s,w) end
             end
             return true
         end)
@@ -575,11 +608,29 @@ function this.Create(d)
         if not rules.Integer(record.serial) or not rules.Finite(record.now) then return false,"INVALID_SAVE" end
         local ok,why=store.Commit(nil,function(s)
             -- Legacy v2 records may still carry coins; the current ledger copy always wins.
-            local currentId,balance=s.sessionId,s.metadata and s.metadata.coins or 0
+            local currentId,balance,initial=s.sessionId,s.metadata and s.metadata.coins or 0,s.stations
             for key,value in pairs(saved) do if key~="sessionId" and key~="revision" then s[key]=d.FrameworkSupport.Copy(value) end end
             s.sessionId=currentId;s.epoch=(saved.epoch or 0)+1;s.metadata.coins=balance
             for _,w in pairs(s.items) do
-                if w.cut and w.cut.coverage then local normalized={};for bin,n in pairs(w.cut.coverage) do normalized[string.format("%d",tonumber(bin))]=n end;w.cut.coverage=normalized end
+                -- Saves from the old line-tracing prep (no cut.v) restart the three cuts from the head:
+                -- the fish stays paid for, and old partial strokes carry no score into the new gestures.
+                -- Prepared fish keep their prepScore; the old cut record is no longer read.
+                if w.cut and not w.cut.v then w.cut=w.stage=="Cut" and rules.NewCut() or nil end
+                if w.cut then w.cut.down=false;w.cut.path=nil end
+                -- The old 10 s stir (no soup record) restarts as the first boil-up; the wash score stays.
+                -- A boil-up caught mid-way by the save comes back calm, so that round is not lost.
+                if w.stage=="Soup" then
+                    if not w.soup then w.soup=rules.NewSoup();w.elapsed=nil;w.good=nil
+                    elseif w.soup.phase=="Boil" then w.soup.phase="Calm";w.soup.t=0;w.soup.progress=nil;w.soup.swept=nil;w.soup.first=nil end
+                    w.soup.last=nil;w.soup.run=0
+                end
+                -- An unfinished wash stroke is not saved: the brush starts again on clean marks.
+                if w.stage=="Wash" then w.dirt={0,0,0,0,0,0};w.washPointer=nil;w.washPath=nil end
+                -- Legacy saves split the pot up front; restore them as a full pot ladled per serving.
+                if w.stage=="Portion" and not w.portions then
+                    local sc=w.scores or {};w.stage="SoupReady";w.portions=3;w.status="Completed";w.liquid=nil;w.amounts=nil
+                    w.score=rules.Quality(S,{wash=sc.wash,stir=sc.stir,portion=100})
+                end
             end
             for _,participant in pairs(s.participants) do
                 release(s,participant);participant.connected=true
@@ -587,8 +638,23 @@ function this.Create(d)
             end
             for key,st in pairs(s.stations) do
                 if st.farm and st.farm.leaves then local normalized={};for i=1,4 do normalized[i]=st.farm.leaves[i] or st.farm.leaves[tostring(i)] or false end;st.farm.leaves=normalized end
-                -- Saves made under an older, larger daily quota keep only what the current quota allows.
-                if cfg.daily[key] and rules.Finite(st.remaining) then st.remaining=math.min(st.remaining,cfg.daily[key]*headcount(s)) end
+                if st.farm then normalizeFarm(st.farm,st.kind or rules.NodeKind(key)) end
+            end
+            -- Wild nodes take their position from the current Scene and never exceed today's share.
+            -- Saves from before the split hold one node per ingredient, keyed by its name: what was left
+            -- there is spread over the new nodes in order, so the day's total never grows.
+            for kind,list in pairs(cfg.nodes) do
+                local shares,legacy=rules.NodeShares(kind,headcount(s)),s.stations[kind]
+                local left=legacy and (rules.Integer(legacy.remaining) and legacy.remaining or 0) or nil
+                s.stations[kind]=nil
+                for _,key in ipairs(list) do
+                    local scene,st=initial and initial[key],s.stations[key]
+                    if scene then
+                        if left or not st then st=d.FrameworkSupport.Copy(scene);st.remaining=math.min(shares[key],left or shares[key]);left=left and left-st.remaining
+                        elseif rules.Finite(st.remaining) then st.remaining=math.min(st.remaining,shares[key]) end
+                        st.x,st.y,st.z,st.kind=scene.x,scene.y,scene.z,kind;s.stations[key]=st
+                    end
+                end
             end
             return true
         end)

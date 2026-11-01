@@ -22,6 +22,12 @@ this.Grill=__EX_VARIABLE__.worldEntity()
 this.Soup=__EX_VARIABLE__.worldEntity()
 this.Table=__EX_VARIABLE__.worldEntity()
 this.Board=__EX_VARIABLE__.worldEntity()
+-- Extra wild harvest nodes (GDD V4 0.6). Herb/Fish/Clam above are node 1 of each ingredient.
+this.Fish2=__EX_VARIABLE__.worldEntity()
+this.Clam2=__EX_VARIABLE__.worldEntity()
+this.Clam3=__EX_VARIABLE__.worldEntity()
+this.Herb2=__EX_VARIABLE__.worldEntity()
+this.Herb3=__EX_VARIABLE__.worldEntity()
 local json,session,owner,config
 local elapsed,pulse=0,0
 local alive=true
@@ -33,9 +39,12 @@ local ledger,ledgerPlayer,ledgerWaiting
 local persistence={status="Loading"}
 local saveGeneration=0
 local budgets={}
-local keys={"Herb","Fish","Clam","Depot","Prep","Grill","Soup","Table","Board"}
+local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Table","Board"}
+-- Station key -> exposed anchor name where they differ (node 1 keeps its original Inspector slot).
+local anchors={Herb1="Herb",Fish1="Fish",Clam1="Clam"}
+local function anchor(key) return this[anchors[key] or key] end
 local function canReach(uid,key,range)
-    local ref=this[key]
+    local ref=anchor(key)
     local stored=session and session.Read().stations[key]
     if not ref and not stored then return false,"TARGET_MISSING" end
     for _,p in ipairs(this.serviceApi.playerService:GetPlayers()) do
@@ -59,7 +68,7 @@ local function initialize(player,restaurant,record)
     d.WorldAdapter={CanReach=canReach}
     local stations={}
     for _,key in ipairs(keys) do
-        local ref=this[key]
+        local ref=anchor(key)
         if not ref then return false,"ANCHOR_MISSING:"..key end
         local p=ref.position
         stations[key]={x=p.x,y=p.y,z=p.z,range=3.8}
@@ -116,6 +125,18 @@ local function requestSave(player)
             settle(true)
         end)
     end)
+    return true
+end
+-- Start over (user request 2026-11-01): a fresh day-1 session with 0 G, no tables, stock or work.
+-- The ledger keeps its last confirmed value until the normal save writes the snapshot and then 0 G/day 1.
+local function resetCamp(player)
+    if writePending or loadPending or ledgerWaiting or not loaded or not ledger or persistence.status=="Unknown" then return false,"SAVE_BUSY" end
+    local previous,oldSession,oldConfig=ledger,session,config
+    local ok,why=initialize(player,{salesBalance=0,dayIndex=1},nil)
+    if not ok then session,config,ledger=oldSession,oldConfig,previous;return false,why end
+    ledger=previous;dirty=true;dirtySince=elapsed;persistence={status="Unsaved"}
+    this.scriptObject:Log("[CRCAMP] RESET day=1 balance=0 previousDay="..tostring(previous.dayIndex).." previousBalance="..tostring(previous.salesBalance))
+    requestSave(player)
     return true
 end
 function this.OnStart() json=require("cjson") end
@@ -193,12 +214,18 @@ function this.Command(payload)
         if c.sessionId~=snapshot.sessionId or c.epoch~=snapshot.epoch then return end
         requestSave(p);reply(p);return
     end
+    if c.action=="Reset" then
+        local snapshot=session.Read()
+        if c.sessionId~=snapshot.sessionId or c.epoch~=snapshot.epoch then return end
+        local ok,why=resetCamp(p)
+        reply(p,{ok=ok,reason=why,commandId=c.commandId});return
+    end
     local ok,why=session.Command(owner,c)
     -- Bounded evidence for real cut gestures; never invoke or synthesize input here.
     if c.action=="Pointer" and (c.edge=="Press" or c.edge=="Release") then
         local s=session.Read();local w=s.items[c.workId];local cut=w and w.cut
         if cut and (w.stage=="Cut" or w.stage=="Prepared") then
-            this.scriptObject:Log("[CR_CUT] "..json.encode({edge=c.edge,x=c.x,y=c.y,ok=ok,reason=why,line=cut.line,down=cut.down,frontier=cut.frontier,stage=w.stage}))
+            this.scriptObject:Log("[CR_CUT] "..json.encode({edge=c.edge,x=c.x,y=c.y,ok=ok,reason=why,step=cut.step,down=cut.down,score=cut.lastScore,judged=cut.judged,stage=w.stage}))
         end
     end
     if ok then

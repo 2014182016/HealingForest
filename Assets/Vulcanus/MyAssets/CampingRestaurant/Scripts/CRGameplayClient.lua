@@ -41,26 +41,31 @@ this.Shade=__EX_VARIABLE__.component.image()
 this.Camera=__EX_VARIABLE__.gameCamera()
 this.OrderListText=__EX_VARIABLE__.component.text()
 this.ActionNoticeText=__EX_VARIABLE__.component.text()
+-- Extra wild node visuals (GDD V4 0.6); FishDisplay/HerbDisplay/ClamDisplay above are node 1.
+this.Fish2Display=__EX_VARIABLE__.worldEntity()
+this.Clam2Display=__EX_VARIABLE__.worldEntity()
+this.Clam3Display=__EX_VARIABLE__.worldEntity()
+this.Herb2Display=__EX_VARIABLE__.worldEntity()
+this.Herb3Display=__EX_VARIABLE__.worldEntity()
+-- "처음부터" button (CR_Reset): start over from day 1 after a confirmation.
+this.ResetButton=__EX_VARIABLE__.component.button()
 local modal,flowTarget,lastWorkId,resultId,discardReturn,harvestGateReason
 local mix={Fish=0,Herb=0,Clam=0}
 local state,json,input,camera,nameplatePolicy,ambientPrevious,ambientPeriod
 local sequence,elapsed,poll,lastSample=0,0,0,0
 local workCamera,campCamera,panelImage,dragVisual
 local pointerId,pointerTask
-local cutPoint,cutPreviewId,cutPreviewTask,plateDrag,actionReason,pendingFlow
+local cutPoint,cutPreviewId,cutPreviewTask,cutRelease,plateDrag,actionReason,pendingFlow
 local spoonPoint,spoonPreviewId,spoonTask,portionDrag,portionReturn
 local noticeUntil=0
 -- UI-only geometry. Server leaf IDs, quantities and acquisition commands are unchanged.
 local herbStyle={{x=.33,y=.40,w=235,h=290,angle=42},{x=.51,y=.43,w=220,h=285,angle=-27},{x=.60,y=.20,w=220,h=285,angle=-76},{x=.135,y=.59,w=74,h=100,angle=12}}
 local refNames={"CR_RefFishBackdrop","CR_RefClamBackdrop","CR_RefFish","CR_RefSpear","CR_RefClam","CR_RefBasket","CR_RefSand","CR_RefSandCover","CR_FishFooter","CR_ClamFooter"}
-local clamDrag={dx=0,dy=0}
-local function clamBasketHit(x,y) return ((x-.98)/.14)^2+((y-.15)/.18)^2<=1 end
+-- 1-D clam dig presentation: step/dip changes seen locally (pop bounce, duck) and the clam flying to the basket.
+local clamView,clamFly={},nil
 local herbNames={"CR_HerbBackdrop","CR_HerbTitle","CR_HerbFooter","CR_HerbBasketLabel","CR_HerbHeld","CR_HerbHeldShadow","CR_HerbShadow1","CR_HerbShadow2","CR_HerbShadow3","CR_HerbStored1","CR_HerbStored2","CR_HerbStored3"}
 local herbDrag={dx=0,dy=0}
-local herbReturn,herbViewTask,herbStartRemaining
-local function herbBasketHit(x,y)
-    return ((x-.5)/.105)^2+((y-1.07)/.14)^2<=1
-end
+local herbReturn,herbViewTask,herbStartRemaining,herbShake
 local function herbLeafHit(x,y,leaf,i)
     local v=herbStyle[i];if not v then return false end
     local a=v.angle*math.pi/180;local dx,dy=(x-v.x)*860,(y-v.y)*420
@@ -69,6 +74,13 @@ local function herbLeafHit(x,y,leaf,i)
 end
 local panelOpen,workPanel=false,false
 local transitionUntil,pendingUntil=0,0
+-- 17 3.4 panel switching: render on the next frame after a tap or snapshot (dirty), a short input
+-- guard after opening, local close before the server reply (closedTask), at most one in-flight
+-- copy of the same command (inflight), and the "Opening" wait panel for server-approved resumes.
+local transitionGuard=.15
+local dirty,closedTask,closedUntil,resumeUntil,openingCommand,openingUntil=false,nil,0,0,nil,0
+local inflight={}
+local saleChip
 local savedCursor
 local graphics,arts,worlds,sounds,soundAt={},{},{},{},{}
 local hidden,joysticks={},{}
@@ -78,6 +90,14 @@ local notice="내 캠핑 식당을 불러오는 중"
 local fx={mode="",entered=0,flipAt=-10,cutAt=-10,heat={0,0},nextBoil=0,feedbackUntil=0}
 local fxNames={"CR_FxKnife","CR_FxSpoon","CR_FxSpatula","CR_FxEmbers","CR_FxGrill","CR_FxFish","CR_FxSteam1","CR_FxSteam2","CR_FxSpark","CR_HeatTrack1","CR_HeatTrack2","CR_HeatFill1","CR_HeatFill2"}
 local labels={Herb="허브밭",Fish="작살 낚시",Clam="해변 모래",Depot="재료 보관함",Prep="손질대",Grill="생선 화구",Soup="수프 솥",Table="손님 식탁",Board="메뉴판"}
+-- Wild nodes are named by place and show what is left there, e.g. "조개밭 · 2개".
+local nodeLabels={Fish="얕은 물",Clam="조개밭",Herb="허브 덤불"}
+local function nodeKind(key) local st=state and key and state.stations[key];return st and st.remaining~=nil and nodeLabels[st.kind] and st.kind or nil end
+local function nodeLeft(p) local st=state.stations[p.node or p.harvest];return st and st.remaining or 0 end
+local function targetLabel(key)
+    local kind=nodeKind(key);if not kind then return labels[key] end
+    return nodeLabels[kind].." · "..state.stations[key].remaining..(kind=="Fish" and "마리" or "개")
+end
 local recipes={HerbGrilledFish="허브 생선구이",ClamSoup="조개 수프"}
 local reasons={HARVEST_DAY_ONLY="채집은 낮에 할 수 있어요",WORK_BUSY="다른 작업이 진행 중이에요",OUT_OF_RANGE="대상 가까이 이동하세요",MATERIALS_MISSING="선택 수량보다 재료가 부족해요",BAG_FULL="가방이 찼어요",NODE_EMPTY="오늘 채집을 마쳤어요",HANDS_BUSY="손에 든 요리를 먼저 옮겨주세요",WORK_EXISTS="진행 중인 요리를 이어주세요",NO_MENU_INGREDIENTS="보관함에 메뉴 재료를 넣어주세요",NO_REGISTERED_MENU="오늘의 메뉴를 먼저 등록하세요",MENU_DISABLED="오늘 메뉴에 등록되지 않은 요리예요",MATCHING_PLATE_REQUIRED="주문과 같은 요리를 들고 오세요",WRONG_OR_UNREADY_FOOD="주문과 다른 요리예요. 음식은 그대로 보관했어요",ORDER_LINK_MISMATCH="이 요리와 연결된 주문의 테이블을 찾아주세요",PLATING_REQUIRED="생선과 허브를 접시에 옮겨주세요",PORTION_REMAINS="솥에 남은 수프를 모두 나눠주세요",BLOCKED_PLACEMENT="가구·바다·중앙 통행로에는 놓을 수 없어요",NOT_ENOUGH_COINS="테이블은 60 G가 필요해요",TABLE_LIMIT="테이블은 최대 3개예요",ORDERS_REMAIN="손님이 모두 퇴장한 뒤 마감하세요",CUSTOMERS_REMAIN="손님이 모두 퇴장한 뒤 마감하세요",SAVE_LOADING="저장 내용을 불러오는 중",SAVE_LOAD_FAILED="저장소 연결을 확인하세요. 기존 저장은 보호됩니다",STORE_NOT_READY="저장소 연결을 준비 중입니다",PROFILE_LOADING="계정 식당 정보를 불러오는 중",SAVE_BUSY="저장 중입니다",SPEAR_COOLDOWN="잠시 뒤 다시 찌를 수 있어요",STALE_WORK="작업 상태를 갱신했어요",OWNER_ONLY_SOLO_BUILD="싱글플레이 식당입니다"}
 local function player() return state and state.participants[state.metadata.ownerId] end
@@ -107,36 +127,68 @@ reasons.BUSINESS_REQUIRED="메뉴를 등록하고 밤 영업을 시작하세요"
 reasons.PREPARED_FISH_REQUIRED="손질대에서 손질한 생선을 먼저 가져오세요"
 reasons.COUNTER_FULL="보관함 위의 음식을 먼저 가져가세요"
 reasons.PLAYER_BUSY="현재 작업을 마치거나 나가기를 눌러주세요"
+reasons.BURNT_FOOD="탄 생선은 팔 수 없어요. 폐기하고 다시 조리하세요"
+reasons.UNDERCOOKED="양면이 알맞게 익을 때까지 더 구워 주세요"
+-- Harvest is open day and night now; only the closed summary blocks it.
+reasons.HARVEST_DAY_ONLY="정산 중에는 채집할 수 없어요 · 다음 날을 시작하세요"
+reasons.NODE_EMPTY="다 캐어요 · 조금 뒤 다시 자라요"
 local function txt(ref,s)
     if ref and ref.text~=s then ref.text=s end
 end
 local function visible(name,on) if graphics[name] then graphics[name]:SetActive(on==true) end end
--- Shared panel-space mapping for pointer input and the cut guide.
+-- Shared panel-space mapping for pointer input and the cut marks.
 local workArea={width=860,height=420,bottom=-220}
-local cutArea={width=760,height=200,bottom=-110}
 -- Panel-space art geometry from ZIP 10/11/12/16/17/18. Game state stays on the server.
 local cookAssets={"CR_CookCutBG","CR_CookGrillBG","CR_CookPlateBG","CR_CookWashBG","CR_CookStirBG","CR_CookPortionBG","CR_CookKnife","CR_CookFish","CR_CookSpatula","CR_CookBrush","CR_CookLadle","CR_CookFill"}
-local cookStyle={cutX={-130,0,130},cutTop=35,cutBottom=-155,
-    wash={{x=-385,y=-25},{x=-320,y=-75},{x=-50,y=-35},{x=55,y=-100},{x=290,y=-20},{x=370,y=-70}},
+-- knifeX/Y: where the knife tip rests on the board before the head cut picks it up.
+local cookStyle={knifeX=330,knifeY=-200,
     fish={x=-310,y=-105},herb={x=450,y=30},plate={x=205,y=-110},
     bowls={-105,150,430},bowlY=-137,ladleX=-440,ladleY=-5}
 local cookInput={}
--- Spatula positions use the same panel pixels for rendering and gesture hit testing.
+-- Flick-to-flip (GDD 0.6): one quick upward swipe over the fish, in panel pixels, flips once.
+-- The server still guards every flip with workId + expectedFace. The spatula image is decoration.
 local grillDrag={}
-local spatulaStyle={w=420,h=238,x=360,y=-170,headU=.22,headV=.72,handleU=.86,handleV=.20,
-    insertX=210,insertY=-45,insertH=55,minInsertTravel=40,lift=100,liftX=230}
+local spatulaStyle={w=420,h=238,x=360,y=-170,headU=.22,headV=.72}
+-- Any steady upward drag of `distance` px flips (no time limit); pendingTimeout frees a lost reply.
+local flickStyle={halfWidth=600,bottom=-250,top=250,distance=80,pendingTimeout=1.5}
 local function spatulaHome() return spatulaStyle.x+(spatulaStyle.headU-.5)*spatulaStyle.w,spatulaStyle.y+(spatulaStyle.headV-.5)*spatulaStyle.h end
-local function spatulaHit(point)
-    local hx,hy=spatulaHome();local dx,dy=point.x-hx,point.y-hy
-    if (dx/72)^2+(dy/64)^2<=1 then return true end
-    local ex=(spatulaStyle.handleU-spatulaStyle.headU)*spatulaStyle.w
-    local ey=(spatulaStyle.handleV-spatulaStyle.headV)*spatulaStyle.h
-    local t=math.max(0,math.min(1,(dx*ex+dy*ey)/(ex*ex+ey*ey)))
-    return (dx-t*ex)^2+(dy-t*ey)^2<=24^2
+local function grillLimits()
+    local c=state and state.config or {}
+    return c.grillReady or 60,c.grillPerfectMax or 85,c.grillWarn or 90,c.grillBurnt or 100
 end
-local function cutCoordinates(point,line)
-    return .1+(cookStyle.cutTop-point.y)/(cookStyle.cutTop-cookStyle.cutBottom)*.8,
-        line*.25+(point.x-cookStyle.cutX[line])/(cookStyle.cutTop-cookStyle.cutBottom)*.8
+-- GDD 6.4: while cooking, show doneness as words and colour instead of the raw number.
+local function doneness(h)
+    local ready,perfect,warn,burnt=grillLimits()
+    if h>=burnt then return "<color=#6B2A1E>탔어요</color>" end
+    if h>=warn then return "<color=#E0482F>타기 직전!</color>" end
+    if h>perfect then return "<color=#C98018>조금 지남</color>" end
+    if h>=ready then return "<color=#2F8F45>알맞음</color>" end
+    return "덜 익음"
+end
+local function grillVerdict(v)
+    local ready,_,_,burnt=grillLimits();local a,b=v.heat[1] or 0,v.heat[2] or 0
+    if a>=burnt or b>=burnt then return "Burnt" end
+    if a<ready or b<ready then return "Under" end
+    return "Ready"
+end
+local function grillLine(v) return "앞면 "..doneness(v.heat[1] or 0).." · 뒷면 "..doneness(v.heat[2] or 0) end
+local function grillGuide(v,g)
+    if not v or not v.heat then return "손질한 생선을 화구에 올려 주세요" end
+    local verdict=grillVerdict(v)
+    if verdict=="Burnt" then return "탄 생선은 팔 수 없어요 · 폐기하고 다시 조리해요" end
+    if verdict=="Ready" then return "양면이 알맞아요 · 불에서 내리세요" end
+    if g and g.pending then return "뒤집는 중…" end
+    if (v.heat[v.face or 1] or 0)>=grillLimits() then return "이 면은 알맞아요 · 생선을 위로 튕겨 뒤집어요 ↑" end
+    return "노릇해질 때까지 기다려요 · 패널을 닫아도 계속 구워져요"
+end
+-- GDD 0.6 stir: what the pot is doing now, in words (6.4: no raw score while cooking).
+local function soupLine(w)
+    local sp=w.soup;if not sp then return "솥을 데우는 중…" end
+    local rounds=state.config.soup and state.config.soup.rounds or 3;local round=math.min(sp.round or 1,rounds)
+    if sp.phase=="Boil" then
+        return string.format("거품이 올라요! 원을 2바퀴 그려 가라앉혀요 · %d / %d번째 · %.1f바퀴",round,rounds,math.min(2,(sp.progress or 0)/(2*math.pi)))
+    end
+    return string.format("보글보글… 거품이 오르면 저어요 · %d / %d번째",round,rounds)
 end
 -- Capture-space anchors measured from the existing Spoon/Bowl captures.
 -- The ladle's round head, not the transparent image center, is the pointer hotspot.
@@ -181,13 +233,13 @@ end
 local function setPanelMode(open,working)
     if panelOpen~=open and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=not open end
     if workPanel~=working then
-        workPanel=working;transitionUntil=elapsed+.4;pointerId=nil;dragVisual=nil;herbReturn=nil;herbDrag={dx=0,dy=0}
+        workPanel=working;transitionUntil=elapsed+transitionGuard;pointerId=nil;dragVisual=nil;herbReturn=nil;herbDrag={dx=0,dy=0}
     end
     -- Interaction opens only the UI. Never change the camera controller, priority,
     -- target, rotation or position here (including resume, finish and close).
-    for _,n in ipairs({"CR_Use","CR_Save","CR_Hud","CR_Hint"}) do visible(n,not open) end
+    for _,n in ipairs({"CR_Use","CR_Save","CR_Reset","CR_Hud","CR_Hint"}) do visible(n,not open) end
     if panelOpen==open then return end
-    panelOpen=open;clearSpoon();pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+.4
+    panelOpen=open;clearSpoon();pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+transitionGuard
     visible("CR_ModalShade",open)
     if input and input.gate then
         if open then input.gate:BlockAction("CR_PersonalPanel","D-padMove") else input.gate:ClearAllActionsByTag("CR_PersonalPanel") end
@@ -202,15 +254,23 @@ local function nearest()
     local p=this.serviceApi.playerService.localPlayer
     if not state or not p or not p.character then return nil,math.huge end
     local at=p.character.position;local best,dist=nil,math.huge
-    for key,s in pairs(state.stations) do local v=math.sqrt((at.x-s.x)^2+(at.z-s.z)^2);if v<dist then best,dist=key,v end end
+    for key,s in pairs(state.stations) do
+        -- An emptied node is no longer a target; the next nearest station is offered instead.
+        if not (nodeKind(key) and s.remaining<=0) then local v=math.sqrt((at.x-s.x)^2+(at.z-s.z)^2);if v<dist then best,dist=key,v end end
+    end
     return best,dist
 end
 local function send(action,target,extra)
     if not state or not this.Server then return end
     local gesture=action=="Pointer" or action=="FarmPointer"
     if not gesture and action~="Cancel" and elapsed<pendingUntil then return end
+    -- Repeated taps on the same target are ignored until that command's reply (or 1.5 s).
+    local key=not gesture and action~="Cancel" and (action..":"..tostring(target)..":"..tostring(extra and extra.item or "")) or nil
+    if key and inflight[key] and elapsed<inflight[key].at+1.5 then return end
     if not gesture then pendingUntil=elapsed+.25 end
     sequence=sequence+1;local c=extra or {};c.action=action;c.target=target;c.sessionId=state.sessionId;c.epoch=state.epoch;c.commandId=sequence
+    if key then inflight[key]={id=sequence,at=elapsed} end
+    if not gesture then dirty=true end
     this.scriptObject:CallServer(this.Server,"Command",json.encode(c))
     return sequence
 end
@@ -234,8 +294,8 @@ function this.UseNearest()
     if panelOpen or elapsed<transitionUntil then return end
     local key,dist=nearest();if not key or dist>3.8 then return end
     local p=player();if not p or p.taskId then return end
-    flowTarget=key;actionReason=nil;noticeUntil=0
-    if key=="Herb" or key=="Fish" or key=="Clam" then
+    flowTarget=key;actionReason=nil;noticeUntil=0;dirty=true
+    if nodeKind(key) then
         -- Open immediately. A denied harvest must still explain why in the UI.
         modal="HarvestGate";harvestGateReason=nil
         send("Use",key);return
@@ -258,39 +318,61 @@ function this.UseNearest()
         local held=p.slots[1] and state.items[p.slots[1]]
         if not w and held and held.stage=="Prepared" then modal="Grill" end
     end
-    send("Use",key)
+    local resume=modal==nil and (key=="Prep" or key=="Soup" or key=="Grill") and state.metadata.period=="Business" and stationFood(key)~=nil
+    local id=send("Use",key)
+    -- Resuming work needs the server's approval: open now and show a wait mark until it answers.
+    if resume and id then modal="Opening";openingCommand=id;openingUntil=elapsed+2 end
 end
 local function transfer(direction)
     -- One server command per material; all quantities are independently validated atomically.
     for _,key in ipairs({"Fish","Herb","Clam"}) do if mix[key]>0 then pendingUntil=0;send("Transfer","Depot",{item=key,quantity=mix[key],direction=direction}) end end
     mix={Fish=0,Herb=0,Clam=0}
 end
+-- Returns true only when a flip request was actually sent.
+local function flipFish(v)
+    local p=player()
+    if not p or p.taskId or p.slots[1] or v.stage~="Grill" or not v.heating then return false end
+    -- A reply that never came must not block flipping for the rest of this fish.
+    if grillDrag.pending and elapsed-(grillDrag.pendingAt or 0)>flickStyle.pendingTimeout then grillDrag.pending=nil end
+    if grillDrag.pending or elapsed<fx.flipAt+.45 or elapsed<pendingUntil then return false end
+    grillDrag.workId=v.id;grillDrag.face=v.face
+    grillDrag.pending=send("Alternate","Grill",{workId=v.id,expectedFace=v.face});grillDrag.pendingAt=elapsed
+    return grillDrag.pending~=nil
+end
 function this.FlowConfirm()
     if not state or elapsed<transitionUntil then return end
+    dirty=true
     local p=player();local w=p.workId and state.items[p.workId] or stationFood(flowTarget)
-    if p.taskId and w and (w.stage=="Wash" or w.stage=="Portion") then send("FinishStage",flowTarget,{workId=w.id,taskId=p.taskId});return end
     if modal=="Menu" then if combination() then send("RegisterMenu","Board",{ingredients=mix}) end
     elseif modal=="Inventory" then transfer("Deposit")
     elseif modal=="Materials" then send("StartCooking",flowTarget)
     elseif modal=="Prepared" then pendingFlow=send("Use","Prep")
     elseif modal=="Counter" then pendingFlow=send("Use","Depot")
-    elseif modal=="Grill" and w then send("FinishCooking","Grill",{workId=w.id})
+    elseif modal=="Grill" and w then
+        -- A burnt fish cannot be sold: the primary button leads to the discard confirmation.
+        if w.stage=="Grill" and w.heat and grillVerdict(w)=="Burnt" then grillDrag={};discardReturn=modal;modal="Discard"
+        else send("FinishCooking","Grill",{workId=w.id}) end
     elseif modal=="Ready" and w then pendingFlow=send("Plate",flowTarget,{workId=w.id})
     elseif modal=="Summary" then send("Use","Board");modal=nil
     elseif modal=="Placement" then send("PlaceTable",nil,{tableId=state.metadata.tableIds[place.index],x=place.x,z=place.z,rotation=place.rotation})
     elseif modal=="Discard" and w then send("Discard",flowTarget,{workId=w.id});modal=nil
+    elseif modal=="Reset" then send("Reset");modal=nil
     elseif modal=="Result" or modal=="HarvestResult" or modal=="HarvestGate" then modal=nil end
 end
 function this.FlowOther()
     if not state or elapsed<transitionUntil then return end
+    dirty=true
     if modal=="Menu" then send("Use","Board");modal=nil
     elseif modal=="HarvestGate" then harvestGateReason=nil;send("Use",flowTarget)
     elseif modal=="Inventory" then transfer("Withdraw")
     elseif modal=="Counter" then modal="Inventory";mix={Fish=0,Herb=0,Clam=0}
-    elseif modal=="Grill" then return -- Flipping requires the spatula gesture.
+    elseif modal=="Grill" then
+        -- Tap alternative to the flick gesture (17 3.4 accessibility).
+        local v=stationFood("Grill");if v then flipFish(v) end
     elseif modal=="Summary" then modal="Placement";place.index=0
     elseif modal=="Placement" then modal="Summary"
     elseif modal=="Discard" then modal=discardReturn;discardReturn=nil
+    elseif modal=="Reset" then modal=nil
     else this.CancelWork() end
 end
 function this.AlternateNearest()
@@ -298,41 +380,38 @@ function this.AlternateNearest()
 end
 function this.CancelWork()
     if elapsed<transitionUntil then return end
-    clearSpoon();grillDrag={};pointerId=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;plateDrag=nil;pendingFlow=nil;lastWorkId=nil;modal=nil;flowTarget=nil;send("Cancel")
+    -- Close locally at once; the server keeps the progress, so say it can be picked up again.
+    local p=player();if p and p.taskId then closedTask=p.taskId;closedUntil=elapsed+2;resumeUntil=elapsed+1 end
+    clearSpoon();grillDrag={};pointerId=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;plateDrag=nil;pendingFlow=nil;lastWorkId=nil;modal=nil;flowTarget=nil;openingCommand=nil;dirty=true;send("Cancel")
 end
 function this.SaveGame() local p=player();if p and not p.taskId then send("Save") end end
+-- Opens the confirmation only; the server performs the reset.
+function this.ResetGame() local p=player();if p and not p.taskId and not panelOpen then modal="Reset" end end
 function this.DiscardWork()
     local p=player();local w=p and p.workId and state.items[p.workId] or stationFood(flowTarget)
-    if w then grillDrag={};discardReturn=modal;modal="Discard" end
+    if w then grillDrag={};discardReturn=modal;modal="Discard";dirty=true end
 end
 function this.OnInput(action,edge)
     if edge~=sg.ButtonState.Press then return end
     if action=="Interaction" then this.UseNearest() elseif action=="Custom Interaction" then this.AlternateNearest() end
 end
-local function spatulaPointer(p,w,kind,point,pid)
+local function flickPointer(p,w,kind,point,pid)
     if p.taskId or p.slots[1] or w.stage~="Grill" or not w.heating then return end
     if grillDrag.workId and (grillDrag.workId~=w.id or grillDrag.face~=w.face) then grillDrag={} end
+    local g=grillDrag
     if kind=="Press" then
-        if grillDrag.id or grillDrag.pending or elapsed<fx.flipAt+.45 or elapsed<pendingUntil or not spatulaHit(point) then return end
-        local hx,hy=spatulaHome()
-        grillDrag={id=pid,workId=w.id,face=w.face,dx=hx-point.x,dy=hy-point.y,x=hx,y=hy,startX=hx,startY=hy,samples=0}
+        -- A new press always starts over, so a Release lost to an input lock cannot block later flips.
+        if math.abs(point.x)>flickStyle.halfWidth or point.y<flickStyle.bottom or point.y>flickStyle.top then return end
+        g.id=pid;g.workId=w.id;g.face=w.face;g.startX=point.x;g.startY=point.y;g.x=point.x;g.y=point.y;g.startAt=elapsed;g.fired=false
         return
     end
-    if grillDrag.id~=pid then return end
-    local g=grillDrag;g.x=point.x+g.dx;g.y=point.y+g.dy
-    if kind=="Drag" then
-        g.samples=g.samples+1
-        local travel=(g.x-g.startX)^2+(g.y-g.startY)^2
-        if not g.inserted and travel>=spatulaStyle.minInsertTravel^2 and math.abs(g.x)<=spatulaStyle.insertX and math.abs(g.y-spatulaStyle.insertY)<=spatulaStyle.insertH then
-            g.inserted=true;g.insertY=g.y
-        end
-    end
-    if kind=="Release" then
-        -- Release is required: one held gesture can never flip multiple times.
-        local valid=g.inserted and g.samples>=2 and g.y-g.insertY>=spatulaStyle.lift and math.abs(g.x)<=spatulaStyle.liftX and g.y<235
-        g.id=nil;g.returnAt=elapsed
-        if valid then g.pending=send("Alternate","Grill",{workId=g.workId,expectedFace=g.face}) end
-    end
+    if g.id~=pid then return end
+    g.x=point.x;g.y=point.y
+    local dx,dy=g.x-g.startX,g.y-g.startY
+    -- One press flips at most once; a sideways drag is not a flip. If the flip is refused for now
+    -- (cooldown or a pending reply) the same drag keeps trying instead of being used up.
+    if not g.fired and dy>=flickStyle.distance and dy>=math.abs(dx)*.8 then g.fired=flipFish(w) end
+    if kind=="Release" then g.id=nil end
 end
 local gestureSamples=0
 function this.OnPointer(action,edge,position,pid)
@@ -340,8 +419,9 @@ function this.OnPointer(action,edge,position,pid)
     local kind=edge==sg.ButtonState.Press and "Press" or (edge==sg.ButtonState.Release and "Release" or (edge==sg.ButtonState.Drag and "Drag" or nil))
     if not kind then return end
     local p=player();local w=p and p.workId and state.items[p.workId]
+    if p and closedTask and p.taskId==closedTask then return end
     local point=this.Panel.rectTransform:ScreenToLocalPoint(position)
-    local area=w and w.stage=="Cut" and cutArea or workArea
+    local area=workArea
     local width=w and w.stage=="Soup" and 420 or area.width
     local x,y=(point.x+width/2)/width,(point.y-area.bottom)/area.height
     if modal=="Placement" then
@@ -350,7 +430,7 @@ function this.OnPointer(action,edge,position,pid)
     end
     if modal=="Grill" and p then
         local grilled=stationFood("Grill")
-        if grilled then spatulaPointer(p,grilled,kind,point,pid) end
+        if grilled then flickPointer(p,grilled,kind,point,pid) end
         return
     end
     if modal=="Discard" or not p or not p.taskId or (not w and not p.farming) then return end
@@ -358,21 +438,15 @@ function this.OnPointer(action,edge,position,pid)
         local token=tostring(p.taskId)..":"..w.stage
         if spoonTask~=token then clearSpoon();spoonTask=token;pointerId=nil;pointerTask=p.taskId end
         if w.stage=="Portion" then
-            -- Use the displayed head/handle for pickup and the displayed bowl openings for drop.
-            -- Server Pointer still owns the liquid amount and the one-time release.
+            -- Hold anywhere on the panel to pour one bowl. The server measures the pour
+            -- over its own ticks and fills the bowl on release.
             if kind=="Press" then
-                if portionDrag or portionReturn or w.liquid<=.001 or not ladleHit(point) then return end
+                if portionDrag then return end
                 portionDrag=pid;pointerId=pid;pointerTask=p.taskId
-                spoonPoint={x=point.x,y=point.y};gestureSamples=0
-                send("Pointer",nil,{workId=w.id,taskId=p.taskId,x=.18,y=.7,edge="Press"})
-            elseif portionDrag~=pid then return
-            else spoonPoint={x=point.x,y=point.y} end
-            if kind=="Drag" then gestureSamples=gestureSamples+1 end
-            if kind=="Release" then
-                local bowl=portionBowl(point)
-                send("Pointer",nil,{workId=w.id,taskId=p.taskId,x=bowl and portionStyle.bowls[bowl] or 0,y=bowl and .3 or 0,edge="Release"})
-                this.scriptObject:Log(string.format("[CR_PORTION_INPUT] samples=%d bowl=%s",gestureSamples,tostring(bowl)))
-                portionReturn={x=point.x,y=point.y,at=elapsed};portionDrag=nil;pointerId=nil
+                send("Pointer",nil,{workId=w.id,taskId=p.taskId,x=.5,y=.5,edge="Press"})
+            elseif kind=="Release" and portionDrag==pid then
+                send("Pointer",nil,{workId=w.id,taskId=p.taskId,x=.5,y=.5,edge="Release"})
+                portionDrag=nil;pointerId=nil
             end
             return
         end
@@ -388,11 +462,7 @@ function this.OnPointer(action,edge,position,pid)
         if kind=="Press" then
             if cookInput.id~=nil or math.abs(point.x)>640 or math.abs(point.y)>360 then return end
             cookInput.id=pid;cookInput.samples=0;pointerId=pid;pointerTask=p.taskId
-            if w.stage=="Cut" then cookInput.line=math.min(3,w.cut.line);cutPreviewTask=p.taskId
-            elseif w.stage=="Wash" then
-                local best=math.huge
-                for i,v in ipairs(cookStyle.wash) do local d=(point.x-v.x)^2+(point.y-v.y)^2;if d<best then best=d;cookInput.patch=i end end
-                if best>100^2 then cookInput.patch=nil end
+            if w.stage=="Cut" then cutPreviewTask=p.taskId
             elseif w.stage=="Plating" then
                 local h,f=cookStyle.herb,cookStyle.fish
                 if not w.placed.herb and ((point.x-h.x)/70)^2+((point.y-h.y)/60)^2<=1 then cookInput.item="herb";cookInput.dx=h.x-point.x;cookInput.dy=h.y-point.y
@@ -403,11 +473,9 @@ function this.OnPointer(action,edge,position,pid)
         if w.stage=="Cut" then cutPoint=cookInput.point end
         if w.stage=="Wash" or w.stage=="Soup" then spoonPoint=cookInput.point end
         local sx,sy
-        if w.stage=="Cut" then sx,sy=cutCoordinates(point,cookInput.line)
+        if w.stage=="Cut" then sx,sy=x,y
         elseif w.stage=="Soup" then sx,sy=.5+point.x/1000,.5+(point.y+5)/610
-        elseif w.stage=="Wash" and cookInput.patch then
-            local v=cookStyle.wash[cookInput.patch];local target=state.config.dirt[cookInput.patch]
-            sx,sy=target.x+(point.x-v.x)/700,target.y+(point.y-v.y)/450
+        elseif w.stage=="Wash" then sx,sy=x,y
         elseif w.stage=="Plating" and cookInput.item then
             sx,sy=cookInput.item=="fish" and .2 or .78,cookInput.item=="fish" and .55 or .78
             if kind=="Release" then
@@ -425,6 +493,7 @@ function this.OnPointer(action,edge,position,pid)
         if kind=="Drag" then cookInput.samples=cookInput.samples+1 end
         if kind=="Release" then
             this.scriptObject:Log(string.format("[CR_COOK_ART_INPUT] stage=%s samples=%d",w.stage,cookInput.samples or 0))
+            if w.stage=="Cut" then cutRelease=cookInput.point end
             cookInput.id=nil;pointerId=nil;cookInput.item=nil;cookInput.patch=nil
         end
         return
@@ -432,22 +501,22 @@ function this.OnPointer(action,edge,position,pid)
     if pointerTask~=p.taskId then pointerId=nil;pointerTask=p.taskId;herbReturn=nil;herbDrag={dx=0,dy=0} end
     if kind=="Press" then if pointerId~=nil or x<0 or x>1 or y<0 or y>1 then return end;pointerId=pid;dragVisual=nil;gestureSamples=0
         if p.farming and p.harvest=="Herb" then
-            if herbReturn or state.stations.Herb.remaining<=0 then pointerId=nil;return end
+            if herbReturn or nodeLeft(p)<=0 then pointerId=nil;return end
             herbDrag={dx=0,dy=0}
-            -- Resolve the visible rotated blade, then convert the grab to the server's leaf center.
-            -- The same offset is retained for all following pointer samples: no jump on pickup.
+            -- Resolve the visible rotated blade; the server then judges that leaf's center (1-D tap).
             for i=#state.config.leaves,1,-1 do
                 local leaf=state.config.leaves[i]
                 if not p.farming.leaves[i] and herbLeafHit(x,y,leaf,i) then
-                    herbDrag.hit=i;herbDrag.dx,herbDrag.dy=herbStyle[i].x-x,herbStyle[i].y-y
-                    if leaf.mature then herbDrag.index=i;dragVisual="Leaf"..i end
+                    -- A mature leaf is picked on release; a young one only shakes "not yet".
+                    herbDrag.hit=i
+                    if leaf.mature then herbDrag.index=i else herbShake={index=i,at=elapsed} end
                     break
                 end
             end
             if not herbDrag.hit then pointerId=nil;return end
-        elseif p.farming and p.harvest=="Clam" and p.farming.sand>=1 then
+        elseif p.farming and p.harvest=="Clam" and p.farming.step=="Pop" then
+            -- The popped clam answers only inside its large touch area (same ellipse as the server).
             if ((x-.42)/.19)^2+((y-.5)/.25)^2>1 then pointerId=nil;return end
-            dragVisual="Clam";clamDrag={dx=.42-x,dy=.5-y}
         elseif w and w.stage=="Plating" then
             plateDrag=nil
             -- Match the visible artwork, then keep the grab offset throughout the drag.
@@ -457,7 +526,6 @@ function this.OnPointer(action,edge,position,pid)
         end
     elseif pointerId~=pid then return end
     if p.farming and p.harvest=="Herb" then x=x+herbDrag.dx;y=y+herbDrag.dy
-    elseif p.farming and p.harvest=="Clam" and dragVisual=="Clam" then x=x+clamDrag.dx;y=y+clamDrag.dy
     elseif w and w.stage=="Plating" and plateDrag then x=x+plateDrag.dx;y=y+plateDrag.dy
     elseif p.farming and p.harvest=="Fish" then x=math.max(0,math.min(.75,x));y=math.max(0,math.min(1,y)) end
     x=math.max(-.1,math.min(1.1,x));y=math.max(-.1,math.min(1.1,y));touchX,touchY=x,y
@@ -467,14 +535,10 @@ function this.OnPointer(action,edge,position,pid)
     local function sample(k)
         if k=="Release" then this.scriptObject:Log(string.format("[CR_GESTURE] task=%s samples=%d end=%.3f,%.3f",p.taskId,gestureSamples,x,y)) end
         local sx,sy=x,y
-        -- Project the artwork's basket opening into the existing authoritative basket zone.
-        -- Only an actual release inside that opening can request a deposit.
-        if p.farming and p.harvest=="Herb" then
-            if k=="Press" and herbDrag.hit then local leaf=state.config.leaves[herbDrag.hit];sx,sy=leaf.x,leaf.y
-            elseif k=="Release" then if herbBasketHit(x,y) then sx,sy=.87,.22 else sx,sy=.5,.5 end end
-        elseif p.farming and p.harvest=="Clam" and dragVisual=="Clam" then
-            if k=="Press" then sx,sy=.42,.5
-            elseif k=="Release" then if clamBasketHit(x,y) then sx,sy=.87,.22 else sx,sy=.42,.5 end end
+        -- Herb taps send the tapped leaf's center on every edge, so the server judges the leaf the
+        -- player saw. Clam coordinates go as they are (bubble, sweep and clam use the same space).
+        if p.farming and p.harvest=="Herb" and herbDrag.hit then
+            local leaf=state.config.leaves[herbDrag.hit];sx,sy=leaf.x,leaf.y
         end
         if w and w.stage=="Plating" and plateDrag then
             if k=="Press" then sx,sy=dragVisual=="fish" and .2 or .78,dragVisual=="fish" and .55 or .78
@@ -487,7 +551,9 @@ function this.OnPointer(action,edge,position,pid)
     if kind=="Release" then sample("Drag") end;sample(kind)
     if kind=="Release" then
         if p.farming and p.harvest=="Herb" and herbDrag.index then
-            herbReturn={index=herbDrag.index,x=x,y=y,at=elapsed,remaining=state.stations.Herb.remaining,inside=herbBasketHit(x,y)}
+            local v=herbStyle[herbDrag.index];herbReturn={index=herbDrag.index,x=v.x,y=v.y,at=elapsed,remaining=nodeLeft(p),inside=true}
+        elseif p.farming and p.harvest=="Clam" and p.farming.step=="Pop" then
+            clamFly={task=p.taskId,at=elapsed,remaining=nodeLeft(p)}
         end
         pointerId=nil;dragVisual=nil;herbDrag={dx=0,dy=0};plateDrag=nil
     end
@@ -506,9 +572,18 @@ function this.Snapshot(payload,resultPayload)
             local oldGrill=previous.stations.Grill.itemId and previous.items[previous.stations.Grill.itemId]
             local newGrill=s.stations.Grill.itemId and s.items[s.stations.Grill.itemId]
             if oldGrill and newGrill and oldGrill.id==newGrill.id and oldGrill.face~=newGrill.face then fx.flipAt=elapsed end
-            if p and p.workId then
-                local old,new=previous.items[p.workId],s.items[p.workId]
-                if old and new and old.cut and new.cut and old.cut.line~=new.cut.line then fx.cutAt=elapsed;sound("Chop",.7) end
+            -- Every judged cut (the last one too, after the work is released) chops once.
+            local cutId=p and (p.workId or lastWorkId)
+            if cutId then
+                local old,new=previous.items[cutId],s.items[cutId]
+                if old and new and old.cut and new.cut and (new.cut.judged or 0)>(old.cut.judged or 0) then fx.cutAt=elapsed;fx.cutScore=new.cut.lastScore;sound("Chop",.7) end
+            end
+            -- Foam rising on the pot sounds once wherever the player is; each finished round shows a short word.
+            local oldPot=previous.stations.Soup and previous.stations.Soup.itemId and previous.items[previous.stations.Soup.itemId]
+            local newPot=s.stations.Soup and s.stations.Soup.itemId and s.items[s.stations.Soup.itemId]
+            if oldPot and newPot and oldPot.id==newPot.id and oldPot.soup and newPot.soup then
+                if newPot.soup.phase=="Boil" and oldPot.soup.phase~="Boil" then fx.boilAt=elapsed;sound("Boil",.8) end
+                if (newPot.soup.round or 1)>(oldPot.soup.round or 1) then fx.soupAt=elapsed;fx.soupScore=newPot.soup.lastScore end
             end
         end
         local audit=s.metadata.lastHarvest
@@ -519,7 +594,8 @@ function this.Snapshot(payload,resultPayload)
             local harvest=s.metadata.lastHarvest
             if harvest and (not previous.metadata.lastHarvest or harvest.id~=previous.metadata.lastHarvest.id) and p and not p.farming then modal="HarvestResult";sound("Complete") end
             local sale=s.metadata.lastSale
-            if sale and (not previous.metadata.lastSale or sale.orderId~=previous.metadata.lastSale.orderId) then resultId=sale.orderId;modal="Result";sound("Complete") end
+            -- A sale no longer opens a blocking window: a short chip at the top instead (1-E, user choice).
+            if sale and (not previous.metadata.lastSale or sale.orderId~=previous.metadata.lastSale.orderId) then resultId=sale.orderId;saleChip={text=string.format("%s 판매 +%d G · 만족 %d",recipes[sale.recipeId] or "",sale.revenue or 0,sale.satisfaction or 0),untilAt=elapsed+2.5};sound("Complete") end
             if s.metadata.period=="Closed" and previous.metadata.period~="Closed" then modal="Summary" end
         end
         if p and p.farming and modal=="HarvestGate" then modal=nil;harvestGateReason=nil end
@@ -528,12 +604,16 @@ function this.Snapshot(payload,resultPayload)
         elseif lastWorkId then
             local w=state.items[lastWorkId]
             if w and w.stage=="Prepared" then modal="Prepared"
+            elseif w and w.stage=="SoupReady" and p and heldFood(p) then modal=nil;sound("Complete")
             elseif w and (w.stage=="SoupReady" or (w.stage=="Plating" and w.placed.fish and w.placed.herb)) then modal="Ready";sound("Complete") end
             lastWorkId=nil
         end
         if modal=="Grill" and not stationFood("Grill") then modal=nil end
     end
     local good,r=pcall(json.decode,resultPayload)
+    dirty=true
+    if good and r.commandId then for k,v in pairs(inflight) do if v.id==r.commandId then inflight[k]=nil end end end
+    if good and modal=="Opening" and openingCommand and r.commandId==openingCommand and not r.ok then modal=nil;openingCommand=nil end
     if good and modal=="HarvestGate" and not r.ok and type(r.reason)=="string" then harvestGateReason=r.reason end
     if good and grillDrag.pending and r.commandId==grillDrag.pending then grillDrag={} end
     if good and pendingFlow and r.commandId==pendingFlow then
@@ -568,20 +648,25 @@ local function render()
     local cfg=state.config or {};local key,dist=nearest();local near=key and dist<=3.8
     local b=m.bin;local food=heldFood(p)
     local w=p.workId and state.items[p.workId];local f=p.farming
+    -- A panel closed locally stays closed while the server's Cancel reply is on its way.
+    if closedTask and p.taskId==closedTask then w,f=nil,nil end
     local orders={}
     for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.customerState~="Exited" then orders[#orders+1]=(o.tableId=="Queue" and "입장 대기" or o.tableId).." · "..recipes[o.recipeId].." · "..(({Waiting="대기 중",Cooking="조리 중",Ready="서빙 가능",Served="식사·결제",Cancelled="주문 취소"})[o.kitchenStatus] or "주문 중") end end
     local phase=({Day="낮 · 채집",Prepare="낮 · 메뉴 준비",Business="밤 · 영업",Closed="하루 정산"})[m.period]
     local save=({Saved="저장 완료",Restored="복원 완료",New="새 게임",Saving="저장 중",Unsaved="저장 대기",Unknown="저장 확인 필요",Error="저장 연결 오류"})[state.persistence and state.persistence.status] or "연결 중"
     txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s   %d G\n가방  생선 %d · 조개 %d · 허브 %d   |   보관함 %d / %d / %d\n%s · %s",m.day,phase,m.coins,p.bag.Fish,p.bag.Clam,p.bag.Herb,b.Fish,b.Clam,b.Herb,food and (foodName(food).." 운반 중") or "빈손",save))
-    local action=near and (labels[key] or "손님 식탁") or "가까이 이동"
+    local action=near and (targetLabel(key) or "손님 식탁") or "가까이 이동"
     if near and key=="Board" then action=m.period=="Business" and "영업 마감" or (m.period=="Closed" and "정산 · 개선" or "오늘의 메뉴")
     elseif near and key:match("^Table") then action="이 테이블에 서빙"
     elseif near and key=="Depot" and food then action="음식 잠시 내려놓기"
-    elseif near and key=="Depot" and stationFood("Depot") then action="보관한 음식 집기" end
+    elseif near and key=="Depot" and stationFood("Depot") then action="보관한 음식 집기"
+    elseif near and key=="Soup" and stationFood("Soup") and (stationFood("Soup").portions or 0)>0 then action="수프 뜨기 · "..stationFood("Soup").portions.."그릇 남음"
+    elseif near and key=="Soup" and stationFood("Soup") and stationFood("Soup").stage=="Soup" then action=stationFood("Soup").soup and stationFood("Soup").soup.phase=="Boil" and "거품 가라앉히기!" or "수프 솥 보기" end
     txt(this.UseText,action);this.Use.interactable=near==true and not panelOpen and not p.taskId
     this.Alternate.interactable=f~=nil and p.harvest=="Fish";txt(this.AlternateText,"작살 찌르기")
     this.Cancel.interactable=panelOpen;this.SaveButton.interactable=not p.taskId and not (state.persistence and state.persistence.status=="Saving")
-    txt(this.Hint,(panelOpen and notice or (near and ("선택 대상: "..(labels[key] or key)) or "왼쪽 조이스틱 / WASD 이동 · 오른쪽 버튼 / E 상호작용")).."\n"..(panelOpen and "나가기: 진행 보관 · 폐기: 요리 삭제" or "낮 채집 → 보관함 → 메뉴판 → 밤 조리·서빙"))
+    if this.ResetButton then this.ResetButton.interactable=this.SaveButton.interactable end
+    txt(this.Hint,(panelOpen and notice or (near and ("선택 대상: "..(targetLabel(key) or key)) or "왼쪽 조이스틱 / WASD 이동 · 오른쪽 버튼 / E 상호작용")).."\n"..(panelOpen and "나가기: 진행 보관 · 폐기: 요리 삭제" or "낮 채집 → 보관함 → 메뉴판 → 밤 조리·서빙"))
     local open=w~=nil or f~=nil or modal~=nil
     local working=f~=nil or w~=nil or modal=="Grill" or modal=="Ready" or modal=="Prepared" or modal=="Materials" or (modal=="HarvestGate")
     this.Panel:SetActive(open);setPanelMode(open,working);visible("CR_Cancel",open)
@@ -594,16 +679,16 @@ local function render()
     visible("CR_Alternate",f~=nil and p.harvest=="Fish")
     visible("CR_Discard",open and (w~=nil or stationFood(flowTarget)~=nil) and modal~="Discard")
     this.CutLines:SetActive(w~=nil and w.stage=="Cut")
-    for i=1,3 do visible("CR_CutLine"..i,w~=nil and w.stage=="Cut" and w.cut.line==i) end
+    for i=1,3 do visible("CR_CutLine"..i,false) end
     for _,n in ipairs({"CR_FarmFish","CR_Shadow2","CR_Shadow3","CR_FarmSand","CR_FarmClam","CR_FarmBasket","CR_PointerMark","CR_StirRing","CR_Ladle","CR_PlateZone","CR_PlateFish","CR_PlateHerb","CR_PreviewGood","CR_PreviewBad","CR_PathZone"}) do visible(n,false) end
     for i=1,6 do visible("CR_Dirt"..i,false);if i<=4 then visible("CR_Leaf"..i,false) end;if i<=3 then visible("CR_Bowl"..i,false) end end
     art("CR_FoodArt",nil);art("CR_OrderArt",nil);visible("CR_MenuFishArt",false);visible("CR_MenuSoupArt",false)
     for _,k in ipairs({"Fish","Herb","Clam"}) do visible("CR_Mix"..k,modal=="Menu" or modal=="Inventory" or modal=="Placement");this["Mix"..k].interactable=true end
-    local stageButton=w and (w.stage=="Wash" or w.stage=="Portion")
-    visible("CR_FlowPrimary",modal~=nil or stageButton);visible("CR_FlowSecondary",modal~=nil)
+    -- The wash ends with its brush stroke; no stage has a finish button now.
+    visible("CR_FlowPrimary",modal~=nil);visible("CR_FlowSecondary",modal~=nil)
     this.FlowPrimary.interactable=true;this.FlowSecondary.interactable=true;txt(this.FlowSecondaryText,"닫기")
     if f then
-        local rem=state.stations[p.harvest].remaining
+        local rem=nodeLeft(p)
         if p.harvest=="Fish" then
             for i,v in ipairs(f.fishes or {}) do mark(i==1 and "CR_FarmFish" or "CR_Shadow"..i,true,v.x,v.y) end
             mark("CR_PointerMark",true,pointerId~=nil and touchX or f.aimX,pointerId~=nil and touchY or f.aimY)
@@ -612,28 +697,23 @@ local function render()
         elseif p.harvest=="Clam" then
             mark("CR_FarmSand",f.sand<1,.42,.5);if graphics.CR_FarmSand then graphics.CR_FarmSand.sizeDelta=sg.Vector2.New(460*(1-f.sand*.6),210) end
             mark("CR_FarmClam",f.sand>=.5,f.clamX or .42,f.clamY or .5);mark("CR_FarmBasket",true,.87,.22)
-            txt(this.PanelText,"<b>해변 조개 채집</b> · 남은 조개 "..rem.."\n"..(f.sand<1 and ("모래 흔적을 좌우로 문질러요 · "..math.floor(f.sand*100).."%") or "드러난 조개를 바구니로 드래그하세요").."\n발견만으로는 가방에 들어가지 않아요")
+            txt(this.PanelText,"<b>해변 조개 채집</b> · 남은 조개 "..rem.."\n"..(f.step=="Pop" and "튀어나온 조개를 톡" or (f.step=="Sweep" and ("모래를 한 번에 길게 쓸어요 · "..math.floor(f.sand*100).."%") or "기포를 톡 눌러요")))
         else
             for i,v in ipairs(cfg.leaves or {}) do mark("CR_Leaf"..i,not f.leaves[i],f.dragging and f.leaf==i and f.leafX or v.x,f.dragging and f.leaf==i and f.leafY or v.y) end
             mark("CR_FarmBasket",true,.87,.22)
-            txt(this.PanelText,"<b>허브 잎 고르기</b> · 남은 허브 "..rem.."\n성숙한 잎을 바구니로 옮기세요\n"..(f.result or "어린잎은 그대로 자라게 두세요"))
+            txt(this.PanelText,"<b>허브 잎 고르기</b> · 남은 허브 "..rem.."\n성숙한 잎을 톡 눌러 따요\n"..(f.result or "어린잎은 그대로 자라게 두세요"))
         end
     elseif w then
         if w.stage=="Cut" then
             art("CR_FoodArt",5,0,-10,860,420)
-            local progress=math.max(0,math.min(99,math.floor(((w.cut.frontier or .1)-.1)/.8*100)))
-            local guidance=w.cut.down and ("손질 중 · "..progress.."% · 오른쪽 끝까지 이어주세요") or "왼쪽 시작 표시를 누른 채 오른쪽 끝까지 그리세요"
-            txt(this.PanelText,"<b>생선 손질</b> · "..string.format("%.0f",w.cut.line).." / 3\n"..guidance.."\n선을 따라 그릴수록 정확도가 높아져요")
+            txt(this.PanelText,"<b>생선 손질</b> · "..string.format("%.0f",math.min(3,w.cut.step or 1)).." / 3\n머리 · 배 · 가시를 차례로 손질해요")
         elseif w.stage=="Wash" then
             art("CR_FoodArt",3,0,-10,760,420)
             for i,v in ipairs(cfg.dirt or {}) do mark("CR_Dirt"..i,(w.dirt[i] or 0)<1,v.x,v.y) end
-            local sum=0;for _,v in ipairs(w.dirt) do sum=sum+math.min(1,v) end
-            txt(this.PanelText,string.format("<b>조개 세척</b>\n갈색 오염 부위를 문질러 제거하세요 · %.0f%%\n충분히 씻은 뒤 다음 단계로 이동하세요",sum/#w.dirt*100));txt(this.FlowPrimaryText,"세척 마치기")
-        elseif w.stage=="Soup" then art("CR_FoodArt",7,0,-10,420,420);txt(this.PanelText,string.format("<b>수프 끓이기 · 원으로 젓기</b>\n%.1f / %d초 · 적정 속도 %.1f초\n한 바퀴 약 2~6초 · 터치·직선 왕복은 인정되지 않아요",w.elapsed,cfg.stirSeconds or 10,w.good))
+            txt(this.PanelText,"<b>조개 세척</b>\n솔로 한 번에 길게 문질러 흙을 덮어요 · 손을 떼면 세척이 끝나요")
+        elseif w.stage=="Soup" then art("CR_FoodArt",7,0,-10,420,420);txt(this.PanelText,"<b>수프 끓이기</b>\n"..soupLine(w))
         elseif w.stage=="Portion" then
-            mark("CR_Ladle",true,pointerId and touchX or .18,pointerId and touchY or .7)
-            for i=1,3 do mark("CR_Bowl"..i,true,.4+(i-1)*.22,.3) end
-            txt(this.PanelText,string.format("<b>세 그릇에 나눠 담기</b> · 남은 양 %.2f\n국자의 둥근 부분을 잡아 그릇 안에 놓으세요 · 한 번에 0.25\n1번 %.2f / 1   2번 %.2f / 1   3번 %.2f / 1",w.liquid,w.amounts[1],w.amounts[2],w.amounts[3]));txt(this.FlowPrimaryText,"수프 3인분 완성");this.FlowPrimary.interactable=w.liquid<.001
+            txt(this.PanelText,string.format("<b>수프 한 그릇 뜨기</b> · 냄비에 %d그릇 남음(이번 그릇 포함)\n그릇을 누르고 있으면 따라요 · 100%%에서 손을 떼세요\n지금 %d%%",w.portions or 0,math.floor((w.pour or 0)*100+.5)))
         elseif w.stage=="Plating" then
             mark("CR_PlateZone",true,.65,.4);mark("CR_PlateFish",not w.placed.fish,w.dragItem=="fish" and touchX or .2,w.dragItem=="fish" and touchY or .55);mark("CR_PlateHerb",not w.placed.herb,w.dragItem=="herb" and touchX or .78,w.dragItem=="herb" and touchY or .78)
             txt(this.PanelText,"<b>접시에 담기</b>\n생선과 허브를 각각 접시 영역으로 옮기세요\n배치 단계는 완료 조건이며 품질에 가산하지 않아요")
@@ -641,12 +721,16 @@ local function render()
     end
     if modal then
         local v=stationFood(flowTarget)
-        if modal=="HarvestGate" then
+        if modal=="Opening" then
+            txt(this.PanelText,"<b>"..(targetLabel(flowTarget) or "작업").."</b>\n이어서 할 준비를 하는 중…")
+            visible("CR_FlowPrimary",false);txt(this.FlowSecondaryText,"닫기")
+        elseif modal=="HarvestGate" then
             local node=state.stations[flowTarget];local remaining=node and node.remaining or 0
             local reason=harvestGateReason or (remaining<=0 and "NODE_EMPTY" or nil)
             local info=reason and (reasons[reason] or reason) or "채집을 준비하고 있어요"
-            if reason=="NODE_EMPTY" then info="오늘 채집할 재료를 모두 모았어요.\n식당 영업과 정산을 마치고 다음 날 다시 찾아오세요." end
-            txt(this.PanelText,string.format("<b>%s</b> · 남은 수량 %d\n%s\n가방 %d개 · 식당 보관함 %d개",labels[flowTarget] or "채집",remaining,info,p.bag[flowTarget] or 0,b[flowTarget] or 0))
+            -- Nodes regrow day and night; show roughly when the next one comes back.
+            if reason=="NODE_EMPTY" then info=string.format("여기는 다 캐어요.\n약 %d초 뒤 하나가 다시 자라요. 다른 지점을 찾아보세요.",math.max(1,math.ceil((cfg.respawnSeconds or 60)-((node and node.regen) or 0)))) end
+            txt(this.PanelText,string.format("<b>%s</b> · 남은 수량 %d\n%s\n가방 %d개 · 식당 보관함 %d개",nodeLabels[nodeKind(flowTarget)] or "채집",remaining,info,p.bag[nodeKind(flowTarget)] or 0,b[nodeKind(flowTarget)] or 0))
             txt(this.FlowPrimaryText,"확인");txt(this.FlowSecondaryText,"다시 시도")
             visible("CR_FlowSecondary",reason~=nil and reason~="NODE_EMPTY")
         elseif modal=="Menu" then
@@ -675,11 +759,19 @@ local function render()
             txt(this.FlowSecondaryText,"재료 보관함 열기")
         elseif modal=="Prepared" then txt(this.PanelText,"<b>손질 완료</b>\n손질한 생선을 집어 옆 화구로 옮기세요\n손질 점수 "..math.floor(v and v.prepScore or 0));art("CR_FoodArt",5,0,-35,300,210);txt(this.FlowPrimaryText,"손질 생선 집기")
         elseif modal=="Grill" then
-            txt(this.PanelText,string.format("<b>양면 굽기</b>\n앞 %.0f / 뒤 %.0f · 현재 %d면 가열\n65~80에서 뒤집기 · 일찍 또는 늦게 꺼내도 요리는 완성됩니다",v and v.heat[1] or 0,v and v.heat[2] or 0,v and v.face or 1));txt(this.FlowPrimaryText,"불에서 내리기");visible("CR_FlowSecondary",false)
-        elseif modal=="Ready" then txt(this.PanelText,"<b>서빙 준비 완료</b>\n"..(flowTarget=="Soup" and ("남은 수프 "..(v and v.portions or 0).."인분 · 한 번에 1인분 운반") or "허브 생선구이").."\n품질 "..math.floor(v and v.score or 0)..(food and ("\n손에 든 "..foodName(food).."를 먼저 보관함에 내려놓거나 서빙하세요") or ""));art("CR_FoodArt",flowTarget=="Soup" and 8 or 4,0,-35,220,220);txt(this.FlowPrimaryText,"완성 요리 집기");this.FlowPrimary.interactable=not food and v~=nil
+            local grilling=v~=nil and v.stage=="Grill" and v.heat~=nil
+            txt(this.PanelText,"<b>양면 굽기</b>\n"..(grilling and (grillLine(v).."\n"..grillGuide(v,grillDrag)) or grillGuide(nil)))
+            local verdict=grilling and grillVerdict(v)
+            txt(this.FlowPrimaryText,verdict=="Burnt" and "폐기하기" or (verdict=="Under" and "더 굽는 중" or "불에서 내리기"))
+            this.FlowPrimary.interactable=verdict~="Under"
+            visible("CR_FlowSecondary",grilling);txt(this.FlowSecondaryText,"뒤집기")
+        elseif modal=="Ready" then
+            local soup=flowTarget=="Soup"
+            txt(this.PanelText,"<b>서빙 준비 완료</b>\n"..(soup and ("냄비에 수프 "..(v and v.portions or 0).."그릇 남음 · 서빙할 때마다 한 그릇씩 떠요") or "허브 생선구이").."\n"..(soup and "최대 품질 " or "품질 ")..string.format("%.0f",v and v.score or 0)..(food and ("\n손에 든 "..foodName(food).."를 먼저 보관함에 내려놓거나 서빙하세요") or ""))
+            art("CR_FoodArt",soup and 8 or 4,0,-35,220,220);txt(this.FlowPrimaryText,soup and "한 그릇 뜨기" or "완성 요리 집기");this.FlowPrimary.interactable=not food and v~=nil
         elseif modal=="Result" then
             local r=m.lastSale;local scores=r.scores or {}
-            txt(this.PanelText,string.format("<b>%s · 손님 평가</b>\n%s\n최종 품질 %d + 취향 %d → 만족도 %d\n판매가 %d + 팁 %d = %d G · 친밀도 +%d",recipes[r.recipeId],r.recipeId=="HerbGrilledFish" and string.format("손질 %.0f · 굽기 %.0f",scores.cut or 0,scores.grill or 0) or string.format("세척 %.0f · 젓기 %.0f · 분배 %.0f",scores.wash or 0,scores.stir or 0,scores.portion or 0),r.quality,r.bonus,r.satisfaction,r.price,r.tip,r.revenue,r.affinity));txt(this.FlowPrimaryText,"확인")
+            txt(this.PanelText,string.format("<b>%s · 손님 평가</b>\n%s\n최종 품질 %.0f + 취향 %d → 만족도 %d\n판매가 %d + 팁 %d = %d G · 친밀도 +%d",recipes[r.recipeId],r.recipeId=="HerbGrilledFish" and string.format("손질 %.0f · 굽기 %.0f",scores.cut or 0,scores.grill or 0) or string.format("세척 %.0f · 젓기 %.0f · 분배 %.0f",scores.wash or 0,scores.stir or 0,scores.portion or 0),r.quality,r.bonus,r.satisfaction,r.price,r.tip,r.revenue,r.affinity));txt(this.FlowPrimaryText,"확인")
         elseif modal=="HarvestResult" then
             local h=m.lastHarvest;txt(this.PanelText,"<b>채집 완료</b>\n"..((cfg.items or {})[h.ingredient] or h.ingredient).." +"..h.quantity.."\n가방에 보관했어요");art("CR_FoodArt",h.ingredient=="Fish" and 1 or (h.ingredient=="Clam" and 3 or 2),0,-35,210,210);txt(this.FlowPrimaryText,"확인")
         elseif modal=="Summary" then
@@ -688,16 +780,18 @@ local function render()
         elseif modal=="Placement" then
             local valid=placementValid();mark("CR_PathZone",true,10/15,.5);mark(valid and "CR_PreviewGood" or "CR_PreviewBad",true,(place.x+10)/15,(place.z+9)/14)
             txt(this.PanelText,string.format("<b>테이블 배치</b> · 지도 영역을 드래그하세요\n%s · x %.1f / z %.1f · %d°\n중앙 통행로·가구 주변은 비워주세요",place.index==0 and "새 테이블 60 G" or (m.tableIds[place.index].." 이동 · 무료"),place.x,place.z,place.rotation));txt(this.MixFishText,"대상 선택");txt(this.MixHerbText,"90° 회전");txt(this.MixClamText,"위치 초기화");txt(this.FlowPrimaryText,"배치 확정");txt(this.FlowSecondaryText,"배치 취소");this.FlowPrimary.interactable=valid
+        elseif modal=="Reset" then txt(this.PanelText,"<b>처음부터 다시 시작할까요?</b>\n1일차 낮으로 돌아가요. 식당 돈은 0 G가 되고\n재료·추가 테이블·진행 중 요리가 모두 사라져요 · 되돌릴 수 없어요");txt(this.FlowPrimaryText,"처음부터 시작");txt(this.FlowSecondaryText,"취소")
         elseif modal=="Discard" then txt(this.PanelText,"<b>진행 중 요리를 폐기할까요?</b>\n사용한 재료는 반환되지 않아요\n재료가 부족하면 연결된 미서빙 주문을 취소해요");txt(this.FlowPrimaryText,"요리 폐기 확정");txt(this.FlowSecondaryText,"취소") end
     end
-    local status=actionReason and elapsed<noticeUntil and actionReason or (not open and food and deliveryHint(food))
+    local status=actionReason and elapsed<noticeUntil and actionReason or (not open and elapsed<resumeUntil and "닫았어요 · 다시 오면 이어서 할 수 있어요") or (not open and food and deliveryHint(food))
     visible("CR_ActionNotice",type(status)=="string" and status~="")
     txt(this.ActionNoticeText,status or "")
     if pendingFlow then this.FlowPrimary.interactable=false end
     if this.Customer then this.Customer:SetActive(false) end
-    if this.FishDisplay then this.FishDisplay:SetActive(false) end
-    if this.HerbDisplay then this.HerbDisplay:SetActive(state.stations.Herb.remaining>0) end
-    if this.ClamDisplay then this.ClamDisplay:SetActive(state.stations.Clam.remaining>0) end
+    -- Node visuals: herb bushes and clam beds disappear once emptied; the fish shallows stay invisible anchors.
+    for key,ref in pairs({Fish1=this.FishDisplay,Fish2=this.Fish2Display,Herb1=this.HerbDisplay,Herb2=this.Herb2Display,Herb3=this.Herb3Display,Clam1=this.ClamDisplay,Clam2=this.Clam2Display,Clam3=this.Clam3Display}) do
+        local st=state.stations[key];ref:SetActive(nodeKind(key)~="Fish" and st~=nil and st.remaining>0)
+    end
     local guests={}
     for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.customerState~="Queued" and o.customerState~="Exited" then guests[#guests+1]=o end end
     for i=1,3 do
@@ -738,7 +832,6 @@ local function animatePresentation(dt)
     -- Pointer preview is local presentation; awards still come from the server.
     if pointerId~=nil then
         if dragVisual and dragVisual:match("^Leaf") then mark("CR_"..dragVisual,true,touchX,touchY)
-        elseif dragVisual=="Clam" then mark("CR_FarmClam",true,touchX,touchY)
         elseif dragVisual=="fish" then mark("CR_PlateFish",true,touchX,touchY)
         elseif dragVisual=="herb" then mark("CR_PlateHerb",true,touchX,touchY) end
     end
@@ -773,7 +866,7 @@ local function animatePresentation(dt)
         pose("CR_FxSpoon",-210+x*420+26,-220+y*420+25,108,108,math.sin(elapsed*2)*9-12)
         tint("CR_FxSpoon",1,1,1,pointerId~=nil and 1 or .72)
         visible("CR_PointerMark",false)
-        if pointerId~=nil and elapsed>=fx.nextBoil then sound("Boil",.55);fx.nextBoil=elapsed+1.7 end
+        -- The Boil sound now marks foam rising (Snapshot), not every stir.
     elseif grill then
         local v=stationFood("Grill")
         local flip=math.min(1,math.max(0,(elapsed-fx.flipAt)/.45))
@@ -789,18 +882,20 @@ local function animatePresentation(dt)
                 fx.heat[i]=fx.heat[i]+(value-fx.heat[i])*math.min(1,dt*12)
                 local width=math.max(2,math.min(1,fx.heat[i]/100)*240)
                 pose("CR_HeatFill"..i,-120+width/2,0,width,10,0)
-                if value>=90 then tint("CR_HeatFill"..i,1,.3,.2,1)
-                elseif value>=65 and value<=80 then tint("CR_HeatFill"..i,.45,1,.45,1)
+                local ready,perfect,warn=grillLimits()
+                if value>=warn then tint("CR_HeatFill"..i,1,.3,.2,1)
+                elseif value>=ready and value<=perfect then tint("CR_HeatFill"..i,.45,1,.45,1)
                 else tint("CR_HeatFill"..i,1,.8,.5,1) end
             end
         end
     end
-    local cutFlash=cut and elapsed-fx.cutAt<.4
+    -- Only a well-judged cut sparkles [hypothesis: 60+]; every cut still chops.
+    local cutFlash=(cut or mode=="Prepared") and elapsed-fx.cutAt<.4 and (fx.cutScore or 0)>=60 and cutRelease~=nil
     local shine=plated and age<2.1
     visible("CR_FxSpark",cutFlash or shine)
     if cutFlash then
         local t=(elapsed-fx.cutAt)/.4
-        pose("CR_FxSpark",-430+touchX*860,-220+touchY*420,45+t*35,45+t*35,t*25)
+        pose("CR_FxSpark",cutRelease.x,cutRelease.y,45+t*35,45+t*35,t*25)
         tint("CR_FxSpark",1,1,1,1-t)
     elseif plated then
         local ease=1-math.exp(-age*8)
@@ -912,14 +1007,15 @@ local function restoreCloseup()
         local ref=graphics[name];if ref then ref.sizeDelta=v.size;ref.localEulerAngles=v.rotation end
     end
     if panelImage and panelOriginal then panelImage.texture=panelOriginal.texture;panelImage.uvRect=panelOriginal.uv;panelImage.color=panelOriginal.color end
-    if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(0,225);captionEntity.sizeDelta=sg.Vector2.New(890,135) end
+    if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(0,225);captionEntity.sizeDelta=sg.Vector2.New(720,135) end
     this.Panel.sizeDelta=sg.Vector2.New(1060,650)
-    pose("CR_Cancel",466,292,110,48);pose("CR_Discard",-430,292,160,48)
+    -- 17 3.4: close at the top left (far from the thumbs, ~56dp), discard at the top right, apart from the bottom buttons.
+    pose("CR_Cancel",-455,270,140,104);pose("CR_Discard",445,274,160,88)
     visible("CR_CloseTool",false)
     for _,n in ipairs(herbNames) do visible(n,false) end
     for _,n in ipairs(refNames) do visible(n,false) end
-    pose("CR_Alternate",460,-285,200,66)
-    pose("CR_FlowPrimary",-175,-280,300,62);pose("CR_FlowSecondary",175,-280,300,62)
+    pose("CR_Alternate",460,-272,210,104)
+    pose("CR_FlowPrimary",-175,-266,300,96);pose("CR_FlowSecondary",175,-266,300,96)
     for _,n in ipairs(cookAssets) do visible(n,false) end
     herbReturn=nil;herbViewTask=nil;cookInput={}
 end
@@ -941,17 +1037,17 @@ local function refAt(name,source,x,y,w,h,angle,alpha)
     refImage(name,source,-430+x*860,-220+y*420,w,h,angle,alpha)
 end
 local function farmHeader(mode)
-    pose("CR_Cancel",460,301,160,54)
-    pose("CR_HerbTitle",-355,289,490,88)
-    if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(-355,289);captionEntity.sizeDelta=sg.Vector2.New(465,76) end
+    pose("CR_Cancel",-560,304,140,104)
+    pose("CR_HerbTitle",-215,289,490,88)
+    if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(-215,289);captionEntity.sizeDelta=sg.Vector2.New(465,76) end
     visible("CR_HerbTitle",true)
     visible("CR_HerbFooter",mode=="Herb" and modal~="HarvestGate")
     visible("CR_FishFooter",mode=="Fish" and modal~="HarvestGate")
     visible("CR_ClamFooter",mode=="Clam" and modal~="HarvestGate")
 end
 local function drawHerb(p,f)
-    local rem=state.stations.Herb.remaining
-    pose("CR_Cancel",460,301,160,54)
+    local rem=nodeLeft(p)
+    pose("CR_Cancel",-560,304,140,104)
     if herbViewTask~=p.taskId then herbViewTask=p.taskId;herbStartRemaining=rem;herbReturn=nil end
     if panelImage and arts.CR_HerbBackdrop then
         panelImage.texture=originalArt.CR_HerbBackdrop.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(1,1,1,1)
@@ -961,7 +1057,8 @@ local function drawHerb(p,f)
     refImage("CR_RefBasket","CR_RefBasket",0,228,178,178)
     pose("CR_HerbBasketLabel",0,127,138,32);visible("CR_HerbBasketLabel",true)
     visible("CR_HerbHeld",false);visible("CR_HerbHeldShadow",false)
-    local message=rem==0 and "오늘의 채집을 마쳤어요" or (f.result or "밝은 큰 잎을 골라주세요")
+    local shaking=herbShake and elapsed-herbShake.at<1.2
+    local message=rem==0 and "오늘의 채집을 마쳤어요" or (shaking and "아직 어린잎이에요 · 조금 더 자라게 두세요") or (f.result or "밝은 큰 잎을 톡 눌러요")
     txt(this.PanelText,"<b>허브 채집</b>  ·  남은 "..string.format("%.0f",rem).."개\n<size=20>"..message.."</size>")
     local held=pointerId~=nil and herbDrag.index or herbReturn and herbReturn.index
     for i,v in ipairs(state.config.leaves) do
@@ -971,6 +1068,9 @@ local function drawHerb(p,f)
         if shown then
             -- Tiny angular sway leaves the hit geometry stable and never moves the camera.
             local angle=style.angle+math.sin(elapsed*1.3+i)*1.3
+            -- A tapped young leaf shakes for half a second ("not yet"); nothing else happens.
+            local age=herbShake and herbShake.index==i and elapsed-herbShake.at
+            if age and age<.5 then angle=angle+math.sin(age*40)*8*(1-age/.5) end
             if i<=3 then herbSprite("CR_HerbShadow"..i,style.x+.006,style.y-.018,style.w,style.h,angle,.19,true) end
             herbSprite("CR_Leaf"..i,style.x,style.y,style.w,style.h,angle,1,false)
         end
@@ -981,7 +1081,8 @@ local function drawHerb(p,f)
         if i<=collected then herbSprite("CR_HerbStored"..i,.46+(i-1)*.038,1.04+(i%2)*.02,57,74,50-i*32,1,false) end
     end
     if held then
-        local style=herbStyle[held];local x,y=touchX,touchY;local scale,alpha=1.06,1
+        -- Tap: the pressed leaf swells in place, then flies to the basket once the server picks it.
+        local style=herbStyle[held];local x,y=style.x,style.y;local scale,alpha=1.06,1
         if herbReturn then
             local ret=herbReturn;local age=elapsed-ret.at;x,y=ret.x,ret.y
             local accepted=rem<ret.remaining
@@ -1005,7 +1106,7 @@ local function updateCloseup(dt)
     closeWasOpen=true
     local w=p.workId and state.items[p.workId] or ((modal=="Grill" or modal=="Ready" or modal=="Prepared") and stationFood(flowTarget))
     local f=p.farming;local mode=f and p.harvest or w and w.stage
-    if modal=="HarvestGate" then mode=flowTarget;f={leaves={},sand=0,fishes={},aimX=.4,aimY=.5,result=harvestGateReason and reasons[harvestGateReason]} end
+    if modal=="HarvestGate" then mode=nodeKind(flowTarget) or flowTarget;f={leaves={},sand=0,fishes={},aimX=.4,aimY=.5,result=harvestGateReason and reasons[harvestGateReason]} end
     if modal=="Materials" then mode=flowTarget=="Prep" and "FishMaterials" or "SoupMaterials" end
     if not mode then return end
     if w and (mode=="Portion" or mode=="Soup" or mode=="Wash") then
@@ -1014,7 +1115,7 @@ local function updateCloseup(dt)
     end
     if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(0,267);captionEntity.sizeDelta=sg.Vector2.New(930,108) end
     this.Panel.sizeDelta=sg.Vector2.New(1280,720)
-    pose("CR_Cancel",557,320,126,48);pose("CR_Discard",-535,320,170,48)
+    pose("CR_Cancel",-560,304,140,104);pose("CR_Discard",555,308,150,88)
     visible("CR_CloseTool",false)
     local bg=captures[(mode=="Fish" and "Water") or ((mode=="Clam" or mode=="Herb") and "Sand") or (mode=="Cut" and "Board") or "Wood"]
     if panelImage and bg then panelImage.texture=bg.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=(mode=="Fish" and sg.Color.New(.45,.73,.8,1)) or ((mode=="Herb" or mode=="Clam") and sg.Color.New(.84,.79,.65,1)) or sg.Color.New(.7,.65,.55,1) end
@@ -1028,24 +1129,47 @@ local function updateCloseup(dt)
         visible("CR_FarmBasket",false);visible("CR_FarmSand",false);visible("CR_FarmClam",false)
         refAt("CR_RefBasket","CR_RefBasket",.98,.14,242,242)
         pose("CR_HerbBasketLabel",411,-260,160,36);visible("CR_HerbBasketLabel",true)
-        local moving=pointerId~=nil and dragVisual=="Clam"
-        if f.sand>0 then refAt("CR_RefClam","CR_RefClam",moving and touchX or .42,moving and touchY or .5,365,274,0,math.min(1,f.sand*2)) end
-        if f.sand<1 then
-            refAt("CR_RefSandCover","CR_RefSand",.42,.48,460-f.sand*100,250-f.sand*60,0,1-f.sand*.7)
-            -- The rake trace follows real pointer samples; only the server removes sand.
-            if pointerId~=nil then
+        -- 1-D clam dig: bubble tap, one long sweep, tap the popped clam. The server owns step and sand.
+        local sand=f.sand or 0;local step=f.step or (sand>=1 and "Pop" or "Bubble")
+        if clamView.task~=p.taskId or not clamView.dip then clamView={task=p.taskId,step=step,dip=f.dip or 0,popAt=-10,dipAt=-10} end
+        if step~=clamView.step then
+            if step=="Pop" then clamView.popAt=elapsed;sound("Chop",.6) end
+            clamView.step=step
+        end
+        if (f.dip or 0)>clamView.dip then clamView.dipAt=elapsed end;clamView.dip=f.dip or 0
+        local dipAge=elapsed-clamView.dipAt;local sink=dipAge<.45 and math.sin(math.pi*dipAge/.45) or 0
+        local fly=clamFly and clamFly.task==p.taskId and elapsed-clamFly.at<.3 and nodeLeft(p)<clamFly.remaining and (elapsed-clamFly.at)/.3
+        if fly then
+            refAt("CR_RefClam","CR_RefClam",.42+(.98-.42)*fly,.5+(.14-.5)*fly,365*(1-fly*.6),274*(1-fly*.6),0,1-fly*.5)
+        elseif step=="Pop" then
+            local t=math.min(1,(elapsed-clamView.popAt)/.3);local bounce=math.sin(math.pi*t)
+            refAt("CR_RefClam","CR_RefClam",.42,.5+.05*bounce,365*(1+.18*bounce),274*(1+.18*bounce),0,1)
+        elseif sand>0 or sink>0 then
+            -- An early tap makes the half-buried clam duck a little; the swept sand stays swept.
+            refAt("CR_RefClam","CR_RefClam",.42,.5-.04*sink,365*(1-.12*sink),274*(1-.12*sink),0,math.max(math.min(1,sand*2)*(1-.5*sink),.45*sink))
+        end
+        if step~="Pop" then
+            refAt("CR_RefSandCover","CR_RefSand",.42,.48,460-sand*100,250-sand*60,0,1-sand*.7)
+            if pointerId~=nil and step=="Sweep" then
+                -- The palm follows real pointer samples; only the server removes sand.
                 mark("CR_PointerMark",true,touchX,touchY)
                 pose("CR_PointerMark",-430+touchX*860,-220+touchY*420,46,46)
-            else
+            elseif step=="Bubble" then
+                -- Bubbles at the hole: a large pulsing tap target (17 3.4).
+                local pulse=math.sin(elapsed*5)*10
                 mark("CR_PointerMark",true,.42,.51)
-                pose("CR_PointerMark",-69, -6,66+math.sin(elapsed*2)*5,66+math.sin(elapsed*2)*5)
-            end
+                pose("CR_PointerMark",-69,-6,76+pulse,76+pulse)
+            else visible("CR_PointerMark",false) end
         else visible("CR_PointerMark",false) end
-        if modal~="HarvestGate" then txt(this.PanelText,"<b>해변 조개 채집</b> · 남은 "..string.format("%.0f",state.stations.Clam.remaining).."개\n<size=20>"..(f.sand<1 and ("좌우로 모래 털기 · "..math.floor(f.sand*100).."%") or "드러난 조개를 바구니로 옮겨요").."</size>") end
+        if modal~="HarvestGate" then
+            local hint=(step=="Bubble" and "보글보글 기포를 톡 눌러요") or (step=="Pop" and "튀어나온 조개를 톡!")
+                or ((dipAge<1.2 and "아직 모래 속이에요 · 길게 쓸어요 · " or "모래를 한 번에 길게 쓸어요 · ")..math.floor(sand*100).."%")
+            txt(this.PanelText,"<b>해변 조개 채집</b> · 남은 "..string.format("%.0f",nodeLeft(p)).."개\n<size=20>"..hint.."</size>")
+        end
     elseif mode=="Fish" then
         farmHeader(mode)
         if panelImage and originalArt.CR_RefFishBackdrop then panelImage.texture=originalArt.CR_RefFishBackdrop.texture;panelImage.color=sg.Color.New(1,1,1,1) end
-        pose("CR_Alternate",498,-240,180,76)
+        pose("CR_Alternate",498,-250,190,104)
         for i,v in ipairs(f.fishes or {}) do closeAt(i==1 and "CR_FarmFish" or "CR_Shadow"..i,"Shadow",v.x,v.y,170,100,math.sin(elapsed+i)*9,.25,.35,.38,.87) end
         local x,y=pointerId~=nil and touchX or f.aimX,pointerId~=nil and touchY or f.aimY
         if f.strikeAt then x,y=f.strikeX or x,f.strikeY or y end
@@ -1055,7 +1179,7 @@ local function updateCloseup(dt)
         mark("CR_PointerMark",true,x,y);pose("CR_PointerMark",-430+x*860,-220+y*420,66,66)
         visible("CR_FoodArt",false)
         if f.revealUntil and state.stageTime<f.revealUntil then refImage("CR_RefFish","CR_RefFish",0,0,420,280,-10) end
-        if modal~="HarvestGate" then txt(this.PanelText,"<b>작살 낚시</b> · 남은 "..string.format("%.0f",state.stations.Fish.remaining).."마리\n<size=20>"..(f.result or "물속 그림자를 따라 조준하세요").."</size>") end
+        if modal~="HarvestGate" then txt(this.PanelText,"<b>작살 낚시</b> · 남은 "..string.format("%.0f",nodeLeft(p)).."마리\n<size=20>"..(f.result or "물속 그림자를 따라 조준하세요").."</size>") end
     elseif mode=="Cut" or mode=="Grill" or mode=="Wash" or mode=="Soup" or mode=="Portion" or mode=="Plating" or mode=="Prepared" or mode=="SoupReady" or mode=="FishMaterials" or mode=="SoupMaterials" then
         local backgrounds={FishMaterials="CR_CookCutBG",SoupMaterials="CR_CookWashBG",Prepared="CR_CookCutBG",SoupReady="CR_CookPortionBG",Cut="CR_CookCutBG",Grill="CR_CookGrillBG",Wash="CR_CookWashBG",Soup="CR_CookStirBG",Portion="CR_CookPortionBG",Plating="CR_CookPlateBG"}
         local source=originalArt[backgrounds[mode]]
@@ -1063,70 +1187,111 @@ local function updateCloseup(dt)
         visible("CR_FoodArt",false);visible("CR_FxEmbers",false);visible("CR_FxGrill",false);visible("CR_FxSpoon",false);visible("CR_FxSpatula",false)
         for i=1,2 do visible("CR_FxSteam"..i,false) end
         local compact=modal~="Ready" and modal~="Prepared" and modal~="Materials"
-        visible("CR_HerbTitle",true);pose("CR_HerbTitle",-90,compact and 298 or 283,940,compact and 82 or 112)
-        if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(-90,compact and 298 or 283);captionEntity.sizeDelta=sg.Vector2.New(915,compact and 70 or 100) end
-        pose("CR_Cancel",455,315,150,54);pose("CR_Discard",-525,-314,180,52)
-        pose("CR_FlowPrimary",400,-314,330,58);pose("CR_FlowSecondary",-275,-314,270,58)
+        visible("CR_HerbTitle",true);pose("CR_HerbTitle",55,compact and 298 or 283,840,compact and 82 or 112)
+        if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(55,compact and 298 or 283);captionEntity.sizeDelta=sg.Vector2.New(815,compact and 70 or 100) end
+        pose("CR_Cancel",-560,304,140,104);pose("CR_Discard",560,308,140,88)
+        pose("CR_FlowPrimary",400,-302,330,96);pose("CR_FlowSecondary",-300,-302,300,96)
         if mode=="Prepared" then
             visible("CR_FxKnife",false);visible("CR_CutStart",false);visible("CR_CutEnd",false)
         elseif mode=="SoupReady" then
-            for i=1,3 do visible("CR_Bowl"..i,i<=(w.portions or 0));if i<=(w.portions or 0) then refImage("CR_Bowl"..i,"CR_CookFill",cookStyle.bowls[i],cookStyle.bowlY,205,150) end end
+            -- One full bowl per serving still in the pot.
+            for i=1,3 do visible("CR_Bowl"..i,i<=(w.portions or 0));if i<=(w.portions or 0) then refImage("CR_Bowl"..i,"CR_CookFill",cookStyle.bowls[i],cookStyle.bowlY,205,150);tint("CR_Bowl"..i,1,1,1,1) end end
             visible("CR_CloseTool",false)
         elseif mode=="Cut" then
+            -- Three different cuts (GDD 0.6). Marks come from the server config; the server judges each release.
             this.CutLines.anchoredPosition=sg.Vector2.New(0,0);this.CutLines.sizeDelta=sg.Vector2.New(1280,720)
-            local line=math.min(3,w.cut.line);local length=cookStyle.cutTop-cookStyle.cutBottom
-            for i=1,3 do pose("CR_CutLine"..i,cookStyle.cutX[i],(cookStyle.cutTop+cookStyle.cutBottom)/2,7,length);visible("CR_CutLine"..i,i>=line) end
-            pose("CR_CutStart",cookStyle.cutX[line],cookStyle.cutTop+20,68,38);pose("CR_CutEnd",cookStyle.cutX[line],cookStyle.cutBottom-24,68,38)
-            visible("CR_CutStart",true);visible("CR_CutEnd",true)
-            local px,py=cutPoint and cutPoint.x or cookStyle.cutX[line],cutPoint and cutPoint.y or cookStyle.cutTop
-            -- Pixel tip measured in the original transparent PNG, bottom-origin UV.
-            refImage("CR_FxKnife","CR_CookKnife",px+(.5-.10)*360,py+(.5-.944)*240,360,240)
-            visible("CR_PointerMark",true);pose("CR_PointerMark",px,py,10,10)
-            txt(this.PanelText,"<b>1 / 3  생선 손질</b>   ·   "..string.format("%.0f",w.cut.line).."번째 칼집\n<size=21>시작에서 끝까지 아래로 드래그하세요 · 칼끝이 커서를 따라갑니다</size>")
+            local g=state.config.cut;local c=w.cut;local step=math.min(3,c.step or 1)
+            local held=cookInput.id~=nil and cutPoint~=nil
+            visible("CR_CutStart",false);visible("CR_CutEnd",false)
+            local px,py,guide
+            if step==1 then
+                local hx,hy=workPoint(g.head.x,g.head.y)
+                pose("CR_CutLine1",hx,hy,7,150,8);visible("CR_CutLine1",true)
+                px,py=held and cutPoint.x or cookStyle.knifeX,held and cutPoint.y or cookStyle.knifeY
+                guide="① 머리 · 칼을 끌어 아가미 뒤 선에 놓아요 (선을 눌러도 돼요)"
+            elseif step==2 then
+                local x1,y=workPoint(g.belly.x1,g.belly.y);local x2=workPoint(g.belly.x2,g.belly.y)
+                pose("CR_CutLine1",(x1+x2)/2,y,7,x2-x1,90);visible("CR_CutLine1",true)
+                px,py=held and cutPoint.x or x1-30,held and cutPoint.y or y
+                guide="② 배 가르기 · 배 아래 선을 한 번에 빠르게 그어요 (가운데 점을 눌러도 돼요)"
+                if not held then visible("CR_PointerMark",true);pose("CR_PointerMark",(x1+x2)/2,y,16,16) end
+            else
+                visible("CR_CutLine1",false)
+                guide="③ 가시 · 핀셋으로 가시 2개를 콕 집어요"
+            end
+            for i=1,2 do
+                local on=not c["bone"..i];visible("CR_CutLine"..(i+1),on)
+                if on then local bx,by=workPoint(g.bones[i].x,g.bones[i].y);pose("CR_CutLine"..(i+1),bx,by,6,step==3 and 54 or 40,i==1 and 18 or -14) end
+            end
+            if step<3 then
+                -- Pixel tip measured in the original transparent PNG, bottom-origin UV.
+                refImage("CR_FxKnife","CR_CookKnife",px+(.5-.10)*360,py+(.5-.944)*240,360,240)
+                if held then visible("CR_PointerMark",true);pose("CR_PointerMark",px,py,10,10) elseif step==1 then visible("CR_PointerMark",false) end
+            else
+                -- No tweezers art yet: the spear art, shrunk, stands in with its point on the finger.
+                visible("CR_FxKnife",false)
+                local tx,ty=held and cutPoint.x or 300,held and cutPoint.y or -120
+                refImage("CR_CloseTool","CR_RefSpear",tx+36,ty-97,72,215,17)
+                visible("CR_PointerMark",held);if held then pose("CR_PointerMark",tx,ty,10,10) end
+            end
+            -- GDD 6.4: a short word for the last cut instead of its number.
+            local feel=""
+            if fx.cutScore and elapsed-fx.cutAt<1.2 then feel=fx.cutScore>=80 and "   ·   <color=#2F8F45>좋아요!</color>" or (fx.cutScore>=50 and "   ·   괜찮아요" or "   ·   <color=#C98018>아쉬워요</color>") end
+            txt(this.PanelText,"<b>1 / 3  생선 손질</b>   ·   "..step.." / 3 컷"..feel.."\n<size=21>"..guide.."</size>")
         elseif mode=="Grill" then
             if grillDrag.workId and (grillDrag.workId~=w.id or grillDrag.face~=w.face) then grillDrag={} end
             local g=grillDrag
             local flip=math.min(1,math.max(0,(elapsed-fx.flipAt)/.45));local squash=math.max(.15,math.abs(math.cos(flip*math.pi)))
-            local lift=g.id and g.inserted and math.max(0,math.min(60,(g.y-g.insertY)*.5)) or 0
+            -- The fish follows the finger upward until the flick fires; the flip arc comes from fx.flipAt.
+            local lift=g.id and not g.fired and math.max(0,math.min(60,(g.y-g.startY)*.5)) or 0
             refImage("CR_FxFish","CR_CookFish",0,12+lift+math.sin(flip*math.pi)*65,665,376*squash,math.sin(flip*math.pi)*-12)
-            local burned=math.max(0,math.min(1,((w.heat[w.face or 1] or 0)-80)/35));tint("CR_FxFish",1-burned*.5,1-burned*.65,1-burned*.7,1)
-            local hx,hy=spatulaHome()
-            if g.id then hx,hy=g.x,g.y
-            elseif g.returnAt then local t=math.min(1,(elapsed-g.returnAt)/.2);hx,hy=g.x+(hx-g.x)*t,g.y+(hy-g.y)*t end
-            refImage("CR_CloseTool","CR_CookSpatula",hx+(.5-spatulaStyle.headU)*spatulaStyle.w,hy+(.5-spatulaStyle.headV)*spatulaStyle.h,spatulaStyle.w,spatulaStyle.h)
-            visible("CR_FlowSecondary",false)
-            visible("CR_PointerMark",g.id~=nil);if g.id then pose("CR_PointerMark",hx,hy,10,10) end
-            local guide=g.pending and "뒤집는 중…" or (g.id and (g.inserted and "위로 들어 올린 뒤 놓으세요 ↑" or "뒤집개 머리를 생선 아래로 밀어 넣으세요") or "뒤집개를 잡고 생선 아래 → 위로 들어 올려 놓으세요")
+            local _,perfect,_,burnt=grillLimits()
+            local burned=math.max(0,math.min(1,((w.heat[w.face or 1] or 0)-perfect)/((burnt-perfect)*2)));tint("CR_FxFish",1-burned*.5,1-burned*.65,1-burned*.7,1)
+            local hx,hy=spatulaHome();local swing=math.sin(flip*math.pi);local tilt=0
+            -- While dragging, the spatula head rides under the finger and tilts up; after a flip it swings home.
+            if g.id and not g.fired then hx,hy=g.x,g.y-18;swing=0;tilt=math.max(0,math.min(20,(g.y-g.startY)*.2)) end
+            refImage("CR_CloseTool","CR_CookSpatula",hx-swing*90+(.5-spatulaStyle.headU)*spatulaStyle.w,hy+swing*70+(.5-spatulaStyle.headV)*spatulaStyle.h,spatulaStyle.w,spatulaStyle.h,tilt)
+            visible("CR_FlowSecondary",w.stage=="Grill")
+            local aiming=g.id~=nil and not g.fired
+            visible("CR_PointerMark",aiming);if aiming then pose("CR_PointerMark",g.x,g.y,10,10) end
             for i=1,2 do pose("CR_HeatTrack"..i,(i==1 and -145 or 145),-240,250,18) end
-            txt(this.PanelText,string.format("<b>2 / 3  생선 굽기</b> · %d면 · 앞 %.0f / 뒤 %.0f (적정 65~80)\n<size=21>%s</size>",w.face or 1,w.heat[1],w.heat[2],guide))
+            txt(this.PanelText,"<b>2 / 3  생선 굽기</b> · "..grillLine(w).."\n<size=21>"..grillGuide(w,g).."</size>")
         elseif mode=="Wash" then
-            local sum=0
-            for i,v in ipairs(cookStyle.wash) do
-                local clean=math.min(1,w.dirt[i] or 0);sum=sum+clean
-                refImage("CR_Dirt"..i,"CR_RefSand",v.x,v.y,145,95,(i%2==0 and 15 or -15),1-clean);tint("CR_Dirt"..i,.5,.36,.2,1-clean)
+            -- Marks still dirty shimmer gently (0.8 Hz, never blink) so the one stroke can aim for them.
+            local shine=.5+.5*math.sin(elapsed*2*math.pi*.8)
+            for i,v in ipairs(state.config.dirt or {}) do
+                local clean=(w.dirt[i] or 0)>=1;local x,y=workPoint(v.x,v.y)
+                if clean then visible("CR_Dirt"..i,false)
+                else refImage("CR_Dirt"..i,"CR_RefSand",x,y,145*(1+.06*shine),95*(1+.06*shine),(i%2==0 and 15 or -15),1);tint("CR_Dirt"..i,.5+.3*shine,.36+.24*shine,.2+.12*shine,1) end
             end
             local px,py=spoonPoint and spoonPoint.x or -350,spoonPoint and spoonPoint.y or -50
             refImage("CR_CloseTool","CR_CookBrush",px+(.5-.32)*320,py+(.5-.65)*240,320,240)
             visible("CR_PointerMark",true);pose("CR_PointerMark",px,py,10,10)
-            txt(this.PanelText,string.format("<b>1 / 3  조개 세척</b>   ·   깨끗함 %.0f%%\n<size=21>조개 위 갈색 흙을 솔로 문지른 뒤 세척을 마쳐주세요</size>",sum/6*100))
+            txt(this.PanelText,"<b>1 / 3  조개 세척</b>\n<size=21>솔로 한 번에 길게 문질러 반짝이는 흙을 덮어요 · 손을 떼면 세척이 끝나요</size>")
         elseif mode=="Soup" then
-            visible("CR_StirRing",true);pose("CR_StirRing",0,-5,600,366);tint("CR_StirRing",1,.97,.8,.4)
-            drawSpoon(spoonPoint and spoonPoint.x or 300,spoonPoint and spoonPoint.y or -5)
-            txt(this.PanelText,string.format("<b>2 / 3  수프 끓이기</b>   ·   %.1f / %d초\n<size=21>솥 안의 타원을 따라 천천히 저어주세요 · 적정 속도 %.1f초</size>",w.elapsed,state.config.stirSeconds or 10,w.good))
-        elseif mode=="Portion" then
-            for i=1,3 do
-                local amount=math.min(1,w.amounts[i] or 0)
-                visible("CR_Bowl"..i,amount>0)
-                if amount>0 then refImage("CR_Bowl"..i,"CR_CookFill",cookStyle.bowls[i],cookStyle.bowlY-22+amount*22,205*(.75+amount*.25),150*(.75+amount*.25)) end
+            -- Boil-ups (GDD 0.6): the ring warms and breathes and the steam sprites rise while foam waits.
+            local boil=w.soup and w.soup.phase=="Boil";local pulse=boil and .5+.5*math.sin(elapsed*2*math.pi*.8) or 0
+            visible("CR_StirRing",true);pose("CR_StirRing",0,-5,600*(1+.03*pulse),366*(1+.03*pulse))
+            if boil then tint("CR_StirRing",1,.72+.1*pulse,.55,.55+.2*pulse) else tint("CR_StirRing",1,.97,.8,.4) end
+            for i=1,2 do
+                local name="CR_FxSteam"..i;visible(name,boil)
+                if boil then local t=((elapsed+i*.6)%1.4)/1.4;pose(name,(i==1 and -120 or 110)+math.sin(elapsed*2+i)*14,40+t*120,70+t*40,90+t*50,math.sin(elapsed+i)*8);tint(name,1,1,1,math.sin(t*math.pi)*.8) end
             end
+            drawSpoon(spoonPoint and spoonPoint.x or 300,spoonPoint and spoonPoint.y or -5)
+            local feel=""
+            if fx.soupScore and elapsed-(fx.soupAt or -10)<1.4 then feel=fx.soupScore<=0 and "   ·   <color=#C98018>넘쳤어요</color>" or (fx.soupScore>=80 and "   ·   <color=#2F8F45>좋아요!</color>" or (fx.soupScore>=50 and "   ·   괜찮아요" or "   ·   <color=#C98018>아쉬워요</color>")) end
+            txt(this.PanelText,"<b>2 / 3  수프 끓이기</b>"..feel.."\n<size=21>"..soupLine(w).."</size>")
+        elseif mode=="Portion" then
+            -- One bowl in the middle fills with the server-measured pour.
+            local fill=math.min(1.5,w.pour or 0);local shown=math.min(1,fill)
+            for i=1,3 do visible("CR_Bowl"..i,false) end
+            visible("CR_Bowl2",true)
+            refImage("CR_Bowl2","CR_CookFill",cookStyle.bowls[2],cookStyle.bowlY-22+shown*22,205*(.6+shown*.4),150*(.6+shown*.4))
+            if fill>1.05 then tint("CR_Bowl2",1,.8,.7,1) else tint("CR_Bowl2",1,1,1,1) end
             visible("CR_Ladle",false)
-            local px,py=cookStyle.ladleX,cookStyle.ladleY
-            if portionReturn then
-                local t=math.min(1,(elapsed-portionReturn.at)/.18);px,py=portionReturn.x+(px-portionReturn.x)*t,portionReturn.y+(py-portionReturn.y)*t
-                if t>=1 then portionReturn=nil;spoonPoint=nil end
-            elseif portionDrag and spoonPoint then px,py=spoonPoint.x,spoonPoint.y end
-            drawSpoon(px,py)
-            txt(this.PanelText,string.format("<b>3 / 3  수프 나눠 담기</b>   ·   남은 양 %.2f\n<size=21>국자를 그릇으로 옮기면 0.25씩 담겨요 · ① %.2f   ② %.2f   ③ %.2f / 1</size>",w.liquid,w.amounts[1],w.amounts[2],w.amounts[3]))
+            drawSpoon(cookStyle.bowls[2]-70,cookStyle.bowlY+165-(portionDrag and 30 or 0))
+            local feel=fill<.95 and "조금 더" or (fill<=1.05 and "딱 좋아요!" or "넘쳐요")
+            txt(this.PanelText,string.format("<b>수프 한 그릇 뜨기</b>   ·   냄비에 %d그릇 남음(이번 그릇 포함)\n<size=21>그릇을 누르고 있으면 따라요 · 100%%에서 손을 떼세요 · 지금 %d%% %s</size>",w.portions or 0,math.floor(fill*100+.5),feel))
         elseif mode=="Plating" then
             visible("CR_PlateZone",false)
             local fp,hp=cookStyle.fish,cookStyle.herb
@@ -1170,9 +1335,10 @@ local handlers
 function this.OnStart()
     json=require("cjson");input=this.serviceApi.inputService
     input.OnButtonAction:AddListener(this.OnInput);input.OnActionPosition:AddListener(this.OnPointer)
-    handlers={Use=this.UseNearest,Alternate=this.AlternateNearest,Cancel=this.CancelWork,FlowPrimary=this.FlowConfirm,FlowSecondary=this.FlowOther,MixFish=this.SelectFish,MixHerb=this.SelectHerb,MixClam=this.SelectClam,SaveButton=this.SaveGame,DiscardButton=this.DiscardWork}
+    handlers={Use=this.UseNearest,Alternate=this.AlternateNearest,Cancel=this.CancelWork,FlowPrimary=this.FlowConfirm,FlowSecondary=this.FlowOther,MixFish=this.SelectFish,MixHerb=this.SelectHerb,MixClam=this.SelectClam,SaveButton=this.SaveGame,DiscardButton=this.DiscardWork,ResetButton=this.ResetGame}
     for key,fn in pairs(handlers) do if this[key] then this[key].onClick:AddListener(fn) end end
     local names={"CR_CarryBadge","CR_ActionNotice","CR_CloseTool","CR_Cancel","CR_Use","CR_Save","CR_Hud","CR_Hint","CR_OrderBadge1","CR_OrderBadge2","CR_OrderBadge3","CR_TargetBadge","CR_OrderList","CR_ModalShade","CR_Alternate","CR_Discard","CR_FarmFish","CR_Shadow2","CR_Shadow3","CR_FarmSand","CR_FarmClam","CR_FarmBasket","CR_PointerMark","CR_StirRing","CR_FoodArt","CR_OrderArt","CR_MenuFishArt","CR_MenuSoupArt","CR_CutLine1","CR_CutLine2","CR_CutLine3","CR_CutStart","CR_CutEnd","CR_FlowPrimary","CR_FlowSecondary","CR_MixFish","CR_MixHerb","CR_MixClam","CR_Ladle","CR_PlateZone","CR_PlateFish","CR_PlateHerb","CR_PreviewGood","CR_PreviewBad","CR_PathZone"}
+    names[#names+1]="CR_Reset"
     for _,n in ipairs(fxNames) do names[#names+1]=n end
     for _,n in ipairs(herbNames) do names[#names+1]=n end
     for _,n in ipairs(refNames) do names[#names+1]=n end
@@ -1210,16 +1376,70 @@ function this.OnStart()
     startCloseup()
     this.scriptObject:Log("[CRCAMP_UI] READY")
 end
+-- 17 3.4: at most two alert chips at the top centre, shown over open panels too. Each row is a
+-- shaped icon + short text + seconds left; urgency is told by colour AND shape (▲ danger, ● warning,
+-- ◆ info). Sources: grill from h>=90 (1-A), soup foam waiting for its circles (1-C), customer wait
+-- from 30 s left and teammate signals (reserved: the server sends neither field yet), sale results.
+-- Reuses CR_ActionNotice (AnchoredCanvas, drawn over panels); gentle 0.8 Hz size breathing, never blinks.
+local chipLook={{"▲","#FF6A4D"},{"●","#FFD36A"},{"◆","#7FE0D0"}}
+local alertShown=false
+local function updateGrillAlert()
+    local ref=graphics.CR_ActionNotice;if not ref or not state then return end
+    local m,cfg,p=state.metadata,state.config or {},player()
+    local chips={}
+    local function add(level,text,left) chips[#chips+1]={level=level,text=text,left=left} end
+    if m.period=="Business" then
+        local v=stationFood("Grill");local _,_,warn,burnt=grillLimits()
+        local grilling=v and v.stage=="Grill" and v.heating and v.heat
+        local h=grilling and (v.heat[v.face or 1] or 0) or 0
+        local burntAny=grilling and ((v.heat[1] or 0)>=burnt or (v.heat[2] or 0)>=burnt)
+        if grilling and (h>=warn or burntAny) and modal~="Grill" and modal~="Discard" then
+            if burntAny then add(1,"생선이 탔어요 · 화구에서 폐기")
+            else local left=(burnt-h)/(cfg.heatRate or 12);add(left<=3 and 1 or 2,"생선이 타기 직전 · 생선 화구로",left) end
+        end
+        local pot=stationFood("Soup")
+        if pot and pot.stage=="Soup" and pot.soup and pot.soup.phase=="Boil" and not (p and p.workId==pot.id) and modal~="Discard" then
+            add(2,"수프 거품 · 솥에서 원 2바퀴",math.max(0,((cfg.soup and cfg.soup.window) or 7)-(pot.soup.t or 0)))
+        end
+        for _,oid in ipairs(m.orderIds or {}) do
+            local o=state.orders[oid]
+            if o and type(o.patienceLeft)=="number" and o.patienceLeft<=30 and not o.rewarded and o.customerState~="Exited" then add(o.patienceLeft<=10 and 2 or 3,"손님이 기다려요 · "..tostring(o.tableId),o.patienceLeft) end
+        end
+    end
+    if type(m.signal)=="table" and type(m.signal.text)=="string" then add(3,m.signal.text,m.signal.left) end
+    if saleChip and elapsed<saleChip.untilAt then add(3,saleChip.text) end
+    table.sort(chips,function(a,b) if a.level~=b.level then return a.level<b.level end return (a.left or math.huge)<(b.left or math.huge) end)
+    local lines={}
+    for i=1,math.min(2,#chips) do
+        local c=chips[i];local look=chipLook[c.level]
+        lines[i]="<color="..look[2].."><b>"..look[1].."</b></color> "..c.text..(c.left and string.format("  <b>%d초</b>",math.ceil(c.left)) or "")
+    end
+    if #lines>0 then
+        alertShown=true
+        local s=1+.04*math.sin(elapsed*2*math.pi*.8);local two=#lines>1
+        ref:SetActive(true);ref.anchoredPosition=sg.Vector2.New(0,two and 282 or 300);ref.sizeDelta=sg.Vector2.New((two and 640 or 580)*s,(two and 100 or 64)*s)
+        txt(this.ActionNoticeText,table.concat(lines,"\n"))
+    elseif alertShown then
+        alertShown=false;ref.anchoredPosition=sg.Vector2.New(0,-214);ref.sizeDelta=sg.Vector2.New(1040,64)
+    end
+end
 function this.OnUpdate(dt)
     elapsed=elapsed+dt;poll=poll+dt
-    if poll>=.2 then
-        poll=0
-        if this.Server then this.scriptObject:CallServer(this.Server,"Hello") end
-        if state then for _,ref in ipairs(hidden) do ref:SetActive(false) end end
+    if closedTask then local p=player();if elapsed>closedUntil or not p or p.taskId~=closedTask then closedTask=nil;dirty=true end end
+    if modal=="Opening" and elapsed>openingUntil then modal=nil;openingCommand=nil;dirty=true end
+    if poll>=.2 or dirty then
+        -- Taps and snapshots render on the next frame (17 3.4: button reaction within 100 ms).
+        if poll>=.2 then
+            poll=0
+            if this.Server then this.scriptObject:CallServer(this.Server,"Hello") end
+            if state then for _,ref in ipairs(hidden) do ref:SetActive(false) end end
+        end
+        dirty=false
         render()
     end
     animatePresentation(dt)
     updateCloseup(dt)
+    updateGrillAlert()
     local p=player();local food=heldFood(p)
     art("CR_CarryBadge",food and not panelOpen and foodArtIndex(food) or nil)
     local localPlayer=this.serviceApi.playerService.localPlayer
