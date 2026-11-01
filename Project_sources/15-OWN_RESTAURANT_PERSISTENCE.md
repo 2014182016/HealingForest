@@ -106,3 +106,11 @@ python Assets/Vulcanus/MyAssets/Script/Tests/run_foundation_tests.py --source-js
 - 에디터 Play(server_with_client, 사용자 수동 플레이 포함): 첫 행동 뒤 `CONFIRMED day=3 balance=321`, 판매 3건 321→371→399→449 CONFIRMED, Stop→Play 후 `balance=449` 유지. 다음 날 전환 저장 1회는 장부 쓰기가 확인되지 않아(`ledgerDay=3 snapshotDay=4`, 원인 미확인·당시 로그 소실) 진단 로그와 1회 재시도를 추가했다. 이후 플레이 뒤 재시작에서 `SESSION_READY restored=true ok=true balance=491.0 ledgerDay=4.0 snapshotDay=4.0` — 판매와 날짜가 모두 cr_restaurant_v1에 저장됐다. Console Warning/Error 0. 재시도가 실제로 발동했는지는 로그가 남지 않아 미확인.
 
 미확인: 다중 서버·다중 기기 동시 쓰기, 동일 키 연속 쓰기 제한(공식 문서에 없음), DataStore 수명·한도(16번 16.3), 모바일 앱 재입장, 주인 이탈 중 쓰기 결과.
+
+## 8. Project ID 불일치로 인한 403 (2026-11-01)
+
+팀원 커밋이 Project ID를 다른 계정의 프로젝트(`um01m63qdttdkzj`)로 바꾼 뒤 사용자 계정의 모든 DataStore 읽기가 `403 / Api ErrorCode 100001`로 실패했다(`LOAD_FAILED`, 세션 미시작). 작업 트리의 Project ID를 사용자가 등록한 `um01m5w4w06wj12`로 되돌려 복원을 확인했다(`SESSION_READY restored=true balance=310 day=3`). 커밋된 값과 다르므로 팀이 공통 Project ID와 멤버 권한을 정해야 한다. 상세는 18번 13.3.
+
+**결정 (2026-11-01):** 사용자 결정으로 팀 공통 Project ID를 사용자 프로젝트 `um01m5w4w06wj12`로 통일하고 main에 커밋했다(`87ec6878`, 원격 push 전). 팀원(박세준) 계정을 이 프로젝트 멤버로 추가해야 팀원 쪽 DataStore 접근이 된다 — Creator Hub 작업이며 Editor MCP로 할 수 없다. 팀원 프로젝트 `um01m63qdttdkzj`에 저장된 데이터는 이 프로젝트로 넘어오지 않는다.
+
+**멤버 추가 확인 (2026-11-01, docs-confirmed):** Creator Hub 홈 대시보드 문서(`zammy-docs://guide/10-creator-hub/01-dashboard.md`)에 "그룹 멤버 초대 기능은 추후 업데이트될 예정"으로 명시돼 있어, 현재는 팀원 계정을 이 프로젝트에 추가할 수 없다. 그룹 문서는 권한 문제를 Project ID 변경으로 우회하지 말라고 안내한다. 기능이 나오기 전까지 팀원은 자기 계정의 Project ID로 로컬에서만 테스트하고 그 줄을 커밋하지 않는다(예: `git update-index --skip-worktree`), 또는 DataStore 없이 테스트한다.

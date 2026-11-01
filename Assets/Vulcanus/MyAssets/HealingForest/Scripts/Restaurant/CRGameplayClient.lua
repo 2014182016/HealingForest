@@ -83,6 +83,24 @@ local inflight={}
 local saleChip
 local savedCursor
 local graphics,arts,worlds,sounds,soundAt={},{},{},{},{}
+-- Level shots (18-LEVEL_AND_CAMERA_DESIGN 4.1~4.3, L-3/L-4). One FreeCamera is active (priority 60), the rest idle (30).
+-- The camp zone is a client-local ellipse with an inner (enter) and outer (leave) boundary. Values are [가설];
+-- they mirror the Scene markers CR_ZoneCampInner/Outer. The server keeps its own rule (ZoneManager, L-5).
+-- 2nd-stage shots (user request 2026-11-01): beach and forest use the same 55° / ~17 m framing as the camp, so the
+-- character keeps its size between areas. The overview is left for the paths between areas and the day-start cue.
+local shotConfig={active=60,idle=30,names={"CR_CampCamera","CR_CloseCamera","CR_OpenCamera","CR_RestCamera","CR_BeachCamera","CR_ForestCamera"},overview="CR_CampCamera",camp="CR_CloseCamera",beach="CR_BeachCamera",forest="CR_ForestCamera"}
+local zoneConfig={cx=-5,cz=3,innerX=9.5,innerZ=7,outerX=11,outerZ=8.5,exitDwell=.4,repeatWindow=2.5,beachX=6.5,forestX=-11,regionMargin=1}
+local shots,currentShot,pendingShot={},nil,nil
+local zoneInside,zoneExitSince,zoneRegion,lastShotChange=nil,nil,nil,nil
+local applyShot,updateZone,periodCue,updateSceneCue
+-- L-6: timed shot cues (day-start overview, opening cut, closing rest view) and a 2 s ambient blend (18 5절).
+local cueShot,cueStart,cueUntil,zoneHoldUntil=nil,0,0,0
+local cueConfig={dayStart=2,openingCut=2.5,openingCutLater=1.5,skipAfter=.5}
+-- Ambient blend state in one table: the main chunk is close to Lua's 200-local limit.
+local amb={day={.72,.8,.73},night={.34,.42,.56},blend=2,from=nil,to=nil,start=0}
+-- Light-ring lanterns (L-6, 18 4.4): emission level per lamp, lit one by one at opening and dimmed at closing.
+local lanterns,setLanterns={},nil
+local lanternConfig={lit=10,onInterval=.3,offInterval=.35,fade=.4}
 local hidden,joysticks={},{}
 local touchX,touchY=.5,.5
 local place={x=-5,z=-8,rotation=0,index=0}
@@ -240,6 +258,8 @@ local function setPanelMode(open,working)
     for _,n in ipairs({"CR_Use","CR_Save","CR_Reset","CR_Hud","CR_Hint"}) do visible(n,not open) end
     if panelOpen==open then return end
     panelOpen=open;clearSpoon();pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+transitionGuard
+    -- A shot change requested while the panel was open is applied once it closes (18 4.2).
+    if not open and pendingShot then local name=pendingShot;pendingShot=nil;applyShot(name) end
     visible("CR_ModalShade",open)
     if input and input.gate then
         if open then input.gate:BlockAction("CR_PersonalPanel","D-padMove") else input.gate:ClearAllActionsByTag("CR_PersonalPanel") end
@@ -248,7 +268,7 @@ local function setPanelMode(open,working)
         if open then savedCursor={lock=input.cursor.LockState,visible=input.cursor.isVisible};input.cursor:Set(sg.CursorLockMode.None,true)
         elseif savedCursor then input.cursor:Set(savedCursor.lock,savedCursor.visible);savedCursor=nil end
     end
-    for _,ref in ipairs(joysticks) do ref:SetActive(not open) end
+    for _,ref in ipairs(joysticks) do ref:SetActive(not open and not cueShot) end
 end
 local function nearest()
     local p=this.serviceApi.playerService.localPlayer
@@ -393,6 +413,8 @@ function this.DiscardWork()
 end
 function this.OnInput(action,edge)
     if edge~=sg.ButtonState.Press then return end
+    -- A timed cue can be skipped by a tap after skipAfter seconds (18 5절); the closing rest view is not timed.
+    if cueShot and action=="Interaction" and cueUntil<math.huge and elapsed>=cueStart+cueConfig.skipAfter then updateSceneCue(true);return end
     if action=="Interaction" then this.UseNearest() elseif action=="Custom Interaction" then this.AlternateNearest() end
 end
 local function flickPointer(p,w,kind,point,pid)
@@ -597,6 +619,7 @@ function this.Snapshot(payload,resultPayload)
             -- A sale no longer opens a blocking window: a short chip at the top instead (1-E, user choice).
             if sale and (not previous.metadata.lastSale or sale.orderId~=previous.metadata.lastSale.orderId) then resultId=sale.orderId;saleChip={text=string.format("%s 판매 +%d G · 만족 %d",recipes[sale.recipeId] or "",sale.revenue or 0,sale.satisfaction or 0),untilAt=elapsed+2.5};sound("Complete") end
             if s.metadata.period=="Closed" and previous.metadata.period~="Closed" then modal="Summary" end
+            if s.metadata.period~=previous.metadata.period then periodCue(previous.metadata.period,s.metadata.period,s.metadata.day or 1) end
         end
         if p and p.farming and modal=="HarvestGate" then modal=nil;harvestGateReason=nil end
         if p and p.workId then
@@ -802,8 +825,14 @@ local function render()
     for i=1,3 do local key2=i==1 and "Table" or "Table"..i;local ref=i==1 and worlds.Table or worlds["CR_Table"..i];local at=m.layout[key2];if ref then ref:SetActive(at~=nil);if at then moveWorld(ref,at.x,0,at.z,at.rotation) end end end
     if worlds.CR_TablePreview then worlds.CR_TablePreview:SetActive(modal=="Placement");if modal=="Placement" then moveWorld(worlds.CR_TablePreview,place.x,.12,place.z,place.rotation) end end
     if ambientPeriod~=m.period and this.serviceApi.environmentService then
-        ambientPeriod=m.period;local settings=this.serviceApi.environmentService.renderSetting
-        if settings then settings.ambientLight=m.period=="Business" and sg.Color.New(.34,.42,.56,1) or sg.Color.New(.72,.8,.73,1) end
+        -- Period change: the ambient colour now blends over ambientBlend seconds (updateAmbient) instead of an instant swap.
+        ambientPeriod=m.period;local target=m.period=="Business" and amb.night or amb.day
+        -- First snapshot: apply at once (no blend source yet); later changes blend from the previous target.
+        local first=not amb.to
+        if first then local settings=this.serviceApi.environmentService.renderSetting;if settings then settings.ambientLight=sg.Color.New(target[1],target[2],target[3],1) end end
+        amb.from=amb.to or target;amb.to=target;amb.start=elapsed
+        -- Lanterns follow the period: instantly on the first snapshot, in sequence on a later change.
+        setLanterns(m.period=="Business",first)
     end
     if worlds.DayLight then worlds.DayLight:SetActive(m.period~="Business") end
     if worlds.NightLight then worlds.NightLight:SetActive(m.period=="Business") end
@@ -1353,7 +1382,26 @@ function this.OnStart()
     workCamera=this.serviceApi.cameraService:FindCameraController("CR_WorkCamera")
     campCamera=this.serviceApi.cameraService:FindCameraController("CR_CampCamera")
     if workCamera then workCamera.priority=-20 end
-    if campCamera then campCamera.priority=60 end
+    for _,name in ipairs(shotConfig.names) do shots[name]=this.serviceApi.cameraService:FindCameraController(name) end
+    -- Start on the camp shot: the spawn point (CR_PlayerSpawn) is inside the camp, so the first zone check keeps this
+    -- shot and no 0.6 s overview-to-camp blend plays at spawn (user report 2026-11-01: shaking at start).
+    if not applyShot(shotConfig.camp) and campCamera then campCamera.priority=shotConfig.active end
+    -- Lanterns of the light ring: the bulb material (slot 0, Lamp_Star_Light) glows through _EmissionPower (10 in the
+    -- asset). The client turns it down by day and back up when the restaurant opens. Sorted around the camp centre.
+    local ring=this.serviceApi.world:Find("CR_LightRing",typeof(sg.WorldObject))
+    if ring then
+        local atan2=math.atan2 or math.atan
+        for _,e in ipairs(ring:FindAll("Lamp_Star")) do
+            local ok,obj=e:CastByType(typeof(sg.WorldObject))
+            local found,renderer=false,nil
+            if ok and obj then found,renderer=obj:GetComponentByType(typeof(sg.Renderer)) end
+            local mat=found and renderer and renderer.material or nil
+            -- Start dark (daytime look) until the first snapshot says otherwise, so a failed load never leaves them lit.
+            if mat then local at=obj.position;mat:SetFloat("_EmissionPower",0);lanterns[#lanterns+1]={mat=mat,level=0,target=0,at=0,angle=atan2(at.z-zoneConfig.cz,at.x-zoneConfig.cx)} end
+        end
+        table.sort(lanterns,function(a,b) return a.angle<b.angle end)
+    end
+    this.scriptObject:Log("[CR_LANTERN] found "..#lanterns)
     for _,name in ipairs(workNames) do local obj=this.serviceApi.world:Find("CR_Work"..name,typeof(sg.WorldObject));if obj then obj:SetActive(false) end end
     joysticks=this.serviceApi.uiService:FindAll("JoyStickUI")
     for _,name in ipairs({"CR_ProfilePanel","CR_ReloadProfile","Btn_Action_Jump","Btn_Action_Dash","QuickSlotBarUI"}) do
@@ -1423,6 +1471,113 @@ local function updateGrillAlert()
         alertShown=false;ref.anchoredPosition=sg.Vector2.New(0,-214);ref.sizeDelta=sg.Vector2.New(1040,64)
     end
 end
+-- L-3: select one shot by name. Returns false when the controller is missing or the change is held by an open panel.
+applyShot=function(name)
+    if not shots[name] then return false end
+    if panelOpen then pendingShot=name;return false end
+    if currentShot==name then return true end
+    for key,controller in pairs(shots) do controller.priority=key==name and shotConfig.active or shotConfig.idle end
+    currentShot=name;pendingShot=nil
+    this.scriptObject:Log("[CR_SHOT] "..name)
+    return true
+end
+function zoneConfig.inside(x,z,rx,rz) local dx,dz=(x-zoneConfig.cx)/rx,(z-zoneConfig.cz)/rz;return dx*dx+dz*dz<=1 end
+-- L-4: camp zone with hysteresis. Enter on the inner ellipse at once; leave after staying outside the outer one for
+-- exitDwell seconds. The band between keeps the current shot. A second crossing inside repeatWindow is deferred.
+-- Outside the camp: east of beachX is the beach, west of forestX is the forest. The current region is kept until
+-- the player is regionMargin past its edge; the path between regions keeps whatever shot is showing.
+function zoneConfig.region(x,current)
+    local m=zoneConfig.regionMargin
+    if x>=zoneConfig.beachX-(current=="beach" and m or 0) then return "beach" end
+    if x<=zoneConfig.forestX+(current=="forest" and m or 0) then return "forest" end
+    return nil
+end
+-- L-4 + 2nd-stage shots: camp ellipse with hysteresis (enter the inner one at once, leave the outer one after
+-- exitDwell), then beach / forest / overview outside. A flip straight back to the shot just left is held for
+-- repeatWindow seconds so a boundary walk does not make the camera bounce.
+updateZone=function()
+    if elapsed<zoneHoldUntil then return end
+    local localPlayer=this.serviceApi.playerService.localPlayer
+    local c=localPlayer and localPlayer.character
+    if not c then return end
+    local at=c.position
+    local inner=zoneConfig.inside(at.x,at.z,zoneConfig.innerX,zoneConfig.innerZ)
+    local outer=zoneConfig.inside(at.x,at.z,zoneConfig.outerX,zoneConfig.outerZ)
+    if zoneInside==nil then zoneInside=inner;zoneExitSince=nil
+    elseif zoneInside then
+        if outer then zoneExitSince=nil
+        else
+            zoneExitSince=zoneExitSince or elapsed
+            if elapsed-zoneExitSince>=zoneConfig.exitDwell then zoneInside=false;zoneExitSince=nil end
+        end
+    elseif inner then zoneInside=true end
+    local wanted
+    if zoneInside then zoneRegion=nil;wanted=shotConfig.camp
+    else
+        zoneRegion=zoneConfig.region(at.x,zoneRegion)
+        if zoneRegion then wanted=shotConfig[zoneRegion]
+        elseif currentShot==shotConfig.camp or not currentShot then wanted=shotConfig.overview end
+    end
+    if wanted and not shots[wanted] then wanted=shotConfig.overview end
+    if not wanted or wanted==currentShot or wanted==pendingShot then return end
+    if lastShotChange and wanted==lastShotChange.from and elapsed-lastShotChange.at<zoneConfig.repeatWindow then return end
+    local from=currentShot
+    this.scriptObject:Log(string.format("[CR_ZONE] %s -> %s at %.1f,%.1f",tostring(from),wanted,at.x,at.z))
+    if applyShot(wanted) then lastShotChange={from=from,at=elapsed} end
+end
+-- L-6: a cue holds one shot for a while, hides the stick and keeps the zone logic quiet; ending it re-evaluates the zone.
+local function startCue(name,seconds)
+    if not shots[name] then return false end
+    cueShot=name;cueStart=elapsed;cueUntil=elapsed+seconds;zoneHoldUntil=cueUntil
+    if seconds<math.huge and input and input.gate then input.gate:BlockAction("CR_SceneCue","D-padMove") end
+    for _,ref in ipairs(joysticks) do ref:SetActive(false) end
+    applyShot(name)
+    this.scriptObject:Log("[CR_CUE] "..name.." "..tostring(seconds))
+    return true
+end
+updateSceneCue=function(force)
+    if not cueShot then return end
+    if force or elapsed>=cueUntil then
+        cueShot=nil;cueUntil=0;zoneHoldUntil=0;zoneInside=nil
+        if input and input.gate then input.gate:ClearAllActionsByTag("CR_SceneCue") end
+        for _,ref in ipairs(joysticks) do ref:SetActive(not panelOpen) end
+        this.scriptObject:Log("[CR_CUE] end"..(force and " (skipped)" or ""))
+    end
+end
+periodCue=function(oldPeriod,newPeriod,day)
+    if newPeriod=="Day" then startCue(shotConfig.overview,cueConfig.dayStart)
+    elseif newPeriod=="Business" then
+        -- Opening cut only for a player inside the camp (18 5절: a partner out in the field gets the chip only).
+        if zoneInside then startCue("CR_OpenCamera",day>1 and cueConfig.openingCutLater or cueConfig.openingCut) end
+    elseif newPeriod=="Closed" then startCue("CR_RestCamera",math.huge)
+    elseif cueShot then updateSceneCue(true) end
+end
+setLanterns=function(on,instant)
+    local interval=on and lanternConfig.onInterval or lanternConfig.offInterval
+    for i,l in ipairs(lanterns) do
+        l.target=on and lanternConfig.lit or 0;l.at=elapsed+(instant and 0 or (i-1)*interval)
+        if instant then l.level=l.target;l.mat:SetFloat("_EmissionPower",l.level) end
+    end
+    if #lanterns>0 then this.scriptObject:Log("[CR_LANTERN] "..(on and "on" or "off")..(instant and " (instant)" or "")) end
+end
+local function updateLanterns(dt)
+    local step=lanternConfig.lit/lanternConfig.fade*dt
+    for _,l in ipairs(lanterns) do
+        if l.level~=l.target and elapsed>=l.at then
+            if l.level<l.target then l.level=math.min(l.target,l.level+step) else l.level=math.max(l.target,l.level-step) end
+            l.mat:SetFloat("_EmissionPower",l.level)
+        end
+    end
+end
+local function updateAmbient()
+    if not amb.to or amb.from==amb.to or not this.serviceApi.environmentService then return end
+    local settings=this.serviceApi.environmentService.renderSetting;if not settings then return end
+    local t=math.min(1,(elapsed-amb.start)/amb.blend)
+    local c={}
+    for i=1,3 do c[i]=amb.from[i]+(amb.to[i]-amb.from[i])*t end
+    settings.ambientLight=sg.Color.New(c[1],c[2],c[3],1)
+    if t>=1 then amb.from=amb.to end
+end
 function this.OnUpdate(dt)
     elapsed=elapsed+dt;poll=poll+dt
     if closedTask then local p=player();if elapsed>closedUntil or not p or p.taskId~=closedTask then closedTask=nil;dirty=true end end
@@ -1446,6 +1601,10 @@ function this.OnUpdate(dt)
     if food and not panelOpen and localPlayer and localPlayer.character then
         local at=localPlayer.character.position;project("CR_CarryBadge",at.x+.8,at.y+2.4,at.z)
     end
+    updateSceneCue(false)
+    updateAmbient()
+    updateLanterns(dt)
+    updateZone()
 end
 function this.OnDestroy()
     stopCloseup()

@@ -281,6 +281,10 @@
 | 2026-10-26 | 새 CampingRestaurant Scene의 InventoryManager·Data store Manager·기본 UI·공식 Lua 기반 활용 USE-001~004 등록. 실제 배치·참조 및 격리 테스트와 미구현 플레이를 구분. 로컬 암살 기능 복원은 14번 문서에 기록. |
 | 2026-10-26 | 리소스 중심 배치 후보 18종과 Palette의 같은 파일명 후보 7종 확인, 구역별 배치안 기록. 사용자 요청으로 실행 중 테스트 유지. 가져오기·Scene 배치·저장 미수행. |
 | 2026-11-01 | USE-015에 식당 돈 장부 통합 추가: cr_restaurant_v1 갱신에 공식 SetAsync 재사용, 미확인 시 1회 재전송, cr_solo_v2에서 coins 제거, 1회 마이그레이션. 격리 테스트 40·50건 통과, 에디터 재시작 후 잔액·날짜 유지 확인(15번 7절). |
+| 2026-11-01 | USE-034 추가: 18번 레벨 설계 L-1·L-2 적용 — AssetBox에서 Barrier Rope·Board Notice·Floor Stone Round·Stump Moss 가져오기, 불빛 둘레 소품 15개·구역 마커 2개·FreeCamera 3개 배치, Default Blend 0.6초. Scene 저장, 실행 미검증. |
+| 2026-11-01 | USE-035 추가: L-3 `applyShot`·L-4 타원 이중 경계 구역 판정을 CRGameplayClient에 패치(5건). Play에서 초기 전경→캠프 클로즈 전환 로그·카메라 위치 확인, Error 0. 경계 왕복은 미검증. |
+| 2026-11-01 | USE-036 추가: Zone Manager 장치 가져오기·CampRing 배치(반경 10.25)와 L-6 시간대 연출 큐(낮 시작·개점 컷·정산 구도·환경광 2초 블렌드) Lua 패치. Play에서 CampRing 진입 알림과 로컬 판정 일치, Error 0. 랜턴 점등은 미구현. |
+| 2026-11-01 | USE-034 수정: 돌바닥 MeshCollider 제거(스폰 떨림 의심), 남쪽 밧줄 (−12,0,−2)로 이동, 전경 카메라 높이 34→22(거리 40→26). Scene 저장. 스폰 떨림 해소는 미확인. |
 | 2026-10-26 | USE-002·004·005에 DataStore 초기 생성·계정별 RPC·제공 UI 성공 안내 적용. 등록 전 403 이력과 격리 테스트 32건 보존. 사용자의 healingforest 등록 후 실제 두 기록 생성·새 실행 읽기 전용 복원·상단 UI 표시 확인, 제공 원본과 자체 확장 및 모바일/협동 미검증 범위 구분. |
 
 ## 9. 싱글플레이 하루 흐름 확장 — 2026-10-27
@@ -542,3 +546,59 @@
 - runtime-observed: 고정 별칭 zammy_editor의 라이브 계약을 확인하고 `editor.play`, `get_play_state`, `find_entity`, `get_entity_tree`, `get_component_properties`, `get_world_transform`, `console.get_logs`로 점검했다. 두 번의 Test Play에서 플레이어의 `GenericFigure > FullBody` 구조, 크림색 줄무늬 고양이 외형과 팔을 내린 대기 자세를 확인했다. 첫 실행 Animator의 Avatar는 Chibi_CatAvatar이고 warningMessage는 빈 값이었다. 최종 Console Error 0 (`66c93ab705444917a85269ac1baadff7`).
 - 검증 한계: 첫 실행에서 이동 입력 후 Z=-0.093657583을 관측했지만 최종 실행의 짧은 자동 S/A 키 입력 전후에는 좌표 변화가 없었다. 따라서 이동 입력 및 걷기·달리기의 연속 재생 검증 완료로 보고하지 않는다. 점프/낙하/착지 전이, 물리 키보드의 연속 입력, 모바일 터치·성능, 모바일 2대 접속은 미검증이다. 입력 설정의 WASD 바인딩은 확인했으며 검증을 위해 입력·게임 규칙을 임의로 바꾸지 않았다.
 - 저장/종료: 새 프리팹·컨트롤러·캐릭터 설정을 저장하고 이 작업에서 시작한 Play를 종료했다. 최종 `get_play_state`의 모든 플래그 false, `scene.get_dirty_state`의 CampingRestaurant isDirty=false (`b7f57c60cff241e6bc94f08a710ff7f5`). 변경은 새 프리팹/OverrideController 및 각각의 meta, Project.CharacterSetting, 에디터가 갱신한 Scene 해시·애셋 등록 메타, 본 문서다. Build/Publish 및 실기기 배포는 수행하지 않았다.
+
+### USE-034 — 불빛 둘레 소품·구역 마커·고정 구도 3개로 레벨 1차 구성 (2026-11-01)
+
+- 상태 / 일자: Scene 적용 확인(Editor read-back)·저장 완료, **실행 미검증** / 2026-11-01 / 18번 L-1·L-2.
+- 제공 원본(AssetBox, 이번에 가져옴): `Barrier Rope`(f76547d7…, Prop_Architecture), `Board Notice`(bbb65226…, Prop_Architecture, Penguin_Theme 재질), `Floor Stone Round`(fa6e8100…, Prop_Architecture), `Stump Moss`(ab84f0a2…, Prop_Nature). 모두 `userDestinationRoot=Assets/Vulcanus/MyAssets/HealingForest/Environment/Props`로 복사(managed=false, 텍스처는 `MyAssets/Raw Resource/Textures/Models`). Barrier Rope 가져오기는 응답 시간 초과(toolCallId `e573f62ee3184e47b881eeb50f681c5b`, TimedOut)였으나 Palette read-back에서 prefab·fbx·mat·텍스처 5개가 확인되어 재시도하지 않았다. `Fence Light`는 FBX가 마을 큰 울타리(SM_Town_Fence_Big)라 캠핑 분위기에 맞지 않아 미도입.
+- 제공 원본(기존 프로젝트 재사용): `Lamp_Star`(랜턴 기둥 6), `Rock_Round`(먼 조개밭 길 바위), FreeCameraController(구도 3개), GameCamera Default Blend.
+- 활용 아이디어: 벽 없는 야외 식당의 "안"을 **불빛 둘레(랜턴 기둥 6 + 밧줄 3 + 돌바닥 2 + 입구 칠판)**로 보여 주고, 같은 타원을 카메라 구도 전환 구역과 16번 13.5 "식당 구역 이탈 → 입장 정지" 규칙이 공유하게 한다. 그루터기 좌석 2는 21장 휴식 자리이며, 바위는 먼 조개밭 왕복 시간을 16→약 20초로 늘리는 동선 장치다(18번 3.2). 제공 밧줄 경계·게시판을 "식당 경계와 메뉴판"으로 새 용도로 해석했다.
+- 적용 위치(Scene `CampingRestaurant.unity`, 부모 `CR_Camp`): 그룹 `CR_LightRing` 아래 Lamp_Star ×6 (3.2,0,6.5)·(−9.75,0,9.1)·(−13.2,0,6.5)·(−13.2,0,−0.5)·(−1.75,0,−3.6)·(3.2,0,−0.5); Board_Notice (5,0,2.5) Y 180°; Barrier_Rope ×3 (−5,0,−4)·(−13.5,0,3) Y 90°·(−11.6,0,8.3) Y 35°; Floor_Stone_Round ×2 (−5,0.02,5)·(3.5,0.02,2.5); Stump_Moss ×2 (−8,0,3)·(−8,0,6.5); Rock_Round (6,0,−6) 크기 1.6×1.4×1.6. 구역 마커 `CR_ZoneCampInner`(위치 (−5,0,3), 크기 9.5×1×7)·`CR_ZoneCampOuter`(11×1×8.5) — 타원 반지름을 scale로 보관하는 빈 WorldObject이며 Lua에서 읽을 기준값이다. FreeCamera `CR_CloseCamera` (−5,13.1,−7.2) X 55° / `CR_OpenCamera` (6,4,−10) (15,−10,0) / `CR_RestCamera` (−11,1.6,4.5) (8,85,0), priority는 생성 기본값 30(기존 `CR_CampCamera`는 Lua가 60으로 올림). GameCamera CinemachineBrain `m_DefaultBlend.m_Time` 2 → 0.6(Style Ease In Out 유지).
+- 추가 구현: 없음(Lua 미변경). 구도 전환·구역 판정 Lua(18번 L-3·L-4)는 다음 작업.
+- 검증: `get_entity_tree`로 CR_LightRing 자식 15개 확인, 카메라 3개 `set_world_transform` 반환값 일치, Blend 0.6 read-back, `scene.save` saved=true·isDirty=false. Play 실행·시각 확인·모바일은 미검증이다. 소품의 정면 방향·실제 크기(밧줄 길이, 게시판 앞면)는 Editor 화면에서 조정이 필요하다.
+- 외부 자원 구분: 이번 작업에 외부 에셋은 쓰지 않았다.
+
+### USE-035 — 구도 전환 함수와 캠프 구역 판정 (L-3·L-4, 2026-11-01)
+
+- 상태 / 일자: 클라이언트 Lua 적용, 문법 검사 통과, **에디터 Play 진입·초기 전환 runtime-observed** / 2026-11-01 / 18번 10절 L-3·L-4.
+- 제공 원본: `CameraService:FindCameraController`, `CameraController.priority`(docs-confirmed, 공식 API 가이드), `PlayerService.localPlayer.character.position`(기존 소스와 같은 경로), GameCamera Default Blend(USE-034에서 0.6초). 새 리소스 없음.
+- 적용 위치: `Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRGameplayClient.lua`(Custom, ClientScriptObject `CR_CRGameplayClient` instanceId 33494). `patch_lua_script` 5건(85·242·1353~1356·1426·1448행 기준), 읽기 확인 contentHash `0f5e45b9…`, 1510행, 노출 변수 43개 순서·개수 변경 없음.
+- 구현: `shotConfig`(active 60 / idle 30, 구도 4개 이름, overview=`CR_CampCamera`, camp=`CR_CloseCamera`)와 `zoneConfig`(중심 (−5,3), 안쪽 9.5×7, 바깥 11×8.5, 나갈 때 체류 0.4초, 반복 창 5초)를 Lua 상수로 두었다(18번은 Inspector 노출을 제안했으나 노출 변수 동기화 범위를 줄이기 위해 상수로 시작, Scene 마커 `CR_ZoneCampInner/Outer`와 같은 값). `applyShot(name)`은 해당 FreeCamera priority만 60, 나머지 30으로 바꾸고 패널이 열려 있으면 보류했다가 `setPanelMode(false)`에서 적용한다. `updateZone()`은 매 프레임 내 캐릭터 XZ로 타원 안/밖을 판정: 안쪽 타원 진입 즉시 캠프 구도, 바깥 타원 밖에 0.4초 머물면 전경, 띠 안은 유지, 5초 창에 2회째 교차는 보류(`deferredShot`) 뒤 창이 비면 적용. 로그 태그 `[CR_SHOT]`, `[CR_ZONE]`. OnStart의 `campCamera.priority=60` 직접 대입은 `applyShot(overview)`로 바꿨고 컨트롤러를 못 찾으면 이전 동작으로 돌아간다.
+- runtime-observed(에디터 Play 1회, 12초): `[CR_SHOT] CR_CampCamera` → `[CR_ZONE] enter at 0.0,0.0` → `[CR_SHOT] CR_CloseCamera`. 클라이언트 GameCamera 위치 (−5, 13.1, −7.2)·회전 X 55°로 `CR_CloseCamera` 구도가 실제 선택됨(서버 쪽 GameCamera는 `CR_WorkCamera` 자리 그대로, 클라이언트 화면과 무관). Console Warning·Error 0건. Play 종료.
+- 미검증: 캐릭터를 움직여 경계를 넘는 전경↔클로즈 왕복, 0.4초 체류·5초 억제 동작, 패널 중 보류, 블렌드 0.6초 체감, 2인 접속, 모바일. 개점·휴식 구도(`CR_OpenCamera`·`CR_RestCamera`)는 아직 호출하는 곳이 없다(L-6·L-7).
+
+### USE-036 — ZoneManager 장치로 서버 식당 구역 기록 + 시간대 연출 큐 (L-5·L-6, 2026-11-01)
+
+- 상태 / 일자: Scene 적용·저장, 클라이언트 Lua 패치, 문법 검사 통과, **Play에서 CampRing 진입 알림 runtime-observed** / 2026-11-01 / 18번 10절 L-5·L-6.
+- 제공 원본(AssetBox, 이번에 가져옴): `Zone Manager`(e1b7770d…, Gameplay_System, 원본 `General/Devices/Commons/ZoneManager.prefab`). `userDestinationRoot=Assets/Vulcanus/MyAssets/HealingForest/Gameplay`로 복사(prefab + ZoneTrigger.lua·ZoneManagerServer.lua·ZoneManagerClient.lua, guid 재발급 4건, managed=false). 제공 Lua 3개는 수정하지 않았다(기본 진입·이탈 print 로그 유지).
+- 활용 아이디어: 장치의 Zone1을 캠프 중심 (−5,0,3)에 두고 ZoneID를 `CampRing`으로 바꿔 **카메라 구역과 같은 경계를 서버가 기록**하게 했다. 16번 13.5 "식당 구역 이탈 → 손님 입장 정지"의 서버 판정 근거가 된다(규칙 연결 자체는 아직). Zone2·3은 삭제하지 않고 (120,−60,120)·(120,−60,160)으로 옮기고 ZoneID를 `Unused2/3`으로 바꿔 격리했다.
+- 적용 위치: `CR_Camp/ZoneManager`(prefab 인스턴스). Zone1 SphereCollider `m_Radius` 30 → **10.25**(안쪽 9.5·바깥 11의 중간. 구 Collider라 18번의 타원을 그대로 쓸 수 없음 [가설]). ZoneTrigger.ZoneManagerServer는 prefab 기본 연결 유지. Unity 네이티브 Collider 속성을 Inspector 값으로만 바꿨다.
+- Lua(L-6, `CRGameplayClient.lua`, 패치 8건 + 1건, 최종 contentHash `af5b8023…`, 1560행, 노출 변수 43개 순서 변경 없음): `periodCue(old,new,day)`가 스냅숏의 period 변화에 반응 — Day 진입: 전경 2초(`cueConfig.dayStart`), Business 진입: 캠프 안에 있을 때만 `CR_OpenCamera` 개점 컷 2.5초(2일차부터 1.5초), Closed 진입: `CR_RestCamera` 유지. 큐 동안 조이스틱 숨김·이동 입력 차단(`CR_SceneCue` 태그)·구역 판정 보류, 끝나면 구역을 다시 판정. 시간제 큐는 0.5초 뒤 Interaction 탭으로 생략. 환경광은 period 변경 시 즉시 교체 대신 **2초 블렌드**(`updateAmbient`, 첫 스냅숏은 즉시 적용). 랜턴 순차 점등은 **미구현**: 가져온 `Lamp_Star`에 Light·발광 제어 컴포넌트가 없어(MeshRenderer·CapsuleCollider뿐) Lua로 켤 수 없다 → 후속(발광 재질 교체 또는 Light 추가).
+- runtime-observed(Play 1회, 12초): `ZoneManager awakening` → `[ZoneManager] 존 진입 zoneID=CampRing playerID=1`(서버→클라이언트) 과 클라이언트 로컬 `[CR_ZONE] enter at 0.0,0.0`이 같은 시작 위치에서 일치. Warning·Error 0건. 같은 실행에서 DataStore `GetAsync failed … 403 – Api ErrorCode 100001` 로그(Log 레벨, cr_restaurant_v1 읽기 실패)가 보였다 — 이번 변경과 무관한 저장 서버 인증 문제로 보이며 별도 확인 필요.
+- 미검증: period 변화 큐(낮 시작·개점 컷·정산 구도)는 하루를 진행해야 발생하므로 Play 12초 안에서 관측하지 못함, 큐 생략 탭, 환경광 블렌드 체감, 경계 왕복에서 서버·로컬 알림 지연 비교, 2인, 모바일.
+
+### USE-034 수정 — 스폰 떨림·카메라 거리·밧줄 위치 (2026-11-01, 사용자 피드백)
+
+- 사용자 보고: 시작 시 캐릭터가 떨리고 바닥 아래에 스폰된 것처럼 보임, 캠프를 나가면 카메라가 너무 멀어짐, 무엇을 배치했는지 알기 어려움.
+- 조치: ① `Floor_Stone_Round` 2개(화구 아래 (−5,0.02,5)·동쪽 입구 (3.5,0.02,2.5))에서 **MeshCollider 제거** — 시작점 (0,0,0) 근처 돌판 충돌이 캐릭터를 밀어내는 것으로 의심, 장식 전용으로 변경. ② 남쪽 `Barrier_Rope`를 (−5,0,−4) → **(−12,0,−2) Y 60°**로 이동 — 테이블 (−7,0,−4)과 남쪽 손님 입장 동선과 겹쳐서. ③ 전경 카메라 `CR_CampCamera`를 (1,34,−24) → **(1,22,−16.8)**, X 58° 유지(바라보는 점 (1,0,−3), 거리 40 → 26). 캠프 클로즈(높이 13)와의 거리 차를 2.6배 → 약 1.6배로 줄였다.
+- 검증: remove_component 결과와 컴포넌트 목록 재조회로 두 돌바닥에 MeshCollider 없음 확인, 변환 반환값 일치, Scene 저장 isDirty=false. Play에서 로그 `[CR_ZONE] enter at 0.0,0.0` → `leave at 8.0,5.0` → `[CR_SHOT] CR_CampCamera`, Warning·Error 0. **스폰 순간 떨림이 사라졌는지는 미확인**(관측 시점에 이미 캐릭터가 이동 중). Scene에 PlayerSpawnPoint Entity가 없어 캐릭터는 원점에서 시작한다 — 남으면 스폰 지점을 지면 위에 따로 두는 것이 다음 조치.
+- 추가 조치(같은 날, "지금도 문제 지속" 보고 후): 돌바닥 콜라이더 제거로 해소되지 않아 재조사. 공식 문서(PlayerSpawnPoint 가이드)에 따르면 스폰 지점이 없으면 (0,0,0)에 스폰되는데, Scene에 스폰 지점이 없었고 원점의 지면 콜라이더(`Ground_Grass_Rect` BoxCollider, `Plane` BoxCollider) 윗면이 모두 정확히 y=0.0이라 캐릭터가 지면 높이 그대로 생성됐다. 또 L-3·L-4 이후 시작 직후 전경→캠프 클로즈 0.6초 블렌드가 스폰과 겹쳤다. 조치: ① 제공 Entity `PlayerSpawnPoint` `CR_Camp/CR_PlayerSpawn`을 (−2, 0.3, 1)에 생성(Is Start Point=true, Spawn Radius 0, 캠프 안쪽 타원 내부). ② `CRGameplayClient.lua` OnStart 첫 구도를 전경 대신 캠프 클로즈로(패치 1건, contentHash `0ada734a…`, 1562행, 문법 검사 통과). Play: `[CR_ZONE] enter at -2.0,1.0` → `[CR_SHOT] CR_CloseCamera` 1회만(시작 블렌드 없음), 캐릭터 y=−0.0002로 두 번 연속 같은 값, Warning·Error 0. 떨림이 눈으로 사라졌는지는 사용자 확인 대기.
+- 최종 조치(같은 날, 사용자 "캐릭터가 바닥 밑에 묻힌 게 문제"): 캐릭터 몸체는 실제 지면(y=0)에 서 있었고, 두께가 있는 `Floor_Stone_Round` 메시가 지면보다 솟아 있어 콜라이더 제거 뒤에는 캐릭터가 돌판 속에 묻혀 보였다(콜라이더가 있을 때는 Convex 부분 충돌형으로 떨림). 장식 돌바닥 2개를 **삭제**했다(Scene 저장, `find_entity` 0건 확인). 가져온 프리팹 원본(`Environment/Props/Floor_Stone_Round.*`)은 남겨 두었다. Play: 스폰 `[CR_ZONE] enter at -2.0,1.0`, 캐릭터 y≈0, Warning은 Play 시작 시 Convex 다각형 제한 3건(Round_Bush_S·StoneFloor_Round·Oak_Barrel)만 — Scene에 돌바닥 인스턴스가 없어도 계속 나와 Scene 인스턴스가 원인이 아님. 묻힘 해소는 사용자 화면 확인 대기. 바닥 질감 표시는 지면과 높이가 같은 평평한 데칼 방식으로 다시 검토한다.
+
+### USE-037 — 불빛 둘레 랜턴 점등·소등과 캠프 흙바닥 (L-6 잔여·4.4, 2026-11-01)
+
+- 상태 / 일자: 클라이언트 Lua 적용·Scene 저장, 문법 검사 통과, **Play에서 랜턴 6개 탐색·시작 시 꺼짐 runtime-observed**, 시간대 점등은 미관측 / 2026-11-01.
+- 제공 원본: 기존 `Lamp_Star`(재질 슬롯 0 `Lamp_Star_Light`, 셰이더 ZammySmith/SimpleLit, `_UBERMAP` 키워드, `_EmissionPower` 10으로 이미 발광), 공식 API `Renderer.material`·`Material:SetFloat`(docs-confirmed, Resource/Material 문서). AssetBox `Ground Sand Cylinder`(30da8479…, Prop_Nature)를 `Environment/Terrain/Ground`로 가져옴.
+- 활용 아이디어: 실시간 광원을 늘리지 않고(18번 7절 모바일 예산) 랜턴 등 재질의 발광 세기만 조절해 "불빛 둘레"를 켜고 끈다. 영업 시작에 캠프 중심 기준 각도 순으로 0.3초 간격 점등(0.4초에 걸쳐 0→10), 영업 종료 시 0.35초 간격 소등. 첫 스냅숏은 즉시 적용하고, 스냅숏이 오기 전(로드 실패 포함)에는 꺼진 낮 모습으로 시작한다. 흙바닥은 원통 지면 메시를 지름 19×14·두께 8mm로 눌러 캠프 안쪽 타원에 깔고 충돌을 제거해 캐릭터가 묻히지 않게 했다(돌바닥 문제의 재발 방지).
+- 적용 위치: `CRGameplayClient.lua` 패치 6건(최종 contentHash `49d37e0b…`, 1602행, 노출 변수 43개 순서 변경 없음) — `lanterns`/`lanternConfig`, OnStart의 `CR_LightRing:FindAll("Lamp_Star")` 탐색, 기간 변경 블록의 `setLanterns`, `updateLanterns(dt)`. Scene `CR_Camp/CR_LightRing/Ground_Sand_Cylinder` (−5, 0, 3), scale (0.6, 0.0004, 0.45), MeshCollider 제거(크기 측정용 임시 BoxCollider도 제거).
+- 검증: Play에서 `[CR_LANTERN] found 6`, 캐릭터가 스폰 지점 (−2, 0, 1)에 그대로 서 있음, Warning·Error 0. 이번 Play들에서 DataStore `GetAsync … 403`으로 `LOAD_FAILED`가 나 세션 스냅숏이 오지 않아, 시간대 전환에 따른 점등·소등·개점 컷·환경광 블렌드는 관측하지 못했다(저장 서버 인증 문제, 이번 변경과 무관). 흙바닥 외형·색 조화는 화면 확인 필요.
+
+### USE-038 — 해변·숲 2차 구도와 구역 판정 확장 (2026-11-01, 사용자 피드백 "2차 구도가 너무 멀다")
+
+- 상태 / 일자: Scene 적용·저장, 클라이언트 Lua 패치, 문법 검사 통과, **Play에서 스크립트 로드·Error 0 runtime-observed**, 해변·숲 전환은 미관측 / 2026-11-01.
+- 원인 정리: 캠프 밖은 지도 전체용 전경(거리 26) 하나뿐이라 캠프 클로즈(거리 16)에서 나가면 1.6배 멀어졌다. 18번 4.1이 정한 "2차 구도 추가 조건"에 해당.
+- 제공 원본: FreeCameraController 2개 추가(`CR_Camp/CR_BeachCamera` (13, 14.3, −12.5) X 55° = 지점 중심 (13, −2.5)을 거리 17.5에서, `CR_Camp/CR_ForestCamera` (−15, 13.9, −9.25) X 55° = (−15, 0.5)를 거리 17에서). 캠프 클로즈와 같은 각도·비슷한 거리라 구역이 바뀌어도 캐릭터 크기가 거의 같다. 설계안의 거리 21보다 가깝게 잡았다.
+- Lua(`CRGameplayClient.lua`, 최종 contentHash `c8d85d2f…`, 1619행, 노출 변수 43개 순서 변경 없음): `shotConfig`에 beach·forest 추가. `updateZone`을 다시 작성 — 캠프 타원(이중 경계·0.4초 체류)은 유지하고, 캠프 밖에서는 x ≥ 6.5 해변, x ≤ −11 숲(현재 구역은 1m 여유로 유지), 그 사이 오솔길은 현재 구도 유지(캠프에서 바로 나왔을 때만 전경). 떨림 방지는 "방금 떠난 구도로 2.5초 안에 되돌아가는 전환만 보류"로 바꿨다(이전의 5초 2회 억제는 캠프→오솔길→해변처럼 정상 이동도 막아서 교체). 카메라를 못 찾으면 전경으로 대체.
+- **중대 오류와 수정:** 첫 패치 뒤 Play에서 `too many local variables (limit is 200)`로 클라이언트 스크립트가 아예 로드되지 않았다(메인 청크 최상위 지역 변수 한도 초과, `lua.check_syntax`는 이를 잡지 못함). 환경광 변수 6개를 표 `amb` 하나로 묶고, 구역 도우미 2개를 `zoneConfig.inside`/`zoneConfig.region`으로 옮겨 최상위 지역 변수를 약 194개로 줄였다. 재실행에서 정상 로드(`SESSION_READY restored=true`, 랜턴 `on (instant)`), Warning·Error 0. **남은 여유가 6개 정도라 이 파일에 최상위 local을 더 추가하면 같은 오류가 난다** — 새 상태는 기존 표에 필드로 넣는다.
+- 미검증: 해변·숲 구도 전환과 왕복 체감(에디터에서 캐릭터를 순간이동시켜도 클라이언트 캐릭터가 원위치로 돌아가 자동 검증 불가), 실기기.
+- 사용자 확인(2026-11-01): 에디터 Play에서 직접 해변·숲으로 이동해 구도 전환과 거리감이 괜찮다고 확인했다. 실기기·2인은 여전히 미검증.
