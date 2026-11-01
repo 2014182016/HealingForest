@@ -40,19 +40,50 @@ The Lua `assetPath` identifies a source asset, not its execution role. If the sa
 5. After a successful syntax result, call `gameframework.assign_lua_script` with the handed-off `scriptInstanceId` and returned `assetPath`.
 6. Call `gameframework.get_script_object_context` with that instance ID and confirm the expected `scriptKind` and matching `luaScript.assetPath`.
 
+### Exposed variable change preflight
+
+When an edit adds `__EX_VARIABLE__` declarations and Inspector configuration is in scope, complete this preflight before the first source mutation:
+
+1. Identify every affected ScriptObject `scriptInstanceId` from the confirmed handoff. Call `gameframework.get_script_object_context` for each and verify its `luaScript.assetPath` matches the Lua file being changed.
+2. Call `gameframework.get_exposed_variables` with each same `scriptInstanceId`. Record the returned Entity identity and the ordered variables' `key`, `valueType`, `isList`, and `itemType` when list-valued. Keep a separate baseline for every ScriptObject, including when several instances share one Lua asset.
+3. If no target instance is in scope, a source-only edit may proceed. Do not claim that Inspector synchronization is confirmed or configure an exposed value until a ScriptObject is identified and checked.
+
 ### Existing Lua modification
 
 1. Immediately before changing an existing asset, call `gameframework.read_lua_script` again and use its latest `contentHash` as `expectedContentHash`.
 2. Reconfirm that the target is the approved Custom asset. If the returned path or origin does not match the handoff, stop without writing.
 3. If the filename is changing and the source contains `local this = __CREATOR__.new()`, derive the new type name from the filename basename without `.lua` and update the paired `---@type <FileName>: MetaTables` annotation. If the pair or new filename is ambiguous, stop without writing.
-4. Preserve the existing relative order of exposed members in the patch. If the requested change would reorder them, stop unless the user explicitly requested the reorder and the relevant behavior is confirmed.
-5. Prefer `gameframework.patch_lua_script` for a local change. Patches use 1-based inclusive line ranges, must not overlap, and must provide `oldText` that exactly matches the source read for each range, including whitespace, the original CRLF/LF line endings, and any trailing newline.
-6. `gameframework.patch_lua_script` has a strict newline contract: `oldText` must contain the exact trailing line terminator after the selected source block when the source has one. If the selected block ends at EOF without a line terminator, do not invent one. Keep `endLine` at the last content line of the 1-based inclusive range. Preserve the source file's existing LF or CRLF style in both `oldText` and `newText`; Do not trim, remove, or normalize the terminator while constructing a patch. Do not normalize line endings.
-7. Do not use `gameframework.write_lua_script` for a large existing Lua file merely because composing one complete replacement is convenient. Split the change into small, non-overlapping patches ordered from the lowest affected line to the highest, and reread the source and hash before applying them if another operation could have changed the file. This reduces lost-update and large-replacement risk.
-8. Use `gameframework.write_lua_script` only when the complete source must be replaced and the file is safely manageable for a full replacement. It accepts the confirmed `luaScriptPath`, complete source `text`, and latest `expectedContentHash`; it does not rename the asset by itself. If a large file requires many unrelated edits, prefer several guarded patches or an explicitly supported atomic change-set operation when available.
-9. If patch or write reports a stale-hash conflict, reread the source, rebuild the requested patch or complete source including the filename-coupled annotation, and retry once. If the retry conflicts, stop without forcing the write.
-10. After a successful patch or write, call `gameframework.read_lua_script` and verify the returned source has the new `this` annotation when applicable, the returned `assetPath` is the confirmed target, and the new hash and line count are present.
-11. Run `lua.check_syntax` against the changed project-relative path. Confirm `status: "success"`, `isValid: true`, and the same path before reporting completion. A syntax failure stops the workflow; automatic rollback is not attempted.
+4. Preserve the existing relative order of exposed members in the patch. If the requested change reorders them, stop unless the user explicitly requested the reorder and the relevant behavior is confirmed.
+5. Prefer `gameframework.patch_lua_script` for a local change. Its ranges are 1-based and inclusive, refer to the original source, and must not overlap. Complete the preflight below before each patch call.
+6. Do not use `gameframework.write_lua_script` for a large existing Lua file merely because composing one complete replacement is convenient. Split the change into small, non-overlapping patches ordered from the lowest affected line to the highest, and reread the source and hash before applying them if another operation could have changed the file. This reduces lost-update and large-replacement risk.
+7. Use `gameframework.write_lua_script` only when the complete source must be replaced and the file is safely manageable for a full replacement. It accepts the confirmed `luaScriptPath`, complete source `text`, and latest `expectedContentHash`; it does not rename the asset by itself. If a large file requires many unrelated edits, prefer several guarded patches or an explicitly supported atomic change-set operation when available.
+8. If `gameframework.write_lua_script` reports a stale-hash conflict, reread the source, rebuild the complete source including the filename-coupled annotation, and retry once. If the retry conflicts, stop without forcing the write. For a patch conflict, follow `Patch result decisions` below.
+9. After a successful patch or write, call `gameframework.read_lua_script` and verify the intended source change, any new `this` annotation, and the confirmed `assetPath`. For a patch, also confirm the read-back `contentHash` matches the returned hash and that `appliedPatches` matches the submitted patch count.
+10. Run `lua.check_syntax` against the changed project-relative path. Confirm `status: "success"`, `isValid: true`, and the same path before reporting completion. A syntax failure stops the workflow; automatic rollback is not attempted.
+
+#### Patch call preflight
+
+This is a caller-side checklist for constructing `gameframework.patch_lua_script` arguments. It does not describe a separate MCP preview or dry-run capability.
+
+| Check | Pass condition |
+| --- | --- |
+| Target | The latest `gameframework.read_lua_script` result has an `assetPath` matching both the approved Custom asset and `luaScriptPath`. Stop if the path or origin is not confirmed. |
+| Conflict guard | Set `expectedContentHash` to the `contentHash` from that same latest read. If another operation may have changed the source since the read, reread it and rebuild the patch. |
+| Ranges | Every `startLine` and `endLine` is a valid 1-based inclusive range in the original source, ending on the last content line selected. The patch list is non-empty and its ranges do not overlap. |
+| Original text | Each `oldText` exactly matches the source range, including whitespace and the original LF/CRLF terminators and trailing newline when present. Do not add a newline when the selected source ends at EOF without one. |
+| Replacement text | Each `newText` preserves the file's LF or CRLF style and does not normalize line endings or reorder existing exposed members unless explicitly requested and confirmed. |
+
+The live schema permits an empty `oldText`; use it only when the intended range and insertion are valid under the current tool contract. Do not infer additional patch or preview behavior from that allowance.
+
+#### Patch result decisions
+
+| Result | Next action |
+| --- | --- |
+| Successful response | Confirm `assetPath` matches the target and `appliedPatches` equals the number submitted. Follow the read-back and syntax checks above; compare the read-back `contentHash` with the returned hash and verify the intended source text. |
+| Explicit stale-hash conflict | Reread the latest source, re-confirm the approved Custom target and original request, then rebuild the ranges, `oldText`, `newText`, and `expectedContentHash`. Retry once. If the retry conflicts or the patch cannot be rebuilt safely, stop without forcing the write. |
+| Timeout, cancellation, or lost response | Follow `Unknown Lua mutation outcome`: look up the execution and read back the source to determine whether the patch took effect. Do not call the mutation again while its execution is active. If the desired change is already present, continue with success verification; retry only when the postcondition is absent and every existing retry condition is met. |
+| Other failure | Preserve any returned `failureStage`, `completedStages`, `changeState`, `recovery`, and `rollbackStatus`, then reconcile the actual source. Do not assume it was a hash conflict or retry from the old arguments. |
+| Source changed but syntax check failed | Report the source mutation and syntax failure separately, then stop follow-up Lua operations. Do not claim an automatic rollback. |
 
 ### Server/Client RPC signature verification
 
@@ -68,7 +99,7 @@ When a request depends on a network call, verify the source signature and the do
 
 For `CallServer`, pair the Client sender call with the Server receiver marker/handler. For `CallOwner`, pair the Server sender call with the owner-side Client receiver marker/handler. Treat a missing pair, mismatched marker, target, function, or argument contract as a verification gap. Do not use `lua.check_syntax` alone as RPC signature or route verification.
 
-Report the pair as a trace without changing source by default:
+Report the pair as a trace without changing the source by default:
 
 ```markdown
 ### RPC trace pair
@@ -86,18 +117,29 @@ Insert diagnostic logs only when the user explicitly requests a source mutation 
 
 Apply this procedure when a Lua source edit adds one or more `__EX_VARIABLE__` declarations:
 
-1. Complete the source read-back and `lua.check_syntax` gate before checking Inspector exposure. Keep the confirmed ScriptObject `instanceId` from the handoff; do not discover another target by name.
-2. Treat the first `gameframework.get_exposed_variables` result after the MCP source mutation as potentially stale. Expose synchronization runs through `EditorApplication.delayCall`, so wait according to the bounded workflow policy and query the same ScriptObject again.
-3. Compare the refreshed `variables` result with the source-observed declarations. Confirm every new variable key, item type, value evidence, and the relative order of existing and new exposed members before configuring a value.
-4. Verify the same re-query procedure while the Editor is inactive or unfocused when that state is available for the workflow. Do not infer that delayed processing stopped or completed from window focus alone; use the returned Editor evidence. If progress cannot be observed, report the synchronization state as `unconfirmed`.
-5. There is no dedicated expose-refresh MCP tool in the current contract. Do not invent an `editor.execute_menu_item` path or perform an unrelated refresh mutation. Use safe bounded re-reads only; if the new variable is still absent after the recovery window, stop without rewriting the source or applying a guessed exposed value.
+1. Complete `Exposed variable change preflight` before the source mutation for every target ScriptObject whose Inspector values are in scope.
+2. After the source mutation, call `gameframework.read_lua_script` and confirm the intended declarations and target `assetPath`. Then run `lua.check_syntax`; continue only when `status: "success"`, `isValid: true`, and the returned path matches.
+3. Immediately call `gameframework.get_exposed_variables` using each baseline `scriptInstanceId`. Verify `entity.instanceId` and the available Scene/Entity identity against that baseline. If the instance changed, disappeared, or refers to a different target, stop and re-resolve the target before any value mutation.
+4. The result is synchronized only when every expected new key appears exactly once, its `isList` state and applicable type match the source declaration, and every baseline key still appears exactly once in its original relative order. Compare scalar `valueType` through an authoritative Lua expose type mapping; for lists compare `itemType` with the declared item type. Do not compare Lua tokens and CLR type names as raw strings. A null or unsupported type, duplicate or missing key, changed existing type/list shape, or reordered baseline keys leaves synchronization unconfirmed. Existing Inspector values are observations; the Lua default does not have to equal a saved Inspector value.
+5. Use the first post-edit result when it passes all checks. Only when a new key is absent, wait before querying the same instance again. Use one immediate read followed by at most three retries after 0.5, 1, and 2 seconds. This caps the wait at 3.5 seconds while allowing deferred Editor import/synchronization work to run. Do not issue rapid repeated reads or infer readiness from Editor window focus. A visible type, order, or identity mismatch is a stop condition.
+6. If a new key remains absent after the bounded schedule, report `동기화 미확인`, stop value configuration, and do not rewrite the Lua source or guess a value. Report source mutation, syntax validation, expose synchronization, and value configuration as separate outcomes. No dedicated expose-refresh MCP tool exists; do not invent an `editor.execute_menu_item` path or perform unrelated refresh mutations.
+7. After synchronization passes, use `gameframework.set_exposed_variable` only for a confirmed scalar and a typed envelope matching its verified type. For a list, follow `ScriptObject exposed values` and use `gameframework.edit_exposed_list`. Re-query the same instance after a successful value change and verify the requested value.
+
+| Situation | Next action |
+| --- | --- |
+| First result contains all new keys with matching identity, type, and baseline order | Continue immediately to value configuration. |
+| First result lacks a new key, then a later bounded retry matches | Continue using the matching result. |
+| A new key remains absent after all retries | Report `동기화 미확인`; do not set a value or rewrite source. |
+| A new key is present but its type, list shape, or baseline order differs | Stop and report the mismatch; do not set a value. |
+| ScriptObject identity changes or its instance ID is no longer valid | Re-resolve the instance and source binding before continuing. |
+| A new declaration is list-valued | Use the list workflow; do not call `gameframework.set_exposed_variable`. |
 
 ### ScriptObject exposed values
 
 Use this workflow for Inspector-exposed values on a Scene ScriptObject Entity. It changes ScriptObject state, not Lua source text, so Lua source hash and syntax validation rules apply only when the same request also edits the `.lua` asset.
 
 1. Use the `zammy-entity-inspection` Skill to confirm the target ScriptObject Entity `instanceId` and Scene context.
-2. Call `gameframework.get_exposed_variables` with exactly that `instanceId`. If the preceding Lua source edit added `__EX_VARIABLE__`, complete `Expose declaration synchronization` before treating the result as current. Treat the confirmed `entity` descriptor and `variables` as the current identity, key, item type, and value evidence.
+2. Call `gameframework.get_exposed_variables` with exactly that `instanceId`. If the preceding Lua source edit added `__EX_VARIABLE__`, complete `Expose declaration synchronization` before calling a setter. Treat the confirmed `entity` descriptor and `variables` as the current identity, key, type, item type, and value evidence.
 3. For a non-list variable, call `gameframework.set_exposed_variable` with the confirmed `instanceId`, non-empty `variableKey`, and one typed `value` envelope. The envelope may use only the live schema's applicable `boolValue`, `integerValue`, `numberValue`, `stringValue`, `vectorValue`, `colorValue`, `objectInstanceId`, `assetPath`, or `isNull` field.
 4. For a list-valued variable, call `gameframework.edit_exposed_list` with the confirmed `instanceId`, `variableKey`, and one operation from `add`, `insert`, `remove`, `move`, or `set`. Use zero-based `index`, `fromIndex`, and `toIndex` only for the operation that requires them. `add` and `insert` may omit `value` to use the item type default; `set` and inserted explicit values must match the inspected item type.
 5. Require the mutation result's `entity`, `operation` or `variable`, and value evidence to match the requested target. Call `gameframework.get_exposed_variables` again and verify the changed variable or list element. Do not use a stale pre-synchronization result as read-back evidence.
@@ -113,7 +155,7 @@ Use this workflow for Inspector-exposed values on a Scene ScriptObject Entity. I
 
 ## Unknown Lua mutation outcome
 
-If a create, patch, write, delete, assign, or exposed-value mutation times out, is cancelled, or loses its connection, query `editor.get_tool_execution` by `toolCallId`, or use `editor.list_tool_executions` with the exact tool name and call start time when the ID is unavailable. Do not repeat the mutation while `Running` or `CancelRequested`.
+If a creation, patch, write, delete, assign, or exposed-value mutation times out, is canceled, or loses its connection, query `editor.get_tool_execution` by `toolCallId`, or use `editor.list_tool_executions` with the exact tool name and call start time when the ID is unavailable. Do not repeat the mutation while `Running` or `CancelRequested`.
 
 After the execution has ended, re-read the current Lua source, content hash, ScriptObject binding, and exposed values that belong to the requested operation. Treat `Succeeded` as requiring this read-back; for `Failed`, `Cancelled`, `TimedOut`, or `Interrupted`, preserve provider `recovery` and verify residual source or binding state before deciding anything further. Never reuse a stale `instanceId` after an Editor reload.
 

@@ -14,7 +14,7 @@ description: "Route multi-domain ZammySmith GameFramework work to the smallest o
 
 1. Load this router only when the request spans two or more GameFramework domains.
 2. Read `references/routing-matrix.md` and select the smallest matching ordered workflow.
-3. Confirm the target, requested scope, and required domain handoffs before any child Skill starts.
+3. Confirm the target description, requested scope, and required domain handoffs. A child inspection Skill may begin read-only discovery before session-scoped IDs are known; confirm the IDs needed by each operation before mutation.
 
 ## Routing boundaries
 
@@ -23,15 +23,15 @@ description: "Route multi-domain ZammySmith GameFramework work to the smallest o
 - For AssetBox or Palette work, classify the target as a catalog item, Project asset, or Scene instance before selecting a child route.
 - Use the routing matrix for route-specific preconditions such as Lua asset origin, exposed-member order, UI target scope, and AssetBox-to-Scene handoffs.
 - Request Docs research only when an API, event, service, error cause, or workflow prerequisite is unknown or requires documentary evidence.
-- Stop and ask the user to clarify when the target, domain, scope, or required child Skill is ambiguous or unavailable. Do not inspect or mutate an ambiguous target.
+- Allow a child inspection Skill to discover a target read-only when the request provides a clear target description or search scope. Stop before mutation when candidate identity remains ambiguous or the required domain is unavailable.
 
 ## Routing workflow
 
 1. Confirm the user's intent and identify every domain involved.
 2. Select and order the child Skills from the routing matrix.
-3. Produce the Markdown handoff below before delegating work.
+3. Produce the Markdown handoff below before delegating work. Mark unresolved identifiers with the discovery step that can establish them instead of treating all IDs as preconditions for inspection.
 4. Let each child Skill perform its own `inspect → mutate → read back → validate` workflow within the approved scope.
-5. Add the playtest/debugging Skill after a workflow changes runtime or serialized project state.
+5. Add the playtest/debugging Skill for runtime verification only when the user explicitly requests runtime evidence. A request to author or change behavior alone does not authorize starting Test Play. Read-only state inspection may be routed separately and does not authorize a Play Mode mutation.
 
 ## Handoff format
 
@@ -45,12 +45,22 @@ Return this checklist to each child Skill. Keep unknown values unchecked and sto
 - [ ] Selected Skills and order: <ordered Skill list>
 - [ ] Required MCP aliases: Docs `zammy_docs`; Editor `zammy_editor`
 - [ ] Execution evidence: `toolCallId`, execution state, `outcomeKnown`, Recovery, remaining-artifact verification, and unresolved stop reason
-- [ ] Confirmed target identifiers: `instanceId`, `parentInstanceId`, `scriptInstanceId`, `assetPath`, `contentHash`, `componentInstanceId`, `propertyPath`, `scenePath`, `hierarchyPath`
+- [ ] Target description and discovery scope: <user-provided identity or bounded search scope>
+- [ ] Discovery status: <not started | candidates found | target confirmed | ambiguous; evidence>
+- [ ] Confirmed identifiers needed by the next operation: <only applicable IDs and paths>
+- [ ] Unresolved identifiers and discovery owner: <value, responsible Skill/step, or not applicable>
 - [ ] Lua asset origin and Custom-copy decision: <custom | official/package | unknown; required result or stop reason>
 - [ ] Existing exposed member order: <preserve | not applicable | unknown; evidence or stop reason>
 - [ ] UI target scope: <active-scene instance | Prefab target | unknown; current route accepts only active-scene instance>
 - [ ] Docs research decision: <required | not required; reason and evidence>
 - [ ] Allowed mutation scope: <explicit scope>
+- [ ] Runtime verification: <requested | not requested; user request or acceptance criterion>
+- [ ] Test Play start authorized: <yes | no; basis>
+- [ ] Runtime verification targets (only when requested):
+  - Behavior: <observable behavior to check>
+  - Expected result: <request or acceptance criterion>
+  - Check method: <requested or evidence-supported method | unresolved>
+  - Preconditions: <required Scene/runtime state | none | unresolved>
 - [ ] Required read-back and validation: <child Skill checks>
 - [ ] Stop conditions or user confirmations: <conditions>
 ```

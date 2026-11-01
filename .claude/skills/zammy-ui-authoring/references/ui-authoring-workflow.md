@@ -140,9 +140,9 @@ For UI-owned create, move, and transform operations:
 
 If read-back fails, the active scene is unsaved, `scene.save` reports `saved: false`, or the final dirty state remains dirty, do not claim that the UI-owned operation is fully saved. Do not repeat a Component Skill save unless that Skill reports its own failure and the user explicitly requests recovery.
 
-## Playtest handoff
+## Optional runtime verification handoff
 
-Before reporting final completion, hand off to the `zammy-playtest-debugging` Skill with:
+When the user explicitly requests runtime verification of the UI change, hand off to the `zammy-playtest-debugging` Skill with:
 
 - created control `instanceId` and `controlType`;
 - resolved parent ID and hierarchy path;
@@ -151,7 +151,9 @@ Before reporting final completion, hand off to the `zammy-playtest-debugging` Sk
 - active scene save result and final dirty state;
 - any unresolved limitation or skipped optional configuration.
 
-The Playtest Skill owns `editor.get_play_state` and `console.get_logs`. This Skill does not call those tools directly and does not report final success without the Playtest/Console verification result. If Playtest is unavailable, stop at the saved editor-state handoff and report that the result is intermediate.
+The Playtest Skill owns `editor.get_play_state` and `console.get_logs`. This Skill does not call those tools directly. If runtime verification was not requested, UI read-back and required save evidence complete the UI authoring workflow; report editor-state completion without claiming runtime behavior was verified. Do not start Test Play or require Console evidence for an authoring-only request.
+
+If runtime verification was requested but Playtest is unavailable or incomplete, report the UI editor-state result separately and mark the requested runtime criterion `unverified`.
 
 ## Stop conditions
 
@@ -164,4 +166,4 @@ Stop before mutation or final success when any of the following occurs:
 - a component or property ID/path/type is ambiguous or guessed;
 - the active scene cannot be saved, saving fails, or the final dirty state remains dirty;
 - Component authoring is unavailable for requested property/reference work;
-- Playtest/Console verification is unavailable or has not completed.
+- Playtest/Console verification requested by the user is unavailable or has not completed.

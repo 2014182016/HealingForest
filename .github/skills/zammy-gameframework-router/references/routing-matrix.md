@@ -1,6 +1,6 @@
 # GameFramework routing matrix
 
-This document is the Router's canonical routing contract for composite requests. If a combination is not listed, stop and ask the user for clarification until the required domains and order are confirmed.
+This document is the Router's canonical routing contract for composite requests. Include only Skills required by the requested changes. If a combination is not listed, stop and ask the user for clarification until the required domains and order are confirmed.
 
 ## Direct selection
 
@@ -24,17 +24,25 @@ For a single-domain request, select the corresponding Skill directly without usi
 
 Invoke child Skills from left to right in the order shown in each row. Add `zammy-docs-research` at the beginning only when documentary evidence is required.
 
-| Composite task | Skill order |
+| Composite task | Required ordered Skills |
 | --- | --- |
-| Lua + Entity + Component | `zammy-entity-inspection` → `zammy-entity-authoring` → `zammy-lua-scripting` → `zammy-component-authoring` → `zammy-playtest-debugging` |
-| Lua + UI + Component | `zammy-entity-inspection` → `zammy-lua-scripting` → `zammy-ui-authoring` → `zammy-component-authoring` → `zammy-playtest-debugging` |
-| Lua + Entity + UI + Component | `zammy-entity-inspection` → `zammy-entity-authoring` → `zammy-lua-scripting` → `zammy-ui-authoring` → `zammy-component-authoring` → `zammy-playtest-debugging` |
-| UI + Component | `zammy-entity-inspection` → `zammy-ui-authoring` → `zammy-component-authoring` → `zammy-playtest-debugging` |
-| Scene changes | `zammy-entity-inspection` → `zammy-entity-authoring` → `zammy-component-authoring` → `zammy-playtest-debugging` |
-| Prefab placement/removal with runtime verification | `zammy-entity-inspection` → `zammy-entity-authoring` → `zammy-playtest-debugging` |
+| Lua behavior change on an existing UI | If the Lua asset path is known and no Scene or ScriptObject binding inspection is needed, select `zammy-lua-scripting` directly. Otherwise: `zammy-entity-inspection` → `zammy-lua-scripting`. |
+| Lua + Entity + Component authoring | `zammy-entity-inspection` → `zammy-entity-authoring` → `zammy-lua-scripting` → `zammy-component-authoring` |
+| Lua + UI control creation or layout | `zammy-entity-inspection` → `zammy-lua-scripting` → `zammy-ui-authoring`; add `zammy-component-authoring` only when serialized Component configuration is requested. |
+| Lua + Entity + UI control/layout + Component | `zammy-entity-inspection` → `zammy-entity-authoring` → `zammy-lua-scripting` → `zammy-ui-authoring` → `zammy-component-authoring`; include each authoring Skill only for its requested change. |
+| UI + Component | `zammy-entity-inspection` → `zammy-ui-authoring` → `zammy-component-authoring` |
+| Scene changes | `zammy-entity-inspection` → `zammy-entity-authoring`; add `zammy-component-authoring` only for serialized Component changes. |
+| Prefab placement/removal | `zammy-entity-inspection` → `zammy-entity-authoring` |
 | AssetBox import followed by Scene placement | `zammy-asset-management` → `zammy-entity-inspection` → `zammy-entity-authoring` |
-| Asset import, Scene placement, and runtime verification | `zammy-asset-management` → `zammy-entity-inspection` → `zammy-entity-authoring` → `zammy-playtest-debugging` |
-| Settings/Input changes | `zammy-settings-authoring` → `zammy-playtest-debugging` |
+| Settings/Input changes | `zammy-settings-authoring` |
+
+## Optional runtime verification
+
+- Append `zammy-playtest-debugging` after the authoring Skills only when the user explicitly requests runtime verification or an acceptance criterion explicitly requires runtime evidence. A change that may affect runtime does not by itself authorize Test Play.
+- When runtime verification is requested, fill the `Runtime verification targets` fields in `zammy-gameframework-router/SKILL.md` from the user's request or explicit acceptance criteria: behavior, expected result, check method, and required preconditions. Leave unsupported or unknown methods unresolved; do not invent a test procedure.
+- Use `zammy-playtest-debugging` directly for a read-only play-state or Console request when applicable. Read-only inspection does not authorize `editor.play`, `editor.play_test`, `editor.pause`, or `editor.stop`.
+- If the request only asks to create or edit an asset, Entity, Component, UI, or setting, complete the domain Skill's read-back and required save evidence without starting Test Play. Report runtime behavior as unverified when it was not requested or observed.
+- Preserve an existing Play Mode session. Follow the Playtest Skill's explicit authorization and state preconditions before any Play Mode mutation.
 
 ## Optional research and confirmation
 
@@ -44,8 +52,10 @@ Invoke child Skills from left to right in the order shown in each row. Add `zamm
 - For existing ScriptObjects, preserve the relative order of exposed members. Stop when the order or its preservation cannot be confirmed from authoritative evidence.
 - For UI routes, confirm that the target is an active-scene instance. Prefab asset, Prefab instance, and Prefab apply/override requests are outside the current route contract and must stop before mutation.
 - For generic Editor menu operations, delegate the exact requested menu path to `zammy-editor-operations`; do not substitute a guessed domain tool or call the menu tool from the Router.
-- For prefab placement/removal, use the Entity authoring route. Add Playtest only when runtime verification is requested or required by the handoff.
-- Do not begin inspection or mutation until every required target value is confirmed, including the instance, parent, script instance when applicable, asset path, content hash, component instance, property path, scene path, hierarchy path, and target scope.
+- For prefab placement/removal, use the Entity authoring route. Add Playtest only under `Optional runtime verification`.
+- Read-only discovery may begin from a confirmed target description, current selection, or bounded search scope before an `instanceId` is known. Do not infer identity from a guessed name or path.
+- Resolve and confirm each required value at the stage that provides authoritative evidence: Entity identity and context during inspection, Lua `assetPath` and `contentHash` when reading its source, and Component/property identifiers from current Component inspection. Require the values used by a mutation to be confirmed immediately before that mutation; do not require unrelated IDs in advance.
+- If discovery returns multiple candidates, the Editor session changed, a session-scoped ID is stale, or an operation-required value remains unresolved, stop before the dependent read or mutation and rediscover or ask the user.
 - If the save scope or dirty state is unclear, stop the domain Skill's changes and ask the user for confirmation.
 - If a child Skill is unavailable or the request combination does not match the table, do not invent an MCP call order.
 
@@ -58,4 +68,4 @@ Each child Skill carries the previous step's results into the next handoff.
 3. The inspection Skill confirms the target identifiers.
 4. The authoring Skill makes changes within the handoff's allowed scope.
 5. The authoring Skill records the read-back and validation results.
-6. Finally, the playtest/debugging Skill verifies the runtime state.
+6. If runtime verification was requested, the playtest/debugging Skill verifies the requested runtime state. Otherwise the authoring Skill's read-back and required save evidence conclude the workflow; do not infer runtime success.
