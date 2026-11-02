@@ -49,6 +49,15 @@ this.Herb2Display=__EX_VARIABLE__.worldEntity()
 this.Herb3Display=__EX_VARIABLE__.worldEntity()
 -- "처음부터" button (CR_Reset): start over from day 1 after a confirmation.
 this.ResetButton=__EX_VARIABLE__.component.button()
+-- Stage 1 remainder sounds (17 3.2): CR_SfxChop copies, each with its own clip and pitch.
+this.SfxWarning=__EX_VARIABLE__.worldEntity()
+this.SfxWash=__EX_VARIABLE__.worldEntity()
+this.SfxSizzle=__EX_VARIABLE__.worldEntity()
+this.SfxPop=__EX_VARIABLE__.worldEntity()
+this.SfxSlice=__EX_VARIABLE__.worldEntity()
+this.SfxPick=__EX_VARIABLE__.worldEntity()
+-- Soup pot in the world (rattles while foam waits) and each wild node's home transform / empty look.
+local potFx,nodeLook={},{}
 local modal,flowTarget,lastWorkId,resultId,discardReturn,harvestGateReason
 local mix={Fish=0,Herb=0,Clam=0}
 local state,json,input,camera,nameplatePolicy,ambientPrevious,ambientPeriod
@@ -88,8 +97,12 @@ local graphics,arts,worlds,sounds,soundAt={},{},{},{},{}
 -- they mirror the Scene markers CR_ZoneCampInner/Outer. The server keeps its own rule (ZoneManager, L-5).
 -- 2nd-stage shots (user request 2026-11-01): beach and forest use the same 55° / ~17 m framing as the camp, so the
 -- character keeps its size between areas. The overview is left for the paths between areas and the day-start cue.
-local shotConfig={active=60,idle=30,names={"CR_CampCamera","CR_CloseCamera","CR_OpenCamera","CR_RestCamera","CR_BeachCamera","CR_ForestCamera"},overview="CR_CampCamera",camp="CR_CloseCamera",beach="CR_BeachCamera",forest="CR_ForestCamera"}
-local zoneConfig={cx=-5,cz=3,innerX=9.5,innerZ=7,outerX=11,outerZ=8.5,exitDwell=.4,repeatWindow=2.5,beachX=6.5,forestX=-11,regionMargin=1}
+-- follow (user request 2026-11-02): PlayerCamera priority between idle and active. It keeps the character centred;
+-- zone shots stay idle and only time-of-day cue shots (active) take over for a moment.
+local shotConfig={active=60,idle=30,follow=45,names={"CR_CampCamera","CR_CloseCamera","CR_OpenCamera","CR_RestCamera","CR_BeachCamera","CR_ForestCamera"},overview="CR_CampCamera",camp="CR_CloseCamera",beach="CR_BeachCamera",forest="CR_ForestCamera"}
+-- Concept-01 framing (45 deg, FOV 35, camera x 0.5) shows about x -9..9 mid-camp, so the camp ellipse is narrower and centred 1.5 m east.
+-- The beach was pulled 6 m toward the camp (sand from x 4, water from x 10) so the sea shows in the camp shot.
+local zoneConfig={cx=-3.5,cz=3,innerX=7.5,innerZ=7,outerX=9,outerZ=8.5,exitDwell=.4,repeatWindow=2.5,beachX=5,forestX=-11,regionMargin=1}
 local shots,currentShot,pendingShot={},nil,nil
 local zoneInside,zoneExitSince,zoneRegion,lastShotChange=nil,nil,nil,nil
 local applyShot,updateZone,periodCue,updateSceneCue
@@ -594,17 +607,33 @@ function this.Snapshot(payload,resultPayload)
             local oldGrill=previous.stations.Grill.itemId and previous.items[previous.stations.Grill.itemId]
             local newGrill=s.stations.Grill.itemId and s.items[s.stations.Grill.itemId]
             if oldGrill and newGrill and oldGrill.id==newGrill.id and oldGrill.face~=newGrill.face then fx.flipAt=elapsed end
+            -- 1-A remainder: the face on the fire sizzles once when it turns ready and the warning rings once at h>=90.
+            if oldGrill and newGrill and oldGrill.id==newGrill.id and oldGrill.face==newGrill.face and newGrill.heating and oldGrill.heat and newGrill.heat then
+                local ready,_,warn=grillLimits();local f=newGrill.face or 1;local a,b=oldGrill.heat[f] or 0,newGrill.heat[f] or 0
+                if a<ready and b>=ready then fx.readyAt=elapsed;sound("Sizzle",.8) end
+                if a<warn and b>=warn then sound("Warning",.7) end
+            end
             -- Every judged cut (the last one too, after the work is released) chops once.
             local cutId=p and (p.workId or lastWorkId)
             if cutId then
                 local old,new=previous.items[cutId],s.items[cutId]
-                if old and new and old.cut and new.cut and (new.cut.judged or 0)>(old.cut.judged or 0) then fx.cutAt=elapsed;fx.cutScore=new.cut.lastScore;sound("Chop",.7) end
+                if old and new and old.cut and new.cut and (new.cut.judged or 0)>(old.cut.judged or 0) then
+                    -- Each cut sounds different on the board: head chop, belly slice, a tweezer pick per bone.
+                    local step=old.cut.step or 1
+                    fx.cutAt=elapsed;fx.cutScore=new.cut.lastScore;sound(step==1 and "Chop" or (step==2 and "Slice" or "Pick"),step==1 and .7 or .8)
+                end
+                -- Wash: a squeak each time the one stroke covers another dirt mark.
+                if old and new and type(old.dirt)=="table" and type(new.dirt)=="table" then
+                    local before,after=0,0
+                    for i=1,math.max(#old.dirt,#new.dirt) do if (old.dirt[i] or 0)>=1 then before=before+1 end;if (new.dirt[i] or 0)>=1 then after=after+1 end end
+                    if after>before then sound("Wash",.75) end
+                end
             end
             -- Foam rising on the pot sounds once wherever the player is; each finished round shows a short word.
             local oldPot=previous.stations.Soup and previous.stations.Soup.itemId and previous.items[previous.stations.Soup.itemId]
             local newPot=s.stations.Soup and s.stations.Soup.itemId and s.items[s.stations.Soup.itemId]
             if oldPot and newPot and oldPot.id==newPot.id and oldPot.soup and newPot.soup then
-                if newPot.soup.phase=="Boil" and oldPot.soup.phase~="Boil" then fx.boilAt=elapsed;sound("Boil",.8) end
+                if newPot.soup.phase=="Boil" and oldPot.soup.phase~="Boil" then fx.boilAt=elapsed;fx.boilNext=elapsed+1.3;sound("Boil",.8) end
                 if (newPot.soup.round or 1)>(oldPot.soup.round or 1) then fx.soupAt=elapsed;fx.soupScore=newPot.soup.lastScore end
             end
         end
@@ -811,9 +840,25 @@ local function render()
     txt(this.ActionNoticeText,status or "")
     if pendingFlow then this.FlowPrimary.interactable=false end
     if this.Customer then this.Customer:SetActive(false) end
-    -- Node visuals: herb bushes and clam beds disappear once emptied; the fish shallows stay invisible anchors.
+    -- Node visuals (17 5.7.2): an emptied herb bush bends over and an emptied clam bed sinks flat instead of vanishing;
+    -- regrowth stands it back up. The fish shallows stay invisible anchors.
     for key,ref in pairs({Fish1=this.FishDisplay,Fish2=this.Fish2Display,Herb1=this.HerbDisplay,Herb2=this.Herb2Display,Herb3=this.Herb3Display,Clam1=this.ClamDisplay,Clam2=this.Clam2Display,Clam3=this.Clam3Display}) do
-        local st=state.stations[key];ref:SetActive(nodeKind(key)~="Fish" and st~=nil and st.remaining>0)
+        local st=state.stations[key];local kind=nodeKind(key)
+        ref:SetActive(kind~="Fish" and st~=nil)
+        if kind and kind~="Fish" then
+            local look=nodeLook[key]
+            if not look then look={p=ref.localPosition,r=ref.localEulerAngles,s=ref.localScale};nodeLook[key]=look end
+            local empty=st.remaining<=0
+            if look.empty~=empty then
+                look.empty=empty;local p,r,s=look.p,look.r,look.s
+                if not empty then ref.localPosition=p;ref.localEulerAngles=r;ref.localScale=s
+                elseif kind=="Herb" then
+                    ref.localPosition=sg.Vector3.New(p.x,p.y-.05,p.z);ref.localEulerAngles=sg.Vector3.New(r.x+58,r.y,r.z+12);ref.localScale=sg.Vector3.New(s.x*.9,s.y*.55,s.z*.9)
+                else
+                    ref.localPosition=sg.Vector3.New(p.x,p.y-.04,p.z);ref.localScale=sg.Vector3.New(s.x*.85,s.y*.3,s.z*.85)
+                end
+            end
+        end
     end
     local guests={}
     for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.customerState~="Queued" and o.customerState~="Exited" then guests[#guests+1]=o end end
@@ -1162,7 +1207,7 @@ local function updateCloseup(dt)
         local sand=f.sand or 0;local step=f.step or (sand>=1 and "Pop" or "Bubble")
         if clamView.task~=p.taskId or not clamView.dip then clamView={task=p.taskId,step=step,dip=f.dip or 0,popAt=-10,dipAt=-10} end
         if step~=clamView.step then
-            if step=="Pop" then clamView.popAt=elapsed;sound("Chop",.6) end
+            if step=="Pop" then clamView.popAt=elapsed;sound("Pop",.85) end
             clamView.step=step
         end
         if (f.dip or 0)>clamView.dip then clamView.dipAt=elapsed end;clamView.dip=f.dip or 0
@@ -1215,6 +1260,7 @@ local function updateCloseup(dt)
         if panelImage and source then panelImage.texture=source.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(1,1,1,1) end
         visible("CR_FoodArt",false);visible("CR_FxEmbers",false);visible("CR_FxGrill",false);visible("CR_FxSpoon",false);visible("CR_FxSpatula",false)
         for i=1,2 do visible("CR_FxSteam"..i,false) end
+        visible("CR_StirRing",false)
         local compact=modal~="Ready" and modal~="Prepared" and modal~="Materials"
         visible("CR_HerbTitle",true);pose("CR_HerbTitle",55,compact and 298 or 283,840,compact and 82 or 112)
         if captionEntity then captionEntity.anchoredPosition=sg.Vector2.New(55,compact and 298 or 283);captionEntity.sizeDelta=sg.Vector2.New(815,compact and 70 or 100) end
@@ -1284,6 +1330,23 @@ local function updateCloseup(dt)
             local aiming=g.id~=nil and not g.fired
             visible("CR_PointerMark",aiming);if aiming then pose("CR_PointerMark",g.x,g.y,10,10) end
             for i=1,2 do pose("CR_HeatTrack"..i,(i==1 and -145 or 145),-240,250,18) end
+            -- 1-A remainder: a ready ring around the fish from h>=60 (green in the perfect band, amber after it), and smoke
+            -- that turns grey from h>=90 and near black once burnt. Reuses the soup ring and the steam sprites.
+            local ready,_,warn=grillLimits();local h=w.heat[w.face or 1] or 0
+            local ringOn=h>=ready and h<warn;visible("CR_StirRing",ringOn)
+            if ringOn then
+                local popT=math.max(0,1-(elapsed-(fx.readyAt or -10))/.4);local breathe=.5+.5*math.sin(elapsed*2*math.pi*.8)
+                pose("CR_StirRing",0,12,(720+40*breathe)*(1+.18*popT),(420+24*breathe)*(1+.18*popT))
+                if h<=perfect then tint("CR_StirRing",.55,1,.55,.45+.2*breathe+.3*popT) else tint("CR_StirRing",1,.78,.35,.5+.2*breathe) end
+            end
+            for i=1,2 do
+                local name="CR_FxSteam"..i;local period=h>=warn and 1.1 or 1.8;local t=((elapsed+i*.7)%period)/period;local size=h>=warn and 1.5 or 1
+                visible(name,h>=ready*.5)
+                pose(name,(i==1 and -110 or 120)+math.sin(elapsed*1.6+i)*16,60+t*170,(80+t*50)*size,(110+t*70)*size,math.sin(elapsed+i)*8)
+                if h>=burnt then tint(name,.18,.16,.15,math.sin(t*math.pi)*.85)
+                elseif h>=warn then tint(name,.42,.39,.37,math.sin(t*math.pi)*.75)
+                else tint(name,1,1,1,math.sin(t*math.pi)*.5) end
+            end
             txt(this.PanelText,"<b>2 / 3  생선 굽기</b> · "..grillLine(w).."\n<size=21>"..grillGuide(w,g).."</size>")
         elseif mode=="Wash" then
             -- Marks still dirty shimmer gently (0.8 Hz, never blink) so the one stroke can aim for them.
@@ -1383,9 +1446,10 @@ function this.OnStart()
     campCamera=this.serviceApi.cameraService:FindCameraController("CR_CampCamera")
     if workCamera then workCamera.priority=-20 end
     for _,name in ipairs(shotConfig.names) do shots[name]=this.serviceApi.cameraService:FindCameraController(name) end
-    -- Start on the camp shot: the spawn point (CR_PlayerSpawn) is inside the camp, so the first zone check keeps this
-    -- shot and no 0.6 s overview-to-camp blend plays at spawn (user report 2026-11-01: shaking at start).
-    if not applyShot(shotConfig.camp) and campCamera then campCamera.priority=shotConfig.active end
+    -- Follow mode starts with every fixed shot idle so the player camera is live from the first frame.
+    -- Without it, start on the camp shot (spawn is inside the camp, so no overview-to-camp blend at spawn).
+    if shotConfig.follow then for _,controller in pairs(shots) do controller.priority=shotConfig.idle end
+    elseif not applyShot(shotConfig.camp) and campCamera then campCamera.priority=shotConfig.active end
     -- Lanterns of the light ring: the bulb material (slot 0, Lamp_Star_Light) glows through _EmissionPower (10 in the
     -- asset). The client turns it down by day and back up when the restaurant opens. Sorted around the camp centre.
     local ring=this.serviceApi.world:Find("CR_LightRing",typeof(sg.WorldObject))
@@ -1413,11 +1477,21 @@ function this.OnStart()
         local obj=this.serviceApi.world:Find("CR_Sfx"..name,typeof(sg.WorldObject))
         if obj then local found,source=obj:GetComponentByType(typeof(sg.AudioSource));if found then sounds[name]=source end end
     end
+    for _,name in ipairs({"Warning","Wash","Sizzle","Pop","Slice","Pick"}) do
+        local ref=this["Sfx"..name]
+        if ref then local found,source=ref:GetComponentByType(typeof(sg.AudioSource));if found then sounds[name]=source end end
+    end
+    -- The hanging stew pot under the log tripod (concept 01) replaced CookingPot_1_A on the soup hearth.
+    potFx.obj=this.serviceApi.world:Find("stew_pot",typeof(sg.WorldObject))
+    if potFx.obj then potFx.home=potFx.obj.localPosition;potFx.euler=potFx.obj.localEulerAngles end
     camera=this.serviceApi.world:Find("PlayerCamera",typeof(sg.PlayerCameraController))
     if camera then
         camera:SetCameraRotationSpeed(0,0);camera:SetZoomSpeed(0)
-        camera:SetTopViewAngles(60,0);camera:SetTopViewDistanceRange(12,28);camera:SetTopViewDistance(20)
-        camera:SetTopViewPanEnabled(false);camera:SetTopViewDeadZone(.2,.2);camera:SetTopViewUseBounds(false);camera:EnterTopView()
+        -- Concept-01 framing: 45 deg looking north, about the camp shot's size (distance 12, FOV 38; 22 showed ~35 m). Dead zone 0 keeps
+        -- the character at the centre of the screen.
+        camera:SetTopViewAngles(45,0);camera:SetTopViewDistanceRange(8,28);camera:SetTopViewDistance(12);camera:SetFov(38)
+        camera:SetTopViewPanEnabled(false);camera:SetTopViewDeadZone(0,0);camera:SetTopViewUseBounds(false);camera:EnterTopView()
+        if shotConfig.follow then camera.priority=shotConfig.follow end
     end
     if this.serviceApi.characterUIService then nameplatePolicy=this.serviceApi.characterUIService.showLocalCharacterUI end
     if this.serviceApi.environmentService and this.serviceApi.environmentService.renderSetting then ambientPrevious=this.serviceApi.environmentService.renderSetting.ambientLight end
@@ -1511,6 +1585,15 @@ updateZone=function()
             if elapsed-zoneExitSince>=zoneConfig.exitDwell then zoneInside=false;zoneExitSince=nil end
         end
     elseif inner then zoneInside=true end
+    -- Follow mode: the camp zone is still tracked (opening cut) but no fixed shot is chosen; a finished cue shot is
+    -- released here so the player camera takes over again.
+    if shotConfig.follow then
+        if currentShot and not cueShot then
+            for _,controller in pairs(shots) do controller.priority=shotConfig.idle end
+            currentShot=nil;this.scriptObject:Log("[CR_SHOT] follow")
+        end
+        return
+    end
     local wanted
     if zoneInside then zoneRegion=nil;wanted=shotConfig.camp
     else
@@ -1578,6 +1661,70 @@ local function updateAmbient()
     settings.ambientLight=sg.Color.New(c[1],c[2],c[3],1)
     if t>=1 then amb.from=amb.to end
 end
+-- Interaction outline (user request 2026-11-02): the nearest interactable within reach (3.8 m, same as the action
+-- button) lights the ZammySmith Lit rim on its props; walking away or opening a panel restores the saved rim values.
+-- Props are found under CR_Camp by name and kept only if they stand near that station. Client presentation only.
+local rimFx={key=nil,mats={},names={Depot={"Barrel_Oak"},Prep={"Crate_Wood(Clone)"},Grill={"Stove","Pan_2_A"},
+    Soup={"Stove","stew_pot","Stump(Clone)"},Board={"Board_Display"},Table={"Stump"},
+    Herb={"Grass_BroadLeaf_S","Grass_BroadLeaf_S(Clone)"},Clam={"Rock_Flat_Moss","Rock_Flat_Moss(Clone)"}},
+    radius={Prep=1.8,Soup=1.9,Table=.8}}
+function rimFx.clear()
+    for _,m in ipairs(rimFx.mats) do m.mat:SetColor("_RimColor",m.color);m.mat:SetFloat("_RimPower",m.power) end
+    rimFx.mats={};rimFx.key=nil
+end
+function rimFx.add(obj)
+    local found,renderer=obj:GetComponentByType(typeof(sg.Renderer))
+    local mat=found and renderer and renderer.material
+    if not mat then return false end
+    rimFx.mats[#rimFx.mats+1]={mat=mat,color=mat:GetColor("_RimColor"),power=mat:GetFloat("_RimPower")}
+    mat:SetColor("_RimColor",sg.Color.New(1,.86,.4,1));mat:SetFloat("_RimPower",2)
+    return true
+end
+function rimFx.update()
+    local key,dist
+    if state and not panelOpen then key,dist=nearest() end
+    if key and dist>3.8 then key=nil end
+    if key==rimFx.key then return end
+    rimFx.clear()
+    local st=key and state.stations[key];if not st then return end
+    rimFx.key=key
+    local kind=nodeKind(key) or (key:match("^Table") and "Table") or key
+    local names=rimFx.names[kind];if not names then return end
+    rimFx.camp=rimFx.camp or this.serviceApi.world:Find("CR_Camp",typeof(sg.WorldObject))
+    if not rimFx.camp then return end
+    local r=rimFx.radius[kind] or 1.2
+    for _,name in ipairs(names) do
+        for _,e in ipairs(rimFx.camp:FindAll(name)) do
+            local ok,obj=e:CastByType(typeof(sg.WorldObject))
+            if ok and obj and obj.activeSelf then
+                local at=obj.position
+                -- Renderer on the prop itself, else on its direct children (imported models).
+                if (at.x-st.x)^2+(at.z-st.z)^2<=r*r and not rimFx.add(obj) then
+                    for _,child in ipairs(obj:GetChildren()) do local ok2,c=child:CastByType(typeof(sg.WorldObject));if ok2 and c then rimFx.add(c) end end
+                end
+            end
+        end
+    end
+end
+-- 1-C remainder: while foam waits for its circles the pot on the soup stove rattles (lid jumping) and the bubbling
+-- repeats, faster and louder as the window runs out. Local presentation; the server owns phase and timing.
+local function updatePot()
+    local pot=state and stationFood("Soup")
+    if pot and pot.stage=="Soup" and pot.soup and pot.soup.phase=="Boil" then
+        local window=(state.config.soup and state.config.soup.window) or 7
+        local urgency=math.min(1,math.max(0,(pot.soup.t or 0)/window))
+        if elapsed>=(fx.boilNext or 0) then fx.boilNext=elapsed+1.3-.5*urgency;sound("Boil",.35+.55*urgency) end
+        local obj,home,euler=potFx.obj,potFx.home,potFx.euler
+        if obj and home and euler then
+            local hop=math.abs(math.sin(elapsed*(14+8*urgency)))*(.02+.03*urgency);local tilt=1.5+2.5*urgency
+            obj.localPosition=sg.Vector3.New(home.x,home.y+hop,home.z)
+            obj.localEulerAngles=sg.Vector3.New(euler.x+math.sin(elapsed*23)*tilt,euler.y,euler.z+math.cos(elapsed*19)*tilt)
+            potFx.shaking=true
+        end
+    elseif potFx.shaking then
+        potFx.shaking=false;potFx.obj.localPosition=potFx.home;potFx.obj.localEulerAngles=potFx.euler
+    end
+end
 function this.OnUpdate(dt)
     elapsed=elapsed+dt;poll=poll+dt
     if closedTask then local p=player();if elapsed>closedUntil or not p or p.taskId~=closedTask then closedTask=nil;dirty=true end end
@@ -1595,6 +1742,8 @@ function this.OnUpdate(dt)
     animatePresentation(dt)
     updateCloseup(dt)
     updateGrillAlert()
+    updatePot()
+    rimFx.update()
     local p=player();local food=heldFood(p)
     art("CR_CarryBadge",food and not panelOpen and foodArtIndex(food) or nil)
     local localPlayer=this.serviceApi.playerService.localPlayer
@@ -1608,6 +1757,7 @@ function this.OnUpdate(dt)
 end
 function this.OnDestroy()
     stopCloseup()
+    rimFx.clear()
     setPanelMode(false,false)
     if nameplatePolicy~=nil and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=nameplatePolicy end
     if ambientPrevious and this.serviceApi.environmentService then this.serviceApi.environmentService.renderSetting.ambientLight=ambientPrevious end

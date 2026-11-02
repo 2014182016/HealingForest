@@ -106,7 +106,7 @@ flowchart TB
 
 - **엔진:** ZAMMYSMITH (Unity 기반 에디터, Lua 스크립트)
 - **Scene:** `Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampingRestaurant.unity`
-- **자체 Lua:** `Assets/Vulcanus/MyAssets/CampingRestaurant/Scripts/`의 `CR*.lua`
+- **자체 Lua:** `Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/`의 `CR*.lua` (테스트는 `HealingForest/Tests/Gameplay/`)
   - `CRCookingRules`: 조리·채집 판정 규칙. 순수 로직이라 격리 테스트가 가능하다
   - `CRCampingSession`: 하루 진행, 재료, 주문, 작업 상태
   - `CRGameplayServer` / `CRGameplayClient`: 서버 검증과 입력·패널·HUD
