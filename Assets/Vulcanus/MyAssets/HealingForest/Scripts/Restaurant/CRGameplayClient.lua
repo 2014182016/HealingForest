@@ -99,10 +99,13 @@ local graphics,arts,worlds,sounds,soundAt={},{},{},{},{}
 -- character keeps its size between areas. The overview is left for the paths between areas and the day-start cue.
 -- follow (user request 2026-11-02): PlayerCamera priority between idle and active. It keeps the character centred;
 -- zone shots stay idle and only time-of-day cue shots (active) take over for a moment.
-local shotConfig={active=60,idle=30,follow=45,names={"CR_CampCamera","CR_CloseCamera","CR_OpenCamera","CR_RestCamera","CR_BeachCamera","CR_ForestCamera"},overview="CR_CampCamera",camp="CR_CloseCamera",beach="CR_BeachCamera",forest="CR_ForestCamera"}
+-- badges: world points of the screen-projected badges (target, order, carry), re-projected every frame
+-- because the follow camera moves (kept here instead of a new top-level local: the 200 limit is close).
+local shotConfig={active=60,idle=30,follow=45,names={"CR_CampCamera","CR_CloseCamera","CR_OpenCamera","CR_RestCamera","CR_BeachCamera","CR_ForestCamera"},overview="CR_CampCamera",camp="CR_CloseCamera",beach="CR_BeachCamera",forest="CR_ForestCamera",badges={}}
 -- Concept-01 framing (45 deg, FOV 35, camera x 0.5) shows about x -9..9 mid-camp, so the camp ellipse is narrower and centred 1.5 m east.
 -- The beach was pulled 6 m toward the camp (sand from x 4, water from x 10) so the sea shows in the camp shot.
-local zoneConfig={cx=-3.5,cz=3,innerX=7.5,innerZ=7,outerX=9,outerZ=8.5,exitDwell=.4,repeatWindow=2.5,beachX=5,forestX=-11,regionMargin=1}
+-- 19/브리프 M.4 격자 (2026-11-03): camp C10~M18 = x -16..6, z -6..12 (centre H14 (-5,3)); beach N col from x 6, forest A~B cols to x -16.
+local zoneConfig={cx=-5,cz=3,innerX=10,innerZ=8,outerX=11.5,outerZ=9.5,exitDwell=.4,repeatWindow=2.5,beachX=6.5,forestX=-16.5,regionMargin=1}
 local shots,currentShot,pendingShot={},nil,nil
 local zoneInside,zoneExitSince,zoneRegion,lastShotChange=nil,nil,nil,nil
 local applyShot,updateZone,periodCue,updateSceneCue
@@ -116,11 +119,11 @@ local lanterns,setLanterns={},nil
 local lanternConfig={lit=10,onInterval=.3,offInterval=.35,fade=.4}
 local hidden,joysticks={},{}
 local touchX,touchY=.5,.5
-local place={x=-5,z=-8,rotation=0,index=0}
+local place={x=2,z=-1,rotation=0,index=0}
 local notice="내 캠핑 식당을 불러오는 중"
 local fx={mode="",entered=0,flipAt=-10,cutAt=-10,heat={0,0},nextBoil=0,feedbackUntil=0}
 local fxNames={"CR_FxKnife","CR_FxSpoon","CR_FxSpatula","CR_FxEmbers","CR_FxGrill","CR_FxFish","CR_FxSteam1","CR_FxSteam2","CR_FxSpark","CR_HeatTrack1","CR_HeatTrack2","CR_HeatFill1","CR_HeatFill2"}
-local labels={Herb="허브밭",Fish="작살 낚시",Clam="해변 모래",Depot="재료 보관함",Prep="손질대",Grill="생선 화구",Soup="수프 솥",Table="손님 식탁",Board="메뉴판"}
+local labels={Herb="허브밭",Fish="작살 낚시",Clam="해변 모래",Depot="재료 보관함",Prep="손질대",Grill="생선 화구",Soup="수프 솥",Kettle="찻주전자",Table="손님 식탁",Board="메뉴판"}
 -- Wild nodes are named by place and show what is left there, e.g. "조개밭 · 2개".
 local nodeLabels={Fish="얕은 물",Clam="조개밭",Herb="허브 덤불"}
 local function nodeKind(key) local st=state and key and state.stations[key];return st and st.remaining~=nil and nodeLabels[st.kind] and st.kind or nil end
@@ -129,8 +132,8 @@ local function targetLabel(key)
     local kind=nodeKind(key);if not kind then return labels[key] end
     return nodeLabels[kind].." · "..state.stations[key].remaining..(kind=="Fish" and "마리" or "개")
 end
-local recipes={HerbGrilledFish="허브 생선구이",ClamSoup="조개 수프"}
-local reasons={HARVEST_DAY_ONLY="채집은 낮에 할 수 있어요",WORK_BUSY="다른 작업이 진행 중이에요",OUT_OF_RANGE="대상 가까이 이동하세요",MATERIALS_MISSING="선택 수량보다 재료가 부족해요",BAG_FULL="가방이 찼어요",NODE_EMPTY="오늘 채집을 마쳤어요",HANDS_BUSY="손에 든 요리를 먼저 옮겨주세요",WORK_EXISTS="진행 중인 요리를 이어주세요",NO_MENU_INGREDIENTS="보관함에 메뉴 재료를 넣어주세요",NO_REGISTERED_MENU="오늘의 메뉴를 먼저 등록하세요",MENU_DISABLED="오늘 메뉴에 등록되지 않은 요리예요",MATCHING_PLATE_REQUIRED="주문과 같은 요리를 들고 오세요",WRONG_OR_UNREADY_FOOD="주문과 다른 요리예요. 음식은 그대로 보관했어요",ORDER_LINK_MISMATCH="이 요리와 연결된 주문의 테이블을 찾아주세요",PLATING_REQUIRED="생선과 허브를 접시에 옮겨주세요",PORTION_REMAINS="솥에 남은 수프를 모두 나눠주세요",BLOCKED_PLACEMENT="가구·바다·중앙 통행로에는 놓을 수 없어요",NOT_ENOUGH_COINS="테이블은 60 G가 필요해요",TABLE_LIMIT="테이블은 최대 3개예요",ORDERS_REMAIN="손님이 모두 퇴장한 뒤 마감하세요",CUSTOMERS_REMAIN="손님이 모두 퇴장한 뒤 마감하세요",SAVE_LOADING="저장 내용을 불러오는 중",SAVE_LOAD_FAILED="저장소 연결을 확인하세요. 기존 저장은 보호됩니다",STORE_NOT_READY="저장소 연결을 준비 중입니다",PROFILE_LOADING="계정 식당 정보를 불러오는 중",SAVE_BUSY="저장 중입니다",SPEAR_COOLDOWN="잠시 뒤 다시 찌를 수 있어요",STALE_WORK="작업 상태를 갱신했어요",OWNER_ONLY_SOLO_BUILD="싱글플레이 식당입니다"}
+local recipes={HerbGrilledFish="허브 생선구이",ClamSoup="조개 수프",HerbTea="허브차"}
+local reasons={HARVEST_DAY_ONLY="채집은 낮에 할 수 있어요",WORK_BUSY="다른 작업이 진행 중이에요",OUT_OF_RANGE="대상 가까이 이동하세요",MATERIALS_MISSING="선택 수량보다 재료가 부족해요",BAG_FULL="가방이 찼어요",NODE_EMPTY="오늘 채집을 마쳤어요",HANDS_BUSY="손에 든 요리를 먼저 옮겨주세요",WORK_EXISTS="진행 중인 요리를 이어주세요",NO_MENU_INGREDIENTS="보관함에 메뉴 재료를 넣어주세요",NO_REGISTERED_MENU="오늘의 메뉴를 먼저 등록하세요",MENU_DISABLED="오늘 메뉴에 등록되지 않은 요리예요",MATCHING_PLATE_REQUIRED="주문과 같은 요리를 들고 오세요",WRONG_OR_UNREADY_FOOD="주문과 다른 요리예요. 음식은 그대로 보관했어요",ORDER_LINK_MISMATCH="이 요리와 연결된 주문의 테이블을 찾아주세요",PLATING_REQUIRED="생선과 허브를 접시에 옮겨주세요",PORTION_REMAINS="솥에 남은 수프를 모두 나눠주세요",BLOCKED_PLACEMENT="가구·바다·중앙 통행로에는 놓을 수 없어요",NOT_ENOUGH_COINS="테이블을 살 돈이 부족해요",TABLE_LIMIT="테이블은 최대 4개예요",ORDERS_REMAIN="손님이 모두 퇴장한 뒤 마감하세요",CUSTOMERS_REMAIN="손님이 모두 퇴장한 뒤 마감하세요",SAVE_LOADING="저장 내용을 불러오는 중",SAVE_LOAD_FAILED="저장소 연결을 확인하세요. 기존 저장은 보호됩니다",STORE_NOT_READY="저장소 연결을 준비 중입니다",PROFILE_LOADING="계정 식당 정보를 불러오는 중",SAVE_BUSY="저장 중입니다",SPEAR_COOLDOWN="잠시 뒤 다시 찌를 수 있어요",STALE_WORK="작업 상태를 갱신했어요",OWNER_ONLY_SOLO_BUILD="싱글플레이 식당입니다"}
 local function player() return state and state.participants[state.metadata.ownerId] end
 local function heldFood(p)
     local id=p and (p.slots[1] or p.slots["1"])
@@ -142,7 +145,7 @@ local function foodName(food)
 end
 local function foodArtIndex(food)
     if not food then return nil end
-    return food.stage=="Prepared" and 5 or (food.recipeId=="ClamSoup" and 8 or 4)
+    return food.stage=="Prepared" and 5 or (food.recipeId=="ClamSoup" and 8 or (food.recipeId=="HerbTea" and 2 or 4))
 end
 local function deliveryHint(food)
     if not food then return "" end
@@ -163,6 +166,13 @@ reasons.UNDERCOOKED="양면이 알맞게 익을 때까지 더 구워 주세요"
 -- Harvest is open day and night now; only the closed summary blocks it.
 reasons.HARVEST_DAY_ONLY="정산 중에는 채집할 수 없어요 · 다음 날을 시작하세요"
 reasons.NODE_EMPTY="다 캐어요 · 조금 뒤 다시 자라요"
+-- GDD V4 0.7 E5: the menu board has menuSlots places (basic 2).
+reasons.MENU_SLOTS_FULL="메뉴판 칸이 다 찼어요 · 정산 화면의 식당 개선에서 칸을 살 수 있어요"
+-- 17 5.4 sinks bought at the closed summary.
+reasons.MENU_SLOT_LIMIT="메뉴판 칸은 최대 4개예요"
+reasons.RECIPE_LOCKED="허브차는 2일차부터 등록할 수 있어요"
+reasons.CLOSED_REQUIRED="하루 정산 화면에서 살 수 있어요"
+reasons.NOT_ENOUGH_COINS="식당 금고의 돈이 부족해요"
 local function txt(ref,s)
     if ref and ref.text~=s then ref.text=s end
 end
@@ -213,6 +223,11 @@ local function grillGuide(v,g)
     return "노릇해질 때까지 기다려요 · 패널을 닫아도 계속 구워져요"
 end
 -- GDD 0.6 stir: what the pot is doing now, in words (6.4: no raw score while cooking).
+-- Tea steep phase from the server's steep seconds (17 5.2): Early (weak), Ready (in the band), Late (bitter).
+local function steepPhase(w)
+    local tea=state and state.config and state.config.tea or {bandMin=5.5,bandMax=6.5};local t=w and w.steep or 0
+    return t<tea.bandMin and "Early" or (t>tea.bandMax and "Late" or "Ready")
+end
 local function soupLine(w)
     local sp=w.soup;if not sp then return "솥을 데우는 중…" end
     local rounds=state.config.soup and state.config.soup.rounds or 3;local round=math.min(sp.round or 1,rounds)
@@ -309,15 +324,23 @@ local function send(action,target,extra)
 end
 local function stationFood(key) local st=state and state.stations[key];return st and st.itemId and state.items[st.itemId] end
 local function combination()
-    if mix.Fish==1 and mix.Herb==1 and mix.Clam==0 then return "HerbGrilledFish" end
-    if mix.Fish==0 and mix.Herb==0 and mix.Clam==3 then return "ClamSoup" end
+    -- The registered dish is the recipe whose needs equal the chosen mix exactly (server: CRCookingRules.RecipeFor).
+    local cfg=state and state.config;local items=cfg and cfg.items or {Fish=1,Herb=1,Clam=1}
+    for id2,r in pairs(cfg and cfg.recipes or {}) do
+        local match=true;for k in pairs(items) do if (mix[k] or 0)~=((r.needs or {})[k] or 0) then match=false end end
+        if match then return id2 end
+    end
 end
 local function select(key)
     if modal=="Inventory" then local p=player();mix[key]=(mix[key]+1)%(math.max(p.bag[key],state.metadata.bin[key])+1)
     elseif modal=="Placement" then
         if key=="Fish" then place.index=(place.index+1)%(#state.metadata.tableIds+1)
         elseif key=="Herb" then place.rotation=(place.rotation+90)%360
-        else place.x=-5;place.z=-8 end
+        else place.x=2;place.z=-1 end
+    elseif modal=="Upgrade" then
+        -- 17 5.4 improvement counter: tables go to the placement map, a menu board slot is bought here.
+        if key=="Fish" then modal="Placement";place.index=0
+        elseif key=="Herb" then send("BuyMenuSlot") end
     else mix[key]=(mix[key]+1)%(key=="Clam" and 4 or 2) end
 end
 function this.SelectFish() select("Fish") end
@@ -337,12 +360,12 @@ function this.UseNearest()
         if state.metadata.period=="Closed" then modal="Summary";return end
         if state.metadata.period~="Business" then modal="Menu";mix={Fish=0,Herb=0,Clam=0};return end
     elseif key=="Depot" then modal=(heldFood(p) or stationFood("Depot")) and "Counter" or "Inventory";mix={Fish=0,Herb=0,Clam=0};return
-    elseif key=="Prep" or key=="Soup" then
+    elseif key=="Prep" or key=="Soup" or key=="Kettle" then
         if state.metadata.period=="Business" then
             local w=stationFood(key)
             if not w then modal="Materials";return end
             if w.stage=="Prepared" then modal="Prepared";return end
-            if w.stage=="SoupReady" then modal="Ready";return end
+            if w.stage=="SoupReady" or w.stage=="TeaReady" then modal="Ready";return end
         end
     elseif key=="Grill" and state.metadata.period=="Business" then
         local w=stationFood(key)
@@ -351,7 +374,7 @@ function this.UseNearest()
         local held=p.slots[1] and state.items[p.slots[1]]
         if not w and held and held.stage=="Prepared" then modal="Grill" end
     end
-    local resume=modal==nil and (key=="Prep" or key=="Soup" or key=="Grill") and state.metadata.period=="Business" and stationFood(key)~=nil
+    local resume=modal==nil and (key=="Prep" or key=="Soup" or key=="Kettle" or key=="Grill") and state.metadata.period=="Business" and stationFood(key)~=nil
     local id=send("Use",key)
     -- Resuming work needs the server's approval: open now and show a wait mark until it answers.
     if resume and id then modal="Opening";openingCommand=id;openingUntil=elapsed+2 end
@@ -387,6 +410,7 @@ function this.FlowConfirm()
         else send("FinishCooking","Grill",{workId=w.id}) end
     elseif modal=="Ready" and w then pendingFlow=send("Plate",flowTarget,{workId=w.id})
     elseif modal=="Summary" then send("Use","Board");modal=nil
+    elseif modal=="Upgrade" then modal="Summary"
     elseif modal=="Placement" then send("PlaceTable",nil,{tableId=state.metadata.tableIds[place.index],x=place.x,z=place.z,rotation=place.rotation})
     elseif modal=="Discard" and w then send("Discard",flowTarget,{workId=w.id});modal=nil
     elseif modal=="Reset" then send("Reset");modal=nil
@@ -402,8 +426,9 @@ function this.FlowOther()
     elseif modal=="Grill" then
         -- Tap alternative to the flick gesture (17 3.4 accessibility).
         local v=stationFood("Grill");if v then flipFish(v) end
-    elseif modal=="Summary" then modal="Placement";place.index=0
-    elseif modal=="Placement" then modal="Summary"
+    elseif modal=="Summary" then modal="Upgrade"
+    elseif modal=="Upgrade" then modal="Summary"
+    elseif modal=="Placement" then modal="Upgrade"
     elseif modal=="Discard" then modal=discardReturn;discardReturn=nil
     elseif modal=="Reset" then modal=nil
     else this.CancelWork() end
@@ -460,7 +485,7 @@ function this.OnPointer(action,edge,position,pid)
     local width=w and w.stage=="Soup" and 420 or area.width
     local x,y=(point.x+width/2)/width,(point.y-area.bottom)/area.height
     if modal=="Placement" then
-        if (kind=="Press" or kind=="Drag") and x>=0 and x<=1 and y>=0 and y<=1 then place.x=math.floor((-10+x*15)*2+.5)/2;place.z=math.floor((-9+y*14)*2+.5)/2 end
+        if (kind=="Press" or kind=="Drag") and x>=0 and x<=1 and y>=0 and y<=1 then place.x=math.floor((-14+x*18)*2+.5)/2;place.z=math.floor((-6+y*8)*2+.5)/2 end
         return
     end
     if modal=="Grill" and p then
@@ -656,8 +681,8 @@ function this.Snapshot(payload,resultPayload)
         elseif lastWorkId then
             local w=state.items[lastWorkId]
             if w and w.stage=="Prepared" then modal="Prepared"
-            elseif w and w.stage=="SoupReady" and p and heldFood(p) then modal=nil;sound("Complete")
-            elseif w and (w.stage=="SoupReady" or (w.stage=="Plating" and w.placed.fish and w.placed.herb)) then modal="Ready";sound("Complete") end
+            elseif w and (w.stage=="SoupReady" or w.stage=="TeaReady") and p and heldFood(p) then modal=nil;sound("Complete")
+            elseif w and (w.stage=="SoupReady" or w.stage=="TeaReady" or (w.stage=="Plating" and w.placed.fish and w.placed.herb)) then modal="Ready";sound("Complete") end
             lastWorkId=nil
         end
         if modal=="Grill" and not stationFood("Grill") then modal=nil end
@@ -678,17 +703,27 @@ function this.Snapshot(payload,resultPayload)
     elseif good and r.ok then notice="완료";actionReason=nil end
 end
 local function placementValid()
-    if place.x< -10 or place.x>5 or place.z< -9 or place.z>5 or math.abs(place.x)<1.7 then return false end
+    -- Hall rows 10~13 of the grid camp (x -14..4, z -6..2); the H column aisle (x -5) stays clear.
+    if place.x< -14 or place.x>4 or place.z< -6 or place.z>2 or math.abs(place.x+5)<1.2 then return false end
     local selected=state.metadata.tableIds[place.index]
     for key,s in pairs(state.stations) do if key~=selected and (s.x-place.x)^2+(s.z-place.z)^2<3.2^2 then return false end end
     for _,b in ipairs(state.config.placementBlockers or {}) do if (b.x-place.x)^2+(b.z-place.z)^2<b.radius^2 then return false end end
     return true
+end
+-- GDD V4 0.7 E1: price of the next table (T3 60, T4 96), nil once maxTables are owned.
+local function nextTableCost()
+    local m,cfg=state.metadata,state.config or {};local owned=#m.tableIds
+    if owned>=(cfg.maxTables or 4) then return nil end
+    local costs=cfg.tableCosts or {60};return costs[math.max(1,owned-(cfg.basicTables or 2)+1)] or costs[#costs]
 end
 local function moveWorld(ref,x,y,z,degrees)
     if ref then local a=(degrees or 0)*math.pi/360;ref:SetTransform(sg.Vector3.New(x,y,z),sg.Quaternion.New(0,math.sin(a),0,math.cos(a))) end
 end
 local function project(name,x,y,z)
     local ref=graphics[name];if not ref or not this.Camera then return end
+    -- Remembered so OnUpdate re-projects every frame: render() runs only every 0.2 s or on a change, and a
+    -- badge projected that rarely slides across the screen while the follow camera moves (2026-11-03).
+    local keep=shotConfig.badges[name];if keep then keep.x,keep.y,keep.z=x,y,z else shotConfig.badges[name]={x=x,y=y,z=z} end
     local at=this.Camera:WorldToScreenPoint(sg.Vector3.New(x,y,z))
     if at.z<=0 then ref:SetActive(false);return end
     local localPoint=this.Panel.rectTransform:ScreenToLocalPoint(sg.Vector2.New(at.x,at.y))
@@ -706,14 +741,16 @@ local function render()
     for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.customerState~="Exited" then orders[#orders+1]=(o.tableId=="Queue" and "입장 대기" or o.tableId).." · "..recipes[o.recipeId].." · "..(({Waiting="대기 중",Cooking="조리 중",Ready="서빙 가능",Served="식사·결제",Cancelled="주문 취소"})[o.kitchenStatus] or "주문 중") end end
     local phase=({Day="낮 · 채집",Prepare="낮 · 메뉴 준비",Business="밤 · 영업",Closed="하루 정산"})[m.period]
     local save=({Saved="저장 완료",Restored="복원 완료",New="새 게임",Saving="저장 중",Unsaved="저장 대기",Unknown="저장 확인 필요",Error="저장 연결 오류"})[state.persistence and state.persistence.status] or "연결 중"
-    txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s   %d G\n가방  생선 %d · 조개 %d · 허브 %d   |   보관함 %d / %d / %d\n%s · %s",m.day,phase,m.coins,p.bag.Fish,p.bag.Clam,p.bag.Herb,b.Fish,b.Clam,b.Herb,food and (foodName(food).." 운반 중") or "빈손",save))
+    txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s   금고 %d G · 주머니 %d G\n가방  생선 %d · 조개 %d · 허브 %d   |   보관함 %d / %d / %d\n%s · %s",m.day,phase,m.coins,m.wallet or 0,p.bag.Fish,p.bag.Clam,p.bag.Herb,b.Fish,b.Clam,b.Herb,food and (foodName(food).." 운반 중") or "빈손",save))
     local action=near and (targetLabel(key) or "손님 식탁") or "가까이 이동"
     if near and key=="Board" then action=m.period=="Business" and "영업 마감" or (m.period=="Closed" and "정산 · 개선" or "오늘의 메뉴")
     elseif near and key:match("^Table") then action="이 테이블에 서빙"
     elseif near and key=="Depot" and food then action="음식 잠시 내려놓기"
     elseif near and key=="Depot" and stationFood("Depot") then action="보관한 음식 집기"
     elseif near and key=="Soup" and stationFood("Soup") and (stationFood("Soup").portions or 0)>0 then action="수프 뜨기 · "..stationFood("Soup").portions.."그릇 남음"
-    elseif near and key=="Soup" and stationFood("Soup") and stationFood("Soup").stage=="Soup" then action=stationFood("Soup").soup and stationFood("Soup").soup.phase=="Boil" and "거품 가라앉히기!" or "수프 솥 보기" end
+    elseif near and key=="Soup" and stationFood("Soup") and stationFood("Soup").stage=="Soup" then action=stationFood("Soup").soup and stationFood("Soup").soup.phase=="Boil" and "거품 가라앉히기!" or "수프 솥 보기"
+    elseif near and key=="Kettle" and stationFood("Kettle") and (stationFood("Kettle").portions or 0)>0 then action="차 따르기 · "..stationFood("Kettle").portions.."잔 남음"
+    elseif near and key=="Kettle" and stationFood("Kettle") and stationFood("Kettle").stage=="Steep" then local phase=steepPhase(stationFood("Kettle"));action=phase=="Ready" and "거름망 건지기!" or (phase=="Late" and "차가 쓰게 우러나요!" or "차 우리는 중") end
     txt(this.UseText,action);this.Use.interactable=near==true and not panelOpen and not p.taskId
     this.Alternate.interactable=f~=nil and p.harvest=="Fish";txt(this.AlternateText,"작살 찌르기")
     this.Cancel.interactable=panelOpen;this.SaveButton.interactable=not p.taskId and not (state.persistence and state.persistence.status=="Saving")
@@ -735,7 +772,7 @@ local function render()
     for _,n in ipairs({"CR_FarmFish","CR_Shadow2","CR_Shadow3","CR_FarmSand","CR_FarmClam","CR_FarmBasket","CR_PointerMark","CR_StirRing","CR_Ladle","CR_PlateZone","CR_PlateFish","CR_PlateHerb","CR_PreviewGood","CR_PreviewBad","CR_PathZone"}) do visible(n,false) end
     for i=1,6 do visible("CR_Dirt"..i,false);if i<=4 then visible("CR_Leaf"..i,false) end;if i<=3 then visible("CR_Bowl"..i,false) end end
     art("CR_FoodArt",nil);art("CR_OrderArt",nil);visible("CR_MenuFishArt",false);visible("CR_MenuSoupArt",false)
-    for _,k in ipairs({"Fish","Herb","Clam"}) do visible("CR_Mix"..k,modal=="Menu" or modal=="Inventory" or modal=="Placement");this["Mix"..k].interactable=true end
+    for _,k in ipairs({"Fish","Herb","Clam"}) do visible("CR_Mix"..k,modal=="Menu" or modal=="Inventory" or modal=="Placement" or modal=="Upgrade");this["Mix"..k].interactable=true end
     -- The wash ends with its brush stroke; no stage has a finish button now.
     visible("CR_FlowPrimary",modal~=nil);visible("CR_FlowSecondary",modal~=nil)
     this.FlowPrimary.interactable=true;this.FlowSecondary.interactable=true;txt(this.FlowSecondaryText,"닫기")
@@ -764,8 +801,12 @@ local function render()
             for i,v in ipairs(cfg.dirt or {}) do mark("CR_Dirt"..i,(w.dirt[i] or 0)<1,v.x,v.y) end
             txt(this.PanelText,"<b>조개 세척</b>\n솔로 한 번에 길게 문질러 흙을 덮어요 · 손을 떼면 세척이 끝나요")
         elseif w.stage=="Soup" then art("CR_FoodArt",7,0,-10,420,420);txt(this.PanelText,"<b>수프 끓이기</b>\n"..soupLine(w))
+        elseif w.stage=="Steep" then
+            local phase=steepPhase(w)
+            txt(this.PanelText,"<b>허브차 우리기</b>\n"..(phase=="Early" and "찻물이 번지는 중… 색 띠에 들어오면 톡 눌러 거름망을 건져요" or (phase=="Ready" and "지금이에요! 톡 눌러 거름망을 건져요" or "쓴 색이 돼요 · 서둘러 거름망을 건져요")))
         elseif w.stage=="Portion" then
-            txt(this.PanelText,string.format("<b>수프 한 그릇 뜨기</b> · 냄비에 %d그릇 남음(이번 그릇 포함)\n그릇을 누르고 있으면 따라요 · 100%%에서 손을 떼세요\n지금 %d%%",w.portions or 0,math.floor((w.pour or 0)*100+.5)))
+            local cup=w.recipeId=="HerbTea";local unit=cup and "잔" or "그릇"
+            txt(this.PanelText,string.format("<b>%s</b> · %s에 %d%s 남음(이번 %s 포함)\n%s을 누르고 있으면 따라요 · 100%%에서 손을 떼세요\n지금 %d%%",cup and "허브차 한 잔 따르기" or "수프 한 그릇 뜨기",cup and "주전자" or "냄비",w.portions or 0,unit,unit,unit,math.floor((w.pour or 0)*100+.5)))
         elseif w.stage=="Plating" then
             mark("CR_PlateZone",true,.65,.4);mark("CR_PlateFish",not w.placed.fish,w.dragItem=="fish" and touchX or .2,w.dragItem=="fish" and touchY or .55);mark("CR_PlateHerb",not w.placed.herb,w.dragItem=="herb" and touchX or .78,w.dragItem=="herb" and touchY or .78)
             txt(this.PanelText,"<b>접시에 담기</b>\n생선과 허브를 각각 접시 영역으로 옮기세요\n배치 단계는 완료 조건이며 품질에 가산하지 않아요")
@@ -781,28 +822,37 @@ local function render()
             local reason=harvestGateReason or (remaining<=0 and "NODE_EMPTY" or nil)
             local info=reason and (reasons[reason] or reason) or "채집을 준비하고 있어요"
             -- Nodes regrow day and night; show roughly when the next one comes back.
-            if reason=="NODE_EMPTY" then info=string.format("여기는 다 캐어요.\n약 %d초 뒤 하나가 다시 자라요. 다른 지점을 찾아보세요.",math.max(1,math.ceil((cfg.respawnSeconds or 60)-((node and node.regen) or 0)))) end
+            if reason=="NODE_EMPTY" then
+                -- GDD V4 0.7 E2: once today's regrowth cap (2 x headcount) is spent the node waits for tomorrow.
+                local heads=0;for _ in pairs(state.participants or {}) do heads=heads+1 end
+                if node and (node.regrown or 0)>=(cfg.respawnDailyPerPlayer or 2)*math.max(1,heads) then info="여기는 다 캐어요.\n오늘은 더 자라지 않아요 · 내일 다시 자라요. 다른 지점을 찾아보세요."
+                else info=string.format("여기는 다 캐어요.\n약 %d초 뒤 하나가 다시 자라요. 다른 지점을 찾아보세요.",math.max(1,math.ceil((cfg.respawnSeconds or 60)-((node and node.regen) or 0)))) end
+            end
             txt(this.PanelText,string.format("<b>%s</b> · 남은 수량 %d\n%s\n가방 %d개 · 식당 보관함 %d개",nodeLabels[nodeKind(flowTarget)] or "채집",remaining,info,p.bag[nodeKind(flowTarget)] or 0,b[nodeKind(flowTarget)] or 0))
             txt(this.FlowPrimaryText,"확인");txt(this.FlowSecondaryText,"다시 시도")
             visible("CR_FlowSecondary",reason~=nil and reason~="NODE_EMPTY")
         elseif modal=="Menu" then
-            local r=combination();local reg=m.registered
-            txt(this.PanelText,string.format("<b>오늘의 메뉴 준비</b>\n생선 1 + 허브 1 → 구이 %d개 가능 · 조개 3 → 수프 %d인분 가능\n재료 버튼으로 조합 후 등록하세요\n등록: %s %s",math.min(b.Fish,b.Herb),math.floor(b.Clam/3)*3,reg.HerbGrilledFish and "생선구이" or "",reg.ClamSoup and "수프" or ""))
+            local r=combination();local reg=m.registered;local slots=m.menuSlots or cfg.menuSlots or 2
+            local names={HerbGrilledFish="생선구이",ClamSoup="수프",HerbTea="허브차"};local listed,count={},0
+            for _,id2 in ipairs(cfg.menuOrder or {"HerbGrilledFish","ClamSoup"}) do if reg[id2] then count=count+1;listed[#listed+1]=names[id2] or id2 end end
+            txt(this.PanelText,string.format("<b>오늘의 메뉴 준비</b> · 메뉴판 %d / %d칸\n생선 1 + 허브 1 → 구이 %d개 · 조개 3 → 수프 %d인분 · 허브 1 → 차 %d잔\n재료 버튼으로 조합 후 등록하세요%s\n등록: %s",count,slots,math.min(b.Fish,b.Herb),math.floor(b.Clam/3)*3,b.Herb*2,(m.day or 1)<2 and " · 허브차는 2일차부터" or "",table.concat(listed," · ")))
             txt(this.MixFishText,"생선 "..mix.Fish);txt(this.MixHerbText,"허브 "..mix.Herb);txt(this.MixClamText,"조개 "..mix.Clam)
-            txt(this.FlowPrimaryText,"메뉴 등록");this.FlowPrimary.interactable=r~=nil and not reg[r];txt(this.FlowSecondaryText,"밤 영업 시작");this.FlowSecondary.interactable=reg.HerbGrilledFish==true or reg.ClamSoup==true
+            txt(this.FlowPrimaryText,"메뉴 등록");this.FlowPrimary.interactable=r~=nil and not reg[r];txt(this.FlowSecondaryText,"밤 영업 시작");this.FlowSecondary.interactable=count>0
         elseif modal=="Inventory" then
             txt(this.PanelText,string.format("<b>가방 ↔ 식당 보관함</b>\n가방: 생선 %d · 허브 %d · 조개 %d\n보관함: 생선 %d · 허브 %d · 조개 %d\n버튼으로 이동할 수량을 선택하세요",p.bag.Fish,p.bag.Herb,p.bag.Clam,b.Fish,b.Herb,b.Clam))
             txt(this.MixFishText,"생선 "..mix.Fish);txt(this.MixHerbText,"허브 "..mix.Herb);txt(this.MixClamText,"조개 "..mix.Clam);txt(this.FlowPrimaryText,"선택 수량 입고");txt(this.FlowSecondaryText,"선택 수량 꺼내기")
         elseif modal=="Materials" then
-            local fish=flowTarget=="Prep";local recipe=fish and "HerbGrilledFish" or "ClamSoup"
+            local recipe=flowTarget=="Prep" and "HerbGrilledFish" or (flowTarget=="Kettle" and "HerbTea" or "ClamSoup")
+            local def=(cfg.recipes or {})[recipe] or {needs={},yield=1};local needs=def.needs or {}
             local stock={};for k in pairs(cfg.items) do stock[k]=b[k]+(m.reserved[k] or 0) end
-            local missing=fish and (math.max(0,1-stock.Fish)+math.max(0,1-stock.Herb)) or math.max(0,3-stock.Clam)
+            local missing,parts=0,{}
+            for _,k in ipairs({"Fish","Clam","Herb"}) do local n=needs[k];if n then missing=missing+math.max(0,n-stock[k]);parts[#parts+1]=(cfg.items[k] or k).." "..n.." / 보유 "..stock[k] end end
             local hasOrder=false;for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.recipeId==recipe and not o.workId and o.state~="Served" and o.state~="Cancelled" then hasOrder=true end end
             local blocked=food and "HANDS_BUSY" or (not m.registered[recipe] and "MENU_DISABLED") or (not hasOrder and "NO_UNASSIGNED_ORDER") or (missing>0 and "MATERIALS_MISSING")
             local guidance=blocked and reasons[blocked] or "조리 시작 시 재료를 한 번만 사용합니다"
             if food then guidance="손에 든 "..foodName(food).."를 서빙하거나 보관함에 내려놓으세요" end
-            txt(this.PanelText,"<b>"..recipes[recipe].." · 조리 준비</b>\n"..(fish and ("생선 1 / 보유 "..stock.Fish.." · 허브 1 / 보유 "..stock.Herb) or ("조개 3 / 보유 "..stock.Clam.." → 수프 3인분")).."\n"..guidance)
-            art("CR_FoodArt",fish and 4 or 8,0,-35,210,210);txt(this.FlowPrimaryText,blocked and "시작 조건 확인" or "조리 시작");this.FlowPrimary.interactable=not blocked
+            txt(this.PanelText,"<b>"..recipes[recipe].." · 조리 준비</b>\n"..table.concat(parts," · ")..((def.yield or 1)>1 and (" → "..recipes[recipe].." "..def.yield..(recipe=="HerbTea" and "잔" or "인분")) or "").."\n"..guidance)
+            art("CR_FoodArt",recipe=="HerbGrilledFish" and 4 or (recipe=="HerbTea" and 2 or 8),0,-35,210,210);txt(this.FlowPrimaryText,blocked and "시작 조건 확인" or "조리 시작");this.FlowPrimary.interactable=not blocked
         elseif modal=="Counter" then
             local waiting=stationFood("Depot");local dish=food or waiting
             txt(this.PanelText,"<b>음식 임시 보관</b>\n"..(dish and foodName(dish) or "빈 보관대").."\n"..(food and (waiting and "보관대가 차 있어요. 손에 든 요리를 먼저 서빙하세요" or "음식을 잠시 내려놓고 다른 요리를 시작할 수 있어요") or (waiting and waiting.stage=="Prepared" and "손질 생선을 집어 생선 화구로 옮기세요" or "맡겨 둔 음식을 다시 집어 서빙하세요")))
@@ -818,20 +868,33 @@ local function render()
             this.FlowPrimary.interactable=verdict~="Under"
             visible("CR_FlowSecondary",grilling);txt(this.FlowSecondaryText,"뒤집기")
         elseif modal=="Ready" then
-            local soup=flowTarget=="Soup"
-            txt(this.PanelText,"<b>서빙 준비 완료</b>\n"..(soup and ("냄비에 수프 "..(v and v.portions or 0).."그릇 남음 · 서빙할 때마다 한 그릇씩 떠요") or "허브 생선구이").."\n"..(soup and "최대 품질 " or "품질 ")..string.format("%.0f",v and v.score or 0)..(food and ("\n손에 든 "..foodName(food).."를 먼저 보관함에 내려놓거나 서빙하세요") or ""))
-            art("CR_FoodArt",soup and 8 or 4,0,-35,220,220);txt(this.FlowPrimaryText,soup and "한 그릇 뜨기" or "완성 요리 집기");this.FlowPrimary.interactable=not food and v~=nil
+            local soup=flowTarget=="Soup";local tea=flowTarget=="Kettle";local unit=tea and "잔" or "그릇"
+            txt(this.PanelText,"<b>서빙 준비 완료</b>\n"..((soup or tea) and ((tea and "주전자에 허브차 " or "냄비에 수프 ")..(v and v.portions or 0)..unit.." 남음 · 서빙할 때마다 한 "..unit.."씩 "..(tea and "따라요" or "떠요")) or "허브 생선구이").."\n"..((soup or tea) and "최대 품질 " or "품질 ")..string.format("%.0f",v and v.score or 0)..(food and ("\n손에 든 "..foodName(food).."를 먼저 보관함에 내려놓거나 서빙하세요") or ""))
+            art("CR_FoodArt",soup and 8 or (tea and 2 or 4),0,-35,220,220);txt(this.FlowPrimaryText,soup and "한 그릇 뜨기" or (tea and "한 잔 따르기" or "완성 요리 집기"));this.FlowPrimary.interactable=not food and v~=nil
         elseif modal=="Result" then
             local r=m.lastSale;local scores=r.scores or {}
             txt(this.PanelText,string.format("<b>%s · 손님 평가</b>\n%s\n최종 품질 %.0f + 취향 %d → 만족도 %d\n판매가 %d + 팁 %d = %d G · 친밀도 +%d",recipes[r.recipeId],r.recipeId=="HerbGrilledFish" and string.format("손질 %.0f · 굽기 %.0f",scores.cut or 0,scores.grill or 0) or string.format("세척 %.0f · 젓기 %.0f · 분배 %.0f",scores.wash or 0,scores.stir or 0,scores.portion or 0),r.quality,r.bonus,r.satisfaction,r.price,r.tip,r.revenue,r.affinity));txt(this.FlowPrimaryText,"확인")
         elseif modal=="HarvestResult" then
             local h=m.lastHarvest;txt(this.PanelText,"<b>채집 완료</b>\n"..((cfg.items or {})[h.ingredient] or h.ingredient).." +"..h.quantity.."\n가방에 보관했어요");art("CR_FoodArt",h.ingredient=="Fish" and 1 or (h.ingredient=="Clam" and 3 or 2),0,-35,210,210);txt(this.FlowPrimaryText,"확인")
         elseif modal=="Summary" then
-            local s=m.summary or m.stats
-            txt(this.PanelText,string.format("<b>%d일 영업 정산</b>\n판매액 %d G · 팁 %d G · 친밀도 +%d\n사용 재료: 생선 %d · 조개 %d · 허브 %d\n완성 %d인분 · 판매 %d인분 · 보유 %d G",m.day,s.sales,s.tips,s.affinity,s.used.Fish,s.used.Clam,s.used.Herb,s.completed,s.sold,m.coins));txt(this.FlowPrimaryText,"다음 날 시작");txt(this.FlowSecondaryText,"식당 개선 · 배치")
+            -- 16 14.1 / 17 3.3 settlement counter: the restaurant safe (sales) and my pocket (participation
+            -- reward, GDD V4 10.3/10.4) are two different things, then the save marks for each.
+            local s=m.summary or m.stats;local g=s.guests or {served=s.sold or 0,cancelled=0,left=0}
+            local pocket=s.pocket and s.pocket[m.ownerId]
+            local pocketLine=pocket and (pocket.amount or 0)>0 and string.format("참여 보상 +%d G (기본 %d + 매출 보너스 %d) · 유효 활동 %d회",pocket.amount,pocket.base,pocket.bonus,pocket.events) or (pocket and string.format("참여 보상 없음 · 서빙 %d회 · 유효 활동 %d회 (서빙 1회·활동 3회 필요)",pocket.served or 0,pocket.events or 0) or "참여 보상 없음")
+            local saved=state.persistence and state.persistence.status=="Saved";local paid=#(m.walletPending or {})==0
+            txt(this.PanelText,string.format("<b>%d일 영업 정산</b>\n<b>식당 금고</b>  판매 %d + 팁 %d = %d G · 손님 %d명 (판매 %d · 돌아감 %d) · 친밀도 +%d · 금고 %d G\n<b>내 주머니</b>  %s · 주머니 %d G\n재료 생선 %d · 조개 %d · 허브 %d · 완성 %d인분   |   식당 저장 %s · 보상 지급 %s",m.day,s.sales,s.tips,s.sales+s.tips,g.served+g.cancelled+g.left,g.served,g.cancelled+g.left,s.affinity,m.coins,pocketLine,m.wallet or 0,s.used.Fish,s.used.Clam,s.used.Herb,s.completed,saved and "✓" or "대기",paid and "✓" or "대기"));txt(this.FlowPrimaryText,"다음 날 시작");txt(this.FlowSecondaryText,"식당 개선")
+        elseif modal=="Upgrade" then
+            -- 17 5.4 sinks bought with restaurant money at the closed summary: tables (placement map) and menu board slots.
+            local tableCost=nextTableCost();local owned=m.menuSlots or cfg.menuSlots or 2;local slotCost=nil
+            if owned<(cfg.maxMenuSlots or 4) then local costs=cfg.menuSlotCosts or {120,300};slotCost=costs[math.max(1,owned-(cfg.menuSlots or 2)+1)] or costs[#costs] end
+            txt(this.PanelText,string.format("<b>식당 개선</b> · 금고 %d G\n테이블 %d / %d · %s\n메뉴판 칸 %d / %d · %s\n아래 버튼으로 고르세요 · 식당 돈으로 삽니다",m.coins,#m.tableIds,cfg.maxTables or 4,tableCost and ("다음 테이블 "..tableCost.." G") or "최대",owned,cfg.maxMenuSlots or 4,slotCost and ("다음 칸 "..slotCost.." G") or "최대"))
+            txt(this.MixFishText,"테이블 배치");txt(this.MixHerbText,slotCost and ("메뉴판 칸 "..slotCost.." G") or "메뉴판 최대");txt(this.MixClamText,"—");this.MixHerb.interactable=slotCost~=nil and m.coins>=slotCost;this.MixClam.interactable=false
+            txt(this.FlowPrimaryText,"정산으로");txt(this.FlowSecondaryText,"닫기")
         elseif modal=="Placement" then
-            local valid=placementValid();mark("CR_PathZone",true,10/15,.5);mark(valid and "CR_PreviewGood" or "CR_PreviewBad",true,(place.x+10)/15,(place.z+9)/14)
-            txt(this.PanelText,string.format("<b>테이블 배치</b> · 지도 영역을 드래그하세요\n%s · x %.1f / z %.1f · %d°\n중앙 통행로·가구 주변은 비워주세요",place.index==0 and "새 테이블 60 G" or (m.tableIds[place.index].." 이동 · 무료"),place.x,place.z,place.rotation));txt(this.MixFishText,"대상 선택");txt(this.MixHerbText,"90° 회전");txt(this.MixClamText,"위치 초기화");txt(this.FlowPrimaryText,"배치 확정");txt(this.FlowSecondaryText,"배치 취소");this.FlowPrimary.interactable=valid
+            local valid=placementValid();mark("CR_PathZone",true,.5,.5);mark(valid and "CR_PreviewGood" or "CR_PreviewBad",true,(place.x+14)/18,(place.z+6)/8)
+            local cost=nextTableCost()
+            txt(this.PanelText,string.format("<b>테이블 배치</b> · 지도 영역을 드래그하세요\n%s · x %.1f / z %.1f · %d°\n중앙 통행로·가구 주변은 비워주세요",place.index==0 and (cost and ("새 테이블 "..cost.." G") or "테이블은 최대 "..(cfg.maxTables or 4).."개예요") or (m.tableIds[place.index].." 이동 · 무료"),place.x,place.z,place.rotation));txt(this.MixFishText,"대상 선택");txt(this.MixHerbText,"90° 회전");txt(this.MixClamText,"위치 초기화");txt(this.FlowPrimaryText,"배치 확정");txt(this.FlowSecondaryText,"배치 취소");this.FlowPrimary.interactable=valid and (place.index>0 or cost~=nil)
         elseif modal=="Reset" then txt(this.PanelText,"<b>처음부터 다시 시작할까요?</b>\n1일차 낮으로 돌아가요. 식당 돈은 0 G가 되고\n재료·추가 테이블·진행 중 요리가 모두 사라져요 · 되돌릴 수 없어요");txt(this.FlowPrimaryText,"처음부터 시작");txt(this.FlowSecondaryText,"취소")
         elseif modal=="Discard" then txt(this.PanelText,"<b>진행 중 요리를 폐기할까요?</b>\n사용한 재료는 반환되지 않아요\n재료가 부족하면 연결된 미서빙 주문을 취소해요");txt(this.FlowPrimaryText,"요리 폐기 확정");txt(this.FlowSecondaryText,"취소") end
     end
@@ -862,12 +925,14 @@ local function render()
     end
     local guests={}
     for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.customerState~="Queued" and o.customerState~="Exited" then guests[#guests+1]=o end end
-    for i=1,3 do
+    -- GDD V4 0.7 E3: one visual per seat (tables x seats); a guest stands at its seat offset, rotated with the table.
+    for i=1,(cfg.maxTables or 4)*(cfg.tableSeats or 2) do
         local ref=worlds["CR_Guest"..i];local o=guests[i]
-        art("CR_OrderBadge"..i,o and not open and not o.rewarded and (o.recipeId=="HerbGrilledFish" and 4 or 8) or nil)
-        if ref then ref:SetActive(o~=nil);if o then local st=state.stations[o.tableId];local t=1;if o.customerState=="Entering" then t=0 elseif o.customerState=="Walking" then t=math.min(1,o.customerTime/(cfg.walkSeconds or 2)) elseif o.customerState=="Leaving" then t=1-math.min(1,o.customerTime/(cfg.exitSeconds or 2)) end;moveWorld(ref,3+(st.x-3)*t,0,-10+(st.z-1.8+10)*t,0);project("CR_OrderBadge"..i,3+(st.x-3)*t,2.7,-10+(st.z-1.8+10)*t) end end
+        art("CR_OrderBadge"..i,o and not open and not o.rewarded and (o.recipeId=="HerbGrilledFish" and 4 or (o.recipeId=="HerbTea" and 2 or 8)) or nil)
+        -- Guests walk in from the middle bridge BR2 (H7, (-5,-11)) up the H column aisle (brief M.4).
+        if ref then ref:SetActive(o~=nil);if o then local st=state.stations[o.tableId];local at=m.layout[o.tableId];local off=(cfg.seatOffsets or {})[o.seat or 1] or {x=0,z=-1.8};local a=math.rad(at and at.rotation or 0);local sx,sz=st.x+off.x*math.cos(a)+off.z*math.sin(a),st.z-off.x*math.sin(a)+off.z*math.cos(a);local t=1;if o.customerState=="Entering" then t=0 elseif o.customerState=="Walking" then t=math.min(1,o.customerTime/(cfg.walkSeconds or 2)) elseif o.customerState=="Leaving" then t=1-math.min(1,o.customerTime/(cfg.exitSeconds or 2)) end;moveWorld(ref,-5+(sx+5)*t,0,-11+(sz+11)*t,0);project("CR_OrderBadge"..i,-5+(sx+5)*t,2.7,-11+(sz+11)*t) end end
     end
-    for i=1,3 do local key2=i==1 and "Table" or "Table"..i;local ref=i==1 and worlds.Table or worlds["CR_Table"..i];local at=m.layout[key2];if ref then ref:SetActive(at~=nil);if at then moveWorld(ref,at.x,0,at.z,at.rotation) end end end
+    for i=1,(cfg.maxTables or 4) do local key2=i==1 and "Table" or "Table"..i;local ref=i==1 and worlds.Table or worlds["CR_Table"..i];local at=m.layout[key2];if ref then ref:SetActive(at~=nil);if at then moveWorld(ref,at.x,0,at.z,at.rotation) end end end
     if worlds.CR_TablePreview then worlds.CR_TablePreview:SetActive(modal=="Placement");if modal=="Placement" then moveWorld(worlds.CR_TablePreview,place.x,.12,place.z,place.rotation) end end
     if ambientPeriod~=m.period and this.serviceApi.environmentService then
         -- Period change: the ambient colour now blends over ambientBlend seconds (updateAmbient) instead of an instant swap.
@@ -1181,7 +1246,7 @@ local function updateCloseup(dt)
     local w=p.workId and state.items[p.workId] or ((modal=="Grill" or modal=="Ready" or modal=="Prepared") and stationFood(flowTarget))
     local f=p.farming;local mode=f and p.harvest or w and w.stage
     if modal=="HarvestGate" then mode=nodeKind(flowTarget) or flowTarget;f={leaves={},sand=0,fishes={},aimX=.4,aimY=.5,result=harvestGateReason and reasons[harvestGateReason]} end
-    if modal=="Materials" then mode=flowTarget=="Prep" and "FishMaterials" or "SoupMaterials" end
+    if modal=="Materials" then mode=flowTarget=="Prep" and "FishMaterials" or (flowTarget=="Kettle" and "TeaMaterials" or "SoupMaterials") end
     if not mode then return end
     if w and (mode=="Portion" or mode=="Soup" or mode=="Wash") then
         local token=tostring(p.taskId)..":"..mode
@@ -1254,8 +1319,8 @@ local function updateCloseup(dt)
         visible("CR_FoodArt",false)
         if f.revealUntil and state.stageTime<f.revealUntil then refImage("CR_RefFish","CR_RefFish",0,0,420,280,-10) end
         if modal~="HarvestGate" then txt(this.PanelText,"<b>작살 낚시</b> · 남은 "..string.format("%.0f",nodeLeft(p)).."마리\n<size=20>"..(f.result or "물속 그림자를 따라 조준하세요").."</size>") end
-    elseif mode=="Cut" or mode=="Grill" or mode=="Wash" or mode=="Soup" or mode=="Portion" or mode=="Plating" or mode=="Prepared" or mode=="SoupReady" or mode=="FishMaterials" or mode=="SoupMaterials" then
-        local backgrounds={FishMaterials="CR_CookCutBG",SoupMaterials="CR_CookWashBG",Prepared="CR_CookCutBG",SoupReady="CR_CookPortionBG",Cut="CR_CookCutBG",Grill="CR_CookGrillBG",Wash="CR_CookWashBG",Soup="CR_CookStirBG",Portion="CR_CookPortionBG",Plating="CR_CookPlateBG"}
+    elseif mode=="Cut" or mode=="Grill" or mode=="Wash" or mode=="Soup" or mode=="Steep" or mode=="Portion" or mode=="Plating" or mode=="Prepared" or mode=="SoupReady" or mode=="TeaReady" or mode=="FishMaterials" or mode=="SoupMaterials" or mode=="TeaMaterials" then
+        local backgrounds={FishMaterials="CR_CookCutBG",SoupMaterials="CR_CookWashBG",TeaMaterials="CR_CookStirBG",Prepared="CR_CookCutBG",SoupReady="CR_CookPortionBG",TeaReady="CR_CookPortionBG",Cut="CR_CookCutBG",Grill="CR_CookGrillBG",Wash="CR_CookWashBG",Soup="CR_CookStirBG",Steep="CR_CookStirBG",Portion="CR_CookPortionBG",Plating="CR_CookPlateBG"}
         local source=originalArt[backgrounds[mode]]
         if panelImage and source then panelImage.texture=source.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(1,1,1,1) end
         visible("CR_FoodArt",false);visible("CR_FxEmbers",false);visible("CR_FxGrill",false);visible("CR_FxSpoon",false);visible("CR_FxSpatula",false)
@@ -1268,7 +1333,7 @@ local function updateCloseup(dt)
         pose("CR_FlowPrimary",400,-302,330,96);pose("CR_FlowSecondary",-300,-302,300,96)
         if mode=="Prepared" then
             visible("CR_FxKnife",false);visible("CR_CutStart",false);visible("CR_CutEnd",false)
-        elseif mode=="SoupReady" then
+        elseif mode=="SoupReady" or mode=="TeaReady" then
             -- One full bowl per serving still in the pot.
             for i=1,3 do visible("CR_Bowl"..i,i<=(w.portions or 0));if i<=(w.portions or 0) then refImage("CR_Bowl"..i,"CR_CookFill",cookStyle.bowls[i],cookStyle.bowlY,205,150);tint("CR_Bowl"..i,1,1,1,1) end end
             visible("CR_CloseTool",false)
@@ -1373,6 +1438,15 @@ local function updateCloseup(dt)
             local feel=""
             if fx.soupScore and elapsed-(fx.soupAt or -10)<1.4 then feel=fx.soupScore<=0 and "   ·   <color=#C98018>넘쳤어요</color>" or (fx.soupScore>=80 and "   ·   <color=#2F8F45>좋아요!</color>" or (fx.soupScore>=50 and "   ·   괜찮아요" or "   ·   <color=#C98018>아쉬워요</color>")) end
             txt(this.PanelText,"<b>2 / 3  수프 끓이기</b>"..feel.."\n<size=21>"..soupLine(w).."</size>")
+        elseif mode=="Steep" then
+            -- 17 5.2: the kettle colours up on its own; the ring shows the band (green early, amber ready, brown late)
+            -- and the steam breathes while the strainer waits. Reuses the stir art until a kettle panel exists.
+            local phase=steepPhase(w);local t=w.steep or 0;local tea=state.config.tea or {bandMin=5.5,bandMax=6.5}
+            local pulse=phase=="Ready" and .5+.5*math.sin(elapsed*2*math.pi*.8) or 0
+            visible("CR_StirRing",true);pose("CR_StirRing",0,-5,600*(1+.03*pulse),366*(1+.03*pulse))
+            if phase=="Early" then tint("CR_StirRing",.75,.9,.6,.35+.4*math.min(1,t/tea.bandMin)) elseif phase=="Ready" then tint("CR_StirRing",1,.8,.45,.7+.2*pulse) else tint("CR_StirRing",.6,.4,.25,.85) end
+            for i=1,2 do local name="CR_FxSteam"..i;visible(name,true);local st=((elapsed+i*.6)%1.4)/1.4;pose(name,(i==1 and -120 or 110)+math.sin(elapsed*2+i)*14,40+st*120,70+st*40,90+st*50,math.sin(elapsed+i)*8);tint(name,1,1,1,math.sin(st*math.pi)*.6) end
+            txt(this.PanelText,string.format("<b>허브차 우리기</b>   ·   %.1f초\n<size=21>%s</size>",t,phase=="Early" and "찻물이 번지는 중… 색 띠에 들어오면 톡 눌러 거름망을 건져요" or (phase=="Ready" and "지금이에요! 톡 눌러 거름망을 건져요" or "쓴 색이 돼요 · 서둘러 거름망을 건져요")))
         elseif mode=="Portion" then
             -- One bowl in the middle fills with the server-measured pour.
             local fill=math.min(1.5,w.pour or 0);local shown=math.min(1,fill)
@@ -1382,8 +1456,9 @@ local function updateCloseup(dt)
             if fill>1.05 then tint("CR_Bowl2",1,.8,.7,1) else tint("CR_Bowl2",1,1,1,1) end
             visible("CR_Ladle",false)
             drawSpoon(cookStyle.bowls[2]-70,cookStyle.bowlY+165-(portionDrag and 30 or 0))
+            local cup=w.recipeId=="HerbTea";local unit=cup and "잔" or "그릇"
             local feel=fill<.95 and "조금 더" or (fill<=1.05 and "딱 좋아요!" or "넘쳐요")
-            txt(this.PanelText,string.format("<b>수프 한 그릇 뜨기</b>   ·   냄비에 %d그릇 남음(이번 그릇 포함)\n<size=21>그릇을 누르고 있으면 따라요 · 100%%에서 손을 떼세요 · 지금 %d%% %s</size>",w.portions or 0,math.floor(fill*100+.5),feel))
+            txt(this.PanelText,string.format("<b>%s</b>   ·   %s에 %d%s 남음(이번 %s 포함)\n<size=21>%s을 누르고 있으면 따라요 · 100%%에서 손을 떼세요 · 지금 %d%% %s</size>",cup and "허브차 한 잔 따르기" or "수프 한 그릇 뜨기",cup and "주전자" or "냄비",w.portions or 0,unit,unit,unit,math.floor(fill*100+.5),feel))
         elseif mode=="Plating" then
             visible("CR_PlateZone",false)
             local fp,hp=cookStyle.fish,cookStyle.herb
@@ -1431,6 +1506,8 @@ function this.OnStart()
     for key,fn in pairs(handlers) do if this[key] then this[key].onClick:AddListener(fn) end end
     local names={"CR_CarryBadge","CR_ActionNotice","CR_CloseTool","CR_Cancel","CR_Use","CR_Save","CR_Hud","CR_Hint","CR_OrderBadge1","CR_OrderBadge2","CR_OrderBadge3","CR_TargetBadge","CR_OrderList","CR_ModalShade","CR_Alternate","CR_Discard","CR_FarmFish","CR_Shadow2","CR_Shadow3","CR_FarmSand","CR_FarmClam","CR_FarmBasket","CR_PointerMark","CR_StirRing","CR_FoodArt","CR_OrderArt","CR_MenuFishArt","CR_MenuSoupArt","CR_CutLine1","CR_CutLine2","CR_CutLine3","CR_CutStart","CR_CutEnd","CR_FlowPrimary","CR_FlowSecondary","CR_MixFish","CR_MixHerb","CR_MixClam","CR_Ladle","CR_PlateZone","CR_PlateFish","CR_PlateHerb","CR_PreviewGood","CR_PreviewBad","CR_PathZone"}
     names[#names+1]="CR_Reset"
+    -- Order badges for seats 4-8 exist only once the Scene has CR_OrderBadge4..8 (optional).
+    for i=4,8 do names[#names+1]="CR_OrderBadge"..i end
     for _,n in ipairs(fxNames) do names[#names+1]=n end
     for _,n in ipairs(herbNames) do names[#names+1]=n end
     for _,n in ipairs(refNames) do names[#names+1]=n end
@@ -1471,7 +1548,7 @@ function this.OnStart()
     for _,name in ipairs({"CR_ProfilePanel","CR_ReloadProfile","Btn_Action_Jump","Btn_Action_Dash","QuickSlotBarUI"}) do
         for _,ref in ipairs(this.serviceApi.uiService:FindAll(name)) do hidden[#hidden+1]=ref end
     end
-    for _,name in ipairs({"CR_Guest1","CR_Guest2","CR_Guest3","CR_Table2","CR_Table3","CR_TablePreview"}) do worlds[name]=this.serviceApi.world:Find(name,typeof(sg.WorldObject)) end
+    for _,name in ipairs({"CR_Guest1","CR_Guest2","CR_Guest3","CR_Guest4","CR_Guest5","CR_Guest6","CR_Guest7","CR_Guest8","CR_Table2","CR_Table3","CR_Table4","CR_TablePreview"}) do worlds[name]=this.serviceApi.world:Find(name,typeof(sg.WorldObject)) end
     worlds.Table=this.TableVisual;worlds.DayLight=this.DayLight;worlds.NightLight=this.NightLight
     for _,name in ipairs({"Chop","Pickup","Complete","Boil"}) do
         local obj=this.serviceApi.world:Find("CR_Sfx"..name,typeof(sg.WorldObject))
@@ -1518,6 +1595,11 @@ local function updateGrillAlert()
         if grilling and (h>=warn or burntAny) and modal~="Grill" and modal~="Discard" then
             if burntAny then add(1,"생선이 탔어요 · 화구에서 폐기")
             else local left=(burnt-h)/(cfg.heatRate or 12);add(left<=3 and 1 or 2,"생선이 타기 직전 · 생선 화구로",left) end
+        end
+        -- Tea in (or past) its colour band while nobody is at the kettle (17 5.2): the strainer is waiting.
+        local kettle=stationFood("Kettle")
+        if kettle and kettle.stage=="Steep" and steepPhase(kettle)~="Early" and not (p and p.workId==kettle.id) and modal~="Discard" then
+            local tea=cfg.tea or {bandMax=6.5};add(steepPhase(kettle)=="Late" and 1 or 2,"찻물이 알맞아요 · 주전자에서 거름망 건지기",math.max(0,tea.bandMax-(kettle.steep or 0)))
         end
         local pot=stationFood("Soup")
         if pot and pot.stage=="Soup" and pot.soup and pot.soup.phase=="Boil" and not (p and p.workId==pot.id) and modal~="Discard" then
@@ -1739,6 +1821,8 @@ function this.OnUpdate(dt)
         dirty=false
         render()
     end
+    -- Every projected badge follows its world point each frame, not only when render() ran.
+    for name,at in pairs(shotConfig.badges) do project(name,at.x,at.y,at.z) end
     animatePresentation(dt)
     updateCloseup(dt)
     updateGrillAlert()

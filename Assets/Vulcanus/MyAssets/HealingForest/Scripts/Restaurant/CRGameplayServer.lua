@@ -28,6 +28,8 @@ this.Clam2=__EX_VARIABLE__.worldEntity()
 this.Clam3=__EX_VARIABLE__.worldEntity()
 this.Herb2=__EX_VARIABLE__.worldEntity()
 this.Herb3=__EX_VARIABLE__.worldEntity()
+-- Tea kettle (17 5.2 herb tea). Optional: without an anchor the session has no Kettle station.
+this.Kettle=__EX_VARIABLE__.worldEntity()
 local json,session,owner,config
 local elapsed,pulse=0,0
 local alive=true
@@ -39,7 +41,8 @@ local ledger,ledgerPlayer,ledgerWaiting
 local persistence={status="Loading"}
 local saveGeneration=0
 local budgets={}
-local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Table","Board"}
+local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Kettle","Table","Board"}
+local optional={Kettle=true}
 -- Station key -> exposed anchor name where they differ (node 1 keeps its original Inspector slot).
 local anchors={Herb1="Herb",Fish1="Fish",Clam1="Clam"}
 local function anchor(key) return this[anchors[key] or key] end
@@ -56,7 +59,7 @@ local function canReach(uid,key,range)
     end
     return false,"CHARACTER_NOT_READY"
 end
-local function initialize(player,restaurant,record)
+local function initialize(player,restaurant,record,wallet)
     local d={}
     for _,name in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do
         local ref=this[name.."Factory"];local f=ref and ref:GetLua()
@@ -69,15 +72,17 @@ local function initialize(player,restaurant,record)
     local stations={}
     for _,key in ipairs(keys) do
         local ref=anchor(key)
-        if not ref then return false,"ANCHOR_MISSING:"..key end
-        local p=ref.position
-        stations[key]={x=p.x,y=p.y,z=p.z,range=3.8}
+        if not ref and optional[key] then this.scriptObject:Log("[CRCAMP] ANCHOR_OPTIONAL_MISSING "..key)
+        elseif not ref then return false,"ANCHOR_MISSING:"..key
+        else local p=ref.position;stations[key]={x=p.x,y=p.y,z=p.z,range=3.8} end
     end
     owner=tostring(player.userId)
     session=this.CRCampingSessionFactory:GetLua().Create(d)
     local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,restaurant.dayIndex)
     if ok and record then ok,why=session.Restore(record,owner) end
     if ok then ok,why=session.SetBalance(restaurant.salesBalance) end
+    -- Personal wallet working copy (cr_player_v1 wallet); rewards earned here are credited through SaveOwnPlayer.
+    if ok then ok,why=session.SetWallet(wallet or 0) end
     if ok then ledger={salesBalance=restaurant.salesBalance,dayIndex=restaurant.dayIndex} else session=nil end
     local snapshotDay=record and type(record.state)=="table" and type(record.state.metadata)=="table" and record.state.metadata.day or nil
     this.scriptObject:Log("[CRCAMP] SESSION_READY restored="..tostring(record~=nil).." ok="..tostring(ok).." balance="..tostring(restaurant.salesBalance)..
@@ -114,7 +119,26 @@ local function requestSave(player)
         if not alive or handled or generation~=saveGeneration then return end
         handled=true
         if code~=1 or value~=payload then settle(false,tostring(code).." "..tostring(message));return end
-        if balance==ledger.salesBalance and day==ledger.dayIndex then settle(true);return end
+        -- Participation rewards earned at the closed summary go to the personal wallet last. A reward id
+        -- already applied is skipped by the repository, so a resend after a lost reply cannot pay twice.
+        local function flushWallet()
+            local pending={}
+            for _,r in ipairs(m.walletPending or {}) do if r.userId==tostring(who.userId) then pending[#pending+1]={id=r.id,amount=r.amount} end end
+            if #pending==0 then settle(true);return end
+            ledgerWaiting=true
+            this.Profile:GetLua().SaveOwnPlayer(who,pending,function(result)
+                ledgerWaiting=false
+                if not alive or generation~=saveGeneration then return end
+                if result.status~="Saved" then settle(false,"WALLET_"..tostring(result.reason).. " attempts="..tostring(result.attempts));return end
+                local ids={};for _,r in ipairs(pending) do ids[#ids+1]=r.id end
+                session.ConfirmWallet(ids,result.record.wallet)
+                this.scriptObject:Log("[CRCAMP_SAVE] WALLET_CONFIRMED wallet="..tostring(result.record.wallet).." rewards="..#ids)
+                -- The confirmed ids leave the snapshot on the next save.
+                dirty=true;dirtySince=elapsed
+                settle(true)
+            end)
+        end
+        if balance==ledger.salesBalance and day==ledger.dayIndex then flushWallet();return end
         ledgerWaiting=true
         this.Profile:GetLua().SaveOwnRestaurant(who,{salesBalance=balance,dayIndex=day},function(result)
             ledgerWaiting=false
@@ -122,7 +146,7 @@ local function requestSave(player)
             if result.status~="Saved" then settle(false,"LEDGER_"..tostring(result.reason).." attempts="..tostring(result.attempts));return end
             if (result.attempts or 1)>1 then this.scriptObject:Log("[CRCAMP_SAVE] LEDGER_RETRY_OK attempts="..tostring(result.attempts)) end
             ledger={salesBalance=result.record.salesBalance,dayIndex=result.record.dayIndex}
-            settle(true)
+            flushWallet()
         end)
     end)
     return true
@@ -132,7 +156,8 @@ end
 local function resetCamp(player)
     if writePending or loadPending or ledgerWaiting or not loaded or not ledger or persistence.status=="Unknown" then return false,"SAVE_BUSY" end
     local previous,oldSession,oldConfig=ledger,session,config
-    local ok,why=initialize(player,{salesBalance=0,dayIndex=1},nil)
+    local profile=this.Profile and this.Profile:GetLua().GetOwnProfile(player)
+    local ok,why=initialize(player,{salesBalance=0,dayIndex=1},nil,profile and profile.Player and profile.Player.wallet or 0)
     if not ok then session,config,ledger=oldSession,oldConfig,previous;return false,why end
     ledger=previous;dirty=true;dirtySince=elapsed;persistence={status="Unsaved"}
     this.scriptObject:Log("[CRCAMP] RESET day=1 balance=0 previousDay="..tostring(previous.dayIndex).." previousBalance="..tostring(previous.salesBalance))
@@ -165,7 +190,7 @@ function this.Hello()
                 persistence={status="Error",reason=tostring(code).." "..tostring(message)};reply(p);return
             end
             local function start(restaurant)
-                local ok,why=initialize(p,restaurant,record)
+                local ok,why=initialize(p,restaurant,record,profile.Player and profile.Player.wallet or 0)
                 loaded=ok;ledgerPlayer=ok and p or nil
                 if ok then persistence={status=record and "Restored" or "New"};dirty=not record;dirtySince=dirty and elapsed or nil
                 else persistence={status="Error",reason=why} end

@@ -1,0 +1,1222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1750" viewBox="0 0 1600 1750">
+<title>무드·팔레트 보드 v0.4 (2026-11-03)</title>
+<style>
+  text { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  .ttl { font-size: 24px; font-weight: 700; fill: #1F3A2E; }
+  .sub { font-size: 12px; fill: #4A5A50; }
+  .h { font-size: 14px; font-weight: 700; fill: #1F3A2E; }
+  .rl { font-size: 9.5px; fill: #2B3A33; font-weight: 700; }
+  .rn { font-size: 9.5px; fill: #A2502E; font-weight: 700; }
+  .hx { font-size: 7.5px; fill: #3A3A36; }
+  .in { font-size: 6.5px; fill: #3A3A36; }
+  .ch { font-size: 11px; font-weight: 700; }
+  .zn { font-size: 10.5px; font-weight: 700; fill: #1F2E28; }
+  .zt { font-size: 8.5px; fill: #6A7068; }
+  .kw { font-size: 9.5px; fill: #33433A; }
+  .nt { font-size: 9.5px; fill: #33433A; }
+  .sm { font-size: 8.5px; }
+  .ft { font-size: 11px; fill: #4A5A50; }
+</style>
+<defs>
+  <filter id="desat"><feColorMatrix type="saturate" values="0.75"/></filter>
+  <radialGradient id="gLan"><stop offset="0" stop-color="#E8B36A" stop-opacity=".7"/><stop offset="1" stop-color="#E8B36A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gLamp"><stop offset="0" stop-color="#FFD98A" stop-opacity=".8"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gS"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".95"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gR"><stop offset="0" stop-color="#E8E0FF" stop-opacity=".95"/><stop offset="1" stop-color="#E8E0FF" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ED3F0"/><stop offset="1" stop-color="#DFF3FA"/></linearGradient>
+  <linearGradient id="hP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4B778"/><stop offset="1" stop-color="#E8805A"/></linearGradient>
+  <linearGradient id="hB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152A4A"/><stop offset="1" stop-color="#2A4E6E"/></linearGradient>
+  <linearGradient id="hC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1E36"/><stop offset="1" stop-color="#1E3A55"/></linearGradient>
+</defs>
+<rect width="1600" height="1750" fill="#F5EEDC"/>
+<text x="40" y="40" class="ttl">무드·팔레트 보드 v0.4 (2026-11-03)</text>
+<text x="40" y="62" class="sub">hex는 레벨 원화 브리프 v0.4 1절 값 그대로 · 시간대 = 서버 period · 3단 지형(0단 −1.5 / 1단 0 / 2단 +1.5)·물길·집 언덕·4인·아침 순회 반영 · 런타임 적용 범위 [미확인]</text>
+<text x="40" y="86" class="h">a) 시간대 4단계 × 요소 (브리프 1.1 · ★ = v0.4 신규 행)</text>
+<rect x="165" y="94" width="192" height="20" rx="4" fill="url(#hD)"/>
+<text x="173" y="108" class="ch" fill="#1F2E28">낮 Day</text>
+<rect x="365" y="94" width="192" height="20" rx="4" fill="url(#hP)"/>
+<text x="373" y="108" class="ch" fill="#3A2018">준비 Prepare (저녁)</text>
+<rect x="565" y="94" width="192" height="20" rx="4" fill="url(#hB)"/>
+<text x="573" y="108" class="ch" fill="#FFFFFF">밤 영업 Business</text>
+<rect x="765" y="94" width="192" height="20" rx="4" fill="url(#hC)"/>
+<text x="773" y="108" class="ch" fill="#FFFFFF">정산·휴식 Closed</text>
+<text x="40" y="130" class="rl">하늘 상단·지평</text>
+<line x1="40" y1="116" x2="957" y2="116" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="120" width="40" height="13" rx="3" fill="#8ED3F0" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#8ED3F0</text>
+<rect x="212" y="120" width="40" height="13" rx="3" fill="#DFF3FA" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#DFF3FA</text>
+<rect x="365" y="120" width="40" height="13" rx="3" fill="#F4B778" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#F4B778</text>
+<rect x="412" y="120" width="40" height="13" rx="3" fill="#E8805A" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#E8805A</text>
+<rect x="565" y="120" width="40" height="13" rx="3" fill="#152A4A" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#152A4A</text>
+<rect x="612" y="120" width="40" height="13" rx="3" fill="#2A4E6E" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#2A4E6E</text>
+<rect x="765" y="120" width="40" height="13" rx="3" fill="#0E1E36" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#0E1E36</text>
+<rect x="812" y="120" width="40" height="13" rx="3" fill="#1E3A55" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="141" text-anchor="middle" class="hx" style="font-size:7.5px">#1E3A55</text>
+<text x="40" y="157" class="rl">환경광</text>
+<line x1="40" y1="143" x2="957" y2="143" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="147" width="40" height="13" rx="3" fill="#F2F6EE" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="168" text-anchor="middle" class="hx" style="font-size:7.5px">#F2F6EE</text>
+<rect x="365" y="147" width="40" height="13" rx="3" fill="#FFD2A0" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="168" text-anchor="middle" class="hx" style="font-size:7.5px">#FFD2A0</text>
+<rect x="565" y="147" width="40" height="13" rx="3" fill="#6E86B4" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="168" text-anchor="middle" class="hx" style="font-size:7.5px">#6E86B4</text>
+<rect x="765" y="147" width="40" height="13" rx="3" fill="#4E6484" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="168" text-anchor="middle" class="hx" style="font-size:7.5px">#4E6484</text>
+<text x="40" y="184" class="rl">방향광 (세기)</text>
+<line x1="40" y1="170" x2="957" y2="170" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="174" width="40" height="13" rx="3" fill="#FFF4DC" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="195" text-anchor="middle" class="hx" style="font-size:7.5px">#FFF4DC 1.0</text>
+<rect x="365" y="174" width="40" height="13" rx="3" fill="#FFB070" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="195" text-anchor="middle" class="hx" style="font-size:7.5px">#FFB070 0.8</text>
+<rect x="565" y="174" width="40" height="13" rx="3" fill="#9FB8E0" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="195" text-anchor="middle" class="hx" style="font-size:7.5px">달 #9FB8E0 0.35</text>
+<rect x="765" y="174" width="40" height="13" rx="3" fill="#8094B8" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="195" text-anchor="middle" class="hx" style="font-size:7.5px">#8094B8 0.25</text>
+<text x="40" y="211" class="rl">풀 1단 기본·하이·그늘</text>
+<line x1="40" y1="197" x2="957" y2="197" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="201" width="40" height="13" rx="3" fill="#7DB44B" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#7DB44B</text>
+<rect x="212" y="201" width="40" height="13" rx="3" fill="#94C65A" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#94C65A</text>
+<rect x="259" y="201" width="40" height="13" rx="3" fill="#5E9239" stroke="#000000" stroke-opacity=".18"/>
+<text x="279" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#5E9239</text>
+<rect x="365" y="201" width="40" height="13" rx="3" fill="#8FB24A" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#8FB24A</text>
+<rect x="412" y="201" width="40" height="13" rx="3" fill="#A8C560" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#A8C560</text>
+<rect x="459" y="201" width="40" height="13" rx="3" fill="#5C7A38" stroke="#000000" stroke-opacity=".18"/>
+<text x="479" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#5C7A38</text>
+<rect x="565" y="201" width="40" height="13" rx="3" fill="#3F6F52" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#3F6F52</text>
+<rect x="612" y="201" width="40" height="13" rx="3" fill="#4C8260" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#4C8260</text>
+<rect x="659" y="201" width="40" height="13" rx="3" fill="#2C5040" stroke="#000000" stroke-opacity=".18"/>
+<text x="679" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#2C5040</text>
+<rect x="765" y="201" width="40" height="13" rx="3" fill="#35594A" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#35594A</text>
+<rect x="812" y="201" width="40" height="13" rx="3" fill="#3E6652" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#3E6652</text>
+<rect x="859" y="201" width="40" height="13" rx="3" fill="#263F36" stroke="#000000" stroke-opacity=".18"/>
+<text x="879" y="222" text-anchor="middle" class="hx" style="font-size:7.5px">#263F36</text>
+<text x="40" y="238" class="rn">풀 2단(언덕 +1.5) ★</text>
+<line x1="40" y1="224" x2="957" y2="224" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="228" width="40" height="13" rx="3" fill="#86BC55" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="249" text-anchor="middle" class="hx" style="font-size:7.5px">#86BC55</text>
+<rect x="365" y="228" width="40" height="13" rx="3" fill="#98B852" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="249" text-anchor="middle" class="hx" style="font-size:7.5px">#98B852</text>
+<rect x="565" y="228" width="40" height="13" rx="3" fill="#447658" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="249" text-anchor="middle" class="hx" style="font-size:7.5px">#447658</text>
+<rect x="765" y="228" width="40" height="13" rx="3" fill="#3A5E4E" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="249" text-anchor="middle" class="hx" style="font-size:7.5px">#3A5E4E</text>
+<text x="40" y="265" class="rn">절벽 면 윗띠·아랫띠 ★</text>
+<line x1="40" y1="251" x2="957" y2="251" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="255" width="40" height="13" rx="3" fill="#9C7A58" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#9C7A58</text>
+<rect x="212" y="255" width="40" height="13" rx="3" fill="#8A8C9C" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#8A8C9C</text>
+<rect x="365" y="255" width="40" height="13" rx="3" fill="#A88060" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#A88060</text>
+<rect x="412" y="255" width="40" height="13" rx="3" fill="#988A98" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#988A98</text>
+<rect x="565" y="255" width="40" height="13" rx="3" fill="#4E4448" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#4E4448</text>
+<rect x="612" y="255" width="40" height="13" rx="3" fill="#3E4458" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#3E4458</text>
+<rect x="765" y="255" width="40" height="13" rx="3" fill="#423A40" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#423A40</text>
+<rect x="812" y="255" width="40" height="13" rx="3" fill="#363C4E" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="276" text-anchor="middle" class="hx" style="font-size:7.5px">#363C4E</text>
+<text x="40" y="292" class="rl">짧게 깎은 풀(빈 칸)</text>
+<line x1="40" y1="278" x2="957" y2="278" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="282" width="40" height="13" rx="3" fill="#8CBF5A" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="303" text-anchor="middle" class="hx" style="font-size:7.5px">#8CBF5A</text>
+<rect x="365" y="282" width="40" height="13" rx="3" fill="#9CBC58" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="303" text-anchor="middle" class="hx" style="font-size:7.5px">#9CBC58</text>
+<rect x="565" y="282" width="40" height="13" rx="3" fill="#46775A" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="303" text-anchor="middle" class="hx" style="font-size:7.5px">#46775A</text>
+<rect x="765" y="282" width="40" height="13" rx="3" fill="#3C6250" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="303" text-anchor="middle" class="hx" style="font-size:7.5px">#3C6250</text>
+<text x="40" y="319" class="rl">다진 흙·자갈 / 빛</text>
+<line x1="40" y1="305" x2="957" y2="305" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="309" width="40" height="13" rx="3" fill="#B38C62" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#B38C62</text>
+<rect x="212" y="309" width="40" height="13" rx="3" fill="#C9B79A" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#C9B79A</text>
+<rect x="365" y="309" width="40" height="13" rx="3" fill="#C08E5E" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#C08E5E</text>
+<rect x="412" y="309" width="40" height="13" rx="3" fill="#D4B48A" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#D4B48A</text>
+<rect x="565" y="309" width="40" height="13" rx="3" fill="#5A4E4C" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#5A4E4C</text>
+<rect x="612" y="309" width="40" height="13" rx="3" fill="#E8B36A" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="318" text-anchor="middle" class="in">랜턴빛</text>
+<text x="632" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#E8B36A</text>
+<rect x="765" y="309" width="40" height="13" rx="3" fill="#4A4446" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#4A4446</text>
+<rect x="812" y="309" width="40" height="13" rx="3" fill="#D89A5A" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="318" text-anchor="middle" class="in">모닥불빛</text>
+<text x="832" y="330" text-anchor="middle" class="hx" style="font-size:7.5px">#D89A5A</text>
+<text x="40" y="346" class="rl">텃밭 흙</text>
+<line x1="40" y1="332" x2="957" y2="332" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="336" width="40" height="13" rx="3" fill="#8C6446" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="357" text-anchor="middle" class="hx" style="font-size:7.5px">#8C6446</text>
+<rect x="365" y="336" width="40" height="13" rx="3" fill="#9A6A48" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="357" text-anchor="middle" class="hx" style="font-size:7.5px">#9A6A48</text>
+<rect x="565" y="336" width="40" height="13" rx="3" fill="#4A3C3A" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="357" text-anchor="middle" class="hx" style="font-size:7.5px">#4A3C3A</text>
+<rect x="765" y="336" width="40" height="13" rx="3" fill="#3E3436" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="357" text-anchor="middle" class="hx" style="font-size:7.5px">#3E3436</text>
+<text x="40" y="373" class="rl">데크·잔교·다리</text>
+<line x1="40" y1="359" x2="957" y2="359" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="363" width="40" height="13" rx="3" fill="#C2A27A" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="384" text-anchor="middle" class="hx" style="font-size:7.5px">#C2A27A</text>
+<rect x="365" y="363" width="40" height="13" rx="3" fill="#CFA678" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="384" text-anchor="middle" class="hx" style="font-size:7.5px">#CFA678</text>
+<rect x="565" y="363" width="40" height="13" rx="3" fill="#6E5E50" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="384" text-anchor="middle" class="hx" style="font-size:7.5px">#6E5E50</text>
+<rect x="612" y="363" width="40" height="13" rx="3" fill="#E0A868" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="372" text-anchor="middle" class="in">등빛</text>
+<text x="632" y="384" text-anchor="middle" class="hx" style="font-size:7.5px">#E0A868</text>
+<rect x="765" y="363" width="40" height="13" rx="3" fill="#584C44" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="384" text-anchor="middle" class="hx" style="font-size:7.5px">#584C44</text>
+<text x="40" y="400" class="rl">모래 마른·젖은 (0단)</text>
+<line x1="40" y1="386" x2="957" y2="386" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="390" width="40" height="13" rx="3" fill="#EBDDB4" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#EBDDB4</text>
+<rect x="212" y="390" width="40" height="13" rx="3" fill="#D2BF95" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#D2BF95</text>
+<rect x="365" y="390" width="40" height="13" rx="3" fill="#F1D4A4" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#F1D4A4</text>
+<rect x="412" y="390" width="40" height="13" rx="3" fill="#D9B88A" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#D9B88A</text>
+<rect x="565" y="390" width="40" height="13" rx="3" fill="#8C8E90" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#8C8E90</text>
+<rect x="612" y="390" width="40" height="13" rx="3" fill="#6E7684" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#6E7684</text>
+<rect x="765" y="390" width="40" height="13" rx="3" fill="#767A84" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#767A84</text>
+<rect x="812" y="390" width="40" height="13" rx="3" fill="#5C6470" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="411" text-anchor="middle" class="hx" style="font-size:7.5px">#5C6470</text>
+<text x="40" y="427" class="rl">바다 얕은·깊은·거품</text>
+<line x1="40" y1="413" x2="957" y2="413" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="417" width="40" height="13" rx="3" fill="#5AC8E0" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#5AC8E0</text>
+<rect x="212" y="417" width="40" height="13" rx="3" fill="#2E8FC4" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#2E8FC4</text>
+<rect x="259" y="417" width="40" height="13" rx="3" fill="#F4FBFD" stroke="#000000" stroke-opacity=".18"/>
+<text x="279" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#F4FBFD</text>
+<rect x="365" y="417" width="40" height="13" rx="3" fill="#6FB5C8" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#6FB5C8</text>
+<rect x="412" y="417" width="40" height="13" rx="3" fill="#3A7FA8" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#3A7FA8</text>
+<rect x="459" y="417" width="40" height="13" rx="3" fill="#FBE6D0" stroke="#000000" stroke-opacity=".18"/>
+<text x="479" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#FBE6D0</text>
+<rect x="565" y="417" width="40" height="13" rx="3" fill="#1F5E8A" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#1F5E8A</text>
+<rect x="612" y="417" width="40" height="13" rx="3" fill="#143D63" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#143D63</text>
+<rect x="659" y="417" width="40" height="13" rx="3" fill="#B8D6E6" stroke="#000000" stroke-opacity=".18"/>
+<text x="679" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#B8D6E6</text>
+<rect x="765" y="417" width="40" height="13" rx="3" fill="#163A5A" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#163A5A</text>
+<rect x="812" y="417" width="40" height="13" rx="3" fill="#0F2A45" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#0F2A45</text>
+<rect x="859" y="417" width="40" height="13" rx="3" fill="#9FB8C8" stroke="#000000" stroke-opacity=".18"/>
+<text x="879" y="438" text-anchor="middle" class="hx" style="font-size:7.5px">#9FB8C8</text>
+<text x="40" y="454" class="rn">강·연못 수면·흐름·폭포 ★</text>
+<line x1="40" y1="440" x2="957" y2="440" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="444" width="40" height="13" rx="3" fill="#7CCFD8" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#7CCFD8</text>
+<rect x="212" y="444" width="40" height="13" rx="3" fill="#D8F4F4" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="453" text-anchor="middle" class="in">흐름</text>
+<text x="232" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#D8F4F4</text>
+<rect x="259" y="444" width="40" height="13" rx="3" fill="#F4FBFD" stroke="#000000" stroke-opacity=".18"/>
+<text x="279" y="453" text-anchor="middle" class="in">폭포</text>
+<text x="279" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#F4FBFD</text>
+<rect x="365" y="444" width="40" height="13" rx="3" fill="#88C0C8" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#88C0C8</text>
+<rect x="412" y="444" width="40" height="13" rx="3" fill="#F0E0D0" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="453" text-anchor="middle" class="in">흐름</text>
+<text x="432" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#F0E0D0</text>
+<rect x="459" y="444" width="40" height="13" rx="3" fill="#FBEEE0" stroke="#000000" stroke-opacity=".18"/>
+<text x="479" y="453" text-anchor="middle" class="in">폭포</text>
+<text x="479" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#FBEEE0</text>
+<rect x="565" y="444" width="40" height="13" rx="3" fill="#2A6A88" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#2A6A88</text>
+<rect x="612" y="444" width="40" height="13" rx="3" fill="#7FAFC8" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="453" text-anchor="middle" class="in">흐름</text>
+<text x="632" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#7FAFC8</text>
+<rect x="659" y="444" width="40" height="13" rx="3" fill="#B8D6E6" stroke="#000000" stroke-opacity=".18"/>
+<text x="679" y="453" text-anchor="middle" class="in">폭포</text>
+<text x="679" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#B8D6E6</text>
+<rect x="765" y="444" width="40" height="13" rx="3" fill="#1E5070" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#1E5070</text>
+<rect x="812" y="444" width="40" height="13" rx="3" fill="#6A98B0" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="453" text-anchor="middle" class="in">흐름</text>
+<text x="832" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#6A98B0</text>
+<rect x="859" y="444" width="40" height="13" rx="3" fill="#9FB8C8" stroke="#000000" stroke-opacity=".18"/>
+<text x="879" y="453" text-anchor="middle" class="in">폭포</text>
+<text x="879" y="465" text-anchor="middle" class="hx" style="font-size:7.5px">#9FB8C8</text>
+<text x="40" y="481" class="rl">나무 잎·줄기</text>
+<line x1="40" y1="467" x2="957" y2="467" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="471" width="40" height="13" rx="3" fill="#4C8A4A" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#4C8A4A</text>
+<rect x="212" y="471" width="40" height="13" rx="3" fill="#7A5A3E" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#7A5A3E</text>
+<rect x="365" y="471" width="40" height="13" rx="3" fill="#5E8A42" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#5E8A42</text>
+<rect x="412" y="471" width="40" height="13" rx="3" fill="#8A6040" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#8A6040</text>
+<rect x="565" y="471" width="40" height="13" rx="3" fill="#24503A" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#24503A</text>
+<rect x="612" y="471" width="40" height="13" rx="3" fill="#3A3238" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#3A3238</text>
+<rect x="765" y="471" width="40" height="13" rx="3" fill="#1E4232" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#1E4232</text>
+<rect x="812" y="471" width="40" height="13" rx="3" fill="#302A30" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="492" text-anchor="middle" class="hx" style="font-size:7.5px">#302A30</text>
+<text x="40" y="508" class="rl">덤불 무리(장식)</text>
+<line x1="40" y1="494" x2="957" y2="494" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="498" width="40" height="13" rx="3" fill="#6E9A5A" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="519" text-anchor="middle" class="hx" style="font-size:7.5px">#6E9A5A</text>
+<rect x="365" y="498" width="40" height="13" rx="3" fill="#7C9A52" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="519" text-anchor="middle" class="hx" style="font-size:7.5px">#7C9A52</text>
+<rect x="565" y="498" width="40" height="13" rx="3" fill="#2E5444" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="519" text-anchor="middle" class="hx" style="font-size:7.5px">#2E5444</text>
+<rect x="765" y="498" width="40" height="13" rx="3" fill="#284A3C" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="519" text-anchor="middle" class="hx" style="font-size:7.5px">#284A3C</text>
+<text x="40" y="535" class="rl">바위</text>
+<line x1="40" y1="521" x2="957" y2="521" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="525" width="40" height="13" rx="3" fill="#8B8FA3" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="546" text-anchor="middle" class="hx" style="font-size:7.5px">#8B8FA3</text>
+<rect x="212" y="525" width="40" height="13" rx="3" fill="#6B6F85" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="546" text-anchor="middle" class="hx" style="font-size:7.5px">#6B6F85</text>
+<rect x="365" y="525" width="40" height="13" rx="3" fill="#A08C98" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="546" text-anchor="middle" class="hx" style="font-size:7.5px">#A08C98</text>
+<rect x="565" y="525" width="40" height="13" rx="3" fill="#4E5668" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="546" text-anchor="middle" class="hx" style="font-size:7.5px">#4E5668</text>
+<rect x="765" y="525" width="40" height="13" rx="3" fill="#424A5A" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="546" text-anchor="middle" class="hx" style="font-size:7.5px">#424A5A</text>
+<text x="40" y="562" class="rl">나무 소품</text>
+<line x1="40" y1="548" x2="957" y2="548" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="552" width="40" height="13" rx="3" fill="#B07A3E" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="573" text-anchor="middle" class="hx" style="font-size:7.5px">#B07A3E</text>
+<rect x="212" y="552" width="40" height="13" rx="3" fill="#8A5A2E" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="573" text-anchor="middle" class="hx" style="font-size:7.5px">#8A5A2E</text>
+<rect x="365" y="552" width="40" height="13" rx="3" fill="#C08240" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="573" text-anchor="middle" class="hx" style="font-size:7.5px">#C08240</text>
+<rect x="565" y="552" width="40" height="13" rx="3" fill="#7A5A3C" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="573" text-anchor="middle" class="hx" style="font-size:7.5px">#7A5A3C</text>
+<rect x="612" y="552" width="40" height="13" rx="3" fill="#E0A060" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="561" text-anchor="middle" class="in">불빛면</text>
+<text x="632" y="573" text-anchor="middle" class="hx" style="font-size:7.5px">#E0A060</text>
+<rect x="765" y="552" width="40" height="13" rx="3" fill="#5E4834" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="573" text-anchor="middle" class="hx" style="font-size:7.5px">#5E4834</text>
+<text x="40" y="589" class="rl">불 코어·불꽃·랜턴·초</text>
+<line x1="40" y1="575" x2="957" y2="575" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="579" width="40" height="13" rx="3" fill="#FFF1C2" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFF1C2</text>
+<rect x="212" y="579" width="40" height="13" rx="3" fill="#FFB347" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFB347</text>
+<rect x="259" y="579" width="40" height="13" rx="3" fill="#C8B890" stroke="#000000" stroke-opacity=".18"/>
+<text x="279" y="588" text-anchor="middle" class="in">꺼짐</text>
+<text x="279" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#C8B890</text>
+<rect x="306" y="579" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="326" y="600" text-anchor="middle" class="hx">없음</text>
+<rect x="365" y="579" width="40" height="13" rx="3" fill="#FFF1C2" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFF1C2</text>
+<rect x="412" y="579" width="40" height="13" rx="3" fill="#FFA33A" stroke="#000000" stroke-opacity=".18"/>
+<text x="432" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFA33A</text>
+<rect x="459" y="579" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="479" y="600" text-anchor="middle" class="hx">꺼짐</text>
+<rect x="506" y="579" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="526" y="600" text-anchor="middle" class="hx">없음</text>
+<rect x="565" y="579" width="40" height="13" rx="3" fill="#FFF6D8" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFF6D8</text>
+<rect x="612" y="579" width="40" height="13" rx="3" fill="#FFB24A" stroke="#000000" stroke-opacity=".18"/>
+<text x="632" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFB24A</text>
+<rect x="659" y="579" width="40" height="13" rx="3" fill="#FFD98A" stroke="#000000" stroke-opacity=".18"/>
+<text x="679" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFD98A</text>
+<rect x="706" y="579" width="40" height="13" rx="3" fill="#FFE2A3" stroke="#000000" stroke-opacity=".18"/>
+<text x="726" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFE2A3</text>
+<rect x="765" y="579" width="40" height="13" rx="3" fill="#FFF1C2" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FFF1C2</text>
+<rect x="812" y="579" width="40" height="13" rx="3" fill="#FF9C3A" stroke="#000000" stroke-opacity=".18"/>
+<text x="832" y="600" text-anchor="middle" class="hx" style="font-size:7.5px">#FF9C3A</text>
+<rect x="859" y="579" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="879" y="600" text-anchor="middle" class="hx">꺼짐</text>
+<rect x="906" y="579" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="926" y="600" text-anchor="middle" class="hx">꺼짐</text>
+<text x="40" y="616" class="rn">집 창문 불빛 ★</text>
+<line x1="40" y1="602" x2="957" y2="602" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="606" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="185" y="627" text-anchor="middle" class="hx">—</text>
+<rect x="365" y="606" width="40" height="13" rx="3" fill="#FFE0A8" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="615" text-anchor="middle" class="in">약</text>
+<text x="385" y="627" text-anchor="middle" class="hx" style="font-size:7.5px">#FFE0A8</text>
+<rect x="565" y="606" width="40" height="13" rx="3" fill="#FFD98A" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="627" text-anchor="middle" class="hx" style="font-size:7.5px">#FFD98A</text>
+<rect x="765" y="606" width="40" height="13" rx="3" fill="#FFC878" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="627" text-anchor="middle" class="hx" style="font-size:7.5px">#FFC878</text>
+<text x="40" y="643" class="rl">그림자(절벽 아래 포함)</text>
+<line x1="40" y1="629" x2="957" y2="629" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="633" width="40" height="13" rx="3" fill="#4F7A4A" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="654" text-anchor="middle" class="hx" style="font-size:7.5px">#4F7A4A</text>
+<rect x="365" y="633" width="40" height="13" rx="3" fill="#5A4A6A" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="654" text-anchor="middle" class="hx" style="font-size:7.5px">#5A4A6A</text>
+<rect x="565" y="633" width="40" height="13" rx="3" fill="#1C3140" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="654" text-anchor="middle" class="hx" style="font-size:7.5px">#1C3140</text>
+<rect x="765" y="633" width="40" height="13" rx="3" fill="#182A33" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="654" text-anchor="middle" class="hx" style="font-size:7.5px">#182A33</text>
+<text x="40" y="670" class="rl">재생 표시 기포·새싹</text>
+<line x1="40" y1="656" x2="957" y2="656" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="660" width="40" height="13" rx="3" fill="#FFFFFF" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="681" text-anchor="middle" class="hx" style="font-size:7.5px">#FFFFFF 70%</text>
+<rect x="235" y="660" width="40" height="13" rx="3" fill="#B6E07A" stroke="#000000" stroke-opacity=".18"/>
+<text x="255" y="681" text-anchor="middle" class="hx" style="font-size:7.5px">#B6E07A</text>
+<rect x="365" y="660" width="40" height="13" rx="3" fill="#FFFFFF" stroke="#000000" stroke-opacity=".18"/>
+<text x="385" y="681" text-anchor="middle" class="hx" style="font-size:7.5px">#FFFFFF 70%</text>
+<rect x="435" y="660" width="40" height="13" rx="3" fill="#B6E07A" stroke="#000000" stroke-opacity=".18"/>
+<text x="455" y="681" text-anchor="middle" class="hx" style="font-size:7.5px">#B6E07A</text>
+<rect x="565" y="660" width="40" height="13" rx="3" fill="#CFE8F2" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="681" text-anchor="middle" class="hx" style="font-size:7.5px">#CFE8F2 60%</text>
+<rect x="635" y="660" width="40" height="13" rx="3" fill="#9FD08A" stroke="#000000" stroke-opacity=".18"/>
+<text x="655" y="681" text-anchor="middle" class="hx" style="font-size:7.5px">#9FD08A</text>
+<rect x="765" y="660" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="785" y="681" text-anchor="middle" class="hx">없음</text>
+<text x="40" y="697" class="rl">풍성한 지점</text>
+<line x1="40" y1="683" x2="957" y2="683" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="687" width="40" height="13" rx="3" fill="#FFF6C8" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="696" text-anchor="middle" class="in">반짝임</text>
+<text x="185" y="708" text-anchor="middle" class="hx" style="font-size:7.5px">#FFF6C8</text>
+<rect x="212" y="687" width="40" height="13" rx="3" fill="#FFFFFF" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="696" text-anchor="middle" class="in">기포85%</text>
+<text x="232" y="708" text-anchor="middle" class="hx" style="font-size:7.5px">#FFFFFF</text>
+<rect x="259" y="687" width="40" height="13" rx="3" fill="#F4D27A" stroke="#000000" stroke-opacity=".18"/>
+<text x="279" y="696" text-anchor="middle" class="in">꽃</text>
+<text x="279" y="708" text-anchor="middle" class="hx" style="font-size:7.5px">#F4D27A</text>
+<rect x="306" y="687" width="40" height="13" rx="3" fill="#F2B8B0" stroke="#000000" stroke-opacity=".18"/>
+<text x="326" y="696" text-anchor="middle" class="in">꽃</text>
+<text x="326" y="708" text-anchor="middle" class="hx" style="font-size:7.5px">#F2B8B0</text>
+<rect x="365" y="687" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="385" y="708" text-anchor="middle" class="hx">낮과 같음</text>
+<rect x="565" y="687" width="40" height="13" rx="3" fill="#FFE9A8" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="696" text-anchor="middle" class="in">약발광</text>
+<text x="585" y="708" text-anchor="middle" class="hx" style="font-size:7.5px">#FFE9A8</text>
+<rect x="765" y="687" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="785" y="708" text-anchor="middle" class="hx">없음</text>
+<text x="40" y="724" class="rl">희귀 지점</text>
+<line x1="40" y1="710" x2="957" y2="710" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="714" width="40" height="13" rx="3" fill="#E8E0FF" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="723" text-anchor="middle" class="in">진주광</text>
+<text x="185" y="735" text-anchor="middle" class="hx" style="font-size:7.5px">#E8E0FF</text>
+<rect x="365" y="714" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="385" y="735" text-anchor="middle" class="hx">낮과 같음</text>
+<rect x="565" y="714" width="40" height="13" rx="3" fill="#E8E0FF" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="723" text-anchor="middle" class="in">반경 큼</text>
+<text x="585" y="735" text-anchor="middle" class="hx" style="font-size:7.5px">#E8E0FF</text>
+<rect x="765" y="714" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="785" y="735" text-anchor="middle" class="hx">없음</text>
+<text x="40" y="751" class="rl">빈 지점(휴면)</text>
+<line x1="40" y1="737" x2="957" y2="737" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="741" width="40" height="13" rx="3" fill="#EBDDB4" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="750" text-anchor="middle" class="in">평평 모래</text>
+<text x="185" y="762" text-anchor="middle" class="hx" style="font-size:7.5px">#EBDDB4</text>
+<rect x="212" y="741" width="40" height="13" rx="3" fill="#9A9A70" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="750" text-anchor="middle" class="in">잎 진 덤불</text>
+<text x="232" y="762" text-anchor="middle" class="hx" style="font-size:7.5px">#9A9A70</text>
+<rect x="259" y="741" width="40" height="13" rx="3" fill="#5AC8E0" stroke="#000000" stroke-opacity=".18"/>
+<text x="279" y="750" text-anchor="middle" class="in">잔잔한 물</text>
+<text x="279" y="762" text-anchor="middle" class="hx" style="font-size:7.5px">#5AC8E0</text>
+<rect x="365" y="741" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="385" y="762" text-anchor="middle" class="hx">낮과 같음</text>
+<rect x="565" y="741" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="585" y="762" text-anchor="middle" class="hx">표시 없음</text>
+<rect x="765" y="741" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="785" y="762" text-anchor="middle" class="hx">없음</text>
+<text x="40" y="778" class="rn">아침 순회 표시 ★</text>
+<line x1="40" y1="764" x2="957" y2="764" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="768" width="40" height="13" rx="3" fill="#6E5038" stroke="#000000" stroke-opacity=".18"/>
+<text x="185" y="777" text-anchor="middle" class="in">땅의 금</text>
+<text x="185" y="789" text-anchor="middle" class="hx" style="font-size:7.5px">#6E5038</text>
+<rect x="212" y="768" width="40" height="13" rx="3" fill="#FFFFFF" stroke="#000000" stroke-opacity=".18"/>
+<text x="232" y="777" text-anchor="middle" class="in">물줄기</text>
+<text x="232" y="789" text-anchor="middle" class="hx" style="font-size:7.5px">#FFFFFF</text>
+<rect x="259" y="768" width="40" height="13" rx="3" fill="#A8D8C8" stroke="#000000" stroke-opacity=".18"/>
+<text x="279" y="777" text-anchor="middle" class="in">유리병</text>
+<text x="279" y="789" text-anchor="middle" class="hx" style="font-size:7.5px">#A8D8C8</text>
+<rect x="306" y="768" width="40" height="13" rx="3" fill="#1F6E9A" stroke="#000000" stroke-opacity=".18"/>
+<text x="326" y="777" text-anchor="middle" class="in" style="fill:#FFFFFF">강 그림자</text>
+<text x="326" y="789" text-anchor="middle" class="hx" style="font-size:7.5px">#1F6E9A</text>
+<rect x="365" y="768" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="385" y="789" text-anchor="middle" class="hx">낮과 같음</text>
+<rect x="565" y="768" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="585" y="789" text-anchor="middle" class="hx">표시 없음</text>
+<rect x="765" y="768" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="785" y="789" text-anchor="middle" class="hx">없음</text>
+<text x="40" y="805" class="rl">반딧불·별</text>
+<line x1="40" y1="791" x2="957" y2="791" stroke="#E2D8C0" stroke-width="1"/>
+<rect x="165" y="795" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="185" y="816" text-anchor="middle" class="hx">—</text>
+<rect x="365" y="795" width="40" height="13" rx="3" fill="none" stroke="#9A9486" stroke-dasharray="3 2"/>
+<text x="385" y="816" text-anchor="middle" class="hx">—</text>
+<rect x="565" y="795" width="40" height="13" rx="3" fill="#E8F57A" stroke="#000000" stroke-opacity=".18"/>
+<text x="585" y="816" text-anchor="middle" class="hx" style="font-size:7.5px">#E8F57A</text>
+<rect x="635" y="795" width="40" height="13" rx="3" fill="#FFFFFF" stroke="#000000" stroke-opacity=".18"/>
+<text x="655" y="816" text-anchor="middle" class="hx" style="font-size:7.5px">#FFFFFF 60%</text>
+<rect x="765" y="795" width="40" height="13" rx="3" fill="#E8F57A" stroke="#000000" stroke-opacity=".18"/>
+<text x="785" y="816" text-anchor="middle" class="hx" style="font-size:7.5px">#E8F57A 소량</text>
+<rect x="835" y="795" width="40" height="13" rx="3" fill="#FFFFFF" stroke="#000000" stroke-opacity=".18"/>
+<text x="855" y="816" text-anchor="middle" class="hx" style="font-size:7.5px">#FFFFFF 80%</text>
+<text x="40" y="824" class="zt">★ = v0.4 신규(높낮이·물길·집 언덕·아침 순회). 단별 지면: 0단 모래 / 1단 풀 / 2단 풀 +5% 밝게. 여울 = 흐름 줄 + 거품. 강 수면은 행동 버튼 민트와 명도가 비슷해 우하 뒤에선 반짝임을 줄인다</text>
+<text x="990" y="86" class="h">b) 변형 팔레트 3종 (브리프 1.2)</text>
+<text x="990" y="113" class="rl">비 오는 날 · 낮</text>
+<text x="1130" y="102" text-anchor="middle" class="in">하늘</text>
+<rect x="1112" y="104" width="36" height="14" rx="3" fill="#A9BCC8" stroke="#000000" stroke-opacity=".18"/>
+<text x="1130" y="126" text-anchor="middle" class="hx" style="font-size:7px">#A9BCC8</text>
+<text x="1174" y="102" text-anchor="middle" class="in">지평</text>
+<rect x="1156" y="104" width="36" height="14" rx="3" fill="#D2DCE0" stroke="#000000" stroke-opacity=".18"/>
+<text x="1174" y="126" text-anchor="middle" class="hx" style="font-size:7px">#D2DCE0</text>
+<text x="1218" y="102" text-anchor="middle" class="in">환경광</text>
+<rect x="1200" y="104" width="36" height="14" rx="3" fill="#D8E0E4" stroke="#000000" stroke-opacity=".18"/>
+<text x="1218" y="126" text-anchor="middle" class="hx" style="font-size:7px">#D8E0E4</text>
+<text x="1262" y="102" text-anchor="middle" class="in">풀</text>
+<rect x="1244" y="104" width="36" height="14" rx="3" fill="#6E9A52" stroke="#000000" stroke-opacity=".18"/>
+<text x="1262" y="126" text-anchor="middle" class="hx" style="font-size:7px">#6E9A52</text>
+<text x="1306" y="102" text-anchor="middle" class="in">흙</text>
+<rect x="1288" y="104" width="36" height="14" rx="3" fill="#8E6E50" stroke="#000000" stroke-opacity=".18"/>
+<text x="1306" y="126" text-anchor="middle" class="hx" style="font-size:7px">#8E6E50</text>
+<text x="1350" y="102" text-anchor="middle" class="in">모래</text>
+<rect x="1332" y="104" width="36" height="14" rx="3" fill="#C9BC98" stroke="#000000" stroke-opacity=".18"/>
+<text x="1350" y="126" text-anchor="middle" class="hx" style="font-size:7px">#C9BC98</text>
+<text x="1394" y="102" text-anchor="middle" class="in">웅덩이</text>
+<rect x="1376" y="104" width="36" height="14" rx="3" fill="#B8CCD8" stroke="#000000" stroke-opacity=".18"/>
+<text x="1394" y="126" text-anchor="middle" class="hx" style="font-size:7px">#B8CCD8</text>
+<text x="1430" y="115" class="nt">웅덩이 1단 흙만 · 강 빗방울</text>
+<text x="990" y="150" class="rl">비 오는 날 · 밤</text>
+<text x="1130" y="139" text-anchor="middle" class="in">하늘</text>
+<rect x="1112" y="141" width="36" height="14" rx="3" fill="#1A2A3A" stroke="#000000" stroke-opacity=".18"/>
+<text x="1130" y="163" text-anchor="middle" class="hx" style="font-size:7px">#1A2A3A</text>
+<text x="1174" y="139" text-anchor="middle" class="in">환경광</text>
+<rect x="1156" y="141" width="36" height="14" rx="3" fill="#5E7088" stroke="#000000" stroke-opacity=".18"/>
+<text x="1174" y="163" text-anchor="middle" class="hx" style="font-size:7px">#5E7088</text>
+<text x="1218" y="139" text-anchor="middle" class="in">웅덩이 반사</text>
+<rect x="1200" y="141" width="36" height="14" rx="3" fill="#E8C080" stroke="#000000" stroke-opacity=".18"/>
+<text x="1218" y="163" text-anchor="middle" class="hx" style="font-size:7px">#E8C080</text>
+<text x="1430" y="152" class="nt">폭포 +1갈래 · 강 명도 −10</text>
+<text x="990" y="187" class="rl">축제 · 낮 (14일)</text>
+<text x="1130" y="176" text-anchor="middle" class="in">깃발</text>
+<rect x="1112" y="178" width="36" height="14" rx="3" fill="#E8B860" stroke="#000000" stroke-opacity=".18"/>
+<text x="1130" y="200" text-anchor="middle" class="hx" style="font-size:7px">#E8B860</text>
+<text x="1174" y="176" text-anchor="middle" class="in">깃발</text>
+<rect x="1156" y="178" width="36" height="14" rx="3" fill="#7FB8C8" stroke="#000000" stroke-opacity=".18"/>
+<text x="1174" y="200" text-anchor="middle" class="hx" style="font-size:7px">#7FB8C8</text>
+<text x="1218" y="176" text-anchor="middle" class="in">깃발·리본</text>
+<rect x="1200" y="178" width="36" height="14" rx="3" fill="#E8A0A0" stroke="#000000" stroke-opacity=".18"/>
+<text x="1218" y="200" text-anchor="middle" class="hx" style="font-size:7px">#E8A0A0</text>
+<text x="1262" y="176" text-anchor="middle" class="in">깃발</text>
+<rect x="1244" y="178" width="36" height="14" rx="3" fill="#A8C878" stroke="#000000" stroke-opacity=".18"/>
+<text x="1262" y="200" text-anchor="middle" class="hx" style="font-size:7px">#A8C878</text>
+<text x="1430" y="189" class="nt">다리 난간 리본 · 채도 ≤55%</text>
+<text x="990" y="224" class="rl">축제 · 밤 (14일)</text>
+<text x="1130" y="213" text-anchor="middle" class="in">등불</text>
+<rect x="1112" y="215" width="36" height="14" rx="3" fill="#E09A68" stroke="#000000" stroke-opacity=".18"/>
+<text x="1130" y="237" text-anchor="middle" class="hx" style="font-size:7px">#E09A68</text>
+<text x="1174" y="213" text-anchor="middle" class="in">등불</text>
+<rect x="1156" y="215" width="36" height="14" rx="3" fill="#E0A8A8" stroke="#000000" stroke-opacity=".18"/>
+<text x="1174" y="237" text-anchor="middle" class="hx" style="font-size:7px">#E0A8A8</text>
+<text x="1218" y="213" text-anchor="middle" class="in">등불</text>
+<rect x="1200" y="215" width="36" height="14" rx="3" fill="#E8C878" stroke="#000000" stroke-opacity=".18"/>
+<text x="1218" y="237" text-anchor="middle" class="hx" style="font-size:7px">#E8C878</text>
+<text x="1262" y="213" text-anchor="middle" class="in">코어</text>
+<rect x="1244" y="215" width="36" height="14" rx="3" fill="#FFE6B0" stroke="#000000" stroke-opacity=".18"/>
+<text x="1262" y="237" text-anchor="middle" class="hx" style="font-size:7px">#FFE6B0</text>
+<text x="1306" y="213" text-anchor="middle" class="in">물 반사</text>
+<rect x="1288" y="215" width="36" height="14" rx="3" fill="#F0C080" stroke="#000000" stroke-opacity=".18"/>
+<text x="1306" y="237" text-anchor="middle" class="hx" style="font-size:7px">#F0C080</text>
+<text x="1430" y="226" class="nt">큰 나무·다리에도 등불</text>
+<text x="990" y="261" class="rl">계절 예고 · 단풍 낮</text>
+<text x="1130" y="250" text-anchor="middle" class="in">잎</text>
+<rect x="1112" y="252" width="36" height="14" rx="3" fill="#D9905A" stroke="#000000" stroke-opacity=".18"/>
+<text x="1130" y="274" text-anchor="middle" class="hx" style="font-size:7px">#D9905A</text>
+<text x="1174" y="250" text-anchor="middle" class="in">잎</text>
+<rect x="1156" y="252" width="36" height="14" rx="3" fill="#C8A050" stroke="#000000" stroke-opacity=".18"/>
+<text x="1174" y="274" text-anchor="middle" class="hx" style="font-size:7px">#C8A050</text>
+<text x="1218" y="250" text-anchor="middle" class="in">풀</text>
+<rect x="1200" y="252" width="36" height="14" rx="3" fill="#A8A858" stroke="#000000" stroke-opacity=".18"/>
+<text x="1218" y="274" text-anchor="middle" class="hx" style="font-size:7px">#A8A858</text>
+<text x="1430" y="263" class="nt">14일엔 잎 하나만</text>
+<text x="990" y="298" class="rl">계절 예고 · 단풍 밤</text>
+<text x="1130" y="287" text-anchor="middle" class="in">잎</text>
+<rect x="1112" y="289" width="36" height="14" rx="3" fill="#6A4A38" stroke="#000000" stroke-opacity=".18"/>
+<text x="1130" y="311" text-anchor="middle" class="hx" style="font-size:7px">#6A4A38</text>
+<text x="1430" y="300" class="nt">큰 나무가 먼저 물듦</text>
+<text x="990" y="332" class="h">c) 공간 분위기 축 · 구역 11개 대표색</text>
+<g>
+  <rect x="1060" y="346" width="50" height="44" rx="8" fill="#86BC55" stroke="#3E6E4A" stroke-width="2"/>
+  <rect x="992" y="402" width="58" height="76" rx="8" fill="#6E9A5A"/>
+  <rect x="1120" y="410" width="58" height="76" rx="8" fill="#EBDDB4" stroke="#C9B79A"/>
+  <rect x="1050" y="490" width="70" height="38" rx="8" fill="#7CCFD8"/>
+  <rect x="1056" y="398" width="58" height="84" rx="12" fill="#B38C62" stroke="#FFD98A" stroke-width="3"/>
+  <text x="1085" y="437" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">캠프</text>
+  <text x="1085" y="451" text-anchor="middle" font-size="8" fill="#FFFFFF">1단 · 11×9칸</text>
+  <text x="1085" y="364" text-anchor="middle" font-size="10" font-weight="700" fill="#1F3A2E">북 · 2단</text>
+  <text x="1085" y="378" text-anchor="middle" font-size="8.5" fill="#1F3A2E">집 언덕</text>
+  <text x="1021" y="436" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">서</text>
+  <text x="1021" y="450" text-anchor="middle" font-size="8.5" fill="#FFFFFF">쉼·폭포</text>
+  <text x="1149" y="444" text-anchor="middle" font-size="10" font-weight="700" fill="#3A2A1A">동 · 0단</text>
+  <text x="1149" y="458" text-anchor="middle" font-size="8.5" fill="#3A2A1A">일·해변</text>
+  <text x="1085" y="506" text-anchor="middle" font-size="10" font-weight="700" fill="#1F3A2E">남</text>
+  <text x="1085" y="520" text-anchor="middle" font-size="8.5" fill="#1F3A2E">강·광장·손님</text>
+  <g stroke="#1F3A2E" stroke-width="2" stroke-dasharray="3 2"><line x1="1085" y1="482" x2="1085" y2="490"/><line x1="1050" y1="440" x2="1056" y2="440"/><line x1="1114" y1="446" x2="1120" y2="446"/><line x1="1085" y1="390" x2="1085" y2="398"/></g>
+</g>
+<text x="990" y="552" class="nt">서 = 텃밭·휴식·숲·폭포·연못</text>
+<text x="990" y="567" class="nt">동 = 조리 줄 J~L열·비탈 R2·해변</text>
+<text x="990" y="582" class="nt">남 = 홀·강가 테라스·다리 3·광장</text>
+<text x="990" y="597" class="nt">북 = 텐트·비탈 R1·집 언덕(2단)</text>
+<text x="990" y="618" class="nt" font-weight="700">랜드마크 = 큰 나무·전망대·폭포</text>
+<text x="990" y="633" class="nt">(어느 프레임에도 하나는 가장자리에)</text>
+<line x1="1200" y1="344" x2="1570" y2="344" stroke="#E2D8C0"/>
+<text x="1200" y="358" class="zn">① 캠프</text>
+<text x="1200" y="370" class="zt">1단 · C10~M18</text>
+<rect x="1302" y="350" width="18" height="18" rx="3" fill="#B38C62" stroke="#000000" stroke-opacity=".18"><title>#B38C62</title></rect>
+<rect x="1323" y="350" width="18" height="18" rx="3" fill="#C9B79A" stroke="#000000" stroke-opacity=".18"><title>#C9B79A</title></rect>
+<rect x="1344" y="350" width="18" height="18" rx="3" fill="#B07A3E" stroke="#000000" stroke-opacity=".18"><title>#B07A3E</title></rect>
+<rect x="1365" y="350" width="18" height="18" rx="3" fill="#FFB347" stroke="#000000" stroke-opacity=".18"><title>#FFB347</title></rect>
+<rect x="1386" y="350" width="18" height="18" rx="3" fill="#FFD98A" stroke="#000000" stroke-opacity=".18"><title>#FFD98A</title></rect>
+<text x="1412" y="363" class="kw">모닥불 둘레 · 동쪽 조리 줄 · 랜턴</text>
+<line x1="1200" y1="375" x2="1570" y2="375" stroke="#E2D8C0"/>
+<text x="1200" y="389" class="zn">② 텃밭</text>
+<text x="1200" y="401" class="zt">1단 · C14~D17</text>
+<rect x="1302" y="381" width="18" height="18" rx="3" fill="#8C6446" stroke="#000000" stroke-opacity=".18"><title>#8C6446</title></rect>
+<rect x="1323" y="381" width="18" height="18" rx="3" fill="#7A5A3E" stroke="#000000" stroke-opacity=".18"><title>#7A5A3E</title></rect>
+<rect x="1344" y="381" width="18" height="18" rx="3" fill="#6E9A5A" stroke="#000000" stroke-opacity=".18"><title>#6E9A5A</title></rect>
+<rect x="1365" y="381" width="18" height="18" rx="3" fill="#94C65A" stroke="#000000" stroke-opacity=".18"><title>#94C65A</title></rect>
+<rect x="1386" y="381" width="18" height="18" rx="3" fill="#B6E07A" stroke="#000000" stroke-opacity=".18"><title>#B6E07A</title></rect>
+<text x="1412" y="394" class="kw">이랑 = 칸 줄 · 물주기 · 테두리</text>
+<line x1="1200" y1="406" x2="1570" y2="406" stroke="#E2D8C0"/>
+<text x="1200" y="420" class="zn">③ 강가 테라스</text>
+<text x="1200" y="432" class="zt">1단 · F8~J9</text>
+<rect x="1302" y="412" width="18" height="18" rx="3" fill="#C2A27A" stroke="#000000" stroke-opacity=".18"><title>#C2A27A</title></rect>
+<rect x="1323" y="412" width="18" height="18" rx="3" fill="#B07A3E" stroke="#000000" stroke-opacity=".18"><title>#B07A3E</title></rect>
+<rect x="1344" y="412" width="18" height="18" rx="3" fill="#E0A868" stroke="#000000" stroke-opacity=".18"><title>#E0A868</title></rect>
+<rect x="1365" y="412" width="18" height="18" rx="3" fill="#7CCFD8" stroke="#000000" stroke-opacity=".18"><title>#7CCFD8</title></rect>
+<rect x="1386" y="412" width="18" height="18" rx="3" fill="#FFE2A3" stroke="#000000" stroke-opacity=".18"><title>#FFE2A3</title></rect>
+<text x="1412" y="425" class="kw">강둑 데크 · 다리 BR2 · 랜턴 2</text>
+<line x1="1200" y1="437" x2="1570" y2="437" stroke="#E2D8C0"/>
+<text x="1200" y="451" class="zn">④ 물길</text>
+<text x="1200" y="463" class="zt">폭포 B5 → 하구 R7</text>
+<rect x="1302" y="443" width="18" height="18" rx="3" fill="#F4FBFD" stroke="#000000" stroke-opacity=".18"><title>#F4FBFD</title></rect>
+<rect x="1323" y="443" width="18" height="18" rx="3" fill="#7CCFD8" stroke="#000000" stroke-opacity=".18"><title>#7CCFD8</title></rect>
+<rect x="1344" y="443" width="18" height="18" rx="3" fill="#D8F4F4" stroke="#000000" stroke-opacity=".18"><title>#D8F4F4</title></rect>
+<rect x="1365" y="443" width="18" height="18" rx="3" fill="#C2A27A" stroke="#000000" stroke-opacity=".18"><title>#C2A27A</title></rect>
+<rect x="1386" y="443" width="18" height="18" rx="3" fill="#8B8FA3" stroke="#000000" stroke-opacity=".18"><title>#8B8FA3</title></rect>
+<text x="1412" y="456" class="kw">폭포 · 강 7행 · 다리 3 · 여울</text>
+<line x1="1200" y1="468" x2="1570" y2="468" stroke="#E2D8C0"/>
+<text x="1200" y="482" class="zn">⑤ 입구 광장</text>
+<text x="1200" y="494" class="zt">1단 · F4~J6</text>
+<rect x="1302" y="474" width="18" height="18" rx="3" fill="#8CBF5A" stroke="#000000" stroke-opacity=".18"><title>#8CBF5A</title></rect>
+<rect x="1323" y="474" width="18" height="18" rx="3" fill="#B07A3E" stroke="#000000" stroke-opacity=".18"><title>#B07A3E</title></rect>
+<rect x="1344" y="474" width="18" height="18" rx="3" fill="#E8B860" stroke="#000000" stroke-opacity=".18"><title>#E8B860</title></rect>
+<rect x="1365" y="474" width="18" height="18" rx="3" fill="#7FB8C8" stroke="#000000" stroke-opacity=".18"><title>#7FB8C8</title></rect>
+<rect x="1386" y="474" width="18" height="18" rx="3" fill="#E8A0A0" stroke="#000000" stroke-opacity=".18"><title>#E8A0A0</title></rect>
+<text x="1412" y="487" class="kw">5×3 광장 · 벤치 · 게시판</text>
+<line x1="1200" y1="499" x2="1570" y2="499" stroke="#E2D8C0"/>
+<text x="1200" y="513" class="zn">⑥ 해변</text>
+<text x="1200" y="525" class="zt">0단 · N1~R19</text>
+<rect x="1302" y="505" width="18" height="18" rx="3" fill="#EBDDB4" stroke="#000000" stroke-opacity=".18"><title>#EBDDB4</title></rect>
+<rect x="1323" y="505" width="18" height="18" rx="3" fill="#D2BF95" stroke="#000000" stroke-opacity=".18"><title>#D2BF95</title></rect>
+<rect x="1344" y="505" width="18" height="18" rx="3" fill="#5AC8E0" stroke="#000000" stroke-opacity=".18"><title>#5AC8E0</title></rect>
+<rect x="1365" y="505" width="18" height="18" rx="3" fill="#2E8FC4" stroke="#000000" stroke-opacity=".18"><title>#2E8FC4</title></rect>
+<rect x="1386" y="505" width="18" height="18" rx="3" fill="#A8D8C8" stroke="#000000" stroke-opacity=".18"><title>#A8D8C8</title></rect>
+<text x="1412" y="518" class="kw">아침 순회 · 파낼 자리 · 파도</text>
+<line x1="1200" y1="530" x2="1570" y2="530" stroke="#E2D8C0"/>
+<text x="1200" y="544" class="zn">⑦ 부두</text>
+<text x="1200" y="556" class="zt">0단 · S17~U17</text>
+<rect x="1302" y="536" width="18" height="18" rx="3" fill="#C2A27A" stroke="#000000" stroke-opacity=".18"><title>#C2A27A</title></rect>
+<rect x="1323" y="536" width="18" height="18" rx="3" fill="#7A5A3E" stroke="#000000" stroke-opacity=".18"><title>#7A5A3E</title></rect>
+<rect x="1344" y="536" width="18" height="18" rx="3" fill="#2E8FC4" stroke="#000000" stroke-opacity=".18"><title>#2E8FC4</title></rect>
+<rect x="1365" y="536" width="18" height="18" rx="3" fill="#E8805A" stroke="#000000" stroke-opacity=".18"><title>#E8805A</title></rect>
+<rect x="1386" y="536" width="18" height="18" rx="3" fill="#F0C080" stroke="#000000" stroke-opacity=".18"><title>#F0C080</title></rect>
+<text x="1412" y="549" class="kw">1칸 잔교 · 의자 4 · 노을</text>
+<line x1="1200" y1="561" x2="1570" y2="561" stroke="#E2D8C0"/>
+<text x="1200" y="575" class="zn">⑧ 숲</text>
+<text x="1200" y="587" class="zt">1단 바닥 · 2단 언덕</text>
+<rect x="1302" y="567" width="18" height="18" rx="3" fill="#4C8A4A" stroke="#000000" stroke-opacity=".18"><title>#4C8A4A</title></rect>
+<rect x="1323" y="567" width="18" height="18" rx="3" fill="#86BC55" stroke="#000000" stroke-opacity=".18"><title>#86BC55</title></rect>
+<rect x="1344" y="567" width="18" height="18" rx="3" fill="#9C7A58" stroke="#000000" stroke-opacity=".18"><title>#9C7A58</title></rect>
+<rect x="1365" y="567" width="18" height="18" rx="3" fill="#E8E0FF" stroke="#000000" stroke-opacity=".18"><title>#E8E0FF</title></rect>
+<rect x="1386" y="567" width="18" height="18" rx="3" fill="#FFF4DC" stroke="#000000" stroke-opacity=".18"><title>#FFF4DC</title></rect>
+<text x="1412" y="580" class="kw">비탈 R3 · 폭포 머리 · 희귀</text>
+<line x1="1200" y1="592" x2="1570" y2="592" stroke="#E2D8C0"/>
+<text x="1200" y="606" class="zn">⑨ 모닥불 휴식</text>
+<text x="1200" y="618" class="zt">1단 · H15 둘레</text>
+<rect x="1302" y="598" width="18" height="18" rx="3" fill="#5E4834" stroke="#000000" stroke-opacity=".18"><title>#5E4834</title></rect>
+<rect x="1323" y="598" width="18" height="18" rx="3" fill="#FF9C3A" stroke="#000000" stroke-opacity=".18"><title>#FF9C3A</title></rect>
+<rect x="1344" y="598" width="18" height="18" rx="3" fill="#FFF1C2" stroke="#000000" stroke-opacity=".18"><title>#FFF1C2</title></rect>
+<rect x="1365" y="598" width="18" height="18" rx="3" fill="#0E1E36" stroke="#000000" stroke-opacity=".18"><title>#0E1E36</title></rect>
+<rect x="1386" y="598" width="18" height="18" rx="3" fill="#FFC878" stroke="#000000" stroke-opacity=".18"><title>#FFC878</title></rect>
+<text x="1412" y="611" class="kw">좌석 4 · 불티 · 언덕 창문</text>
+<line x1="1200" y1="623" x2="1570" y2="623" stroke="#E2D8C0"/>
+<text x="1200" y="637" class="zn">⑩ 길</text>
+<text x="1200" y="649" class="zt">1~2칸 · 계단식 S자</text>
+<rect x="1302" y="629" width="18" height="18" rx="3" fill="#C9B79A" stroke="#000000" stroke-opacity=".18"><title>#C9B79A</title></rect>
+<rect x="1323" y="629" width="18" height="18" rx="3" fill="#8CBF5A" stroke="#000000" stroke-opacity=".18"><title>#8CBF5A</title></rect>
+<rect x="1344" y="629" width="18" height="18" rx="3" fill="#B38C62" stroke="#000000" stroke-opacity=".18"><title>#B38C62</title></rect>
+<rect x="1365" y="629" width="18" height="18" rx="3" fill="#EBDDB4" stroke="#000000" stroke-opacity=".18"><title>#EBDDB4</title></rect>
+<rect x="1386" y="629" width="18" height="18" rx="3" fill="#86BC55" stroke="#000000" stroke-opacity=".18"><title>#86BC55</title></rect>
+<text x="1412" y="642" class="kw">혼잡 구간 2칸 · 굽이침</text>
+<line x1="1200" y1="654" x2="1570" y2="654" stroke="#E2D8C0"/>
+<text x="1200" y="668" class="zn">⑪ 집 언덕</text>
+<text x="1200" y="680" class="zt">2단 · A20~P28</text>
+<rect x="1302" y="660" width="18" height="18" rx="3" fill="#86BC55" stroke="#000000" stroke-opacity=".18"><title>#86BC55</title></rect>
+<rect x="1323" y="660" width="18" height="18" rx="3" fill="#6FA8C8" stroke="#000000" stroke-opacity=".18"><title>#6FA8C8</title></rect>
+<rect x="1344" y="660" width="18" height="18" rx="3" fill="#D98A6A" stroke="#000000" stroke-opacity=".18"><title>#D98A6A</title></rect>
+<rect x="1365" y="660" width="18" height="18" rx="3" fill="#3F7A4E" stroke="#000000" stroke-opacity=".18"><title>#3F7A4E</title></rect>
+<rect x="1386" y="660" width="18" height="18" rx="3" fill="#FFD98A" stroke="#000000" stroke-opacity=".18"><title>#FFD98A</title></rect>
+<text x="1412" y="673" class="kw">집터 4 · 큰 나무 · 전망대</text>
+<text x="1200" y="695" class="zt">텐트·집 지붕색(#3F7A4E·#6FA8C8·#D98A6A)은 시안·브리프 집 외관 예시 기준 추정 [가설]</text>
+<text x="40" y="860" class="h">d) 같은 칸 3상태: 잠김 → 해금 직후 → 완성</text>
+<text x="195" y="878" text-anchor="middle" class="rl">잠긴 상태</text>
+<text x="365" y="878" text-anchor="middle" class="rl">해금 직후</text>
+<text x="535" y="878" text-anchor="middle" class="rl">완성</text>
+<text x="40" y="916" class="rl">텃밭</text>
+<text x="40" y="930" class="zt">C14~D17</text>
+<text x="40" y="943" class="zt">해금 3일</text>
+<text x="40" y="1010" class="rl">테라스</text>
+<text x="40" y="1024" class="zt">F8~J9</text>
+<text x="40" y="1037" class="zt">해금 9일</text>
+<text x="40" y="1104" class="rl">부두</text>
+<text x="40" y="1118" class="zt">S17~U17</text>
+<text x="40" y="1131" class="zt">해금 5·12일</text>
+<g transform="translate(115,886)"><clipPath id="tc1"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc1)" filter="url(#desat)">
+<rect width="160" height="80" fill="#7DB44B"/><rect x="0" y="0" width="160" height="16" fill="#8CBF5A"/><rect x="96" y="16" width="16" height="64" fill="#B38C62" opacity=".6"/><g fill="#8A5A2E"><circle cx="120" cy="40" r="6"/><circle cx="120" cy="72" r="6"/></g><rect x="66" y="18" width="28" height="60" rx="3" fill="#9A8270" stroke="#9C8468" stroke-width="4"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(285,886)"><clipPath id="tc2"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc2)">
+<rect width="160" height="80" fill="#7DB44B"/><rect x="0" y="0" width="160" height="16" fill="#8CBF5A"/><rect x="96" y="16" width="16" height="64" fill="#B38C62" opacity=".6"/><g fill="#8A5A2E"><circle cx="120" cy="40" r="6"/><circle cx="120" cy="72" r="6"/></g><rect x="66" y="18" width="28" height="60" rx="3" fill="#8C6446" stroke="#B07A3E" stroke-width="4"/><rect x="68" y="52" width="24" height="8" rx="4" fill="#7A5A3E"/><g fill="#B6E07A"><circle cx="74" cy="53" r="2.5"/><circle cx="86" cy="53" r="2.5"/></g><rect x="68" y="68" width="24" height="8" rx="4" fill="#7A5A3E"/><g fill="#B6E07A"><circle cx="74" cy="69" r="2.5"/><circle cx="86" cy="69" r="2.5"/></g><rect x="88" y="8" width="3" height="8" fill="#7A5A3E"/><rect x="86" y="9" width="7" height="5" rx="1.5" fill="#8B8FA3"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(455,886)"><clipPath id="tc3"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc3)">
+<rect width="160" height="80" fill="#7DB44B"/><rect x="0" y="0" width="160" height="16" fill="#8CBF5A"/><rect x="96" y="16" width="16" height="64" fill="#B38C62" opacity=".6"/><g fill="#8A5A2E"><circle cx="120" cy="40" r="6"/><circle cx="120" cy="72" r="6"/></g><rect x="66" y="18" width="28" height="60" rx="3" fill="#8C6446" stroke="#B07A3E" stroke-width="4"/><rect x="68" y="20" width="24" height="8" rx="4" fill="#7A5A3E"/><g fill="#94C65A"><circle cx="74" cy="21" r="4.5"/><circle cx="86" cy="21" r="4.5"/></g><circle cx="80" cy="27" r="2.4" fill="#D9B88A"/><rect x="68" y="36" width="24" height="8" rx="4" fill="#7A5A3E"/><g fill="#94C65A"><circle cx="74" cy="37" r="4.5"/><circle cx="86" cy="37" r="4.5"/></g><circle cx="80" cy="43" r="2.4" fill="#D9B88A"/><rect x="68" y="52" width="24" height="8" rx="4" fill="#7A5A3E"/><g fill="#94C65A"><circle cx="74" cy="53" r="4.5"/><circle cx="86" cy="53" r="4.5"/></g><circle cx="80" cy="59" r="2.4" fill="#D9B88A"/><rect x="68" y="68" width="24" height="8" rx="4" fill="#7A5A3E"/><g fill="#94C65A"><circle cx="74" cy="69" r="4.5"/><circle cx="86" cy="69" r="4.5"/></g><circle cx="80" cy="75" r="2.4" fill="#D9B88A"/><rect x="88" y="8" width="3" height="8" fill="#7A5A3E"/><rect x="86" y="9" width="7" height="5" rx="1.5" fill="#8B8FA3"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(115,980)"><clipPath id="tc4"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc4)" filter="url(#desat)">
+<rect width="160" height="80" fill="#7DB44B"/><rect x="0" y="0" width="160" height="16" fill="#B38C62"/><rect x="64" y="0" width="16" height="16" fill="#C9B79A"/><rect x="0" y="48" width="160" height="16" fill="#7CCFD8"/><g stroke="#D8F4F4" stroke-width="1.4"><line x1="38" y1="56" x2="54" y2="56"/><line x1="88" y1="54" x2="104" y2="54"/><line x1="136" y1="58" x2="152" y2="58"/></g><g fill="#C2A27A"><rect x="17" y="46" width="14" height="20" rx="1.5"/><rect x="65" y="46" width="14" height="20" rx="1.5"/><rect x="113" y="46" width="14" height="20" rx="1.5"/></g><g fill="#8A5A2E"><circle cx="16" cy="48" r="1.6"/><circle cx="32" cy="48" r="1.6"/><circle cx="64" cy="48" r="1.6"/><circle cx="80" cy="48" r="1.6"/><circle cx="112" cy="48" r="1.6"/><circle cx="128" cy="48" r="1.6"/><circle cx="16" cy="64" r="1.6"/><circle cx="32" cy="64" r="1.6"/><circle cx="64" cy="64" r="1.6"/><circle cx="80" cy="64" r="1.6"/><circle cx="112" cy="64" r="1.6"/><circle cx="128" cy="64" r="1.6"/></g><rect x="0" y="64" width="160" height="16" fill="#8CBF5A"/><g fill="#94C65A" opacity=".7"><rect x="16" y="16" width="16" height="32"/><rect x="112" y="16" width="16" height="32"/></g><g fill="#B8A488"><rect x="66" y="26" width="12" height="4" rx="1.5"/><rect x="67" y="22" width="10" height="4" rx="1.5"/><rect x="68" y="18" width="8" height="4" rx="1.5"/></g><g fill="#9C8468"><circle cx="32" cy="16" r="2.5"/><circle cx="112" cy="16" r="2.5"/><circle cx="32" cy="48" r="2.5"/><circle cx="112" cy="48" r="2.5"/></g><rect x="141" y="36" width="2.5" height="14" fill="#7A5A3E"/><rect x="134" y="28" width="17" height="11" rx="2" fill="#C2A27A"/><rect x="137" y="31" width="6" height="5" rx="1" fill="#8A5A2E"/><circle cx="147" cy="33.5" r="2.5" fill="#F2B52E"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(285,980)"><clipPath id="tc5"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc5)">
+<rect width="160" height="80" fill="#7DB44B"/><rect x="0" y="0" width="160" height="16" fill="#B38C62"/><rect x="64" y="0" width="16" height="16" fill="#C9B79A"/><rect x="0" y="48" width="160" height="16" fill="#7CCFD8"/><g stroke="#D8F4F4" stroke-width="1.4"><line x1="38" y1="56" x2="54" y2="56"/><line x1="88" y1="54" x2="104" y2="54"/><line x1="136" y1="58" x2="152" y2="58"/></g><g fill="#C2A27A"><rect x="17" y="46" width="14" height="20" rx="1.5"/><rect x="65" y="46" width="14" height="20" rx="1.5"/><rect x="113" y="46" width="14" height="20" rx="1.5"/></g><g fill="#8A5A2E"><circle cx="16" cy="48" r="1.6"/><circle cx="32" cy="48" r="1.6"/><circle cx="64" cy="48" r="1.6"/><circle cx="80" cy="48" r="1.6"/><circle cx="112" cy="48" r="1.6"/><circle cx="128" cy="48" r="1.6"/><circle cx="16" cy="64" r="1.6"/><circle cx="32" cy="64" r="1.6"/><circle cx="64" cy="64" r="1.6"/><circle cx="80" cy="64" r="1.6"/><circle cx="112" cy="64" r="1.6"/><circle cx="128" cy="64" r="1.6"/></g><rect x="0" y="64" width="160" height="16" fill="#8CBF5A"/><g fill="#C9B79A"><rect x="16" y="16" width="16" height="32"/><rect x="112" y="16" width="16" height="32"/></g><g fill="#8B8FA3"><circle cx="40" cy="48" r="2"/><circle cx="56" cy="48" r="2"/><circle cx="88" cy="48" r="2"/><circle cx="104" cy="48" r="2"/></g><rect x="32" y="16" width="80" height="32" fill="#C2A27A"/><g stroke="#A88A64" stroke-width=".8"><line x1="32" y1="24" x2="112" y2="24"/><line x1="32" y1="40" x2="112" y2="40"/></g><g stroke="#B07A3E" stroke-width="3" stroke-linecap="round"><line x1="32" y1="16" x2="32" y2="48"/><line x1="112" y1="16" x2="112" y2="48"/></g><rect x="34" y="19" width="28" height="10" rx="4" fill="#B07A3E"/><rect x="82" y="19" width="28" height="10" rx="4" fill="#B07A3E"/><g fill="#8A5A2E"><rect x="31" y="40" width="2.5" height="9"/><rect x="111" y="40" width="2.5" height="9"/></g><g fill="#C8B890"><circle cx="32" cy="40" r="3"/><circle cx="112" cy="40" r="3"/></g><g fill="none" stroke="#8A5A2E" stroke-dasharray="2 1.5"><rect x="34" y="34" width="12" height="12" rx="2"/><rect x="98" y="34" width="12" height="12" rx="2"/></g>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(455,980)"><clipPath id="tc6"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc6)">
+<rect width="160" height="80" fill="#7DB44B"/><rect x="0" y="0" width="160" height="16" fill="#B38C62"/><rect x="64" y="0" width="16" height="16" fill="#C9B79A"/><rect x="0" y="48" width="160" height="16" fill="#7CCFD8"/><g stroke="#D8F4F4" stroke-width="1.4"><line x1="38" y1="56" x2="54" y2="56"/><line x1="88" y1="54" x2="104" y2="54"/><line x1="136" y1="58" x2="152" y2="58"/></g><g fill="#C2A27A"><rect x="17" y="46" width="14" height="20" rx="1.5"/><rect x="65" y="46" width="14" height="20" rx="1.5"/><rect x="113" y="46" width="14" height="20" rx="1.5"/></g><g fill="#8A5A2E"><circle cx="16" cy="48" r="1.6"/><circle cx="32" cy="48" r="1.6"/><circle cx="64" cy="48" r="1.6"/><circle cx="80" cy="48" r="1.6"/><circle cx="112" cy="48" r="1.6"/><circle cx="128" cy="48" r="1.6"/><circle cx="16" cy="64" r="1.6"/><circle cx="32" cy="64" r="1.6"/><circle cx="64" cy="64" r="1.6"/><circle cx="80" cy="64" r="1.6"/><circle cx="112" cy="64" r="1.6"/><circle cx="128" cy="64" r="1.6"/></g><rect x="0" y="64" width="160" height="16" fill="#8CBF5A"/><g fill="#C9B79A"><rect x="16" y="16" width="16" height="32"/><rect x="112" y="16" width="16" height="32"/></g><g fill="#8B8FA3"><circle cx="40" cy="48" r="2"/><circle cx="56" cy="48" r="2"/><circle cx="88" cy="48" r="2"/><circle cx="104" cy="48" r="2"/></g><rect x="32" y="16" width="80" height="32" fill="#C2A27A"/><g stroke="#A88A64" stroke-width=".8"><line x1="32" y1="24" x2="112" y2="24"/><line x1="32" y1="40" x2="112" y2="40"/></g><g stroke="#B07A3E" stroke-width="3" stroke-linecap="round"><line x1="32" y1="16" x2="32" y2="48"/><line x1="112" y1="16" x2="112" y2="48"/></g><rect x="34" y="19" width="28" height="10" rx="4" fill="#B07A3E"/><rect x="82" y="19" width="28" height="10" rx="4" fill="#B07A3E"/><g fill="#8A5A2E"><rect x="31" y="40" width="2.5" height="9"/><rect x="111" y="40" width="2.5" height="9"/></g><circle cx="112" cy="40" r="11" fill="url(#gLamp)"/><g fill="#FFD98A"><circle cx="32" cy="40" r="3"/><circle cx="112" cy="40" r="3"/></g><circle cx="40" cy="40" r="5" fill="#6E9A5A"/><g fill="#E8A0A0"><circle cx="38" cy="38" r="1.8"/><circle cx="42" cy="41" r="1.8"/></g><circle cx="104" cy="40" r="4.5" fill="#FFE2A3"/><circle cx="96" cy="24" r="3.5" fill="#E8C878"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(115,1074)"><clipPath id="tc7"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc7)" filter="url(#desat)">
+<rect width="160" height="80" fill="#5AC8E0"/><rect x="112" width="48" height="80" fill="#2E8FC4"/><rect width="64" height="80" fill="#EBDDB4"/><rect x="48" width="16" height="80" fill="#D2BF95"/><line x1="64" y1="0" x2="64" y2="80" stroke="#F4FBFD" stroke-width="2"/><g fill="#9C8468"><circle cx="64" cy="32" r="3"/><circle cx="64" cy="48" r="3"/></g><rect x="25" y="44" width="2.5" height="14" fill="#7A5A3E"/><rect x="18" y="36" width="17" height="11" rx="2" fill="#C2A27A"/><circle cx="23" cy="41.5" r="2.5" fill="#2E8FC4"/><circle cx="30" cy="41.5" r="2.5" fill="#F2B52E"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(285,1074)"><clipPath id="tc8"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc8)">
+<rect width="160" height="80" fill="#5AC8E0"/><rect x="112" width="48" height="80" fill="#2E8FC4"/><rect width="64" height="80" fill="#EBDDB4"/><rect x="48" width="16" height="80" fill="#D2BF95"/><line x1="64" y1="0" x2="64" y2="80" stroke="#F4FBFD" stroke-width="2"/><rect x="64" y="34" width="32" height="12" fill="#C2A27A"/><g stroke="#A88A64" stroke-width=".8"><line x1="72" y1="34" x2="72" y2="46"/><line x1="80" y1="34" x2="80" y2="46"/><line x1="88" y1="34" x2="88" y2="46"/></g><circle cx="72" cy="24" r="3.5" fill="#E8805A"/><circle cx="72" cy="23" r="1.3" fill="#FFFFFF"/><circle cx="96" cy="40" r="2.5" fill="#7A5A3E"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<g transform="translate(455,1074)"><clipPath id="tc9"><rect width="160" height="80" rx="6"/></clipPath><g clip-path="url(#tc9)">
+<rect width="160" height="80" fill="#5AC8E0"/><rect x="112" width="48" height="80" fill="#2E8FC4"/><rect width="64" height="80" fill="#EBDDB4"/><rect x="48" width="16" height="80" fill="#D2BF95"/><line x1="64" y1="0" x2="64" y2="80" stroke="#F4FBFD" stroke-width="2"/><rect x="64" y="34" width="32" height="12" fill="#C2A27A"/><g stroke="#A88A64" stroke-width=".8"><line x1="72" y1="34" x2="72" y2="46"/><line x1="80" y1="34" x2="80" y2="46"/><line x1="88" y1="34" x2="88" y2="46"/></g><circle cx="72" cy="24" r="3.5" fill="#E8805A"/><circle cx="72" cy="23" r="1.3" fill="#FFFFFF"/><rect x="96" y="34" width="16" height="12" fill="#C2A27A"/><circle cx="88" cy="24" r="3.5" fill="#E8805A"/><g fill="#B07A3E"><rect x="104" y="35" width="6" height="4" rx="1"/><rect x="104" y="41" width="6" height="4" rx="1"/></g><rect x="98" y="37" width="4" height="5" rx="1" fill="#8B8FA3"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="16" y1="0" x2="16" y2="80"/>
+<line x1="32" y1="0" x2="32" y2="80"/>
+<line x1="48" y1="0" x2="48" y2="80"/>
+<line x1="64" y1="0" x2="64" y2="80"/>
+<line x1="80" y1="0" x2="80" y2="80"/>
+<line x1="96" y1="0" x2="96" y2="80"/>
+<line x1="112" y1="0" x2="112" y2="80"/>
+<line x1="128" y1="0" x2="128" y2="80"/>
+<line x1="144" y1="0" x2="144" y2="80"/>
+<line x1="0" y1="16" x2="160" y2="16"/>
+<line x1="0" y1="32" x2="160" y2="32"/>
+<line x1="0" y1="48" x2="160" y2="48"/>
+<line x1="0" y1="64" x2="160" y2="64"/>
+</g>
+</g><rect width="160" height="80" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="40" y="1174" class="nt">점선 = 칸 가이드(16px = 2 m, 원화에는 그리지 않음). 잠긴 칸: 형태만·글자 없음·채도 −10(필터) · 다음 해금 1곳에만 팻말(아이콘 + 가격).</text>
+<text x="40" y="1190" class="nt">말뚝·난간·랜턴은 칸이 아니라 꼭짓점에 선다 → 잠긴 말뚝 자리 = 해금 후 랜턴·난간 기둥 자리. 테라스 남쪽 변은 강둑(난간 없음), 다리 3은 1일부터.</text>
+<text x="645" y="860" class="h">e) 실루엣 언어 — 둥근 저폴리</text>
+<g transform="translate(645,872)"><rect width="132" height="94" rx="6" fill="#EDE4CC"/><g fill="#3E5A48"><rect x="64" y="46" width="12" height="28" rx="5"/><circle cx="70" cy="32" r="22"/><circle cx="51" cy="44" r="14"/><circle cx="89" cy="44" r="14"/></g><text x="66" y="89" text-anchor="middle" class="rl">나무</text></g>
+<g transform="translate(785,872)"><rect width="132" height="94" rx="6" fill="#EDE4CC"/><g fill="#3E5A48"><polygon points="42,70 47,48 66,36 90,42 100,62 86,74 58,76" stroke="#3E5A48" stroke-width="8" stroke-linejoin="round"/></g><text x="66" y="89" text-anchor="middle" class="rl">바위</text></g>
+<g transform="translate(925,872)"><rect width="132" height="94" rx="6" fill="#EDE4CC"/><g fill="#3E5A48"><path d="M36,74 L70,26 L104,74Z" stroke="#3E5A48" stroke-width="9" stroke-linejoin="round"/><path d="M62,76 L70,56 L78,76Z" fill="#6E8A78"/></g><text x="66" y="89" text-anchor="middle" class="rl">텐트</text></g>
+<g transform="translate(645,972)"><rect width="132" height="94" rx="6" fill="#EDE4CC"/><g fill="#3E5A48"><rect x="64" y="32" width="12" height="44" rx="5"/><circle cx="70" cy="26" r="11"/><rect x="54" y="70" width="32" height="8" rx="4"/></g><text x="66" y="89" text-anchor="middle" class="rl">랜턴 기둥</text></g>
+<g transform="translate(785,972)"><rect width="132" height="94" rx="6" fill="#EDE4CC"/><g fill="#3E5A48"><rect x="46" y="44" width="48" height="32" rx="12"/><ellipse cx="70" cy="44" rx="24" ry="8" fill="#6E8A78"/></g><text x="66" y="89" text-anchor="middle" class="rl">그루터기</text></g>
+<g transform="translate(925,972)"><rect width="132" height="94" rx="6" fill="#EDE4CC"/><g fill="#3E5A48"><circle cx="50" cy="60" r="16"/><circle cx="70" cy="50" r="20"/><circle cx="90" cy="60" r="16"/><rect x="36" y="60" width="68" height="16" rx="8"/></g><text x="66" y="89" text-anchor="middle" class="rl">덤불</text></g>
+<text x="645" y="1088" class="nt">1. 저폴리 + 큰 모서리 반경: 바위 6~12면, 나무는 둥근 덩어리 2~3개.</text>
+<text x="645" y="1103" class="nt">    각진 끝·뾰족한 가지 금지. 기본 도형이 서로 달라야 함.</text>
+<text x="645" y="1118" class="nt">2. 가는 선 금지: 랜턴·깃대·낚싯대도 손가락 두께 이상, 외곽선 없음.</text>
+<text x="645" y="1133" class="nt">    줄 장식은 전구·깃발·등불의 점 연속으로(꼭짓점 사이).</text>
+<text x="645" y="1148" class="nt">3. 통나무 형태는 사람이 지은 시설(텃밭 테두리·테라스 난간)에만.</text>
+<text x="645" y="1163" class="nt">    식당 둘레는 빛·바닥·식물로 말한다. 격자 원칙은 아래 e-2.</text>
+<text x="1095" y="860" class="h">f) UI 대비 체크</text>
+<g transform="translate(1095,872)"><rect width="120" height="96" rx="6" fill="#7DB44B"/>
+<rect x="7" y="7" width="74" height="22" rx="4" fill="#F7F1DC"/><text x="44" y="22" text-anchor="middle" font-size="9" fill="#1F4E3D">주문 카드</text>
+<circle cx="101" cy="18" r="8" fill="#F2B52E" stroke="#F7F1DC" stroke-width="1.5"/>
+<text x="7" y="44" class="sm" font-weight="700" fill="#1F2E28">낮</text><text x="7" y="56" font-size="7.5" fill="#1F2E28">카드 2.2 · 버튼 3.8</text>
+<rect x="7" y="66" width="70" height="20" rx="4" fill="#1F4E3D" stroke="#F7F1DC" stroke-width="1.5"/><text x="42" y="80" text-anchor="middle" font-size="9" fill="#FFFFFF">서빙</text>
+<circle cx="100" cy="76" r="13" fill="#3FA66B" stroke="#F7F1DC" stroke-width="2"/></g>
+<g transform="translate(1222,872)"><rect width="120" height="96" rx="6" fill="#8FB24A"/>
+<rect x="7" y="7" width="74" height="22" rx="4" fill="#F7F1DC"/><text x="44" y="22" text-anchor="middle" font-size="9" fill="#1F4E3D">주문 카드</text>
+<circle cx="101" cy="18" r="8" fill="#F2B52E" stroke="#F7F1DC" stroke-width="1.5"/>
+<text x="7" y="44" class="sm" font-weight="700" fill="#1F2E28">준비(저녁)</text><text x="7" y="56" font-size="7.5" fill="#1F2E28">카드 2.2 · 버튼 3.9</text>
+<rect x="7" y="66" width="70" height="20" rx="4" fill="#1F4E3D" stroke="#F7F1DC" stroke-width="1.5"/><text x="42" y="80" text-anchor="middle" font-size="9" fill="#FFFFFF">서빙</text>
+<circle cx="100" cy="76" r="13" fill="#3FA66B" stroke="#F7F1DC" stroke-width="2"/></g>
+<g transform="translate(1095,975)"><rect width="120" height="96" rx="6" fill="#3F6F52"/>
+<rect x="7" y="7" width="74" height="22" rx="4" fill="#F7F1DC"/><text x="44" y="22" text-anchor="middle" font-size="9" fill="#1F4E3D">주문 카드</text>
+<circle cx="101" cy="18" r="8" fill="#F2B52E" stroke="#F7F1DC" stroke-width="1.5"/>
+<text x="7" y="44" class="sm" font-weight="700" fill="#FFFFFF">밤 영업</text><text x="7" y="56" font-size="7.5" fill="#FFFFFF">카드 5.2 · 버튼 1.6</text>
+<rect x="7" y="66" width="70" height="20" rx="4" fill="#1F4E3D" stroke="#F7F1DC" stroke-width="1.5"/><text x="42" y="80" text-anchor="middle" font-size="9" fill="#FFFFFF">서빙</text>
+<circle cx="100" cy="76" r="13" fill="#3FA66B" stroke="#F7F1DC" stroke-width="2"/></g>
+<g transform="translate(1222,975)"><rect width="120" height="96" rx="6" fill="#35594A"/>
+<rect x="7" y="7" width="74" height="22" rx="4" fill="#F7F1DC"/><text x="44" y="22" text-anchor="middle" font-size="9" fill="#1F4E3D">주문 카드</text>
+<circle cx="101" cy="18" r="8" fill="#F2B52E" stroke="#F7F1DC" stroke-width="1.5"/>
+<text x="7" y="44" class="sm" font-weight="700" fill="#FFFFFF">정산·휴식</text><text x="7" y="56" font-size="7.5" fill="#FFFFFF">카드 6.9 · 버튼 1.2</text>
+<rect x="7" y="66" width="70" height="20" rx="4" fill="#1F4E3D" stroke="#F7F1DC" stroke-width="1.5"/><text x="42" y="80" text-anchor="middle" font-size="9" fill="#FFFFFF">서빙</text>
+<circle cx="100" cy="76" r="13" fill="#3FA66B" stroke="#F7F1DC" stroke-width="2"/></g>
+<text x="1095" y="1088" class="nt">대비 = WCAG 근사, 바탕 = 풀 기본색 [가설]</text>
+<text x="1095" y="1103" class="nt">밤: 버튼 #1F4E3D ↔ 풀 그늘 #2C5040 ≈ 1.05:1</text>
+<text x="1095" y="1118" class="nt">→ 버튼 크림 테두리 유지, 하단 12%에</text>
+<text x="1095" y="1133" class="nt">    나무 캐노피 금지</text>
+<text x="1095" y="1148" class="nt">낮: 크림 카드 ↔ 마른 모래 ≈ 1.2:1</text>
+<text x="1095" y="1163" class="nt">→ 상단 띠에 모래가 넓게 오지 않게</text>
+<text x="1095" y="1178" class="nt">풍성 반짝임 #FFF6C8 ≠ 코인 #F2B52E</text>
+<text x="1365" y="860" class="h">g) 캐릭터 가독성</text>
+<g transform="translate(1365,872)"><rect width="98" height="62" rx="5" fill="#7DB44B"/>
+<g fill="#FFFFFF" opacity=".6"><ellipse cx="30" cy="44" rx="13" ry="4"/><ellipse cx="68" cy="44" rx="13" ry="4"/></g>
+<path d="M21,22 L22,10 L28,17Z M32,17 L38,10 L39,22Z" fill="#F2A452"/><circle cx="30" cy="28" r="12" fill="#F2A452"/><path d="M24,19 L26,24 M30,17 L30,23 M36,19 L34,24" stroke="#D97A3A" stroke-width="2" stroke-linecap="round"/>
+<path d="M59,22 L60,10 L66,17Z M70,17 L76,10 L77,22Z" fill="#B9BEC9"/><circle cx="68" cy="28" r="12" fill="#B9BEC9"/><ellipse cx="68" cy="32" rx="7" ry="5" fill="#F6F1EA"/>
+<text x="5" y="58" font-size="7.5" fill="#1F2E28">잔디 낮</text></g>
+<g transform="translate(1469,872)"><rect width="98" height="62" rx="5" fill="#3F6F52"/>
+<g fill="#FFFFFF" opacity=".6"><ellipse cx="30" cy="44" rx="13" ry="4"/><ellipse cx="68" cy="44" rx="13" ry="4"/></g>
+<path d="M21,22 L22,10 L28,17Z M32,17 L38,10 L39,22Z" fill="#F2A452"/><circle cx="30" cy="28" r="12" fill="#F2A452"/><path d="M24,19 L26,24 M30,17 L30,23 M36,19 L34,24" stroke="#D97A3A" stroke-width="2" stroke-linecap="round"/>
+<path d="M59,22 L60,10 L66,17Z M70,17 L76,10 L77,22Z" fill="#B9BEC9"/><circle cx="68" cy="28" r="12" fill="#B9BEC9"/><ellipse cx="68" cy="32" rx="7" ry="5" fill="#F6F1EA"/>
+<text x="5" y="58" font-size="7.5" fill="#FFFFFF">잔디 밤</text></g>
+<g transform="translate(1365,940)"><rect width="98" height="62" rx="5" fill="#EBDDB4"/>
+<g fill="#FFFFFF" opacity=".6"><ellipse cx="30" cy="44" rx="13" ry="4"/><ellipse cx="68" cy="44" rx="13" ry="4"/></g>
+<path d="M21,22 L22,10 L28,17Z M32,17 L38,10 L39,22Z" fill="#F2A452"/><circle cx="30" cy="28" r="12" fill="#F2A452"/><path d="M24,19 L26,24 M30,17 L30,23 M36,19 L34,24" stroke="#D97A3A" stroke-width="2" stroke-linecap="round"/>
+<path d="M59,22 L60,10 L66,17Z M70,17 L76,10 L77,22Z" fill="#B9BEC9"/><circle cx="68" cy="28" r="12" fill="#B9BEC9"/><ellipse cx="68" cy="32" rx="7" ry="5" fill="#F6F1EA"/>
+<text x="5" y="58" font-size="7.5" fill="#1F2E28">모래 낮</text></g>
+<g transform="translate(1469,940)"><rect width="98" height="62" rx="5" fill="#8C8E90"/>
+<g fill="#FFFFFF" opacity=".6"><ellipse cx="30" cy="44" rx="13" ry="4"/><ellipse cx="68" cy="44" rx="13" ry="4"/></g>
+<path d="M21,22 L22,10 L28,17Z M32,17 L38,10 L39,22Z" fill="#F2A452"/><circle cx="30" cy="28" r="12" fill="#F2A452"/><path d="M24,19 L26,24 M30,17 L30,23 M36,19 L34,24" stroke="#D97A3A" stroke-width="2" stroke-linecap="round"/>
+<path d="M59,22 L60,10 L66,17Z M70,17 L76,10 L77,22Z" fill="#B9BEC9"/><circle cx="68" cy="28" r="12" fill="#B9BEC9"/><ellipse cx="68" cy="32" rx="7" ry="5" fill="#F6F1EA"/>
+<text x="5" y="58" font-size="7.5" fill="#FFFFFF">모래 밤</text></g>
+<g transform="translate(1365,1008)"><rect width="98" height="62" rx="5" fill="#B38C62"/>
+<g fill="#FFFFFF" opacity=".6"><ellipse cx="30" cy="44" rx="13" ry="4"/><ellipse cx="68" cy="44" rx="13" ry="4"/></g>
+<path d="M21,22 L22,10 L28,17Z M32,17 L38,10 L39,22Z" fill="#F2A452"/><circle cx="30" cy="28" r="12" fill="#F2A452"/><path d="M24,19 L26,24 M30,17 L30,23 M36,19 L34,24" stroke="#D97A3A" stroke-width="2" stroke-linecap="round"/>
+<path d="M59,22 L60,10 L66,17Z M70,17 L76,10 L77,22Z" fill="#B9BEC9"/><circle cx="68" cy="28" r="12" fill="#B9BEC9"/><ellipse cx="68" cy="32" rx="7" ry="5" fill="#F6F1EA"/>
+<text x="5" y="58" font-size="7.5" fill="#1F2E28">흙 낮</text></g>
+<g transform="translate(1469,1008)"><rect width="98" height="62" rx="5" fill="#5A4E4C"/>
+<ellipse cx="50" cy="34" rx="46" ry="26" fill="url(#gLan)"/>
+<g fill="#FFFFFF" opacity=".6"><ellipse cx="30" cy="44" rx="13" ry="4"/><ellipse cx="68" cy="44" rx="13" ry="4"/></g>
+<path d="M21,22 L22,10 L28,17Z M32,17 L38,10 L39,22Z" fill="#F2A452"/><circle cx="30" cy="28" r="12" fill="#F2A452"/><path d="M24,19 L26,24 M30,17 L30,23 M36,19 L34,24" stroke="#D97A3A" stroke-width="2" stroke-linecap="round"/>
+<path d="M59,22 L60,10 L66,17Z M70,17 L76,10 L77,22Z" fill="#B9BEC9"/><circle cx="68" cy="28" r="12" fill="#B9BEC9"/><ellipse cx="68" cy="32" rx="7" ry="5" fill="#F6F1EA"/>
+<text x="5" y="58" font-size="7.5" fill="#FFFFFF">흙 밤 + 랜턴</text></g>
+<text x="1365" y="1088" class="nt">모래·흙·데크는 채도 35% 이하</text>
+<text x="1365" y="1103" class="nt">→ 주황 고양이와 색상 분리</text>
+<text x="1365" y="1118" class="nt">밤 흙·모래는 랜턴 빛 면에서 판독,</text>
+<text x="1365" y="1133" class="nt">발밑 링 흰 60% + 캐릭터색 테두리</text>
+<text x="1365" y="1148" class="nt">회백 고양이 ↔ 밤 모래는 명도 근접</text>
+<text x="1365" y="1163" class="nt">→ 링·이름표로 보완 [가설]</text>
+<text x="40" y="1226" class="h">i) 지형 단면 — 0단 해변 −1.5 m / 1단 캠프 0 / 2단 언덕 +1.5 m (브리프 M.2, 세로 과장 없음 [가설])</text>
+<g class="zt"><text x="95" y="1303" text-anchor="end">2단 +1.5</text><text x="95" y="1333" text-anchor="end">1단 0</text><text x="95" y="1363" text-anchor="end">0단 −1.5</text></g>
+<rect x="100" y="1240" width="476" height="155" fill="#EAF6FA"/>
+<g stroke="#000000" stroke-opacity=".15" stroke-dasharray="3 3"><line x1="100" y1="1300" x2="576" y2="1300"/><line x1="100" y1="1330" x2="576" y2="1330"/><line x1="100" y1="1360" x2="576" y2="1360"/></g>
+<text x="106" y="1254" class="rl">단면 A — 남북(H열)</text>
+<rect x="100" y="1330" width="51" height="65" fill="#B89A78"/><rect x="100" y="1330" width="51" height="5" fill="#7DB44B"/>
+<text x="125.5" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">입구</text>
+<rect x="151" y="1330" width="51" height="65" fill="#B89A78"/><rect x="151" y="1330" width="51" height="5" fill="#8CBF5A"/>
+<text x="176.5" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">광장</text>
+<rect x="202" y="1346" width="17" height="49" fill="#B89A78"/><rect x="202" y="1338" width="17" height="8" fill="#7CCFD8"/><rect x="199" y="1325" width="23" height="5" rx="1.5" fill="#C2A27A"/><g fill="#8A5A2E"><rect x="199" y="1318" width="2" height="8"/><rect x="220" y="1318" width="2" height="8"/></g>
+<text x="210.5" y="1356" text-anchor="middle" font-size="7" fill="#1F4E5A">수면 −0.4</text>
+<rect x="219" y="1330" width="34" height="65" fill="#B89A78"/><rect x="219" y="1330" width="34" height="5" fill="#C2A27A"/>
+<text x="236" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">테라스</text>
+<rect x="253" y="1330" width="153" height="65" fill="#B89A78"/><rect x="253" y="1330" width="153" height="5" fill="#B38C62"/>
+<text x="329.5" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">캠프</text>
+<rect x="406" y="1330" width="17" height="65" fill="#B89A78"/><rect x="406" y="1330" width="17" height="5" fill="#7DB44B"/>
+<rect x="423" y="1300" width="153" height="95" fill="#B89A78"/><rect x="423" y="1300" width="153" height="5" fill="#86BC55"/>
+<text x="499.5" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">집 언덕</text>
+<text x="100" y="1410" class="zt">남 · 입구 H1</text><text x="576" y="1410" text-anchor="end" class="zt">북 · 집 언덕 H28</text>
+<rect x="423" y="1300" width="6" height="16" fill="#9C7A58"/><rect x="423" y="1316" width="6" height="14" fill="#8A8C9C"/>
+<text x="426" y="1293" text-anchor="middle" font-size="7.5" fill="#3A2A1A">절벽 1.5 m</text>
+<text x="210" y="1316" text-anchor="middle" font-size="7.5" fill="#1F4E5A">다리 BR2</text>
+<path d="M339,1330 Q342,1318 345,1312 Q348,1318 351,1330Z" fill="#FFB347"/>
+<path d="M396,1330 L407,1312 L418,1330Z" fill="#3F7A4E"/>
+<g><rect x="448" y="1286" width="26" height="14" fill="#C2A27A"/><path d="M444,1287 L461,1274 L478,1287Z" fill="#D98A6A"/></g><text x="461" y="1270" text-anchor="middle" font-size="7.5" fill="#3A2A1A">주인 집</text>
+<rect x="505" y="1276" width="6" height="24" fill="#7A5A3E"/><circle cx="508" cy="1268" r="16" fill="#4C8A4A"/><text x="508" y="1248" text-anchor="middle" font-size="7.5" fill="#3A2A1A">큰 나무</text>
+<g><circle cx="317" cy="1318" r="5" fill="#F2A452"/><rect x="314" y="1322" width="6" height="8" rx="2" fill="#F2A452"/></g><text x="317" y="1306" text-anchor="middle" font-size="7" fill="#3A2A1A">캐릭터 1.2 m</text>
+<rect x="640" y="1240" width="408" height="155" fill="#EAF6FA"/>
+<g stroke="#000000" stroke-opacity=".15" stroke-dasharray="3 3"><line x1="640" y1="1300" x2="1048" y2="1300"/><line x1="640" y1="1330" x2="1048" y2="1330"/><line x1="640" y1="1360" x2="1048" y2="1360"/></g>
+<text x="646" y="1254" class="rl">단면 B — 동서(13행)</text>
+<rect x="640" y="1330" width="34" height="65" fill="#B89A78"/><rect x="640" y="1330" width="34" height="5" fill="#7DB44B"/>
+<text x="657" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">숲</text>
+<rect x="674" y="1330" width="187" height="65" fill="#B89A78"/><rect x="674" y="1330" width="187" height="5" fill="#B38C62"/>
+<text x="767.5" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">캠프</text>
+<path d="M861,1330 L895,1360 L895,1395 L861,1395Z" fill="#B89A78"/><path d="M861,1330 L895,1360" stroke="#D2BF95" stroke-width="5"/>
+<rect x="895" y="1360" width="51" height="35" fill="#B89A78"/><rect x="895" y="1360" width="51" height="5" fill="#EBDDB4"/>
+<text x="920.5" y="1386" text-anchor="middle" font-size="8" fill="#3A2A1A">해변</text>
+<path d="M946,1360 L1048,1392 L1048,1395 L946,1395Z" fill="#D2BF95"/><path d="M946,1366 L1048,1366 L1048,1392 L946,1360Z" fill="#5AC8E0" opacity=".9"/>
+<text x="1003" y="1380" text-anchor="middle" font-size="7" fill="#FFFFFF">바다 수면 −1.8</text>
+<text x="640" y="1410" class="zt">서 · 숲 A13</text><text x="1048" y="1410" text-anchor="end" class="zt">동 · 바다 X13</text>
+<text x="876" y="1346" text-anchor="middle" font-size="7.5" fill="#3A2A1A">비탈 R2</text>
+<line x1="861" y1="1296" x2="861" y2="1330" stroke="#8A8C9C" stroke-dasharray="2 2"/><text x="866" y="1300" font-size="7" fill="#3A2A1A">다른 행은 절벽</text>
+<rect x="654" y="1312" width="5" height="18" fill="#7A5A3E"/><circle cx="656" cy="1306" r="11" fill="#4C8A4A"/>
+<path d="M763,1330 Q766,1318 769,1312 Q772,1318 775,1330Z" fill="#FFB347"/>
+<g><circle cx="919" cy="1348" r="5" fill="#B9BEC9"/><rect x="916" y="1352" width="6" height="8" rx="2" fill="#B9BEC9"/></g>
+<text x="1120" y="1226" class="h">j) 집터 2상태 — 방문 중 손님 집 / 빈 집터 (U13)</text>
+<g transform="translate(1120,1240)"><clipPath id="tc10"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#tc10)">
+<rect width="100" height="100" fill="#86BC55"/>
+<path d="M18,84 L50,22 L82,84Z" fill="#6FA8C8" stroke="#6FA8C8" stroke-width="5" stroke-linejoin="round"/><path d="M42,84 L50,56 L58,84Z" fill="#3A3238" opacity=".55"/><rect x="78" y="16" width="2.5" height="20" fill="#7A5A3E"/><path d="M80.5,16 l12,4 l-12,4Z" fill="#E8B860"/><circle cx="24" cy="88" r="5" fill="#B07A3E"/><circle cx="24" cy="84" r="4" fill="#6E9A5A"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="0" y1="10" x2="100" y2="10"/>
+<line x1="0" y1="50" x2="100" y2="50"/>
+<line x1="0" y1="90" x2="100" y2="90"/>
+</g>
+</g><rect width="100" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="1120" y="1354" class="rl">방문 중 A · 텐트</text>
+<text x="1120" y="1368" class="zt">지붕 #6FA8C8 · 깃발</text>
+<text x="1120" y="1382" class="zt">같은 2×2칸 틀</text>
+<g transform="translate(1233,1240)"><clipPath id="tc11"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#tc11)">
+<rect width="100" height="100" fill="#86BC55"/>
+<rect x="20" y="44" width="60" height="42" rx="4" fill="#C2A27A"/><path d="M14,46 L50,18 L86,46Z" fill="#D98A6A" stroke="#D98A6A" stroke-width="5" stroke-linejoin="round"/><rect x="44" y="64" width="12" height="22" rx="2" fill="#8A5A2E"/><rect x="64" y="56" width="10" height="9" rx="1.5" fill="#F7F1DC"/><rect x="80" y="14" width="2.5" height="20" fill="#7A5A3E"/><path d="M82.5,14 l12,4 l-12,4Z" fill="#7FB8C8"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="0" y1="10" x2="100" y2="10"/>
+<line x1="0" y1="50" x2="100" y2="50"/>
+<line x1="0" y1="90" x2="100" y2="90"/>
+</g>
+</g><rect width="100" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="1233" y="1354" class="rl">방문 중 B · 오두막</text>
+<text x="1233" y="1368" class="zt">지붕 #D98A6A · 문·창</text>
+<text x="1233" y="1382" class="zt">높이·크기 동일</text>
+<g transform="translate(1346,1240)"><clipPath id="tc12"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#tc12)">
+<rect width="100" height="100" fill="#86BC55"/>
+<path d="M18,84 L50,22 L82,84Z" fill="#E8B860" stroke="#E8B860" stroke-width="5" stroke-linejoin="round"/><path d="M42,84 L50,56 L58,84Z" fill="#3A3238" opacity=".55"/><circle cx="80" cy="86" r="6" fill="#B07A3E"/><circle cx="80" cy="81" r="5" fill="#6E9A5A"/><circle cx="78" cy="79" r="2" fill="#E8A0A0"/><circle cx="83" cy="82" r="2" fill="#F4D27A"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="0" y1="10" x2="100" y2="10"/>
+<line x1="0" y1="50" x2="100" y2="50"/>
+<line x1="0" y1="90" x2="100" y2="90"/>
+</g>
+</g><rect width="100" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="1346" y="1354" class="rl">방문 중 C · 텐트</text>
+<text x="1346" y="1368" class="zt">지붕 #E8B860 · 화분</text>
+<text x="1346" y="1382" class="zt">마당 장식 1개</text>
+<g transform="translate(1459,1240)"><clipPath id="tc13"><rect width="100" height="100" rx="6"/></clipPath><g clip-path="url(#tc13)">
+<rect width="100" height="100" fill="#86BC55"/>
+<rect x="14" y="14" width="72" height="72" rx="8" fill="#8CBF5A"/><g fill="#9C8468"><circle cx="10" cy="10" r="3.5"/><circle cx="90" cy="10" r="3.5"/><circle cx="10" cy="90" r="3.5"/><circle cx="90" cy="90" r="3.5"/></g><rect x="49" y="34" width="2.5" height="24" fill="#7A5A3E"/><path d="M51.5,34 l13,5 l-13,5Z" fill="#E8A0A0"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="0" y1="10" x2="100" y2="10"/>
+<line x1="0" y1="50" x2="100" y2="50"/>
+<line x1="0" y1="90" x2="100" y2="90"/>
+</g>
+</g><rect width="100" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="1459" y="1354" class="rl">빈 집터</text>
+<text x="1459" y="1368" class="zt">말뚝 4(꼭짓점)·깃발</text>
+<text x="1459" y="1382" class="zt">깎은 풀 #8CBF5A</text>
+<text x="1120" y="1400" class="zt">방문자 개인 저장의 외관 요약만 주인 세션에 표시, 떠나면 빈 집터로 [제안] · 밤엔 창문 #FFD98A</text>
+<text x="40" y="1446" class="h">h) 매일 변주 — 같은 조개밭의 5가지 모습 (브리프 2.1, 수량·확률 [가설])</text>
+<g transform="translate(40,1458)"><clipPath id="tc14"><rect width="160" height="100" rx="6"/></clipPath><g clip-path="url(#tc14)">
+<rect width="160" height="100" fill="#EBDDB4"/><rect x="130" width="30" height="100" fill="#5AC8E0"/><line x1="130" y1="0" x2="130" y2="100" stroke="#F4FBFD" stroke-width="2"/><ellipse cx="80" cy="52" rx="13" ry="6" fill="#D2BF95"/><g fill="#FFFFFF" opacity=".7"><circle cx="77" cy="45" r="2"/><circle cx="84" cy="41" r="1.5"/></g>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="30" y1="0" x2="30" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="70" y1="0" x2="70" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="110" y1="0" x2="110" y2="100"/>
+<line x1="130" y1="0" x2="130" y2="100"/>
+<line x1="150" y1="0" x2="150" y2="100"/>
+<line x1="0" y1="10" x2="160" y2="10"/>
+<line x1="0" y1="30" x2="160" y2="30"/>
+<line x1="0" y1="50" x2="160" y2="50"/>
+<line x1="0" y1="70" x2="160" y2="70"/>
+<line x1="0" y1="90" x2="160" y2="90"/>
+</g>
+</g><rect width="160" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="40" y="1574" class="rl">평소</text>
+<text x="40" y="1589" class="nt">기포 2~3 · 매일 기본</text>
+<text x="40" y="1603" class="zt">반짝임 없음</text>
+<g transform="translate(210,1458)"><clipPath id="tc15"><rect width="160" height="100" rx="6"/></clipPath><g clip-path="url(#tc15)">
+<rect width="160" height="100" fill="#EBDDB4"/><rect x="130" width="30" height="100" fill="#5AC8E0"/><line x1="130" y1="0" x2="130" y2="100" stroke="#F4FBFD" stroke-width="2"/><circle cx="80" cy="50" r="30" fill="url(#gS)"/><ellipse cx="80" cy="53" rx="15" ry="7" fill="#F4E8C8" stroke="#D2BF95"/><g fill="#FFFFFF" opacity=".9"><circle cx="75" cy="44" r="3.5"/><circle cx="84" cy="38" r="2.8"/><circle cx="88" cy="47" r="2.3"/></g><g fill="#FFF6C8"><path d="M58,40 l1.5,3.5 l3.5,1.5 l-3.5,1.5 l-1.5,3.5 l-1.5,-3.5 l-3.5,-1.5 l3.5,-1.5Z"/><path d="M102,34 l1.2,2.8 l2.8,1.2 l-2.8,1.2 l-1.2,2.8 l-1.2,-2.8 l-2.8,-1.2 l2.8,-1.2Z"/><path d="M98,64 l1,2.4 l2.4,1 l-2.4,1 l-1,2.4 l-1,-2.4 l-2.4,-1 l2.4,-1Z"/></g>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="30" y1="0" x2="30" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="70" y1="0" x2="70" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="110" y1="0" x2="110" y2="100"/>
+<line x1="130" y1="0" x2="130" y2="100"/>
+<line x1="150" y1="0" x2="150" y2="100"/>
+<line x1="0" y1="10" x2="160" y2="10"/>
+<line x1="0" y1="30" x2="160" y2="30"/>
+<line x1="0" y1="50" x2="160" y2="50"/>
+<line x1="0" y1="70" x2="160" y2="70"/>
+<line x1="0" y1="90" x2="160" y2="90"/>
+</g>
+</g><rect width="160" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="210" y="1574" class="rl">풍성 (오늘의 1~2곳)</text>
+<text x="210" y="1589" class="nt">큰 기포 · 반짝임 #FFF6C8</text>
+<text x="210" y="1603" class="zt">수량 +1 [가설]</text>
+<g transform="translate(380,1458)"><clipPath id="tc16"><rect width="160" height="100" rx="6"/></clipPath><g clip-path="url(#tc16)">
+<rect width="160" height="100" fill="#EBDDB4"/><rect x="130" width="30" height="100" fill="#5AC8E0"/><line x1="130" y1="0" x2="130" y2="100" stroke="#F4FBFD" stroke-width="2"/><circle cx="80" cy="50" r="28" fill="url(#gR)"/><circle cx="80" cy="50" r="20" fill="none" stroke="#E8E0FF" stroke-width="1.5"/><circle cx="80" cy="50" r="12" fill="none" stroke="#FFFFFF" stroke-opacity=".7"/><ellipse cx="80" cy="53" rx="8" ry="5" fill="#C9B79A"/><circle cx="80" cy="50" r="3.5" fill="#E8E0FF" stroke="#FFFFFF"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="30" y1="0" x2="30" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="70" y1="0" x2="70" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="110" y1="0" x2="110" y2="100"/>
+<line x1="130" y1="0" x2="130" y2="100"/>
+<line x1="150" y1="0" x2="150" y2="100"/>
+<line x1="0" y1="10" x2="160" y2="10"/>
+<line x1="0" y1="30" x2="160" y2="30"/>
+<line x1="0" y1="50" x2="160" y2="50"/>
+<line x1="0" y1="70" x2="160" y2="70"/>
+<line x1="0" y1="90" x2="160" y2="90"/>
+</g>
+</g><rect width="160" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="380" y="1574" class="rl">희귀 (가끔 1곳, 7일~)</text>
+<text x="380" y="1589" class="nt">진주광 #E8E0FF 느린 맥동</text>
+<text x="380" y="1603" class="zt">후보 칸 B20 · Q5 · T10</text>
+<g transform="translate(550,1458)"><clipPath id="tc17"><rect width="160" height="100" rx="6"/></clipPath><g clip-path="url(#tc17)">
+<rect width="160" height="100" fill="#EBDDB4"/><rect x="130" width="30" height="100" fill="#5AC8E0"/><line x1="130" y1="0" x2="130" y2="100" stroke="#F4FBFD" stroke-width="2"/><ellipse cx="80" cy="53" rx="13" ry="6" fill="#E2D2A8" opacity=".6"/><g fill="#D2BF95"><ellipse cx="66" cy="70" rx="2" ry="3"/><ellipse cx="72" cy="66" rx="2" ry="3"/></g>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="30" y1="0" x2="30" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="70" y1="0" x2="70" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="110" y1="0" x2="110" y2="100"/>
+<line x1="130" y1="0" x2="130" y2="100"/>
+<line x1="150" y1="0" x2="150" y2="100"/>
+<line x1="0" y1="10" x2="160" y2="10"/>
+<line x1="0" y1="30" x2="160" y2="30"/>
+<line x1="0" y1="50" x2="160" y2="50"/>
+<line x1="0" y1="70" x2="160" y2="70"/>
+<line x1="0" y1="90" x2="160" y2="90"/>
+</g>
+</g><rect width="160" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="550" y="1574" class="rl">휴면 (7일~ 낮)</text>
+<text x="550" y="1589" class="nt">평평한 모래 · 기포 없음</text>
+<text x="550" y="1603" class="zt">밤엔 기포 다시(U4)</text>
+<g transform="translate(720,1458)"><clipPath id="tc18"><rect width="160" height="100" rx="6"/></clipPath><g clip-path="url(#tc18)">
+<rect width="160" height="100" fill="#C9BC98"/><rect x="130" width="30" height="100" fill="#6FA8B8"/><line x1="130" y1="0" x2="130" y2="100" stroke="#F4FBFD" stroke-width="2"/><ellipse cx="80" cy="53" rx="14" ry="6" fill="#B8A882"/><g fill="#FFFFFF" opacity=".9"><circle cx="76" cy="45" r="3.5"/><circle cx="85" cy="40" r="3"/></g><ellipse cx="110" cy="76" rx="11" ry="5" fill="#B8A882"/><g fill="#FFFFFF" opacity=".9"><circle cx="108" cy="69" r="3"/><circle cx="114" cy="66" r="2.2"/></g><g stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"><line x1="20" y1="6" x2="16" y2="14"/><line x1="48" y1="14" x2="44" y2="22"/><line x1="76" y1="4" x2="72" y2="12"/><line x1="104" y1="18" x2="100" y2="26"/><line x1="140" y1="8" x2="136" y2="16"/><line x1="34" y1="34" x2="30" y2="42"/><line x1="120" y1="40" x2="116" y2="48"/></g>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="30" y1="0" x2="30" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="70" y1="0" x2="70" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="110" y1="0" x2="110" y2="100"/>
+<line x1="130" y1="0" x2="130" y2="100"/>
+<line x1="150" y1="0" x2="150" y2="100"/>
+<line x1="0" y1="10" x2="160" y2="10"/>
+<line x1="0" y1="30" x2="160" y2="30"/>
+<line x1="0" y1="50" x2="160" y2="50"/>
+<line x1="0" y1="70" x2="160" y2="70"/>
+<line x1="0" y1="90" x2="160" y2="90"/>
+</g>
+</g><rect width="160" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="720" y="1574" class="rl">비 오는 날 (10일~)</text>
+<text x="720" y="1589" class="nt">기포 크게 + 조개밭 1곳 추가</text>
+<text x="720" y="1603" class="zt">RCLAM R12 · 비 팔레트</text>
+<text x="910" y="1446" class="h">e-2) 격자 원칙 (브리프 M.1 · 0.2)</text>
+<g transform="translate(910,1458)"><clipPath id="tc19"><rect width="205" height="100" rx="6"/></clipPath><g clip-path="url(#tc19)">
+<rect width="205" height="100" fill="#B38C62"/><rect x="0" y="60" width="205" height="20" fill="#C9B79A"/><rect x="23" y="23" width="34" height="14" rx="4" fill="#8A5A2E"/><rect x="83" y="23" width="34" height="14" rx="4" fill="#8A5A2E"/><rect x="143" y="23" width="34" height="14" rx="4" fill="#8A5A2E"/><g fill="#7A5A3E"><rect x="23" y="84" width="34" height="10" rx="5"/><rect x="83" y="84" width="34" height="10" rx="5"/></g><g fill="#3A3238"><circle cx="70" cy="50" r="3"/><circle cx="130" cy="50" r="3"/></g><g fill="#FFD98A"><circle cx="70" cy="47" r="3.5"/><circle cx="130" cy="47" r="3.5"/></g>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="30" y1="0" x2="30" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="70" y1="0" x2="70" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="110" y1="0" x2="110" y2="100"/>
+<line x1="130" y1="0" x2="130" y2="100"/>
+<line x1="150" y1="0" x2="150" y2="100"/>
+<line x1="170" y1="0" x2="170" y2="100"/>
+<line x1="190" y1="0" x2="190" y2="100"/>
+<line x1="0" y1="10" x2="205" y2="10"/>
+<line x1="0" y1="30" x2="205" y2="30"/>
+<line x1="0" y1="50" x2="205" y2="50"/>
+<line x1="0" y1="70" x2="205" y2="70"/>
+<line x1="0" y1="90" x2="205" y2="90"/>
+</g>
+</g><rect width="205" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="910" y="1574" class="rl">사람이 만든 것 = 칸에 딱</text>
+<text x="910" y="1589" class="nt">테이블·이랑·데크·길 = 칸 중심</text>
+<text x="910" y="1603" class="nt">랜턴·난간·말뚝 = 꼭짓점, 90°만</text>
+<g transform="translate(1132,1458)"><clipPath id="tc20"><rect width="205" height="100" rx="6"/></clipPath><g clip-path="url(#tc20)">
+<rect width="205" height="100" fill="#7DB44B"/><g fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-dasharray="2 2"><rect x="10" y="10" width="40" height="40"/><rect x="90" y="30" width="40" height="40"/><rect x="150" y="50" width="40" height="40"/><rect x="30" y="50" width="40" height="40"/></g><polygon points="16,40 22,22 38,18 46,32 40,44 26,46" fill="#8B8FA3" stroke="#8B8FA3" stroke-width="4" stroke-linejoin="round" transform="rotate(-12 30 32)"/><circle cx="112" cy="48" r="16" fill="#4C8A4A"/><circle cx="104" cy="44" r="8" fill="#5E9239"/><g fill="#6E9A5A"><circle cx="164" cy="72" r="9"/><circle cx="176" cy="66" r="11"/><circle cx="184" cy="76" r="8"/></g><polygon points="38,78 44,62 58,60 64,74 54,84" fill="#8B8FA3" stroke="#8B8FA3" stroke-width="3" stroke-linejoin="round" transform="rotate(20 50 72)"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".7" stroke-dasharray="1.5 2">
+<line x1="10" y1="0" x2="10" y2="100"/>
+<line x1="30" y1="0" x2="30" y2="100"/>
+<line x1="50" y1="0" x2="50" y2="100"/>
+<line x1="70" y1="0" x2="70" y2="100"/>
+<line x1="90" y1="0" x2="90" y2="100"/>
+<line x1="110" y1="0" x2="110" y2="100"/>
+<line x1="130" y1="0" x2="130" y2="100"/>
+<line x1="150" y1="0" x2="150" y2="100"/>
+<line x1="170" y1="0" x2="170" y2="100"/>
+<line x1="190" y1="0" x2="190" y2="100"/>
+<line x1="0" y1="10" x2="205" y2="10"/>
+<line x1="0" y1="30" x2="205" y2="30"/>
+<line x1="0" y1="50" x2="205" y2="50"/>
+<line x1="0" y1="70" x2="205" y2="70"/>
+<line x1="0" y1="90" x2="205" y2="90"/>
+</g>
+</g><rect width="205" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="1132" y="1574" class="rl">자연물 = 칸 안에서 흐트러짐</text>
+<text x="1132" y="1589" class="nt">±0.3 m · 자유 회전 · 크기 ±15%</text>
+<text x="1132" y="1603" class="nt">같은 종이 일렬로 서지 않게</text>
+<g transform="translate(1354,1458)"><clipPath id="tc21"><rect width="205" height="100" rx="6"/></clipPath><g clip-path="url(#tc21)">
+<rect width="205" height="100" fill="#B38C62"/><g stroke="#3A2A1A" stroke-width="1.5"><line x1="50" y1="0" x2="50" y2="100"/><line x1="100" y1="0" x2="100" y2="100"/><line x1="150" y1="0" x2="150" y2="100"/><line x1="0" y1="50" x2="205" y2="50"/></g><rect x="60" y="34" width="60" height="18" rx="5" fill="#8A5A2E" transform="rotate(-18 90 43)"/><rect x="128" y="60" width="44" height="14" rx="4" fill="#8A5A2E"/><g stroke="#C8584A" stroke-width="5" stroke-linecap="round"><line x1="168" y1="10" x2="192" y2="34"/><line x1="192" y1="10" x2="168" y2="34"/></g>
+</g><rect width="205" height="100" rx="6" fill="none" stroke="#2B3A33" stroke-opacity=".5"/></g>
+<text x="1354" y="1574" class="rl">✗ 하지 않을 것</text>
+<text x="1354" y="1589" class="nt">비스듬한 시설 · 칸에 걸쳐 놓기</text>
+<text x="1354" y="1603" class="nt">격자선·칸 테두리를 그리기</text>
+<text x="40" y="1628" class="rl">아침 순회 자원 (브리프 2.1 · 매일 4~6개가 0·1·2단에 흩어짐, 같은 칸 이틀 연속 없음 [제안])</text>
+<g transform="translate(40,1636)"><rect width="112" height="50" rx="6" fill="#7DB44B"/><ellipse cx="25" cy="28" rx="14" ry="8" fill="#8C6446"/><path d="M25,20 L25,36 M17,28 L33,28 M19,22 L31,34 M31,22 L19,34" stroke="#6E5038" stroke-width="2" stroke-linecap="round"/><text x="54" y="22" font-size="9" font-weight="700" fill="#1F2E28">땅의 금</text><text x="54" y="36" font-size="8" fill="#3A3A36">감자·버섯 1</text></g>
+<g transform="translate(160,1636)"><rect width="112" height="50" rx="6" fill="#EBDDB4"/><ellipse cx="25" cy="34" rx="7" ry="3.5" fill="#B8A882"/><path d="M25,32 q-4,-10 -8,-13 M25,32 q0,-12 0,-17 M25,32 q4,-10 8,-13" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/><text x="54" y="22" font-size="9" font-weight="700" fill="#1F2E28">모래 구멍</text><text x="54" y="36" font-size="8" fill="#3A3A36">조개 1</text></g>
+<g transform="translate(280,1636)"><rect width="112" height="50" rx="6" fill="#EBDDB4"/><path d="M15,32 q10,-16 20,0Z" fill="#F0E6DA" stroke="#C9B79A"/><path d="M25,20 L25,32 M20,23 L22,32 M30,23 L28,32" stroke="#C9B79A"/><path d="M6,40 q10,-4 20,0 q10,4 20,0" stroke="#F4FBFD" stroke-width="2" fill="none"/><text x="54" y="22" font-size="9" font-weight="700" fill="#1F2E28">떠밀린 조개</text><text x="54" y="36" font-size="8" fill="#3A3A36">조개 1</text></g>
+<g transform="translate(400,1636)"><rect width="112" height="50" rx="6" fill="#EBDDB4"/><rect x="13" y="21" width="22" height="10" rx="5" fill="#A8D8C8" stroke="#FFFFFF" transform="rotate(-20 24 26)"/><rect x="33" y="22" width="5" height="5" fill="#B07A3E" transform="rotate(-20 24 26)"/><rect x="18" y="24" width="9" height="4" fill="#F7F1DC" transform="rotate(-20 24 26)"/><text x="54" y="22" font-size="9" font-weight="700" fill="#1F2E28">유리병 편지</text><text x="54" y="36" font-size="8" fill="#3A3A36">내일 힌트</text></g>
+<g transform="translate(520,1636)"><rect width="112" height="50" rx="6" fill="#5AC8E0"/><path d="M6,20 q9,-7 18,0 l6,-4 l0,8 l-6,-4 q-9,7 -18,0Z" fill="#1F6E9A" opacity=".8"/><path d="M14,36 q5,-4 10,0 l4,-3 l0,6 l-4,-3 q-5,4 -10,0Z" fill="#1F6E9A" opacity=".7"/><text x="54" y="22" font-size="9" font-weight="700" fill="#1F2E28">그림자 크기</text><text x="54" y="36" font-size="8" fill="#3A3A36">큰 = 생선 +1</text></g>
+<g transform="translate(640,1636)"><rect width="112" height="50" rx="6" fill="#6DBFD3"/><rect x="4" y="34" width="44" height="10" rx="5" fill="#4FA8BF"/><path d="M8,24 q9,-7 18,0 l6,-4 l0,8 l-6,-4 q-9,7 -18,0Z" fill="#1F6E9A" opacity=".8"/><text x="54" y="22" font-size="9" font-weight="700" fill="#1F2E28">강·연못 채집</text><text x="54" y="36" font-size="8" fill="#3A3A36">연못·하구 생선 1</text></g>
+<g transform="translate(760,1636)"><rect width="112" height="50" rx="6" fill="#EBDDB4"/><polygon points="12,38 15,24 26,18 37,24 40,36 28,42" fill="#8B8FA3" stroke="#8B8FA3" stroke-width="3" stroke-linejoin="round"/><path d="M40,16 l4,-6 M44,22 l7,-3 M36,12 l0,-6" stroke="#5AC8E0" stroke-width="2" stroke-linecap="round"/><text x="54" y="22" font-size="9" font-weight="700" fill="#1F2E28">바위 두드리기</text><text x="54" y="36" font-size="8" fill="#3A3A36">새우·작은 게</text></g>
+<line x1="40" y1="1712" x2="1560" y2="1712" stroke="#D8CDB2"/>
+<text x="40" y="1732" class="ft">색은 원화 브리프 v0.4 / camp_restaurant_21_screens 시안 기준, 실제 Unity 재질과 다를 수 있음 [가설]. 매일 변주·아침 순회·집터 A안은 2026-11-03 채택, 16·17번 기획서 반영 전.</text>
+</svg>

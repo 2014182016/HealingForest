@@ -1,0 +1,372 @@
+﻿V11: V6 + 2 start tables (both base, no +1) + all wild nodes regrow, nearest-cost resupply
+
+=== V11 day1 1P pattern=solo case=base
+  P1 farm route: N01 -> N22x1 -> N23x1 -> N21x1 -> N26x1 -> N24x1 -> N28x1 -> N27x2 -> N25x1 -> N02 | dist 127.7 m, end t=102.1s
+  business start t=143.6s customers=3 tables=N08,N09 conc=1 menu=fish,soup
+    order#1  soup   @N08 seated +   3.0 served +  31.1 wait  28.1 serve-from N05
+    order#2  fish   @N09 seated +  31.1 served +  65.7 wait  34.6 serve-from N04
+    order#3  soup   @N08 seated +  65.7 served +  75.7 wait  10.0 serve-from N05
+  camera P1 (4): CAMP>FOREST@8 FOREST>CAMP@21 CAMP>BEACH@31 BEACH>CAMP@101
+  TOTAL 251.3s (4.19 min) farm 99.3 prep 34.0 business 75.7 | move 48.2 panel 181.2 wait 22.0 | cam path 4 total 7
+
+=== V11 day1 2P pattern=A case=base
+  P1 farm route: N01 -> N25x2 -> N27x3 -> N28x3 -> N24x2 -> N26x2 -> N02 | dist 69.0 m, end t=130.8s
+  P2 farm route: N01 -> N21x2 -> N23x2 -> N22x2 -> N02 | dist 62.0 m, end t=37.9s
+  business start t=172.3s customers=6 tables=N08,N09 conc=2 menu=fish,soup
+    order#1  fish   @N08 seated +   3.0 served +  68.3 wait  65.3 serve-from N06
+    order#2  soup   @N09 seated +  19.1 served +  58.3 wait  39.1 serve-from N06
+    order#3  fish   @N09 seated +  73.3 served + 117.7 wait  44.5 serve-from N06
+    order#4  soup   @N08 seated +  95.3 served + 107.7 wait  12.4 serve-from N06
+    order#5  soup   @N08 seated + 122.7 served + 139.8 wait  17.1 serve-from N06
+    order#6  soup   @N09 seated + 144.7 served + 179.4 wait  34.7 serve-from N06
+  camera P1 (2): CAMP>BEACH@5 BEACH>CAMP@129
+  camera P2 (2): CAMP>FOREST@15 FOREST>CAMP@34
+  TOTAL 398.7s (6.65 min) farm 128.0 prep 34.0 business 179.4 | move 36.5 panel 188.0 wait 174.2 | cam path 2 total 5
+
+=== V11 day1 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N25x1 -> N25x1 -> N27x1 -> N27x2 -> N28x1 -> N28x2 -> N02 | dist 54.7 m, end t=95.8s
+  P2 farm (greedy): N01 -> N21x1 -> N21x1 -> N23x1 -> N23x1 -> N22x1 -> N22x1 -> N24x1 -> N24x1 -> N26x1 -> N26x1 -> N02 | dist 103.4 m, end t=84.1s
+  business start t=137.3s customers=6 tables=N08,N09 conc=2 menu=fish,soup
+    order#1  fish   @N08 seated +   3.0 served +  42.2 wait  39.2 serve-from N06
+    order#2  soup   @N09 seated +  19.1 served +  46.6 wait  27.4 serve-from N06
+    order#3  fish   @N08 seated +  57.2 served +  95.5 wait  38.3 serve-from N06
+    order#4  soup   @N09 seated +  79.2 served +  89.1 wait   9.8 serve-from N06
+    order#5  soup   @N09 seated + 104.1 served + 115.2 wait  11.1 serve-from N06
+    order#6  soup   @N08 seated + 126.1 served + 154.8 wait  28.7 serve-from N06
+  camera P1 (2): CAMP>BEACH@5 BEACH>CAMP@94
+  camera P2 (4): CAMP>FOREST@16 FOREST>CAMP@35 CAMP>BEACH@41 BEACH>CAMP@83
+  TOTAL 339.1s (5.65 min) farm 93.0 prep 34.0 business 154.8 | move 39.1 panel 190.2 wait 109.7 | cam path 4 total 7
+
+=== V11 day3 1P pattern=solo case=base
+  P1 farm route: N01 -> N15x1 -> N14x1 -> N21x1 -> N23x1 -> N22x1 -> N25x1 -> N27x2 -> N28x1 -> N24x1 -> N26x1 -> N02 | dist 137.0 m, end t=110.8s
+  business start t=151.3s customers=3 tables=N08,N09 conc=2 menu=fish,soup,tea
+    order#1  fish   @N09 seated +   3.0 served +  44.1 wait  41.1 serve-from N04
+    order#2  fish   @N08 seated +  25.6 served +  69.2 wait  43.6 serve-from N04
+    order#3  fish   @N09 seated +  59.1 served + 114.0 wait  54.9 serve-from N04
+    resupply after cust#3 -> N21 by P1: start +69.2 end +83.0 (trip 13.8s = travel 7.3 + harvest 3.6 + deposit 3), outside camp 0.0s, partner idle 0.0s, plan N21 regen-wait 0.0s cands [N21:10.8 N22:22.8 N23:20.9]
+  camera P1 (4): CAMP>FOREST@21 FOREST>CAMP@33 CAMP>BEACH@39 BEACH>CAMP@109
+  TOTAL 297.2s (4.95 min) farm 106.8 prep 33.0 business 114.0 | move 60.8 panel 198.2 wait 38.3 | cam path 4 total 8
+
+=== V11 day3 2P pattern=A case=base
+  P1 farm route: N01 -> N25x2 -> N27x3 -> N28x3 -> N24x2 -> N26x2 -> N02 | dist 69.0 m, end t=132.0s
+  P2 farm route: N01 -> N22x2 -> N23x2 -> N21x2 -> N14x1 -> N15x1 -> N02 | dist 70.7 m, end t=46.4s
+  business start t=172.5s customers=6 tables=N08,N09 conc=3 menu=fish,soup,tea
+    order#1  soup   @N09 seated +   3.0 served +  52.4 wait  49.4 serve-from N06
+    order#2  fish   @N08 seated +  25.5 served +  82.6 wait  57.1 serve-from N06
+    order#3  soup   @N09 seated +  67.4 served +  88.3 wait  20.9 serve-from N06
+    order#4  soup   @N08 seated +  97.6 served + 110.3 wait  12.7 serve-from N06
+    order#5  fish   @N09 seated + 120.5 served + 162.6 wait  42.1 serve-from N06
+    order#6  tea    @N08 seated + 142.5 served + 176.7 wait  34.3 serve-from N06
+    resupply after cust#6 -> N21 by P2: start +144.5 end +157.7 (trip 13.2s = travel 6.7 + harvest 3.6 + deposit 3), outside camp 0.0s, partner idle 8.4s, plan N21 regen-wait 0.0s cands [N21:10.2 N22:15.0 N23:14.5]
+  camera P1 (2): CAMP>BEACH@7 BEACH>CAMP@130
+  camera P2 (2): CAMP>FOREST@9 FOREST>CAMP@29
+  TOTAL 397.1s (6.62 min) farm 128.0 prep 33.0 business 177.6 | move 40.0 panel 187.0 wait 170.1 | cam path 2 total 6
+
+=== V11 day3 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N15x1 -> N21x1 -> N21x1 -> N22x1 -> N25x1 -> N25x1 -> N27x1 -> N27x2 -> N28x2 -> N02 | dist 107.0 m, end t=113.9s
+  P2 farm (greedy): N01 -> N14x1 -> N23x1 -> N23x1 -> N22x1 -> N24x1 -> N24x1 -> N26x1 -> N26x1 -> N28x1 -> N02 | dist 125.8 m, end t=93.4s
+  business start t=154.5s customers=6 tables=N08,N09 conc=3 menu=fish,soup,tea
+    order#1  soup   @N09 seated +   3.0 served +  32.2 wait  29.2 serve-from N06
+    order#2  fish   @N08 seated +  25.5 served +  65.1 wait  39.6 serve-from N06
+    order#3  soup   @N09 seated +  47.2 served +  56.7 wait   9.5 serve-from N06
+    order#4  soup   @N09 seated +  71.7 served +  82.9 wait  11.1 serve-from N06
+    order#5  fish   @N08 seated +  94.7 served + 131.1 wait  36.5 serve-from N06
+    order#6  tea    @N09 seated + 116.6 served + 148.8 wait  32.3 serve-from N06
+    resupply after cust#6 -> N21 by P2: start +116.6 end +129.0 (trip 12.4s = travel 5.9 + harvest 3.6 + deposit 3), outside camp 0.0s, partner idle 2.5s, plan N21 regen-wait 0.0s cands [N21:9.4 N22:14.2 N23:13.7]
+  camera P1 (4): CAMP>FOREST@20 FOREST>CAMP@27 CAMP>BEACH@33 BEACH>CAMP@112
+  camera P2 (4): CAMP>FOREST@14 FOREST>CAMP@31 CAMP>BEACH@37 BEACH>CAMP@92
+  TOTAL 350.3s (5.84 min) farm 109.9 prep 33.0 business 148.8 | move 52.2 panel 189.2 wait 108.9 | cam path 4 total 8
+
+=== V11 day5 1P pattern=solo case=base
+  P1 farm route: N01 -> N15x1 -> N14x1 -> N21x1 -> N23x1 -> N22x1 -> N25x1 -> N30x1 -> N27x2 -> N28x1 -> N24x1 -> N26x1 -> N02 | dist 145.4 m, end t=129.4s
+  business start t=169.9s customers=3 tables=N08,N09 conc=2 menu=fish,cpsoup,potato
+    order#1  potato @N09 seated +   3.0 served +  33.4 wait  30.4 serve-from N04
+    order#2  potato @N08 seated +  24.0 served +  81.5 wait  57.5 serve-from N04
+    order#3  potato @N09 seated +  48.4 served + 104.8 wait  56.4 serve-from N04
+    resupply after cust#3 -> N25 by P1: start +51.2 end +74.7 (trip 23.5s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 16.3s, partner idle 0.0s, plan N26 regen-wait 5.0s cands [N24:38.3 N25:36.8 N26:41.6]
+  camera P1 (6): CAMP>FOREST@33 FOREST>CAMP@45 CAMP>BEACH@51 BEACH>CAMP@128 CAMP>BEACH@224 BEACH>CAMP@240
+  TOTAL 306.7s (5.11 min) farm 125.4 prep 33.0 business 104.8 | move 62.1 panel 197.1 wait 47.6 | cam path 6 total 10
+
+=== V11 day5 2P pattern=A case=base
+  P1 farm route: N01 -> N25x2 -> N30x1 -> N27x3 -> N28x3 -> N24x2 -> N26x2 -> N02 | dist 77.4 m, end t=138.6s
+  P2 farm route: N01 -> N22x2 -> N23x2 -> N21x2 -> N14x1 -> N15x1 -> N02 | dist 70.7 m, end t=58.4s
+  business start t=179.2s customers=6 tables=N08,N09 conc=3 menu=fish,cpsoup,potato
+    order#1  fish   @N09 seated +   3.0 served +  59.5 wait  56.5 serve-from N06
+    order#2  potato @N08 seated +  23.9 served +  65.2 wait  41.3 serve-from N06
+    order#3  fish   @N09 seated +  74.5 served + 113.4 wait  38.9 serve-from N06
+    order#4  cpsoup @N08 seated +  92.5 served + 128.5 wait  36.0 serve-from N06
+    order#5  cpsoup @N09 seated + 128.4 served + 150.6 wait  22.1 serve-from N06
+    order#6  cpsoup @N08 seated + 150.3 served + 197.6 wait  47.3 serve-from N06
+    resupply after cust#6 -> N25 by P2: start +154.6 end +173.1 (trip 18.4s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 18.4s, plan N26 regen-wait 0.0s cands [N24:16.9 N25:15.4 N26:20.3]
+  camera P1 (2): CAMP>BEACH@7 BEACH>CAMP@137
+  camera P2 (4): CAMP>FOREST@9 FOREST>CAMP@29 CAMP>BEACH@337 BEACH>CAMP@348
+  TOTAL 423.7s (7.06 min) farm 134.6 prep 33.0 business 197.6 | move 41.5 panel 205.1 wait 177.1 | cam path 4 total 8
+
+=== V11 day5 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N15x1 -> N21x1 -> N21x1 -> N22x1 -> N25x1 -> N25x1 -> N27x1 -> N27x2 -> N30x1 -> N02 | dist 102.2 m, end t=101.5s
+  P2 farm (greedy): N01 -> N14x1 -> N23x1 -> N23x1 -> N22x1 -> N24x1 -> N24x1 -> N26x1 -> N26x1 -> N28x1 -> N28x2 -> N02 | dist 125.8 m, end t=119.9s
+  business start t=160.5s customers=6 tables=N08,N09 conc=3 menu=fish,cpsoup,potato
+    order#1  fish   @N09 seated +   3.0 served +  39.9 wait  36.9 serve-from N06
+    order#2  potato @N08 seated +  23.9 served +  53.8 wait  29.9 serve-from N06
+    order#3  fish   @N09 seated +  54.9 served +  90.6 wait  35.6 serve-from N06
+    order#4  cpsoup @N08 seated +  72.9 served +  98.9 wait  26.0 serve-from N06
+    order#5  cpsoup @N09 seated + 105.6 served + 116.7 wait  11.1 serve-from N06
+    order#6  cpsoup @N08 seated + 127.5 served + 171.2 wait  43.7 serve-from N06
+    resupply after cust#6 -> N25 by P2: start +127.5 end +148.0 (trip 20.5s = travel 9.0 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 16.4s, plan N26 regen-wait 0.0s cands [N24:19.0 N25:17.5 N26:22.3]
+  camera P1 (4): CAMP>FOREST@26 FOREST>CAMP@33 CAMP>BEACH@39 BEACH>CAMP@100
+  camera P2 (6): CAMP>FOREST@20 FOREST>CAMP@37 CAMP>BEACH@43 BEACH>CAMP@118 CAMP>BEACH@293 BEACH>CAMP@304
+  TOTAL 378.6s (6.31 min) farm 115.9 prep 33.0 business 171.2 | move 52.0 panel 207.3 wait 119.4 | cam path 6 total 10
+
+=== V11 day7 1P pattern=solo case=base
+  P1 farm route: N01 -> N15x1 -> N14x1 -> N21x1 -> N22x1 -> N25x1 -> N30x1 -> N27x1 -> N28x1 -> N24x1 -> N02 | dist 118.0 m, end t=96.5s
+  business start t=160.1s customers=4 tables=N08,N09,N10 conc=2 menu=fish,soup,potato,shrimp
+    order#1  soup   @N08 seated +   3.0 served +  31.1 wait  28.1 serve-from N05
+    order#2  potato @N09 seated +  22.4 served +  60.6 wait  38.3 serve-from N04
+    order#3  soup   @N10 seated +  41.3 served +  52.3 wait  10.9 serve-from N05
+    order#4  soup   @N08 seated +  63.3 served +  87.6 wait  24.3 serve-from N05
+    resupply after cust#4 -> N21 by P1: start +67.4 end +80.7 (trip 13.2s = travel 6.7 + harvest 3.6 + deposit 3), outside camp 0.0s, partner idle 0.0s, plan N21 regen-wait 0.0s cands [N21:10.2 N22:22.2 N23:20.3]
+  camera P1 (4): CAMP>FOREST@28 FOREST>CAMP@34 CAMP>BEACH@40 BEACH>CAMP@95
+  TOTAL 279.8s (4.66 min) farm 92.5 prep 56.2 business 87.6 | move 70.7 panel 192.6 wait 16.5 | cam path 4 total 8
+
+=== V11 day7 2P pattern=A case=base
+  P1 farm route: N01 -> N25x2 -> N30x1 -> N27x2 -> N28x2 -> N24x2 -> N02 | dist 64.0 m, end t=98.7s
+  P2 farm route: N01 -> N22x2 -> N21x2 -> N14x1 -> N15x1 -> N02 | dist 56.7 m, end t=44.4s
+  business start t=162.4s customers=7 tables=N08,N09,N10 conc=3 menu=fish,soup,potato,shrimp
+    order#1  soup   @N08 seated +   3.0 served +  49.2 wait  46.2 serve-from N06
+    order#2  potato @N10 seated +  22.3 served +  71.7 wait  49.4 serve-from N06
+    order#3  shrimp @N09 seated +  39.2 served +  87.0 wait  47.8 serve-from N06
+    order#4  fish   @N08 seated +  64.2 served + 106.6 wait  42.4 serve-from N06
+    order#5  shrimp @N10 seated +  86.7 served + 120.4 wait  33.8 serve-from N06
+    order#6  potato @N09 seated + 108.5 served + 148.5 wait  40.0 serve-from N06
+    order#7  fish   @N08 seated + 126.4 served + 177.2 wait  50.8 serve-from N06
+    resupply after cust#7 -> N21 by P2: start +130.3 end +143.6 (trip 13.2s = travel 6.7 + harvest 3.6 + deposit 3), outside camp 0.0s, partner idle 9.9s, plan N21 regen-wait 0.0s cands [N21:10.2 N22:15.0 N23:14.5]
+  camera P1 (2): CAMP>BEACH@7 BEACH>CAMP@97
+  camera P2 (2): CAMP>FOREST@9 FOREST>CAMP@18
+  TOTAL 386.7s (6.44 min) farm 94.7 prep 56.2 business 177.2 | move 49.8 panel 190.3 wait 146.6 | cam path 2 total 6
+
+=== V11 day7 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N15x1 -> N21x1 -> N21x1 -> N22x1 -> N22x1 -> N24x1 -> N24x1 -> N28x1 -> N02 | dist 97.2 m, end t=76.7s
+  P2 farm (greedy): N01 -> N14x1 -> N25x1 -> N25x1 -> N27x1 -> N27x1 -> N30x1 -> N28x1 -> N02 | dist 86.3 m, end t=87.3s
+  business start t=150.9s customers=7 tables=N08,N09,N10 conc=3 menu=fish,soup,potato,shrimp
+    order#1  soup   @N08 seated +   3.0 served +  32.2 wait  29.2 serve-from N06
+    order#2  potato @N10 seated +  22.3 served +  53.5 wait  31.3 serve-from N06
+    order#3  shrimp @N09 seated +  39.2 served +  73.4 wait  34.2 serve-from N06
+    order#4  fish   @N08 seated +  63.1 served +  99.7 wait  36.7 serve-from N06
+    order#5  shrimp @N10 seated +  80.3 served + 111.0 wait  30.7 serve-from N06
+    order#6  potato @N09 seated + 102.1 served + 130.8 wait  28.7 serve-from N06
+    order#7  fish   @N08 seated + 120.0 served + 168.1 wait  48.1 serve-from N06
+    resupply after cust#7 -> N21 by P2: start +120.0 end +134.5 (trip 14.5s = travel 7.9 + harvest 3.6 + deposit 3), outside camp 0.0s, partner idle 3.9s, plan N21 regen-wait 0.0s cands [N21:11.5 N22:16.2 N23:15.7]
+  camera P1 (4): CAMP>FOREST@24 FOREST>CAMP@35 CAMP>BEACH@40 BEACH>CAMP@75
+  camera P2 (2): CAMP>BEACH@18 BEACH>CAMP@86
+  TOTAL 366.1s (6.10 min) farm 83.3 prep 56.2 business 168.1 | move 58.8 panel 191.9 wait 115.4 | cam path 4 total 8
+
+=== V11 day9 1P pattern=solo case=base
+  P1 farm route: N01 -> N15x1 -> N14x1 -> N21x1 -> N22x1 -> N25x1 -> N30x1 -> N27x1 -> N28x1 -> N24x1 -> N02 | dist 118.0 m, end t=96.5s
+  business start t=153.7s customers=6 tables=N08,N09,N10,N12,N13 conc=2 menu=fish,soup,shrimp,rice
+    order#1  rice   @N13 seated +   3.0 served +  45.7 wait  42.7 serve-from N04
+    order#2  fish   @N10 seated +  20.7 served +  68.4 wait  47.7 serve-from N04
+    order#3  rice   @N12 seated +  45.7 served + 120.0 wait  74.3 serve-from N04
+    order#4  fish   @N09 seated +  68.4 served + 139.4 wait  71.0 serve-from N04
+    order#5  shrimp @N08 seated + 120.0 served + 169.8 wait  49.8 serve-from N04
+    order#6  fish   @N10 seated + 141.8 served + 181.2 wait  39.4 serve-from N04
+    resupply after cust#4 -> N25 by P1: start +72.3 end +90.8 (trip 18.4s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 0.0s, plan N26 regen-wait 0.0s cands [N24:29.7 N25:26.7 N26:36.4]
+  camera P1 (6): CAMP>FOREST@28 FOREST>CAMP@34 CAMP>BEACH@40 BEACH>CAMP@95 CAMP>BEACH@229 BEACH>CAMP@240
+  TOTAL 366.9s (6.11 min) farm 92.5 prep 49.7 business 181.2 | move 89.9 panel 256.4 wait 20.6 | cam path 6 total 10
+
+=== V11 day9 2P pattern=A case=base
+  P1 farm route: N01 -> N25x2 -> N30x1 -> N27x2 -> N28x2 -> N24x2 -> N02 | dist 64.0 m, end t=98.7s
+  P2 farm route: N01 -> N22x2 -> N21x2 -> N14x1 -> N15x1 -> N02 | dist 56.7 m, end t=44.4s
+  business start t=156.0s customers=9 tables=N08,N09,N10,N12,N13 conc=4 menu=fish,soup,shrimp,rice
+    order#1  rice   @N13 seated +   3.0 served +  71.8 wait  68.8 serve-from N06
+    order#2  soup   @N08 seated +  20.7 served +  78.1 wait  57.4 serve-from N06
+    order#3  soup   @N12 seated +  43.8 served +  84.3 wait  40.5 serve-from N06
+    order#4  rice   @N10 seated +  65.6 served + 103.2 wait  37.6 serve-from N06
+    order#5  soup   @N09 seated +  84.0 served +  97.6 wait  13.6 serve-from N06
+    order#6  soup   @N12 seated + 105.8 served + 155.5 wait  49.8 serve-from N06
+    order#7  soup   @N13 seated + 123.7 served + 162.3 wait  38.6 serve-from N06
+    order#8  rice   @N09 seated + 146.5 served + 189.3 wait  42.8 serve-from N06
+    order#9  rice   @N08 seated + 167.5 served + 211.7 wait  44.2 serve-from N06
+    resupply after cust#6 -> N25 by P2: start +109.7 end +128.1 (trip 18.4s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 18.4s, plan N26 regen-wait 0.0s cands [N24:16.9 N25:15.4 N26:20.3]
+  camera P1 (2): CAMP>BEACH@7 BEACH>CAMP@97
+  camera P2 (4): CAMP>FOREST@9 FOREST>CAMP@18 CAMP>BEACH@269 BEACH>CAMP@280
+  TOTAL 414.7s (6.91 min) farm 94.7 prep 49.7 business 211.7 | move 55.3 panel 213.8 wait 145.6 | cam path 4 total 8
+
+=== V11 day9 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N15x1 -> N21x1 -> N21x1 -> N22x1 -> N22x1 -> N24x1 -> N24x1 -> N28x1 -> N02 | dist 97.2 m, end t=76.7s
+  P2 farm (greedy): N01 -> N14x1 -> N25x1 -> N25x1 -> N27x1 -> N27x1 -> N30x1 -> N28x1 -> N02 | dist 86.3 m, end t=87.3s
+  business start t=144.5s customers=9 tables=N08,N09,N10,N12,N13 conc=4 menu=fish,soup,shrimp,rice
+    order#1  rice   @N13 seated +   3.0 served +  40.4 wait  37.4 serve-from N06
+    order#2  soup   @N08 seated +  20.7 served +  50.0 wait  29.3 serve-from N06
+    order#3  soup   @N12 seated +  43.8 served +  57.8 wait  14.0 serve-from N06
+    order#4  rice   @N13 seated +  65.6 served + 104.5 wait  38.8 serve-from N06
+    order#5  soup   @N08 seated +  84.0 served +  93.5 wait   9.5 serve-from N06
+    order#6  soup   @N10 seated + 105.8 served + 150.5 wait  44.8 serve-from N06
+    order#7  soup   @N13 seated + 123.7 served + 157.1 wait  33.5 serve-from N06
+    order#8  rice   @N09 seated + 146.5 served + 185.2 wait  38.7 serve-from N06
+    order#9  rice   @N08 seated + 167.5 served + 201.7 wait  34.3 serve-from N06
+    resupply after cust#6 -> N25 by P2: start +105.8 end +124.7 (trip 18.9s = travel 7.4 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 13.2s, plan N26 regen-wait 0.0s cands [N24:17.4 N25:15.9 N26:20.7]
+  camera P1 (4): CAMP>FOREST@24 FOREST>CAMP@35 CAMP>BEACH@40 BEACH>CAMP@75
+  camera P2 (4): CAMP>BEACH@18 BEACH>CAMP@86 CAMP>BEACH@254 BEACH>CAMP@265
+  TOTAL 393.2s (6.55 min) farm 83.3 prep 49.7 business 201.7 | move 62.7 panel 215.4 wait 115.1 | cam path 4 total 8
+
+=== V11 day10 1P pattern=solo case=base
+  P1 farm route: N01 -> N15x1 -> N14x1 -> N21x1 -> N22x1 -> N24x1 -> N28x1 -> N29x1 -> N27x1 -> N30x1 -> N25x1 -> N02 | dist 118.0 m, end t=105.0s
+  business start t=162.2s customers=5 tables=N08,N09,N10,N12,N13 conc=2 menu=fish,soup,potato,rice
+    order#1  rice   @N09 seated +   3.0 served +  41.7 wait  38.7 serve-from N04
+    order#2  potato @N12 seated +  19.9 served +  52.9 wait  33.0 serve-from N04
+    order#3  rice   @N08 seated +  41.7 served + 111.9 wait  70.2 serve-from N04
+    order#4  fish   @N09 seated +  76.6 served + 129.8 wait  53.2 serve-from N04
+    order#5  soup   @N10 seated + 111.9 served + 151.0 wait  39.1 serve-from N05
+    resupply after cust#3 -> N25 by P1: start +52.9 end +74.7 (trip 21.8s = travel 9.5 + harvest 8.6 + deposit 3), outside camp 12.1s, partner idle 0.0s, plan N26 regen-wait 0.8s cands [N24:32.3 N25:30.9 N26:39.0 N29:34.2]
+  camera P1 (6): CAMP>FOREST@28 FOREST>CAMP@34 CAMP>BEACH@40 BEACH>CAMP@103 CAMP>BEACH@221 BEACH>CAMP@232
+  TOTAL 345.2s (5.75 min) farm 101.0 prep 49.7 business 151.0 | move 79.7 panel 249.8 wait 15.7 | cam path 6 total 10
+
+=== V11 day10 2P pattern=A case=base
+  P1 farm route: N01 -> N24x2 -> N28x2 -> N29x2 -> N27x2 -> N30x1 -> N25x2 -> N02 | dist 64.0 m, end t=115.3s
+  P2 farm route: N01 -> N22x2 -> N21x2 -> N14x1 -> N15x1 -> N02 | dist 56.7 m, end t=44.4s
+  business start t=172.5s customers=8 tables=N08,N09,N10,N12,N13 conc=4 menu=fish,soup,potato,rice
+    order#1  fish   @N09 seated +   3.0 served +  55.0 wait  52.0 serve-from N06
+    order#2  potato @N08 seated +  19.8 served +  62.7 wait  42.9 serve-from N06
+    order#3  soup   @N10 seated +  38.1 served +  78.1 wait  40.0 serve-from N06
+    order#4  potato @N13 seated +  54.9 served + 106.0 wait  51.1 serve-from N06
+    order#5  fish   @N09 seated +  73.8 served + 136.2 wait  62.4 serve-from N06
+    order#6  rice   @N10 seated +  95.6 served + 155.9 wait  60.3 serve-from N06
+    order#7  fish   @N12 seated + 113.5 served + 177.8 wait  64.3 serve-from N06
+    order#8  soup   @N08 seated + 130.6 served + 161.4 wait  30.8 serve-from N06
+    resupply after cust#5 -> N25 by P2: start +82.0 end +100.5 (trip 18.4s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 13.5s, plan N26 regen-wait 0.0s cands [N24:16.9 N25:15.4 N26:20.3 N29:17.8]
+  camera P1 (2): CAMP>BEACH@7 BEACH>CAMP@114
+  camera P2 (4): CAMP>FOREST@9 FOREST>CAMP@18 CAMP>BEACH@258 BEACH>CAMP@268
+  TOTAL 397.3s (6.62 min) farm 111.3 prep 49.7 business 177.8 | move 53.5 panel 207.2 wait 136.6 | cam path 4 total 8
+
+=== V11 day10 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N15x1 -> N21x1 -> N21x1 -> N22x1 -> N22x1 -> N24x1 -> N24x1 -> N28x1 -> N28x1 -> N02 | dist 97.2 m, end t=87.3s
+  P2 farm (greedy): N01 -> N14x1 -> N25x1 -> N25x1 -> N27x1 -> N27x1 -> N29x1 -> N29x1 -> N30x1 -> N02 | dist 78.8 m, end t=90.1s
+  business start t=147.3s customers=8 tables=N08,N09,N10,N12,N13 conc=4 menu=fish,soup,potato,rice
+    order#1  fish   @N09 seated +   3.0 served +  42.2 wait  39.2 serve-from N06
+    order#2  potato @N08 seated +  19.8 served +  48.6 wait  28.8 serve-from N06
+    order#3  soup   @N10 seated +  38.1 served +  68.6 wait  30.5 serve-from N06
+    order#4  potato @N13 seated +  54.9 served +  86.3 wait  31.3 serve-from N06
+    order#5  fish   @N08 seated +  73.8 served + 128.8 wait  54.9 serve-from N06
+    order#6  rice   @N10 seated +  95.6 served + 135.8 wait  40.2 serve-from N06
+    order#7  fish   @N12 seated + 113.5 served + 152.3 wait  38.8 serve-from N06
+    order#8  soup   @N09 seated + 130.6 served + 144.5 wait  13.9 serve-from N06
+    resupply after cust#5 -> N25 by P1: start +73.9 end +92.8 (trip 18.9s = travel 7.4 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 7.8s, plan N26 regen-wait 0.0s cands [N24:17.4 N25:15.9 N26:20.7 N29:18.3]
+  camera P1 (6): CAMP>FOREST@24 FOREST>CAMP@35 CAMP>BEACH@40 BEACH>CAMP@86 CAMP>BEACH@225 BEACH>CAMP@236
+  camera P2 (2): CAMP>BEACH@18 BEACH>CAMP@89
+  TOTAL 346.6s (5.78 min) farm 86.1 prep 49.7 business 152.3 | move 61.1 panel 209.1 wait 76.5 | cam path 6 total 10
+
+=== V11 day12 1P pattern=solo case=base
+  P1 farm route: N01 -> N14x1 -> N15x1 -> N16x1 -> N17x1 -> N21x1 -> N22x1 -> N25x1 -> N32x1 -> N31x1 -> N30x1 -> N27x1 -> N28x1 -> N24x1 -> N02 | dist 136.5 m, end t=123.8s
+  business start t=181.0s customers=7 tables=N08,N09,N10,N12,N13,N11 conc=2 menu=fish,soup,shrimp,rice
+    order#1  soup   @N11 seated +   3.0 served +  31.0 wait  28.0 serve-from N05
+    order#2  fish   @N08 seated +  26.3 served +  69.2 wait  42.9 serve-from N04
+    order#3  soup   @N10 seated +  44.9 served +  53.4 wait   8.5 serve-from N05
+    order#4  soup   @N13 seated +  65.7 served + 123.3 wait  57.6 serve-from N05
+    order#5  soup   @N13 seated +  65.7 served +  77.7 wait  11.9 serve-from N05
+    order#6  soup   @N13 seated +  65.7 served +  87.2 wait  21.5 serve-from N05
+    order#7  rice   @N10 seated +  88.5 served + 156.1 wait  67.6 serve-from N04
+    resupply after cust#4 -> N32 by P1: start +93.9 end +115.3 (trip 21.4s = travel 13.3 + harvest 5.1 + deposit 3), outside camp 14.3s, partner idle 0.0s, plan N32 regen-wait 0.0s cands [N27:37.3 N28:40.2 N32:32.7]
+  camera P1 (6): CAMP>FOREST@42 FOREST>CAMP@48 CAMP>BEACH@54 BEACH>CAMP@122 CAMP>BEACH@278 BEACH>CAMP@292
+  TOTAL 369.1s (6.15 min) farm 119.8 prep 49.7 business 156.1 | move 97.7 panel 248.1 wait 23.3 | cam path 6 total 10
+
+=== V11 day12 2P pattern=A case=base
+  P1 farm route: N01 -> N25x2 -> N32x2 -> N31x1 -> N30x1 -> N27x2 -> N28x2 -> N24x2 -> N02 | dist 79.0 m, end t=116.6s
+  P2 farm route: N01 -> N22x2 -> N21x2 -> N14x1 -> N15x1 -> N16x1 -> N17x1 -> N02 | dist 58.3 m, end t=57.9s
+  business start t=173.8s customers=10 tables=N08,N09,N10,N12,N13,N11 conc=4 menu=fish,soup,shrimp,rice
+    order#1  shrimp @N11 seated +   3.0 served +  81.8 wait  78.8 serve-from N06
+    order#2  soup   @N10 seated +  26.2 served +  61.7 wait  35.5 serve-from N06
+    order#3  rice   @N09 seated +  42.7 served + 105.8 wait  63.1 serve-from N06
+    order#4  soup   @N13 seated +  65.5 served +  92.7 wait  27.2 serve-from N06
+    order#5  soup   @N13 seated +  65.5 served +  99.5 wait  34.1 serve-from N06
+    order#6  soup   @N13 seated +  65.5 served + 112.1 wait  46.6 serve-from N06
+    order#7  soup   @N12 seated +  92.7 served + 145.5 wait  52.9 serve-from N06
+    order#8  shrimp @N08 seated + 112.7 served + 175.1 wait  62.4 serve-from N06
+    order#9  rice   @N10 seated + 134.5 served + 189.7 wait  55.2 serve-from N06
+    order#10 shrimp @N09 seated + 152.4 served + 210.1 wait  57.7 serve-from N06
+    resupply after cust#6 -> N32 by P2: start +118.7 end +140.1 (trip 21.4s = travel 13.3 + harvest 5.1 + deposit 3), outside camp 14.3s, partner idle 19.9s, plan N32 regen-wait 0.0s cands [N27:20.7 N28:22.1 N32:18.4]
+  camera P1 (2): CAMP>BEACH@7 BEACH>CAMP@115
+  camera P2 (4): CAMP>FOREST@9 FOREST>CAMP@18 CAMP>BEACH@296 BEACH>CAMP@309
+  TOTAL 430.9s (7.18 min) farm 112.6 prep 49.7 business 210.1 | move 64.7 panel 213.9 wait 152.4 | cam path 4 total 8
+
+=== V11 day12 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N15x1 -> N14x1 -> N21x1 -> N21x1 -> N22x1 -> N22x1 -> N24x1 -> N24x1 -> N28x1 -> N28x1 -> N02 | dist 99.0 m, end t=94.3s
+  P2 farm (greedy): N01 -> N16x1 -> N17x1 -> N25x1 -> N25x1 -> N27x1 -> N27x1 -> N30x1 -> N31x1 -> N32x2 -> N02 | dist 84.4 m, end t=95.0s
+  business start t=152.3s customers=10 tables=N08,N09,N10,N12,N13,N11 conc=4 menu=fish,soup,shrimp,rice
+    order#1  shrimp @N11 seated +   3.0 served +  38.6 wait  35.6 serve-from N06
+    order#2  soup   @N10 seated +  26.2 served +  53.5 wait  27.3 serve-from N06
+    order#3  rice   @N09 seated +  42.7 served +  87.0 wait  44.3 serve-from N06
+    order#4  soup   @N13 seated +  65.5 served +  77.7 wait  12.2 serve-from N06
+    order#5  soup   @N13 seated +  65.5 served +  77.7 wait  12.2 serve-from N06
+    order#6  soup   @N13 seated +  65.5 served +  85.1 wait  19.6 serve-from N06
+    order#7  soup   @N11 seated +  85.5 served +  97.2 wait  11.7 serve-from N06
+    order#8  shrimp @N09 seated + 105.6 served + 159.2 wait  53.7 serve-from N06
+    order#9  rice   @N12 seated + 127.3 served + 166.9 wait  39.6 serve-from N06
+    order#10 shrimp @N08 seated + 145.2 served + 185.3 wait  40.1 serve-from N06
+    resupply after cust#6 -> N32 by P2: start +105.6 end +129.0 (trip 23.5s = travel 15.4 + harvest 5.1 + deposit 3), outside camp 14.3s, partner idle 17.7s, plan N32 regen-wait 0.0s cands [N27:22.8 N28:24.2 N32:20.5]
+  camera P1 (4): CAMP>FOREST@31 FOREST>CAMP@42 CAMP>BEACH@47 BEACH>CAMP@93
+  camera P2 (4): CAMP>BEACH@24 BEACH>CAMP@93 CAMP>BEACH@263 BEACH>CAMP@277
+  TOTAL 384.5s (6.41 min) farm 91.0 prep 49.7 business 185.3 | move 70.1 panel 215.5 wait 98.9 | cam path 4 total 8
+
+=== V11 day14 1P pattern=solo case=base
+  P1 farm route: N01 -> N14x1 -> N15x1 -> N16x1 -> N17x1 -> N21x1 -> N22x1 -> N25x1 -> N32x1 -> N31x1 -> N30x1 -> N27x1 -> N28x1 -> N24x1 -> N02 | dist 136.5 m, end t=123.8s
+  business start t=187.4s customers=7 tables=N08,N09,N10,N12,N13,N11 conc=2 menu=fish,soup,shrimp,rice
+    order#1  soup2  @N37 seated +   0.0 served +  28.0 wait  28.0 serve-from N05 (festival)
+    order#2  soup2  @N37 seated +   0.0 served +  33.6 wait  33.6 serve-from N05 (festival)
+    order#3  soup2  @N37 seated +   0.0 served +  39.2 wait  39.2 serve-from N05 (festival)
+    order#4  rice   @N12 seated +   3.0 served +  78.0 wait  75.0 serve-from N04
+    order#5  rice   @N09 seated +  24.7 served + 133.6 wait 108.9 serve-from N04
+    order#6  fish   @N11 seated +  78.0 served + 157.0 wait  79.0 serve-from N04
+    order#7  soup   @N13 seated +  96.8 served + 165.3 wait  68.5 serve-from N05
+    order#8  soup   @N13 seated +  96.8 served + 174.9 wait  78.1 serve-from N05
+    order#9  soup   @N13 seated +  96.8 served + 184.4 wait  87.6 serve-from N05
+    order#10 shrimp @N11 seated + 174.9 served + 215.9 wait  41.0 serve-from N04
+    resupply after cust#3 -> N25 by P1: start +82.6 end +101.1 (trip 18.4s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 0.0s, plan N26 regen-wait 0.0s cands [N24:29.7 N25:26.7 N26:36.4]
+    resupply after cust#6 -> N21 by : start +-187.4 end +-187.4 (trip 0.0s = travel 0.0 + harvest 0.0 + deposit 3), outside camp 0.0s, partner idle 0.0s, plan N21 regen-wait 0.0s cands []
+  camera P1 (6): CAMP>FOREST@42 FOREST>CAMP@48 CAMP>BEACH@54 BEACH>CAMP@122 CAMP>BEACH@273 BEACH>CAMP@284
+  TOTAL 457.6s (7.63 min) farm 119.8 prep 56.2 business 215.9 | move 106.1 panel 315.3 wait 36.2 | cam path 6 total 12
+
+=== V11 day14 2P pattern=A case=base
+  P1 farm route: N01 -> N25x2 -> N32x2 -> N31x1 -> N30x1 -> N27x2 -> N28x2 -> N24x2 -> N02 | dist 79.0 m, end t=116.6s
+  P2 farm route: N01 -> N22x2 -> N21x2 -> N14x1 -> N15x1 -> N16x1 -> N17x1 -> N02 | dist 58.3 m, end t=57.9s
+  business start t=180.3s customers=10 tables=N08,N09,N10,N12,N13,N11 conc=4 menu=fish,soup,shrimp,rice
+    order#1  soup2  @N37 seated +   0.0 served +  32.2 wait  32.2 serve-from N06 (festival)
+    order#2  soup2  @N37 seated +   0.0 served +  34.7 wait  34.7 serve-from N06 (festival)
+    order#3  soup2  @N37 seated +   0.0 served +  37.2 wait  37.2 serve-from N06 (festival)
+    order#4  fish   @N10 seated +   3.0 served +  67.9 wait  64.9 serve-from N06
+    order#5  fish   @N11 seated +  24.6 served +  95.3 wait  70.6 serve-from N06
+    order#6  soup   @N12 seated +  47.3 served + 101.4 wait  54.1 serve-from N06
+    order#7  soup   @N13 seated +  68.0 served + 108.2 wait  40.1 serve-from N06
+    order#8  soup   @N13 seated +  68.0 served + 115.0 wait  47.0 serve-from N06
+    order#9  soup   @N13 seated +  68.0 served + 121.9 wait  53.9 serve-from N06
+    order#10 fish   @N08 seated + 101.4 served + 163.9 wait  62.5 serve-from N06
+    order#11 fish   @N10 seated + 122.6 served + 173.1 wait  50.5 serve-from N06
+    order#12 shrimp @N12 seated + 144.3 served + 191.8 wait  47.6 serve-from N06
+    order#13 fish   @N11 seated + 162.2 served + 212.4 wait  50.2 serve-from N06
+    resupply after cust#4 -> N25 by P2: start +72.0 end +90.4 (trip 18.4s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 0.0s, plan N26 regen-wait 0.0s cands [N24:16.9 N25:15.4 N26:20.3]
+    resupply after cust#9 -> N21 by : start +-180.3 end +-180.3 (trip 0.0s = travel 0.0 + harvest 0.0 + deposit 3), outside camp 0.0s, partner idle 0.0s, plan N21 regen-wait 0.0s cands []
+  camera P1 (2): CAMP>BEACH@7 BEACH>CAMP@115
+  camera P2 (4): CAMP>FOREST@9 FOREST>CAMP@18 CAMP>BEACH@255 BEACH>CAMP@266
+  TOTAL 461.8s (7.70 min) farm 112.6 prep 56.2 business 212.4 | move 66.4 panel 242.4 wait 153.0 | cam path 4 total 10
+
+=== V11 day14 2P pattern=B case=base
+  P1 farm (greedy): N01 -> N15x1 -> N14x1 -> N21x1 -> N21x1 -> N22x1 -> N22x1 -> N24x1 -> N24x1 -> N28x1 -> N28x1 -> N02 | dist 99.0 m, end t=94.3s
+  P2 farm (greedy): N01 -> N16x1 -> N17x1 -> N25x1 -> N25x1 -> N27x1 -> N27x1 -> N30x1 -> N31x1 -> N32x2 -> N02 | dist 84.4 m, end t=95.0s
+  business start t=158.7s customers=10 tables=N08,N09,N10,N12,N13,N11 conc=4 menu=fish,soup,shrimp,rice
+    order#1  soup2  @N37 seated +   0.0 served +  29.7 wait  29.7 serve-from N06 (festival)
+    order#2  soup2  @N37 seated +   0.0 served +  32.7 wait  32.7 serve-from N06 (festival)
+    order#3  soup2  @N37 seated +   0.0 served +  34.2 wait  34.2 serve-from N06 (festival)
+    order#4  fish   @N10 seated +   3.0 served +  43.4 wait  40.4 serve-from N06
+    order#5  fish   @N11 seated +  24.6 served +  64.7 wait  40.1 serve-from N06
+    order#6  soup   @N12 seated +  47.3 served +  80.9 wait  33.6 serve-from N06
+    order#7  soup   @N13 seated +  68.0 served + 102.9 wait  34.9 serve-from N06
+    order#8  soup   @N13 seated +  68.0 served +  88.2 wait  20.2 serve-from N06
+    order#9  soup   @N13 seated +  68.0 served +  95.6 wait  27.5 serve-from N06
+    order#10 fish   @N09 seated +  88.6 served + 131.0 wait  42.4 serve-from N06
+    order#11 fish   @N10 seated + 109.8 served + 144.0 wait  34.2 serve-from N06
+    order#12 shrimp @N12 seated + 131.5 served + 166.2 wait  34.7 serve-from N06
+    order#13 fish   @N09 seated + 149.4 served + 183.8 wait  34.4 serve-from N06
+    resupply after cust#4 -> N25 by P2: start +72.1 end +90.5 (trip 18.4s = travel 6.9 + harvest 8.6 + deposit 3), outside camp 11.3s, partner idle 0.0s, plan N26 regen-wait 0.0s cands [N24:16.9 N25:15.4 N26:20.3]
+    resupply after cust#9 -> N21 by : start +-158.7 end +-158.7 (trip 0.0s = travel 0.0 + harvest 0.0 + deposit 3), outside camp 0.0s, partner idle 0.0s, plan N21 regen-wait 0.0s cands []
+  camera P1 (4): CAMP>FOREST@31 FOREST>CAMP@42 CAMP>BEACH@47 BEACH>CAMP@93
+  camera P2 (4): CAMP>BEACH@24 BEACH>CAMP@93 CAMP>BEACH@234 BEACH>CAMP@245
+  TOTAL 412.6s (6.88 min) farm 91.0 prep 56.2 business 183.8 | move 71.9 panel 244.1 wait 96.6 | cam path 4 total 10

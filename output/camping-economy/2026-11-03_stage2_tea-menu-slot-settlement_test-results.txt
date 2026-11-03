@@ -1,0 +1,168 @@
+# 2026-11-03 2단계 구현(허브차·메뉴판 칸 구매·정산 계산대) 격리 테스트 결과
+# 실행: bash output/tools/luarun/run_camping_tests.sh / bash output/tools/luarun/run_persistence_tests.sh (Unity Mono + x86 tolua.dll, Lua 5.3)
+
+## CRCampingTests
+SHA256 FrameworkSupport 327dd65975d4f663ce4145865fb6757bca2a6567b59914d8b56d0f34ef69a715
+SHA256 StateStore 90c7dad09ff15748e275b94726e792e813542abdd77fa04c8771153caae38626
+SHA256 CommandLedger 078b45f15fe866f9c2b9c44666e3a8a8e9d56e969ac9205ed69f7a5624090064
+SHA256 FoodItem cabb36e876168f421d3991578e1a207a61f3ddcd48b9f37b09b432ed4dba37a8
+SHA256 CookingStation d196257a9880d3c05366e454af8cf813b43934552c6b7abff419ee106907a5e1
+SHA256 Order d09e2c3c546e3779129f0dd45cb2a83fae0c1ef14112142981cd2d2e9f76da82
+SHA256 ServingService 721d6110c1ad2f3b785a22568c8f2f49f81503977a278a7e882b11e87dea7bad
+SHA256 CRCookingRules 90106fa6e20892df76289e470f4459e8d2ad71593ec6c4c2cdf9f8855f5b101e
+SHA256 CRCampingSession 03f69180ef67b76a4581066362bb1e9fff7233893c0a7974c3047dfe235217c3
+SHA256 CRCampingTests 04838fd3becc65d3813040121d7a958b505be983d89cd4b360992f80f951ecc0
+Isolated runtime: Lua 5.3 (tolua.dll)
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS spatula flip guarded and duplicate release does not undo it
+PASS spatula flip rejects wrong work, distance and finished food
+PASS spatula flip survives panel exit and save restore with heat intact
+PASS head cut judges the knife drop once by distance
+PASS each cut judges once, survives reentry and averages into the prep score
+PASS belly swipe is lenient once and a tap on its mark is the alternative
+PASS bones take two tweezer taps, each judged once, then prep ends
+PASS specified 90/80 quality and 46 gold example
+PASS percentage tips per soup serving at 28 gold
+PASS pot boils by itself and an unattended boil-up boils over without a game over
+PASS two quick circles calm each boil-up for full marks in about 13 seconds
+PASS a late reaction lowers its round and a missed round costs only itself
+PASS soup weighted quality stays fractional and rounds only in satisfaction
+PASS grill face score table 60/85 with burnt at 100
+PASS one brush stroke scores the covered marks and a tap or still touch cannot finish the wash
+PASS straight back and forth cannot stir
+PASS small arc reversal cannot stir
+PASS several pointer samples within one server tick still stir
+PASS careless cuts still move on but score low
+PASS new game has no free materials or money
+PASS solo wild harvest splits into nodes summing to three and bag holds twelve
+PASS solo day admits four guests (3 per person + basic T2) even with spare portions
+PASS restore caps node remaining to today's share and takes scene positions
+PASS herb tap takes a mature leaf at once and a young leaf only says not yet
+PASS clam bubble tap, one long sweep reveals, early tap dips without losing progress, pop tap awards
+PASS stationary or jittering clam touch cannot reveal
+PASS a node with stock left resets to a fresh bubble after each clam
+PASS spear resolves at impact and cooldown rejects duplicates
+PASS quantity transfer atomic and duplicate safe
+PASS invalid quantity cannot alter stock
+PASS insufficient ingredients never start cooking
+PASS cooking charges once and restores on reentry
+PASS wrong attempt pointer rejected after reopen
+PASS grilled fish completes through drag plating
+PASS burnt fish cannot leave the grill and must be discarded
+PASS undercooked fish keeps grilling until both faces are ready
+PASS wrong dish is not consumed
+PASS one order cannot pay twice even with new command
+PASS soup three portions consume exactly three clams
+PASS ladle on the line scores full, overfilled bowl scores low
+PASS pour stops itself at the brim
+PASS soup bowl serves an order it was not cooked for, once
+PASS close refuses customers still present
+PASS full day summary and next day retain earnings
+PASS save restore preserves work and prevents old epoch replay
+PASS wrong owner and corrupt save are rejected
+PASS placement rejects sea, lane, furniture, the basic T2 spot and duplicate debit
+PASS out of range and alien user cannot mutate
+PASS real JSON round trip keeps judged cuts and cannot judge a cut twice
+PASS legacy line-tracing prep restores as a fresh three-cut prep without a second charge
+PASS real JSON round trip preserves mature leaf acquisition
+PASS complete mixed-menu day furniture purchase and JSON restart
+PASS discarded unaffordable work lets guests leave without reward
+PASS placement blocks actual lamp stump and fixed chairs
+PASS held fish can be parked, soup started once, and fish retrieved for serving
+PASS parked completed dish survives JSON restore and serves only once
+PASS cannot resume plating with another finished dish in hand
+PASS leaving mid-ladle keeps every portion and allows a fresh ladle
+PASS legacy split pot restores as a full pot ladled per serving
+PASS session snapshot never carries money and restore keeps the ledger copy
+PASS ledger balance rejects negative and fractional values
+PASS emptied node closes the panel and cannot be reused until it regrows
+PASS two-person day keeps the node count and raises each node's share
+PASS legacy one-node save spreads what was left over the split nodes
+PASS harvest stays open at night with what the day left, closed summary blocks it
+PASS wild nodes regrow one per respawn period day or night, up to their share
+PASS soup pot boils outside the panel and the wash cannot be skipped
+PASS full soup flow scores clean wash and calm pot, late reentry costs only that round
+PASS legacy 10-second stir and partial wash restore into the new pot steps
+PASS JSON round trip mid boil-up keeps finished rounds and gives the open round back
+PASS legacy clam sweeps and herb drag state restore into the new tap steps
+PASS basic T1 and T2, bought tables cost 60 then 96 and stop at four
+PASS guests per day follow 3 per person plus extra tables and terraces
+PASS two seats per table and the matching dish serves the right guest
+PASS legacy one-table save gains the basic T2 and a bought T2 keeps its spot
+PASS menu board holds menuSlots dishes and refuses a third registration
+PASS a wild node regrows at most two per day for one player and resets next day
+PASS herb tea steeps on its own, the strainer tap in the band ends it and two cups serve two guests
+PASS tea strained early or late scores low and the first second is not a tap
+PASS menu board slots cost 120 then 300, stop at four and sell only at the closed summary
+PASS three registered dishes queue guests in menu order with fallback
+PASS settlement pocket pays the participation reward once and keeps it apart from the safe
+RESULT 82 passed, 0 failed
+
+## CRPersistenceTests
+SHA256 CRDataRules a2ab86a26debc53cedf9524c2684555de66bd193b97aab703d04d5f228d2c85b
+SHA256 CRRestaurantState 8c981f68e89920b180dafed1e26a4a8cc6372a22f344b689af456a18669e6b24
+SHA256 CRPlayerState 7703a52dc43b650aaed35602d19a5b7e0a7be85ea4b476c0d350e29212277d9e
+SHA256 CRVisitSessionState 0334530048e87f3e799c3ada8f5dd1a37c84d1e1c39bca53b2c0e619293ac03e
+SHA256 CRWorkState 7187a2d9314abe05a5bd0ac754f833a77b065bf926e6fb121e29c79b6b8406f0
+SHA256 CRActionPolicy a6e2ddf5cf4b63ae7b302c214f8cf6dcc03aa444bf1dc84e951b464a30eb6de4
+SHA256 CRRecipeCatalog dd1a7983c154f8e6ca5892d13e0d8df2328064466e2040c0b84bd93806195f14
+SHA256 CRCommandGuard 897a490e6efd4cb89d2fe55aff5c802d1c48b0735b5ed5e21ec412a23b9f1a1d
+SHA256 CRServicePorts 33973dcf3f862cda7c100162eb6cdcd567fa33ba040f3ac662b5f98948140a4d
+SHA256 CRProfileRecords 5f8b9e2aa166b5e760fa43729fb43c74324c7780843ffe070a510046c282c8f8
+SHA256 CRProfileGateway c71b1c4ddf2a5bc233eacff5cfe5319428ac97af23d3693b0e8adcf70436e73f
+SHA256 CRProfileRepository d385e003b68cc84ed164b6be9b246462ca7400e2ed3883bf860f524b91be3a8b
+SHA256 CRPersistenceTests ae35a5b859ddb67f1aa8833c9cda1c555e020dde12f07d9b0a4c8f26010b75a9
+SHA256 CRServerBootstrap 239ef737b698deae7b3d616a583af07f0130c68a4b1f4be3493591575d5a5257
+Isolated runtime: Lua 5.3 (tolua.dll)
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS int64 account key is preserved
+PASS identity uses authenticated account not connection id
+PASS first create and fresh repository read-only restore
+PASS two accounts have separate restaurant and personal records
+PASS existing wallet and sales are restored without writes
+PASS partial save recovers missing half without reset
+PASS reject owner without replacing stored data
+PASS reject schema without replacing stored data
+PASS reject balance without replacing stored data
+PASS read-only missing record never initializes
+PASS pending same-account request is busy
+PASS leave ignores late reads before any write
+PASS dispose ignores late reads before any write
+PASS timeout ignores late reads before any write
+PASS only explicit absent code 110703 permits initialization
+PASS only explicit absent code 110704 permits initialization
+PASS existing ambiguous  is never overwritten
+PASS existing ambiguous invalid-json is never overwritten
+PASS existing ambiguous false is never overwritten
+PASS existing ambiguous 0 is never overwritten
+PASS success code without value is not absence
+PASS read failure never writes
+PASS device not ready is explicit error
+PASS write must return actual matching payload
+PASS duplicate callbacks create and complete once
+PASS record appearing before create is read without overwrite
+PASS cancelled precheck cannot start write
+PASS invalid datastore key cannot reach backend
+PASS ledger update bumps version and fresh restore reads it
+PASS ledger update needs a restored record and a valid balance
+PASS unconfirmed ledger write is resent once with the same record
+PASS second unconfirmed ledger write reports Unknown and keeps the version
+PASS timeout retries once, then late results are ignored
+PASS late success of the first attempt completes the write without a resend
+PASS leave ends a pending ledger write and ignores the late result
+PASS raw ledger update confirms echo without a create precheck
+PASS RPC rejects absent authenticated caller
+PASS RPC restores authenticated profile and replies only to requester
+PASS leaving clears restored server state
+PASS connection reused by another account receives no old response
+PASS wallet reward applies once per id and bumps the player version
+PASS wallet reward needs a restored player and valid rewards
+PASS ledger and wallet writes share one writer per account
+RESULT 43 passed, 0 failed
+
+== 2026-11-03 Editor MCP 복구 뒤 에디터 검사 ==
+lua.check_syntax isValid:true x8 (CRCookingRules, CRCampingSession, CRGameplayServer, CRGameplayClient, CRServerBootstrap, CRProfileRepository, CRCampingTests, CRPersistenceTests); 8개 동시 호출은 타임아웃, 한 파일씩 실행하면 통과.
+CRProfileRepository: SaveRestaurant 주석 블록 이동 패치(2 patches) -> contentHash 6fb7fe7501e183d2b3eef07b03b8793d52fd20032be11c40b9c3488910e3c5d2, 재검사 유효.
+Scene: Stove.prefab 인스턴스 CR_Camp/Stove (instanceId -28308) world (3,0,5) scale 0.7; CR_CRGameplayServer(129998) Kettle -> -28308 read-back OK, 나머지 25키 불변; scene.save saved:true isDirty:false.
+재실행: run_camping_tests.sh RESULT 82 passed, 0 failed (CRCampingSession 11744e26..., CRCampingTests 1c81142a...); run_persistence_tests.sh RESULT 43 passed, 0 failed (CRProfileRepository 6fb7fe75..., CRPersistenceTests ae35a5b8...).
+미실행: 에디터 Play, 실제 DataStore wallet 갱신, 2인 보상.

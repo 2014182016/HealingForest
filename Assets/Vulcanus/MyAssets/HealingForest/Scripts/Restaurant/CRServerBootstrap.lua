@@ -171,3 +171,19 @@ function this.SaveOwnRestaurant(player, changes, done)
         done(result)
     end)
 end
+
+-- Same-server consumers only. Credits participation rewards to the caller's own personal wallet
+-- (GDD V4 10.3/10.4). Each reward id is applied once; a repeated id changes nothing.
+---@param player sg.Player
+---@param rewards table List of {id=string, amount=integer}
+---@param done function
+---@return boolean
+function this.SaveOwnPlayer(player, rewards, done)
+    local profile = this.GetOwnProfile(player)
+    if not profile or not repository then done({status="Error", reason="PROFILE_NOT_READY"}); return false end
+    local connectionId = player.id
+    return repository.SavePlayer(profile.userId, rewards, function(result)
+        if result.status == "Saved" and alive and profiles[connectionId] == profile then profile.Player = result.record end
+        done(result)
+    end)
+end

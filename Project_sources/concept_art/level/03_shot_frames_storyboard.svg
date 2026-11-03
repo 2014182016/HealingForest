@@ -1,0 +1,881 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1100" viewBox="0 0 1600 1100">
+<title>레벨 구도 프레임 스토리보드 v0.4 (2026-11-03)</title>
+<style>
+  text { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  .ttl { font-size: 24px; font-weight: 700; fill: #1F3A2E; }
+  .sub { font-size: 12px; fill: #4A5A50; }
+  .lg { font-size: 11px; fill: #2B3A33; }
+  .c1 { font-size: 12.5px; font-weight: 700; fill: #1F2E28; }
+  .c2 { font-size: 11px; fill: #33433A; }
+  .lw { font-size: 7.5px; fill: #F6F1EA; }
+  .ld { font-size: 7.5px; fill: #3A2A1A; }
+  .hb { font-size: 9px; fill: #FFFFFF; }
+  .gb { font-size: 8px; fill: #FFFFFF; }
+  .num { font-size: 7px; font-weight: 700; fill: #FFFFFF; }
+  .ft { font-size: 11px; fill: #4A5A50; }
+</style>
+<defs>
+  <clipPath id="fc"><rect x="0" y="0" width="480" height="270"/></clipPath>
+  <radialGradient id="gN"><stop offset="0" stop-color="#E8B36A" stop-opacity=".5"/><stop offset="1" stop-color="#E8B36A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gF"><stop offset="0" stop-color="#FFB24A" stop-opacity=".6"/><stop offset="1" stop-color="#FFB24A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gL"><stop offset="0" stop-color="#FFD98A" stop-opacity=".75"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gC"><stop offset="0" stop-color="#D89A5A" stop-opacity=".6"/><stop offset="1" stop-color="#D89A5A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gS"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="skyP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4B778"/><stop offset="1" stop-color="#E8805A"/></linearGradient>
+  <linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1E36"/><stop offset="1" stop-color="#1E3A55"/></linearGradient>
+  <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152A4A"/><stop offset="1" stop-color="#2A4E6E"/></linearGradient>
+  <linearGradient id="seaN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5E8A"/><stop offset="1" stop-color="#143D63"/></linearGradient>
+  <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8Z" fill="#3A2A20"/></marker>
+  <g id="hud">
+    <rect x="57.6" y="32.4" width="364.8" height="205.2" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1" stroke-dasharray="5 3"/>
+    <rect x="6" y="6" width="114" height="22" rx="5" fill="#F7F1DC" fill-opacity=".5" stroke="#1F4E3D" stroke-opacity=".5"/>
+    <g fill="#F7F1DC" fill-opacity=".55" stroke="#1F4E3D" stroke-opacity=".5"><circle cx="16" cy="38" r="7"/><circle cx="34" cy="38" r="7"/><circle cx="52" cy="38" r="7"/></g>
+    <rect x="396" y="6" width="76" height="16" rx="8" fill="#1F4E3D" fill-opacity=".45" stroke="#FFFFFF" stroke-opacity=".5"/>
+    <rect x="180" y="8" width="120" height="14" rx="7" fill="#F7F1DC" fill-opacity=".55" stroke="#1F4E3D" stroke-opacity=".5"/>
+    <circle cx="45" cy="217.5" r="33.75" fill="#FFFFFF" fill-opacity=".16" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1.5"/>
+    <circle cx="45" cy="217.5" r="12" fill="#FFFFFF" fill-opacity=".45"/>
+    <circle cx="442.5" cy="228.75" r="24" fill="#3FA66B" fill-opacity=".5" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1.5"/>
+    <circle cx="390" cy="228.75" r="13.5" fill="none" stroke="#FFFFFF" stroke-opacity=".65" stroke-dasharray="3 2"/>
+    <rect x="119" y="251" width="244" height="13" rx="4" fill="#1F4E3D" fill-opacity=".55" stroke="#FFFFFF" stroke-opacity=".5"/>
+  </g>
+  <g id="hid">
+    <rect x="350" y="8" width="122" height="17" rx="8.5" fill="#000000" fill-opacity=".5"/>
+    <text x="411" y="20" text-anchor="middle" class="hb">HUD 숨김 · 입력 없음</text>
+  </g>
+</defs>
+<rect width="1600" height="1100" fill="#F5EEDC"/>
+<text x="40" y="40" class="ttl">레벨 구도 프레임 스토리보드 v0.4 (2026-11-03)</text>
+<text x="40" y="61" class="sub">기준: 원화 브리프 v0.4 — 3단 지형(0단 해변 −1.5 / 1단 캠프 0 / 2단 언덕 +1.5), 물길(폭포→연못→강 7행→하구), 다리 3, 집 언덕 집터 4, 협동 최대 4명(U12·U13·U14). 수치 [가설].</text>
+<g transform="translate(0,78)">
+  <rect x="40" y="-7" width="24" height="13" fill="none" stroke="#1F4E3D" stroke-dasharray="4 2"/>
+  <text x="70" y="4" class="lg">안쪽 12%</text>
+  <g stroke="#1F4E3D" stroke-opacity=".6" stroke-width=".8"><rect x="130" y="-7" width="24" height="13" fill="#7DB44B"/><line x1="138" y1="-7" x2="138" y2="6"/><line x1="146" y1="-7" x2="146" y2="6"/><line x1="130" y1="-0.5" x2="154" y2="-0.5"/></g>
+  <text x="160" y="4" class="lg">칸 가이드(원화엔 안 그림)</text>
+  <rect x="320" y="-7" width="24" height="5" fill="#86BC55"/><rect x="320" y="-2" width="24" height="4" fill="#9C7A58"/><rect x="320" y="2" width="24" height="4" fill="#8A8C9C"/>
+  <text x="350" y="4" class="lg">절벽(단 차 1.5 m)</text>
+  <rect x="465" y="-7" width="24" height="13" fill="#7CCFD8"/><line x1="469" y1="-1" x2="481" y2="-1" stroke="#D8F4F4" stroke-width="1.6"/>
+  <text x="495" y="4" class="lg">강·연못(흐름 줄)</text>
+  <path d="M610,0 L620,-6 L620,6Z" fill="#F7F1DC" stroke="#1F4E3D"/><circle cx="629" cy="0" r="5" fill="#B9BEC9" stroke="#1F4E3D"/>
+  <text x="640" y="4" class="lg">화면 밖 동료(최대 3)</text>
+  <g fill="#F7F1DC" stroke="#1F4E3D"><circle cx="775" cy="0" r="5"/><circle cx="788" cy="0" r="5"/><circle cx="801" cy="0" r="5"/></g>
+  <text x="812" y="4" class="lg">동료 칩 3(좌상 카드 아래)</text>
+  <rect x="975" y="-7" width="24" height="13" rx="6.5" fill="#000000" fill-opacity=".55"/>
+  <text x="1005" y="4" class="lg">연출 구도 = HUD 숨김</text>
+  <text x="1150" y="4" class="lg">HUD는 1280×720 × 0.375 · 플레이어 4명 = 모자·색으로 구분</text>
+</g>
+<g transform="translate(40,96)"><g clip-path="url(#fc)">
+<defs><linearGradient id="rmpN1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A4E4C"/><stop offset="1" stop-color="#8C8E90"/></linearGradient></defs>
+<rect width="480" height="270" fill="#3F6F52"/>
+<rect x="312" y="-104.3" width="120" height="540" fill="#8C8E90"/>
+<rect x="408" y="-104.3" width="24" height="540" fill="#6E7684"/>
+<rect x="432" y="-104.3" width="72" height="540" fill="#1F5E8A"/>
+<line x1="432" y1="0" x2="432" y2="270" stroke="#B8D6E6" stroke-width="2" stroke-opacity=".8"/>
+<rect x="363" y="119.6" width="18" height="18.5" rx="4" fill="#9A9C9C"/>
+<rect x="363" y="144.1" width="42" height="18.5" rx="4" fill="#9A9C9C"/>
+<rect x="387" y="168.7" width="18" height="18.5" rx="4" fill="#9A9C9C"/>
+<rect x="0" y="239.3" width="48" height="24.5" fill="#447658"/>
+<rect x="0" y="190.2" width="48" height="49.1" fill="#3F6F52" opacity=".7"/>
+<g fill="#1E4232"><circle cx="20" cy="22" r="22"/><circle cx="30" cy="70" r="20"/><circle cx="16" cy="140" r="19"/><circle cx="28" cy="190" r="20"/></g>
+<g fill="#24503A"><circle cx="17" cy="18" r="15"/><circle cx="26" cy="65" r="13"/><circle cx="13" cy="135" r="12"/><circle cx="25" cy="186" r="13"/></g>
+<rect x="3" y="119.6" width="42" height="18.5" fill="#4C8260"/>
+<rect x="72" y="263.9" width="240" height="24.5" fill="#2A6A88"/>
+<rect x="99" y="259.9" width="18" height="32.5" rx="2" fill="#6E5E50"/>
+<g stroke="#000000" stroke-opacity=".18" stroke-width=".8"><line x1="99" y1="268" x2="117" y2="268"/><line x1="99" y1="276.1" x2="117" y2="276.1"/><line x1="99" y1="284.3" x2="117" y2="284.3"/></g>
+<g fill="#3A3238"><circle cx="98" cy="263.9" r="2.6"/><circle cx="118" cy="263.9" r="2.6"/><circle cx="98" cy="288.4" r="2.6"/><circle cx="118" cy="288.4" r="2.6"/></g>
+<rect x="171" y="259.9" width="18" height="32.5" rx="2" fill="#6E5E50"/>
+<g stroke="#000000" stroke-opacity=".18" stroke-width=".8"><line x1="171" y1="268" x2="189" y2="268"/><line x1="171" y1="276.1" x2="189" y2="276.1"/><line x1="171" y1="284.3" x2="189" y2="284.3"/></g>
+<g fill="#3A3238"><circle cx="170" cy="263.9" r="2.6"/><circle cx="190" cy="263.9" r="2.6"/><circle cx="170" cy="288.4" r="2.6"/><circle cx="190" cy="288.4" r="2.6"/></g>
+<rect x="243" y="259.9" width="18" height="32.5" rx="2" fill="#6E5E50"/>
+<g stroke="#000000" stroke-opacity=".18" stroke-width=".8"><line x1="243" y1="268" x2="261" y2="268"/><line x1="243" y1="276.1" x2="261" y2="276.1"/><line x1="243" y1="284.3" x2="261" y2="284.3"/></g>
+<g fill="#3A3238"><circle cx="242" cy="263.9" r="2.6"/><circle cx="262" cy="263.9" r="2.6"/><circle cx="242" cy="288.4" r="2.6"/><circle cx="262" cy="288.4" r="2.6"/></g>
+<rect x="48" y="-6.1" width="264" height="220.9" rx="22" fill="#5A4E4C"/>
+<ellipse cx="204" cy="104.3" rx="160" ry="115" fill="url(#gN)"/>
+<rect x="74" y="118.6" width="212" height="20.5" fill="#E8B36A" opacity=".12"/>
+<rect x="170" y="118.6" width="20" height="94.2" fill="#E8B36A" opacity=".12"/>
+<rect x="307" y="141.1" width="5" height="122.7" fill="#4E4448"/><rect x="312" y="141.1" width="9" height="122.7" fill="#1C3140" opacity=".45"/>
+<rect x="307" y="-6.1" width="5" height="98.2" fill="#4E4448"/><rect x="312" y="-6.1" width="9" height="98.2" fill="#1C3140" opacity=".45"/>
+<rect x="312" y="92" width="48" height="49.1" fill="url(#rmpN1)"/>
+<text x="336" y="102.3" text-anchor="middle" class="lw">비탈 R2</text>
+<rect x="219" y="-3.1" width="42" height="18.5" fill="#E8B36A" opacity=".18"/>
+<rect x="50" y="20.4" width="44" height="94.2" rx="2" fill="#4A3C3A" stroke="#7A5A3C" stroke-width="3"/>
+<rect x="52" y="100.8" width="40" height="7" rx="3.5" fill="#3E3436"/>
+<rect x="52" y="76.3" width="40" height="7" rx="3.5" fill="#3E3436"/>
+<rect x="52" y="51.7" width="40" height="7" rx="3.5" fill="#3E3436"/>
+<rect x="52" y="27.2" width="40" height="7" rx="3.5" fill="#3E3436"/>
+<g fill="#7A5A3C"><rect x="52" y="201.5" width="16" height="4" rx="2"/><rect x="54" y="196.5" width="13" height="4" rx="2"/></g>
+<circle cx="60" cy="6.1" r="8" fill="#2E5444"/>
+<rect x="125" y="-1.1" width="38" height="14.5" rx="4" fill="#2E5444"/>
+<g fill="#E0A8A8"><circle cx="132" cy="6.1" r="2"/><circle cx="156" cy="6.1" r="2"/></g>
+<path d="M170,18.4 L192,-30.7 L214,18.4Z" fill="#2F5A44" stroke="#2F5A44" stroke-width="3" stroke-linejoin="round"/>
+<rect x="245" y="23.4" width="14" height="14.5" rx="2" fill="#7A5A3C"/>
+<rect x="270" y="24.4" width="12" height="12.5" rx="2" fill="#7A5A3C"/>
+<rect x="270" y="49" width="12" height="12.5" rx="2" fill="#7A5A3C"/>
+<rect x="222" y="24.4" width="12" height="12.5" rx="2" fill="#E0A060" opacity=".8"/>
+<rect x="294" y="49" width="12" height="12.5" rx="2" fill="#3A3238" stroke="#E0A060"/>
+<circle cx="180" cy="79.8" r="34" fill="url(#gF)"/>
+<ellipse cx="180" cy="83.8" rx="9" ry="5" fill="#4E5668"/><path d="M174,83.8 Q176,73.8 180,66.8 Q184,73.8 186,83.8Z" fill="#FFB24A"/><circle cx="180" cy="78.8" r="3" fill="#FFF6D8"/>
+<circle cx="156" cy="104.3" r="6" fill="#7A5A3C"/>
+<circle cx="156" cy="55.2" r="6" fill="#7A5A3C"/>
+<circle cx="204" cy="104.3" r="6" fill="#7A5A3C"/>
+<circle cx="204" cy="55.2" r="6" fill="#7A5A3C"/>
+<rect x="222" y="73.5" width="12" height="12.5" rx="2" fill="#3A3238" stroke="#E0A060"/>
+<circle cx="252" cy="79.8" r="7" fill="#2A2830" stroke="#E0A060"/>
+<rect x="269" y="72.5" width="14" height="14.5" rx="2" fill="#7A5A3C"/>
+<circle cx="228" cy="79.8" r="20" fill="url(#gF)"/>
+<text x="252" y="67.8" text-anchor="middle" class="lw">석쇠·솥·손질대</text>
+<rect x="199" y="123.6" width="10" height="10.5" rx="2" fill="#E0A060"/>
+<text x="204" y="131.9" text-anchor="middle" class="ld">전달</text>
+<rect x="293" y="146.1" width="14" height="14.5" rx="2" fill="#3A3238" stroke="#7A5A3C" stroke-width="2"/>
+<rect x="77" y="146.1" width="38" height="14.5" rx="4" fill="#7A5A3C"/>
+<rect x="79" y="148.1" width="34" height="10.5" rx="3" fill="#E0A060" opacity=".75"/>
+<circle cx="74" cy="153.4" r="3" fill="#7A5A3C"/><circle cx="118" cy="153.4" r="3" fill="#7A5A3C"/>
+<circle cx="96" cy="153.4" r="1.8" fill="#FFE2A3"/>
+<rect x="125" y="146.1" width="38" height="14.5" rx="4" fill="#7A5A3C"/>
+<rect x="127" y="148.1" width="34" height="10.5" rx="3" fill="#E0A060" opacity=".75"/>
+<circle cx="122" cy="153.4" r="3" fill="#7A5A3C"/><circle cx="166" cy="153.4" r="3" fill="#7A5A3C"/>
+<circle cx="144" cy="153.4" r="1.8" fill="#FFE2A3"/>
+<rect x="197" y="146.1" width="38" height="14.5" rx="4" fill="#7A5A3C"/>
+<rect x="199" y="148.1" width="34" height="10.5" rx="3" fill="#E0A060" opacity=".75"/>
+<circle cx="194" cy="153.4" r="3" fill="#7A5A3C"/><circle cx="238" cy="153.4" r="3" fill="#7A5A3C"/>
+<circle cx="216" cy="153.4" r="1.8" fill="#FFE2A3"/>
+<rect x="245" y="146.1" width="38" height="14.5" rx="4" fill="#7A5A3C"/>
+<rect x="247" y="148.1" width="34" height="10.5" rx="3" fill="#E0A060" opacity=".75"/>
+<circle cx="242" cy="153.4" r="3" fill="#7A5A3C"/><circle cx="286" cy="153.4" r="3" fill="#7A5A3C"/>
+<circle cx="264" cy="153.4" r="1.8" fill="#FFE2A3"/>
+<path d="M131.5,143.9 L132.3,138.7 L135,141.2Z M137,141.2 L139.8,138.7 L140.5,143.9Z" fill="#F3E9DD"/>
+<circle cx="136" cy="145.4" r="5" fill="#F3E9DD"/>
+<path d="M219.5,143.9 L220.3,138.7 L223,141.2Z M225,141.2 L227.8,138.7 L228.5,143.9Z" fill="#A0703F"/>
+<circle cx="224" cy="145.4" r="5" fill="#A0703F"/>
+<path d="M267.5,143.9 L268.3,138.7 L271,141.2Z M273,141.2 L275.8,138.7 L276.5,143.9Z" fill="#EE8A3C"/>
+<circle cx="272" cy="145.4" r="5" fill="#EE8A3C"/>
+<g><rect x="125" y="123.4" width="22" height="14" rx="7" fill="#FFFFFF"/><path d="M133,136.4 L136,142.4 L139,136.4Z" fill="#FFFFFF"/><circle cx="136" cy="130.4" r="4" fill="#E0A060"/></g>
+<g><rect x="261" y="123.4" width="22" height="14" rx="7" fill="#FFFFFF"/><path d="M269,136.4 L272,142.4 L275,136.4Z" fill="#FFFFFF"/><circle cx="272" cy="130.4" r="4" fill="#D2BF95"/></g>
+<rect x="120" y="214.8" width="120" height="49.1" fill="#6E5E50"/>
+<rect x="120" y="214.8" width="120" height="49.1" fill="#E0A868" opacity=".25"/>
+<g stroke="#7A5A3C" stroke-width="4" stroke-linecap="round"><line x1="120" y1="214.8" x2="120" y2="263.9"/><line x1="240" y1="214.8" x2="240" y2="263.9"/></g>
+<rect x="125" y="219.8" width="38" height="14.5" rx="4" fill="#7A5A3C"/>
+<rect x="127" y="221.8" width="34" height="10.5" rx="3" fill="#E0A060" opacity=".75"/>
+<circle cx="122" cy="227" r="3" fill="#7A5A3C"/><circle cx="166" cy="227" r="3" fill="#7A5A3C"/>
+<circle cx="144" cy="227" r="1.8" fill="#FFE2A3"/>
+<rect x="197" y="219.8" width="38" height="14.5" rx="4" fill="#7A5A3C"/>
+<rect x="199" y="221.8" width="34" height="10.5" rx="3" fill="#E0A060" opacity=".75"/>
+<circle cx="194" cy="227" r="3" fill="#7A5A3C"/><circle cx="238" cy="227" r="3" fill="#7A5A3C"/>
+<circle cx="216" cy="227" r="1.8" fill="#FFE2A3"/>
+<g><circle cx="204" cy="219" r="3.5" fill="#F2A452"/><circle cx="216" cy="219" r="3.5" fill="#B9BEC9"/><circle cx="234" cy="219" r="3.5" fill="#6F5244"/></g>
+<text x="180" y="254.6" text-anchor="middle" class="lw">강가 테라스</text>
+<circle cx="144" cy="214.8" r="10.4" fill="url(#gL)"/>
+<rect x="143.1" y="214.8" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="144" cy="214.8" r="2.6" fill="#FFD98A"/>
+<circle cx="216" cy="214.8" r="10.4" fill="url(#gL)"/>
+<rect x="215.1" y="214.8" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="216" cy="214.8" r="2.6" fill="#FFD98A"/>
+<circle cx="312" cy="165.7" r="10.4" fill="url(#gL)"/>
+<rect x="311.1" y="165.7" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="312" cy="165.7" r="2.6" fill="#FFD98A"/>
+<circle cx="312" cy="67.5" r="10.4" fill="url(#gL)"/>
+<rect x="311.1" y="67.5" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="312" cy="67.5" r="2.6" fill="#FFD98A"/>
+<circle cx="48" cy="165.7" r="10.4" fill="url(#gL)"/>
+<rect x="47.1" y="165.7" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="48" cy="165.7" r="2.6" fill="#FFD98A"/>
+<circle cx="96" cy="-6.1" r="10.4" fill="url(#gL)"/>
+<rect x="95.1" y="-6.1" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="96" cy="-6.1" r="2.6" fill="#FFD98A"/>
+<circle cx="120" cy="263.9" r="10.4" fill="url(#gL)"/>
+<rect x="119.1" y="263.9" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="120" cy="263.9" r="2.6" fill="#FFD98A"/>
+<circle cx="240" cy="263.9" r="10.4" fill="url(#gL)"/>
+<rect x="239.1" y="263.9" width="1.8" height="6.8" rx="1" fill="#3A3238"/>
+<circle cx="240" cy="263.9" r="2.6" fill="#FFD98A"/>
+<ellipse cx="228" cy="109.3" rx="7.2" ry="2.5" fill="#FFFFFF" opacity=".6"/>
+<path d="M223.1,102.7 L223.9,96.9 L226.9,99.6Z M229.1,99.6 L232.1,96.9 L233,102.7Z" fill="#E9D9B3"/>
+<circle cx="228" cy="104.3" r="5.5" fill="#E9D9B3"/>
+<ellipse cx="252" cy="60.2" rx="7.2" ry="2.5" fill="#FFFFFF" opacity=".6"/>
+<path d="M247.1,53.6 L247.9,47.8 L250.9,50.6Z M253.1,50.6 L256.1,47.8 L257,53.6Z" fill="#B9BEC9"/>
+<circle cx="252" cy="55.2" r="5.5" fill="#B9BEC9"/>
+<ellipse cx="180" cy="158.4" rx="7.2" ry="2.5" fill="#FFFFFF" opacity=".6"/>
+<path d="M175.1,151.8 L175.9,146 L178.9,148.7Z M181.1,148.7 L184.1,146 L185,151.8Z" fill="#F2A452"/>
+<circle cx="180" cy="153.4" r="5.5" fill="#F2A452"/>
+<circle cx="187" cy="150.4" r="3.5" fill="#E0A060"/>
+<path d="M60,118 l12,-9 l0,18Z" fill="#F7F1DC" stroke="#1F4E3D"/>
+<circle cx="82" cy="118" r="8" fill="#6F5244" stroke="#F7F1DC" stroke-width="2"/>
+<text x="72" y="140" text-anchor="middle" class="lw">보충(숲)</text>
+<text x="354" y="58.2" text-anchor="middle" class="lw">해변 0단</text>
+<text x="455" y="140" text-anchor="middle" class="lw">바다</text>
+<g stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8">
+<line x1="0" y1="0" x2="0" y2="270"/>
+<line x1="24" y1="0" x2="24" y2="270"/>
+<line x1="48" y1="0" x2="48" y2="270"/>
+<line x1="72" y1="0" x2="72" y2="270"/>
+<line x1="96" y1="0" x2="96" y2="270"/>
+<line x1="120" y1="0" x2="120" y2="270"/>
+<line x1="144" y1="0" x2="144" y2="270"/>
+<line x1="168" y1="0" x2="168" y2="270"/>
+<line x1="192" y1="0" x2="192" y2="270"/>
+<line x1="216" y1="0" x2="216" y2="270"/>
+<line x1="240" y1="0" x2="240" y2="270"/>
+<line x1="264" y1="0" x2="264" y2="270"/>
+<line x1="288" y1="0" x2="288" y2="270"/>
+<line x1="312" y1="0" x2="312" y2="270"/>
+<line x1="336" y1="0" x2="336" y2="270"/>
+<line x1="360" y1="0" x2="360" y2="270"/>
+<line x1="384" y1="0" x2="384" y2="270"/>
+<line x1="408" y1="0" x2="408" y2="270"/>
+<line x1="432" y1="0" x2="432" y2="270"/>
+<line x1="456" y1="0" x2="456" y2="270"/>
+<line x1="480" y1="0" x2="480" y2="270"/>
+<line x1="0" y1="18.4" x2="480" y2="18.4"/>
+<line x1="0" y1="43" x2="480" y2="43"/>
+<line x1="0" y1="67.5" x2="480" y2="67.5"/>
+<line x1="0" y1="92" x2="480" y2="92"/>
+<line x1="0" y1="116.6" x2="480" y2="116.6"/>
+<line x1="0" y1="141.1" x2="480" y2="141.1"/>
+<line x1="0" y1="165.7" x2="480" y2="165.7"/>
+<line x1="0" y1="190.2" x2="480" y2="190.2"/>
+<line x1="0" y1="214.8" x2="480" y2="214.8"/>
+<line x1="0" y1="239.3" x2="480" y2="239.3"/>
+<line x1="0" y1="263.9" x2="480" y2="263.9"/>
+</g>
+<rect x="350" y="26" width="122" height="14" rx="7" fill="#000000" fill-opacity=".45"/><text x="411" y="36" text-anchor="middle" class="gb">칸 20×11 · 약 48px/m</text>
+<use xlink:href="#hud"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">① FOLLOW_CAMP_4P · 55° · 20×11칸 · 밤 영업 · 4인</text>
+<text x="0" y="300" class="c2">의도: 모닥불(쉼·불빛)과 동쪽 조리 줄 분리 — 설비마다 서는 칸 2개</text>
+<text x="0" y="314" class="c2">보일 것: 조리 줄 J15~L15에 2명·서빙 1명·보충 1명 화살표·강가 테라스·비탈 R2</text>
+</g>
+<g transform="translate(560,96)"><g clip-path="url(#fc)">
+<defs><linearGradient id="rmpR3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86BC55"/><stop offset="1" stop-color="#7DB44B"/></linearGradient></defs>
+<rect width="480" height="270" fill="#7DB44B"/>
+<rect x="445.7" y="-375.1" width="68.6" height="742.5" fill="#EBDDB4"/>
+<rect x="440.7" y="29.9" width="5" height="67.5" fill="#9C7A58"/><rect x="445.7" y="29.9" width="9" height="67.5" fill="#4F7A4A" opacity=".45"/>
+<rect x="0" y="97.4" width="68.6" height="270" fill="#86BC55"/>
+<rect x="68.6" y="232.4" width="34.3" height="135" fill="#86BC55"/>
+<rect x="0" y="29.9" width="68.6" height="67.5" fill="url(#rmpR3)"/>
+<rect x="63.6" y="97.4" width="5" height="135" fill="#9C7A58"/><rect x="68.6" y="97.4" width="9" height="135" fill="#4F7A4A" opacity=".45"/>
+<rect x="97.9" y="232.4" width="5" height="135" fill="#9C7A58"/><rect x="102.9" y="232.4" width="9" height="135" fill="#4F7A4A" opacity=".45"/>
+<text x="51.4" y="49.7" text-anchor="middle" class="ld">비탈 R3</text>
+<rect x="70.6" y="166.9" width="64.6" height="63.5" rx="14" fill="#7CCFD8"/>
+<g stroke="#F4FBFD" stroke-width="3.2" stroke-linecap="round"><line x1="64.6" y1="172.9" x2="78.6" y2="176.9"/><line x1="64.6" y1="198.6" x2="78.6" y2="202.6"/><line x1="64.6" y1="224.4" x2="78.6" y2="228.4"/></g>
+<g fill="#FFFFFF" opacity=".85"><circle cx="84.6" cy="198.6" r="9"/><circle cx="80.6" cy="160.9" r="6"/><circle cx="80.6" cy="236.4" r="6"/></g>
+<text x="95.7" y="167.7" text-anchor="middle" class="ld">폭포 → 연못</text>
+<rect x="102.9" y="131.1" width="342.9" height="33.8" fill="#7CCFD8"/>
+<g stroke="#D8F4F4" stroke-width="1.6" stroke-linecap="round" opacity=".85">
+<line x1="106.9" y1="144" x2="118.3" y2="144"/><line x1="116.6" y1="152" x2="132" y2="152"/>
+<line x1="141.1" y1="144" x2="152.6" y2="144"/><line x1="150.9" y1="152" x2="166.3" y2="152"/>
+<line x1="175.4" y1="144" x2="186.9" y2="144"/><line x1="185.1" y1="152" x2="200.6" y2="152"/>
+<line x1="209.7" y1="144" x2="221.1" y2="144"/><line x1="219.4" y1="152" x2="234.9" y2="152"/>
+<line x1="244" y1="144" x2="255.4" y2="144"/><line x1="253.7" y1="152" x2="269.1" y2="152"/>
+<line x1="278.3" y1="144" x2="289.7" y2="144"/><line x1="288" y1="152" x2="303.4" y2="152"/>
+<line x1="312.6" y1="144" x2="324" y2="144"/><line x1="322.3" y1="152" x2="337.7" y2="152"/>
+<line x1="346.9" y1="144" x2="358.3" y2="144"/><line x1="356.6" y1="152" x2="372" y2="152"/>
+<line x1="381.1" y1="144" x2="392.6" y2="144"/><line x1="390.9" y1="152" x2="406.3" y2="152"/>
+<line x1="415.4" y1="144" x2="426.9" y2="144"/><line x1="425.1" y1="152" x2="440.6" y2="152"/>
+</g>
+<rect x="445.7" y="131.1" width="68.6" height="33.8" fill="#5AC8E0"/>
+<g fill="#F4FBFD"><circle cx="445.7" cy="140" r="3"/><circle cx="445.7" cy="156" r="3"/><circle cx="451.7" cy="148" r="2"/></g>
+<text x="463.7" y="128" text-anchor="middle" class="ld">여울 → 하구</text>
+<rect x="140.1" y="127.1" width="28.3" height="41.8" rx="2" fill="#C2A27A"/>
+<g stroke="#000000" stroke-opacity=".18" stroke-width=".8"><line x1="140.1" y1="137.6" x2="168.4" y2="137.6"/><line x1="140.1" y1="148" x2="168.4" y2="148"/><line x1="140.1" y1="158.4" x2="168.4" y2="158.4"/></g>
+<g fill="#8A5A2E"><circle cx="139.1" cy="131.1" r="2.6"/><circle cx="169.4" cy="131.1" r="2.6"/><circle cx="139.1" cy="164.9" r="2.6"/><circle cx="169.4" cy="164.9" r="2.6"/></g>
+<rect x="243" y="127.1" width="28.3" height="41.8" rx="2" fill="#C2A27A"/>
+<g stroke="#000000" stroke-opacity=".18" stroke-width=".8"><line x1="243" y1="137.6" x2="271.3" y2="137.6"/><line x1="243" y1="148" x2="271.3" y2="148"/><line x1="243" y1="158.4" x2="271.3" y2="158.4"/></g>
+<g fill="#8A5A2E"><circle cx="242" cy="131.1" r="2.6"/><circle cx="272.3" cy="131.1" r="2.6"/><circle cx="242" cy="164.9" r="2.6"/><circle cx="272.3" cy="164.9" r="2.6"/></g>
+<rect x="345.9" y="127.1" width="28.3" height="41.8" rx="2" fill="#C2A27A"/>
+<g stroke="#000000" stroke-opacity=".18" stroke-width=".8"><line x1="345.9" y1="137.6" x2="374.1" y2="137.6"/><line x1="345.9" y1="148" x2="374.1" y2="148"/><line x1="345.9" y1="158.4" x2="374.1" y2="158.4"/></g>
+<g fill="#8A5A2E"><circle cx="344.9" cy="131.1" r="2.6"/><circle cx="375.1" cy="131.1" r="2.6"/><circle cx="344.9" cy="164.9" r="2.6"/><circle cx="375.1" cy="164.9" r="2.6"/></g>
+<text x="154.3" y="174" text-anchor="middle" class="ld">BR1</text>
+<text x="360" y="174" text-anchor="middle" class="ld">BR3</text>
+<rect x="141.1" y="67.6" width="26.3" height="59.5" fill="#C9B79A"/>
+<rect x="346.9" y="67.6" width="26.3" height="59.5" fill="#C9B79A"/>
+<rect x="171.4" y="63.6" width="171.4" height="67.5" fill="#C2A27A"/>
+<g stroke="#B07A3E" stroke-width="5" stroke-linecap="round"><line x1="171.4" y1="63.6" x2="171.4" y2="131.1"/><line x1="342.9" y1="63.6" x2="342.9" y2="131.1"/></g>
+<rect x="176.4" y="68.6" width="58.6" height="23.8" rx="4" fill="#8A5A2E"/>
+<rect x="178.4" y="70.6" width="54.6" height="19.8" rx="3" fill="#B07A3E" opacity=".75"/>
+<circle cx="173.4" cy="80.5" r="3" fill="#8A5A2E"/><circle cx="238" cy="80.5" r="3" fill="#8A5A2E"/>
+<rect x="279.3" y="68.6" width="58.6" height="23.8" rx="4" fill="#8A5A2E"/>
+<rect x="281.3" y="70.6" width="54.6" height="19.8" rx="3" fill="#B07A3E" opacity=".75"/>
+<circle cx="276.3" cy="80.5" r="3" fill="#8A5A2E"/><circle cx="340.9" cy="80.5" r="3" fill="#8A5A2E"/>
+<rect x="170.2" y="131.1" width="2.4" height="8.8" rx="1" fill="#3A3238"/>
+<circle cx="171.4" cy="131.1" r="3.4" fill="#C8B890"/>
+<rect x="341.7" y="131.1" width="2.4" height="8.8" rx="1" fill="#3A3238"/>
+<circle cx="342.9" cy="131.1" r="3.4" fill="#C8B890"/>
+<g fill="#8B8FA3"><circle cx="190.6" cy="133.1" r="3"/><circle cx="248.6" cy="133.1" r="3"/><circle cx="323.7" cy="133.1" r="3"/></g>
+<rect x="68.6" y="-3.9" width="377.1" height="67.5" rx="20" fill="#B38C62"/>
+<rect x="204.5" y="63.6" width="2.4" height="8.8" rx="1" fill="#3A3238"/>
+<circle cx="205.7" cy="63.6" r="3.4" fill="#C8B890"/>
+<rect x="307.4" y="63.6" width="2.4" height="8.8" rx="1" fill="#3A3238"/>
+<circle cx="308.6" cy="63.6" r="3.4" fill="#C8B890"/>
+<rect x="171.4" y="164.9" width="171.4" height="101.3" rx="12" fill="#8CBF5A"/>
+<rect x="246" y="170.9" width="22.3" height="89.3" fill="#C9B79A" opacity=".7"/>
+<g fill="#B07A3E"><rect x="177.6" y="211.5" width="22" height="9" rx="3"/><rect x="314.7" y="211.5" width="22" height="9" rx="3"/></g>
+<rect x="212.7" y="205.6" width="20.3" height="19.8" rx="3" fill="#E9D9B3"/>
+<rect x="282.3" y="206.6" width="18.3" height="17.8" rx="4" fill="#8A5A2E"/>
+<rect x="283.3" y="241.4" width="16.3" height="15.8" rx="2" fill="#B07A3E"/>
+<g fill="#F7F1DC"><rect x="284.4" y="245.2" width="6" height="7" rx="1"/><rect x="292.4" y="245.2" width="6" height="7" rx="1"/></g>
+<rect x="222.9" y="239.2" width="2.5" height="18" fill="#7A5A3E"/>
+<text x="257.1" y="219.5" text-anchor="middle" class="ld">입구 광장</text>
+<rect x="17.5" y="313.7" width="7.2" height="14" rx="3" fill="#7A5A3E"/><circle cx="21.1" cy="306.7" r="20" fill="#4C8A4A"/><circle cx="15.1" cy="301.7" r="10" fill="#5E9239"/>
+<rect x="43.2" y="251.2" width="6.5" height="12.6" rx="3" fill="#7A5A3E"/><circle cx="46.4" cy="244.9" r="18" fill="#4C8A4A"/><circle cx="41" cy="240.4" r="9" fill="#5E9239"/>
+<rect x="16.7" y="185.7" width="6.8" height="13.3" rx="3" fill="#7A5A3E"/><circle cx="20.1" cy="179.1" r="19" fill="#4C8A4A"/><circle cx="14.4" cy="174.3" r="9.5" fill="#5E9239"/>
+<rect x="45.4" y="112.2" width="6.1" height="11.9" rx="3" fill="#7A5A3E"/><circle cx="48.4" cy="106.3" r="17" fill="#4C8A4A"/><circle cx="43.3" cy="102" r="8.5" fill="#5E9239"/>
+<rect x="85" y="319.7" width="5.4" height="10.5" rx="3" fill="#7A5A3E"/><circle cx="87.7" cy="314.5" r="15" fill="#4C8A4A"/><circle cx="83.2" cy="310.7" r="7.5" fill="#5E9239"/>
+<rect x="12.6" y="249.2" width="5" height="9.8" rx="3" fill="#7A5A3E"/><circle cx="15.1" cy="244.3" r="14" fill="#4C8A4A"/><circle cx="10.9" cy="240.8" r="7" fill="#5E9239"/>
+<ellipse cx="85.7" cy="80.5" rx="10" ry="6" fill="#8C6446"/><g fill="#94C65A"><circle cx="81.7" cy="80.5" r="4"/><circle cx="89.7" cy="80.5" r="4"/></g>
+<text x="34" y="30" text-anchor="middle" class="ld">숲 언덕 2단</text>
+<ellipse cx="257.1" cy="153.8" rx="8.5" ry="2.9" fill="#FFFFFF" opacity=".6"/>
+<path d="M251.3,146 L252.3,139.2 L255.8,142.5Z M258.4,142.5 L262,139.2 L263,146Z" fill="#F2A452"/>
+<circle cx="257.1" cy="148" r="6.5" fill="#F2A452"/>
+<path d="M330,44 l-9,12 l18,0Z" fill="#F7F1DC" stroke="#1F4E3D"/>
+<circle cx="330" cy="66" r="8" fill="#E9D9B3" stroke="#F7F1DC" stroke-width="2"/>
+<path d="M466,120 l-12,-9 l0,18Z" fill="#F7F1DC" stroke="#1F4E3D"/>
+<circle cx="444" cy="120" r="8" fill="#B9BEC9" stroke="#F7F1DC" stroke-width="2"/>
+<path d="M300,236 l-9,-12 l18,0Z" fill="#F7F1DC" stroke="#1F4E3D"/>
+<circle cx="300" cy="214" r="8" fill="#6F5244" stroke="#F7F1DC" stroke-width="2"/>
+<g stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8">
+<line x1="0" y1="0" x2="0" y2="270"/>
+<line x1="34.3" y1="0" x2="34.3" y2="270"/>
+<line x1="68.6" y1="0" x2="68.6" y2="270"/>
+<line x1="102.9" y1="0" x2="102.9" y2="270"/>
+<line x1="137.1" y1="0" x2="137.1" y2="270"/>
+<line x1="171.4" y1="0" x2="171.4" y2="270"/>
+<line x1="205.7" y1="0" x2="205.7" y2="270"/>
+<line x1="240" y1="0" x2="240" y2="270"/>
+<line x1="274.3" y1="0" x2="274.3" y2="270"/>
+<line x1="308.6" y1="0" x2="308.6" y2="270"/>
+<line x1="342.9" y1="0" x2="342.9" y2="270"/>
+<line x1="377.1" y1="0" x2="377.1" y2="270"/>
+<line x1="411.4" y1="0" x2="411.4" y2="270"/>
+<line x1="445.7" y1="0" x2="445.7" y2="270"/>
+<line x1="480" y1="0" x2="480" y2="270"/>
+<line x1="0" y1="29.9" x2="480" y2="29.9"/>
+<line x1="0" y1="63.6" x2="480" y2="63.6"/>
+<line x1="0" y1="97.4" x2="480" y2="97.4"/>
+<line x1="0" y1="131.1" x2="480" y2="131.1"/>
+<line x1="0" y1="164.9" x2="480" y2="164.9"/>
+<line x1="0" y1="198.6" x2="480" y2="198.6"/>
+<line x1="0" y1="232.4" x2="480" y2="232.4"/>
+<line x1="0" y1="266.1" x2="480" y2="266.1"/>
+</g>
+<rect x="350" y="26" width="122" height="14" rx="7" fill="#000000" fill-opacity=".45"/><text x="411" y="36" text-anchor="middle" class="gb">칸 14×8 · 약 68px/m</text>
+<use xlink:href="#hud"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">② FOLLOW 다리 건너기 · 55° · 14×8칸 · 낮 · 화면 밖 동료 3</text>
+<text x="0" y="300" class="c2">의도: 강·다리 3·숲 언덕 단차·폭포가 한 화면 — 길이 다리에서 만남</text>
+<text x="0" y="314" class="c2">보일 것: 폭포·연못·강 7행·다리 BR1~BR3·강가 테라스·광장·비탈 R3·화살표 3</text>
+</g>
+<g transform="translate(1080,96)"><g clip-path="url(#fc)">
+<defs><linearGradient id="rmpR2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B38C62"/><stop offset="1" stop-color="#EBDDB4"/></linearGradient></defs>
+<rect width="480" height="270" fill="#7DB44B"/>
+<rect x="171.4" y="-206.4" width="171.4" height="742.5" fill="#EBDDB4"/>
+<rect x="308.6" y="-206.4" width="34.3" height="742.5" fill="#D2BF95"/>
+<rect x="342.9" y="-206.4" width="137.1" height="742.5" fill="#5AC8E0"/>
+<rect x="411.4" y="-206.4" width="68.6" height="742.5" fill="#2E8FC4"/>
+<line x1="342.9" y1="0" x2="342.9" y2="270" stroke="#F4FBFD" stroke-width="2.5"/>
+<rect x="-205.7" y="-71.4" width="377.1" height="303.8" rx="30" fill="#B38C62"/>
+<rect x="166.4" y="131.1" width="5" height="168.8" fill="#9C7A58"/><rect x="171.4" y="131.1" width="9" height="168.8" fill="#4F7A4A" opacity=".45"/>
+<rect x="166.4" y="-105.1" width="5" height="168.8" fill="#9C7A58"/><rect x="171.4" y="-105.1" width="9" height="168.8" fill="#4F7A4A" opacity=".45"/>
+<rect x="171.4" y="63.6" width="68.6" height="67.5" fill="url(#rmpR2)"/>
+<text x="188.6" y="72.5" text-anchor="middle" class="ld">비탈 R2</text>
+<rect x="244" y="101.4" width="26.3" height="25.8" rx="5" fill="#D2BF95"/>
+<rect x="244" y="135.1" width="60.6" height="25.8" rx="5" fill="#D2BF95"/>
+<rect x="278.3" y="168.9" width="26.3" height="25.8" rx="5" fill="#D2BF95"/>
+<rect x="144.1" y="138.1" width="20.3" height="19.8" rx="2" fill="#3A3238" stroke="#B07A3E" stroke-width="2"/>
+<rect x="42.3" y="37.9" width="18.3" height="17.8" rx="2" fill="#3A3238"/>
+<circle cx="85.7" cy="46.7" r="8" fill="#3A3238"/>
+<rect x="109.9" y="36.9" width="20.3" height="19.8" rx="2" fill="#B07A3E"/>
+<rect x="145.1" y="4.1" width="18.3" height="17.8" rx="2" fill="#3A3238"/>
+<rect x="73.6" y="136.1" width="58.6" height="23.8" rx="4" fill="#8A5A2E"/>
+<rect x="75.6" y="138.1" width="54.6" height="19.8" rx="3" fill="#B07A3E" opacity=".75"/>
+<circle cx="70.6" cy="148" r="3" fill="#8A5A2E"/><circle cx="135.1" cy="148" r="3" fill="#8A5A2E"/>
+<rect x="170.2" y="164.9" width="2.4" height="8.8" rx="1" fill="#3A3238"/>
+<circle cx="171.4" cy="164.9" r="3.4" fill="#C8B890"/>
+<rect x="170.2" y="29.9" width="2.4" height="8.8" rx="1" fill="#3A3238"/>
+<circle cx="171.4" cy="29.9" r="3.4" fill="#C8B890"/>
+<ellipse cx="222.9" cy="215.5" rx="12" ry="6" fill="#D2BF95" stroke="#C9B79A"/><circle cx="224.9" cy="209.5" r="2" fill="#FFFFFF" opacity=".7"/>
+<ellipse cx="222.9" cy="46.7" rx="12" ry="6" fill="#D2BF95" stroke="#C9B79A"/><circle cx="224.9" cy="40.7" r="2" fill="#FFFFFF" opacity=".7"/>
+<ellipse cx="222.9" cy="150" rx="5" ry="2.5" fill="#B8A882"/><path d="M222.9,148 q-3,-8 -6,-10 M222.9,148 q0,-9 0,-13 M222.9,148 q3,-8 6,-10" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="291.4" cy="48.7" rx="5" ry="2.5" fill="#B8A882"/><path d="M291.4,46.7 q-3,-8 -6,-10 M291.4,46.7 q0,-9 0,-13 M291.4,46.7 q3,-8 6,-10" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<text x="220.9" y="161" text-anchor="middle" class="ld">파낼 자리</text>
+<text x="291.4" y="59.7" text-anchor="middle" class="ld">파낼 자리</text>
+<rect x="319.7" y="212.5" width="12" height="6" rx="3" fill="#A8D8C8" stroke="#FFFFFF" transform="rotate(-25 325.7 215.5)"/><rect x="331.7" y="214" width="3" height="3" fill="#B07A3E" transform="rotate(-25 325.7 215.5)"/>
+<text x="325.7" y="228.5" text-anchor="middle" class="ld">유리병 편지</text>
+<path d="M319.7,48.7 q6,-9 12,0Z" fill="#F0E6DA" stroke="#D2BF95"/>
+<text x="321.7" y="59.7" text-anchor="start" class="ld">떠밀려 온 조개</text>
+<path d="M346,80.5 q12,-9 24,0 l8,-5 l0,10 l-8,-5 q-12,9 -24,0Z" fill="#1F6E9A" opacity=".75"/>
+<text x="360" y="96.5" text-anchor="middle" class="lw">큰 그림자 +1</text>
+<path d="M352,249.2 q6,-5 12,0 l5,-3 l0,6 l-5,-3 q-6,5 -12,0Z" fill="#1F6E9A" opacity=".7"/>
+<polygon points="175.6,254.2 180.6,241.2 194.6,238.2 201.6,248.2 194.6,257.2" fill="#8B8FA3" stroke="#8B8FA3" stroke-width="4" stroke-linejoin="round"/>
+<g stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity=".85"><line x1="202.6" y1="237.2" x2="207.6" y2="231.2"/><line x1="196.6" y1="237.2" x2="197.6" y2="231.2"/></g>
+<text x="214.6" y="245.2" text-anchor="start" class="ld">두드리기</text>
+<ellipse cx="240" cy="153.9" rx="8.5" ry="2.9" fill="#FFFFFF" opacity=".6"/>
+<path d="M234.2,146.1 L235.1,139.2 L238.7,142.5Z M241.3,142.5 L244.9,139.2 L245.9,146.1Z" fill="#F2A452"/>
+<circle cx="240" cy="148" r="6.5" fill="#F2A452"/>
+<path d="M240,44 l-9,12 l18,0Z" fill="#F7F1DC" stroke="#1F4E3D"/>
+<circle cx="240" cy="66" r="8" fill="#E9D9B3" stroke="#F7F1DC" stroke-width="2"/>
+<path d="M14,120 l12,-9 l0,18Z" fill="#F7F1DC" stroke="#1F4E3D"/>
+<circle cx="36" cy="120" r="8" fill="#B9BEC9" stroke="#F7F1DC" stroke-width="2"/>
+<text x="85.7" y="118.2" text-anchor="middle" class="ld">← 캠프 1단</text>
+<g stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8">
+<line x1="0" y1="0" x2="0" y2="270"/>
+<line x1="34.3" y1="0" x2="34.3" y2="270"/>
+<line x1="68.6" y1="0" x2="68.6" y2="270"/>
+<line x1="102.9" y1="0" x2="102.9" y2="270"/>
+<line x1="137.1" y1="0" x2="137.1" y2="270"/>
+<line x1="171.4" y1="0" x2="171.4" y2="270"/>
+<line x1="205.7" y1="0" x2="205.7" y2="270"/>
+<line x1="240" y1="0" x2="240" y2="270"/>
+<line x1="274.3" y1="0" x2="274.3" y2="270"/>
+<line x1="308.6" y1="0" x2="308.6" y2="270"/>
+<line x1="342.9" y1="0" x2="342.9" y2="270"/>
+<line x1="377.1" y1="0" x2="377.1" y2="270"/>
+<line x1="411.4" y1="0" x2="411.4" y2="270"/>
+<line x1="445.7" y1="0" x2="445.7" y2="270"/>
+<line x1="480" y1="0" x2="480" y2="270"/>
+<line x1="0" y1="29.9" x2="480" y2="29.9"/>
+<line x1="0" y1="63.6" x2="480" y2="63.6"/>
+<line x1="0" y1="97.4" x2="480" y2="97.4"/>
+<line x1="0" y1="131.1" x2="480" y2="131.1"/>
+<line x1="0" y1="164.9" x2="480" y2="164.9"/>
+<line x1="0" y1="198.6" x2="480" y2="198.6"/>
+<line x1="0" y1="232.4" x2="480" y2="232.4"/>
+<line x1="0" y1="266.1" x2="480" y2="266.1"/>
+</g>
+<rect x="350" y="26" width="122" height="14" rx="7" fill="#000000" fill-opacity=".45"/><text x="411" y="36" text-anchor="middle" class="gb">칸 14×8 · 약 68px/m</text>
+<use xlink:href="#hud"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">③ FOLLOW_BEACH 아침 순회 · 55° · 14×8칸 · 아침(Day 시작)</text>
+<text x="0" y="300" class="c2">의도: 낮 시작마다 새로 생긴 것 4~6개 — 같은 해변, 매일 다른 발견</text>
+<text x="0" y="314" class="c2">보일 것: 파낼 자리 2·유리병 편지·떠밀려 온 조개·큰/작은 그림자·두드리기 바위</text>
+</g>
+<g transform="translate(40,418)"><g clip-path="url(#fc)">
+<defs><linearGradient id="rmpR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86BC55"/><stop offset="1" stop-color="#7DB44B"/></linearGradient></defs>
+<rect width="480" height="270" fill="#86BC55"/>
+<rect x="0" y="164.9" width="480" height="105.1" fill="#7DB44B"/>
+<rect x="-17.1" y="198.6" width="377.1" height="303.8" rx="30" fill="#B38C62"/>
+<rect x="462.9" y="0" width="17.1" height="164.9" fill="#8B8FA3"/>
+<rect x="457.9" y="-138.9" width="5" height="303.8" fill="#9C7A58"/><rect x="462.9" y="-138.9" width="9" height="303.8" fill="#5E6070" opacity=".45"/>
+<rect x="-85.7" y="164.9" width="308.6" height="12.1" fill="#9C7A58"/><rect x="-85.7" y="177" width="308.6" height="9.9" fill="#8A8C9C"/><rect x="-85.7" y="163.4" width="308.6" height="3" rx="1.5" fill="#86BC55"/><rect x="-85.7" y="186.9" width="308.6" height="6" fill="#1C3140" opacity=".25"/>
+<rect x="291.4" y="164.9" width="171.4" height="12.1" fill="#9C7A58"/><rect x="291.4" y="177" width="171.4" height="9.9" fill="#8A8C9C"/><rect x="291.4" y="163.4" width="171.4" height="3" rx="1.5" fill="#86BC55"/><rect x="291.4" y="186.9" width="171.4" height="6" fill="#1C3140" opacity=".25"/>
+<rect x="222.9" y="131.1" width="68.6" height="67.5" fill="url(#rmpR1)"/>
+<text x="257.1" y="183.7" text-anchor="middle" class="ld">비탈 R1 ↓ 캠프</text>
+<rect x="100.7" y="185.7" width="4.3" height="8.4" rx="3" fill="#7A5A3E"/><circle cx="102.9" cy="181.5" r="12" fill="#5E9239"/><circle cx="99.3" cy="178.5" r="6" fill="#94C65A"/>
+<rect x="306.4" y="185.7" width="4.3" height="8.4" rx="3" fill="#7A5A3E"/><circle cx="308.6" cy="181.5" r="12" fill="#5E9239"/><circle cx="305" cy="178.5" r="6" fill="#94C65A"/>
+<path d="M156.3,236.4 L188.6,204.6 L220.9,236.4Z" fill="#3F7A4E" stroke="#3F7A4E" stroke-width="3" stroke-linejoin="round"/>
+<rect x="264.1" y="239.4" width="20.3" height="19.8" rx="2" fill="#B07A3E"/>
+<rect x="299.4" y="240.4" width="18.3" height="17.8" rx="2" fill="#B07A3E"/>
+<rect x="91.7" y="204.6" width="56.6" height="21.8" rx="4" fill="#6E9A5A"/>
+<g fill="#F2B8B0"><circle cx="102.9" cy="215.5" r="2.4"/><circle cx="137.1" cy="215.5" r="2.4"/></g>
+<rect x="50.2" y="198.6" width="2.4" height="8.8" rx="1" fill="#3A3238"/>
+<circle cx="51.4" cy="198.6" r="3.4" fill="#C8B890"/>
+<rect x="-13.1" y="135.1" width="472" height="25.8" rx="8" fill="#C9B79A"/>
+<rect x="224.9" y="133.1" width="64.6" height="29.8" rx="6" fill="#C9B79A"/>
+<rect x="227.9" y="102.4" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="227.9" y="68.6" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="227.9" y="34.9" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="262.1" y="34.9" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="296.4" y="34.9" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="330.7" y="34.9" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="365" y="34.9" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="399.3" y="34.9" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="399.3" y="1.1" width="24.3" height="23.8" rx="5" fill="#C9B79A"/>
+<rect x="262.1" y="1.1" width="58.6" height="23.8" rx="5" fill="#6E9A5A"/>
+<g fill="#F4D27A"><circle cx="274.3" cy="16" r="2.6"/><circle cx="308.6" cy="16" r="2.6"/></g>
+<circle cx="102.9" cy="116.2" r="6" fill="#B07A3E"/><circle cx="102.9" cy="112.2" r="4" fill="#6E9A5A"/>
+<circle cx="137.1" cy="116.2" r="6" fill="#B07A3E"/><circle cx="137.1" cy="112.2" r="4" fill="#6E9A5A"/>
+<circle cx="377.1" cy="116.2" r="6" fill="#B07A3E"/><circle cx="377.1" cy="112.2" r="4" fill="#6E9A5A"/>
+<circle cx="377.1" cy="82.5" r="6" fill="#B07A3E"/><circle cx="377.1" cy="78.5" r="4" fill="#6E9A5A"/>
+<circle cx="188.6" cy="-17.9" r="62" fill="#4C8A4A"/><circle cx="170.6" cy="-27.9" r="34" fill="#5E9239"/><rect x="180.6" y="26.1" width="16" height="22" rx="6" fill="#7A5A3E"/>
+<text x="236.6" y="28" text-anchor="start" class="lw">언덕 큰 나무(랜드마크)</text>
+<ellipse cx="51.4" cy="127.1" rx="30.9" ry="6" fill="#1C3140" opacity=".22"/>
+<path d="M24.1,123.1 L51.4,71.6 L78.7,123.1Z" fill="#6FA8C8" stroke="#6FA8C8" stroke-width="4" stroke-linejoin="round"/><path d="M43.4,123.1 L51.4,97.4 L59.4,123.1Z" fill="#3A3238" opacity=".55"/>
+<rect x="63.8" y="105.5" width="9" height="8" rx="1.5" fill="#F7F1DC"/>
+<rect x="77.7" y="67.6" width="2" height="16" fill="#7A5A3E"/><path d="M79.7,67.6 l11,4 l-11,4Z" fill="#E8B860"/>
+<ellipse cx="188.6" cy="127.1" rx="30.9" ry="6" fill="#1C3140" opacity=".22"/>
+<path d="M161.3,123.1 L188.6,71.6 L215.9,123.1Z" fill="#3F7A4E" stroke="#3F7A4E" stroke-width="4" stroke-linejoin="round"/><path d="M180.6,123.1 L188.6,97.4 L196.6,123.1Z" fill="#3A3238" opacity=".55"/>
+<rect x="200.9" y="105.5" width="9" height="8" rx="1.5" fill="#F7F1DC"/>
+<rect x="214.9" y="67.6" width="2" height="16" fill="#7A5A3E"/><path d="M216.9,67.6 l11,4 l-11,4Z" fill="#E8A0A0"/>
+<ellipse cx="325.7" cy="127.1" rx="30.9" ry="6" fill="#1C3140" opacity=".22"/>
+<rect x="299.4" y="92" width="52.6" height="33.8" rx="4" fill="#C2A27A"/><path d="M295.4,92 L325.7,69.6 L356,92Z" fill="#D98A6A" stroke="#D98A6A" stroke-width="4" stroke-linejoin="round"/>
+<rect x="320.7" y="111.7" width="10" height="14" rx="2" fill="#8A5A2E"/>
+<rect x="338.1" y="105.5" width="9" height="8" rx="1.5" fill="#F7F1DC"/>
+<rect x="352" y="67.6" width="2" height="16" fill="#7A5A3E"/><path d="M354,67.6 l11,4 l-11,4Z" fill="#7FB8C8"/>
+<rect x="398.3" y="67.6" width="60.6" height="59.5" rx="6" fill="#8CBF5A"/>
+<g fill="#9C8468"><circle cx="394.3" cy="63.6" r="3"/><circle cx="462.9" cy="63.6" r="3"/><circle cx="394.3" cy="131.1" r="3"/><circle cx="462.9" cy="131.1" r="3"/></g>
+<rect x="427.6" y="83.4" width="2" height="18" fill="#7A5A3E"/><path d="M429.6,83.4 l12,4 l-12,4Z" fill="#E8A0A0"/>
+<text x="51.4" y="60.6" text-anchor="middle" class="ld">손님 집(방문 중)</text>
+<text x="158.6" y="60.6" text-anchor="middle" class="lw">주인 집</text>
+<text x="325.7" y="60.6" text-anchor="middle" class="ld">손님 집(방문 중)</text>
+<text x="428.6" y="60.6" text-anchor="middle" class="ld">빈 집터</text>
+<ellipse cx="240" cy="153.8" rx="8.5" ry="2.9" fill="#FFFFFF" opacity=".6"/>
+<path d="M234.2,146 L235.1,139.2 L238.7,142.5Z M241.3,142.5 L244.9,139.2 L245.9,146Z" fill="#E9D9B3"/>
+<circle cx="240" cy="148" r="6.5" fill="#E9D9B3"/>
+<ellipse cx="68.6" cy="152.9" rx="7.2" ry="2.5" fill="#FFFFFF" opacity=".6"/>
+<path d="M63.6,146.3 L64.4,140.6 L67.5,143.3Z M69.7,143.3 L72.7,140.6 L73.5,146.3Z" fill="#B9BEC9"/>
+<circle cx="68.6" cy="148" r="5.5" fill="#B9BEC9"/>
+<ellipse cx="342.9" cy="152.9" rx="7.2" ry="2.5" fill="#FFFFFF" opacity=".6"/>
+<path d="M337.9,146.3 L338.7,140.6 L341.8,143.3Z M344,143.3 L347,140.6 L347.8,146.3Z" fill="#6F5244"/>
+<circle cx="342.9" cy="148" r="5.5" fill="#6F5244"/>
+<path d="M240,238 l-9,-12 l18,0Z" fill="#F7F1DC" stroke="#1F4E3D"/>
+<circle cx="240" cy="216" r="8" fill="#F2A452" stroke="#F7F1DC" stroke-width="2"/>
+<text x="476" y="150" text-anchor="end" class="ld">바위 턱</text>
+<g stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".8">
+<line x1="17.1" y1="0" x2="17.1" y2="270"/>
+<line x1="51.4" y1="0" x2="51.4" y2="270"/>
+<line x1="85.7" y1="0" x2="85.7" y2="270"/>
+<line x1="120" y1="0" x2="120" y2="270"/>
+<line x1="154.3" y1="0" x2="154.3" y2="270"/>
+<line x1="188.6" y1="0" x2="188.6" y2="270"/>
+<line x1="222.9" y1="0" x2="222.9" y2="270"/>
+<line x1="257.1" y1="0" x2="257.1" y2="270"/>
+<line x1="291.4" y1="0" x2="291.4" y2="270"/>
+<line x1="325.7" y1="0" x2="325.7" y2="270"/>
+<line x1="360" y1="0" x2="360" y2="270"/>
+<line x1="394.3" y1="0" x2="394.3" y2="270"/>
+<line x1="428.6" y1="0" x2="428.6" y2="270"/>
+<line x1="462.9" y1="0" x2="462.9" y2="270"/>
+<line x1="0" y1="29.9" x2="480" y2="29.9"/>
+<line x1="0" y1="63.6" x2="480" y2="63.6"/>
+<line x1="0" y1="97.4" x2="480" y2="97.4"/>
+<line x1="0" y1="131.1" x2="480" y2="131.1"/>
+<line x1="0" y1="164.9" x2="480" y2="164.9"/>
+<line x1="0" y1="198.6" x2="480" y2="198.6"/>
+<line x1="0" y1="232.4" x2="480" y2="232.4"/>
+<line x1="0" y1="266.1" x2="480" y2="266.1"/>
+</g>
+<rect x="350" y="26" width="122" height="14" rx="7" fill="#000000" fill-opacity=".45"/><text x="411" y="36" text-anchor="middle" class="gb">칸 14×8 · 약 68px/m</text>
+<use xlink:href="#hud"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">④ FOLLOW_HILL 집 언덕 · 55° · 14×8칸 · 낮 · 2단(+1.5 m)</text>
+<text x="0" y="300" class="c2">의도: 친구가 오면 그 사람의 집이 빈 집터에 선다 — 주인 집은 캠프를 내려다봄</text>
+<text x="0" y="314" class="c2">보일 것: 집터 4(주인·방문 2·빈 1, 같은 2×2칸)·큰 나무·남향 절벽·비탈 R1</text>
+</g>
+<g transform="translate(560,418)"><g clip-path="url(#fc)">
+<rect width="480" height="60" fill="url(#skyP)"/>
+<path d="M0,40 Q30,22 60,38 Q100,20 140,36 Q180,18 220,34 Q260,16 300,32 Q340,20 380,34 Q420,18 480,30 L480,60 L0,60Z" fill="#5C7A38"/>
+<rect y="52" width="480" height="30" fill="#98B852"/>
+<circle cx="150" cy="38" r="24" fill="#5E8A42"/><circle cx="140" cy="32" r="12" fill="#7C9A52"/><rect x="146" y="52" width="8" height="12" fill="#8A6040"/>
+<g><path d="M60,70 L74,54 L88,70Z" fill="#6FA8C8"/><path d="M180,70 L194,54 L208,70Z" fill="#3F7A4E"/><rect x="262" y="60" width="26" height="10" fill="#CFA678"/><path d="M258,61 L275,50 L292,61Z" fill="#D98A6A"/><g fill="#9C8468"><circle cx="360" cy="68" r="2"/><circle cx="384" cy="68" r="2"/></g><path d="M372,56 l8,3 l-8,3Z" fill="#E8A0A0"/></g>
+<g fill="#FFE0A8"><rect x="80" y="62" width="4" height="3"/><rect x="200" y="62" width="4" height="3"/><rect x="280" y="63" width="4" height="3"/></g>
+<rect y="80" width="480" height="7" fill="#A88060"/><rect y="87" width="480" height="7" fill="#988A98"/>
+<text x="430" y="77" text-anchor="middle" class="ld">집 언덕 2단</text>
+<rect y="94" width="480" height="176" fill="#8FB24A"/>
+<path d="M78,100 L420,100 L540,236 L-60,236Z" fill="#C08E5E"/>
+<path d="M196,96 L222,70 L248,96Z" fill="#3E6E4A" stroke="#3E6E4A" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="214" cy="118" r="22" fill="url(#gF)"/>
+<path d="M208,124 Q211,113 214,107 Q217,113 220,124Z" fill="#FFA33A"/>
+<g fill="#7A5A3C"><circle cx="196" cy="114" r="4"/><circle cx="232" cy="114" r="4"/><circle cx="194" cy="128" r="5"/><circle cx="234" cy="128" r="5"/></g>
+<rect x="286" y="110" width="16" height="9" rx="2" fill="#3A3238"/><circle cx="318" cy="114" r="6" fill="#3A3238"/><rect x="332" y="110" width="20" height="9" rx="2" fill="#C08240"/>
+<text x="320" y="104" text-anchor="middle" class="ld">조리 줄(동, 15행)</text>
+<g fill="#C08240"><rect x="88" y="142" width="46" height="9" rx="4"/><rect x="166" y="142" width="46" height="9" rx="4"/><rect x="244" y="142" width="46" height="9" rx="4"/><rect x="322" y="142" width="46" height="9" rx="4"/></g>
+<text x="380" y="152" class="ld">홀 줄(12행)</text>
+<path d="M0,238 L160,238 L146,256 L0,256Z" fill="#CFA678"/>
+<path d="M0,256 L146,256 L138,270 L0,270Z" fill="#88C0C8"/>
+<line x1="10" y1="262" x2="40" y2="262" stroke="#F0E0D0" stroke-width="1.5"/><line x1="70" y1="264" x2="100" y2="264" stroke="#F0E0D0" stroke-width="1.5"/>
+<rect x="44" y="252" width="22" height="18" fill="#CFA678"/>
+<circle cx="444" cy="144" r="28.6" fill="url(#gL)"/>
+<rect x="441.4" y="144" width="5.2" height="52" rx="1.5" fill="#8A6040"/>
+<circle cx="444" cy="144" r="6.2" fill="#FFD98A"/>
+<circle cx="456" cy="136" r="6" fill="#1F4E3D"/><text x="456" y="138.5" text-anchor="middle" class="num">1</text>
+<circle cx="394" cy="88" r="13.2" fill="url(#gL)"/>
+<rect x="392.8" y="88" width="2.4" height="24" rx="1.5" fill="#8A6040"/>
+<circle cx="394" cy="88" r="2.9" fill="#FFD98A"/>
+<circle cx="406" cy="80" r="6" fill="#1F4E3D"/><text x="406" y="82.5" text-anchor="middle" class="num">2</text>
+<circle cx="118" cy="84" r="11" fill="url(#gL)"/>
+<rect x="117" y="84" width="2" height="20" rx="1.5" fill="#8A6040"/>
+<circle cx="118" cy="84" r="2.4" fill="#FFD98A"/>
+<circle cx="130" cy="76" r="6" fill="#1F4E3D"/><text x="130" y="78.5" text-anchor="middle" class="num">3</text>
+<circle cx="40" cy="106" r="17.6" fill="url(#gL)"/>
+<rect x="38.4" y="106" width="3.2" height="32" rx="1.5" fill="#8A6040"/>
+<circle cx="40" cy="106" r="3.8" fill="#FFD98A"/>
+<circle cx="40" cy="106" r="6.8" fill="none" stroke="#FFF1C2" stroke-width="1.2"/>
+<circle cx="52" cy="98" r="6" fill="#1F4E3D"/><text x="52" y="100.5" text-anchor="middle" class="num">4</text>
+<rect x="23.5" y="172" width="5" height="50" rx="1.5" fill="#8A6040"/>
+<circle cx="26" cy="172" r="6" fill="#C8B890"/>
+<circle cx="38" cy="164" r="6" fill="#1F4E3D"/><text x="38" y="166.5" text-anchor="middle" class="num">5</text>
+<rect x="129.8" y="170" width="4.4" height="44" rx="1.5" fill="#8A6040"/>
+<circle cx="132" cy="170" r="5.3" fill="#C8B890"/>
+<circle cx="144" cy="162" r="6" fill="#1F4E3D"/><text x="144" y="164.5" text-anchor="middle" class="num">6</text>
+<rect x="16.5" y="236" width="3" height="30" rx="1.5" fill="#8A6040"/>
+<circle cx="18" cy="236" r="3.6" fill="#C8B890"/>
+<circle cx="30" cy="228" r="6" fill="#1F4E3D"/><text x="30" y="230.5" text-anchor="middle" class="num">7</text>
+<rect x="118.6" y="238" width="2.8" height="28" rx="1.5" fill="#8A6040"/>
+<circle cx="120" cy="238" r="3.4" fill="#C8B890"/>
+<circle cx="132" cy="230" r="6" fill="#1F4E3D"/><text x="132" y="232.5" text-anchor="middle" class="num">8</text>
+<path d="M440,30 L50,30" stroke="#3A2A20" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="245" y="24" text-anchor="middle" class="ld">점등 L3→L4→L6→L5→L1→L2 → 강가 테라스 TL1·TL2</text>
+<rect x="182" y="206" width="5" height="30" fill="#8A6040"/><rect x="229" y="206" width="5" height="30" fill="#8A6040"/>
+<rect x="175" y="160" width="66" height="50" rx="4" fill="#C08240"/>
+<rect x="180" y="165" width="56" height="40" rx="2" fill="#3A3238"/>
+<text x="208" y="176" text-anchor="middle" font-size="7.5" fill="#F1D4A4">오늘의 메뉴</text>
+<g fill="#F1D4A4"><circle cx="190" cy="186" r="3"/><circle cx="190" cy="197" r="3"/></g>
+<g stroke="#F1D4A4" stroke-width="1.5" stroke-linecap="round"><line x1="197" y1="186" x2="227" y2="186"/><line x1="197" y1="197" x2="221" y2="197"/></g>
+<text x="90" y="248" class="ld">강가 테라스 · 강</text>
+<path d="M292.8,217.6 L294,209.2 L298.4,213.2Z M301.6,213.2 L306,209.2 L307.2,217.6Z" fill="#E9D9B3"/>
+<circle cx="300" cy="220" r="8" fill="#E9D9B3"/>
+<path d="M323.7,223.9 L324.8,216.6 L328.6,220.1Z M331.4,220.1 L335.3,216.6 L336.3,223.9Z" fill="#B9BEC9"/>
+<circle cx="330" cy="226" r="7" fill="#B9BEC9"/>
+<path d="M349.7,219.9 L350.8,212.6 L354.6,216.1Z M357.4,216.1 L361.3,212.6 L362.3,219.9Z" fill="#F2A452"/>
+<circle cx="356" cy="222" r="7" fill="#F2A452"/>
+<path d="M377.7,225.9 L378.8,218.6 L382.6,222.1Z M385.4,222.1 L389.3,218.6 L390.3,225.9Z" fill="#6F5244"/>
+<circle cx="384" cy="228" r="7" fill="#6F5244"/>
+<use xlink:href="#hid"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">⑤ OPEN 개점 컷 · 낮은 각 약 15° · (6,4,−10) → 메뉴판 M12 · 저녁 → 밤</text>
+<text x="0" y="300" class="c2">의도: 뒤로 집 언덕(2단)·큰 나무, 앞에 강가 테라스 — 높낮이 3층이 한 컷에</text>
+<text x="0" y="314" class="c2">보일 것: 메뉴판 M12·랜턴 6+2 점등 순서·조리 줄·절벽 면·강 | 2.5초(2일~ 1.5초)</text>
+</g>
+<g transform="translate(1080,418)"><g clip-path="url(#fc)">
+<rect width="480" height="150" fill="url(#skyC)"/>
+<g fill="#FFFFFF"><circle cx="30" cy="20" r="1"/><circle cx="130" cy="15" r="1"/><circle cx="175" cy="38" r="1.3"/><circle cx="250" cy="22" r="1"/><circle cx="300" cy="50" r="1.2"/><circle cx="350" cy="14" r="1"/><circle cx="380" cy="60" r="1"/><circle cx="455" cy="70" r="1.2"/><circle cx="215" cy="64" r="1"/><circle cx="420" cy="30" r="1"/></g>
+<circle cx="330" cy="34" r="8" fill="#FFF1C2" opacity=".85"/>
+<rect x="190" y="124" width="160" height="16" fill="#163A5A"/>
+<path d="M322,124 L338,124 L346,140 L314,140Z" fill="#9FB8C8" opacity=".35"/>
+<path d="M0,150 L0,72 L150,72 Q170,72 172,90 L172,150Z" fill="#3A5E4E"/>
+<rect x="0" y="92" width="172" height="10" fill="#423A40"/><rect x="0" y="102" width="172" height="8" fill="#363C4E"/>
+<g><path d="M14,72 L28,56 L42,72Z" fill="#6FA8C8"/><path d="M58,72 L72,56 L86,72Z" fill="#3F7A4E"/><rect x="98" y="62" width="24" height="10" fill="#584C44"/><path d="M94,63 L110,52 L126,63Z" fill="#D98A6A"/><g fill="#5E4834"><circle cx="138" cy="70" r="1.6"/><circle cx="158" cy="70" r="1.6"/></g></g>
+<g fill="#FFC878"><rect x="30" y="64" width="4" height="4"/><rect x="74" y="64" width="4" height="4"/><rect x="114" y="65" width="4" height="4"/></g>
+<circle cx="56" cy="40" r="22" fill="#1E4232"/><rect x="52" y="54" width="8" height="10" fill="#302A30"/>
+<text x="86" y="88" text-anchor="middle" class="lw">집 언덕 창문 불빛</text>
+<path d="M480,150 L480,96 Q450,74 420,96 Q392,80 360,110 L352,150Z" fill="#1E4232"/>
+<rect y="146" width="480" height="124" fill="#35594A"/>
+<path d="M60,146 L420,146 L560,270 L-80,270Z" fill="#4A4446"/>
+<circle cx="240" cy="180" r="135" fill="url(#gC)"/>
+<path d="M224,190 L256,190 L290,270 L190,270Z" fill="#D89A5A" opacity=".14"/>
+<g fill="#5E4834"><rect x="258" y="152" width="12" height="8" rx="2"/><circle cx="282" cy="156" r="5"/><rect x="292" y="152" width="14" height="8" rx="2"/></g>
+<text x="282" y="148" text-anchor="middle" class="lw">조리 줄(불 너머)</text>
+<g fill="#5E4834"><rect x="360" y="152" width="22" height="5" rx="2"/><rect x="392" y="152" width="22" height="5" rx="2"/><rect x="424" y="152" width="22" height="5" rx="2"/></g>
+<text x="404" y="168" text-anchor="middle" class="lw">홀 줄 · 강가 테라스(남)</text>
+<ellipse cx="240" cy="190" rx="26" ry="7" fill="#424A5A"/>
+<path d="M219,190 Q226,154 240,128 Q254,154 261,190Z" fill="#FF9C3A"/>
+<path d="M230,190 Q235,168 240,152 Q245,168 250,190Z" fill="#FFF1C2"/>
+<g fill="#FFB347"><circle cx="234" cy="114" r="1.5"/><circle cx="248" cy="102" r="1.2"/><circle cx="228" cy="92" r="1"/></g>
+<g fill="#5E4834"><rect x="178" y="182" width="28" height="14" rx="5"/><rect x="274" y="182" width="28" height="14" rx="5"/></g>
+<rect x="40" y="226" width="130" height="50" rx="20" fill="#5E4834"/><ellipse cx="105" cy="228" rx="64" ry="9" fill="#7A5A3C"/>
+<rect x="310" y="226" width="130" height="50" rx="20" fill="#5E4834"/><ellipse cx="375" cy="228" rx="64" ry="9" fill="#7A5A3C"/>
+<ellipse cx="112" cy="214" rx="24" ry="20" fill="#B9BEC9"/>
+<ellipse cx="368" cy="216" rx="20" ry="17" fill="#F2A452"/>
+<rect x="150" y="34" width="180" height="70" rx="6" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-dasharray="4 3"/>
+<text x="240" y="48" text-anchor="middle" class="lw" opacity=".75">정산 카드 자리(Closed)</text>
+<text x="105" y="252" text-anchor="middle" class="lw">G16</text><text x="375" y="252" text-anchor="middle" class="lw">G14</text>
+<text x="190" y="206" text-anchor="middle" class="lw">I16</text><text x="290" y="206" text-anchor="middle" class="lw">I14</text>
+<path d="M96.7,180.9 L99.3,163.1 L108.6,171.6Z M115.4,171.6 L124.8,163.1 L127.3,180.9Z" fill="#B9BEC9"/>
+<circle cx="112" cy="186" r="17" fill="#B9BEC9"/>
+<path d="M355.4,189.8 L357.5,175.1 L365.2,182.1Z M370.8,182.1 L378.5,175.1 L380.6,189.8Z" fill="#F2A452"/>
+<circle cx="368" cy="194" r="14" fill="#F2A452"/>
+<path d="M185.7,171.9 L186.8,164.6 L190.6,168.1Z M193.4,168.1 L197.3,164.6 L198.3,171.9Z" fill="#E9D9B3"/>
+<circle cx="192" cy="174" r="7" fill="#E9D9B3"/>
+<path d="M281.7,171.9 L282.8,164.6 L286.6,168.1Z M289.4,168.1 L293.3,164.6 L294.3,171.9Z" fill="#6F5244"/>
+<circle cx="288" cy="174" r="7" fill="#6F5244"/>
+<use xlink:href="#hid"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">⑥ REST 휴식 · 눈높이 8° · E15 상공 · 요 +90° · 밤 · 4인</text>
+<text x="0" y="300" class="c2">의도: 좌석 4에 4명, 왼쪽 위 언덕의 집 창문이 캠프 불빛과 위아래로 겹침</text>
+<text x="0" y="314" class="c2">보일 것: 좌석 4·모닥불 H15·불 너머 조리 줄·홀 줄(남)·언덕 절벽과 창문(북)·바다</text>
+</g>
+<g transform="translate(40,740)"><g clip-path="url(#fc)">
+<rect width="480" height="270" fill="#7DB44B"/>
+<rect width="480" height="12" fill="#86BC55"/>
+<rect y="12" width="480" height="5" fill="#9C7A58"/><rect y="17" width="480" height="4" fill="#8A8C9C"/>
+<g><path d="M60,12 L72,0 L84,12Z" fill="#6FA8C8"/><path d="M216,12 L228,0 L240,12Z" fill="#3F7A4E"/><path d="M350,12 L362,2 L374,12Z" fill="#D98A6A"/></g>
+<path d="M40,21 L440,21 L452,95 L28,95Z" fill="#B38C62"/>
+<path d="M226,40 L240,24 L254,40Z" fill="#3F7A4E"/>
+<g fill="#3A3238"><rect x="300" y="38" width="14" height="7" rx="2"/><circle cx="326" cy="41" r="5"/></g><rect x="336" y="38" width="16" height="7" rx="2" fill="#B07A3E"/>
+<circle cx="240" cy="46" r="5" fill="#FFB347" opacity=".7"/>
+<g fill="#8A5A2E"><rect x="146" y="62" width="56" height="10" rx="4"/><rect x="214" y="62" width="56" height="10" rx="4"/><rect x="282" y="62" width="56" height="10" rx="4"/><rect x="78" y="62" width="56" height="10" rx="4"/></g>
+<text x="8" y="70" class="ld">홀 줄(12행)</text>
+<path d="M86,95 L130,95 L80,225 L16,225Z" fill="#C9B79A"/>
+<path d="M350,95 L394,95 L464,225 L400,225Z" fill="#C9B79A"/>
+<path d="M130,95 L350,95 L400,225 L80,225Z" fill="#C2A27A"/>
+<g stroke="#A88A64" stroke-width="1"><line x1="115" y1="134" x2="365" y2="134"/><line x1="105" y1="160" x2="375" y2="160"/><line x1="95" y1="186" x2="385" y2="186"/><line x1="86" y1="210" x2="394" y2="210"/></g>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-dasharray="3 3"><line x1="174" y1="95" x2="144" y2="225"/><line x1="218" y1="95" x2="208" y2="225"/><line x1="262" y1="95" x2="272" y2="225"/><line x1="306" y1="95" x2="336" y2="225"/><line x1="105" y1="160" x2="375" y2="160"/></g>
+<path d="M130,95 L80,225" stroke="#B07A3E" stroke-width="7" stroke-linecap="round"/><path d="M350,95 L400,225" stroke="#B07A3E" stroke-width="7" stroke-linecap="round"/>
+<rect x="134" y="112" width="76" height="22" rx="8" fill="#8A5A2E"/><rect x="134" y="108" width="76" height="20" rx="8" fill="#B07A3E"/>
+<rect x="270" y="112" width="76" height="22" rx="8" fill="#8A5A2E"/><rect x="270" y="108" width="76" height="20" rx="8" fill="#B07A3E"/>
+<text x="172" y="122" text-anchor="middle" class="ld">TR1</text><text x="308" y="122" text-anchor="middle" class="ld">TR2 단체</text>
+<g fill="#8A5A2E"><rect x="171" y="62" width="5" height="34" rx="2.5"/><rect x="303" y="62" width="5" height="34" rx="2.5"/><rect x="77" y="150" width="7" height="76" rx="3.5"/><rect x="396" y="150" width="7" height="76" rx="3.5"/></g>
+<g fill="#C8B890"><circle cx="173.5" cy="60" r="5"/><circle cx="305.5" cy="60" r="5"/><circle cx="80.5" cy="146" r="9"/><circle cx="399.5" cy="146" r="9"/></g>
+<g fill="#8B8FA3"><circle cx="110" cy="227" r="4"/><circle cx="210" cy="228" r="4"/><circle cx="270" cy="228" r="4"/><circle cx="370" cy="227" r="4"/></g>
+<path d="M-10,229 L490,229 L500,254 L-20,254Z" fill="#7CCFD8"/>
+<g stroke="#D8F4F4" stroke-width="1.8" stroke-linecap="round"><line x1="100" y1="238" x2="130" y2="238"/><line x1="230" y1="246" x2="262" y2="246"/><line x1="300" y1="236" x2="330" y2="236"/><line x1="160" y1="248" x2="190" y2="248"/></g>
+<g fill="#C2A27A"><path d="M14,225 L82,225 L76,258 L4,258Z"/><path d="M206,225 L274,225 L278,258 L202,258Z"/><path d="M398,225 L466,225 L476,258 L404,258Z"/></g>
+<g fill="#8A5A2E"><circle cx="14" cy="226" r="3"/><circle cx="82" cy="226" r="3"/><circle cx="206" cy="226" r="3"/><circle cx="274" cy="226" r="3"/><circle cx="398" cy="226" r="3"/><circle cx="466" cy="226" r="3"/></g>
+<rect y="254" width="480" height="16" fill="#8CBF5A"/>
+<text x="240" y="266" text-anchor="middle" class="ld">입구 광장(6행)</text>
+<text x="44" y="243" text-anchor="middle" class="ld">BR1</text><text x="240" y="243" text-anchor="middle" class="ld">BR2</text><text x="436" y="243" text-anchor="middle" class="ld">BR3</text>
+<path d="M150,98 l1.8,4.2 l4.2,1.8 l-4.2,1.8 l-1.8,4.2 l-1.8,-4.2 l-4.2,-1.8 l4.2,-1.8Z" fill="#FFF1C2"/>
+<path d="M345,144 l1.8,4.2 l4.2,1.8 l-4.2,1.8 l-1.8,4.2 l-1.8,-4.2 l-4.2,-1.8 l4.2,-1.8Z" fill="#FFF1C2"/>
+<path d="M240,194 l1.8,4.2 l4.2,1.8 l-4.2,1.8 l-1.8,4.2 l-1.8,-4.2 l-4.2,-1.8 l4.2,-1.8Z" fill="#FFF1C2"/>
+<rect width="480" height="270" fill="#FFE8C0" opacity=".12"/>
+<g stroke="#FFFFFF" stroke-opacity=".45" stroke-dasharray="4 4"><line x1="160" y1="22" x2="160" y2="270"/><line x1="320" y1="22" x2="320" y2="270"/></g>
+<text x="240" y="90" text-anchor="middle" class="ld">강가 테라스 F8~J9 (9일 신규, 5×2칸)</text>
+<text x="52" y="122" text-anchor="middle" class="ld">E열</text><text x="430" y="122" text-anchor="middle" class="ld">K열</text>
+<use xlink:href="#hid"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">⑦ REVEAL 해금 컷 · 광장 상공 6 m · 피치 40° · 요 0 · 아침(9일)</text>
+<text x="0" y="300" class="c2">의도: 강 위 다리 3 → 테라스 → 캠프 → 절벽 위 집, 높낮이 층이 정면으로</text>
+<text x="0" y="314" class="c2">보일 것: 데크 5×2칸·TR1·TR2·난간 서·동·강둑 돌·다리 BR1~BR3·옆길 E·K열</text>
+</g>
+<g transform="translate(560,740)"><g clip-path="url(#fc)">
+<rect width="480" height="270" fill="#2C5040"/>
+<rect width="480" height="40" fill="#447658"/>
+<rect y="40" width="480" height="8" fill="#4E4448"/><rect y="48" width="480" height="7" fill="#3E4458"/>
+<circle cx="400" cy="10" r="34" fill="#24503A"/><circle cx="388" cy="0" r="16" fill="#2E5444"/>
+<g><path d="M40,40 L54,24 L68,40Z" fill="#6FA8C8"/><path d="M130,40 L144,24 L158,40Z" fill="#3F7A4E"/><rect x="214" y="30" width="24" height="10" fill="#6E5E50"/><path d="M210,31 L226,20 L242,31Z" fill="#D98A6A"/><path d="M290,40 L304,24 L318,40Z" fill="#E8B860"/></g>
+<g fill="#FFD98A"><rect x="56" y="32" width="4" height="4"/><rect x="146" y="32" width="4" height="4"/><rect x="230" y="33" width="4" height="4"/><rect x="306" y="32" width="4" height="4"/></g>
+<text x="190" y="14" class="lw">집 언덕 창문 4 · 큰 나무 등불</text>
+<path d="M56,-45 L760,166 L328,396 L-376,185Z" fill="#5A4E4C"/>
+<path d="M-120,102 L456,275 L408,300 L-168,128Z" fill="#E8B36A" opacity=".14"/>
+<path d="M136,179 L200,198 L8,300 L-56,281Z" fill="#E8B36A" opacity=".14"/>
+<circle cx="240" cy="148" r="150" fill="url(#gF)"/>
+<path d="M418,96 L440,62 L462,96Z" fill="#2F5A44" stroke="#2F5A44" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="372" cy="14" r="3" fill="#E09A68"/><circle cx="372" cy="14" r="1.2" fill="#FFE6B0"/>
+<circle cx="386" cy="24" r="3" fill="#E0A8A8"/><circle cx="386" cy="24" r="1.2" fill="#FFE6B0"/>
+<circle cx="402" cy="28" r="3" fill="#E8C878"/><circle cx="402" cy="28" r="1.2" fill="#FFE6B0"/>
+<circle cx="418" cy="22" r="3" fill="#E09A68"/><circle cx="418" cy="22" r="1.2" fill="#FFE6B0"/>
+<circle cx="430" cy="10" r="3" fill="#E0A8A8"/><circle cx="430" cy="10" r="1.2" fill="#FFE6B0"/>
+<circle cx="380" cy="0" r="3" fill="#E8C878"/><circle cx="380" cy="0" r="1.2" fill="#FFE6B0"/>
+<circle cx="410" cy="4" r="3" fill="#E09A68"/><circle cx="410" cy="4" r="1.2" fill="#FFE6B0"/>
+<circle cx="184" cy="66" r="11.7" fill="url(#gL)"/><rect x="182" y="66" width="4" height="26" rx="2" fill="#7A5A3C"/><circle cx="184" cy="66" r="3.4" fill="#FFD98A"/>
+<circle cx="40" cy="110" r="15.3" fill="url(#gL)"/><rect x="38" y="110" width="4" height="34" rx="2" fill="#7A5A3C"/><circle cx="40" cy="110" r="4.4" fill="#FFD98A"/>
+<circle cx="470" cy="140" r="15.3" fill="url(#gL)"/><rect x="468" y="140" width="4" height="34" rx="2" fill="#7A5A3C"/><circle cx="470" cy="140" r="4.4" fill="#FFD98A"/>
+<circle cx="110" cy="262" r="18" fill="url(#gL)"/><rect x="108" y="262" width="4" height="40" rx="2" fill="#7A5A3C"/><circle cx="110" cy="262" r="5.2" fill="#FFD98A"/>
+<circle cx="400" cy="268" r="18" fill="url(#gL)"/><rect x="398" y="268" width="4" height="40" rx="2" fill="#7A5A3C"/><circle cx="400" cy="268" r="5.2" fill="#FFD98A"/>
+<circle cx="58" cy="111.1" r="3.5" fill="#E0A8A8"/><circle cx="58" cy="111.1" r="1.3" fill="#FFE6B0"/>
+<circle cx="76" cy="110.3" r="3.5" fill="#E8C878"/><circle cx="76" cy="110.3" r="1.3" fill="#FFE6B0"/>
+<circle cx="94" cy="107.6" r="3.5" fill="#E09A68"/><circle cx="94" cy="107.6" r="1.3" fill="#FFE6B0"/>
+<circle cx="112" cy="103" r="3.5" fill="#E0A8A8"/><circle cx="112" cy="103" r="1.3" fill="#FFE6B0"/>
+<circle cx="130" cy="96.6" r="3.5" fill="#E8C878"/><circle cx="130" cy="96.6" r="1.3" fill="#FFE6B0"/>
+<circle cx="148" cy="88.3" r="3.5" fill="#E09A68"/><circle cx="148" cy="88.3" r="1.3" fill="#FFE6B0"/>
+<circle cx="166" cy="78.1" r="3.5" fill="#E0A8A8"/><circle cx="166" cy="78.1" r="1.3" fill="#FFE6B0"/>
+<circle cx="219.8" cy="85.3" r="3.5" fill="#E8C878"/><circle cx="219.8" cy="85.3" r="1.3" fill="#FFE6B0"/>
+<circle cx="255.5" cy="101.8" r="3.5" fill="#E09A68"/><circle cx="255.5" cy="101.8" r="1.3" fill="#FFE6B0"/>
+<circle cx="291.3" cy="115.3" r="3.5" fill="#E0A8A8"/><circle cx="291.3" cy="115.3" r="1.3" fill="#FFE6B0"/>
+<circle cx="327" cy="126" r="3.5" fill="#E8C878"/><circle cx="327" cy="126" r="1.3" fill="#FFE6B0"/>
+<circle cx="362.8" cy="133.8" r="3.5" fill="#E09A68"/><circle cx="362.8" cy="133.8" r="1.3" fill="#FFE6B0"/>
+<circle cx="398.5" cy="138.8" r="3.5" fill="#E0A8A8"/><circle cx="398.5" cy="138.8" r="1.3" fill="#FFE6B0"/>
+<circle cx="434.3" cy="140.8" r="3.5" fill="#E8C878"/><circle cx="434.3" cy="140.8" r="1.3" fill="#FFE6B0"/>
+<circle cx="146.3" cy="267.1" r="3.5" fill="#E09A68"/><circle cx="146.3" cy="267.1" r="1.3" fill="#FFE6B0"/>
+<circle cx="182.5" cy="271" r="3.5" fill="#E0A8A8"/><circle cx="182.5" cy="271" r="1.3" fill="#FFE6B0"/>
+<circle cx="218.8" cy="273.6" r="3.5" fill="#E8C878"/><circle cx="218.8" cy="273.6" r="1.3" fill="#FFE6B0"/>
+<circle cx="255" cy="275" r="3.5" fill="#E09A68"/><circle cx="255" cy="275" r="1.3" fill="#FFE6B0"/>
+<circle cx="291.3" cy="275.1" r="3.5" fill="#E0A8A8"/><circle cx="291.3" cy="275.1" r="1.3" fill="#FFE6B0"/>
+<circle cx="327.5" cy="274" r="3.5" fill="#E8C878"/><circle cx="327.5" cy="274" r="1.3" fill="#FFE6B0"/>
+<circle cx="363.8" cy="271.6" r="3.5" fill="#E09A68"/><circle cx="363.8" cy="271.6" r="1.3" fill="#FFE6B0"/>
+<rect x="356" y="182" width="22" height="10" rx="2" fill="#3A3238" transform="rotate(17 367 187)"/><circle cx="432" cy="208" r="9" fill="#2A2830" stroke="#E0A060"/>
+<ellipse cx="240" cy="150" rx="22" ry="8" fill="#4E5668"/><path d="M222,150 Q228,124 240,108 Q252,124 258,150Z" fill="#FFB24A"/><path d="M233,150 Q236,134 240,124 Q244,134 247,150Z" fill="#FFF6D8"/>
+<ellipse cx="224" cy="114.5" rx="9.8" ry="3" fill="#1C3140" opacity=".5"/>
+<ellipse cx="224" cy="113.5" rx="9" ry="3" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.5"/>
+<path d="M217.3,102.8 L218.4,94.9 L222.5,98.6Z M225.5,98.6 L229.6,94.9 L230.8,102.8Z" fill="#E9D9B3"/>
+<circle cx="224" cy="105" r="7.5" fill="#E9D9B3"/>
+<rect x="216.5" y="94.5" width="15" height="3" rx="1.5" fill="#E8B860"/>
+<text x="224" y="123.5" text-anchor="middle" font-size="6.5" fill="#F6F1EA">P G16</text>
+<ellipse cx="288" cy="133.5" rx="9.8" ry="3" fill="#1C3140" opacity=".5"/>
+<path d="M281.3,121.8 L282.4,113.9 L286.5,117.6Z M289.5,117.6 L293.6,113.9 L294.8,121.8Z" fill="#F3E9DD"/>
+<circle cx="288" cy="124" r="7.5" fill="#F3E9DD"/>
+<text x="288" y="142.5" text-anchor="middle" font-size="6.5" fill="#F6F1EA">H16</text>
+<ellipse cx="176" cy="141.5" rx="11.1" ry="3.4" fill="#1C3140" opacity=".5"/>
+<path d="M168.4,128.5 L169.6,119.5 L174.3,123.8Z M177.7,123.8 L182.4,119.5 L183.7,128.5Z" fill="#A0703F"/>
+<circle cx="176" cy="131" r="8.5" fill="#A0703F"/>
+<text x="176" y="150.5" text-anchor="middle" font-size="6.5" fill="#F6F1EA">G15</text>
+<ellipse cx="352" cy="154.5" rx="11.1" ry="3.4" fill="#1C3140" opacity=".5"/>
+<ellipse cx="352" cy="153.5" rx="10.2" ry="3.4" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.5"/>
+<path d="M344.4,141.5 L345.6,132.5 L350.3,136.8Z M353.7,136.8 L358.4,132.5 L359.7,141.5Z" fill="#B9BEC9"/>
+<circle cx="352" cy="144" r="8.5" fill="#B9BEC9"/>
+<rect x="343.5" y="132.5" width="17" height="3" rx="1.5" fill="#E8B860"/>
+<text x="352" y="163.5" text-anchor="middle" font-size="6.5" fill="#F6F1EA">P I16</text>
+<ellipse cx="128" cy="167.5" rx="12.4" ry="3.8" fill="#1C3140" opacity=".5"/>
+<ellipse cx="128" cy="166.5" rx="11.4" ry="3.8" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.5"/>
+<path d="M119.5,153.2 L120.9,143.2 L126.1,147.9Z M129.9,147.9 L135.1,143.2 L136.6,153.2Z" fill="#F2A452"/>
+<circle cx="128" cy="156" r="9.5" fill="#F2A452"/>
+<rect x="118.5" y="143.5" width="19" height="3" rx="1.5" fill="#E8B860"/>
+<text x="128" y="176.5" text-anchor="middle" font-size="6.5" fill="#F6F1EA">P G14</text>
+<ellipse cx="304" cy="180.5" rx="12.4" ry="3.8" fill="#1C3140" opacity=".5"/>
+<path d="M295.5,166.2 L296.9,156.2 L302.1,160.9Z M305.9,160.9 L311.1,156.2 L312.6,166.2Z" fill="#EE8A3C"/>
+<circle cx="304" cy="169" r="9.5" fill="#EE8A3C"/>
+<text x="304" y="189.5" text-anchor="middle" font-size="6.5" fill="#F6F1EA">I15</text>
+<ellipse cx="192" cy="188" rx="13" ry="4" fill="#1C3140" opacity=".5"/>
+<path d="M183,173 L184.5,162.5 L190,167.5Z M194,167.5 L199.5,162.5 L201,173Z" fill="#8C5A34"/>
+<circle cx="192" cy="176" r="10" fill="#8C5A34"/>
+<text x="192" y="197" text-anchor="middle" font-size="6.5" fill="#F6F1EA">H14</text>
+<ellipse cx="256" cy="208" rx="14.3" ry="4.4" fill="#1C3140" opacity=".5"/>
+<ellipse cx="256" cy="207" rx="13.2" ry="4.4" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.5"/>
+<path d="M246.1,191.7 L247.8,180.2 L253.8,185.7Z M258.2,185.7 L264.3,180.2 L265.9,191.7Z" fill="#6F5244"/>
+<circle cx="256" cy="195" r="11" fill="#6F5244"/>
+<rect x="245" y="181" width="22" height="3" rx="1.5" fill="#E8B860"/>
+<text x="256" y="217" text-anchor="middle" font-size="6.5" fill="#F6F1EA">P I14</text>
+<path d="M-59.2,192.3 L30.4,219.1 L59.2,211.4 L-30.4,184.6Z" fill="#2A3A32"/><path d="M132.8,249.9 L222.4,276.7 L251.2,269 L161.6,242.2Z" fill="#2A3A32"/>
+<text x="466" y="236" text-anchor="end" class="lw">P = 플레이어(링·모자) · 나머지 = 단골</text>
+<use xlink:href="#hid"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">⑧ FEST_GATHER 엔딩 · K11 상공 (1,4.5,−3) → H15 · 14일 밤 · 4인</text>
+<text x="0" y="300" class="c2">의도: 좌석 4에 플레이어 4, 둘레 4칸에 단골 — 뒤로 언덕 창문 4·큰 나무 등불</text>
+<text x="0" y="314" class="c2">보일 것: 큰 모닥불·좌석 G14·G16·I14·I16·손님 G15·I15·H14·H16·종이 등불</text>
+</g>
+<g transform="translate(1080,740)"><g clip-path="url(#fc)">
+<rect width="480" height="200" fill="url(#skyB)"/>
+<g fill="#FFFFFF" opacity=".7"><circle cx="20" cy="18" r="1"/><circle cx="70" cy="40" r="1.2"/><circle cx="120" cy="12" r="1"/><circle cx="170" cy="50" r="1"/><circle cx="215" cy="20" r="1.3"/><circle cx="262" cy="42" r="1"/><circle cx="310" cy="14" r="1.2"/><circle cx="440" cy="16" r="1"/><circle cx="95" cy="75" r="1"/><circle cx="240" cy="88" r="1"/></g>
+<path d="M0,170 L0,130 Q30,110 60,130 Q90,108 120,132 Q150,118 180,140 L300,140 L300,170Z" fill="#24503A"/>
+<rect x="290" y="112" width="190" height="30" fill="#447658"/>
+<rect x="290" y="142" width="190" height="10" fill="#4E4448"/><rect x="290" y="152" width="190" height="8" fill="#3E4458"/>
+<circle cx="372" cy="78" r="34" fill="#24503A"/><circle cx="362" cy="70" r="16" fill="#2E5444"/><rect x="368" y="104" width="8" height="10" fill="#302A30"/>
+<g><path d="M298,112 L308,100 L318,112Z" fill="#6FA8C8"/><path d="M330,112 L340,100 L350,112Z" fill="#3F7A4E"/><rect x="400" y="104" width="18" height="8" fill="#6E5E50"/><path d="M396,105 L409,96 L422,105Z" fill="#D98A6A"/><path d="M440,112 L450,100 L460,112Z" fill="#E8B860"/></g>
+<g fill="#FFD98A"><rect x="306" y="106" width="3" height="3"/><rect x="338" y="106" width="3" height="3"/><rect x="408" y="106" width="3" height="3"/><rect x="448" y="106" width="3" height="3"/></g>
+<circle cx="346" cy="70" r="2.6" fill="#E09A68"/>
+<circle cx="358" cy="88" r="2.6" fill="#E0A8A8"/>
+<circle cx="374" cy="94" r="2.6" fill="#E8C878"/>
+<circle cx="390" cy="86" r="2.6" fill="#E09A68"/>
+<circle cx="398" cy="68" r="2.6" fill="#E0A8A8"/>
+<circle cx="366" cy="56" r="2.6" fill="#E8C878"/>
+<text x="385" y="128" text-anchor="middle" class="lw">집 언덕 창문 4 · 큰 나무</text>
+<rect y="160" width="480" height="12" fill="#3F6F52"/>
+<ellipse cx="240" cy="166" rx="200" ry="14" fill="url(#gL)"/>
+<circle cx="70" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="88" cy="165" r="1.8" fill="#E09A68"/>
+<circle cx="106" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="124" cy="165" r="1.8" fill="#E0A8A8"/>
+<circle cx="142" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="160" cy="165" r="1.8" fill="#E8C878"/>
+<circle cx="178" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="196" cy="165" r="1.8" fill="#E09A68"/>
+<circle cx="214" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="232" cy="165" r="1.8" fill="#E0A8A8"/>
+<circle cx="250" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="268" cy="165" r="1.8" fill="#E8C878"/>
+<circle cx="286" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="304" cy="165" r="1.8" fill="#E09A68"/>
+<circle cx="322" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="340" cy="165" r="1.8" fill="#E0A8A8"/>
+<circle cx="358" cy="164" r="2.6" fill="#FFD98A"/>
+<circle cx="376" cy="165" r="1.8" fill="#E8C878"/>
+<circle cx="394" cy="164" r="2.6" fill="#FFD98A"/>
+<rect y="172" width="480" height="9" fill="#4E4448"/><rect y="181" width="480" height="7" fill="#3E4458"/>
+<path d="M28,160 L52,160 L56,188 L24,188Z" fill="#2A6A88"/>
+<text x="40" y="154" text-anchor="middle" class="lw">강 → 하구</text>
+<rect y="188" width="480" height="10" fill="#8C8E90"/>
+<line x1="0" y1="180" x2="480" y2="180" stroke="#FFFFFF" stroke-opacity=".35" stroke-dasharray="3 4"/>
+<text x="180" y="156" text-anchor="middle" class="lw">캠프 1단 불빛 띠(아래 1/3) · 그 아래 절벽 면 · 해변 0단</text>
+<rect y="198" width="480" height="72" fill="url(#seaN)"/>
+<g fill="#F0C080" opacity=".3"><rect x="104" y="200" width="3" height="24"/><rect x="176" y="200" width="3" height="30"/><rect x="248" y="200" width="3" height="34"/><rect x="320" y="200" width="3" height="26"/><rect x="40" y="200" width="3" height="20"/></g>
+<g fill="#F0C080" opacity=".45"><ellipse cx="130" cy="214" rx="2" ry="6"/><ellipse cx="210" cy="212" rx="2" ry="6"/><ellipse cx="170" cy="228" rx="2.5" ry="8"/><ellipse cx="90" cy="240" rx="3" ry="10"/><ellipse cx="250" cy="232" rx="3" ry="9"/><ellipse cx="140" cy="258" rx="4" ry="12"/><ellipse cx="60" cy="258" rx="4" ry="12"/></g>
+<g><rect x="127" y="203" width="6" height="5" rx="2" fill="#E8C878"/><rect x="207" y="201" width="6" height="5" rx="2" fill="#E09A68"/><rect x="166" y="215" width="9" height="7" rx="3" fill="#E0A8A8"/><rect x="84" y="225" width="12" height="9" rx="3.5" fill="#E09A68"/><rect x="244" y="219" width="12" height="9" rx="3.5" fill="#E8C878"/><rect x="132" y="240" width="16" height="12" rx="4.5" fill="#E0A8A8"/><rect x="52" y="240" width="16" height="12" rx="4.5" fill="#E8C878"/></g>
+<g fill="#FFE6B0"><circle cx="130" cy="205" r="1"/><circle cx="210" cy="203" r="1"/><circle cx="170" cy="218" r="1.6"/><circle cx="90" cy="229" r="2"/><circle cx="250" cy="223" r="2"/><circle cx="140" cy="245" r="2.8"/><circle cx="60" cy="245" r="2.8"/></g>
+<path d="M300,270 L318,242 L362,242 L380,270Z" fill="#6E5E50"/>
+<path d="M300,270 L318,242 L362,242 L380,270Z" fill="#E0A868" opacity=".2"/>
+<g stroke="#584C44" stroke-width="1"><line x1="314" y1="249" x2="366" y2="249"/><line x1="309" y1="257" x2="371" y2="257"/><line x1="304" y1="264" x2="376" y2="264"/></g>
+<path d="M309.7,233.9 L310.8,226.6 L314.6,230.1Z M317.4,230.1 L321.3,226.6 L322.3,233.9Z" fill="#E9D9B3"/>
+<circle cx="316" cy="236" r="7" fill="#E9D9B3"/>
+<path d="M328.2,230.1 L329.1,223.2 L332.7,226.5Z M335.3,226.5 L338.9,223.2 L339.9,230.1Z" fill="#B9BEC9"/>
+<circle cx="334" cy="232" r="6.5" fill="#B9BEC9"/>
+<path d="M342.2,232.1 L343.1,225.2 L346.7,228.5Z M349.3,228.5 L352.9,225.2 L353.9,232.1Z" fill="#F2A452"/>
+<circle cx="348" cy="234" r="6.5" fill="#F2A452"/>
+<path d="M357.7,235.9 L358.8,228.6 L362.6,232.1Z M365.4,232.1 L369.3,228.6 L370.3,235.9Z" fill="#6F5244"/>
+<circle cx="364" cy="238" r="7" fill="#6F5244"/>
+<use xlink:href="#hid"/>
+</g><rect width="480" height="270" fill="none" stroke="#2B3A33" stroke-width="1.5"/>
+<text x="0" y="285" class="c1">⑨ FEST_SEA 엔딩 · U17 상공 (21.5,2.5,9) · 요 −100° · 14일 밤 · 4인</text>
+<text x="0" y="300" class="c2">의도: 등불 너머 3층 불빛 — 해변(0단)·캠프 불빛 띠(1단)·언덕 창문(2단)</text>
+<text x="0" y="314" class="c2">보일 것: 잔교 끝 4명·떠가는 등불·하구·불빛 띠(아래 1/3)·절벽 면·큰 나무 등불</text>
+</g>
+<text x="40" y="1080" class="ft">수치는 원화 브리프 v0.4 마스터 표·M.2 지형 단면·3절 기준 [가설]. 칸 가이드선은 확인용(원화에는 그리지 않음). 따라다니는 카메라는 원화 기준 [제안]이며 실제 카메라 코드는 고정 구역 구도 그대로다.</text>
+</svg>

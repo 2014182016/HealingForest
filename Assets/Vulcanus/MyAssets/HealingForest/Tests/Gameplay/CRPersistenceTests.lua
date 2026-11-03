@@ -319,6 +319,35 @@ function this.Create(_d)
             h.players[7]={id=7,userId="987"};h.hold=false;h.pending()
             eq(#h.replies,0);eq(h.server.GetOwnProfile(h.players[7]),nil)
         end)
+        -- Personal wallet credit (GDD V4 10.3/10.4): one write per account at a time, each reward id once.
+        test("wallet reward applies once per id and bumps the player version",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local result
+            repo.SavePlayer(actor.userId,{{id="camp:1:reward1",amount=20}},function(r)result=r end)
+            eq(result.status,"Saved");eq(result.record.wallet,20);eq(result.record.version,2);eq(b.updates,1)
+            repo.SavePlayer(actor.userId,{{id="camp:1:reward1",amount=20}},function(r)result=r end)
+            eq(result.status,"Saved");eq(result.record.wallet,20);eq(result.attempts,0);eq(b.updates,1)
+            repo.SavePlayer(actor.userId,{{id="camp:1:reward1",amount=20},{id="camp:1:reward2",amount=15}},function(r)result=r end)
+            eq(result.record.wallet,35);eq(result.record.version,3);eq(b.updates,2)
+            b.repo().OpenOwn(actor,false,function(r)result=r end)
+            eq(result.Player.wallet,35);eq(result.Player.appliedRewardIds["camp:1:reward2"],true);eq(b.data["r/"..keys.Restaurant].version,1)
+        end)
+        test("wallet reward needs a restored player and valid rewards",function()
+            local b=backend();local repo=b.repo();local result
+            repo.SavePlayer(actor.userId,{{id="x",amount=5}},function(r)result=r end);eq(result.reason,"PLAYER_NOT_LOADED")
+            repo.OpenOwn(actor,true,function()end)
+            for _,bad in ipairs({{{id="x",amount=-1}},{{id="x",amount=1.5}},{{id="",amount=1}},{{amount=1}},{5}}) do
+                repo.SavePlayer(actor.userId,bad,function(r)result=r end);eq(result.status,"Error");eq(result.reason,"INVALID_REWARD")
+            end
+            eq(b.updates,0);eq(b.data["p/"..keys.Player].wallet,0)
+        end)
+        test("ledger and wallet writes share one writer per account",function()
+            local b=backend();local repo=b.repo();repo.OpenOwn(actor,true,function()end);local ledger,wallet
+            b.holdUpdate=true;repo.SaveRestaurant(actor.userId,{salesBalance=9},function(r)ledger=r end);eq(ledger,nil)
+            repo.SavePlayer(actor.userId,{{id="w1",amount=3}},function(r)wallet=r end);eq(wallet.reason,"WRITE_IN_PROGRESS")
+            b.holdUpdate=false;b.pendingUpdate();eq(ledger.status,"Saved")
+            repo.SavePlayer(actor.userId,{{id="w1",amount=3}},function(r)wallet=r end);eq(wallet.status,"Saved");eq(wallet.record.wallet,3)
+            eq(b.data["r/"..keys.Restaurant].salesBalance,9);eq(b.data["p/"..keys.Player].version,2)
+        end)
         return report
     end
     return api

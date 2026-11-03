@@ -47,7 +47,7 @@ function this.Create(d)
             if not current() then return end
             local kind=kinds[index]
             if not kind then
-                known[uid]={connectionId=actor.connectionId,record=copy(result.Restaurant)}
+                known[uid]={connectionId=actor.connectionId,record=copy(result.Restaurant),player=copy(result.Player)}
                 finish(result);return
             end
             local function accept(response)
@@ -70,6 +70,38 @@ function this.Create(d)
         loadNext(1)
         return true
     end
+    -- Single-writer update of one validated record (restaurant ledger or personal wallet). base[field]
+    -- is the last confirmed record; one uid has at most one write in flight, whichever kind it is.
+    local function write(uid,base,field,storeName,key,nextRecord,done)
+        local token={connectionId=base.connectionId,elapsed=0,done=done,finished=false,attempt=0}
+        writing[uid]=token
+        local function current() return alive and writing[uid]==token and not token.finished end
+        local function finish(response)
+            token.finished=true;writing[uid]=nil
+            if response.status=="Saved" then
+                if known[uid]==base then base[field]=nextRecord end
+                done({status="Saved",record=copy(nextRecord),attempts=token.attempt})
+            else response.attempts=token.attempt;done(response) end
+        end
+        -- An unconfirmed write (Unknown, including timeout) is resent once after RetrySeconds.
+        -- The same complete record and version are resent, so a write that did land cannot apply twice.
+        function token.fail(response)
+            if response.status~="Unknown" or token.attempt>=2 then finish(response);return end
+            token.retryIn=d.RetrySeconds or 5
+        end
+        function token.send()
+            token.attempt=token.attempt+1;token.elapsed=0
+            local attempt=token.attempt
+            gateway.Update(storeName,key,nextRecord,current,function(response)
+                if not current() then return end
+                -- A late success from the earlier attempt carries the same record, so it completes the write.
+                if response.status=="Saved" then finish(response)
+                elseif attempt==token.attempt and not token.retryIn then token.fail(response) end
+            end)
+        end
+        token.send()
+        return true
+    end
     ---@param uid string Authenticated owner userId with a restored restaurant
     ---@param changes table Optional salesBalance, dayIndex, ledgerMigrated
     ---@param done function
@@ -85,34 +117,31 @@ function this.Create(d)
         nextRecord.version=base.record.version+1
         local ok,reason=records.Validate("Restaurant",uid,nextRecord)
         if not ok then done({status="Error",reason=reason});return false end
-        local token={connectionId=base.connectionId,elapsed=0,done=done,finished=false,attempt=0}
-        writing[uid]=token
-        local function current() return alive and writing[uid]==token and not token.finished end
-        local function finish(response)
-            token.finished=true;writing[uid]=nil
-            if response.status=="Saved" then
-                if known[uid]==base then base.record=nextRecord end
-                done({status="Saved",record=copy(nextRecord),attempts=token.attempt})
-            else response.attempts=token.attempt;done(response) end
+        return write(uid,base,"record",stores.Restaurant,records.Keys(uid).Restaurant,nextRecord,done)
+    end
+    -- Personal wallet credit (GDD V4 10.3/10.4). rewards is a list of {id, amount}; an id already in
+    -- appliedRewardIds is skipped, so a resent batch never pays twice. Nothing new to apply completes at once.
+    ---@param uid string Authenticated owner userId with a restored player record
+    ---@param rewards table List of {id=string, amount=integer}
+    ---@param done function
+    ---@return boolean
+    function api.SavePlayer(uid,rewards,done)
+        local base=known[uid]
+        if not alive or not base or not base.player or type(rewards)~="table" then done({status="Error",reason="PLAYER_NOT_LOADED"});return false end
+        if writing[uid] then done({status="Busy",reason="WRITE_IN_PROGRESS"});return false end
+        local nextRecord=copy(base.player);local changed=false
+        for _,reward in ipairs(rewards) do
+            local amount=type(reward)=="table" and reward.amount
+            if type(reward)~="table" or type(reward.id)~="string" or #reward.id<1 or #reward.id>80 or type(amount)~="number" or amount%1~=0 or amount<0 then
+                done({status="Error",reason="INVALID_REWARD"});return false
+            end
+            if not nextRecord.appliedRewardIds[reward.id] then nextRecord.appliedRewardIds[reward.id]=true;nextRecord.wallet=nextRecord.wallet+amount;changed=true end
         end
-        -- An unconfirmed write (Unknown, including timeout) is resent once after RetrySeconds.
-        -- The same complete record and version are resent, so a write that did land cannot apply twice.
-        function token.fail(response)
-            if response.status~="Unknown" or token.attempt>=2 then finish(response);return end
-            token.retryIn=d.RetrySeconds or 5
-        end
-        function token.send()
-            token.attempt=token.attempt+1;token.elapsed=0
-            local attempt=token.attempt
-            gateway.Update(stores.Restaurant,records.Keys(uid).Restaurant,nextRecord,current,function(response)
-                if not current() then return end
-                -- A late success from the earlier attempt carries the same record, so it completes the write.
-                if response.status=="Saved" then finish(response)
-                elseif attempt==token.attempt and not token.retryIn then token.fail(response) end
-            end)
-        end
-        token.send()
-        return true
+        if not changed then done({status="Saved",record=copy(base.player),attempts=0});return true end
+        nextRecord.version=base.player.version+1
+        local ok,reason=records.Validate("Player",uid,nextRecord)
+        if not ok then done({status="Error",reason=reason});return false end
+        return write(uid,base,"player",stores.Player,records.Keys(uid).Player,nextRecord,done)
     end
     ---@param connectionId integer
     function api.Leave(connectionId)

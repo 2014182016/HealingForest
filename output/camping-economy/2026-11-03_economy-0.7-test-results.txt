@@ -1,0 +1,90 @@
+SHA256 FrameworkSupport 327dd65975d4f663ce4145865fb6757bca2a6567b59914d8b56d0f34ef69a715
+SHA256 StateStore 90c7dad09ff15748e275b94726e792e813542abdd77fa04c8771153caae38626
+SHA256 CommandLedger 078b45f15fe866f9c2b9c44666e3a8a8e9d56e969ac9205ed69f7a5624090064
+SHA256 FoodItem cabb36e876168f421d3991578e1a207a61f3ddcd48b9f37b09b432ed4dba37a8
+SHA256 CookingStation d196257a9880d3c05366e454af8cf813b43934552c6b7abff419ee106907a5e1
+SHA256 Order d09e2c3c546e3779129f0dd45cb2a83fae0c1ef14112142981cd2d2e9f76da82
+SHA256 ServingService 721d6110c1ad2f3b785a22568c8f2f49f81503977a278a7e882b11e87dea7bad
+SHA256 CRCookingRules d236b5f032068641d938da5943101ff9b61fa9bd7f66b42bb7936bff377a20fc
+SHA256 CRCampingSession 91b7e18a76d2c0ac3a6d8d95cc63cce0ade0f8f2b0fb7c269044a5c76c36b92d
+SHA256 CRCampingTests 708cdd41420e9263032f265c8c66b4e264943b50edbc00ec52a9bfb8bbf8f299
+Isolated runtime: Lua 5.3 (tolua.dll)
+Engine stub: __CREATOR__.new only; adapters are test doubles.
+PASS spatula flip guarded and duplicate release does not undo it
+PASS spatula flip rejects wrong work, distance and finished food
+PASS spatula flip survives panel exit and save restore with heat intact
+PASS head cut judges the knife drop once by distance
+PASS each cut judges once, survives reentry and averages into the prep score
+PASS belly swipe is lenient once and a tap on its mark is the alternative
+PASS bones take two tweezer taps, each judged once, then prep ends
+PASS specified 90/80 quality and 46 gold example
+PASS percentage tips per soup serving at 28 gold
+PASS pot boils by itself and an unattended boil-up boils over without a game over
+PASS two quick circles calm each boil-up for full marks in about 13 seconds
+PASS a late reaction lowers its round and a missed round costs only itself
+PASS soup weighted quality stays fractional and rounds only in satisfaction
+PASS grill face score table 60/85 with burnt at 100
+PASS one brush stroke scores the covered marks and a tap or still touch cannot finish the wash
+PASS straight back and forth cannot stir
+PASS small arc reversal cannot stir
+PASS several pointer samples within one server tick still stir
+PASS careless cuts still move on but score low
+PASS new game has no free materials or money
+PASS solo wild harvest splits into nodes summing to three and bag holds twelve
+PASS solo day admits four guests (3 per person + basic T2) even with spare portions
+PASS restore caps node remaining to today's share and takes scene positions
+PASS herb tap takes a mature leaf at once and a young leaf only says not yet
+PASS clam bubble tap, one long sweep reveals, early tap dips without losing progress, pop tap awards
+PASS stationary or jittering clam touch cannot reveal
+PASS a node with stock left resets to a fresh bubble after each clam
+PASS spear resolves at impact and cooldown rejects duplicates
+PASS quantity transfer atomic and duplicate safe
+PASS invalid quantity cannot alter stock
+PASS insufficient ingredients never start cooking
+PASS cooking charges once and restores on reentry
+PASS wrong attempt pointer rejected after reopen
+PASS grilled fish completes through drag plating
+PASS burnt fish cannot leave the grill and must be discarded
+PASS undercooked fish keeps grilling until both faces are ready
+PASS wrong dish is not consumed
+PASS one order cannot pay twice even with new command
+PASS soup three portions consume exactly three clams
+PASS ladle on the line scores full, overfilled bowl scores low
+PASS pour stops itself at the brim
+PASS soup bowl serves an order it was not cooked for, once
+PASS close refuses customers still present
+PASS full day summary and next day retain earnings
+PASS save restore preserves work and prevents old epoch replay
+PASS wrong owner and corrupt save are rejected
+PASS placement rejects sea, lane, furniture, the basic T2 spot and duplicate debit
+PASS out of range and alien user cannot mutate
+PASS real JSON round trip keeps judged cuts and cannot judge a cut twice
+PASS legacy line-tracing prep restores as a fresh three-cut prep without a second charge
+PASS real JSON round trip preserves mature leaf acquisition
+PASS complete mixed-menu day furniture purchase and JSON restart
+PASS discarded unaffordable work lets guests leave without reward
+PASS placement blocks actual lamp stump and fixed chairs
+PASS held fish can be parked, soup started once, and fish retrieved for serving
+PASS parked completed dish survives JSON restore and serves only once
+PASS cannot resume plating with another finished dish in hand
+PASS leaving mid-ladle keeps every portion and allows a fresh ladle
+PASS legacy split pot restores as a full pot ladled per serving
+PASS session snapshot never carries money and restore keeps the ledger copy
+PASS ledger balance rejects negative and fractional values
+PASS emptied node closes the panel and cannot be reused until it regrows
+PASS two-person day keeps the node count and raises each node's share
+PASS legacy one-node save spreads what was left over the split nodes
+PASS harvest stays open at night with what the day left, closed summary blocks it
+PASS wild nodes regrow one per respawn period day or night, up to their share
+PASS soup pot boils outside the panel and the wash cannot be skipped
+PASS full soup flow scores clean wash and calm pot, late reentry costs only that round
+PASS legacy 10-second stir and partial wash restore into the new pot steps
+PASS JSON round trip mid boil-up keeps finished rounds and gives the open round back
+PASS legacy clam sweeps and herb drag state restore into the new tap steps
+PASS basic T1 and T2, bought tables cost 60 then 96 and stop at four
+PASS guests per day follow 3 per person plus extra tables and terraces
+PASS two seats per table and the matching dish serves the right guest
+PASS legacy one-table save gains the basic T2 and a bought T2 keeps its spot
+PASS menu board holds menuSlots dishes and refuses a third registration
+PASS a wild node regrows at most two per day for one player and resets next day
+RESULT 77 passed, 0 failed

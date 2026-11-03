@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1420 1130" width="1420" height="1130" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <!--
+    캠프 · 강변 테라스 · 다리 · 광장 칸 평면 (레벨 원화 스케치 02) v0.4 2026-11-03
+    기준: output/level-design/2026-11-02_art-director_level-concept-brief.md v0.4 M.1~M.5, ①·③·④·⑤·⑨, 2.2 4인 수용
+    칸 2 m = 56 px (1 m = 28 px). 범위 열 B~O × 행 4~20.
+    칸 (i, r) 좌상단 = (60 + 56(i − 1), 80 + 56(20 − r)), B = 1. 월드: X = 28x + 564, Y = 528 − 28z
+    단: 0단 해변 (진함) / 1단 캠프·광장 / 2단 집 언덕·숲 언덕 (밝음). 절벽 = 굵은 선 + 남·동쪽 그림자.
+    선 규칙: 실선 = 1일차부터, 점선 = 해금 전·구매·조건부. *표 = [가설]·[제안]
+  -->
+  <defs>
+    <clipPath id="map"><rect x="60" y="80" width="784" height="952"/></clipPath>
+    <pattern id="grid" x="60" y="80" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56,0 L0,0 L0,56" fill="none" stroke="#3B2F1E" stroke-width="0.7" opacity="0.17"/>
+    </pattern>
+    <linearGradient id="slopeN" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8FBF6A"/><stop offset="1" stop-color="#BEE09A"/></linearGradient>
+    <linearGradient id="slopeS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A9E4F"/><stop offset="1" stop-color="#8CC06A"/></linearGradient>
+    <linearGradient id="slopeE" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FBF6A"/><stop offset="1" stop-color="#D4BE84"/></linearGradient>
+    <marker id="aUp" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#FBF7EC" stroke="#3B2F1E"/></marker>
+    <marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#B0452B"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#D2547A"/></marker>
+    <marker id="aS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1F4E8C"/></marker>
+    <g id="lantern"><circle cx="0" cy="0" r="11" fill="#F4C95D" opacity="0.35"/><circle cx="0" cy="0" r="6" fill="#F4C95D" stroke="#8A6A1C" stroke-width="1.5"/><circle cx="0" cy="0" r="2" fill="#8A6A1C"/></g>
+    <g id="lanternL"><circle cx="0" cy="0" r="6" fill="#FBF7EC" stroke="#8A6A1C" stroke-width="1.5" stroke-dasharray="3 2"/></g>
+    <g id="stump"><circle cx="0" cy="0" r="17" fill="#8C6A3E" stroke="#5A3E24" stroke-width="1.4"/><circle cx="0" cy="0" r="10" fill="none" stroke="#5A3E24" opacity="0.7"/><circle cx="0" cy="0" r="4" fill="#7FA05A"/></g>
+    <g id="stumpL"><circle cx="0" cy="0" r="17" fill="none" stroke="#5A3E24" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="4" fill="#7FA05A" opacity="0.6"/></g>
+    <g id="tree"><circle cx="0" cy="0" r="22" fill="#4F8A3C" stroke="#33612A" stroke-width="1.4"/><circle cx="-7" cy="-6" r="8" fill="#6FA350" opacity="0.8"/></g>
+    <g id="treeH"><circle cx="0" cy="0" r="16" fill="#76AE55" stroke="#4F8A3C"/><circle cx="-5" cy="-5" r="6" fill="#9CCB78"/></g>
+    <g id="bush"><circle cx="-9" cy="4" r="9" fill="#6E9A5A" stroke="#4E7240"/><circle cx="9" cy="5" r="9" fill="#6E9A5A" stroke="#4E7240"/><circle cx="0" cy="-7" r="9" fill="#7AA866" stroke="#4E7240"/></g>
+    <g id="herb"><circle cx="0" cy="0" r="15" fill="#3F8F3F" stroke="#2A6A2A" stroke-width="1.4"/><path d="M0,8 L0,-10 M0,-2 L-7,-8 M0,-2 L7,-8" stroke="#CFEFB0" stroke-width="2" fill="none"/></g>
+    <g id="clam"><path d="M-12,5 a12,12 0 0 1 24,0 Z" fill="#F2E2C4" stroke="#B0452B" stroke-width="2"/><line x1="0" y1="5" x2="0" y2="-6" stroke="#B0452B"/></g>
+    <g id="chair"><circle cx="0" cy="0" r="8" fill="#A77B4B" stroke="#5A3E24"/></g>
+    <g id="chairL"><circle cx="0" cy="0" r="8" fill="none" stroke="#5A3E24" stroke-dasharray="3 2"/></g>
+    <g id="task"><rect x="-13" y="-7" width="26" height="14" rx="7" fill="#2E7D32"/></g>
+    <style>
+      .lb { font-size: 12px; fill: #3B2F1E; paint-order: stroke; stroke: #FBF7EC; stroke-width: 3px; stroke-linejoin: round; }
+      .lbs { font-size: 10.5px; fill: #3B2F1E; paint-order: stroke; stroke: #FBF7EC; stroke-width: 3px; stroke-linejoin: round; }
+      .in { font-size: 9.5px; font-weight: bold; fill: #3B2F1E; paint-order: stroke; stroke: #FBF7EC; stroke-width: 2.5px; stroke-linejoin: round; }
+      .cc { font-size: 9.5px; font-weight: bold; fill: #1F4E8C; paint-order: stroke; stroke: #FBF7EC; stroke-width: 2.5px; stroke-linejoin: round; }
+      .zn { font-size: 13px; font-weight: bold; fill: #2F2416; paint-order: stroke; stroke: #FBF7EC; stroke-width: 3.5px; stroke-linejoin: round; }
+      .tier { font-size: 10px; font-weight: bold; fill: #FBF7EC; }
+      .tick { font-size: 12px; font-weight: bold; fill: #6B5A44; }
+      .tk { font-size: 8.5px; font-weight: bold; fill: #FFFFFF; }
+      .two { font-size: 10px; font-weight: bold; fill: #1F4E8C; paint-order: stroke; stroke: #FBF7EC; stroke-width: 3px; }
+      .bg { fill: #B0452B; }
+      .bt { font-size: 9px; font-weight: bold; fill: #FFFFFF; }
+      .leg { font-size: 10.5px; fill: #3B2F1E; }
+      .legh { font-size: 12.5px; font-weight: bold; fill: #3B2F1E; }
+      .note { font-size: 10px; fill: #4A4034; }
+    </style>
+  </defs>
+
+  <rect width="1420" height="1130" fill="#FBF7EC"/>
+  <text x="60" y="30" font-size="20" font-weight="bold" fill="#3B2F1E">캠프 · 강변 테라스 · 다리 · 광장 칸 평면 — 레벨 원화 스케치 02</text>
+  <text x="60" y="50" font-size="11.5" fill="#5A4A38">v0.4 · 2026-11-03 · 기준: 원화 브리프 v0.4 마스터 격자 레이아웃 M.4·M.5, 2.2 4인 수용 · 칸 2 m = 56 px · 범위 B~O열 × 4~20행 · 실선 = 1일차부터, 점선 = 해금 전·구매·조건부 · *표 = [가설]·[제안]</text>
+
+  <g class="tick" text-anchor="middle">
+    <text x="88" y="72">B</text><text x="144" y="72">C</text><text x="200" y="72">D</text><text x="256" y="72">E</text><text x="312" y="72">F</text><text x="368" y="72">G</text><text x="424" y="72">H</text><text x="480" y="72">I</text><text x="536" y="72">J</text><text x="592" y="72">K</text><text x="648" y="72">L</text><text x="704" y="72">M</text><text x="760" y="72">N</text><text x="816" y="72">O</text>
+    <text x="88" y="1048">B</text><text x="144" y="1048">C</text><text x="200" y="1048">D</text><text x="256" y="1048">E</text><text x="312" y="1048">F</text><text x="368" y="1048">G</text><text x="424" y="1048">H</text><text x="480" y="1048">I</text><text x="536" y="1048">J</text><text x="592" y="1048">K</text><text x="648" y="1048">L</text><text x="704" y="1048">M</text><text x="760" y="1048">N</text><text x="816" y="1048">O</text>
+  </g>
+  <g class="tick" text-anchor="end">
+    <text x="54" y="112">20</text><text x="54" y="168">19</text><text x="54" y="224">18</text><text x="54" y="280">17</text><text x="54" y="336">16</text><text x="54" y="392">15</text><text x="54" y="448">14</text><text x="54" y="504">13</text><text x="54" y="560">12</text><text x="54" y="616">11</text><text x="54" y="672">10</text><text x="54" y="728">9</text><text x="54" y="784">8</text><text x="54" y="840">7</text><text x="54" y="896">6</text><text x="54" y="952">5</text><text x="54" y="1008">4</text>
+  </g>
+
+  <!-- ===================== 맵 ===================== -->
+  <g clip-path="url(#map)">
+    <!-- 1단 바탕 -->
+    <rect x="60" y="80" width="784" height="952" fill="#8FBF6A"/>
+    <!-- 2단 집 언덕 20행 -->
+    <rect x="60" y="80" width="784" height="56" fill="#BEE09A"/>
+    <!-- 0단 해변 N4~O18 -->
+    <rect x="732" y="192" width="112" height="840" fill="#D4BE84"/>
+    <!-- 1단 숲 바닥 B11~B19 · 2단 숲 언덕 B4~B10, C4 -->
+    <rect x="60" y="136" width="56" height="504" fill="#6A9E4F"/>
+    <polygon points="60,640 116,640 116,976 172,976 172,1032 60,1032" fill="#8CC06A"/>
+    <!-- 물: 연못 C5~D6 · 강 D7~M7 · 하구 N7~O7 -->
+    <rect x="116" y="864" width="112" height="112" rx="20" fill="#6DBFD3" stroke="#3F8FA8" stroke-width="1.5"/>
+    <rect x="172" y="808" width="560" height="56" fill="#6DBFD3"/>
+    <rect x="732" y="808" width="112" height="56" fill="#93CFDA"/>
+    <rect x="172" y="808" width="560" height="8" fill="#2E5F70" opacity="0.35"/>
+    <g stroke="#3F8FA8" stroke-width="2"><line x1="172" y1="808" x2="732" y2="808"/><line x1="228" y1="864" x2="732" y2="864"/></g>
+    <g stroke="#FBF7EC" stroke-width="1.5" fill="none" opacity="0.8"><path d="M190,840 l20,0 M300,834 l20,0 M470,842 l20,0 M640,834 l20,0"/><path d="M724,816 l10,8 l-10,8 l10,8 l-10,8 l10,8" stroke="#FFFFFF" stroke-width="2"/></g>
+    <ellipse cx="800" cy="850" rx="20" ry="6" fill="#E2D2A0"/>
+    <!-- 폭포 B5~B6 동쪽 면 -->
+    <rect x="106" y="868" width="16" height="104" fill="#E9F7FA" stroke="#9AD3E0"/>
+    <g stroke="#9AD3E0" stroke-width="1.4"><line x1="111" y1="870" x2="111" y2="970"/><line x1="117" y1="870" x2="117" y2="970"/></g>
+    <circle cx="140" cy="920" r="12" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+
+    <rect x="60" y="80" width="784" height="952" fill="url(#grid)"/>
+
+    <!-- 길 -->
+    <g fill="#D9BE8C">
+      <rect x="116" y="80" width="728" height="56" fill="#D8C79A"/>
+      <rect x="60" y="472" width="56" height="56"/>
+    </g>
+    <!-- 비탈 R1 J19~K20 · R2 N13~O14 · R3 B9~B10 -->
+    <rect x="508" y="80" width="112" height="112" fill="url(#slopeN)"/>
+    <rect x="732" y="416" width="112" height="112" fill="url(#slopeE)"/>
+    <rect x="60" y="640" width="56" height="112" fill="url(#slopeS)"/>
+    <g stroke="#3B2F1E" stroke-width="0.8" opacity="0.35">
+      <line x1="508" y1="108" x2="620" y2="108"/><line x1="508" y1="136" x2="620" y2="136"/><line x1="508" y1="164" x2="620" y2="164"/>
+      <line x1="760" y1="416" x2="760" y2="528"/><line x1="788" y1="416" x2="788" y2="528"/><line x1="816" y1="416" x2="816" y2="528"/>
+      <line x1="60" y1="668" x2="116" y2="668"/><line x1="60" y1="696" x2="116" y2="696"/><line x1="60" y1="724" x2="116" y2="724"/>
+    </g>
+    <line x1="564" y1="182" x2="564" y2="96" stroke="#3B2F1E" stroke-width="2.4" marker-end="url(#aUp)"/>
+    <line x1="830" y1="472" x2="746" y2="472" stroke="#3B2F1E" stroke-width="2.4" marker-end="url(#aUp)"/>
+    <line x1="88" y1="650" x2="88" y2="742" stroke="#3B2F1E" stroke-width="2.4" marker-end="url(#aUp)"/>
+
+    <!-- 절벽 + 그림자 -->
+    <g fill="#2F2416" opacity="0.28">
+      <rect x="60" y="136" width="448" height="10"/><rect x="620" y="136" width="224" height="10"/>
+      <rect x="732" y="192" width="112" height="10"/>
+      <rect x="732" y="192" width="10" height="224"/><rect x="732" y="528" width="10" height="280"/><rect x="732" y="864" width="10" height="168"/>
+      <rect x="116" y="752" width="10" height="112"/><rect x="172" y="976" width="10" height="56"/>
+    </g>
+    <g stroke="#3B2F1E" stroke-width="3.5" stroke-linecap="round" fill="none">
+      <path d="M60,136 L508,136 M620,136 L844,136"/>
+      <path d="M732,192 L844,192"/>
+      <path d="M732,192 L732,416 M732,528 L732,808 M732,864 L732,1032"/>
+      <path d="M116,752 L116,976 L172,976 L172,1032"/>
+    </g>
+    <g stroke="#3B2F1E" stroke-width="1.5" stroke-dasharray="3 2" fill="none"><path d="M116,640 L116,752"/><path d="M620,80 L620,192 M508,80 L508,192"/></g>
+
+    <!-- 손님 길 (D9): F6~J6 → E6·K6 → BR1·BR3 → E8~E9·K8~K9 → E10·K10 -->
+    <g fill="#D9BE8C" fill-opacity="0.45" stroke="#B0905A" stroke-dasharray="5 4">
+      <rect x="228" y="864" width="56" height="56"/><rect x="564" y="864" width="56" height="56"/>
+      <rect x="228" y="696" width="56" height="112"/><rect x="564" y="696" width="56" height="112"/>
+    </g>
+
+    <!-- ① 캠프 C10~M18 -->
+    <rect x="116" y="192" width="616" height="504" rx="56" fill="#EED48E"/>
+    <rect x="172" y="248" width="504" height="392" fill="#C9A777"/>
+    <g fill="#D9BE8C">
+      <rect x="172" y="472" width="504" height="56"/>
+      <rect x="396" y="472" width="56" height="224"/>
+      <rect x="116" y="472" width="56" height="56"/>
+      <rect x="676" y="416" width="56" height="112"/>
+      <rect x="508" y="192" width="112" height="56"/>
+    </g>
+    <g fill="#D9BE8C" fill-opacity="0.5" stroke="#B0905A" stroke-dasharray="5 3"><rect x="228" y="640" width="56" height="56"/><rect x="564" y="640" width="56" height="56"/></g>
+    <rect x="116" y="192" width="616" height="504" rx="56" fill="none" stroke="#6B4F2A" stroke-width="2" stroke-dasharray="10 6"/>
+
+    <!-- ③ 강가 테라스 F8~J9 (D9) -->
+    <rect x="284" y="696" width="280" height="112" fill="#E3C79A" stroke="#8B5E3C" stroke-width="2" stroke-dasharray="7 4"/>
+    <rect x="396" y="696" width="56" height="112" fill="#EFD9B2"/>
+    <rect x="300" y="708" width="80" height="32" rx="5" fill="#B5D98F" stroke="#6B4F2A" stroke-dasharray="4 3"/>
+    <rect x="468" y="708" width="80" height="32" rx="5" fill="#B5D98F" stroke="#6B4F2A" stroke-dasharray="4 3"/>
+    <g fill="#E9E1D0" stroke="#6B4F2A" stroke-dasharray="3 2"><circle cx="312" cy="780" r="12"/><circle cx="536" cy="780" r="12"/></g>
+    <line x1="284" y1="696" x2="284" y2="808" stroke="#6B4F2A" stroke-width="5" stroke-dasharray="9 4"/>
+    <line x1="564" y1="696" x2="564" y2="808" stroke="#6B4F2A" stroke-width="5" stroke-dasharray="9 4"/>
+    <use xlink:href="#lanternL" x="284" y="808"/><use xlink:href="#lanternL" x="564" y="808"/>
+
+    <!-- 다리 BR1 E7 · BR2 H7 · BR3 K7 -->
+    <g fill="#B8875A" stroke="#6B4F2A" stroke-width="1.4"><rect x="231" y="804" width="50" height="64"/><rect x="399" y="804" width="50" height="64"/><rect x="567" y="804" width="50" height="64"/></g>
+    <g stroke="#6B4F2A"><line x1="231" y1="820" x2="281" y2="820"/><line x1="231" y1="836" x2="281" y2="836"/><line x1="231" y1="852" x2="281" y2="852"/><line x1="399" y1="820" x2="449" y2="820"/><line x1="399" y1="836" x2="449" y2="836"/><line x1="399" y1="852" x2="449" y2="852"/><line x1="567" y1="820" x2="617" y2="820"/><line x1="567" y1="836" x2="617" y2="836"/><line x1="567" y1="852" x2="617" y2="852"/></g>
+    <g fill="#5A3E24"><circle cx="228" cy="808" r="3"/><circle cx="284" cy="808" r="3"/><circle cx="228" cy="864" r="3"/><circle cx="284" cy="864" r="3"/><circle cx="396" cy="808" r="3"/><circle cx="452" cy="808" r="3"/><circle cx="396" cy="864" r="3"/><circle cx="452" cy="864" r="3"/><circle cx="564" cy="808" r="3"/><circle cx="620" cy="808" r="3"/><circle cx="564" cy="864" r="3"/><circle cx="620" cy="864" r="3"/></g>
+
+    <!-- ⑤ 광장 F4~J6 -->
+    <rect x="284" y="864" width="280" height="168" rx="18" fill="#A6CF84" stroke="#5E8F45" stroke-width="1.5"/>
+    <rect x="396" y="864" width="56" height="168" fill="#D9BE8C"/>
+    <rect x="284" y="864" width="280" height="56" fill="#D9BE8C" fill-opacity="0.45"/>
+    <g fill="#8B5E3C"><rect x="296" y="940" width="32" height="16" rx="3"/><rect x="520" y="940" width="32" height="16" rx="3"/></g>
+    <g fill="none" stroke="#8B5E3C" stroke-dasharray="3 2"><rect x="348" y="928" width="40" height="40"/><rect x="460" y="928" width="40" height="40"/><rect x="292" y="984" width="40" height="40"/><rect x="516" y="984" width="40" height="40"/></g>
+    <rect x="464" y="988" width="32" height="28" rx="3" fill="#8B5E3C" stroke="#4E3420"/><rect x="469" y="993" width="9" height="11" fill="#FBF7EC"/><rect x="482" y="993" width="9" height="11" fill="#FBF7EC"/>
+    <line x1="368" y1="1020" x2="368" y2="990" stroke="#5A3E24" stroke-width="2.5"/>
+
+    <!-- 모닥불 둘레 G14~I16: 8칸 비움, 좌석 4(대각) -->
+    <rect x="340" y="304" width="168" height="168" fill="#E2C995" opacity="0.7"/>
+    <rect x="340" y="304" width="168" height="168" fill="none" stroke="#C99A1E" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <circle cx="424" cy="388" r="22" fill="#B9AFA0" stroke="#7F776B" stroke-width="2" stroke-dasharray="3 4"/>
+    <circle cx="424" cy="388" r="14" fill="#F08A2B" stroke="#B34E12" stroke-width="1.4"/><circle cx="424" cy="388" r="6" fill="#F4C95D"/>
+    <use xlink:href="#stump" x="368" y="444"/><use xlink:href="#stump" x="368" y="332"/>
+    <use xlink:href="#stumpL" x="480" y="444"/><use xlink:href="#stumpL" x="480" y="332"/>
+    <g fill="none" stroke="#C99A1E" stroke-width="1.2" stroke-dasharray="2 2"><circle cx="368" cy="388" r="9"/><circle cx="480" cy="388" r="9"/><circle cx="424" cy="444" r="9"/><circle cx="424" cy="332" r="9"/></g>
+
+    <!-- 동쪽 조리 줄 J15 석쇠 · K15 솥 · L15 손질대 (남·북 양쪽 작업) -->
+    <rect x="514" y="366" width="44" height="44" rx="4" fill="#6A6A6A" stroke="#2E2E2E" stroke-width="1.4"/>
+    <g stroke="#2E2E2E"><line x1="524" y1="366" x2="524" y2="410"/><line x1="536" y1="366" x2="536" y2="410"/><line x1="548" y1="366" x2="548" y2="410"/></g>
+    <circle cx="592" cy="388" r="19" fill="#3A3A3A" stroke="#1E1E1E" stroke-width="1.5"/>
+    <rect x="626" y="368" width="44" height="40" rx="3" fill="#A77B4B" stroke="#6B4F2A" stroke-width="1.4"/>
+    <g fill="#1F4E8C" opacity="0.85">
+      <polygon points="536,424 530,434 542,434"/><polygon points="536,352 530,342 542,342"/>
+      <polygon points="592,424 586,434 598,434"/><polygon points="592,352 586,342 598,342"/>
+      <polygon points="648,424 642,434 654,434"/><polygon points="684,388 694,382 694,394"/>
+    </g>
+    <!-- 4인 확장 칸 KX1 J17 · KX2 M16 -->
+    <rect x="514" y="254" width="44" height="44" rx="4" fill="none" stroke="#6B4F2A" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <rect x="682" y="310" width="44" height="44" rx="4" fill="none" stroke="#6B4F2A" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <!-- 전달대 I13 -->
+    <rect x="460" y="482" width="40" height="36" rx="3" fill="#D9B98A" stroke="#6B4F2A" stroke-width="1.4"/>
+    <!-- 재료함 K17 · 저장고 L17·L16 -->
+    <rect x="572" y="256" width="40" height="40" rx="3" fill="#A77B4B" stroke="#6B4F2A" stroke-width="1.4"/>
+    <rect x="628" y="256" width="40" height="40" rx="3" fill="none" stroke="#6B4F2A" stroke-dasharray="4 3"/>
+    <rect x="628" y="312" width="40" height="40" rx="3" fill="none" stroke="#6B4F2A" stroke-dasharray="4 3"/>
+    <!-- 메뉴판 M12 -->
+    <rect x="690" y="544" width="28" height="12" fill="#3E4A3A" stroke="#2E1F10"/>
+    <!-- 식당 텐트 H18~I19 -->
+    <rect x="400" y="140" width="104" height="104" rx="6" fill="#4E8A5A" stroke="#2F5E3B" stroke-width="1.5"/>
+    <line x1="452" y1="140" x2="452" y2="244" stroke="#2F5E3B" stroke-width="2"/><polygon points="438,244 466,244 452,224" fill="#2F5E3B"/>
+    <!-- 꽃밭 F18~G18 · 장식 D1·D2·D3·D4 -->
+    <rect x="290" y="198" width="100" height="44" rx="6" fill="#F2B8C6" stroke="#C06A80"/>
+    <g fill="#E9E1D0" stroke="#6B4F2A" stroke-dasharray="3 2"><circle cx="312" cy="276" r="13"/><circle cx="368" cy="276" r="13"/><circle cx="368" cy="612" r="13"/><circle cx="480" cy="612" r="13"/></g>
+    <!-- 홀 12행: T4 D12~E12 · T1 F12~G12 · T2 I12~J12 · T3 K12~L12 -->
+    <rect x="304" y="540" width="72" height="32" rx="5" fill="#C98B4E" stroke="#6B4F2A"/><use xlink:href="#chair" x="294" y="556"/><use xlink:href="#chair" x="386" y="556"/>
+    <rect x="472" y="540" width="72" height="32" rx="5" fill="#C98B4E" stroke="#6B4F2A"/><use xlink:href="#chair" x="462" y="556"/><use xlink:href="#chair" x="554" y="556"/>
+    <rect x="584" y="540" width="72" height="32" rx="5" fill="#B5D98F" stroke="#6B4F2A" stroke-dasharray="4 3"/><use xlink:href="#chairL" x="574" y="556"/><use xlink:href="#chairL" x="666" y="556"/>
+    <rect x="192" y="540" width="72" height="32" rx="5" fill="#B5D98F" stroke="#6B4F2A" stroke-dasharray="4 3"/><use xlink:href="#chairL" x="182" y="556"/><use xlink:href="#chairL" x="274" y="556"/>
+    <!-- 텃밭 C14~D17 · 물뿌리개 D18 -->
+    <rect x="121" y="253" width="102" height="214" rx="4" fill="#A9825A" stroke="#6B4F2A" stroke-width="4" stroke-dasharray="12 4"/>
+    <g stroke="#7A5A36" stroke-width="13" stroke-linecap="round"><line x1="134" y1="444" x2="210" y2="444"/><line x1="134" y1="388" x2="210" y2="388"/><line x1="134" y1="332" x2="210" y2="332" opacity="0.45"/><line x1="134" y1="276" x2="210" y2="276" opacity="0.45"/></g>
+    <rect x="188" y="222" width="24" height="22" rx="3" fill="none" stroke="#2E6F8C" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <!-- 서쪽: 허브 D11 · 장작 C10 · 덤불 C18 · B16~B17 · 큰 나무 B14 · 숲 허브 C9 · B19 -->
+    <use xlink:href="#herb" x="200" y="612"/>
+    <g fill="#9C6B3D" stroke="#5A3E24"><rect x="126" y="656" width="36" height="8" rx="4"/><rect x="126" y="666" width="36" height="8" rx="4"/><rect x="132" y="647" width="24" height="8" rx="4"/></g>
+    <use xlink:href="#bush" x="144" y="220"/><use xlink:href="#bush" x="88" y="290"/><use xlink:href="#bush" x="88" y="322"/>
+    <use xlink:href="#tree" x="88" y="444"/>
+    <use xlink:href="#herb" x="144" y="724"/><use xlink:href="#herb" x="88" y="164"/>
+    <use xlink:href="#treeH" x="80" y="860"/><use xlink:href="#treeH" x="90" y="1000"/><use xlink:href="#treeH" x="144" y="1006"/>
+    <!-- 해변: 조개밭 O15 · O10, 바위 N9, 모래 구멍 O12 -->
+    <use xlink:href="#clam" x="816" y="392"/><use xlink:href="#clam" x="816" y="672"/>
+    <polygon points="748,712 766,710 774,724 766,738 750,738 744,726" fill="#9CA3A8" stroke="#5F6468" stroke-width="1.4"/>
+    <circle cx="816" cy="556" r="8" fill="#B79E66" stroke="#7A6538"/><path d="M816,552 L816,540 M811,544 L816,539 L821,544" stroke="#2E7FA8" stroke-width="1.6" fill="none"/>
+
+    <!-- 랜턴 L1~L6 (꼭짓점) -->
+    <use xlink:href="#lantern" x="340" y="696"/><use xlink:href="#lantern" x="508" y="696"/>
+    <use xlink:href="#lantern" x="732" y="584"/><use xlink:href="#lantern" x="732" y="360"/>
+    <use xlink:href="#lantern" x="116" y="584"/><use xlink:href="#lantern" x="228" y="192"/>
+
+    <!-- 서빙 동선: 전달대 I13 서빙 쪽 H13 → 통로 H열 → 테라스 H8~H9 → 다리 H7 → 광장 H6 -->
+    <polyline points="452,500 424,500 424,890" fill="none" stroke="#B0452B" stroke-width="2.6" stroke-dasharray="9 4" marker-end="url(#aR)"/>
+    <line x1="424" y1="520" x2="340" y2="540" stroke="#B0452B" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aR)"/>
+    <line x1="430" y1="520" x2="500" y2="540" stroke="#B0452B" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aR)"/>
+    <!-- 손님 입장 (9일~): 광장 → 다리 BR1·BR3 → 옆길 -->
+    <polyline points="380,892 256,892 256,660" fill="none" stroke="#D2547A" stroke-width="2.2" stroke-dasharray="3 3" marker-end="url(#aG)"/>
+    <polyline points="468,892 592,892 592,660" fill="none" stroke="#D2547A" stroke-width="2.2" stroke-dasharray="3 3" marker-end="url(#aG)"/>
+
+    <!-- 4인 동시 작업 위치 예시 -->
+    <g stroke="#FBF7EC" stroke-width="2.4">
+      <circle cx="536" cy="444" r="11" fill="#E4572E"/><circle cx="592" cy="332" r="11" fill="#2E86DE"/>
+      <circle cx="704" cy="388" r="11" fill="#E0A800"/><circle cx="424" cy="500" r="11" fill="#8E44AD"/>
+    </g>
+    <g font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><text x="536" y="448">1</text><text x="592" y="336">2</text><text x="704" y="392">3</text><text x="424" y="504">4</text></g>
+
+    <!-- 먼저 끝난 사람의 작은 할 일 -->
+    <g>
+      <use xlink:href="#task" x="256" y="360"/><text x="256" y="363" class="tk" text-anchor="middle">물주기</text>
+      <use xlink:href="#task" x="144" y="690"/><text x="144" y="693" class="tk" text-anchor="middle">장작</text>
+      <use xlink:href="#task" x="340" y="252"/><text x="340" y="255" class="tk" text-anchor="middle">꽃</text>
+      <use xlink:href="#task" x="424" y="362"/><text x="424" y="365" class="tk" text-anchor="middle">장작</text>
+    </g>
+
+    <!-- 2칸 통로 표시 -->
+    <g stroke="#1F4E8C" stroke-width="2" fill="none">
+      <path d="M688,418 l-6,0 l0,108 l6,0"/><path d="M510,204 l0,-6 l108,0 l0,6"/>
+    </g>
+    <text x="704" y="410" class="two" text-anchor="middle">2칸</text>
+
+    <!-- 단 라벨 -->
+    <rect x="66" y="88" width="64" height="16" rx="3" fill="#7FA05A"/><text x="98" y="100" class="tier" text-anchor="middle">2단 +1.5</text>
+    <rect x="776" y="1010" width="64" height="16" rx="3" fill="#A88A50"/><text x="808" y="1022" class="tier" text-anchor="middle">0단 −1.5</text>
+    <rect x="640" y="1010" width="64" height="16" rx="3" fill="#5E8F45"/><text x="672" y="1022" class="tier" text-anchor="middle">1단 0</text>
+    <rect x="66" y="1010" width="64" height="16" rx="3" fill="#7FA05A"/><text x="98" y="1022" class="tier" text-anchor="middle">2단 +1.5</text>
+
+    <!-- ===== 라벨 ===== -->
+    <text x="300" y="122" class="lbs">언덕 산책길 C20~P20 (2단, 절벽 위) · 주인 집터 H21~I22는 이 위 ↑</text>
+    <text x="564" y="150" class="cc" text-anchor="middle">R1 비탈 J19~K20 (2칸)</text>
+    <text x="452" y="160" class="in" text-anchor="middle" fill="#FBF7EC" stroke="#2F5E3B">식당 텐트</text>
+    <text x="452" y="174" class="cc" text-anchor="middle" fill="#FBF7EC" stroke="#2F5E3B">H18~I19</text>
+    <text x="564" y="224" class="cc" text-anchor="middle">북쪽 출구 J18~K18 (2칸)</text>
+    <text x="96" y="186" class="cc">F2 B19</text>
+    <text x="312" y="226" class="in" text-anchor="middle">꽃밭 F18~G18</text>
+    <text x="312" y="280" class="in" text-anchor="middle">D1</text><text x="368" y="280" class="in" text-anchor="middle">D2</text>
+    <text x="368" y="616" class="in" text-anchor="middle">D3</text><text x="480" y="616" class="in" text-anchor="middle">D4</text>
+    <text x="536" y="314" class="cc" text-anchor="middle">KX1 J17</text>
+    <text x="704" y="306" class="cc" text-anchor="middle">KX2 M16</text>
+    <text x="592" y="250" class="cc" text-anchor="middle">재료함 K17</text>
+    <text x="648" y="280" class="in" text-anchor="middle">저장</text><text x="648" y="336" class="in" text-anchor="middle">저장</text>
+    <text x="678" y="250" class="cc">L17·L16</text>
+    <text x="536" y="400" class="tk" text-anchor="middle">석쇠</text>
+    <text x="592" y="392" class="tk" text-anchor="middle">솥</text>
+    <text x="648" y="392" class="in" text-anchor="middle">손질</text>
+    <text x="592" y="470" class="cc" text-anchor="middle">J15 · K15 · L15 조리 줄 (남·북 양쪽 작업)</text>
+    <text x="424" y="420" class="cc" text-anchor="middle">모닥불 H15</text>
+    <text x="368" y="474" class="cc" text-anchor="middle">G14</text><text x="368" y="368" class="cc" text-anchor="middle">G16</text>
+    <text x="480" y="474" class="cc" text-anchor="middle">I14*</text><text x="480" y="368" class="cc" text-anchor="middle">I16*</text>
+    <text x="340" y="298" class="cc">⑨ 둘레 8칸 비움 · 좌석 4 (대각)</text>
+    <text x="480" y="530" class="cc" text-anchor="middle">전달대 I13</text>
+    <text x="704" y="572" class="cc" text-anchor="middle">메뉴판 M12</text>
+    <text x="704" y="496" class="cc" text-anchor="middle">동쪽 출구</text>
+    <text x="704" y="508" class="cc" text-anchor="middle">M13~M14</text>
+    <text x="144" y="504" class="cc" text-anchor="middle">서 C13</text>
+    <text x="284" y="490" class="cc" text-anchor="middle">시작 칸 D13~G13 (4인)</text>
+    <text x="536" y="490" class="cc" text-anchor="middle">레인 D13~L13</text>
+    <text x="340" y="560" class="in" text-anchor="middle">T1</text><text x="508" y="560" class="in" text-anchor="middle">T2</text>
+    <text x="620" y="560" class="in" text-anchor="middle">T3</text><text x="228" y="560" class="in" text-anchor="middle">T4</text>
+    <text x="340" y="590" class="cc" text-anchor="middle">F12~G12</text><text x="508" y="590" class="cc" text-anchor="middle">I12~J12</text>
+    <text x="620" y="590" class="cc" text-anchor="middle">K12~L12</text><text x="228" y="590" class="cc" text-anchor="middle">D12~E12</text>
+    <text x="172" y="300" class="in" text-anchor="middle">G4 C17~D17</text>
+    <text x="172" y="356" class="in" text-anchor="middle">G3 C16~D16</text>
+    <text x="172" y="412" class="in" text-anchor="middle">G2 C15~D15</text>
+    <text x="172" y="468" class="in" text-anchor="middle">G1 C14~D14</text>
+    <text x="172" y="264" class="zn" text-anchor="middle" font-size="11.5">② 텃밭</text>
+    <text x="200" y="640" class="cc" text-anchor="middle">허브 D11</text>
+    <text x="88" y="476" class="cc" text-anchor="middle">B14</text>
+    <text x="162" y="752" class="cc">숲 허브 C9</text>
+    <text x="300" y="690" class="cc" text-anchor="end">L1</text><text x="520" y="690" class="cc">L2</text>
+    <text x="722" y="600" class="cc" text-anchor="end">L3</text><text x="722" y="354" class="cc" text-anchor="end">L4</text>
+    <text x="126" y="600" class="cc">L5</text><text x="238" y="186" class="cc">L6</text>
+    <text x="424" y="660" class="cc" text-anchor="middle">남 H10</text>
+    <text x="256" y="660" class="cc" text-anchor="middle">E10</text><text x="592" y="652" class="cc" text-anchor="middle">K10</text>
+    <text x="340" y="728" class="in" text-anchor="middle">TR1 F9~G9</text><text x="508" y="728" class="in" text-anchor="middle">TR2 I9~J9</text>
+    <text x="312" y="784" class="in" text-anchor="middle">TD1</text><text x="536" y="784" class="in" text-anchor="middle">TD2</text>
+    <text x="424" y="770" class="cc" text-anchor="middle">통로 H8~H9</text>
+    <text x="294" y="826" class="cc">TL1</text><text x="554" y="826" class="cc" text-anchor="end">TL2</text>
+    <text x="256" y="884" class="cc" text-anchor="middle">BR1 E7</text>
+    <text x="474" y="826" class="cc">BR2 H7</text>
+    <text x="592" y="884" class="cc" text-anchor="middle">BR3 K7</text>
+    <text x="180" y="828" class="zn" font-size="11.5">④ 강 D7~M7</text>
+    <text x="738" y="804" class="cc">여울 → 하구 N7</text>
+    <text x="130" y="996" class="lbs">폭포 B5~B6 → 연못 C5~D6</text>
+    <text x="256" y="950" class="cc" text-anchor="middle">E5</text>
+    <text x="300" y="912" class="zn" font-size="11.5">⑤ 광장 F4~J6</text>
+    <text x="312" y="968" class="cc" text-anchor="middle">벤치 F5</text><text x="536" y="968" class="cc" text-anchor="middle">벤치 J5</text>
+    <text x="368" y="924" class="cc" text-anchor="middle">좌판 G5</text><text x="480" y="924" class="cc" text-anchor="middle">너구리 I5</text>
+    <text x="368" y="1028" class="cc" text-anchor="middle">깃대 G4</text><text x="480" y="1028" class="cc" text-anchor="middle">게시판 I4</text>
+    <text x="816" y="414" class="cc" text-anchor="middle">CLAM2</text><text x="816" y="696" class="cc" text-anchor="middle">CLAM1</text>
+    <text x="760" y="756" class="cc" text-anchor="middle">바위 N9</text>
+    <text x="816" y="576" class="cc" text-anchor="middle">모래 구멍</text>
+    <text x="788" y="440" class="cc" text-anchor="middle">R2 비탈</text>
+    <text x="788" y="520" class="cc" text-anchor="middle">N13~O14 (2칸)</text>
+    <text x="88" y="770" class="cc" text-anchor="middle">R3</text>
+    <text x="452" y="282" class="zn" font-size="11.5" text-anchor="middle">① 캠프 C10~M18</text>
+
+    <!-- 배지 -->
+    <g>
+      <rect x="128" y="258" width="24" height="13" rx="6.5" class="bg"/><text x="140" y="268" class="bt" text-anchor="middle">D3</text>
+      <rect x="494" y="372" width="24" height="13" rx="6.5" class="bg"/><text x="506" y="382" class="bt" text-anchor="middle">D6</text>
+      <rect x="604" y="404" width="30" height="13" rx="6.5" class="bg"/><text x="619" y="414" class="bt" text-anchor="middle">D10</text>
+      <rect x="532" y="744" width="24" height="13" rx="6.5" class="bg"/><text x="544" y="754" class="bt" text-anchor="middle">D9</text>
+      <rect x="380" y="930" width="24" height="13" rx="6.5" class="bg"/><text x="392" y="940" class="bt" text-anchor="middle">D7</text>
+      <rect x="496" y="976" width="24" height="13" rx="6.5" class="bg"/><text x="508" y="986" class="bt" text-anchor="middle">D2</text>
+      <rect x="604" y="522" width="32" height="13" rx="6.5" fill="#8A7A66"/><text x="620" y="532" class="bt" text-anchor="middle">구매</text>
+      <rect x="212" y="522" width="32" height="13" rx="6.5" fill="#8A7A66"/><text x="228" y="532" class="bt" text-anchor="middle">구매</text>
+      <rect x="518" y="258" width="32" height="13" rx="6.5" fill="#8A7A66"/><text x="534" y="268" class="bt" text-anchor="middle">구매</text>
+      <rect x="686" y="314" width="32" height="13" rx="6.5" fill="#8A7A66"/><text x="702" y="324" class="bt" text-anchor="middle">구매</text>
+    </g>
+
+    <g transform="translate(800,140)">
+      <circle cx="0" cy="0" r="18" fill="#FBF7EC" stroke="#3B2F1E" stroke-width="1.4"/>
+      <polygon points="0,-12 4,0 -4,0" fill="#B0452B"/><polygon points="0,12 4,0 -4,0" fill="#3B2F1E" opacity="0.5"/>
+      <text x="0" y="-21" class="lbs" text-anchor="middle" font-weight="bold">N</text>
+    </g>
+  </g>
+  <rect x="60" y="80" width="784" height="952" fill="none" stroke="#3B2F1E" stroke-width="1.5"/>
+
+  <!-- ===================== 범례 ===================== -->
+  <rect x="860" y="80" width="546" height="952" fill="#FFFFFF" stroke="#6B4F2A"/>
+  <text x="872" y="100" class="legh">높이 차 · 지형</text>
+  <g transform="translate(872,108)">
+    <rect x="0" y="0" width="22" height="12" fill="#BEE09A"/><text x="30" y="10" class="leg">2단 +1.5: 집 언덕(20행~) · 숲 언덕 B4~B10·C4</text>
+    <rect x="0" y="18" width="22" height="12" fill="#8FBF6A"/><text x="30" y="28" class="leg">1단 0: 캠프 · 테라스 · 광장 (현재 Scene 지면)</text>
+    <rect x="0" y="36" width="22" height="12" fill="#D4BE84"/><text x="30" y="46" class="leg">0단 −1.5: 해변 N·O열</text>
+    <rect x="0" y="54" width="22" height="12" fill="#6DBFD3"/><rect x="0" y="54" width="22" height="3" fill="#2E5F70" opacity="0.5"/><text x="30" y="64" class="leg">강·연못: 1단을 0.4 m 파낸 물, 강둑 그림자 = 북쪽 둑</text>
+    <line x1="0" y1="78" x2="22" y2="78" stroke="#3B2F1E" stroke-width="3.5"/><rect x="0" y="79" width="22" height="7" fill="#2F2416" opacity="0.28"/><text x="30" y="84" class="leg">절벽 1.5 m + 남·동쪽 그림자</text>
+    <rect x="0" y="94" width="22" height="16" fill="url(#slopeN)"/><line x1="11" y1="108" x2="11" y2="96" stroke="#3B2F1E" stroke-width="1.6" marker-end="url(#aUp)"/><text x="30" y="106" class="leg">비탈 2×2칸 (화살표 = 오르막): R1 캠프↔언덕, R2 캠프↔해변</text>
+  </g>
+  <line x1="872" y1="226" x2="1394" y2="226" stroke="#6B4F2A" stroke-width="0.6"/>
+  <text x="872" y="244" class="legh">주방 · 모닥불 (2.2 · ① · ⑨)</text>
+  <g class="note">
+    <text x="872" y="260">모닥불 H15는 휴식·집합·불빛 중심, 조리하지 않음[제안]. 둘레 8칸(G14~I16)은 시설 없이 비움.</text>
+    <text x="872" y="274">휴식 그루터기 대각 4칸: G14·G16 기본, I14·I16은 2인 이상 접속 시 [제안] (점선).</text>
+    <text x="872" y="288">둘레 십자 4칸 G15·I15·H14·H16 = 엔딩 단골 자리 (D14, 작은 점선 원).</text>
+    <text x="872" y="302">동쪽 조리 줄 15행: 석쇠 J15 · 솥 K15 · 손질대 L15. 파란 삼각형 = 서는 칸</text>
+    <text x="872" y="316">  (J14·J16 / K14·K16 / L14·M15) → 설비마다 2명 동시 작업.</text>
+    <text x="872" y="330">4인 확장 칸 (구매, 점선): KX1 담기대 J17 · KX2 보조 화구 M16.</text>
+    <text x="872" y="344">전달대 I13: 조리 쪽 J13, 서빙 쪽 H13 (존재 [미확인]).</text>
+  </g>
+  <line x1="872" y1="356" x2="1394" y2="356" stroke="#6B4F2A" stroke-width="0.6"/>
+  <text x="872" y="374" class="legh">4인 동시 작업 예시 (U12)</text>
+  <g transform="translate(872,382)">
+    <circle cx="8" cy="8" r="8" fill="#E4572E"/><text x="8" y="11" font-size="9" font-weight="bold" fill="#FFF" text-anchor="middle">1</text><text x="22" y="12" class="leg">P1 석쇠 J15 (남쪽 칸 J14)</text>
+    <circle cx="200" cy="8" r="8" fill="#2E86DE"/><text x="200" y="11" font-size="9" font-weight="bold" fill="#FFF" text-anchor="middle">2</text><text x="214" y="12" class="leg">P2 솥 K15 (북쪽 칸 K16)</text>
+    <circle cx="8" cy="28" r="8" fill="#E0A800"/><text x="8" y="31" font-size="9" font-weight="bold" fill="#FFF" text-anchor="middle">3</text><text x="22" y="32" class="leg">P3 손질대 L15 (동쪽 칸 M15)</text>
+    <circle cx="200" cy="28" r="8" fill="#8E44AD"/><text x="200" y="31" font-size="9" font-weight="bold" fill="#FFF" text-anchor="middle">4</text><text x="214" y="32" class="leg">P4 서빙 (전달대 서빙 쪽 H13)</text>
+    <rect x="0" y="44" width="22" height="12" fill="#D9BE8C"/><text x="30" y="54" class="leg">길 1칸 = 2 m. 혼잡 구간 2칸: 동쪽 출구 M13~M14,</text>
+    <text x="30" y="68" class="leg">북쪽 출구 J18~K18, 비탈 R1·R2 (파란 괄호 = 2칸)</text>
+    <rect x="0" y="76" width="26" height="14" rx="7" fill="#2E7D32"/><text x="13" y="86" class="tk" text-anchor="middle">할 일</text>
+    <text x="32" y="87" class="leg">먼저 끝난 사람의 작은 할 일 (입장 정지 없음):</text>
+    <text x="32" y="101" class="leg">물주기 E14~E17 · 장작 패기 C10 · 꽃 따기 F18~G18 · 모닥불 장작 넣기 H15</text>
+    <text x="0" y="133" class="leg">시작 칸 4: D13·E13·F13·G13 (레인 서쪽).</text>
+  </g>
+  <line x1="872" y1="528" x2="1394" y2="528" stroke="#6B4F2A" stroke-width="0.6"/>
+  <text x="872" y="546" class="legh">동선</text>
+  <g transform="translate(872,554)">
+    <line x1="0" y1="6" x2="22" y2="6" stroke="#B0452B" stroke-width="2.6" stroke-dasharray="9 4"/><text x="30" y="10" class="leg">서빙: 전달대 → 홀 12행 / 통로 H열 → 테라스 H8~H9 → 다리 H7 → 광장</text>
+    <line x1="0" y1="24" x2="22" y2="24" stroke="#D2547A" stroke-width="2.2" stroke-dasharray="3 3"/><text x="30" y="28" class="leg">손님(9일~): 광장 6행 → 다리 BR1 E7·BR3 K7 → 옆길 E8~E9·K8~K9 → E10·K10</text>
+    <text x="30" y="44" class="leg">1~8일 손님은 광장 → 다리 H7 → 남쪽 입구 H10 (테라스 자리는 판자 더미 H9)</text>
+  </g>
+  <line x1="872" y1="608" x2="1394" y2="608" stroke="#6B4F2A" stroke-width="0.6"/>
+  <text x="872" y="626" class="legh">표지</text>
+  <g transform="translate(872,634)">
+    <use xlink:href="#lantern" x="11" y="8"/><use xlink:href="#lanternL" x="30" y="8"/><text x="44" y="12" class="leg">랜턴 L1~L6 · 테라스 TL1·TL2 (칸 꼭짓점)</text>
+    <rect x="0" y="22" width="22" height="12" fill="#EED48E" stroke="#6B4F2A" stroke-dasharray="4 3"/><text x="30" y="32" class="leg">불빛 둘레 = 캠프 테두리 1칸 띠 (판정은 v0.3과 같음)</text>
+    <rect x="0" y="40" width="22" height="12" rx="3" fill="#C98B4E" stroke="#6B4F2A"/><rect x="26" y="40" width="22" height="12" rx="3" fill="#B5D98F" stroke="#6B4F2A" stroke-dasharray="3 2"/><text x="56" y="50" class="leg">테이블 2×1칸: T1·T2 기본 / T3·T4·TR1·TR2 해금 전</text>
+    <circle cx="11" cy="66" r="8" fill="#E9E1D0" stroke="#6B4F2A" stroke-dasharray="3 2"/><text x="30" y="70" class="leg">장식 슬롯 D1~D4 · TD1·TD2</text>
+    <rect x="0" y="80" width="24" height="13" rx="6.5" class="bg"/><text x="12" y="90" class="bt" text-anchor="middle">D9</text><text x="32" y="90" class="leg">해금일 · 회색 "구매" = 날짜 미정</text>
+    <g transform="translate(11,108)"><rect x="-10" y="-8" width="20" height="16" fill="#B8875A" stroke="#6B4F2A"/></g><text x="30" y="112" class="leg">다리 3 (같은 모양, 난간 기둥 = 꼭짓점)</text>
+  </g>
+  <line x1="872" y1="760" x2="1394" y2="760" stroke="#6B4F2A" stroke-width="0.6"/>
+  <text x="872" y="778" class="legh">M.5 좌표 충돌 재검사 — 모두 해소</text>
+  <g font-size="10" fill="#3B2F1E">
+    <text x="872" y="796">1·2 엔딩 자리 ↔ 손질대·전달대: 조리를 J~L열로 옮겨 둘레 8칸이 빔</text>
+    <text x="872" y="810">3 장작 C10 ↔ 랜턴 L5 3.2 m · 4 저장고 L16 ↔ 랜턴 L4 3.2 m</text>
+    <text x="872" y="824">5 REST 카메라 E15 ↔ 텃밭 C~D열 밖 · 6 랜턴은 꼭짓점 (통로 밖)</text>
+    <text x="872" y="838">7 먼 조개밭 Q7(하구) → Q5 · 8 버섯 D7(강) → B8 (언덕)</text>
+    <text x="872" y="852">9 숲 입구 나무 B12 → B14·A15 · 10 게시판 M15 → 광장 I4, 메뉴판 → M12</text>
+  </g>
+  <line x1="872" y1="866" x2="1394" y2="866" stroke="#6B4F2A" stroke-width="0.6"/>
+  <text x="872" y="884" class="legh">이 그림의 해석 · 미확인</text>
+  <g class="note">
+    <text x="872" y="900">· N19~O19는 1단으로 그림 (북쪽 띠 C19~P19 vs 해변 N1~R19 겹침, 0→2단 절벽 회피)*</text>
+    <text x="872" y="914">· 캠프 동쪽 절벽을 남쪽 4~6행(1단 ↔ 해변)에도 그림*</text>
+    <text x="872" y="928">· 식당 텐트 H18~I19는 기준점·그늘. 개인 집 입구는 언덕 주인 집터로 이동 [확정]</text>
+    <text x="872" y="942">· 강 채집(연못 D5·연못가 E5·하구 P7)은 1차 포함. 강 흐름 표현·지형 높낮이 편집 [미확인]</text>
+    <text x="872" y="956">· 서는 칸 화살표는 작업 방향 예시이며 실제 상호작용 범위는 [미확인]</text>
+    <text x="872" y="974">격자선은 배치 확인용이며 원화에는 그리지 않는다.</text>
+  </g>
+
+  <text x="60" y="1072" class="note">출처: 원화 브리프 v0.4 M.4(캠프·테라스·광장·지형 행), M.5, 2.2, ①·③·④·⑤·⑨. 사람이 만든 것은 칸·꼭짓점에 90° 단위, 자연물은 칸 안 ±0.3 m. 거리·서빙 시간 수치는 넣지 않았다.</text>
+  <text x="60" y="1088" class="note">이 그림은 레벨 원화 스케치이며 Scene 실측·Play 검증 결과가 아니다. 칸 좌표는 v0.3과 다른 항목이 있다(조리 줄·좌석·게시판·메뉴판 이동). 전체 맵은 01_zone_map_topdown.svg.</text>
+</svg>

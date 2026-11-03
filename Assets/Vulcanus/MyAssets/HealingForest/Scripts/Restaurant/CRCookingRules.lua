@@ -18,13 +18,38 @@ function this.Create()
             tapNear=.03,tapFar=.15,boneNear=.025,boneFar=.12,swipeMin=.12,swipeFast=1,swipeSlow=2.5},
         -- GDD V4 0.6 / 6.3 grill thresholds: perfect 60-85, warning from 90, burnt (unsellable) at 100.
         grillReady=60,grillPerfectMax=85,grillWarn=90,grillBurnt=100,
-        tableCost=60,maxTables=3,customersPerPlayer=3,entrySeconds=2,walkSeconds=2,eatSeconds=3,exitSeconds=2,
+        -- GDD V4 0.7 E1/E3/L9/E5 (2026-11-03): T1 (Scene anchor) and T2 are basic, T3/T4 cost 60/96 (no 154
+        -- step). Seats are per person: each camp table seats tableSeats guests, standing at seatOffsets
+        -- (south chair, then east chair, rotated with the table). Guests per day = customersPerPlayer x
+        -- headcount + customersPerExtraTable per table beyond T1 (T2 counts) + customersPerTerrace per
+        -- terrace. Menu registrations are limited by menuSlots (basic 2; slots 3/4 are later purchases).
+        -- The T2 default spot and the seat offsets are [hypothesis]; terraces are not implemented yet.
+        basicTables=2,tableCosts={60,96},maxTables=4,tableSeats=2,
+        -- 17 5.4 sinks: menu board slots 3/4 cost 120/300 beyond the basic menuSlots; bought at the closed summary.
+        menuSlotCosts={120,300},maxMenuSlots=4,
+        -- 19/브리프 M.4 격자 (2026-11-03): T1 anchor F12~G12 (-8,-1), T2 I12~J12 (-2,-1), both on the hall row z -1.
+        defaultTables={{id="Table2",x=-2,z=-1,rotation=0}},seatOffsets={{x=0,z=-1.8},{x=1.8,z=0}},
+        customersPerPlayer=3,customersPerExtraTable=1,customersPerTerrace=2,menuSlots=2,
+        entrySeconds=2,walkSeconds=2,eatSeconds=3,exitSeconds=2,
         pourRate=.6,pourMax=1.5,
         -- Wild nodes regrow one ingredient per respawnSeconds, day or night, up to their share [hypothesis].
-        respawnSeconds=60,
-        placementBlockers={{x=-9,z=-4,radius=2},{x=-5,z=-4,radius=2},{x=-7,z=-6,radius=2},{x=-11,z=-5,radius=1.7},{x=-4,z=-7,radius=1.7}},
-        recipes={HerbGrilledFish={name="허브 생선구이",needs={Fish=1,Herb=1},yield=1,price=40},
-            ClamSoup={name="조개 수프",needs={Clam=3},yield=3,price=28}},
+        -- GDD V4 0.7 E2: each node regrows at most respawnDailyPerPlayer x headcount per day [hypothesis].
+        respawnSeconds=60,respawnDailyPerPlayer=2,
+        -- Grid camp (brief M.4): T1 stools, hall stump D4, rest seats G14/I14, menu board M12, campfire H15.
+        placementBlockers={{x=-6,z=-1,radius=1.6},{x=-10,z=-1,radius=1.6},{x=-8,z=-3,radius=1.6},{x=-3,z=-3,radius=1.5},{x=-7,z=3,radius=1.5},{x=-3,z=3,radius=1.5},{x=5,z=-1,radius=1.5},{x=-5,z=5,radius=2.4}},
+        -- 17 5.1/5.2 herb tea (the quick menu, day-2 unlock): one herb steeps into two cups at the kettle.
+        recipes={HerbGrilledFish={name="허브 생선구이",needs={Fish=1,Herb=1},yield=1,price=40,station="Prep"},
+            ClamSoup={name="조개 수프",needs={Clam=3},yield=3,price=28,station="Soup"},
+            HerbTea={name="허브차",needs={Herb=1},yield=2,price=12,station="Kettle",unlockDay=2}},
+        -- Guests queue over the registered dishes in this order (guest 1 takes the first, guest 2 the next...).
+        menuOrder={"HerbGrilledFish","ClamSoup","HerbTea"},
+        -- 17 5.2 tea steep (seconds, [hypothesis]): the colour band is bandMin..bandMax. Lifting the strainer
+        -- earlier fades the score to 0 over fadeEarly, later (bitter) over fadeLate. minTap ignores the first tap.
+        tea={cups=2,bandMin=5.5,bandMax=6.5,fadeEarly=1.5,fadeLate=2.5,minTap=1},
+        -- GDD V4 10.3/10.4 participation reward paid to the personal wallet at the closed summary:
+        -- min(cap, base + rate x restaurant sales), only with one serving and minEvents valid events
+        -- (ingredient deposits, finished cooking processes, successful servings). Values are [hypothesis].
+        reward={base=15,rate=.1,cap=60,minEvents=3},
         items={Fish="생선",Clam="조개",Herb="허브"},
         preferences={"HerbGrilledFish","ClamSoup","HerbGrilledFish"},
         rewardTiers={{min=90,tipRate=.25,affinity=4},{min=80,tipRate=.15,affinity=3},{min=60,tipRate=.05,affinity=2},{min=0,tipRate=0,affinity=1}},
@@ -50,6 +75,49 @@ function this.Create()
         local base,extra,shares=math.floor(total/#list),total%#list,{}
         for i,key in ipairs(list) do shares[key]=base+(i<=extra and 1 or 0) end
         return shares
+    end
+    -- GDD V4 0.7 E1: price of the next table, or nil once maxTables are owned. T1/T2 are basic.
+    function api.TableCost(owned)
+        local c=api.Config;if (owned or 0)>=c.maxTables then return nil end
+        return c.tableCosts[math.max(1,(owned or 0)-c.basicTables+1)] or c.tableCosts[#c.tableCosts]
+    end
+    -- GDD V4 0.7 L9: guests per day = 3 x headcount + 1 per table beyond T1 + 2 per terrace.
+    function api.GuestCount(headcount,tables,terraces)
+        local c=api.Config
+        return c.customersPerPlayer*math.max(1,headcount or 1)+c.customersPerExtraTable*math.max(0,(tables or 1)-1)+c.customersPerTerrace*(terraces or 0)
+    end
+    -- GDD V4 0.7 E2: a node regrows at most respawnDailyPerPlayer x headcount ingredients per day.
+    function api.RegrowCap(headcount) return api.Config.respawnDailyPerPlayer*math.max(1,headcount or 1) end
+    -- 17 5.4: price of the next menu board slot (3rd 120, 4th 300), nil once maxMenuSlots are owned.
+    function api.MenuSlotCost(owned)
+        local c=api.Config;if (owned or 0)>=c.maxMenuSlots then return nil end
+        return c.menuSlotCosts[math.max(1,(owned or 0)-c.menuSlots+1)] or c.menuSlotCosts[#c.menuSlotCosts]
+    end
+    -- Recipe whose needs equal the ingredient mix exactly (menu registration), or nil.
+    function api.RecipeFor(mix)
+        for id,r in pairs(api.Config.recipes) do
+            local match=true
+            for k in pairs(api.Config.items) do if (mix[k] or 0)~=(r.needs[k] or 0) then match=false end end
+            if match then return id end
+        end
+    end
+    -- Tea steep (17 5.2): full marks inside the colour band, fading before (weak) and after (bitter).
+    function api.SteepScore(t)
+        local c=api.Config.tea;t=t or 0
+        if t<c.bandMin then return clamp(100-(c.bandMin-t)/c.fadeEarly*100,0,100) end
+        if t>c.bandMax then return clamp(100-(t-c.bandMax)/c.fadeLate*100,0,100) end
+        return 100
+    end
+    function api.SteepPhase(t)
+        local c=api.Config.tea;t=t or 0
+        return t<c.bandMin and "Early" or (t>c.bandMax and "Late" or "Ready")
+    end
+    -- GDD V4 10.3/10.4: daily participation reward. Returns total, base, bonus, eligible.
+    function api.ParticipationReward(sales,served,events)
+        local c=api.Config.reward
+        if (served or 0)<1 or (events or 0)<c.minEvents then return 0,0,0,false end
+        local total=math.min(c.cap,c.base+math.floor((sales or 0)*c.rate+.5))
+        return total,c.base,total-c.base,true
     end
     function api.HeatScore(h)
         local c=api.Config
@@ -258,6 +326,7 @@ function this.Create()
     function api.PourScore(amount) return clamp(100-math.max(0,math.abs((amount or 0)-1)-.05)/.45*100,0,100) end
     function api.Quality(recipe,scores)
         local v=recipe=="HerbGrilledFish" and ((scores.cut or 0)*.3+(scores.grill or 0)*.7)
+            or recipe=="HerbTea" and ((scores.steep or 0)*.6+(scores.portion or 0)*.4)
             or ((scores.wash or 0)*.2+(scores.stir or 0)*.5+(scores.portion or 0)*.3)
         -- Kept fractional (GDD 6.3); only UI text and satisfaction round.
         return clamp(v,0,100)

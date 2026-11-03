@@ -12,7 +12,7 @@ function this.Create(d)
     local function stats() return {sales=0,tips=0,used={Fish=0,Clam=0,Herb=0},completed=0,sold=0,affinity=0} end
     local api={}
     local now,serial=0,0
-    local F,S="HerbGrilledFish","ClamSoup"
+    local F,S,T="HerbGrilledFish","ClamSoup","HerbTea"
     local function id(prefix) serial=serial+1;return prefix..serial end
     local function count(b) return (b.Fish or 0)+(b.Clam or 0)+(b.Herb or 0) end
     -- Participants in this session (solo build: always the owner). Scales harvest and guests.
@@ -20,21 +20,35 @@ function this.Create(d)
     -- Fill every wild node with today's share (GDD V4 0.6); an unfinished panel does not carry over.
     local function refill(s)
         for kind in pairs(cfg.nodes) do
-            for key,n in pairs(rules.NodeShares(kind,headcount(s))) do local st=s.stations[key];if st then st.remaining=n;st.farm=nil;st.regen=nil end end
+            for key,n in pairs(rules.NodeShares(kind,headcount(s))) do local st=s.stations[key];if st then st.remaining=n;st.farm=nil;st.regen=nil;st.regrown=0 end end
         end
     end
-    local function activeOrder(s,key)
-        for _,oid in ipairs(s.metadata.orderIds or {}) do local o=s.orders[oid];if o.tableId==(key or "Table") and o.state=="Active" then return o end end
+    -- Order to serve at a table: with two seats a table may hold two guests, so the guest whose
+    -- order matches the dish in hand comes first; otherwise the first unpaid active order.
+    local function activeOrder(s,key,food)
+        local first
+        for _,oid in ipairs(s.metadata.orderIds or {}) do local o=s.orders[oid]
+            if o.tableId==(key or "Table") and o.state=="Active" and not o.rewarded then
+                if not food or o.recipeId==food.recipeId then return o end
+                first=first or o
+            end
+        end
+        return first
     end
+    -- GDD V4 0.7 E3: seats are per person. Each table seats cfg.tableSeats guests; a queued guest
+    -- takes the first free seat of the first table with one. o.seat tells the client where to stand.
     local function issue(s)
         local m=s.metadata
         for _,tableKey in ipairs(m.tableIds) do
-            local busy=false
-            for _,o in pairs(s.orders) do if o.tableId==tableKey and o.customerState~="Exited" then busy=true end end
-            if not busy then
-                for _,oid in ipairs(m.orderIds) do
-                    local o=s.orders[oid]
-                    if o.customerState=="Queued" then o.tableId=tableKey;o.customerState="Entering";o.customerTime=0;break end
+            local st=s.stations[tableKey];local seats=st and st.seats or cfg.tableSeats
+            local taken={}
+            for _,o in pairs(s.orders) do if o.tableId==tableKey and o.customerState~="Exited" then taken[o.seat or 1]=true end end
+            for seat=1,seats do
+                if not taken[seat] then
+                    for _,oid in ipairs(m.orderIds) do
+                        local o=s.orders[oid]
+                        if o.customerState=="Queued" then o.tableId=tableKey;o.seat=seat;o.customerState="Entering";o.customerTime=0;taken[seat]=true;break end
+                    end
                 end
             end
         end
@@ -61,6 +75,8 @@ function this.Create(d)
         m.lastSale={orderId=order.id,recipeId=food.recipeId,revenue=revenue,quality=food.score,satisfaction=satisfaction,
             price=base,tip=tip,bonus=bonus,affinity=affinity,scores=food.scores}
         local p=s.participants[food.cookId];if p then p.served=(p.served or 0)+1 end
+        -- A successful serving is a valid participation event for whoever carried the dish (GDD V4 10.3).
+        local waiter=s.participants[food.ownerId] or p;if waiter then waiter.events=(waiter.events or 0)+1;waiter.servedToday=(waiter.servedToday or 0)+1 end
         issue(s);return true
     end
     -- Serve from the same reach the client uses to offer "serve this table" (2.8 + adapter margin).
@@ -82,7 +98,7 @@ function this.Create(d)
                 if w.soup then w.soup.last=nil;w.soup.run=0 end
                 if w.stage=="Wash" then w.dirt={0,0,0,0,0,0};w.washPath=0 end
                 -- Leaving mid-ladle spills nothing: the pot keeps every remaining portion.
-                if w.stage=="Portion" and w.portions then w.stage="SoupReady";w.pouring=false;w.pour=0;w.status="Completed" end
+                if w.stage=="Portion" and w.portions then w.stage=w.recipeId==T and "TeaReady" or "SoupReady";w.pouring=false;w.pour=0;w.status="Completed" end
             end
         end
         if p.harvest then
@@ -102,21 +118,49 @@ function this.Create(d)
         w.stage="SoupReady";w.portions=3
         local op=w.operator and s.participants[w.operator];if op and op.workId==w.id then release(s,op) end
         w.operator=nil;w.status="Completed";s.metadata.stats.completed=s.metadata.stats.completed+3
+        local cook=s.participants[w.cookId];if cook then cook.events=(cook.events or 0)+1 end
         for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
+    end
+    -- Tea (17 5.2): the strainer tap ends the steep; the kettle then holds two cups poured at serving time.
+    local function teaDone(s,w)
+        w.scores.steep=rules.SteepScore(w.steep);w.lastPointer=nil
+        w.score=rules.Quality(T,{steep=w.scores.steep,portion=100})
+        w.stage="TeaReady";w.portions=cfg.tea.cups
+        local op=w.operator and s.participants[w.operator];if op and op.workId==w.id then release(s,op) end
+        w.operator=nil;w.status="Completed";s.metadata.stats.completed=s.metadata.stats.completed+cfg.tea.cups
+        local cook=s.participants[w.cookId];if cook then cook.events=(cook.events or 0)+1 end
+        for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
+    end
+    -- GDD V4 0.7 E1: T1 (the Scene anchor) and T2 are basic. A new session or a save without T2 gets
+    -- it free at its default spot; the owner may move it later like any table (PlaceTable with tableId).
+    local function ensureDefaultTables(s)
+        local m=s.metadata;local original=s.stations.Table
+        for _,t in ipairs(cfg.defaultTables or {}) do
+            local present=false
+            for _,key in ipairs(m.tableIds) do if key==t.id then present=true end end
+            if not present and original then
+                table.insert(m.tableIds,math.min(#m.tableIds+1,2),t.id)
+                m.layout[t.id]=m.layout[t.id] or {x=t.x,z=t.z,rotation=t.rotation or 0}
+                local at=m.layout[t.id]
+                s.stations[t.id]=s.stations[t.id] or d.CookingStation.New({id=t.id,kind="Table",x=at.x,y=original.y,z=at.z,range=3.8})
+            end
+        end
     end
     function api.Initialize(uid,sessionId,stations,day)
         store.Initialize(sessionId)
         return store.Commit(nil,function(s)
             s.phase="Running";s.epoch=1
-            s.participants[uid]={id=uid,connected=true,slots={},bag={Fish=0,Clam=0,Herb=0},served=0}
+            s.participants[uid]={id=uid,connected=true,slots={},bag={Fish=0,Clam=0,Herb=0},served=0,events=0,servedToday=0}
+            -- wallet is the personal pocket working copy (cr_player_v1), seeded by SetWallet like coins; walletPending
+            -- holds rewards the server has not yet credited there.
             s.metadata={ownerId=uid,period="Day",day=math.max(1,day or 1),revenue=0,affinity=0,served=0,issued=0,menu=1,registered={},
                 bin={Fish=0,Clam=0,Herb=0},reserved={Fish=0,Clam=0,Herb=0},queue={},sessionOnly=false,
-                coins=0,stats=stats(),friendship={},orderIds={},tableIds={"Table"},layout={},nextSerial=0}
+                coins=0,wallet=0,walletPending={},stats=stats(),friendship={},orderIds={},tableIds={"Table"},layout={},nextSerial=0,menuSlots=cfg.menuSlots}
             for key,v in pairs(stations) do
                 v.id=key;v.kind=rules.NodeKind(key) or key;s.stations[key]=d.CookingStation.New(v)
                 if key=="Table" then s.metadata.layout.Table={x=v.x,z=v.z,rotation=0} end
             end
-            refill(s)
+            ensureDefaultTables(s);refill(s)
             return true
         end)
     end
@@ -124,6 +168,19 @@ function this.Create(d)
     function api.SetBalance(balance)
         if not rules.Integer(balance) or balance<0 then return false,"INVALID_BALANCE" end
         return store.Commit(nil,function(s) s.metadata.coins=balance;return true end)
+    end
+    function api.SetWallet(wallet)
+        if not rules.Integer(wallet) then return false,"INVALID_BALANCE" end
+        return store.Commit(nil,function(s) s.metadata.wallet=wallet;return true end)
+    end
+    -- Rewards credited to cr_player_v1 leave the pending list; wallet becomes the confirmed personal balance.
+    function api.ConfirmWallet(ids,wallet)
+        return store.Commit(nil,function(s)
+            local m=s.metadata;local done={};for _,rid in ipairs(ids or {}) do done[rid]=true end
+            local keep={};for _,r in ipairs(m.walletPending or {}) do if not done[r.id] then keep[#keep+1]=r end end
+            m.walletPending=keep;if rules.Integer(wallet) then m.wallet=wallet end
+            return true
+        end)
     end
     local function reachable(pid,key)
         return d.WorldAdapter.CanReach(pid,key,2.8)
@@ -190,12 +247,11 @@ function this.Create(d)
         return true
     end
     local function canPay(m,recipe)
-        if recipe==F then return m.reserved.Fish+m.bin.Fish>0 and m.reserved.Herb+m.bin.Herb>0 end
-        return m.reserved.Clam+m.bin.Clam>=3
+        for key,n in pairs(cfg.recipes[recipe].needs) do if (m.reserved[key] or 0)+(m.bin[key] or 0)<n then return false end end
+        return true
     end
     local function pay(m,recipe)
-        local needs=recipe==F and {Fish=1,Herb=1} or {Clam=3}
-        for key,n in pairs(needs) do
+        for key,n in pairs(cfg.recipes[recipe].needs) do
             local reserved=math.min(n,m.reserved[key]);m.reserved[key]=m.reserved[key]-reserved
             m.bin[key]=m.bin[key]-(n-reserved);m.stats.used[key]=m.stats.used[key]+n
         end
@@ -212,9 +268,10 @@ function this.Create(d)
     end
     -- The pot holds its portions until serving time; each ladle fills one bowl and scores that bowl.
     local function pourBowl(s,p,w)
+        local recipe=w.recipeId;local ready=recipe==T and "TeaReady" or "SoupReady"
         local scores=d.FrameworkSupport.Copy(w.scores);scores.portion=rules.PourScore(w.pour)
-        local bowl=d.FoodItem.New({id=id("bowl"),recipeId=S,quality="Ready",score=rules.Quality(S,scores),cookId=w.cookId,scores=scores,orderIds=w.orderIds,batchId=w.id})
-        s.items[bowl.id]=bowl;w.portions=w.portions-1;w.pour=0;w.pouring=false;w.stage="SoupReady"
+        local bowl=d.FoodItem.New({id=id("bowl"),recipeId=recipe,quality="Ready",score=rules.Quality(recipe,scores),cookId=w.cookId,scores=scores,orderIds=w.orderIds,batchId=w.id})
+        s.items[bowl.id]=bowl;w.portions=w.portions-1;w.pour=0;w.pouring=false;w.stage=ready
         release(s,p);w.status="Completed";hold(s,p,bowl)
         if w.portions==0 then local st=s.stations[w.location];if st and st.itemId==w.id then st.itemId=nil end;w.location="Consumed" end
     end
@@ -248,19 +305,26 @@ function this.Create(d)
                 if waiting and waiting.location=="Depot" then hold(s,p,waiting);station.itemId=nil;return true end
                 station.itemId=nil
             end
-            for ingredient,n in pairs(p.bag) do m.bin[ingredient]=m.bin[ingredient]+n;p.bag[ingredient]=0 end
+            local deposited=0
+            for ingredient,n in pairs(p.bag) do m.bin[ingredient]=m.bin[ingredient]+n;p.bag[ingredient]=0;deposited=deposited+n end
+            -- Stocking the shared bin is a valid participation event (GDD V4 10.3).
+            if deposited>0 then p.events=(p.events or 0)+1 end
             return true
         end
         if key=="Board" then
             if m.period=="Day" then m.period="Prepare";return true end
             if m.period=="Prepare" then
-                if not m.registered[F] and not m.registered[S] then return false,"NO_REGISTERED_MENU" end
-                local fish=m.registered[F] and rules.Available(m.bin,F) or 0
-                local soup=m.registered[S] and rules.Available(m.bin,S)*3 or 0
+                -- Guests queue over the registered dishes in menuOrder (guest 1 the first dish, guest 2 the
+                -- next...); a dish out of portions falls back to the first one that still has some.
+                local dishes,left={},{}
+                for _,recipe in ipairs(cfg.menuOrder) do if m.registered[recipe] then dishes[#dishes+1]=recipe;left[recipe]=rules.Available(m.bin,recipe)*cfg.recipes[recipe].yield end end
+                if #dishes==0 then return false,"NO_REGISTERED_MENU" end
                 local queue={}
-                for i=1,cfg.customersPerPlayer*headcount(s) do
-                    if ((i%2==1 and fish>0) or soup<=0) and fish>0 then queue[#queue+1]=F;fish=fish-1
-                    elseif soup>0 then queue[#queue+1]=S;soup=soup-1 end
+                -- GDD V4 0.7 L9: 3 per participant + 1 per table beyond T1 (T2 counts) + 2 per terrace.
+                for i=1,rules.GuestCount(headcount(s),#m.tableIds,m.terraces or 0) do
+                    local pick=dishes[(i-1)%#dishes+1]
+                    if left[pick]<=0 then pick=nil;for _,recipe in ipairs(dishes) do if left[recipe]>0 then pick=recipe;break end end end
+                    if pick then queue[#queue+1]=pick;left[pick]=left[pick]-1 end
                 end
                 if #queue==0 then return false,"NO_MENU_INGREDIENTS" end
                 m.orderIds={}
@@ -277,10 +341,26 @@ function this.Create(d)
                 for _,other in pairs(s.participants) do release(s,other) end
                 -- Closing never destroys paid ingredients or a work in progress.
                 m.summary=d.FrameworkSupport.Copy(m.stats);m.summary.day=m.day
+                -- 16 14.1 settlement: guests handled, then each participant's pocket (GDD V4 10.3/10.4
+                -- participation reward) kept apart from the restaurant safe. Rewards wait in walletPending
+                -- until the server credits cr_player_v1; ids are unique per session lineage, so a resend never pays twice.
+                local guests={served=0,cancelled=0,left=0}
+                for _,o in pairs(s.orders) do if o.rewarded then guests.served=guests.served+1 elseif o.state=="Cancelled" then guests.cancelled=guests.cancelled+1 else guests.left=guests.left+1 end end
+                m.summary.guests=guests;m.summary.pocket={};m.walletPending=m.walletPending or {}
+                for who,participant in pairs(s.participants) do
+                    local total,base,bonus,eligible=rules.ParticipationReward(m.stats.sales,participant.servedToday or 0,participant.events or 0)
+                    local entry={amount=total,base=base,bonus=bonus,eligible=eligible,events=participant.events or 0,served=participant.servedToday or 0}
+                    if total>0 then
+                        entry.id=s.sessionId..":"..id("reward")
+                        m.walletPending[#m.walletPending+1]={id=entry.id,userId=who,amount=total}
+                        if who==m.ownerId then m.wallet=(m.wallet or 0)+total end
+                    end
+                    m.summary.pocket[who]=entry
+                end
                 m.orderId=nil;m.period="Closed";return true
             end
             if m.period=="Closed" then
-                m.day=m.day+1;m.period="Day";m.queue={};m.issued=0;m.orderIds={};m.stats=stats();s.orders={};for _,participant in pairs(s.participants) do participant.acquisitions={} end
+                m.day=m.day+1;m.period="Day";m.queue={};m.issued=0;m.orderIds={};m.stats=stats();s.orders={};for _,participant in pairs(s.participants) do participant.acquisitions={};participant.events=0;participant.servedToday=0 end
                 for itemId,item in pairs(s.items) do if item.location=="Consumed" or item.location=="Discarded" then s.items[itemId]=nil end end
                 s.epoch=s.epoch+1
                 refill(s)
@@ -289,16 +369,16 @@ function this.Create(d)
         end
         if m.period~="Business" then return false,"BUSINESS_REQUIRED" end
         if p.taskId then return false,"PLAYER_BUSY" end
-        if key=="Prep" or key=="Soup" then
+        if key=="Prep" or key=="Soup" or key=="Kettle" then
             if p.slots[1] then return false,"HANDS_BUSY" end
             local food=station.itemId and s.items[station.itemId]
             if food then
                 if confirmed then return false,"WORK_EXISTS" end
                 if food.stage=="Prepared" then hold(s,p,food);station.itemId=nil;return true end
-                if food.stage=="SoupReady" then return false,"USE_PLATE_ACTION" end
+                if food.stage=="SoupReady" or food.stage=="TeaReady" then return false,"USE_PLATE_ACTION" end
                 return begin(s,p,food)
             end
-            local recipe=key=="Prep" and F or S
+            local recipe=key=="Prep" and F or (key=="Kettle" and T or S)
             if not confirmed then return false,"SELECT_MATERIALS" end
             if not m.registered[recipe] then return false,"MENU_DISABLED" end
             if not canPay(m,recipe) then return false,"MATERIALS_MISSING" end
@@ -309,8 +389,9 @@ function this.Create(d)
             end
             if #linked==0 then return false,"NO_UNASSIGNED_ORDER" end
             pay(m,recipe)
-            food=d.FoodItem.New({id=id("work"),recipeId=recipe,location=key,stage=key=="Prep" and "Cut" or "Wash",
-                cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0,scores={},dirt={0,0,0,0,0,0},orderIds=linked})
+            -- The kettle starts steeping at once (17 5.2); the tap that lifts the strainer ends it (Pointer).
+            food=d.FoodItem.New({id=id("work"),recipeId=recipe,location=key,stage=key=="Prep" and "Cut" or (key=="Kettle" and "Steep" or "Wash"),
+                cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0,steep=0,scores={},dirt={0,0,0,0,0,0},orderIds=linked})
             for _,oid in ipairs(linked) do s.orders[oid].workId=food.id;s.orders[oid].kitchenStatus="Cooking" end
             s.items[food.id]=food;station.itemId=food.id
             return begin(s,p,food)
@@ -340,7 +421,7 @@ function this.Create(d)
         local ok,reason
         if c.action=="Cancel" then
             ok,reason=store.Commit(nil,function(s) release(s,s.participants[pid]);return true end)
-        elseif c.action=="Transfer" or c.action=="FinishStage" or c.action=="Discard" or c.action=="PlaceTable" then
+        elseif c.action=="Transfer" or c.action=="FinishStage" or c.action=="Discard" or c.action=="PlaceTable" or c.action=="BuyMenuSlot" then
             ok,reason=store.Commit(nil,function(s)
                 local m,p=s.metadata,s.participants[pid]
                 if c.action=="Transfer" then
@@ -353,11 +434,20 @@ function this.Create(d)
                     if from[c.item]<c.quantity then return false,"MATERIALS_MISSING" end
                     if to==p.bag and count(p.bag)+c.quantity>cfg.bagCapacity then return false,"BAG_FULL" end
                     from[c.item]=from[c.item]-c.quantity;to[c.item]=to[c.item]+c.quantity;return true
+                elseif c.action=="BuyMenuSlot" then
+                    -- 17 5.4: menu board slot 3 (120 G) and 4 (300 G), bought at the closed summary like tables.
+                    if m.period~="Closed" or p.taskId then return false,"CLOSED_REQUIRED" end
+                    local owned=m.menuSlots or cfg.menuSlots;local cost=rules.MenuSlotCost(owned)
+                    if not cost then return false,"MENU_SLOT_LIMIT" end
+                    if m.coins<cost then return false,"NOT_ENOUGH_COINS" end
+                    m.coins=m.coins-cost;m.menuSlots=owned+1
+                    return true
                 elseif c.action=="PlaceTable" then
                     if m.period~="Closed" or p.taskId then return false,"CLOSED_REQUIRED" end
                     if not rules.Finite(c.x) or not rules.Finite(c.z) or not rules.Integer(c.rotation) or c.rotation%90~=0 then return false,"BAD_PLACEMENT" end
                     -- Camp land rectangle, coastal boundary, and a central north/south service lane.
-                    if c.x< -10 or c.x>5 or c.z< -9 or c.z>5 or math.abs(c.x)<1.7 then return false,"BLOCKED_PLACEMENT" end
+                    -- Hall rows 10~13 of the grid camp (brief M.4): x -14..4, z -6..2, H column aisle (x -5) clear.
+                    if c.x< -14 or c.x>4 or c.z< -6 or c.z>2 or math.abs(c.x+5)<1.2 then return false,"BLOCKED_PLACEMENT" end
                     for key,st in pairs(s.stations) do
                         if key~=c.tableId and (st.x-c.x)^2+(st.z-c.z)^2<3.2^2 then return false,"BLOCKED_PLACEMENT" end
                     end
@@ -366,9 +456,11 @@ function this.Create(d)
                     if key then
                         if not m.layout[key] then return false,"UNKNOWN_TABLE" end
                     else
-                        if #m.tableIds>=cfg.maxTables then return false,"TABLE_LIMIT" end
-                        if m.coins<cfg.tableCost then return false,"NOT_ENOUGH_COINS" end
-                        key="Table"..(#m.tableIds+1);m.coins=m.coins-cfg.tableCost;m.tableIds[#m.tableIds+1]=key
+                        -- GDD V4 0.7 E1: T3 60 G, T4 96 G; nothing beyond maxTables.
+                        local cost=rules.TableCost(#m.tableIds)
+                        if not cost then return false,"TABLE_LIMIT" end
+                        if m.coins<cost then return false,"NOT_ENOUGH_COINS" end
+                        key="Table"..(#m.tableIds+1);m.coins=m.coins-cost;m.tableIds[#m.tableIds+1]=key
                     end
                     local original=s.stations.Table
                     m.layout[key]={x=c.x,z=c.z,rotation=c.rotation%360}
@@ -406,15 +498,17 @@ function this.Create(d)
                 local mix=c.ingredients
                 if type(mix)~="table" then return false,"UNKNOWN_RECIPE" end
                 for key,n in pairs(mix) do
-                    if (key~="Fish" and key~="Herb" and key~="Clam") or type(n)~="number" or n%1~=0 or n<0 or n>3 then
-                        return false,"UNKNOWN_RECIPE"
-                    end
+                    if not cfg.items[key] or type(n)~="number" or n%1~=0 or n<0 or n>3 then return false,"UNKNOWN_RECIPE" end
                 end
-                local fish,herb,clam=mix.Fish or 0,mix.Herb or 0,mix.Clam or 0
-                local recipe
-                if fish==1 and herb==1 and clam==0 then recipe=F
-                elseif fish==0 and herb==0 and clam==3 then recipe=S end
+                local recipe=rules.RecipeFor(mix)
                 if not recipe then return false,"UNKNOWN_RECIPE" end
+                -- 17 5.1 unlock table: herb tea opens on day 2 (after the first settlement).
+                if m.day<(cfg.recipes[recipe].unlockDay or 1) then return false,"RECIPE_LOCKED" end
+                -- GDD V4 0.7 E5: the menu board holds menuSlots dishes (basic 2); re-registering one is free.
+                if not m.registered[recipe] then
+                    local n=0;for _ in pairs(m.registered) do n=n+1 end
+                    if n>=(m.menuSlots or cfg.menuSlots) then return false,"MENU_SLOTS_FULL" end
+                end
                 m.registered[recipe]=true;m.period="Prepare"
                 return true
             end)
@@ -422,7 +516,7 @@ function this.Create(d)
             ok,reason=store.Commit(nil,function(s)
                 local p,m=s.participants[pid],s.metadata
                 if m.period~="Business" then return false,"BUSINESS_REQUIRED" end
-                if c.target~="Grill" and c.target~="Soup" then return false,"TARGET_MISSING" end
+                if c.target~="Grill" and c.target~="Soup" and c.target~="Kettle" then return false,"TARGET_MISSING" end
                 if not reachable(pid,c.target) then return false,"OUT_OF_RANGE" end
                 if p.taskId then return false,"PLAYER_BUSY" end
                 if p.slots[1] then return false,"HANDS_BUSY" end
@@ -440,7 +534,7 @@ function this.Create(d)
                 if w.stage=="Plating" then
                     if not w.placed.fish or not w.placed.herb then return false,"PLATING_REQUIRED" end
                     w.quality="Ready";w.stage="Ready";w.status="Completed";hold(s,p,w);station.itemId=nil
-                elseif w.stage=="SoupReady" then
+                elseif w.stage=="SoupReady" or w.stage=="TeaReady" then
                     -- Ladle one serving now; holding over the bowl pours (Tick), release fills it.
                     w.stage="Portion";w.pour=0;w.pouring=false;return begin(s,p,w)
                 else return false,"WRONG_STAGE" end
@@ -478,6 +572,9 @@ function this.Create(d)
                     if rules.Wash(w,x,y,c.edge) then w.scores.wash=rules.WashScore(w);w.washPointer=nil;w.stage="Soup";w.soup=rules.NewSoup() end
                 elseif w.stage=="Soup" then
                     if w.soup and rules.Stir(w.soup,x,y,c.edge,now) then soupDone(s,w) end
+                elseif w.stage=="Steep" then
+                    -- 17 5.2: a tap lifts the strainer; the first second is the leaves going in, not a tap.
+                    if c.edge=="Release" and (w.steep or 0)>=cfg.tea.minTap then teaDone(s,w) end
                 elseif w.stage=="Portion" then
                     if c.edge=="Press" then w.pouring=true
                     elseif c.edge=="Release" and w.pouring then pourBowl(s,p,w) end
@@ -489,6 +586,7 @@ function this.Create(d)
                         w.dragItem=nil
                         if w.placed.fish and w.placed.herb then
                             s.metadata.stats.completed=s.metadata.stats.completed+1
+                            p.events=(p.events or 0)+1
                             for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
                             release(s,p);w.status="Completed"
                         end
@@ -497,7 +595,7 @@ function this.Create(d)
                 return true
             end)
         elseif c.action=="Use" and type(c.target)=="string" and c.target:match("^Table") then
-            local p=snapshot.participants[pid];local food=p.slots[1] and snapshot.items[p.slots[1]];local o=activeOrder(snapshot,c.target)
+            local p=snapshot.participants[pid];local food=p.slots[1] and snapshot.items[p.slots[1]];local o=activeOrder(snapshot,c.target,food)
             if food and o then ok,reason=serving.Serve(pid,food.id,o.id,food.version,o.version) else ok,reason=false,"MATCHING_PLATE_REQUIRED" end
         elseif c.action=="Use" or c.action=="StartCooking" or c.action=="Alternate" then
             if not snapshot.stations[c.target] or not reachable(pid,c.target) then ok,reason=false,"OUT_OF_RANGE"
@@ -505,7 +603,7 @@ function this.Create(d)
                 local p=s.participants[pid]
                 if c.action=="Use" then return use(s,p,c.target,false) end
                 if c.action=="StartCooking" then
-                    if c.target~="Prep" and c.target~="Soup" then return false,"TARGET_MISSING" end
+                    if c.target~="Prep" and c.target~="Soup" and c.target~="Kettle" then return false,"TARGET_MISSING" end
                     return use(s,p,c.target,true)
                 end
                 if c.target=="Board" and (s.metadata.period=="Day" or s.metadata.period=="Prepare") then
@@ -536,13 +634,16 @@ function this.Create(d)
             s.stageTime=now;s.metadata.nextSerial=serial
             -- Node respawn (user request 2026-11-01): day or night, each node below its share regrows one
             -- ingredient every respawnSeconds. The closed summary pauses it; a full node keeps no timer.
+            -- GDD V4 0.7 E2: a node regrows at most RegrowCap (2 x headcount) ingredients per day; the
+            -- counter (st.regrown) resets with the next day's refill.
             if s.metadata.period~="Closed" then
+                local cap=rules.RegrowCap(headcount(s))
                 for kind in pairs(cfg.nodes) do
                     for key,share in pairs(rules.NodeShares(kind,headcount(s))) do
                         local st=s.stations[key]
-                        if st and (st.remaining or 0)<share then
+                        if st and (st.remaining or 0)<share and (st.regrown or 0)<cap then
                             st.regen=(st.regen or 0)+dt
-                            if st.regen>=cfg.respawnSeconds then st.remaining=(st.remaining or 0)+1;st.regen=0 end
+                            if st.regen>=cfg.respawnSeconds then st.remaining=(st.remaining or 0)+1;st.regrown=(st.regrown or 0)+1;st.regen=0 end
                         elseif st then st.regen=nil end
                     end
                 end
@@ -588,13 +689,15 @@ function this.Create(d)
             for _,w in pairs(s.items) do
                 if w.stage=="Grill" and w.heating then w.heat[w.face]=math.min(110,w.heat[w.face]+dt*cfg.heatRate)
                 -- The soup pot boils on its own, panel open or not (GDD V4 0.6).
-                elseif w.stage=="Soup" and w.soup and w.location~="Discarded" and rules.SoupTick(w.soup,dt) then soupDone(s,w) end
+                elseif w.stage=="Soup" and w.soup and w.location~="Discarded" and rules.SoupTick(w.soup,dt) then soupDone(s,w)
+                -- Tea steeps on its own too (17 5.2); only the strainer tap ends it, so a late tap is a bitter cup.
+                elseif w.stage=="Steep" and w.location~="Discarded" then w.steep=(w.steep or 0)+dt end
             end
             return true
         end)
     end
     function api.Export()
-        local s=store.Read();s.metadata.nextSerial=serial;s.metadata.coins=nil
+        local s=store.Read();s.metadata.nextSerial=serial;s.metadata.coins=nil;s.metadata.wallet=nil
         return {schemaVersion=2,ownerId=s.metadata.ownerId,state=s,serial=serial,now=now}
     end
     function api.Restore(record,uid)
@@ -609,8 +712,10 @@ function this.Create(d)
         local ok,why=store.Commit(nil,function(s)
             -- Legacy v2 records may still carry coins; the current ledger copy always wins.
             local currentId,balance,initial=s.sessionId,s.metadata and s.metadata.coins or 0,s.stations
+            local wallet=s.metadata and s.metadata.wallet or 0
             for key,value in pairs(saved) do if key~="sessionId" and key~="revision" then s[key]=d.FrameworkSupport.Copy(value) end end
-            s.sessionId=currentId;s.epoch=(saved.epoch or 0)+1;s.metadata.coins=balance
+            s.sessionId=currentId;s.epoch=(saved.epoch or 0)+1;s.metadata.coins=balance;s.metadata.wallet=wallet
+            if type(s.metadata.walletPending)~="table" then s.metadata.walletPending={} end
             for _,w in pairs(s.items) do
                 -- Saves from the old line-tracing prep (no cut.v) restart the three cuts from the head:
                 -- the fish stays paid for, and old partial strokes carry no score into the new gestures.
@@ -634,6 +739,8 @@ function this.Create(d)
             end
             for _,participant in pairs(s.participants) do
                 release(s,participant);participant.connected=true
+                if not rules.Integer(participant.events) then participant.events=0 end
+                if not rules.Integer(participant.servedToday) then participant.servedToday=0 end
                 if participant.slots["1"] then participant.slots[1]=participant.slots["1"];participant.slots["1"]=nil end
             end
             for key,st in pairs(s.stations) do
@@ -653,9 +760,22 @@ function this.Create(d)
                         if left or not st then st=d.FrameworkSupport.Copy(scene);st.remaining=math.min(shares[key],left or shares[key]);left=left and left-st.remaining
                         elseif rules.Finite(st.remaining) then st.remaining=math.min(st.remaining,shares[key]) end
                         st.x,st.y,st.z,st.kind=scene.x,scene.y,scene.z,kind;s.stations[key]=st
+                        if not rules.Integer(st.regrown) then st.regrown=0 end
                     end
                 end
             end
+            -- Cooking stations, the depot and the menu board also stand where the current Scene puts them
+            -- (the level moves with the grid layout), and an optional station missing from an older save
+            -- (the kettle) is added from the Scene. Tables keep their saved layout.
+            for key,scene in pairs(initial or {}) do
+                if not rules.NodeKind(key) and key~="Table" then
+                    local st=s.stations[key]
+                    if st then st.x,st.y,st.z=scene.x,scene.y,scene.z else s.stations[key]=d.FrameworkSupport.Copy(scene) end
+                end
+            end
+            -- Saves from before 0.7 hold one basic table and no menu slot count.
+            ensureDefaultTables(s)
+            if not rules.Integer(s.metadata.menuSlots) or s.metadata.menuSlots<1 then s.metadata.menuSlots=cfg.menuSlots end
             return true
         end)
         if ok then now=record.now;serial=record.serial end
