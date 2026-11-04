@@ -1572,11 +1572,15 @@ function this.OnStart()
     if potFx.obj then potFx.home=potFx.obj.localPosition;potFx.euler=potFx.obj.localEulerAngles end
     camera=this.serviceApi.world:Find("PlayerCamera",typeof(sg.PlayerCameraController))
     if camera then
-        camera:SetCameraRotationSpeed(0,0);camera:SetZoomSpeed(0)
-        -- Concept-01 framing: 45 deg looking north, about the camp shot's size (distance 12, FOV 38; 22 showed ~35 m). Dead zone 0 keeps
-        -- the character at the centre of the screen.
-        camera:SetTopViewAngles(45,0);camera:SetTopViewDistanceRange(8,28);camera:SetTopViewDistance(12);camera:SetFov(38)
-        camera:SetTopViewPanEnabled(false);camera:SetTopViewDeadZone(0,0);camera:SetTopViewUseBounds(false);camera:EnterTopView()
+        -- Free camera (user request 2026-11-04): third-person Orbit around the character instead of the locked 45 deg top view.
+        -- Drag (right-drag outside UI; touch drag unverified) rotates, wheel/pinch zooms. Starts near the old concept-01 framing
+        -- (pitch 45, distance 12, FOV 38). Min distance 5 stays above the first-person enter distance. Time-of-day cue shots still
+        -- take over briefly through their higher priority.
+        camera:SetThirdPersonControl(sg.PlayerCameraController.ThirdPersonControl.Orbit)
+        camera:SetLookInputMode(sg.PlayerCameraController.LookInputMode.Drag)
+        camera:SetCameraRotationSpeed(1,1);camera:SetZoomSpeed(0.6);camera:SetFov(38)
+        camera:SetDistanceRange(5,26);camera:SetPitchRange(15,75)
+        camera:ExitTopView();camera:SetDistanceImmediate(12);camera:SetPitch(45)
         if shotConfig.follow then camera.priority=shotConfig.follow end
     end
     if this.serviceApi.characterUIService then nameplatePolicy=this.serviceApi.characterUIService.showLocalCharacterUI end

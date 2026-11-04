@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="out" width="1920" height="1080"></canvas>
+<script>
+// Main-menu background v4: the project's own concept art (camp_restaurant_21_screens originals/01.png,
+// copied here as concept_01.png) with its four baked-in UI widgets removed:
+// sun badge (top-left), basket badge (top-right), joystick (bottom-left), leaf action button (bottom-right).
+// Each widget area is filled by multigrid diffusion from its surrounding pixels, then a light grain is added.
+// Render with Chrome headless + --allow-file-access-from-files so getImageData works on the file image.
+const img=new Image();img.src='concept_01.png';
+img.onload=()=>{
+  const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);
+  const id=g.getImageData(0,0,W,H),d=id.data;
+  const regions=[
+    {kind:'circle',x:135,y:128,r:104},                 // sun badge
+    {kind:'rect',x0:2448,y0:28,x1:2656,y1:230,rad:28},  // basket badge
+    {kind:'circle',x:260,y:1240,r:212},                // joystick
+    {kind:'circle',x:2500,y:1316,r:186},               // leaf button (+ its soft drop shadow)
+  ];
+  const inside=(rg,x,y)=>{if(rg.kind==='circle')return (x-rg.x)**2+(y-rg.y)**2<=rg.r*rg.r;
+    if(x<rg.x0||x>rg.x1||y<rg.y0||y>rg.y1)return false;const r=rg.rad;const cx=Math.min(Math.max(x,rg.x0+r),rg.x1-r),cy=Math.min(Math.max(y,rg.y0+r),rg.y1-r);return (x-cx)**2+(y-cy)**2<=r*r};
+  // Multigrid diffusion fill on float channels (known pixels fixed).
+  function fill(ch,known,w,h){
+    if(w>24&&h>24){const w2=Math.ceil(w/2),h2=Math.ceil(h/2),c2=[new Float32Array(w2*h2),new Float32Array(w2*h2),new Float32Array(w2*h2)],k2=new Uint8Array(w2*h2);
+      for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){let n=0,s=[0,0,0];for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const xx=x*2+dx,yy=y*2+dy;if(xx<w&&yy<h&&known[yy*w+xx]){n++;for(let k=0;k<3;k++)s[k]+=ch[k][yy*w+xx]}}
+        if(n){k2[y*w2+x]=1;for(let k=0;k<3;k++)c2[k][y*w2+x]=s[k]/n}}
+      fill(c2,k2,w2,h2);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!known[i]){const j=(y>>1)*w2+(x>>1);for(let k=0;k<3;k++)ch[k][i]=c2[k][j]}}}
+    const it=w>24?40:400;
+    for(let t=0;t<it;t++)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(known[i])continue;let n=0;const s=[0,0,0];
+      if(x>0){n++;for(let k=0;k<3;k++)s[k]+=ch[k][i-1]}if(x<w-1){n++;for(let k=0;k<3;k++)s[k]+=ch[k][i+1]}
+      if(y>0){n++;for(let k=0;k<3;k++)s[k]+=ch[k][i-w]}if(y<h-1){n++;for(let k=0;k<3;k++)s[k]+=ch[k][i+w]}
+      for(let k=0;k<3;k++)ch[k][i]=s[k]/n}
+  }
+  let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  for(const rg of regions){
+    const pad=6;let bx0,by0,bx1,by1;
+    if(rg.kind==='circle'){bx0=rg.x-rg.r-pad;by0=rg.y-rg.r-pad;bx1=rg.x+rg.r+pad;by1=rg.y+rg.r+pad}else{bx0=rg.x0-pad;by0=rg.y0-pad;bx1=rg.x1+pad;by1=rg.y1+pad}
+    bx0=Math.max(0,bx0|0);by0=Math.max(0,by0|0);bx1=Math.min(W-1,bx1|0);by1=Math.min(H-1,by1|0);
+    const w=bx1-bx0+1,h=by1-by0+1,ch=[new Float32Array(w*h),new Float32Array(w*h),new Float32Array(w*h)],known=new Uint8Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=((by0+y)*W+bx0+x)*4,i=y*w+x;for(let k=0;k<3;k++)ch[k][i]=d[p+k];known[i]=inside(rg,bx0+x,by0+y)?0:1}
+    fill(ch,known,w,h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(known[i])continue;const p=((by0+y)*W+bx0+x)*4,n=(rnd()-.5)*10;
+      for(let k=0;k<3;k++)d[p+k]=Math.max(0,Math.min(255,ch[k][i]+n))}
+  }
+  g.putImageData(id,0,0);
+  // Cover-fit into 1920x1080 (source is 2688x1520, ~1.768:1; trims ~3px top and bottom).
+  const o=document.getElementById('out').getContext('2d'),sc=1920/W,dh=H*sc;o.imageSmoothingQuality='high';o.drawImage(c,0,(1080-dh)/2,1920,dh);
+  document.title='done';
+};
+</script></body></html>
