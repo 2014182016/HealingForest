@@ -1,6 +1,6 @@
 # 재미스미스 리소스·기능 활용 기록
 
-**Version:** 2.1 / 2026-11-03 (KST) — USE-042 갱신(Editor MCP 복구 뒤 `lua.check_syntax` 8파일, Scene 찻주전자 앵커·`Kettle` 노출 변수·Scene 저장 확인). 이전 2.0 / 2026-11-03(USE-042 추가). 2026-11-03 pull로 들어온 위쪽 커밋의 USE-039(1단계 잔여 연출)·USE-040(시안 01 소품 교체)과 번호가 겹쳐 미커밋 기록을 USE-041(경제·좌석)·USE-042(허브차)로 바꿈
+**Version:** 2.6 / 2026-11-05 (KST) — USE-046~048 추가(KawaiiLand 섬 v3, CampIsland Kawaii판, CampingRestaurant 기능 이전). USE-045 `CampIsland_v2` 제거. Kenney 원본·KenneyIsland 삭제. KawaiiLand 미사용 파일(Render pipeline 패키지, Built-in 쉐이더 4, Cliff-v2.psd, Readme) 정리. DemoNight·AllPrefabs Scene은 한 번 지웠다가 사용자 요청으로 Asset Store 원본 패키지에서 같은 guid로 되살렸다. 이전 2.5 / 2026-11-04 (KST) — 3.2절 추가(레퍼런스 분위기 AssetBox 후보 전수 조회). 이전 2.4 / 2026-11-04 — USE-045 추가(`CampIsland_v2.unity`, 구조도 v1의 3D 블록아웃, 파일 생성만). 이전 2.3 / 2026-11-04 — USE-044 추가(`CampIsland.unity`, 제공 애셋으로 참고 섬 재구성, 파일 생성만). 이전 2.2 / 2026-11-03 — 4절 Kenney 항목에 `KenneyIsland.unity` 참고 이미지 배치(외부 에셋, 파일 생성만·에디터 미확인) 추가. 이전 2.1 / 2026-11-03 — USE-042 갱신(Editor MCP 복구 뒤 `lua.check_syntax` 8파일, Scene 찻주전자 앵커·`Kettle` 노출 변수·Scene 저장 확인). 이전 2.0 / 2026-11-03(USE-042 추가). 2026-11-03 pull로 들어온 위쪽 커밋의 USE-039(1단계 잔여 연출)·USE-040(시안 01 소품 교체)과 번호가 겹쳐 미커밋 기록을 USE-041(경제·좌석)·USE-042(허브차)로 바꿈
 
 **기준:** [프로젝트 규칙 9절](00_PROJECT_RULES.md#9-제공-리소스기능-활용과-평가-기준-프로젝트-결정), [캠핑식당 기획](12-CAMPING_RESTAURANT_DESIGN.md), [행동 계약](10-GAMEPLAY_CONTRACT.md), [상태·명령 계약](11-STATE_COMMAND_CONTRACT.md).
 
@@ -156,6 +156,15 @@
 - `Bush Round`와 `Ground Sand`는 카탈로그에서 크기·형태별로 나뉜다. 이번 배치 후보는 `Bush Round S`, `Ground Sand Rect`로 구체화했다.
 - 남은 검증: 안정된 편집 모드와 새 Entity ID, 원본 출처·의존성, 실제 크기·pivot·충돌, 통로·카메라 가림, Scene read-back·저장. 채집·조리·기부·메뉴·손님 AI 기능 및 모바일 실행은 이번 준비의 완료 항목이 아니다.
 
+### 3.2 레퍼런스(동물의 숲 풍) 분위기 후보 — 2026-11-04 AssetBox 전수 조회
+
+- 상태: **후보**(assetbox-catalog-candidate). 가져오기·Palette 확인·Scene 배치 없음. 목록·GUID·용도·우선순위는 [output/level-design/design/2026-11-04_asset-candidates_ac-mood.md](../output/level-design/design/2026-11-04_asset-candidates_ac-mood.md).
+- 조회 범위: Prop_Nature 64·Prop_Architecture 185·Prop_Items 44·Prop_Animals 24 전체 + Ambience·Gimmick·Materials 키워드. 모두 `General/Props/ModelProps/...` managed=false.
+- 핵심 후보 [제안]: 절벽 면 `Wall Ground Grass/Rock S·M·L`, 노점 `Stall Market`, 조리대 소품 `Kettle`·`Jar L/S`·`Mug Navy`·`Dish`·`Tray`·`Sack Tied`·`Bucket Metal`, 텃밭 `Garden Bed Long/Square`, 울타리 `Fence Rect`·`Fence Light`, 다리 난간 `Bridge Railing Start/Center/Inside`, 러그 `Rug DiamondPattern`, 나무 `Tree Pine L`·`Tree Elm`·`Tree Light L`, 꽃 `Flower White/Orange/Tulip`, 이끼 바위 `Rock Round Moss`·`Rock Long Moss`, 어종 7종·`FishingRod 01~04`·`Shovel`, 손님 `Pet Raccoon`(너구리 노점)·`Pet Owl`(부엉이 시간대).
+- AssetBox에 없는 것: 야자수·손 랜턴·모닥불·텐트·작물·폭포·등대·그네·카누. 야자수·작물·모닥불·텐트·카누·연잎은 Kenney Nature Kit(외부)로 메우고, 등대는 `Wall Brick Cylinder`+`Roof Cone` 조립이 후보다.
+- 외부(무료) 후보(사용자 "외부도 괜찮아", 2026-11-04 웹 조사, 내려받기 전): Kenney Survival/Food/Furniture/Holiday/Fantasy Town/Pirate Kit(CC0), KayKit Forest Nature Pack(CC0)·Medieval Builder, Quaternius LowPoly Crops Pack(CC0)·Stylized Nature MegaKit(CC0)·Farm Animals(CC0), itch.io 캠핑·야자수 단품. 상세는 같은 문서 4절. 외부 에셋은 제공 실적에 합산하지 않는다.
+- 유료 마을 완성 팩 후보(사용자 요청, 같은 날): Cozy Crossing Pack($5+, 동물의 숲 직접 참고)·Bunny Town($19.99)·Cartoon village and farm pack($19.99)·ToonScapes Spring Isles(절벽·폭포 포함)·Synty POLYGON($35~50). 같은 문서 5절. 구매·도입 결정 전.
+
 ### USE-006 — 제공 지형·차양·메뉴판으로 구분한 캠핑장과 해변
 
 - 출처 / 상태: 재미스미스 AssetBox / 프로젝트 원본·Scene 적용 확인, 로컬 Test Play 외형 확인(2026-10-26).
@@ -202,6 +211,36 @@
 
 - `Cooking Kitchen Restaurant`: `ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Kitchen Cookware/CookingPot_1_A.prefab`과 `Food/Plate_1_A.prefab`을 조개탕 냄비와 들고/놓는 음식 표시로 사용했다. 외부 에셋이며 재미스미스 제공 실적으로 합산하지 않는다. 접시 인스턴스의 Collider/Rigidbody를 제거해 들고 있는 플레이어와 충돌하지 않게 했다.
 - `KayKit`: 프로젝트 파일 목록에서 패키지 존재를 확인했다. 이번 검토만으로 Palette 등록·Scene 배치·게임 실행을 확정하지 않는다. 출처와 사용 내역은 외부 에셋으로 별도 확인한다.
+- **[2026-11-05 삭제]** 사용자 결정으로 `KenneyNatureKit/` 폴더·`KenneyIsland.unity`·`kenney_nature-kit.zip`·Kenney 생성기를 모두 지웠다. 현재 맵(KawaiiIsland_v3·CampIsland)은 Kenney 원본을 참조하지 않는다(삭제 전 Scene별 guid 참조 검사 0건). 아래는 기록용이다.
+- `Kenney Nature Kit 2.1` (2026-11-03, **외부 에셋, CC0**, kenney.nl): 사용자가 받은 zip(`Project_sources/concept_art/kenney_nature-kit.zip`)에서 FBX 329개와 `License.txt`만 `Assets/Vulcanus/MyAssets/ImportAssets/KenneyNatureKit/`에 풀었다. 레벨 원화 공백(19번·브리프 6절) T1~T3 단·절벽·비탈(`cliff_*` 56종), T4·T5 강·폭포(`ground_river*` 14종, `cliff_waterfall*`), T7 다리(`bridge_*` 16종), T8 텐트, 길·모닥불·나무 61종·꽃 9종·텃밭 이랑 후보다. 상태: **파일 배치만 완료**. Unity 가져오기(.meta 생성)·Palette 등록·Scene 배치·재질 표시·타일 크기와 2 m 격자 비율·모바일 성능은 미확인. 재미스미스 제공 실적에 합산하지 않는다.
+  - **시험 배치 (2026-11-03, 배치 세션):**
+    - **가져오기:** .meta 330개 생성(FBX 329 + License). `palette_search_assets`에서 `cliff_block_rock.fbx`가 GameObject 자산으로 검색됨 [editor-observed]. Console Warning·Error 중 "Kenney" 0건. FBX는 ASCII 7.3, `UnitScaleFactor` 10(1단위 = 10 cm). 가져오기 설정은 `useFileScale 1`·`globalScale 1`·`materialImportMode 2`(재질 설명 기반)·`materialLocation 1`(FBX 안 재질).
+    - **재질:** 재질은 텍스처 없이 색만 가진다(예: tree_default `woodBark` (0.89, 0.51, 0.34)·`leafsGreen` (0.16, 0.79, 0.67)) [source-observed]. 렌더 파이프라인은 Quality별 custom pipeline이 지정돼 있다. 색이 제대로 들어갔는지, 분홍 셰이더가 없는지는 **화면으로 확인하지 못함 [미확인]**. Editor 도구로 FBX 인스턴스의 MeshRenderer를 읽을 수 없다.
+    - **Scene 시험 배치:** 루트에 Container3D `KN_TestPlacement` (34, 0, 0)을 만들고 그 아래 6개를 z 0·4·8·12·16·20에 놓았다(맵 동쪽 끝 x≈27 밖, 기존 배치 무변경, **저장 안 함**). `instantiate_prefab` 결과 `entities: []`: FBX 인스턴스는 GameFramework Entity가 아니라서 Entity 트리·변환·컴포넌트 도구로 읽히지 않는다. 실제 게임에 쓰려면 기존 `Environment/Props/*.prefab`처럼 WorldObject 프리팹으로 감싸야 할 것으로 보인다(감싸는 방법 [미확인]).
+    - **크기와 권장 스케일:** Unity 크기는 정점 범위 × 0.1로 계산했다 [source-observed, Editor bounds 미측정].
+
+      | 모델 | Unity 크기 x × y × z (m) | 권장 스케일 (2 m 칸, 단 1.5 m) | 결과 |
+      |---|---|---|---|
+      | `cliff_block_rock` | 1 × 1 × 1 (바닥 y 0) | (2, 1.5, 2) | 1칸·1단 블록 |
+      | `cliff_blockSlope_rock` | 1.2 × 1 × 1 (x로 0.1씩 튀어나옴) | (2, 1.5, 2) | 1칸 비탈. 경사 방향은 화면 확인 필요 |
+      | `ground_riverStraight` | 1 × 0.05 × 1 (y −0.05~0) | (2, 2, 2) | 1칸 강, 깊이 0.1 m |
+      | `bridge_wood` | 1.04 × 0.4 × 1.04 | (2, 2, 2) | 2.08 m 다리, 높이 0.8 m |
+      | `tent_smallOpen` | 0.55 × 0.56 × 0.67 | ×4 장식(2.2 × 2.2 × 2.7) / ×6 집터 2×2칸(3.3 × 3.4 × 4.0) | |
+      | `tree_default` | 0.75 × 1.71 × 0.65 | ×3(2.3 × 5.1 × 2.0) | |
+
+      Kenney 타일은 1 m 기준이라 가로·세로 ×2이면 2 m 칸에 맞는다. 단 높이는 1 m라 y ×1.5로 1.5 m에 맞춘다.
+    - **정리:** 사용자 요청으로 `KN_TestPlacement`를 삭제했다.
+    - **Entity로 쓰는 경로 (같은 날 확인):**
+      - 공식 문서는 뼈대 없는 정적 메시를 **MeshPiece**(Mesh Rendering의 Mesh·Materials 연결)로 표시하도록 안내한다 [docs-confirmed, guide `10-mesh-piece`, `04-object-not-visible`].
+      - Editor MCP 시험 결과:
+        - WorldObject에 MeshFilter·MeshRenderer 추가는 되었다.
+        - `set_component_asset_reference`로 `m_Mesh`에 `tree_default.fbx`를 넣자 "Unity rejected the assignment"로 거부됐다 [editor-observed]. FBX 안의 메시는 하위 자산이라 경로 하나로 지정할 수 없다.
+        - 시험 Entity `KN_MeshTest`는 삭제했다.
+      - 결론: 모델 종류마다 첫 MeshPiece 하나는 사용자가 Inspector에서 Mesh·Material을 드래그해 만들어야 한다. 그 뒤 복제·배치·스케일은 MCP로 할 수 있다(`duplicate_entity`·`set_world_transform`) [제안]. 재질이 프로젝트 셰이더(ZammySmith/SimpleLit)에서 제대로 보이는지는 첫 MeshPiece를 화면으로 확인해야 한다 [미확인].
+  - **참고 이미지 배치 Scene `KenneyIsland.unity` (2026-11-03, 외부 에셋 배치·재미스미스 실적 아님):** 사용자가 준 Kenney 샘플 섬 이미지(절벽·폭포·강·다리·텐트·텃밭·울타리·야자수·오벨리스크)를 새 Scene `Assets/Vulcanus/MyAssets/HealingForest/Scenes/KenneyIsland.unity`(guid `70ae8d02ec603a28ea9bb905f6fb51ac`)에 Kenney FBX 인스턴스 139개(모델 72종)로 옮겼다. 루트 `KenneyIsland` 아래 Terrain·Cliffs·Water·Paths·Camp·Farm·Pen·Trees·CliffTops·Beach 10개 그룹. 격자 1타일 = 2 m(배율 2), 해변 0 m / 잔디 1 m / 절벽 1단 윗면 3 m / 2단 윗면 5 m. 좌표표 `output/level-design/archive/2026-11-03_kenney_island_layout.csv`, 생성 스크립트 `output/level-design/archive/2026-11-03_gen_kenney_island.ps1`.
+    - **생성 방법과 한계:** Editor MCP에는 Scene 생성·열기 도구가 없고 `editor.execute_menu_item`은 허용 목록 밖(`File/New Scene`·`Assets/Refresh` 모두 "not found")이라, 공식 새 Scene 템플릿 `Packages/com.v.gameframework.resources/Editor/Scene/NewScene.unity`(Command Bar New Scene이 쓰는 `New Scene.asset`의 `_sceneAsset`)를 복사해 PrefabInstance YAML을 덧붙였다(CampingRestaurant.unity의 FBX 인스턴스 형식과 동일: 루트 GameObject `919132149155446097`, Transform `-8679921383154817045`). `SceneTable.rootGameObjects`에 루트를, `prefabList`에 FBX 72개를 추가했고 `tableHash`는 템플릿 값 그대로다. `GameDefinition.asset`의 실행 Scene(CampingRestaurant)은 바꾸지 않았다.
+    - **상태:** **파일 생성만 완료, 에디터 미확인.** 작성 시점에 Editor가 포커스를 받지 않아 Palette 검색에 아직 나오지 않았다. 사용자가 Editor를 포커스(또는 Ctrl+R)한 뒤 Palette > MyAssets > HealingForest > Scenes에서 열고, 한 번 저장해 `SceneTable`을 Editor가 다시 계산하게 해야 한다. 타일 방향(강 bend·path split·울타리 코너·다리 방향)은 FBX 정점 분석으로 정했고 화면 확인은 안 했다. platform 가장자리 위 소품 걸침, 폭포 파사드와 블록 면 겹침(z −0.03 m 띄움), 재질 색은 [미확인].
+    - **게임 연결 없음:** 이 Scene은 레이아웃 참고용이며 CampingRestaurant의 Lua·구역·스테이션과 연결하지 않았다.
 - 조개·완성 생선구이·조개탕 모델, 동물 손님의 식사 모션은 이번 확인 범위에서 확보하지 못했다. 전체 카탈로그에 없다는 결론은 아니다.
 - 친구 초대·방문 세션, 개인 식당 소유, 공동 재료함, 정밀 조리 판정, 방문자 보상은 제공 리소스의 존재만으로 구현됐다고 판단하지 않는다.
 
@@ -663,3 +702,64 @@
 - 미검증·미확인: 비탈 3개 실제 걷기(경사 방향 R1·R3 끝 높낮이는 메시 방향 가정, 캡처는 R2만), 절벽에서 떨어진 뒤 복귀 경로, 다리 보드 걷는 높이·강 위 통과(강 수면 +0.1이 바닥 위라 다리 없이도 건너질 수 있음), WaterVolume 안 판정(수영·낙하), 해변 지점 y −1.5에서 상호작용 거리, 집 언덕·전망대·광장 화면, 손님 입장 경로가 다리·통로와 맞는지, 모래 재질 색(갈색), 2인·실기기. 테라스(9일)·텃밭 테두리·시장 좌판·부두 잔교는 자리만 비워 두고 소품을 두지 않았다. 외부 자원은 쓰지 않았다.
 - **추가 수정(같은 날, 사용자 보고 "여기가 손질대로 나와 허브차 주전자는 못찾았어"):** 저장된 세션(`cr_solo_v2`)을 복원할 때 조리 스테이션 좌표를 저장본 그대로 쓰고(야생 지점만 Scene 기준) 저장본에 없는 선택 스테이션(Kettle)은 아예 빠져, 레벨을 옮긴 뒤 옛 자리(−6.3, 4.3)가 "손질대"로 잡히고 찻주전자가 없었다. `CRCampingSession.Restore`(contentHash `f0bc50bb…`)에 야생 지점이 아닌 스테이션(Depot·Prep·Grill·Soup·Kettle·Board)은 현재 Scene 앵커 좌표로 덮어쓰고 없는 것은 Scene에서 추가하는 처리를 넣었다(테이블은 저장된 배치 유지). 테스트 "restore takes cooking station spots from the scene and adds a missing kettle" 추가(캠핑 83건·영속성 43건 통과). Play 캡처 `output/screens/play_20261103_213616.png`: 4일차 복원 세션(214 G)에서 새 손질대 자리 L15 (3, 5) 앞에 서면 "선택 대상: 손질대"가 뜬다(runtime-observed). 찻주전자 스테이션 추가는 격리 테스트로만 확인했다(Play에서 허브차 조리는 미관측).
 - **추가 수정(같은 날, 사용자 보고 "선택·음식 UI 아이콘이 카메라를 따라 움직인다"):** 화면에 투영되는 배지(`CR_TargetBadge` "선택", 손님 주문 배지, 운반 음식 배지)는 `render()`에서만 `WorldToScreenPoint`로 자리를 잡았는데, `render()`는 0.2초마다 또는 상태가 바뀔 때만 돈다. 고정 구도에서는 문제가 없었지만 따라다니는 카메라(USE-040)에서는 카메라가 매 프레임 움직여 배지가 다음 갱신까지 화면에 붙은 채 끌려갔다. `CRGameplayClient`(contentHash `3037a2eb…`, 1853행)의 `project`가 투영한 월드 좌표를 `shotConfig.badges`에 기억하고 `OnUpdate`가 매 프레임 다시 투영하도록 했다(최상위 지역 변수 199개라 새 local 대신 기존 표에 필드로 추가). `lua.check_syntax` 통과, Play 캡처 `output/screens/play_20261103_214344.png`·Console Error 0건. 움직이는 동안 배지가 월드에 붙어 있는지는 정지 캡처로 볼 수 없어 사용자 확인 대기.
+
+### USE-044 — Kenney 참고 섬 구조를 제공 지형 블록·물·다리·소품으로 재구성한 `CampIsland.unity` (2026-11-04)
+
+> **2026-11-05 변경:** CampIsland는 튜토리얼 맵이 되었다. 이 항목의 제공 블록판 배치는 **USE-047(KawaiiLand판)로 교체**되었다. 아래는 이전 판의 기록이며, 생성기와 좌표표는 `output/level-design/archive/`로 옮겼다.
+
+- 상태 / 일자: **Scene 파일 생성만 완료, 에디터 미확인** / 2026-11-04 / 사용자 요청 "이 레벨 구조로 원래 쓰던 씬에서 쓴 애셋으로 구성해줘".
+- 출처·종류: `CampingRestaurant.unity`에 이미 배치돼 있던 원본만 재사용(새 도입 없음). 재미스미스 제공: `Ground_Grass_Rect`·`Ground_Sand_Rect`·`Ground_Grass_Slope`·`Ground_Sand_Cylinder`·`WaterVolume`·`Bridge_Board`·`Fence_Arch`·`Flag_Pole`·`Tree_Oak`·`Bush_Round_L`·`Flower_Yellow_L`·`Rock_Long`·`Rock_Round`·`Stump`·`Stump_Moss`·`Crate_Wood`·`Barrel_Oak`·`Stove`·`Board_Notice`(`HealingForest/Environment/...`). 외부 에셋: `ImportAssets/Tree_Birch`·`Bush_Round_S`·`Rock_Flat_Moss`·`Grass_BroadLeaf_S`. 자체 제작: `Models/Work/CampTent.obj`. 제공 실적 합산에서 외부·자체분은 제외한다.
+- 적용 위치: 새 Scene `Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampIsland.unity`(guid `57b6a5b6df9c85efb277b6bb843db654`), 루트 `CampIsland` 아래 Terrain·Cliffs·Water·Paths·Camp·Farm·Pen·Trees·CliffTops·Beach 10개 그룹, Prefab 인스턴스 124개(원본 24종). `KenneyIsland.unity`와 같은 월드 좌표(1타일 = 2 m)라 두 Scene을 겹쳐 비교할 수 있다. 좌표표 `output/level-design/archive/2026-11-04_camp_island_layout.csv`, 생성 스크립트 `output/level-design/archive/2026-11-04_gen_camp_island.ps1`, 메시 크기 측정 도구 `output/tools/fbxbounds_v2.ps1`(바이너리 FBX 정점 파서, 기존 `fbxbounds.ps1`은 그대로 둠, `Ground_Grass_Rect` 95.77×20×65.97로 검산).
+- 활용 아이디어(Kenney → 제공 원본 대응): 해변·잔디 플랫폼 → `Ground_Sand_Rect`(x −15~18·z −14~12, 두께 0.3, 윗면 0)·`Ground_Grass_Rect`(x −13~13·z −10~10, 두께 1, 윗면 1); 절벽 1·2단 → `Ground_Grass_Rect` 블록 5개(1단 x −9~9·z 5~9 윗면 3, 2단 x −9~5·z 7~9 + x −9~−1·z 5~7 윗면 5)의 옆면을 절벽으로; Kenney 계단 → `Ground_Grass_Slope`(x 5~7·z 5~7, 2 m 상승, 높은 쪽 +z); 동굴 → `Rock_Long`·`Rock_Flat_Moss` 바위 무리로 대체; 폭포·강·호수 → `WaterVolume` 8개(2단 수원 x 1~3·z 7~9 수면 5.1, 세로 슬랩 2개, 1단 턱 수면 3.1, 강 3구간·호수 x −7~−3·z −9~−5 수면 1.1, 원본과 같이 바닥 +0.1); 다리 → `Bridge_Board` 2개(원본과 같은 0.27×0.25 배율, 길이 4 m); 흙길 → `Ground_Sand_Rect` 5 cm 슬랩 6장(윗면 1.05); 울타리 텃밭 → `Fence_Arch` 문 + `Ground_Sand_Cylinder` 납작 이랑 3개 + 꽃·덤불·풀 작물 + 돌 테두리; 앞쪽 우리 → `Rock_Round` 돌 테두리 + `Stump`; 텐트 → `CampTent.obj`; 모닥불 → `Stove` 0.7 + `Rock_Round` 8개 테두리(USE-043 방식); 장작 → `Crate_Wood`; 벤치 → `Stump_Moss`; 간판 → `Board_Notice`; 오벨리스크 → `Flag_Pole` 1.5배; 야자수 → `Tree_Oak`; 소나무 → `Tree_Birch` 0.8~1.1.
+- 생성 방법: USE 4절 Kenney 항목과 같은 템플릿 복사 방식. 각 Prefab의 루트 GameObject·Transform fileID는 `.prefab` 파일에서 읽었고(`SceneTable.prefabList` 형식은 CampingRestaurant의 기존 항목과 일치 확인), `CampTent.obj`는 모델 공통 ID(`919132149155446097`/`-8679921383154817045`)를 쓴다.
+- 미확인·주의: 에디터에서 아직 열지 않았다(작성 시점 Palette 검색 0건). 비탈 높은 쪽 방향(+z)은 USE-043 R2 캡처에서 유추한 값, `Stove` 크기는 FBX 6.1 형식이라 측정 못 함(원본 배율 0.7 그대로), `CampTent.obj` 입구 방향·`Bridge_Board` 난간 방향·물 슬랩이 블록 면과 겹쳐 보이는지는 화면 확인 필요. 게임 Lua·구역·스테이션·스폰과는 연결하지 않았다(레이아웃 전용).
+
+### USE-045 — 섬 구조도 v1의 3D 블록아웃 `CampIsland_v2.unity` (2026-11-04) — **제거됨**
+
+> **2026-11-05 제거:** 사용자 결정("CampIsland_v2는 사용 안 할 거야 제거해줘")으로 Scene·meta·생성 스크립트·좌표표를 삭제했다. 구조도 v1의 구역은 USE-046 `KawaiiIsland_v3`가 이어받는다. 아래 경로의 파일은 더 이상 없다.
+
+- 상태 / 일자: **Scene 파일 생성만 완료, 에디터 미확인** / 2026-11-04 / 사용자 요청 "3d로"(구조도 v1 → 3D).
+- 기준: [섬 구조도 v1](../output/level-design/design/2026-11-04_level-structure-v1.md)(A~AD × 1~32, 60×64 m, `x = 2i − 19`, `z = 2r − 25`, 해변 −1.5 / 캠프 0 / 언덕 +1.5). 구조도의 칸을 그대로 월드 좌표로 옮겼다.
+- 출처·종류: USE-044와 같은 원본(재미스미스 제공 지형 블록·WaterVolume·Bridge_Board·Fence_Arch·Flag_Pole·Tree_Oak·Bush_Round_L·Flower_Yellow_L·Rock_*·Stump·Stump_Moss·Crate_Wood·Barrel_Oak·Stove·Board_Notice) + 제공 `Awning`(노점·조리대 차양)·`Board_Display`(메뉴판·집 간판)·`Table_Dining`(0.01 배율, 홀 테이블) 추가. 외부: `Tree_Birch`·`Bush_Round_S`·`Rock_Flat_Moss`·`Grass_BroadLeaf_S`. 자체: `CampTent.obj`(텐트·집·해변 야영), `BeachClam.obj`·`FishShadow.obj`·`HerbLeaf.obj`(채집 지점 표식). 인스턴스 256개(원본 30종), 루트 `CampIsland_v2` 아래 Terrain·Hills·Water·Paths·Plaza·Camp·Kitchen·Farm·Hill·Beach·Forest.
+- 지형 구성: 1단 바닥을 **강·연못을 비워 둔 블록 8조각**(남쪽·캠프·동쪽 턱 2·서쪽 기초·북쪽 둑·연못 북·북쪽 기초)으로 깔고, 강바닥 블록(윗면 −1.0) 위에 WaterVolume(수면 −0.4)을 놓아 실제로 파인 물길을 만들었다. 2단 언덕은 집 언덕 3조각(계단 자리 비움)+숲 언덕, 비탈 3개(`Ground_Grass_Slope`: 계단 L24~M25 북쪽 오름, R3 A17~B18 북쪽 오름, R2 T13~U14 동쪽 내림 Y −90°). 해변은 0단 모래 블록 2조각 + 하구 바닥, 바다는 WaterVolume 44×1×100(수면 −1.8), 템플릿 바닥 `Plane`은 y −3으로 내렸다. 쌍폭포·계단 폭포·여울은 세로 WaterVolume 슬랩, 2단 수원 못 3개.
+- 시설: 입구 아치·표지판·깃발 말뚝, 광장 노점(Awning+상자+통)·게시판·벤치·깃대, 캠프 흙바닥·텐트·모닥불(Stove+돌 8)·그루터기 4·러그·줄조명 말뚝, 홀 테이블 4(각 의자 2), 메뉴판·전달대, **조리대 블록**(석쇠 Stove·솥 Stove+통·손질대 상자·저장 상자 2·재료함 통·찻주전자 통·장작·차양), 텃밭(문 아치·이랑 3·작물·펌프·마차·통·말뚝 울타리), 집 언덕(집 = CampTent 2×1.6×1.7·간판·꽃밭·큰 나무 Tree_Oak 2배·손님 집터 3 = 말뚝 4+깃발·과수 4·전망대 상자+깃발·그네 벤치), 연못 물고기·꽃, 해변 조개 3·물고기 2·야자(Tree_Oak)·해변 야영·부두 데크·등대 섬(Flag_Pole 2.5배+Rock_Long).
+- 파일: `Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampIsland_v2.unity`(guid `ec35b7bf8ba74429d3475c3ec10caafe`), 좌표표 `output/level-design/2026-11-04_camp_island_v2_layout.csv`, 생성 스크립트 `output/level-design/2026-11-04_gen_camp_island_v2.ps1`. 생성 방식은 USE-044와 같다(템플릿 복사 + PrefabInstance YAML, SceneTable 등록).
+- 미확인·주의: 에디터에서 아직 열지 않았다. 비탈 방향·물 슬랩 겹침·블록 이음새 틈·캐릭터 통행(다리·계단)·`Table_Dining` 0.01 배율 높이는 화면 확인 필요. 등대·야자수·펌프·마차는 대체 소품이다. 게임 Lua·구역·스테이션·스폰은 연결하지 않았다. `GameDefinition` 실행 Scene은 바꾸지 않았다(에디터가 Scene을 열 때 바꾸므로 테스트 전 CampingRestaurant를 다시 연다).
+
+### USE-046 — KawaiiLand Demo 지형 위에 섬 구조도 v1 구역을 다시 배치한 `KawaiiIsland_v3.unity` (2026-11-05)
+
+- 상태 / 일자: **Scene 파일 생성만 완료, 에디터 미확인** / 2026-11-05 / 사용자 요청 "현재 demo맵 기준으로 섬 구조도 v1의 내용을 넣고 싶어. 배치도를 다시 짜줘"(선택: Demo 지형 확장 + Scene 생성).
+- 출처·종류 구분: **외부 에셋** KawaiiLand(`Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand`, 재미스미스 제공 아님 — 제공 실적에서 제외). 지형 타일 `Tile_Grass_plane`·`Cliff_Edge_1`·`Cliff_Corner_outside`·`Cliff_corner_inside`, 길 `Tile_road*`·`Tile_crossroads_4`, `Bridge`, `WoodFence`, `TreeStump`·`Box`·`Branch_*`·`TreeHollow_01`, 나무·과일나무 7종·덤불·꽃·풀·버섯·바위, Demo의 밭·작물·ToonWater 해수면. **재미스미스 제공**: `Ground_Sand_Rect`(해변 2조각), `Ground_Grass_Slope`(계단 비탈 3), `WaterVolume`(쌍폭포·계단 폭포 세로 슬랩·수원 8), `Fence_Arch`(입구), `Flag_Pole`(광장 깃대·손님 집터·전망대·등대 2.5배), `Rock_Long`(등대 바위), `Stump_Moss`(모닥불 자리·그네·낚시 자리), `Crate_Wood`·`Barrel_Oak`·`Stove`(노점·조리대 석쇠·솥·저장·재료함·찻주전자, 모닥불), `Awning`(노점·조리대 차양), `Board_Notice`·`Board_Display`(게시판·표지판·메뉴판·집 간판), `Table_Dining`(홀 테이블 4, 0.01 배율). **자체**: `CampTent.obj`(텐트·주인 집·해변 야영), `BeachClam.obj`·`FishShadow.obj`·`HerbLeaf.obj`(채집 지점 표식).
+- 활용 아이디어: 제공 지형 블록으로는 Kawaii 1 m 계단 절벽을 낼 수 없어 지형은 Kawaii 타일을 쓰고, Kawaii에 없는 기능만 제공 원본으로 메웠다. 단 사이 통행은 제공 비탈, 폭포·수원은 제공 WaterVolume 세로 슬랩, 모래 해변은 제공 모래 블록, 식당 시설은 제공 조리·가구 소품을 쓴다. 조리대 블록·홀 테이블·모닥불 구성은 USE-045와 같고, 1 m 칸에 맞춰 촘촘히 줄였다.
+- 적용 위치: Demo 좌표계(1칸 1 m, x −14~53·z −14~53). 1단 윗면 0 / 2단 +1 / 3단 +2, 해수면 −0.3. 구역별 칸은 [배치도](../output/level-design/kawaii/kawaiiisland_v3-layout.md)와 [지도](../output/level-design/kawaii/kawaiiisland_v3_map.png)에 있다. 인스턴스 3379개(원본 86종). 루트 `KawaiiIsland_v3` 아래 Terrain_L1~L3·Water·Paths·Demo_Farm·Demo_Nature·Plaza·Camp·Kitchen·Bank·Hill·ForestHill·Beach·Islet.
+- 생성 방식: `output/level-design/kawaii/gen_kawaii_island.ps1`. Demo.unity를 파싱해 높이맵·소품 월드 좌표를 얻고, 구역 편집 후 지형을 다시 깐다. 이때 높이와 이웃 8칸이 Demo와 같은 칸은 Demo 조각을 그대로 쓰고, 나머지는 Demo에서 측정한 절벽 회전 규칙으로 깐다. 이후 USE-044와 같은 템플릿 복사 + PrefabInstance YAML + SceneTable 등록을 거친다. 좌표표 `output/level-design/kawaii/kawaiiisland_v3_layout.csv`.
+- 검증 근거: 규칙 자체 검사에서 Demo 조각 1212개 중 1112개를 재현했다(나머지 100개는 Demo가 안쪽 모서리 대신 평지를 둔 칸이며, v3에서는 Demo 원본을 유지). 생성 시 미해결 지형 0칸. 에디터 Palette 검색은 0건이었다(파일을 다시 읽기 전).
+- **배율 수정(같은 날, 사용자 플레이 피드백 "캐릭터와 맵의 크기 비율이 맞지 않아"):** 1칸 = 1 m 상태에서 캐릭터가 다리 절반 크기였다. 생성기 `-MAPK 2`로 다시 만들어 지형·Kawaii 원본·제공 모래·비탈·물을 2배로 키웠다(1칸 2 m, 단 높이 2 m, 바다 −0.6). 제공 가구·조리 소품·자체 텐트·채집 표식은 원래 크기로 두고, 소품 사이 간격만 실제 미터로 유지했다. 집은 3.2배, 등대 깃대는 4배로 키웠다. 재생성 전 에디터 저장본(`tableHash` 포함)은 덮어썼으므로, 다시 열고 `scene_save`를 해야 한다.
+- 미확인·주의: 화면·통행 미확인. 높이 기준은 Demo 소품 배치에서 역산했다. Kawaii와 제공 원본의 화풍 차이, 비탈·물 슬랩과 절벽 면의 맞물림, 부두 높이를 확인해야 한다. 랜턴은 미배치. 게임 Lua·구역·스테이션·스폰은 연결하지 않았다. 열고 나서 `scene_save` 1회 필요.
+
+### USE-047 — 튜토리얼 맵 `CampIsland.unity`를 KawaiiLand 애셋으로 재구성 (2026-11-05)
+
+- 상태 / 일자: **Scene 파일 재생성 완료, 에디터 화면 미확인** / 2026-11-05 / 사용자 요청: "CampIsland는 튜토리얼 맵으로 사용할 예정. KawaiiIsland_v3에서 사용하고 있는 애셋으로 교체해줘".
+- 출처·종류: USE-046과 같다. **외부** KawaiiLand: 지형 타일·절벽, 길 타일(자동 회전), `Bridge` 2, `WoodFence`(텃밭·우리), `Farmland_05` 6칸 + 작물 6종, 나무·덤불·꽃·풀·바위·버섯, ToonWater 해수면. **재미스미스 제공**: `Ground_Sand_Rect`(해변 4띠), `Ground_Grass_Slope`(1단 → 2단 비탈), `WaterVolume`(수원 2, 세로 폭포 2), `Fence_Arch`(입구·텃밭 문), `Flag_Pole`, `Stump_Moss`, `Crate_Wood`, `Barrel_Oak`, `Stove`(모닥불), `Board_Notice`. **자체**: `CampTent.obj`, `FishShadow.obj`, `BeachClam.obj`.
+- 활용 아이디어: USE-044의 케니 참고 구도(뒤쪽 2단 절벽, 2단 폭포, 강 3구간, 호수, 다리 2, 캠프·텃밭·우리, 해변)를 그대로 유지했다. 블록 옆면을 쓰던 절벽은 Kawaii 1칸 2 m 계단 절벽으로 바꿨다. 높이는 원본 해변 0 / 잔디 1 / 절벽 3·5에서 해변 −0.3 / 1단 0 / 2단 2 / 3단 4로 옮겼다. 흙 이랑은 Kawaii 밭 타일과 작물로, 돌 테두리는 나무 울타리로 바꿨다. 칸 좌표 c = (원본 world + 1) / 2이므로 원본의 홀수 m 경계가 칸 경계와 맞는다.
+- 적용 위치: `Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampIsland.unity`(guid 유지 `57b6a5b6df9c85efb277b6bb843db654`). 인스턴스 297개(원본 49종). 루트 `CampIsland` 아래 Terrain_L1~L3·Water·Paths·Camp·Farm·Pen·Nature·Beach.
+- 생성 방식: `output/level-design/kawaii/gen_kawaii_island.ps1 -Layout CampIsland`. 배치는 `kawaii/layout_campisland.ps1`, 결과는 `kawaii/campisland_map.png`·`campisland_layout.csv`. 재생성 전 Scene(제공 블록판, 에디터 저장본)은 작업용 임시 폴더에 백업했다.
+- 검증 근거: 생성 로그에서 미해결 지형 0칸, 정리 1칸(비탈 홈 옆 2단 칸 (4, 3)이 폭 1칸이라 1단으로 내림). 첫 생성에서 섬 전체 아래에 깐 모래(−0.3)가 바다 수면(−0.6)보다 높아 강·호수 칸이 모래로 막히는 것을 지도에서 발견했다. 모래를 섬 바깥 4띠로 나눠 고쳤다.
+- 미확인·주의: 에디터 화면·통행 미확인. 2단 → 3단 통로는 없다(원본처럼 배경 절벽). 튜토리얼 Lua·구역·스폰은 아직 연결하지 않았다. 열고 나서 `scene_save`를 1회 해야 한다.
+
+### USE-048 — CampingRestaurant 게임 기능을 `KawaiiIsland_v3`로 이전 (2026-11-05)
+
+- 상태 / 일자: **Scene 파일 생성 완료, 에디터·플레이 미확인** / 2026-11-05 / 사용자 요청: "CampingRestaurant에 있는 기능들을 KawaiiIsland_v3 맵에서 사용할 수 있게 이전해줘".
+- 출처·종류: 새 원본 도입 없음. CampingRestaurant에 이미 있던 제공·자체 구성(USE-001~042의 ScriptObject·UI·소품·카메라 구도)을 그대로 옮겼다.
+- 방식: `output/level-design/kawaii/gen_kawaii_island.ps1`(기본 `-Layout KawaiiIsland_v3`)이 `CampingRestaurant.unity` YAML을 바탕으로 쓴다.
+  - 지우는 것은 `CR_Level` 하위 트리(GameObject·Component·PrefabInstance·stripped 객체 195블록)뿐이다. 나머지 루트(VServices와 CR UI, CR_Foundation, CR_Camp, InventoryManager, DatastoreManager, GameCamera·PlayerCamera, 낮·밤 조명)는 fileID를 그대로 유지하므로 노출 변수 연결도 그대로 남는다.
+  - 생성 결과를 검사해, 정의되지 않은 지역 fileID 참조가 0건임을 확인했다(CR 원본도 0건).
+- 위치 결정: v3 섬 전체를 월드 (−55, −22) m 옮겨 v3 캠프 구획을 CR 캠프 좌표(x −16~6, z −6~12)에 맞췄다. 그래서 CR Lua(`CRGameplayClient`·`CRCookingRules`·`CRCampingSession`)의 하드코딩 좌표와 저장된 테이블 `layout`을 바꾸지 않았다. 스폰 (−7, 0.3, 1), 구역 중심 (−5, 3), 손님 입장점 (−5, −11)은 모두 v3 캠프 1단 땅 위에 온다.
+- 보정: 물고기 지점 2곳은 x 17 → 23(바다 안), 조개 지점 3곳은 y −1.5 → −0.3(v3 모래 윗면)으로 옮겼다. 생성기에서 처리하므로 재생성해도 유지된다. v3의 임시 캠프·조리대 소품은 생성하지 않는다.
+- 시작 Scene: 작업 트리의 `GameDefinition.asset`과 `GF_User_Scene` Addressable은 이미 KawaiiIsland_v3를 가리킨다(미커밋). `GF_User_Config`에서 빠진 CR 의존 원본은 에디터가 이 Scene을 열고 저장할 때 다시 채우는지 확인이 필요하다.
+- 미확인·주의:
+  - 에디터에서 다시 불러와 `scene_save` 1회, 콘솔 오류 확인이 필요하다.
+  - 플레이에서 채집·조리·서빙·저장·테이블 배치를 확인해야 한다.
+  - 해변·숲 구도 카메라는 CR 좌표 그대로다. 구도 전환 경계 `beachX 6.5`·`forestX −16.5`와 v3 해변(x 9부터)이 약간 어긋난다.
+  - 섬이 2 m 단이라, 서버 도달 판정 `|dy| < 3`은 1단 차이에서만 통과한다.
+  - **생성기를 다시 돌리면 에디터에서 직접 고친 내용이 사라진다.** 이후 수정은 생성기에 반영하거나, 생성기를 더 돌리지 않기로 정한 뒤 에디터에서 한다.

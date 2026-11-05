@@ -20,14 +20,14 @@
 | 맵 크기 | A~X × 1~28(48×56 m), 북쪽 6행 확장. 변환식 동일. 마스터 표 124행(높이 열 추가) |
 | 프롬프트 | 42개 |
 
-**산출물:** [원화 브리프 v0.4](../output/level-design/2026-11-02_art-director_level-concept-brief.md), SVG 4장 v0.4(01 탑다운·02 캠프 주변·03 구도 9컷·04 무드·팔레트, 지형 단면·집터 2상태 패널 추가). XML 검사·Edge 렌더링 확인.
+**산출물:** [원화 브리프 v0.4](../output/level-design/design/2026-11-02_art-director_level-concept-brief.md), SVG 4장 v0.4(01 탑다운·02 캠프 주변·03 구도 9컷·04 무드·팔레트, 지형 단면·집터 2상태 패널 추가). XML 검사·Edge 렌더링 확인.
 
 **사용자 결정 (2026-11-03) [확정]:**
 
 | # | 항목 | 결정 |
 |---|---|---|
 | 6 | 13일차 늦은 영업 | "하루 길이 유지" 원칙을 따른다. 늦은 영업은 손님 수·시간이 아니라 조명·분위기(부엉이 시간대)로만 표현 |
-| 7 | 초반 경제 | economy-designer 점검 완료([보고서](../output/level-design/2026-11-03_economy_early-check.md)). 추천안 채택 → 아래 E1~E4 |
+| 7 | 초반 경제 | economy-designer 점검 완료([보고서](../output/level-design/design/2026-11-03_economy_early-check.md)). 추천안 채택 → 아래 E1~E4 |
 | 8 | 재생 타이머 시작 | 개점 +60초가 아니라 **지점이 빈 순간부터** 잰다 |
 | 9 | 기본 테이블 2개의 손님 수 | T2를 추가 테이블로 센다(손님 +1, 시뮬레이션 X안) |
 | 10 | 매일 변주 | 풍성·희귀·휴면 지점·손님 요청 게시판을 **정식 규칙으로 채택**(16·17번 반영은 별도 문서 작업) |
@@ -70,7 +70,7 @@
 | 카메라(원화 기준) | 따라다니는 카메라, 요 0·피치 55°. 필드 화면 약 14×8칸, 캠프 안 줌아웃 20×11칸, 화면 밖 동료 화살표. 연출 구도 5개(OPEN·REST·REVEAL·FEST_GATHER·FEST_SEA) 유지 |
 | 프롬프트 | 35개(기존 31개 격자·추적 카메라 기준 개정 + 매일 변주 4개) |
 
-**산출물:** [원화 브리프 v0.3](../output/level-design/2026-11-02_art-director_level-concept-brief.md), SVG 4장 v0.3 — [01 탑다운](concept_art/level/01_zone_map_topdown.svg), [02 캠프·테라스](concept_art/level/02_camp_closeup_plan.svg), [03 구도 9컷](concept_art/level/03_shot_frames_storyboard.svg), [04 무드·팔레트](concept_art/level/04_mood_palette_board.svg). XML 검사·Edge 렌더링 확인.
+**산출물:** [원화 브리프 v0.3](../output/level-design/design/2026-11-02_art-director_level-concept-brief.md), SVG 4장 v0.3 — [01 탑다운](concept_art/level/01_zone_map_topdown.svg), [02 캠프·테라스](concept_art/level/02_camp_closeup_plan.svg), [03 구도 9컷](concept_art/level/03_shot_frames_storyboard.svg), [04 무드·팔레트](concept_art/level/04_mood_palette_board.svg). XML 검사·Edge 렌더링 확인.
 
 **결정 필요:** (2026-11-03 결정은 0.00절)
 
@@ -89,7 +89,7 @@
 
 **사용자 결정(2026-11-02):** 식당과 파밍은 **한 맵에 유지**한다(분리하지 않음). 성장 콘텐츠는 캠프 둘레에 허브-바큇살로 자리를 미리 비운다. SVG 추가 제작은 원화 개정이 끝날 때까지 보류한다.
 
-**근거 문서:** 레벨 진화 설계 [2026-11-02_game-designer_level-progression.md](../output/level-design/2026-11-02_game-designer_level-progression.md), 동선 시뮬레이션 [2026-11-02_flow-simulation.md](../output/level-design/2026-11-02_flow-simulation.md)(스크립트 `output/level-design/sim/flow_sim.ps1`, 결과 `sim/results.csv` 240행, 이동 4 m/s 가설).
+**근거 문서:** 레벨 진화 설계 [2026-11-02_game-designer_level-progression.md](../output/level-design/design/2026-11-02_game-designer_level-progression.md), 동선 시뮬레이션 [2026-11-02_flow-simulation.md](../output/level-design/design/2026-11-02_flow-simulation.md)(스크립트 `output/level-design/design/sim/flow_sim.ps1`, 결과 `sim/results.csv` 240행, 이동 4 m/s 가설).
 
 ### 0.1 레벨 진화 핵심 [제안]
 
@@ -138,7 +138,7 @@
 
 ### 0.3 원화 개정 상태
 
-**완료 (2026-11-02):** 원화 브리프 v0.2 — [2026-11-02_art-director_level-concept-brief.md](../output/level-design/2026-11-02_art-director_level-concept-brief.md). 구역 10개(캠프·텃밭·테라스·해변·부두·숲·휴식·오솔길·시장 광장과 입구 아치·개인 집 입구), 구역마다 잠김/해금 직후/완성 3단계, 일차별 체크포인트(1·3·5·7·9·10·12·14·15일), 비·축제·계절 예고 팔레트, CAMP 최종 프레임과 REVEAL·FEST_GATHER·FEST_SEA 구도, 프롬프트 31개(개정 13·신규 18), 공백 51항목, 남은 미확인 23항목.
+**완료 (2026-11-02):** 원화 브리프 v0.2 — [2026-11-02_art-director_level-concept-brief.md](../output/level-design/design/2026-11-02_art-director_level-concept-brief.md). 구역 10개(캠프·텃밭·테라스·해변·부두·숲·휴식·오솔길·시장 광장과 입구 아치·개인 집 입구), 구역마다 잠김/해금 직후/완성 3단계, 일차별 체크포인트(1·3·5·7·9·10·12·14·15일), 비·축제·계절 예고 팔레트, CAMP 최종 프레임과 REVEAL·FEST_GATHER·FEST_SEA 구도, 프롬프트 31개(개정 13·신규 18), 공백 51항목, 남은 미확인 23항목.
 
 아래는 개정 전에 적은 변경 목록이며 위 브리프에 모두 반영됐다.
 
@@ -180,7 +180,7 @@
 
 **제작 방식:** 이미지 생성 도구 없이 진행했다. 원화는 (1) 구역별 문서 브리프, (2) SVG 레벨 스케치(탑다운 맵·캠프 평면·구도 스토리보드·무드 팔레트), (3) 외부 이미지 생성 도구용 프롬프트로 구성한다. 실제 채색 원화는 프롬프트로 생성하거나 아티스트가 이 패키지를 보고 그린다.
 
-**에이전트 원본:** 아트 디렉터 브리프 [output/level-design/2026-11-02_art-director_level-concept-brief.md](../output/level-design/2026-11-02_art-director_level-concept-brief.md). SVG 4장은 레벨 디자이너·컨셉 아티스트 에이전트가 만들었고 아래 2절에 정리했다.
+**에이전트 원본:** 아트 디렉터 브리프 [output/level-design/design/2026-11-02_art-director_level-concept-brief.md](../output/level-design/design/2026-11-02_art-director_level-concept-brief.md). SVG 4장은 레벨 디자이너·컨셉 아티스트 에이전트가 만들었고 아래 2절에 정리했다.
 
 **참고 시안:** `camp_restaurant_21_screens (1).zip`(둥근 고양이·저폴리 캠핑 소품, 캠프 전경은 45~55° 고정 부감, 채집·조리는 1인칭). 색은 이 시안에서 추출했다.
 
@@ -204,7 +204,7 @@
 
 | # | 파일 | 내용 | 비고 |
 |---|---|---|---|
-| A | [output/level-design/2026-11-02_art-director_level-concept-brief.md](../output/level-design/2026-11-02_art-director_level-concept-brief.md) | 아트 방향·공통 팔레트(시간대 4단계 hex)·구역 6개 브리프·구도 6개 프레임 노트·경계 다섯 겹 시각화·이미지 생성 프롬프트 15개·공백 24항목·미확인 16항목 | 479줄. 원화의 본문 |
+| A | [output/level-design/design/2026-11-02_art-director_level-concept-brief.md](../output/level-design/design/2026-11-02_art-director_level-concept-brief.md) | 아트 방향·공통 팔레트(시간대 4단계 hex)·구역 6개 브리프·구도 6개 프레임 노트·경계 다섯 겹 시각화·이미지 생성 프롬프트 15개·공백 24항목·미확인 16항목 | 479줄. 원화의 본문 |
 | B | [concept_art/level/01_zone_map_topdown.svg](concept_art/level/01_zone_map_topdown.svg) | 캠핑장 전체 탑다운 구역 맵. 1 m = 20 px, 범위 x −22~+30·z −18~+16. 색면, 타원 2, 판정선, 랜드마크, 채집 지점(좌표), 후속 예약 구역, 낮 파밍 동선·보충 왕복선, 카메라 6개와 바라보는 점, 스케일바·범례 | 브라우저 렌더링 확인 |
 | C | [concept_art/level/02_camp_closeup_plan.svg](concept_art/level/02_camp_closeup_plan.svg) | 캠프(불빛 둘레) 상세 평면. 1 m = 40 px. 흙바닥·돌 테두리, 타원과 띠, 랜턴 6 + 전구 줄, 밧줄 3, 입구·출구, 텐트·화구·손질대·테이블·휴식 그루터기·크레이트, 주방→홀 동선(9.2 m ≈ 2.3초·7.1 m ≈ 1.8초), CAMP 프레임 하단 투영, HUD 가림 영역 | 브라우저 렌더링 확인 |
 | D | [concept_art/level/03_shot_frames_storyboard.svg](concept_art/level/03_shot_frames_storyboard.svg) | 구도 6개 16:9 컴포지션 썸네일(전경·중경·후경 색면, HUD 안전영역 오버레이, 캡션) | 아래 2.1 참고 |

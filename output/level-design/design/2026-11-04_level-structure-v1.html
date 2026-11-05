@@ -1,0 +1,273 @@
+<title>힐링포레스트 섬 구조도 v1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column — map first (scrollable canvas), then sections, zone table, references. Map-paper palette. */
+:root{
+  --bg:#f6f1e6; --paper:#fffdf7; --fg:#2b2419; --muted:#6b5f4e; --line:#d9cfbd; --accent:#b8531f;
+  --grass:#9fd08a; --grass2:#7fbb6a; --hill:#6fa85c; --forest:#4e8a4a; --sand:#f0d9a3; --sea:#8ec6e6; --river:#6fb3dd; --cliff:#c48a55;
+  --path:#d9b98a; --camp:#f3c98b; --kitchen:#ef9f7a; --house:#e06a5a; --deck:#c9a070; --farm:#b98b5c; --pin:#2b2419;
+  --display:'Gowun Batang',Georgia,serif; --body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif; --mono:'IBM Plex Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#1d1a16; --paper:#26221c; --fg:#efe6d6; --muted:#b5a892; --line:#3f382e; --accent:#f0a06c; --pin:#efe6d6; --grass:#4f7a44; --grass2:#436b3a; --hill:#3c6336; --forest:#2f4d2d; --sand:#a8905f; --sea:#2e5f80; --river:#3b7fb0; --cliff:#7a5433; --path:#8a7554; --camp:#a07a4a; --kitchen:#a8553a; --house:#a8433a; --deck:#7f6342; --farm:#6e5339; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#1d1a16; --paper:#26221c; --fg:#efe6d6; --muted:#b5a892; --line:#3f382e; --accent:#f0a06c; --pin:#efe6d6; --grass:#4f7a44; --grass2:#436b3a; --hill:#3c6336; --forest:#2f4d2d; --sand:#a8905f; --sea:#2e5f80; --river:#3b7fb0; --cliff:#7a5433; --path:#8a7554; --camp:#a07a4a; --kitchen:#a8553a; --house:#a8433a; --deck:#7f6342; --farm:#6e5339; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font-family:var(--display);font-size:clamp(26px,4vw,38px);margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:500}
+.mapbox{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+.mapbox svg{display:block;min-width:720px;width:100%;height:auto;font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border:1px solid rgba(0,0,0,.25);display:inline-block;border-radius:2px}
+h2{font-family:var(--display);font-size:20px;margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.cols>div{min-width:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+td.id,td.cell{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.tbl{overflow-x:auto}
+.note{color:var(--muted);font-size:13px}
+ul{margin:0;padding-left:18px}
+li{margin:4px 0}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+.sec svg{display:block;width:100%;height:auto;min-width:520px;font-family:var(--mono)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border:1px solid var(--line);border-radius:3px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>힐링포레스트 섬 구조도 v1</h1>
+  <p>캠핑식당 레벨의 새 구조 제안. 레퍼런스 사진의 원리(단 지형·물길·광장·언덕 집·랜드마크)를 우리 게임의 캠핑장·조리대·해변·폭포·강·언덕 위 집에 대응시켰다. 이전 원화(A~X × 1~28, 48×56 m)보다 넓은 <b>A~AD × 1~32, 60×64 m</b>.</p>
+  <div class="meta">
+    <span>칸 <b>2 m</b></span><span>칸 중심 <b>x = 2·i − 19, z = 2·r − 25</b> (A = 0, 1행 = 1)</span><span>단 <b>해변 −1.5 / 캠프 0 / 언덕 +1.5</b></span><span>수면 <b>바다 −1.8 · 강·연못 −0.4 · 하구 −1.9</b></span><span>+X 동(해변) · +Z 북(언덕)</span><span class="tag">[제안] 2026-11-04</span>
+  </div>
+</header>
+
+<section>
+  <div class="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="legend" id="legend"></div></div>
+</section>
+
+<section class="cols">
+  <div>
+    <h2>단면 A — 남북 (계단 축, x ≈ 4)</h2>
+    <div class="sec"><svg id="secA" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170"></svg></div>
+    <p class="note">입구 → 광장 → 캠프 → 북쪽 둑 → 강(쌍폭포 아래) → 돌다리 → 계단(2칸, 1.5 m 상승) → 언덕 산책길 → 주인 집 → 큰 나무.</p>
+  </div>
+  <div>
+    <h2>단면 B — 동서 (13행, z ≈ 1)</h2>
+    <div class="sec"><svg id="secB" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170"></svg></div>
+    <p class="note">텃밭 → 캠프(조리대 동쪽 줄) → 동쪽 둑 → 강(남북 구간) → 줄다리 → 바위 턱 → 비탈 R2 → 해변 → 바다.</p>
+  </div>
+</section>
+
+<section>
+  <h2>구역 표</h2>
+  <div class="tbl"><table id="zones"><thead><tr><th>ID</th><th>구역·시설</th><th>칸</th><th>단</th><th>역할</th><th>레퍼런스</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="cols">
+  <div>
+    <h2>레퍼런스 → 구역 대응</h2>
+    <ul>
+      <li><b>절벽 위 상점 + 쌍폭포 + 돌계단</b> → 언덕 위 집(HOUSE)과 계단 STAIR, 쌍폭포 FALL_W·FALL_E. 집은 식당 외관(간판·차양·진열창)이 캠프를 내려다본다.</li>
+      <li><b>랜턴 가로수길(밤)</b> → 언덕 산책길 P_HILL(26행): 과일나무 + 랜턴 꼭짓점, 밤 영업 때 불빛이 캠프에서 올려다보인다.</li>
+      <li><b>과일 노점·차양 노점·통·화분</b> → 입구 광장 PLAZA의 너구리 매입 노점 STALL_B, 손님 요청 게시판 NOTICE, 통·화분 장식.</li>
+      <li><b>돌·흙 타일 길</b> → 입구 길 P_GATE·캠프 통로는 돌판, 숲길·해변길은 흙·판자.</li>
+      <li><b>숲속 상점(소나무 숲)</b> → 남쪽 입구 숲 FOREST_S가 광장을 감싼다. 표지판 SIGN_IN·벤치.</li>
+      <li><b>강·줄다리·노을</b> → 남북 강 RIVER_NS 위 줄다리 BR_E(캠프 ↔ 해변).</li>
+      <li><b>해변 야자수·깃발줄·모래성</b> → 해변 BEACH: 야자수·깃발줄·조개 지점·해변 야영 세트.</li>
+      <li><b>등대 섬</b> → 부두 PIER 끝 등대 섬 LIGHT_ISLE(랜드마크 ③, 낚시 지점).</li>
+      <li><b>연못·노란 꽃</b> → 연못 POND(강 채집 1차), 연못가 꽃밭.</li>
+      <li><b>계단식 폭포·그네</b> → 숲 언덕 HILL_W의 계단 폭포 CASCADE와 그네 전망 SWING.</li>
+      <li><b>텃밭(펌프·마차·통)</b> → 텃밭 FARM: 이랑 3 + 펌프·마차·통, 울타리·문.</li>
+      <li><b>해변 야영(텐트·피크닉)</b> → 북쪽 해변의 해변 야영 BEACH_CAMP(장식·휴식).</li>
+      <li><b>단풍 숲·통나무 벤치</b> → 가을 팔레트는 언덕·숲 나무에만(14일 축제 전후).</li>
+      <li><b>캠핑장 모닥불 둘레·입구 표지판</b> → 캠프 FIRE 둘레 8칸·그루터기 4·피크닉 러그·줄조명, 입구 SIGN_IN·깃발줄.</li>
+      <li><b>야외 조리대(스토브 탁자·양념 선반·그릴·쿨러·메뉴판·장작)</b> → 조리대 KITCHEN 동쪽 줄: 석쇠·솥·손질대 + 뒷줄 저장·재료함(쿨러)·장작, 찻주전자, 메뉴판.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>원화 v0.4와 달라진 점</h2>
+    <ul>
+      <li>맵 60×64 m로 확장(동쪽 바다·등대 섬 추가, 북쪽 언덕 2행 추가).</li>
+      <li>폭포를 숲 언덕 모서리에서 <b>집 언덕 정면 쌍폭포</b>로 옮기고, 계단 축이 입구 → 광장 → 캠프 → 돌다리 → 집으로 일직선이 된다.</li>
+      <li>강이 캠프 북쪽(동서)과 동쪽(남북)을 감싸 캠프가 반도처럼 보인다. 다리 2 + 여울 1.</li>
+      <li>테라스가 남쪽 강가에서 <b>북쪽 둑(폭포 전망)</b>으로 이동.</li>
+      <li>조리대를 캠프 동쪽 2줄 블록으로 묶어 4인이 동시에 설 자리(남쪽 작업 칸 3 + 뒷줄)를 확보.</li>
+      <li>부두·등대 섬 추가(낚시 지점·랜드마크). 숲 언덕에 계단 폭포·그네 전망 추가.</li>
+    </ul>
+    <h2 style="margin-top:18px">미확인·가설</h2>
+    <ul>
+      <li>단 높이 1.5 m, 2칸 비탈·계단 경사는 가설. ZAMMYSMITH 절벽·흐르는 물·격자 스냅 지원은 [미확인].</li>
+      <li>칸 수가 늘어 4인 동선(이동 4 m/s 가정) 시간은 재계산 전. 계단 축이 광장과 집을 2 m 폭으로 잇는 대신 서쪽 비탈 R3는 숲 우회로다.</li>
+      <li>Scene 반영 전. 현재 CampingRestaurant 좌표(캠프 중심 x −5, z 3)와 달라 Lua 구역·스테이션 좌표 갱신이 필요하다.</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<script>
+(function(){
+const COLS=30, ROWS=32, C=22, L=34, T=30;
+const letters=[]; for(let i=0;i<COLS;i++){ letters.push(i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(65+i-26)); }
+const col=s=>letters.indexOf(s);
+const svg=document.getElementById('map');
+const W=L+COLS*C+16, H=T+ROWS*C+26;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const NS='http://www.w3.org/2000/svg';
+function el(n,a,txt){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+// cell (col letter, row) -> px
+const X=c=>L+col(c)*C, Y=r=>T+(ROWS-r)*C; // row r occupies Y(r)..Y(r)+C
+function rect(c0,c1,r0,r1,fill,o){ const x=X(c0), y=Y(r1), w=(col(c1)-col(c0)+1)*C, h=(r1-r0+1)*C; return el('rect',Object.assign({x,y,width:w,height:h,fill,stroke:'rgba(0,0,0,.18)','stroke-width':.6},o||{})); }
+function label(c0,c1,r0,r1,text,size,color){ const x=X(c0)+((col(c1)-col(c0)+1)*C)/2, y=Y(r1)+((r1-r0+1)*C)/2; const t=el('text',{x,y,'text-anchor':'middle','dominant-baseline':'middle','font-size':size||11,fill:color||'var(--fg)','font-family':'var(--body)','font-weight':700,'paint-order':'stroke',stroke:'rgba(255,255,255,.55)','stroke-width':2.5},text); return t; }
+function pin(c,r,text,fill){ const x=X(c)+C/2,y=Y(r)+C/2; const w=Math.max(16,text.length*7.2+6); el('rect',{x:x-w/2,y:y-7,width:w,height:14,rx:7,fill:fill||'var(--paper)',stroke:'var(--pin)','stroke-width':1}); el('text',{x,y:y+.5,'text-anchor':'middle','dominant-baseline':'middle','font-size':7.5,fill:'var(--pin)','font-weight':500,'font-family':'var(--body)'},text); }
+function dot(cx,cy){ el('circle',{cx,cy,r:2.4,fill:'#f2b632',stroke:'var(--pin)','stroke-width':.6}); }
+const v=(c,r)=>[X(c),Y(r)+C]; // vertex at SW corner of cell
+function line(p,q,o){ el('line',Object.assign({x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--cliff)','stroke-width':3,'stroke-linecap':'round'},o||{})); }
+const F={grass:'var(--grass)',grass2:'var(--grass2)',hill:'var(--hill)',forest:'var(--forest)',sand:'var(--sand)',sea:'var(--sea)',river:'var(--river)',cliff:'var(--cliff)',path:'var(--path)',camp:'var(--camp)',kitchen:'var(--kitchen)',house:'var(--house)',deck:'var(--deck)',farm:'var(--farm)'};
+
+// ---- base ----
+rect('A','AD',1,32,F.grass);
+rect('X','AD',1,32,F.sea);                     // sea
+rect('T','W',1,32,F.sand);                     // beach (tier 0)
+rect('S','S',8,32,F.grass2);                   // 1단 바위 턱 ledge
+rect('A','B',19,32,F.hill);                    // forest hill (tier 2)
+rect('C','R',24,32,F.hill);                    // house hill (tier 2)
+rect('A','G',1,8,F.forest,{opacity:.85});      // south forest
+rect('P','R',1,7,F.forest,{opacity:.85});
+rect('A','D',16,18,F.grass2);                  // forest floor
+rect('E','O',10,20,F.camp);                    // camp
+rect('H','O',5,8,F.path);                      // plaza
+rect('K','L',1,4,F.path);                      // entrance path
+rect('F','O',9,9,F.path,{opacity:.8});         // guest side path
+rect('P','P',9,12,F.path,{opacity:.8});
+rect('A','D',9,15,F.farm);                     // farm
+// water
+rect('E','R',22,23,F.river);                   // river E-W
+rect('Q','R',8,21,F.river);                    // river N-S
+rect('C','D',19,22,F.river);                   // pond
+rect('S','W',8,9,F.river,{opacity:.85});       // estuary (tier 0)
+rect('X','Z',8,9,F.river,{opacity:.5});
+rect('A','B',20,21,F.river,{opacity:.9});      // cascade pools (tier 2)
+rect('AA','AB',4,6,F.grass2);                  // lighthouse islet
+rect('X','Z',5,5,F.deck);                      // pier
+// structures
+rect('G','J',20,21,F.deck);                    // terrace deck
+rect('L','M',22,23,F.deck);                    // stone bridge
+rect('L','M',24,25,F.path);                    // stairs
+rect('Q','R',13,14,F.deck);                    // rope bridge
+rect('T','U',13,14,F.path);                    // ramp R2
+rect('A','B',17,18,F.path);                    // ramp R3
+rect('K','N',28,30,F.house);                   // house
+rect('E','F',28,29,F.house,{opacity:.55});     // guest plots
+rect('Q','R',28,29,F.house,{opacity:.55});
+rect('H','I',30,31,F.house,{opacity:.55});
+rect('D','R',26,26,F.path,{opacity:.75});      // hill walk
+rect('L','N',15,18,F.kitchen);                 // kitchen block
+rect('K','L',10,10,F.path);                    // south gate
+rect('L','M',21,21,F.path);                    // north gate / bank
+rect('O','O',13,14,F.path);                    // east gate
+rect('E','E',11,11,F.path);                    // west gate
+rect('I','J',19,20,F.deck,{opacity:.9});       // tent
+rect('F','G',17,18,F.path,{opacity:.6});       // picnic rug
+rect('U','V',18,19,F.deck,{opacity:.6});       // beach camp
+rect('B','C',9,10,F.cliff,{opacity:.5}); rect('B','C',12,13,F.cliff,{opacity:.5}); rect('B','C',14,15,F.cliff,{opacity:.5}); // beds
+// cliffs (tier edges)
+line(v('C',24),v('R',24)); line(v('S',24),v('S',24),{'stroke-width':0});
+line(v('C',24),v('C',32)); line(v('A',19),v('C',19)); line(v('S',24),v('S',33));
+line(v('S',8),v('S',24),{'stroke-width':2}); line(v('S',8),v('T',8),{'stroke-width':2});
+line(v('Q',8),v('S',8),{stroke:'var(--river)','stroke-dasharray':'3 3','stroke-width':3});   // rapids
+// waterfalls
+function fall(c0,c1,r){ const x=X(c0), w=(col(c1)-col(c0)+1)*C, y=Y(r); el('rect',{x,y:y-4,width:w,height:8,fill:'#ffffff',opacity:.85,stroke:'var(--river)','stroke-width':1}); }
+fall('J','K',24); fall('N','O',24); fall('B','B',19);
+// grid
+for(let i=0;i<COLS;i++){ el('line',{x1:L+i*C,y1:T,x2:L+i*C,y2:T+ROWS*C,stroke:'rgba(0,0,0,.12)','stroke-width':.5}); el('text',{x:L+i*C+C/2,y:T-8,'text-anchor':'middle','font-size':8.5,fill:'var(--muted)'},letters[i]); }
+for(let r=1;r<=ROWS;r++){ el('line',{x1:L,y1:Y(r),x2:L+COLS*C,y2:Y(r),stroke:'rgba(0,0,0,.12)','stroke-width':.5}); el('text',{x:L-6,y:Y(r)+C/2+3,'text-anchor':'end','font-size':8.5,fill:'var(--muted)'},r); }
+el('line',{x1:L,y1:T+ROWS*C,x2:L+COLS*C,y2:T+ROWS*C,stroke:'rgba(0,0,0,.3)','stroke-width':.8});
+el('line',{x1:L+COLS*C,y1:T,x2:L+COLS*C,y2:T+ROWS*C,stroke:'rgba(0,0,0,.3)','stroke-width':.8});
+// zone labels
+label('C','R',29,32,'언덕 위 집 · 집 언덕 (+1.5)',12); label('A','B',24,30,'숲 언덕',9);
+label('E','O',11,12,'식당 홀 (테이블 T1~T4)',10,'var(--fg)');
+label('G','J',15,17,'캠핑장 · 모닥불 둘레',10); label('L','N',15,18,'조리대',11);
+label('H','O',5,8,'입구 광장 · 노점',11); label('A','D',9,15,'텃밭',12);
+label('T','W',20,32,'해변 (−1.5)',11); label('T','W',1,7,'해변',11); label('X','AD',12,32,'바다',12); label('A','G',1,8,'입구 숲',11); label('G','J',20,21,'테라스',9);
+label('E','R',22,23,'강 (쌍폭포 아래)',9); label('Q','R',15,21,'강',9); label('S','W',8,9,'하구',8); label('C','D',19,22,'연못',9); label('D','R',26,26,'언덕 산책길 (랜턴·과일나무)',9); label('K','N',28,30,'주인 집',10,'#fff');
+label('AA','AB',4,6,'등대',8); label('X','Z',5,5,'부두',7);
+// pins
+pin('I',16,'불','#ffd27a'); pin('H',15,'석'); pin('H',17,'석'); pin('J',15,'석'); pin('J',17,'석');
+pin('L',16,'그릴','#ffc7a8'); pin('M',16,'솥','#ffc7a8'); pin('N',16,'손질','#ffc7a8'); pin('L',17,'저장'); pin('M',17,'재료'); pin('N',17,'저장'); pin('L',18,'차'); pin('N',18,'장작'); pin('K',16,'전달'); pin('K',14,'메뉴');
+pin('F',12,'T1'); pin('I',12,'T2'); pin('M',12,'T3'); pin('F',14,'T4'); pin('E',13,'시작'); pin('E',18,'허브'); pin('F',19,'꽃');
+pin('I',6,'노점'); pin('N',6,'게시'); pin('H',7,'벤치'); pin('O',8,'깃대'); pin('K',3,'표지');
+pin('D',9,'펌프'); pin('A',12,'마차'); pin('A',14,'통');
+pin('L',27,'문'); pin('J',27,'꽃'); pin('O',27,'꽃'); pin('L',32,'큰나무','#bfe3a8'); pin('R',25,'전망'); pin('E',28,'손님1'); pin('Q',28,'손님2'); pin('H',30,'손님3'); pin('F',31,'버섯'); pin('P',31,'버섯');
+pin('B',22,'그네'); pin('A',26,'희귀'); pin('A',30,'버섯');
+pin('U',4,'조개'); pin('V',11,'조개'); pin('W',16,'조개'); pin('X',10,'물고기'); pin('AB',6,'물고기'); pin('D',21,'물고기'); pin('E',21,'연못가'); pin('T',9,'하구'); pin('U',18,'야영'); pin('V',22,'야자'); pin('U',28,'야자'); pin('W',3,'야자');
+pin('Q',13,'줄다리'); pin('L',23,'돌다리'); pin('L',24,'계단'); pin('T',13,'R2'); pin('A',17,'R3'); pin('R',9,'여울');
+pin('AA',5,'등대','#ffd27a');
+// lanterns (vertices)
+[['E',10],['P',10],['K',10],['M',10],['E',21],['P',21],['L',21],['N',21],['H',5],['P',5],['H',9],['P',9],['K',1],['M',1],['D',26],['G',26],['J',26],['P',26],['S',26],['G',22],['K',22],['E',16],['P',16]].forEach(p=>{const q=v(p[0],p[1]);dot(q[0],q[1]);});
+// legend
+const leg=[['잔디·1단(0)','var(--grass)'],['언덕·2단(+1.5)','var(--hill)'],['숲','var(--forest)'],['해변·0단(−1.5)','var(--sand)'],['바다','var(--sea)'],['강·연못·하구','var(--river)'],['길·광장·비탈·계단','var(--path)'],['캠프 구획','var(--camp)'],['조리대','var(--kitchen)'],['집·집터','var(--house)'],['데크·다리·텐트','var(--deck)'],['텃밭','var(--farm)'],['절벽선(1.5 m)','var(--cliff)'],['랜턴 꼭짓점','#f2b632']];
+document.getElementById('legend').innerHTML=leg.map(l=>`<span><i style="background:${l[1]}"></i>${l[0]}</span>`).join('');
+
+// ---- zone table ----
+const zones=[
+['ENTR','입구 길·표지판·깃발줄','K1~L4','1','맵 입구, 손님 등장','캠핑장 입구'],
+['FOREST_S','입구 숲(소나무)','A1~G8 · P1~R7','1','광장을 감싸는 숲, 숲 채집(버섯·허브)','숲속 상점'],
+['PLAZA','입구 광장','H5~O8','1','너구리 매입 노점 I6, 손님 요청 게시판 N6, 벤치 H7, 깃대 O8','과일 노점·차양 노점'],
+['P_GUEST','손님 옆길','F9~O9 · P9~P12','1','광장 ↔ 남쪽 문 K10~L10 ↔ 동쪽 문 O13~O14','돌·흙 타일'],
+['CAMP','캠프 구획','E10~O20','1','11×11칸. 둘레 띠 = 불빛 둘레','캠핑장'],
+['HALL','식당 홀','E11~O13','1','T1 F12 · T2 I12(기본), T3 M12 · T4 F14(구매), 서빙 레인 13행, 시작 칸 E13~F13','—'],
+['FIRE','모닥불·둘레 8칸·휴식 그루터기 4','I16, H15~J17','1','휴식·집합. 피크닉 러그 F17~G18, 줄조명 F19·K19','모닥불 둘레'],
+['TENT','식당 텐트(북쪽 기준점)','I19~J20','1','조리도구 그늘, 남향','캠핑장 텐트'],
+['KITCHEN','조리대 블록','L15~N18','1','16행: 석쇠 L16 · 솥 M16 · 손질대 N16(작업 칸 L15~N15). 17행: 저장 L17 · 공동 재료함(쿨러) M17 · 저장 N17. 18행: 찻주전자 L18 · 장작 N18. 전달대 K16, 메뉴판 K14(북향)','야외 조리대'],
+['HERB_C','식당 옆 허브·꽃밭','E18 · F19','1','작은 일(물주기·꽃 따기)','—'],
+['FARM','텃밭','A9~D15','1','이랑 B9~C10 · B12~C13 · B14~C15, 펌프 D9, 마차 A12, 통 A14, 문 D11 ↔ 서쪽 문 E11','텃밭(펌프·마차·통)'],
+['FLOOR_W','숲 바닥','A16~D18','1','서쪽 우회로, 비탈 R3 A17~B18(북으로 오름)','—'],
+['DECK','테라스(폭포 전망)','G20~J21','1','강가 데크, 테라스 테이블 2, 난간. 9일 해금','—'],
+['RIVER_EW','강(동서)','E22~R23','물 −0.4','쌍폭포 아래 수로, 연못에서 동쪽으로','절벽 위 상점'],
+['RIVER_NS','강(남북)','Q8~R21','물 −0.4','캠프 동쪽 경계, 여울 Q8~R9에서 0단으로','강·줄다리'],
+['POND','연못','C19~D22','물 −0.4','강 채집 1차(POND_F D21, 연못가 E21), 노란 꽃밭','연못'],
+['ESTUARY','하구','S8~W9','물 −1.9','하구 채집 T9, 모래톱','—'],
+['BR_N','돌다리','L22~M23','다리','계단 축. 캠프 북쪽 문 L21~M21','돌계단'],
+['BR_E','줄다리','Q13~R14','다리','동쪽 문 ↔ 바위 턱 S13~S14 ↔ 비탈 R2 T13~U14','줄다리'],
+['STAIR','돌계단','L24~M25','1↔2','2칸 길이 1.5 m 상승, 폭 2칸(4인)','돌계단'],
+['FALL_W / FALL_E','쌍폭포','J24~K24 · N24~O24 절벽면','2→1','집 언덕 정면, 랜드마크 ①','쌍폭포'],
+['HILL_N','집 언덕','C24~R32','2','산책길 26행(랜턴·과일나무), 집 앞마당 27행','랜턴 가로수길'],
+['HOUSE','주인 집(식당 외관)','K28~N30','2','문 L27~M27 남향, 꽃밭 J27·O27, 개인 집 입구','절벽 위 상점'],
+['GUEST1~3','손님 집터','E28~F29 · Q28~R29 · H30~I31','2','방문자 접속 중 그 사람 집 외관, 비면 말뚝·깃발(A안)','—'],
+['TREE_L','언덕 큰 나무','L31~M32','2','랜드마크 ②, 집 뒤','—'],
+['LOOK','전망대','R24~R25','2','하구·등대를 내려다봄, 망원경·벤치','망원경'],
+['HILL_W','숲 언덕','A19~B32','2','계단 폭포 A20~B21 → 연못, 그네 B22, 희귀 A26, 버섯 A30','계단식 폭포·그네'],
+['LEDGE','바위 턱','S8~S32','1','해변 위 1단 띠, 북쪽 해변과 집 언덕 사이','—'],
+['BEACH','해변','T1~W32','0','조개 U4·V11·W16, 야자수, 깃발줄, 해변 야영 U18~V19','야자수·해변 야영'],
+['PIER / LIGHT_ISLE','부두·등대 섬','X5~Z5 · AA4~AB6','0','낚시 AB6·X10, 등대 = 랜드마크 ③','등대 섬'],
+['SEA','바다','X1~AD32','물 −1.8','하구 S~W 8~9행에서 합류','—'],
+['LANTERN','랜턴 꼭짓점 23','지도 점 참조','—','문 양옆·캠프 모서리·광장·산책길·테라스','랜턴 가로수길'],
+];
+document.querySelector('#zones tbody').innerHTML=zones.map(z=>`<tr><td class="id">${z[0]}</td><td>${z[1]}</td><td class="cell">${z[2]}</td><td class="cell">${z[3]}</td><td>${z[4]}</td><td class="note">${z[5]}</td></tr>`).join('');
+
+// ---- sections ----
+function section(id, segs, labels){
+  const s=document.getElementById(id); const ns=NS; const w=640, base=130, scale=22;
+  const mk=(n,a,t)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;s.appendChild(e);return e;};
+  const px=m=>20+m*(600/segs.total);
+  mk('line',{x1:20,y1:base,x2:620,y2:base,stroke:'var(--line)'});
+  segs.list.forEach(g=>{ const x0=px(g.from), x1=px(g.to); const y=base-g.h*scale; mk('rect',{x:x0,y:y,width:x1-x0,height:base-y+28,fill:g.fill,stroke:'rgba(0,0,0,.25)','stroke-width':.6}); if(g.label) mk('text',{x:(x0+x1)/2,y:y-5,'text-anchor':'middle','font-size':9,fill:'var(--fg)','font-family':'var(--body)'},g.label); });
+  [-1.5,0,1.5].forEach(h=>{ mk('line',{x1:20,y1:base-h*scale,x2:620,y2:base-h*scale,stroke:'rgba(0,0,0,.15)','stroke-dasharray':'2 3'}); mk('text',{x:628,y:base-h*scale+3,'font-size':8,fill:'var(--muted)'},h>0?'+'+h:h); });
+  mk('text',{x:20,y:165,'font-size':8,fill:'var(--muted)'},labels[0]); mk('text',{x:620,y:165,'font-size':8,fill:'var(--muted)','text-anchor':'end'},labels[1]);
+}
+section('secA',{total:64,list:[
+ {from:0,to:8,h:0,fill:F.forest,label:'입구 숲'},{from:8,to:16,h:0,fill:F.path,label:'광장'},{from:16,to:18,h:0,fill:F.path,label:'문'},{from:18,to:40,h:0,fill:F.camp,label:'캠프 (홀 · 모닥불 · 텐트)'},{from:40,to:42,h:0,fill:F.deck,label:'둑'},{from:42,to:46,h:-0.4,fill:F.river,label:'강·돌다리'},{from:46,to:50,h:0.75,fill:F.path,label:'계단'},{from:50,to:54,h:1.5,fill:F.path,label:'산책길'},{from:54,to:60,h:1.5,fill:F.house,label:'주인 집'},{from:60,to:64,h:1.5,fill:F.hill,label:'큰 나무'}
+]},['남 (1행, z −24)','북 (32행, z 40)']);
+section('secB',{total:60,list:[
+ {from:0,to:8,h:0,fill:F.farm,label:'텃밭'},{from:8,to:10,h:0,fill:F.path,label:'문'},{from:10,to:30,h:0,fill:F.camp,label:'캠프 (홀 → 조리대)'},{from:30,to:32,h:0,fill:F.path,label:'둑'},{from:32,to:36,h:-0.4,fill:F.river,label:'강·줄다리'},{from:36,to:38,h:0,fill:F.grass2,label:'턱'},{from:38,to:42,h:-0.75,fill:F.path,label:'비탈 R2'},{from:42,to:46,h:-1.5,fill:F.sand,label:'해변'},{from:46,to:60,h:-1.8,fill:F.sea,label:'바다'}
+]},['서 (A열, x −20)','동 (AD열, x 40)']);
+})();
+</script>
