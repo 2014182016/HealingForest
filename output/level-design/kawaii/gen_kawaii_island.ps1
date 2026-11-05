@@ -3,7 +3,10 @@
 #   -Layout CampIsland      : 케니 참고 섬(튜토리얼 맵)을 Kawaii 애셋으로 재구성 — 배치는 layout_campisland.ps1
 # 실행: powershell -ExecutionPolicy Bypass -File output/level-design/kawaii/gen_kawaii_island.ps1 [-Layout CampIsland] [-SelfTestOnly]
 # -MAPK: 맵 배율. 타일 1칸 = MAPK m. 지형·Kawaii 원본·길·다리·물·모래·비탈은 MAPK배, 캐릭터 기준 소품(제공 가구·조리대·텐트 등)은 원래 크기
-param([switch]$SelfTestOnly, [double]$MAPK = 2.0, [ValidateSet('KawaiiIsland_v3', 'CampIsland')][string]$Layout = 'KawaiiIsland_v3', [switch]$NoGameplay)
+# -Structure: KawaiiIsland_v3의 구조. enclosed = 구조 v2 "둘러싸인 영업장"(layout_v3_enclosed.ps1), v1 = 섬 구조도 v1(이전 배치)
+# -PreviewOnly: Scene·좌표표를 쓰지 않고 높이맵 텍스트와 지도 PNG만 *_preview_* 이름으로 만든다
+param([switch]$SelfTestOnly, [double]$MAPK = 2.0, [ValidateSet('KawaiiIsland_v3', 'CampIsland')][string]$Layout = 'KawaiiIsland_v3', [switch]$NoGameplay,
+    [ValidateSet('enclosed', 'v1')][string]$Structure = 'enclosed', [switch]$PreviewOnly)
 $ErrorActionPreference = 'Stop'
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $root = 'C:\Users\user\Documents\GitHub\HealingForest'
@@ -24,6 +27,9 @@ if ($Layout -eq 'CampIsland') { $OFFX = -1.0; $OFFZ = -1.0; $WATERC = @(0, 0) }
 $Gameplay = ($Layout -eq 'KawaiiIsland_v3') -and -not $NoGameplay
 $crScene = "$root\Assets\Vulcanus\MyAssets\HealingForest\Scenes\CampingRestaurant.unity"
 if ($Gameplay) { $OFFX = -55.0; $OFFZ = -22.0 }
+$Enclosed = ($Layout -eq 'KawaiiIsland_v3') -and ($Structure -eq 'enclosed')
+if ($Gameplay -and $Enclosed) { $OFFX = -56.0 }   # 칸 경계를 CR 격자(짝수 m)에 맞춘다: 울타리 선 = 테이블 배치 칸 선
+if ($PreviewOnly) { $asciiOut = "$outDir\${tag}_preview_heightmap.txt"; $pngOut = "$outDir\${tag}_preview_map.png" }
 $sandRects = New-Object System.Collections.ArrayList; $slopeRects = New-Object System.Collections.ArrayList; $fallRects = New-Object System.Collections.ArrayList
 function F($s) { return [double]::Parse($s, $inv) }
 
@@ -174,7 +180,7 @@ if ($Layout -ne 'KawaiiIsland_v3') {   # 다른 배치는 Demo 지형·소품을
 }
 
 # ------------------------------------------------------------------ 배치 변경 (Demo 좌표계 그대로, 1칸 = 1 m)
-if ($Layout -eq 'CampIsland') { . "$PSScriptRoot\layout_campisland.ps1"; . $CampTerrain } else {
+if ($Layout -eq 'CampIsland') { . "$PSScriptRoot\layout_campisland.ps1"; . $CampTerrain } elseif ($Enclosed) { . "$PSScriptRoot\layout_v3_enclosed.ps1"; . $EncTerrain } else {
 $chan = @(0..6 | Where-Object { (gH $_ 12) -eq 0 })            # Demo 남북 물길 열
 if ($chan.Count -eq 0) { throw 'channel not found' }
 RectSet 18 31 5 19 1            # 캠프 구획: 동쪽 들판을 1단으로 고르고 x 31까지 넓힘
@@ -251,6 +257,7 @@ foreach ($L in 1, 2, 3) {
 
 # Demo 소품 복사: 지형 높이가 바뀐 칸과 새로 꾸미는 구역은 제외
 $clear = @(@(18,31,5,19), @(2,12,-11,-5))
+if ($Enclosed) { $clear = $EncClear }
 $kept = 0; $dropped = 0
 foreach ($o in $demoObjs) {
     $cx = [int][math]::Floor($o.x); $cz = [int][math]::Floor($o.z)
@@ -288,7 +295,7 @@ function Wat($xa, $xb, $za, $zb, $yTop, $d, $name) { A 'Water' 'Water' (($xa+$xb
 function Fall($xa, $xb, $zFace, $yTop, $yBot, $name) { [void]$fallRects.Add(@($xa,$xb,$zFace)); A 'Water' 'Water' (($xa+$xb)/2) (($yTop+$yBot)/2) $zFace 0 ($xb-$xa) ($yTop-$yBot) 0.125 $name }   # 남쪽 절벽 면의 세로 폭포
 function Sand($xa, $xb, $za, $zb, $name) { [void]$sandRects.Add(@($xa,$xb,$za,$zb)); A 'Beach' 'SandRect' (($xa+$xb)/2) (-0.45) (($za+$zb)/2) 0 (($xb-$xa)/95.211) (0.3/20.462) (($zb-$za)/65.453) $name }
 
-if ($Layout -eq 'CampIsland') { . $CampProps } else {
+if ($Layout -eq 'CampIsland') { . $CampProps } elseif ($Enclosed) { . $EncProps } else {
 # ---- 길 (Kawaii Tile_road: 0° 동서, 90° 남북 / 끝 0°=서쪽으로 열림 / 굽이 0°=서·남)
 Road 8 (-12) 'Tile_road' 90; Road 8 (-11) 'Tile_road' 90                  # 입구 길
 for ($x = 1; $x -le 2; $x++) { Road $x (-5) 'Tile_road' 0 }; Road 0 (-5) 'Tile_road_curse' 180   # 광장 → 서쪽 길
@@ -413,7 +420,7 @@ PF 'Islet' 'StumpMoss' 43.7 2.6 0 0.9 'Fishing_Seat'; P 'Islet' 'Bush_02' 47.3 6
 
 # ------------------------------------------------------------------ emit scene
 function N($v) { return ([math]::Round([double]$v, 5)).ToString($inv) }
-$groups = @('Terrain_L1','Terrain_L2','Terrain_L3','Water','Paths','Demo_Farm','Demo_Nature','Plaza','Camp','Kitchen','Bank','Hill','ForestHill','Beach','Islet','Farm','Pen','Nature')
+$groups = @('Terrain_L1','Terrain_L2','Terrain_L3','Water','Paths','Demo_Farm','Demo_Nature','Plaza','Enclosure','Camp','Kitchen','Bank','Hill','ForestHill','Beach','Islet','Farm','Pen','Nature')
 $script:nid = [long]7300000000
 function NextId { $script:nid++; return $script:nid }
 $rootGo = NextId; $rootTr = NextId
@@ -481,9 +488,42 @@ foreach ($g in $groups) { [void]$sb.Append((GoBlock $GRP[$g].go $GRP[$g].tr $g $
 foreach ($w in $keep) { [void]$sb.Append($w) }
 [void]$sb.Append($inst.ToString())
 
-if ($Gameplay) { $text = [IO.File]::ReadAllText($crScene).Replace("`r`n", "`n") } else { $text = [IO.File]::ReadAllText($template).Replace("`r`n", "`n") }
+# 바탕 Scene: 이미 만든 $Layout Scene이 있으면 그 파일에서 이전 생성 루트만 갈아 끼운다(에디터에서 직접 고친 마커·연결 보존).
+# 없으면 CampingRestaurant.unity에서 CR_Level만 지우고 시작한다.
+$inPlace = $false; $baseText = $null
+# CampIsland도 같은 방식이다(2026-11-06: 에디터에서 넣은 시작 화면 CR_MainMenu·CR_MainMenuClient를 재생성 때 지키려고).
+if ($Gameplay -or (Test-Path $outScene)) {
+    if (Test-Path $outScene) { $cur = [IO.File]::ReadAllText($outScene).Replace("`r`n", "`n"); if ($cur -match "(?m)^  m_Name: $Layout`n") { $inPlace = $true; $baseText = $cur } }
+    if (-not $inPlace -and $Gameplay) { $baseText = [IO.File]::ReadAllText($crScene).Replace("`r`n", "`n") }
+    Write-Output ("base scene: {0}" -f $(if ($inPlace) { "$Layout.unity (in place)" } elseif ($baseText) { 'CampingRestaurant.unity' } else { 'NewScene template' }))
+    # 점검: CR_Camp 직속 소품 가운데 1단 땅(높이 1)이 아닌 칸에 서는 것 — 새 벽·절벽·물과 겹치는 기존 꾸밈을 찾는다
+    $campGo = $(if ($baseText) { [regex]::Match($baseText, '(?ms)^--- !u!1 &(-?\d+)\nGameObject:(?:(?!^--- ).)*?m_Name: CR_Camp\n').Groups[1].Value } else { $null })
+    if ($campGo) {
+        $campTr = [regex]::Match($baseText, "(?ms)^--- !u!4 &(-?\d+)\nTransform:(?:(?!^--- ).)*?m_GameObject: \{fileID: $campGo\}").Groups[1].Value
+        $goName = @{}; foreach ($m in [regex]::Matches($baseText, '(?ms)^--- !u!1 &(-?\d+)\nGameObject:(?:(?!^--- ).)*?m_Name: ([^\n]*)\n')) { $goName[$m.Groups[1].Value] = $m.Groups[2].Value }
+        $odd = New-Object System.Collections.ArrayList; $seen = 0
+        foreach ($b in [regex]::Split($baseText, '(?m)^(?=--- !u!)')) {
+            $nm = $null
+            if ($b.StartsWith('--- !u!1001 ') -and $b.Contains("m_TransformParent: {fileID: $campTr}")) {
+                $nm = [regex]::Match($b, 'propertyPath: m_Name\n\s+value: ([^\n]*)').Groups[1].Value
+                $wx = [regex]::Match($b, 'propertyPath: m_LocalPosition\.x\n\s+value: ([^\n]*)').Groups[1].Value; $wz = [regex]::Match($b, 'propertyPath: m_LocalPosition\.z\n\s+value: ([^\n]*)').Groups[1].Value
+            } elseif ($b.StartsWith('--- !u!4 ') -and -not $b.StartsWith('--- !u!4 &' + $campTr) -and $b.Contains("m_Father: {fileID: $campTr}")) {
+                $nm = $goName[[regex]::Match($b, 'm_GameObject: \{fileID: (-?\d+)').Groups[1].Value]
+                $pm = [regex]::Match($b, 'm_LocalPosition: \{x: ([^,]+), y: ([^,]+), z: ([^}]+)\}'); $wx = $pm.Groups[1].Value; $wz = $pm.Groups[3].Value
+            }
+            if (-not $nm -or -not $wx -or -not $wz) { continue }
+            $fx = F $wx; $fz = F $wz; if ([math]::Abs($fx) -gt 300 -or [math]::Abs($fz) -gt 300) { continue }   # 클로즈업 촬영 무대 제외
+            $seen++; $ccx = [int][math]::Floor(($fx - $OFFX) / $MAPK); $ccz = [int][math]::Floor(($fz - $OFFZ) / $MAPK); $lv = gH $ccx $ccz
+            if ($lv -ne 1) { [void]$odd.Add(("{0} ({1}, {2}) 칸 {3},{4} 높이 {5}" -f $nm, $wx, $wz, $ccx, $ccz, $lv)) }
+        }
+        Write-Output ("CR_Camp props checked={0}, not on level-1 ground={1}" -f $seen, $odd.Count)
+        foreach ($o in ($odd | Select-Object -First 60)) { Write-Output "  $o" }
+    }
+}
+if (-not $PreviewOnly) {
+if ($baseText) { $text = $baseText } else { $text = [IO.File]::ReadAllText($template).Replace("`r`n", "`n") }
 if (-not $text.EndsWith("`n")) { $text += "`n" }
-if ($Gameplay) {
+if ($baseText) {
     # CR_Level(지형 블록아웃) 하위 트리 제거 — 프리팹 인스턴스와 stripped 객체까지 따라간다
     $cb = [regex]::Split($text, '(?m)^(?=--- !u!)')
     $head = $cb[0]; $cb = $cb[1..($cb.Count - 1)]
@@ -495,8 +535,9 @@ if ($Gameplay) {
         if ($ty -eq '1001') { $tp = [regex]::Match($b, 'm_TransformParent: \{fileID: (-?\d+)').Groups[1].Value; if (-not $byParentPI[$tp]) { $byParentPI[$tp] = New-Object System.Collections.ArrayList }; [void]$byParentPI[$tp].Add($id) }
         if ($m.Groups[3].Success) { $pi = [regex]::Match($b, 'm_PrefabInstance: \{fileID: (-?\d+)').Groups[1].Value; if (-not $byPI[$pi]) { $byPI[$pi] = New-Object System.Collections.ArrayList }; [void]$byPI[$pi].Add($id) }
     }
-    $lvGo = [regex]::Match($text, '(?ms)^--- !u!1 &(-?\d+)\nGameObject:(?:(?!^--- ).)*?m_Name: CR_Level\n').Groups[1].Value
-    if (-not $lvGo) { throw 'CR_Level not found' }
+    $lvName = $(if ($inPlace) { $Layout } else { 'CR_Level' })   # 제자리 재생성이면 이전 생성 루트, 아니면 CR 지형 블록아웃
+    $lvGo = [regex]::Match($text, ('(?ms)^--- !u!1 &(-?\d+)\nGameObject:(?:(?!^--- ).)*?m_Name: ' + [regex]::Escape($lvName) + '\n')).Groups[1].Value
+    if (-not $lvGo) { throw "$lvName not found" }
     $lvTr = [regex]::Match($info[$lvGo].text, '- component: \{fileID: (-?\d+)\}').Groups[1].Value
     $rm = @{}; $q = New-Object System.Collections.Queue
     function AddGo($go) { if (-not $go -or $go -eq '0' -or $rm.ContainsKey($go) -or -not $info.ContainsKey($go)) { return }; $rm[$go] = 1; foreach ($c in [regex]::Matches($info[$go].text, '- component: \{fileID: (-?\d+)\}')) { $rm[$c.Groups[1].Value] = 1 } }
@@ -510,19 +551,60 @@ if ($Gameplay) {
     foreach ($b in $cb) { $id = [regex]::Match($b, '^--- !u!\d+ &(-?\d+)').Groups[1].Value; if ($rm.ContainsKey($id)) { $nrm++ } else { [void]$kept.Append($b) } }
     $text = $kept.ToString()
     $text = $text.Replace("  - {fileID: $lvGo}`n", '').Replace("  - {fileID: $lvTr}`n", '')
-    Write-Output ("CR base: removed CR_Level subtree blocks={0}" -f $nrm)
+    Write-Output ("base: removed {0} subtree blocks={1}" -f $lvName, $nrm)
     # 채집 지점 위치 보정: 섬을 옮긴 뒤 CR 해변 좌표(x 9~17)가 v3 해변(모래 윗면 −0.3, x 9~21)에 걸린다
     #  · 물고기 Fish1·Fish2 (x 17 → 23): 모래 위가 아니라 바다(수면 −0.6) 안으로
     #  · 조개 Clam1~3 (y −1.5 → −0.3): 모래 속에 묻히지 않게 모래 윗면으로
+    #  · 작살 소품 CR_Camp/Spear_Wood ((16.3, −1.5) → (20.3, −0.3)): 모래 속에 묻혀 안 보이던 것을 생선 지점 앞 물가 모래 위로
+    #    (같은 프리팹의 CR_WorkSpear 하위 근접 소품은 x 0이라 바뀌지 않는다)
     $fixes = 0
     $piFix = { param($guid, $edits) foreach ($b in [regex]::Split($script:text, '(?m)^(?=--- !u!)')) { if ($b -match '^--- !u!1001 ' -and $b -match "m_SourcePrefab: \{fileID: 100100000, guid: $guid") { $nb = $b; foreach ($e in $edits) { $nb = [regex]::Replace($nb, "(propertyPath: $([regex]::Escape($e[0]))\n\s+value: )$([regex]::Escape($e[1]))\n", "`${1}$($e[2])`n") }; if ($nb -ne $b) { $script:text = $script:text.Replace($b, $nb); $script:fixes++ } } } }
     & $piFix '52de217ec11e44719a796dffa1185cf0' @(,@('m_LocalPosition.x', '17', '23'))
     & $piFix 'c3a8a57d3b7e4b558d21716cfa2814f9' @(,@('m_LocalPosition.y', '-1.5', '-0.3'))
+    & $piFix '5f7333a6a07a4f3c97604d98ba973f04' @(@('m_LocalPosition.x', '16.3', '20.3'), @('m_LocalPosition.y', '-1.5', '-0.3'))
     foreach ($p in @(@('{x: 17, y: -1.2, z: -7}', '{x: 23, y: -1.2, z: -7}'), @('{x: 9, y: -1.5, z: 5}', '{x: 9, y: -0.3, z: 5}'), @('{x: 13, y: -1.5, z: -15}', '{x: 13, y: -0.3, z: -15}'))) {
         $k = "m_LocalPosition: $($p[0])"; if (([regex]::Matches($text, [regex]::Escape($k))).Count -eq 1) { $text = $text.Replace($k, "m_LocalPosition: $($p[1])"); $fixes++ } }
-    Write-Output ("CR base: gather-node position fixes={0} (expected 5)" -f $fixes)
-    # ID 충돌 검사
-    foreach ($b in [regex]::Matches($sb.ToString(), '(?m)^--- !u!\d+ &(-?\d+)')) { if ($info.ContainsKey($b.Groups[1].Value)) { throw "fileID collision $($b.Groups[1].Value)" } }
+    Write-Output ("CR base: gather-node position fixes={0} (expected 6 from CampingRestaurant, 0 in place)" -f $fixes)
+    if ($Enclosed) {
+        # 영업장 마커를 구조에 맞춘다(CR_Layout: CRGameplayServer가 읽는 좌표의 출처). 배치 범위 = $EncHall, 통로 = $EncAisle 열, 입장점 = $EncEntry
+        function SetMarker($name, $pos, $scale) {
+            $go = [regex]::Match($script:text, ('(?ms)^--- !u!1 &(-?\d+)\nGameObject:(?:(?!^--- ).)*?m_Name: ' + [regex]::Escape($name) + '\n')).Groups[1].Value
+            if (-not $go) { Write-Output "  marker $name not found (skipped)"; return }
+            $rxp = [regex]("(?ms)(^--- !u!4 &-?\d+\nTransform:(?:(?!^--- ).)*?m_GameObject: \{fileID: $go\}(?:(?!^--- ).)*?m_LocalPosition: )\{[^}]*\}")
+            if (-not $rxp.IsMatch($script:text)) { Write-Output "  marker $name transform not found (skipped)"; return }
+            $script:text = $rxp.Replace($script:text, ('${1}' + ('{{x: {0}, y: {1}, z: {2}}}' -f (N $pos[0]), (N $pos[1]), (N $pos[2]))), 1)
+            if ($scale) {
+                $rxs = [regex]("(?ms)(^--- !u!4 &-?\d+\nTransform:(?:(?!^--- ).)*?m_GameObject: \{fileID: $go\}(?:(?!^--- ).)*?m_LocalScale: )\{[^}]*\}")
+                $script:text = $rxs.Replace($script:text, ('${1}' + ('{{x: {0}, y: {1}, z: {2}}}' -f (N $scale[0]), (N $scale[1]), (N $scale[2]))), 1)
+            }
+            Write-Output ("  marker {0} -> pos ({1}) scale ({2})" -f $name, ($pos -join ', '), $(if ($scale) { $scale -join ', ' } else { 'kept' }))
+        }
+        $hx0 = $EncHall[0] * $MAPK + $OFFX; $hx1 = ($EncHall[1] + 1) * $MAPK + $OFFX; $hz0 = $EncHall[2] * $MAPK + $OFFZ; $hz1 = ($EncHall[3] + 1) * $MAPK + $OFFZ
+        SetMarker 'CR_TableHall' @((($hx0 + $hx1) / 2), 0, (($hz0 + $hz1) / 2)) @(($hx1 - $hx0), 1, ($hz1 - $hz0))
+        SetMarker 'CR_TableBlock' @((($EncAisle + 0.5) * $MAPK + $OFFX), 0, (($hz0 + $hz1) / 2)) @($MAPK, 1, ($hz1 - $hz0))
+        SetMarker 'CR_GuestEntry' @(($EncEntry[0] * $MAPK + $OFFX), 0, ($EncEntry[1] * $MAPK + $OFFZ)) $null
+        # 테이블 배치 탑뷰 카메라: 홀 위 수직, 직교 size = 홀 깊이 / fill / 2
+        $pcSize = ($hz1 - $hz0) / $EncPlaceCam.fill / 2
+        SetMarker 'CR_PlaceCamera' @((($hx0 + $hx1) / 2), $EncPlaceCam.height, ((($hz0 + $hz1) / 2) - 2 * $pcSize * $EncPlaceCam.lift)) $null
+        $pcGo = [regex]::Match($text, '(?ms)^--- !u!1 &(-?\d+)\nGameObject:(?:(?!^--- ).)*?m_Name: CR_PlaceCamera\n').Groups[1].Value
+        if ($pcGo) {
+            $rxz = [regex]("(?ms)(^--- !u!114 &-?\d+\nMonoBehaviour:(?:(?!^--- ).)*?m_GameObject: \{fileID: $pcGo\}(?:(?!^--- ).)*?\n  _size: )[^\n]*")
+            if ($rxz.IsMatch($text)) { $text = $rxz.Replace($text, ('${1}' + (N $pcSize)), 1); Write-Output ("  CR_PlaceCamera ortho size -> {0}" -f (N $pcSize)) } else { Write-Output '  CR_PlaceCamera _size field not found (skipped)' }
+        }
+        $lifted = 0
+        foreach ($b in [regex]::Split($text, '(?m)^(?=--- !u!)')) {
+            if (-not $b.StartsWith('--- !u!1001 ')) { continue }
+            foreach ($e in $EncLift) {
+                if ($b.Contains("value: $($e[0])`n") -and $b -match "propertyPath: m_LocalPosition\.x\n\s+value: $([regex]::Escape($e[1]))\n" -and $b -match "propertyPath: m_LocalPosition\.z\n\s+value: $([regex]::Escape($e[2]))\n") {
+                    $nb = [regex]::Replace($b, '(propertyPath: m_LocalPosition\.y\n\s+value: )[^\n]*\n', ('${1}' + $e[3] + "`n"))
+                    if ($nb -ne $b) { $text = $text.Replace($b, $nb); $lifted++ }
+                }
+            }
+        }
+        Write-Output ("  lifted props onto the wall mounds={0} (expected {1}, 0 once done)" -f $lifted, $EncLift.Count)
+    }
+    # ID 충돌 검사 (지운 블록의 ID는 다시 써도 된다)
+    foreach ($b in [regex]::Matches($sb.ToString(), '(?m)^--- !u!\d+ &(-?\d+)')) { $bid = $b.Groups[1].Value; if ($info.ContainsKey($bid) -and -not $rm.ContainsKey($bid)) { throw "fileID collision $bid" } }
 }
 $rx = [regex]'(m_GameObject: \{fileID: 818156680846524698\}\n  serializedVersion: 2\n  m_LocalRotation: \{[^}]*\}\n  m_LocalPosition: \{x: [^,]+, y: )[^,]+'
 if (-not $rx.IsMatch($text)) { throw 'Plane transform not found' }
@@ -544,6 +626,8 @@ if (-not (Test-Path "$outScene.meta")) {
     [IO.File]::WriteAllText("$outScene.meta", "fileFormatVersion: 2`nguid: $sg`nDefaultImporter:`n  externalObjects: {}`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n", $utf8)
 }
 [IO.File]::WriteAllText($csvOut, (($csv -join "`n") + "`n"), $utf8)
+}   # -PreviewOnly가 아니면 여기까지 Scene·좌표표 쓰기
+$utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # ------------------------------------------------------------------ 높이맵 텍스트·지도 PNG
 $roadCells = @{}; foreach ($it in $items) { if ($it.src.name -like 'Tile_road*' -or $it.src.name -like 'Tile_crossroads*') { $roadCells["$([math]::Floor($it.x)),$([math]::Floor($it.z))"] = 1 } }
@@ -589,7 +673,13 @@ foreach ($f in $fallRects) { $p = CellXY $f[0] ([math]::Round($f[2])); $gr.FillR
 $font = New-Object System.Drawing.Font 'Malgun Gothic', 11, ([System.Drawing.FontStyle]::Bold)
 $small = New-Object System.Drawing.Font 'Malgun Gothic', 9
 $ink = Col 30 30 30
-if ($Layout -eq 'CampIsland') { $labels = $CampLabels } else { $labels = @(@(8,-13,'입구'),@(5,-7,'입구 광장'),@(-1,0,'오솔길'),@(-9,4,'서쪽 숲(Demo)'),@(8,15,'텃밭(Demo)'),@(13,-3,'남쪽 숲 둔덕(Demo)'),@(20,9,'캠프 홀'),@(21,15,'모닥불·텐트'),@(27,12,'조리대'),@(-8,24,'연못'),@(18,26,'테라스'),@(2,29,'강(동서)'),@(2,18,'물길'),@(20,30,'쌍폭포'),@(6,36,'과일나무 산책길'),@(4,41,'손님 집터'),@(22,42,'주인 집'),@(-12,44,'숲 언덕·그네'),@(33,20,'해변'),@(43,8,'등대 섬'),@(37,6,'부두'),@(28,32,'전망대'),@(42,30,'바다')) }
+if ($Enclosed) {   # 영업장 테두리(굵은 주황)와 테이블 배치 범위(주황 빗금 대신 반투명 칠)
+    $yardPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 215, 95, 30)), 3
+    $hallBr = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(70, 235, 120, 40))
+    $p = CellXY $EncHall[0] $EncHall[3]; $gr.FillRectangle($hallBr, $p[0], $p[1], ($EncHall[1]-$EncHall[0]+1)*$cs, ($EncHall[3]-$EncHall[2]+1)*$cs)
+    $p = CellXY $EncYard[0] $EncYard[3]; $gr.DrawRectangle($yardPen, $p[0], $p[1], ($EncYard[1]-$EncYard[0]+1)*$cs, ($EncYard[3]-$EncYard[2]+1)*$cs)
+}
+if ($Layout -eq 'CampIsland') { $labels = $CampLabels } elseif ($Enclosed) { $labels = $EncLabels } else { $labels = @(@(8,-13,'입구'),@(5,-7,'입구 광장'),@(-1,0,'오솔길'),@(-9,4,'서쪽 숲(Demo)'),@(8,15,'텃밭(Demo)'),@(13,-3,'남쪽 숲 둔덕(Demo)'),@(20,9,'캠프 홀'),@(21,15,'모닥불·텐트'),@(27,12,'조리대'),@(-8,24,'연못'),@(18,26,'테라스'),@(2,29,'강(동서)'),@(2,18,'물길'),@(20,30,'쌍폭포'),@(6,36,'과일나무 산책길'),@(4,41,'손님 집터'),@(22,42,'주인 집'),@(-12,44,'숲 언덕·그네'),@(33,20,'해변'),@(43,8,'등대 섬'),@(37,6,'부두'),@(28,32,'전망대'),@(42,30,'바다')) }
 foreach ($l in $labels) { $p = CellXY $l[0] $l[1]; $gr.DrawString($l[2], $font, $ink, $p[0], $p[1]) }
 for ($x = $X0; $x -le $X1; $x += 10) { $p = CellXY $x $Z0; $gr.DrawString("x$x", $small, $ink, $p[0], $p[1] + $cs + 4) }
 for ($z = $Z0; $z -le $Z1; $z += 10) { $p = CellXY $X0 $z; $gr.DrawString("z$z", $small, $ink, 2, $p[1]) }

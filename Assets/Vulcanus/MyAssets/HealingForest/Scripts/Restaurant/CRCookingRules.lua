@@ -27,16 +27,19 @@ function this.Create()
         basicTables=2,tableCosts={60,96},maxTables=4,tableSeats=2,
         -- 17 5.4 sinks: menu board slots 3/4 cost 120/300 beyond the basic menuSlots; bought at the closed summary.
         menuSlotCosts={120,300},maxMenuSlots=4,
-        -- 19/브리프 M.4 격자 (2026-11-03): T1 anchor F12~G12 (-8,-1), T2 I12~J12 (-2,-1), both on the hall row z -1.
-        defaultTables={{id="Table2",x=-2,z=-1,rotation=0}},seatOffsets={{x=0,z=-1.8},{x=1.8,z=0}},
+        -- Table spots are cells of the hall grid the server reads from the Scene (CR_Layout/CR_TableHall);
+        -- no world coordinate lives here. cellSize is the level grid step (19: 2 m cells). A table covers
+        -- tableSpan cells along its length plus the cells its seats stand in. T1 snaps from its Scene
+        -- anchor; a default table sits dCol/dRow cells from T1 (T2: three columns east, across the aisle).
+        cellSize=2,tableSpan=2,
+        defaultTables={{id="Table2",dCol=3,dRow=0,rotation=0}},seatOffsets={{x=0,z=-1.8},{x=1.8,z=0}},
         customersPerPlayer=3,customersPerExtraTable=1,customersPerTerrace=2,menuSlots=2,
         entrySeconds=2,walkSeconds=2,eatSeconds=3,exitSeconds=2,
         pourRate=.6,pourMax=1.5,
         -- Wild nodes regrow one ingredient per respawnSeconds, day or night, up to their share [hypothesis].
         -- GDD V4 0.7 E2: each node regrows at most respawnDailyPerPlayer x headcount per day [hypothesis].
         respawnSeconds=60,respawnDailyPerPlayer=2,
-        -- Grid camp (brief M.4): T1 stools, hall stump D4, rest seats G14/I14, menu board M12, campfire H15.
-        placementBlockers={{x=-6,z=-1,radius=1.6},{x=-10,z=-1,radius=1.6},{x=-8,z=-3,radius=1.6},{x=-3,z=-3,radius=1.5},{x=-7,z=3,radius=1.5},{x=-3,z=3,radius=1.5},{x=5,z=-1,radius=1.5},{x=-5,z=5,radius=2.4}},
+        -- Cells no table may use also come from the Scene (CR_Layout/CR_TableBlock boxes, station anchors).
         -- 17 5.1/5.2 herb tea (the quick menu, day-2 unlock): one herb steeps into two cups at the kettle.
         recipes={HerbGrilledFish={name="허브 생선구이",needs={Fish=1,Herb=1},yield=1,price=40,station="Prep"},
             ClamSoup={name="조개 수프",needs={Clam=3},yield=3,price=28,station="Soup"},
@@ -85,6 +88,87 @@ function this.Create()
     function api.GuestCount(headcount,tables,terraces)
         local c=api.Config
         return c.customersPerPlayer*math.max(1,headcount or 1)+c.customersPerExtraTable*math.max(0,(tables or 1)-1)+c.customersPerTerrace*(terraces or 0)
+    end
+    -- Hall grid built from a Scene box {x,y,z,sx,sz} (centre and size in metres). Cells are 1-based,
+    -- column 1 / row 1 at the low-x / low-z corner; a cell index is (row-1)*cols+col.
+    function api.Grid(box,cell)
+        cell=cell or api.Config.cellSize
+        if type(box)~="table" or not (api.Finite(box.x) and api.Finite(box.z) and api.Finite(box.sx) and api.Finite(box.sz)) then return nil end
+        local cols,rows=math.floor(box.sx/cell+.5),math.floor(box.sz/cell+.5)
+        if cols<1 or rows<1 then return nil end
+        return {x0=box.x-cols*cell/2,z0=box.z-rows*cell/2,y=api.Finite(box.y) and box.y or 0,cell=cell,cols=cols,rows=rows}
+    end
+    function api.CellIndex(grid,col,row)
+        if col<1 or row<1 or col>grid.cols or row>grid.rows then return nil end
+        return (row-1)*grid.cols+col
+    end
+    function api.CellAt(grid,x,z) return math.floor((x-grid.x0)/grid.cell)+1,math.floor((z-grid.z0)/grid.cell)+1 end
+    -- A table is addressed by the lowest cell of its footprint: tableSpan cells along x at 0/180
+    -- degrees, along z at 90/270.
+    local function footprint(rotation) local span=api.Config.tableSpan;if rotation%180==0 then return span,1 end;return 1,span end
+    function api.TableCenter(grid,col,row,rotation)
+        local w,h=footprint(rotation)
+        return grid.x0+(col-1+w/2)*grid.cell,grid.z0+(row-1+h/2)*grid.cell
+    end
+    -- Anchor cell of the table whose centre is nearest to a world point (Scene anchor, old metre layouts).
+    function api.TableCellAt(grid,x,z,rotation)
+        local w,h=footprint(rotation)
+        return math.floor((x-grid.x0)/grid.cell-w/2+.5)+1,math.floor((z-grid.z0)/grid.cell-h/2+.5)+1
+    end
+    -- Footprint cells and seat cells (index lists), or nil when any of them leaves the grid. Seats use
+    -- seatOffsets rotated with the table; a seat standing on a cell edge takes the cells on both sides.
+    function api.TableCells(grid,col,row,rotation)
+        local w,h=footprint(rotation);local cells,seats,seen={},{},{}
+        for i=0,w-1 do for j=0,h-1 do
+            local index=api.CellIndex(grid,col+i,row+j);if not index then return nil end
+            cells[#cells+1]=index;seen[index]=true
+        end end
+        local cx,cz=api.TableCenter(grid,col,row,rotation);local a=math.rad(rotation);local e=grid.cell*.05
+        for _,off in ipairs(api.Config.seatOffsets) do
+            local sx,sz=cx+off.x*math.cos(a)+off.z*math.sin(a),cz-off.x*math.sin(a)+off.z*math.cos(a)
+            for _,dx in ipairs({-e,e}) do for _,dz in ipairs({-e,e}) do
+                local index=api.CellIndex(grid,api.CellAt(grid,sx+dx,sz+dz));if not index then return nil end
+                if not seen[index] then seen[index]=true;seats[#seats+1]=index end
+            end end
+        end
+        return cells,seats
+    end
+    -- Cells no table may use: Scene block boxes {x,z,sx,sz} (every cell they overlap) and the cell under
+    -- each fixed station point {x,z}. Returns a sorted index list.
+    function api.BlockedCells(grid,boxes,points)
+        local set,e={},grid.cell*.05
+        for _,b in ipairs(boxes or {}) do
+            local c1,r1=api.CellAt(grid,b.x-b.sx/2+e,b.z-b.sz/2+e);local c2,r2=api.CellAt(grid,b.x+b.sx/2-e,b.z+b.sz/2-e)
+            for c=math.max(1,c1),math.min(grid.cols,c2) do for r=math.max(1,r1),math.min(grid.rows,r2) do set[api.CellIndex(grid,c,r)]=true end end
+        end
+        for _,p in ipairs(points or {}) do local index=api.CellIndex(grid,api.CellAt(grid,p.x,p.z));if index then set[index]=true end end
+        local list={};for index in pairs(set) do list[#list+1]=index end;table.sort(list);return list
+    end
+    -- layout = {grid=,blocked=} from the Scene; placed = table key -> {col,row,rotation} (metadata.layout).
+    -- A spot is free when the table's footprint and seat cells are inside the grid, not blocked and not
+    -- used by another table's footprint or seats. ignore is the table being moved.
+    function api.PlacementOk(layout,placed,col,row,rotation,ignore)
+        local grid=layout and layout.grid;if not grid then return false,"PLACEMENT_UNAVAILABLE" end
+        local cells,seats=api.TableCells(grid,col,row,rotation)
+        if not cells then return false,"BLOCKED_PLACEMENT" end
+        local taken={}
+        for _,index in ipairs(layout.blocked or {}) do taken[index]=true end
+        for key,at in pairs(placed or {}) do
+            if key~=ignore and api.Integer(at.col) and api.Integer(at.row) then
+                local c2,s2=api.TableCells(grid,at.col,at.row,api.Integer(at.rotation) and at.rotation or 0)
+                for _,list in ipairs({c2 or {},s2 or {}}) do for _,index in ipairs(list) do taken[index]=true end end
+            end
+        end
+        for _,list in ipairs({cells,seats}) do for _,index in ipairs(list) do if taken[index] then return false,"BLOCKED_PLACEMENT" end end end
+        return true
+    end
+    -- First free spot, lengthwise first, scanning rows then columns: the default cursor and the fallback
+    -- for a table whose saved spot no longer fits the Scene.
+    function api.FirstFree(layout,placed,ignore)
+        local grid=layout and layout.grid;if not grid then return nil end
+        for _,rotation in ipairs({0,90}) do for row=1,grid.rows do for col=1,grid.cols do
+            if api.PlacementOk(layout,placed,col,row,rotation,ignore) then return col,row,rotation end
+        end end end
     end
     -- GDD V4 0.7 E2: a node regrows at most respawnDailyPerPlayer x headcount ingredients per day.
     function api.RegrowCap(headcount) return api.Config.respawnDailyPerPlayer*math.max(1,headcount or 1) end

@@ -187,6 +187,7 @@
 - 활용: 생선·작살은 해변의 채집 진입점을, 고양이는 현재 주문이 있는 손님 식탁을 표시한다. 단순 장식을 플레이 위치와 상태 안내로 재사용했다.
 - 자체 코드: 물고기 이동/정지·조준·준비·적중·실패 대기, 하루 수확량·가방·획득 ID, 주문 표시/서빙·품질·매출은 자체 Lua다. 제공 ItemFish 장치나 실제 작살 Item을 도입한 것으로 세지 않는다. 미니게임의 생선·조개·바구니 표시는 기본 UI로 만든 임시 그래픽이다.
 - 검증: 모델 배치·실행 표시 확인. 작살 적중·실패·중복·취소는 격리 테스트 확인. 실제 마우스로 작살 성공/조개 회수까지 완료한 증거는 아직 없다. 손님 이동·식사 애니메이션은 미구현.
+- KawaiiIsland_v3 위치 보정(2026-11-05): v3 생성 때 작살 소품 `CR_Camp/Spear_Wood`가 CR 지면 높이 (16.3, −1.5, 4.6)에 남아 v3 모래(윗면 y −0.3) 속에 묻혀 있었다. Editor MCP로 월드 위치를 (20.3, −0.3, 4.6)으로 옮겼다(생선 지점 Fish1 (23, −1.2, 3) 앞 물가 모래, 회전 (0, 0, 20) 유지). read-back 일치, Scene 저장 후 dirty 아님. 생성기 `gen_kawaii_island.ps1` 채집 지점 보정에도 같은 값을 넣었다(CR 원본에 대한 건식 실행으로 1블록 변경 확인). 화면에서 모래 위로 보이는지와 피벗이 밑동인지는 미확인.
 - 기존 Prefab 재사용: Stove·Table_Dining·Barrel_Oak을 화구/손질대/서빙대/공동 재료함으로, Grass_BroadLeaf_S·Rock_Flat_Moss·Tree_Birch·Bush_Round_S를 허브·조개 지점과 경관에 적용했다. 같은 이름의 카탈로그 후보가 있으나 기존 도입 출처가 확정되지 않아 제공 원본 실적과 분리한다. Rock_Flat_Moss는 실제 조개 모델이 아닌 임시 지점 표지다.
 
 ### USE-008 — 기본 UI·입력·카메라 API로 개인 손 조작 패널 구성
@@ -815,3 +816,82 @@
   - 해변·숲 구도 카메라는 CR 좌표 그대로다. 구도 전환 경계 `beachX 6.5`·`forestX −16.5`와 v3 해변(x 9부터)이 약간 어긋난다.
   - 섬이 2 m 단이라, 서버 도달 판정 `|dy| < 3`은 1단 차이에서만 통과한다.
   - **생성기를 다시 돌리면 에디터에서 직접 고친 내용이 사라진다.** 이후 수정은 생성기에 반영하거나, 생성기를 더 돌리지 않기로 정한 뒤 에디터에서 한다.
+
+### USE-053 — 캠프 좌표를 Scene 마커로 이전, 테이블 칸 배치 (2026-11-05)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 통과, 에디터 Play 미검증** / 2026-11-05 / 사용자 요청: "Lua에 하드코딩된 조리대·테이블 배치 범위·손님 입장로·구역 중심 좌표를 하드코딩하지 않는 구조로 바꾸고, 테이블 배치는 마감 때 직접 바꿀 수 있게, 셀 형식으로".
+- 출처·종류: 새 제공 원본 도입 없음. 제공 기능 활용은 빈 `WorldObject`(Scene 마커), `World:Find`·`GameEntity:GetChildren`·`lossyScale`(마커 읽기), `UIObject` + `Raw Image`(칸 타일), `UIService:Instantiate`·`SetParent`(타일 복제)다. 격자 규칙·배치 판정은 자체 Lua다.
+- 활용 아이디어: 레벨을 옮기거나 넓힐 때 Lua를 고치지 않고 Scene에서 마커만 움직인다. 플레이어는 마감 정산의 "식당 개선 → 테이블 배치"에서 칸 보드를 눌러 테이블을 칸 단위로 옮긴다. 테이블 2칸과 손님 자리 2칸이 함께 보여서, 회전하면 손님이 서는 쪽이 바뀌는 것을 바로 알 수 있다.
+- Scene 마커 (`KawaiiIsland_v3`, editor-observed, 저장 완료):
+
+| 마커 | 위치 / scale | 뜻 |
+|---|---|---|
+| `CR_Camp/CR_Layout/CR_TableHall` | (−5, 0, −2) / (18, 1, 8) | 홀 격자. 위치 = 중심, scale x·z = 크기(m). 칸 2 m → 9열 × 4행 |
+| `CR_Camp/CR_Layout/CR_TableBlock` | (−5, 0, −2) / (2, 1, 8) | 배치 금지 상자(가운데 통로 H열). 같은 이름으로 여러 개 둘 수 있다 |
+| `CR_Camp/CR_Layout/CR_GuestEntry` | (−5, 0, −11) | 손님 입장 시작점 |
+| `CR_Camp/CR_ZoneBeach` | (36.5, 0, 17) / (60, 1, 140) | 해변 구도 상자(x ≥ 6.5와 같은 범위) |
+| `CR_Camp/CR_ZoneForest` | (−51.5, 0, 17) / (70, 1, 140) | 숲 구도 상자(x ≤ −16.5와 같은 범위) |
+| `CR_Camp/CR_ZoneCampInner`·`Outer` | 기존 (−5, 0, 3) / (10, 1, 8)·(11.5, 1, 9.5) | 캠프 타원. 위치 = 중심, scale = 반경. 값은 그대로이고 이제 Lua가 실제로 읽는다 |
+| `…/CR_Panel/CR_Cell` | UIObject 64 × 64 + Raw Image(Raycast 끔) | 칸 보드 타일 원본. 클라이언트가 칸 수만큼 복제한다 |
+
+- Lua 변경:
+  - `CRCookingRules`: `defaultTables`의 월드 좌표와 `placementBlockers` 원 8곳을 지웠다. `cellSize=2`, `tableSpan=2`, T2 = "T1에서 동쪽 3칸"(`dCol=3`)만 남는다. 격자 함수 `Grid`·`TableCells`·`BlockedCells`·`PlacementOk`·`FirstFree`를 추가했다.
+  - `CRCampingSession`: `PlaceTable`이 `col`·`row`·`rotation`을 받는다. `metadata.layout[key]`는 `{col,row,rotation}`이 기준이고 `x`·`z`는 불러올 때마다 현재 Scene 격자에서 계산한다. 예전 저장본의 미터 좌표는 가장 가까운 칸으로, 겹치면 첫 빈자리로 옮긴다.
+  - `CRGameplayServer`: `CR_Layout` 마커를 읽어 세션(`d.Layout`)과 스냅샷(`state.layout`)으로 보낸다. 조리대·재료함·메뉴판 앵커가 있는 칸은 자동으로 금지된다. 읽기 실패는 `pcall`로 막아 세션 시작을 멈추지 않는다.
+  - `CRGameplayClient`: `zoneConfig`의 중심·반경·해변/숲 경계, 배치 지도 매핑, 기본 커서, 손님 입장점, 테이블·손님 높이 0을 지웠다. 구역은 마커에서, 나머지는 `state.layout`에서 읽는다. 배치 창은 칸 보드(갈색 = 테이블, 연갈색 = 손님 자리, 어두움 = 금지, 초록/빨강 = 고르는 자리)다.
+- 배치 규칙: 테이블은 길이 방향 2칸을 차지하고, 좌석이 서는 칸(0°는 남쪽 2칸, 90° 서쪽, 180° 북쪽, 270° 동쪽)까지 비어 있어야 한다. 예전 "테이블 사이 3.2 m" 규칙을 대체한다.
+- 마커가 없는 Scene: 서버가 `[CRCAMP] LAYOUT_MISSING`을 남긴다. 테이블은 저장된 미터 좌표를 그대로 쓰고 배치 명령은 `PLACEMENT_UNAVAILABLE`로 거절된다. 구역 마커가 없으면 그 구역 판정만 꺼진다.
+- 검증 근거: 격리 Lua 테스트 캠핑 84건(배치 관련 3건 개정, 1건 추가)·영속성 43건 통과. `luac -p` 4개 파일 통과(클라이언트 200 지역 변수 한도 포함). `lua.check_syntax` 유효. Scene 마커 transform read-back 일치, `scene.save` 완료.
+- 미확인·주의:
+  - **에디터 Play에서 확인하지 않았다.** 서버 스크립트의 `World:Find`·`typeof`, `UIService:Instantiate` 뒤 `SetParent`로 패널 아래에 타일이 붙는지, 칸 보드의 실제 화면 배치·글자 겹침은 문서 확인까지다.
+  - `CampingRestaurant.unity`·`CampIsland.unity`에는 마커가 없다. v3 생성기는 `CampingRestaurant.unity`를 바탕으로 쓰므로 **재생성하면 이번 마커가 사라진다**(USE-052 주의와 같다). 바탕 Scene에도 같은 마커를 넣어야 한다.
+  - T1·T2 기본 자리 둘레의 고정 그루터기 의자는 테이블을 옮겨도 따라오지 않는다(이전부터 같음). 금지 칸으로 막지 않았다. 막으려면 그 자리에 `CR_TableBlock`을 추가한다.
+  - 클로즈업 촬영 무대의 `1000 + …` 오프셋(화면 밖 스튜디오)은 레벨 좌표가 아니라서 그대로 두었다.
+  - USE-052의 "CR Lua 하드코딩 좌표" 설명과 `kawaiiisland_v3-layout.md`의 섬 이동 근거는 이 기록 이후 더 이상 제약이 아니다.
+
+### USE-054 — `KawaiiIsland_v3` 구조 v2: 둘러싸인 영업장·입구 길목·캠프 뒤 언덕 (2026-11-05)
+
+- 상태 / 일자: **Scene 파일 재생성 완료, 에디터 다시 불러오기·플레이 미확인** / 2026-11-05 / 사용자 요청: "입구 광장 길목이 있고, 캠핑장 뒤에 언덕이 막혀있고 영업장 경계가 막혀있어야 한다. 테이블 배치 범위는 이 안. 폭포 애셋은 나중에. 언덕 위에는 주인 집과 손님 집."
+- 출처·종류: 새 원본 도입 없음. USE-050과 같은 KawaiiLand(외부) 지형 타일·나무·울타리·길, 제공 `Ground_Grass_Slope`·`Ground_Sand_Rect`·`WaterVolume`·`Fence_Arch`·차양·게시판·깃대를 다시 배치했다.
+- 활용 아이디어: 지형 자체를 벽으로 쓴다. 영업장 남쪽은 2단 숲 둔덕 두 개와 그 사이 길목, 북쪽은 언덕 절벽, 서·동쪽은 Collider가 있는 울타리다. 손님은 길목 끝의 문으로 들어와 홀 통로를 지나고, 계단은 같은 축에서 언덕 위 주인 집으로 이어진다. 테이블 배치 칸 보드의 범위가 이 울타리 선과 정확히 같다.
+- 적용 위치: `output/level-design/kawaii/layout_v3_enclosed.ps1`(신규 배치 파일), `gen_kawaii_island.ps1`(`-Structure enclosed|v1`, `-PreviewOnly`, 제자리 재생성, 마커 써 넣기, CR_Camp 소품 지형 점검). 구역 표는 `kawaiiisland_v3-layout.md`의 "구조 v2".
+- 생성기 변경:
+  - 이미 있는 v3 Scene에서 생성 루트만 갈아 끼운다. USE-052의 "재생성하면 에디터에서 고친 내용이 사라진다"는 주의는 v3 Scene에 대해서는 해소됐다(USE-053 마커, 밤하늘 연결 유지 확인).
+  - `CR_TableHall`·`CR_TableBlock`·`CR_GuestEntry`를 배치 파일의 칸 값에서 계산해 써 넣는다. 배치 범위 13 × 7칸(월드 x −18~8, z −10~4), 통로 x −6~−4.
+  - 섬 오프셋 x −55 → −56(칸 경계 = 배치 칸 경계).
+- Lua 보강(`CRCampingSession`): 저장본에 홀 격자 크기(`layoutGrid`)를 남긴다. 격자 크기가 같으면 저장된 칸을, 달라졌으면 저장된 미터 자리의 가장 가까운 칸을 쓴다. 이번처럼 배치 범위를 넓혀도 기존 테이블이 밀리지 않는다.
+- 검증 근거: 지형 타일 규칙 정리 0건, Scene 파일 블록 9495개에서 중복 fileID 0건·정의 안 된 지역 참조 0건, USE-053 마커와 `CR_Cell` 유지. CR_Camp 직속 소품 143개 중 새 벽과 겹친 것은 자작나무 2그루(둔덕 위로 올림)와 고정 구도 카메라 2대뿐. 격리 Lua 테스트 캠핑 85건·영속성 43건 통과.
+- 미확인·주의:
+  - **에디터가 새 파일을 아직 다시 불러오지 않았다.** 다시 불러오기 전에 에디터에서 저장하면 이전 섬으로 덮어쓴다.
+  - 플레이 통행(문 폭 1칸, 울타리가 실제로 막는지, 비탈), 화면 구도, 손님 입장 연출은 확인 전이다.
+  - 쌍폭포는 자리만 표시했다(계단 양옆 절벽 면). 애셋을 받은 뒤 추가한다.
+  - `CR_CloseCamera`·`CR_ForestCamera` 고정 구도는 이제 둔덕 위치에 있다. 따라다니는 카메라에서는 쓰이지 않지만 고정 구도로 돌아가면 다시 잡아야 한다.
+- 실행 확인 (2026-11-05 추가, USE-053·054 공통): 사용자가 에디터에서 Scene을 다시 불러온 뒤의 Play에서 서버 로그 `[CRCAMP] LAYOUT grid=13x7 cell=2 blocked=10 blocks=1 entry=true`와 `SESSION_READY restored=true ok=true`를 확인했다(runtime-observed). 서버 스크립트의 `World:Find`·`typeof`·`GetChildren`·`lossyScale` 읽기, 새 배치 범위 13 × 7칸, 저장본 복원이 동작한다. 금지 칸 10 = 통로 7 + 허브 지점 2 + 메뉴판 1. CR Lua의 Warning·Error 로그는 0건, 구역 마커 누락 로그도 0건이다. Console에는 KawaiiLand 타일(VObject 없음)과의 충돌에서 나오는 `Collider lookup … has no VObject`·`ClientPhysicsEventRequestHandler` NullReference가 있다. 이 타일 종류는 구조 변경 전에도 맵에 있었고, 이번 변경 전후 비교는 하지 않았다. 칸 보드 화면(타일 복제)과 문·울타리·계단 통행은 아직 직접 보지 못했다.
+
+### USE-055 — 테이블 배치 탑뷰: 홀을 위에서 내려다보며 바닥 칸에 배치, 영업 전·마감 뒤 가능 (2026-11-05)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 통과, 에디터 Play 미검증** / 2026-11-05 / 사용자 요청: "정산 후 테이블 배치할 때 홀 탑뷰로 그리드를 표시해서 배치할 곳을 정하게. 배치는 식당 운영 중 제외하고 운영 전과 마감 뒤에 가능하게."
+- 출처·종류: 제공 `FreeCameraController`의 직교(Orthographic) 렌즈, `CameraController.priority`, `Camera:WorldToScreenPoint`, USE-053의 `UIObject` + `Raw Image` 타일. 새 원본 도입 없음.
+- 활용 아이디어: 추상 지도 대신 실제 홀을 수직으로 내려다보고, 바닥 칸 위에 반투명 타일을 겹친다. 다른 테이블·조리대·울타리가 그대로 보여서 "어디에 놓는지"를 눈으로 정한다. 직교 렌즈라 화면 좌표와 월드 칸이 정확히 비례한다.
+- 적용 위치:
+  - Scene `CR_Camp/CR_PlaceCamera`(FreeCameraController): 직교, size 15.2, 위치 (−5, 40, −4.3), 회전 (90, 0, 0). 홀 깊이 14 m가 화면 높이의 46%를 차지하고, 아래 버튼 줄을 피해 약간 위쪽에 잡힌다. editor-observed, 저장 완료.
+  - 생성기: `layout_v3_enclosed.ps1`의 `$EncPlaceCam`(height·fill·lift)에서 위치와 직교 size를 계산해 써 넣는다(재생성 때 홀 범위와 함께 따라간다).
+  - `CRGameplayClient`: 배치 창이 열리면 `CR_PlaceCamera` priority를 올리고(활성 구도 +20) 닫히면 내린다. 격자 두 모서리를 화면에 투영해 칸 타일을 바닥에 맞춘다. 터치한 화면 점을 같은 비례로 칸에 되돌린다. 패널 판은 숨기고 음영만 옅게 둔다. 카메라가 없으면 이전의 평면 보드로 동작한다.
+  - 진입: 마감 정산 → 식당 개선 → 테이블 배치(기존)와, 영업 전 테이블 앞에서 "테이블 옮기기"(신규, 그 테이블이 선택된 채로 열림).
+  - `CRCampingSession`: `PlaceTable`은 영업 중(`Business`)에만 `BUSINESS_OPEN`으로 거절한다. 12번 기획 표에 같은 결정을 적었다.
+- 검증 근거: 격리 Lua 테스트 캠핑 86건(영업 전·중·마감 배치 1건 추가)·영속성 43건 통과, `luac -p` 통과, 카메라 transform·렌즈 read-back 일치, 생성기 정규식이 저장된 Scene의 카메라 위치·size 줄에 맞는 것 확인.
+- 미확인·주의:
+  - **Play에서 보지 못했다.** 직교 구도에서 `WorldToScreenPoint` 투영이 기대대로인지, 타일이 바닥 칸에 정확히 겹치는지, 패널 판을 숨긴 상태의 안내 글자 가독성, 구도 전환(원근 → 직교)이 끊겨 보이는 정도.
+  - 마감 중에는 조이스틱이 숨어 있어 테이블 앞 진입은 영업 전에만 쓸 수 있다. 마감 뒤에는 정산 화면 경로를 쓴다.
+  - 새 테이블 구매도 `PlaceTable`의 일부라 영업 전에 살 수 있게 됐다.
+
+### USE-056 — 시작 Scene `CampIsland`에 시작 화면 오버레이 추가 (2026-11-06)
+
+- 상태 / 일자: **Scene 적용·저장, 에디터 Play 미검증** / 2026-11-06 / 사용자 요청: "시작 씬을 CampIsland로 만들어줘. Scene 안에 들어 있는 오버레이를 동일하게 넣어줘."
+- 출처·종류: 새 원본 도입 없음. 본편(`KawaiiIsland_v3`)의 시작 화면(USE-045)과 같은 자체 이미지(`UI/MainMenu/MainMenu_*.png`)와 같은 `CRMainMenu.lua`를 쓴다. 제공 기능은 `UIObject`, `Raw Image`, `Image`, `Button`, `Aspect Ratio Fitter`, `ClientScriptObject`다.
+- 배경: Lua로 Scene을 전환하는 공식 기능을 찾지 못했다(20번 A-01). 그래서 시작 화면은 시작 Scene 안에 직접 있어야 한다. 프로젝트의 실행 Scene은 `CampIsland`다(`GameDefinition`·`GameFrameworkManifest`의 `_sceneName`, 커밋 전 변경).
+- 적용 위치(editor-observed, 저장 완료): `VServices/UIEditorOffset/UIService/AnchoredCanvas/CR_MainMenu` 아래에 `CR_MenuBg`(배경, Envelope Parent 16:9), `CR_MenuTitle`(왼쪽 위 500 × 180), 버튼 `CR_MenuSingle`·`Coop`·`Settings`·`Tutorial`·`Exit`(280 × 66, x 320, y −270부터 82 간격). Scene 루트에 `CR_MainMenuClient`(ClientScriptObject, `CRMainMenu.lua`, 노출 변수 `Menu`·버튼 5개 연결, `Gameplay`는 비움).
+- 본편과 다른 점: 버튼의 보이지 않는 글자 자식(`Text (TMP)`, 알파 0)은 만들지 않았다(글자는 버튼 이미지에 그려져 있다). 바탕 `Image`에 기본 스프라이트를 넣지 않았다(단색이라 보이는 차이 없음). 스크립트 객체가 `CR_Client` 아래가 아니라 Scene 루트에 있다.
+- 동작: 싱글·협동은 메뉴를 닫고 `CampIsland`에서 시작한다. 튜토리얼 버튼은 동작이 없다(스크립트 그대로). 설정은 `CampIsland`에 게임플레이 스크립트가 없어 열리지 않는다(`OPTIONS_UNAVAILABLE` 로그). 나가기는 같다.
+- 생성기: `CampIsland`도 이미 있는 Scene에서 생성 루트만 갈아 끼우도록 바꿨다(이 메뉴를 재생성 때 지키려고). **이 경로는 아직 실행해 보지 않았다.**
+- 미확인: Play에서 메뉴 표시, 조이스틱·점프 버튼 등 기본 UI가 메뉴 위에 보이는지, 버튼 동작.

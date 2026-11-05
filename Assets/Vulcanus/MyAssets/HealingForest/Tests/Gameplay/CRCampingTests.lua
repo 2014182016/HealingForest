@@ -11,8 +11,12 @@ function this.Create()
     local function setup()
         local d={};for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
         local near=true;d.WorldAdapter={CanReach=function() return near end};d.ServingFactory=f.ServingService
+        -- Hall grid as the server builds it from the Scene markers: 9 x 4 cells of 2 m (x -14..4, z -6..2),
+        -- the middle column (aisle) blocked. T1's anchor sits on cells 3-4 of row 3.
+        local grid=d.CRCookingRules.Grid({x=-5,y=0,z=-2,sx=18,sz=8})
+        d.Layout={grid=grid,blocked=d.CRCookingRules.BlockedCells(grid,{{x=-5,z=-2,sx=2,sz=8}},{})}
         local s=f.CRCampingSession.Create(d)
-        local stations={Herb1={x=-13,y=0,z=0},Herb2={x=-15,y=0,z=-7},Herb3={x=-15,y=0,z=8},Fish1={x=17,y=0,z=4},Fish2={x=17,y=0,z=-7},Clam1={x=10,y=0,z=-5},Clam2={x=9,y=0,z=6},Clam3={x=13,y=0,z=-11},Depot={x=-1,y=0,z=2},Prep={x=-9,y=0,z=5},Grill={x=-5,y=0,z=5},Soup={x=-1,y=0,z=5},Kettle={x=1,y=0,z=5},Table={x=-7,y=0,z=-4},Board={x=2,y=0,z=-2}}
+        local stations={Herb1={x=-13,y=0,z=0},Herb2={x=-15,y=0,z=-7},Herb3={x=-15,y=0,z=8},Fish1={x=17,y=0,z=4},Fish2={x=17,y=0,z=-7},Clam1={x=10,y=0,z=-5},Clam2={x=9,y=0,z=6},Clam3={x=13,y=0,z=-11},Depot={x=-1,y=0,z=2},Prep={x=-9,y=0,z=5},Grill={x=-5,y=0,z=5},Soup={x=-1,y=0,z=5},Kettle={x=1,y=0,z=5},Table={x=-8,y=0,z=-1},Board={x=2,y=0,z=-2}}
         assert(s.Initialize("owner","session",stations,1));local seq=0
         local function c(action,target,extra)
             seq=seq+1;local cmd=extra or {};local state=s.Read();cmd.action=action;cmd.target=target;cmd.commandId=seq;cmd.sessionId=state.sessionId;cmd.epoch=state.epoch
@@ -281,7 +285,7 @@ function this.Create()
     test("full day summary and next day retain earnings",function()local a=setup();a.open(1,0);a.cookFish();assert(a.c("Use","Table"));a.tick(8);assert(a.c("Use","Board"));local m=a.s.Read().metadata;eq(m.summary.sales,40);eq(m.summary.sold,1);eq(m.summary.used.Fish,1);assert(a.c("Use","Board"));eq(a.s.Read().metadata.day,2);eq(a.s.Read().metadata.coins,m.coins);eq(a.s.Read().metadata.stats.sold,0)end)
     test("save restore preserves work and prevents old epoch replay",function()local a=setup();a.open(1,0);local ok,why,cmd=a.c("StartCooking","Prep");assert(ok);a.point(.1,.25,"Press");a.point(.5,.25,"Drag");local record=a.s.Export();local b=setup();assert(b.s.Restore(record,"owner"));eq(b.s.Read().metadata.stats.used.Fish,1);eq(b.s.Read().participants.owner.taskId,nil);assert(b.c("Use","Prep"));eq(b.s.Command("owner",cmd),false);eq(b.s.Read().metadata.stats.used.Fish,1)end)
     test("wrong owner and corrupt save are rejected",function()local a=setup();local record=a.s.Export();local b=setup();eq(b.s.Restore(record,"intruder"),false);record.state.metadata.day=-3;eq(b.s.Restore(record,"owner"),false)end)
-    test("placement rejects sea, lane, furniture, the basic T2 spot and duplicate debit",function()local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.metadata.coins=100;return true end);eq(a.c("PlaceTable",nil,{x=17,z=0,rotation=0}),false);eq(a.c("PlaceTable",nil,{x=-5,z=1,rotation=0}),false);eq(a.c("PlaceTable",nil,{x=-7,z=-4,rotation=0}),false);eq(a.c("PlaceTable",nil,{x=-2,z=-2,rotation=0}),false);local ok,why,cmd=a.c("PlaceTable",nil,{x=4,z=1,rotation=90});assert(ok,why);assert(a.s.Command("owner",cmd));eq(a.s.Read().metadata.coins,40);eq(#a.s.Read().metadata.tableIds,3);assert(a.c("PlaceTable",nil,{tableId="Table2",x=-12,z=-5,rotation=0}));eq(a.s.Read().metadata.coins,40)end)
+    test("placement rejects cells outside the hall, the aisle, T1, T2 seats and duplicate debit",function()local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.metadata.coins=100;return true end);eq(a.c("PlaceTable",nil,{col=20,row=1,rotation=0}),false);eq(a.c("PlaceTable",nil,{col=5,row=1,rotation=90}),false);eq(a.c("PlaceTable",nil,{col=4,row=4,rotation=0}),false);eq(a.c("PlaceTable",nil,{col=3,row=3,rotation=0}),false);eq(a.c("PlaceTable",nil,{col=6,row=2,rotation=0}),false);eq(a.c("PlaceTable",nil,{col=1.5,row=2,rotation=0}),false);eq(a.c("PlaceTable",nil,{x=4,z=1,rotation=90}),false);local ok,why,cmd=a.c("PlaceTable",nil,{col=9,row=1,rotation=90});assert(ok,why);assert(a.s.Command("owner",cmd));eq(a.s.Read().metadata.coins,40);eq(#a.s.Read().metadata.tableIds,3);assert(a.c("PlaceTable",nil,{tableId="Table2",col=1,row=2,rotation=0}));eq(a.s.Read().metadata.coins,40);local at=a.s.Read().metadata.layout.Table2;eq(at.col,1);eq(at.row,2);eq(at.x,-12);eq(at.z,-3);eq(a.s.Read().stations.Table2.x,-12)end)
     test("out of range and alien user cannot mutate",function()local a=setup();a.near(false);eq(a.c("Use","Herb1"),false);eq(a.s.Command("alien",{action="Use",target="Herb1",sessionId="session",epoch=1,commandId=1}),false)end)
     test("real JSON round trip keeps judged cuts and cannot judge a cut twice",function()
         local json=require("cjson");local a=setup();a.open(1,0);a.c("StartCooking","Prep");local g=a.d.CRCookingRules.Config.cut
@@ -317,11 +321,11 @@ function this.Create()
         assert(a.c("Use","Board"));local m=a.s.Read().metadata
         eq(m.summary.sold,4);eq(m.summary.completed,5);eq(m.summary.sales,136)
         eq(m.summary.used.Fish,2);eq(m.summary.used.Herb,2);eq(m.summary.used.Clam,3)
-        assert(a.c("PlaceTable",nil,{x=4,z=1,rotation=90}));assert(a.c("Use","Board"))
+        assert(a.c("PlaceTable",nil,{col=9,row=1,rotation=90}));assert(a.c("Use","Board"))
         local before=a.s.Read();local b=setup();assert(b.s.Restore(json.decode(json.encode(a.s.Export())),"owner"))
         local after=b.s.Read();eq(after.metadata.day,2);eq(after.metadata.coins,0)
         assert(b.s.SetBalance(before.metadata.coins));eq(b.s.Read().metadata.coins,before.metadata.coins)
-        eq(#after.metadata.tableIds,3);eq(after.metadata.layout.Table3.rotation,90);eq(after.metadata.layout.Table2.x,-2)
+        eq(#after.metadata.tableIds,3);eq(after.metadata.layout.Table3.rotation,90);eq(after.metadata.layout.Table3.col,9);eq(after.metadata.layout.Table3.x,3);eq(after.metadata.layout.Table3.z,-4);eq(after.metadata.layout.Table2.x,-2)
         eq(after.metadata.friendship.penguin1,before.metadata.friendship.penguin1)
     end)
 
@@ -330,11 +334,61 @@ function this.Create()
         assert(a.c("Discard","Prep",{workId=id}));a.tick(8);assert(a.c("Use","Board"))
         eq(a.s.Read().metadata.coins,0);eq(a.s.Read().metadata.stats.sold,0);eq(a.s.Read().metadata.stats.used.Fish,1)
     end)
-    test("placement blocks actual lamp stump and fixed chairs",function()
+    test("placement keeps seat cells free, rotates seats with the table and moves T1 by cells",function()
         local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.metadata.coins=100;return true end)
-        eq(a.c("PlaceTable",nil,{x=-8,z=-3,rotation=0}),false)
-        eq(a.c("PlaceTable",nil,{tableId="Table",x=-7,z=-7,rotation=0}),false)
+        local r=a.d.CRCookingRules;local grid=a.d.Layout.grid
+        -- T1 seats stand south of it: those cells are taken, and a table on the bottom row has no room for them.
+        eq(a.c("PlaceTable",nil,{col=3,row=2,rotation=0}),false)
+        eq(a.c("PlaceTable",nil,{tableId="Table",col=3,row=1,rotation=0}),false)
         eq(a.s.Read().metadata.coins,100)
+        -- Turned 180 degrees the seats stand north, so the bottom row fits.
+        local cells,seats=r.TableCells(grid,1,1,180);eq(#cells,2);eq(#seats,2);eq(seats[1],r.CellIndex(grid,1,2));eq(seats[2],r.CellIndex(grid,2,2))
+        eq(r.TableCells(grid,1,1,0),nil)
+        -- Moving a table ignores its own cells; the station follows the cell centre.
+        assert(a.c("PlaceTable",nil,{tableId="Table",col=2,row=3,rotation=0}))
+        local at=a.s.Read().metadata.layout.Table;eq(at.col,2);eq(at.x,-10);eq(at.z,-1);eq(a.s.Read().stations.Table.x,-10)
+        eq(a.s.Read().metadata.coins,100)
+        local col,row,rotation=r.FirstFree(a.d.Layout,a.s.Read().metadata.layout);eq(col,8);eq(row,2);eq(rotation,0)
+    end)
+    test("without a Scene hall grid tables keep metre spots and cannot be moved",function()
+        local d={};for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
+        d.WorldAdapter={CanReach=function() return true end};d.ServingFactory=f.ServingService
+        local s=f.CRCampingSession.Create(d)
+        assert(s.Initialize("owner","session",{Table={x=-7,y=0,z=-4},Board={x=2,y=0,z=-2},Depot={x=-1,y=0,z=2}},1))
+        local m=s.Read().metadata;eq(m.layout.Table.x,-7);eq(m.layout.Table.col,nil);eq(m.layout.Table2.x,-1);eq(m.layout.Table2.z,-4);eq(s.Read().stations.Table2.x,-1)
+        d.StateStore.Commit(nil,function(st)st.metadata.period="Closed";st.metadata.coins=100;return true end)
+        local state=s.Read();local ok,why=s.Command("owner",{action="PlaceTable",col=1,row=2,rotation=0,commandId=1,sessionId=state.sessionId,epoch=state.epoch})
+        eq(ok,false);eq(why,"PLACEMENT_UNAVAILABLE");eq(s.Read().metadata.coins,100)
+    end)
+    test("tables can be placed before opening and after closing, never during business",function()
+        local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.coins=100;return true end)
+        eq(a.s.Read().metadata.period,"Day")
+        assert(a.c("PlaceTable",nil,{tableId="Table2",col=1,row=2,rotation=0}));eq(a.s.Read().metadata.layout.Table2.x,-12)
+        assert(a.c("PlaceTable",nil,{col=8,row=3,rotation=0}));eq(a.s.Read().metadata.coins,40);eq(#a.s.Read().metadata.tableIds,3)
+        a.d.StateStore.Commit(nil,function(s)s.metadata.period="Business";return true end)
+        local ok,why=a.c("PlaceTable",nil,{tableId="Table2",col=6,row=3,rotation=0});eq(ok,false);eq(why,"BUSINESS_OPEN")
+        eq(a.s.Read().metadata.layout.Table2.col,1)
+        a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";return true end)
+        assert(a.c("PlaceTable",nil,{tableId="Table2",col=6,row=3,rotation=0}));eq(a.s.Read().metadata.layout.Table2.x,-2)
+    end)
+    test("a resized hall keeps tables at their metre spots, a moved hall keeps their cells",function()
+        local json=require("cjson");local a=setup();local record=json.decode(json.encode(a.s.Export()))
+        eq(record.state.metadata.layoutGrid.cols,9);eq(record.state.metadata.layoutGrid.rows,4)
+        local function restore(box)
+            local d={};for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
+            d.WorldAdapter={CanReach=function() return true end};d.ServingFactory=f.ServingService
+            d.Layout={grid=d.CRCookingRules.Grid(box),blocked={}}
+            local s=f.CRCampingSession.Create(d)
+            assert(s.Initialize("owner","session",{Table={x=box.x-3,y=0,z=box.z+1},Board={x=2,y=0,z=-2},Depot={x=-1,y=0,z=2}},1))
+            assert(s.Restore(json.decode(json.encode(record)),"owner"));return s.Read().metadata
+        end
+        -- Enlarged in place (13 x 7 around the old 9 x 4): saved cells would slide 4 m, so metres win.
+        local wide=restore({x=-5,y=0,z=-3,sx=26,sz=14})
+        eq(wide.layout.Table.x,-8);eq(wide.layout.Table.z,-1);eq(wide.layout.Table.col,5);eq(wide.layout.Table.row,5)
+        eq(wide.layout.Table2.x,-2);eq(wide.layout.Table2.col,8);eq(wide.layoutGrid.cols,13);eq(wide.layoutGrid.rows,7)
+        -- Same size, whole level moved 40 m east: the cells stay and the metres follow the Scene.
+        local moved=restore({x=35,y=0,z=-2,sx=18,sz=8})
+        eq(moved.layout.Table.col,3);eq(moved.layout.Table.row,3);eq(moved.layout.Table.x,32);eq(moved.layout.Table2.x,38)
     end)
 
     test("held fish can be parked, soup started once, and fish retrieved for serving",function()
@@ -499,10 +553,12 @@ function this.Create()
     test("basic T1 and T2, bought tables cost 60 then 96 and stop at four",function()
         local a=setup();local r=a.d.CRCookingRules;eq(r.TableCost(2),60);eq(r.TableCost(3),96);eq(r.TableCost(4),nil)
         local m=a.s.Read().metadata;eq(#m.tableIds,2);eq(m.tableIds[2],"Table2");eq(m.layout.Table2.x,-2);eq(m.layout.Table2.z,-1);eq(m.layout.Table2.rotation,0);eq(a.s.Read().stations.Table2.kind,"Table")
+        -- T1 snaps from its Scene anchor to cells 3-4 of row 3; T2 sits three columns east of it.
+        eq(m.layout.Table.col,3);eq(m.layout.Table.row,3);eq(m.layout.Table.x,-8);eq(m.layout.Table2.col,6);eq(m.layout.Table2.row,3)
         a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.metadata.coins=200;return true end)
-        assert(a.c("PlaceTable",nil,{x=4,z=1,rotation=0}));eq(a.s.Read().metadata.coins,140);eq(a.s.Read().metadata.tableIds[3],"Table3")
-        assert(a.c("PlaceTable",nil,{x=-8,z=0,rotation=0}));eq(a.s.Read().metadata.coins,44);eq(a.s.Read().metadata.tableIds[4],"Table4")
-        local ok,why=a.c("PlaceTable",nil,{x=-12,z=-4,rotation=0});eq(ok,false);eq(why,"TABLE_LIMIT");eq(a.s.Read().metadata.coins,44)
+        assert(a.c("PlaceTable",nil,{col=8,row=3,rotation=0}));eq(a.s.Read().metadata.coins,140);eq(a.s.Read().metadata.tableIds[3],"Table3")
+        assert(a.c("PlaceTable",nil,{col=1,row=3,rotation=0}));eq(a.s.Read().metadata.coins,44);eq(a.s.Read().metadata.tableIds[4],"Table4")
+        local ok,why=a.c("PlaceTable",nil,{col=1,row=1,rotation=180});eq(ok,false);eq(why,"TABLE_LIMIT");eq(a.s.Read().metadata.coins,44)
     end)
     test("guests per day follow 3 per person plus extra tables and terraces",function()
         local a=setup();local r=a.d.CRCookingRules
@@ -523,8 +579,17 @@ function this.Create()
         record.state.metadata.tableIds={"Table"};record.state.metadata.layout.Table2=nil;record.state.stations.Table2=nil;record.state.metadata.menuSlots=nil
         local b=setup();assert(b.s.Restore(record,"owner"));local m=b.s.Read().metadata
         eq(#m.tableIds,2);eq(m.tableIds[2],"Table2");eq(m.layout.Table2.x,-2);eq(m.menuSlots,2);assert(b.s.Read().stations.Table2)
-        local bought=json.decode(json.encode(a.s.Export()));bought.state.metadata.layout.Table2={x=-8,z=0,rotation=0};bought.state.stations.Table2.x=-8;bought.state.stations.Table2.z=0
-        local c2=setup();assert(c2.s.Restore(bought,"owner"));eq(c2.s.Read().metadata.layout.Table2.x,-8);eq(#c2.s.Read().metadata.tableIds,2)
+        -- A save from before the cell grid holds metres: the table lands on the nearest cell spot.
+        local bought=json.decode(json.encode(a.s.Export()));bought.state.metadata.layout.Table2={x=2,z=-1,rotation=0};bought.state.stations.Table2.x=2;bought.state.stations.Table2.z=-1
+        local c2=setup();assert(c2.s.Restore(bought,"owner"));local t2=c2.s.Read().metadata.layout.Table2
+        eq(t2.x,2);eq(t2.col,8);eq(t2.row,3);eq(c2.s.Read().stations.Table2.x,2);eq(#c2.s.Read().metadata.tableIds,2)
+        -- An old spot that overlaps T1 in the cell model moves to the first free spot instead.
+        local clash=json.decode(json.encode(a.s.Export()));clash.state.metadata.layout.Table2={x=-8,z=0,rotation=0}
+        local c3=setup();assert(c3.s.Restore(clash,"owner"));local moved=c3.s.Read().metadata.layout.Table2
+        eq(moved.col,1);eq(moved.row,2);eq(moved.x,-12);eq(c3.s.Read().stations.Table2.x,-12)
+        -- A saved cell wins over stale metres: the Scene grid decides where that cell is.
+        local cells=json.decode(json.encode(a.s.Export()));cells.state.metadata.layout.Table2={col=8,row=3,rotation=0,x=99,z=99}
+        local c4=setup();assert(c4.s.Restore(cells,"owner"));eq(c4.s.Read().metadata.layout.Table2.x,2);eq(c4.s.Read().stations.Table2.z,-1)
     end)
     test("restore takes cooking station spots from the scene and adds a missing kettle",function()
         local json=require("cjson");local a=setup();local record=json.decode(json.encode(a.s.Export()))

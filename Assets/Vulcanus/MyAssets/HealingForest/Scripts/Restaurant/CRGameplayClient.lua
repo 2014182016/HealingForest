@@ -56,6 +56,8 @@ this.SfxSizzle=__EX_VARIABLE__.worldEntity()
 this.SfxPop=__EX_VARIABLE__.worldEntity()
 this.SfxSlice=__EX_VARIABLE__.worldEntity()
 this.SfxPick=__EX_VARIABLE__.worldEntity()
+-- Night sky (user request 2026-11-05): DemoNight's skybox Material (KawaiiLand CloudNight) during Business; the day keeps the scene's own sky.
+this.NightSky=__EX_VARIABLE__.asset.material()
 -- Soup pot in the world (rattles while foam waits) and each wild node's home transform / empty look.
 local potFx,nodeLook={},{}
 local modal,flowTarget,lastWorkId,resultId,discardReturn,harvestGateReason
@@ -104,8 +106,9 @@ local graphics,arts,worlds,sounds,soundAt={},{},{},{},{}
 local shotConfig={active=60,idle=30,follow=45,names={"CR_CampCamera","CR_CloseCamera","CR_OpenCamera","CR_RestCamera","CR_BeachCamera","CR_ForestCamera"},overview="CR_CampCamera",camp="CR_CloseCamera",beach="CR_BeachCamera",forest="CR_ForestCamera",badges={}}
 -- Concept-01 framing (45 deg, FOV 35, camera x 0.5) shows about x -9..9 mid-camp, so the camp ellipse is narrower and centred 1.5 m east.
 -- The beach was pulled 6 m toward the camp (sand from x 4, water from x 10) so the sea shows in the camp shot.
--- 19/브리프 M.4 격자 (2026-11-03): camp C10~M18 = x -16..6, z -6..12 (centre H14 (-5,3)); beach N col from x 6, forest A~B cols to x -16.
-local zoneConfig={cx=-5,cz=3,innerX=10,innerZ=8,outerX=11.5,outerZ=9.5,exitDwell=.4,repeatWindow=2.5,beachX=6.5,forestX=-16.5,regionMargin=1}
+-- Zone shapes are read from Scene markers at start (zoneConfig.read) and never typed here: CR_ZoneCampInner/Outer are
+-- ellipses (position = centre, scale x/z = radii in metres), CR_ZoneBeach/CR_ZoneForest are boxes (scale = size).
+local zoneConfig={exitDwell=.4,repeatWindow=2.5,regionMargin=1,regions={}}
 local shots,currentShot,pendingShot={},nil,nil
 local zoneInside,zoneExitSince,zoneRegion,lastShotChange=nil,nil,nil,nil
 local applyShot,updateZone,periodCue,updateSceneCue
@@ -119,7 +122,8 @@ local lanterns,setLanterns={},nil
 local lanternConfig={lit=10,onInterval=.3,offInterval=.35,fade=.4}
 local hidden,joysticks={},{}
 local touchX,touchY=.5,.5
-local place={x=2,z=-1,rotation=0,index=0}
+-- Table placement cursor: a cell of the hall grid the server sends (state.layout). tiles = cell-board UI CR_Cell1..n.
+local place={col=1,row=1,rotation=0,index=0,tiles={}}
 local notice="내 캠핑 식당을 불러오는 중"
 local fx={mode="",entered=0,flipAt=-10,cutAt=-10,heat={0,0},nextBoil=0,feedbackUntil=0}
 local fxNames={"CR_FxKnife","CR_FxSpoon","CR_FxSpatula","CR_FxEmbers","CR_FxGrill","CR_FxFish","CR_FxSteam1","CR_FxSteam2","CR_FxSpark","CR_HeatTrack1","CR_HeatTrack2","CR_HeatFill1","CR_HeatFill2"}
@@ -172,6 +176,10 @@ reasons.MENU_SLOTS_FULL="메뉴판 칸이 다 찼어요 · 정산 화면의 식�
 reasons.MENU_SLOT_LIMIT="메뉴판 칸은 최대 4개예요"
 reasons.RECIPE_LOCKED="허브차는 2일차부터 등록할 수 있어요"
 reasons.CLOSED_REQUIRED="하루 정산 화면에서 살 수 있어요"
+reasons.BUSINESS_OPEN="영업 중에는 테이블을 옮길 수 없어요"
+reasons.BLOCKED_PLACEMENT="그 자리에는 놓을 수 없어요"
+reasons.PLACEMENT_UNAVAILABLE="이 캠핑장에는 배치 칸이 없어요"
+reasons.TABLE_LIMIT="테이블을 더 늘릴 수 없어요"
 reasons.NOT_ENOUGH_COINS="식당 금고의 돈이 부족해요"
 local function txt(ref,s)
     if ref and ref.text~=s then ref.text=s end
@@ -337,12 +345,12 @@ end
 local function select(key)
     if modal=="Inventory" then local p=player();mix[key]=(mix[key]+1)%(math.max(p.bag[key],state.metadata.bin[key])+1)
     elseif modal=="Placement" then
-        if key=="Fish" then place.index=(place.index+1)%(#state.metadata.tableIds+1)
-        elseif key=="Herb" then place.rotation=(place.rotation+90)%360
-        else place.x=2;place.z=-1 end
+        if key=="Fish" then place.index=(place.index+1)%(#state.metadata.tableIds+1);place.reset()
+        elseif key=="Herb" then place.rotation=(place.rotation+90)%360;place.clamp()
+        else place.reset() end
     elseif modal=="Upgrade" then
         -- 17 5.4 improvement counter: tables go to the placement map, a menu board slot is bought here.
-        if key=="Fish" then modal="Placement";place.index=0
+        if key=="Fish" then modal="Placement";place.index=0;place.reset()
         elseif key=="Herb" then send("BuyMenuSlot") end
     else mix[key]=(mix[key]+1)%(key=="Clam" and 4 or 2) end
 end
@@ -376,6 +384,10 @@ function this.UseNearest()
         if w and w.stage=="Plating" and w.placed.fish and w.placed.herb then modal="Ready";return end
         local held=p.slots[1] and state.items[p.slots[1]]
         if not w and held and held.stage=="Prepared" then modal="Grill" end
+    elseif key:match("^Table") and state.metadata.period~="Business" then
+        -- Outside business hours a table is moved, not served: open the placement view on that table.
+        for i,id2 in ipairs(state.metadata.tableIds) do if id2==key then place.index=i end end
+        modal="Placement";place.reset();return
     end
     local resume=modal==nil and (key=="Prep" or key=="Soup" or key=="Kettle" or key=="Grill") and state.metadata.period=="Business" and stationFood(key)~=nil
     local id=send("Use",key)
@@ -414,7 +426,7 @@ function this.FlowConfirm()
     elseif modal=="Ready" and w then pendingFlow=send("Plate",flowTarget,{workId=w.id})
     elseif modal=="Summary" then send("Use","Board");modal=nil
     elseif modal=="Upgrade" then modal="Summary"
-    elseif modal=="Placement" then send("PlaceTable",nil,{tableId=state.metadata.tableIds[place.index],x=place.x,z=place.z,rotation=place.rotation})
+    elseif modal=="Placement" then send("PlaceTable",nil,{tableId=state.metadata.tableIds[place.index],col=place.col,row=place.row,rotation=place.rotation})
     elseif modal=="Discard" and w then send("Discard",flowTarget,{workId=w.id});modal=nil
     elseif modal=="Reset" then send("Reset");modal=nil
     elseif modal=="Result" or modal=="HarvestResult" or modal=="HarvestGate" then modal=nil end
@@ -431,7 +443,7 @@ function this.FlowOther()
         local v=stationFood("Grill");if v then flipFish(v) end
     elseif modal=="Summary" then modal="Upgrade"
     elseif modal=="Upgrade" then modal="Summary"
-    elseif modal=="Placement" then modal="Upgrade"
+    elseif modal=="Placement" then modal=state.metadata.period=="Closed" and "Upgrade" or nil
     elseif modal=="Discard" then modal=discardReturn;discardReturn=nil
     elseif modal=="Reset" then modal=nil
     else this.CancelWork() end
@@ -488,7 +500,13 @@ function this.OnPointer(action,edge,position,pid)
     local width=w and w.stage=="Soup" and 420 or area.width
     local x,y=(point.x+width/2)/width,(point.y-area.bottom)/area.height
     if modal=="Placement" then
-        if (kind=="Press" or kind=="Drag") and x>=0 and x<=1 and y>=0 and y<=1 then place.x=math.floor((-14+x*18)*2+.5)/2;place.z=math.floor((-6+y*8)*2+.5)/2 end
+        -- The touched board cell becomes the table's lowest cell (clamped so the table stays on the board).
+        local grid=state.layout and state.layout.grid
+        if grid and (kind=="Press" or kind=="Drag") then
+            local sx,sy,left,bottom=place.board(grid)
+            local col,row=math.floor((point.x-left)/sx)+1,math.floor((point.y-bottom)/sy)+1
+            if col>=1 and col<=grid.cols and row>=1 and row<=grid.rows then place.col,place.row=col,row;place.clamp();dirty=true end
+        end
         return
     end
     if modal=="Grill" and p then
@@ -706,14 +724,83 @@ function this.Snapshot(payload,resultPayload)
         if not r.ok and r.commandId then actionReason=notice;noticeUntil=elapsed+6 end
     elseif good and r.ok then notice="완료";actionReason=nil end
 end
-local function placementValid()
-    -- Hall rows 10~13 of the grid camp (x -14..4, z -6..2); the H column aisle (x -5) stays clear.
-    if place.x< -14 or place.x>4 or place.z< -6 or place.z>2 or math.abs(place.x+5)<1.2 then return false end
-    local selected=state.metadata.tableIds[place.index]
-    for key,s in pairs(state.stations) do if key~=selected and (s.x-place.x)^2+(s.z-place.z)^2<3.2^2 then return false end end
-    for _,b in ipairs(state.config.placementBlockers or {}) do if (b.x-place.x)^2+(b.z-place.z)^2<b.radius^2 then return false end end
-    return true
+-- Cell placement helpers. They mirror CRCookingRules.TableCells/PlacementOk for the preview only; the server
+-- judges the command. Kept as fields of `place` because the main chunk is close to Lua's 200-local limit.
+function place.cellIndex(grid,col,row) if col<1 or row<1 or col>grid.cols or row>grid.rows then return nil end;return (row-1)*grid.cols+col end
+-- World centre of a table spot and its footprint size in cells (lengthwise at 0/180 degrees).
+function place.center(grid,col,row,rotation)
+    local span=state.config.tableSpan or 2;local w,h=1,span;if rotation%180==0 then w,h=span,1 end
+    return grid.x0+(col-1+w/2)*grid.cell,grid.z0+(row-1+h/2)*grid.cell,w,h
 end
+-- Footprint and seat cells of a table spot (index lists), or nil when any of them leaves the grid.
+function place.cells(grid,col,row,rotation)
+    local cx,cz,w,h=place.center(grid,col,row,rotation);local cells,seats,seen={},{},{}
+    for i=0,w-1 do for j=0,h-1 do local index=place.cellIndex(grid,col+i,row+j);if not index then return nil end;cells[#cells+1]=index;seen[index]=true end end
+    local a=math.rad(rotation);local e=grid.cell*.05
+    for _,off in ipairs(state.config.seatOffsets or {}) do
+        local sx,sz=cx+off.x*math.cos(a)+off.z*math.sin(a),cz-off.x*math.sin(a)+off.z*math.cos(a)
+        for _,dx in ipairs({-e,e}) do for _,dz in ipairs({-e,e}) do
+            local index=place.cellIndex(grid,math.floor((sx+dx-grid.x0)/grid.cell)+1,math.floor((sz+dz-grid.z0)/grid.cell)+1);if not index then return nil end
+            if not seen[index] then seen[index]=true;seats[#seats+1]=index end
+        end end
+    end
+    return cells,seats
+end
+-- Board state: cell index -> "block" | "table" | "seat" for everything except the table being moved.
+function place.taken(grid)
+    local taken={};local selected=state.metadata.tableIds[place.index]
+    for _,index in ipairs(state.layout.blocked or {}) do taken[index]="block" end
+    for key,at in pairs(state.metadata.layout) do
+        if key~=selected and at.col then
+            local cells,seats=place.cells(grid,at.col,at.row,at.rotation or 0)
+            for _,index in ipairs(seats or {}) do taken[index]="seat" end
+            for _,index in ipairs(cells or {}) do taken[index]="table" end
+        end
+    end
+    return taken
+end
+function place.free(grid,taken,col,row,rotation)
+    local cells,seats=place.cells(grid,col,row,rotation);if not cells then return false end
+    for _,list in ipairs({cells,seats}) do for _,index in ipairs(list) do if taken[index] then return false,cells,seats end end end
+    return true,cells,seats
+end
+-- Keeps the cursor's footprint on the board (after a rotation or a touch near the edge).
+function place.clamp()
+    local grid=state.layout and state.layout.grid;if not grid then return end
+    local span=state.config.tableSpan or 2;local along=place.rotation%180==0
+    place.col=math.max(1,math.min(place.col,grid.cols-(along and span or 1)+1));place.row=math.max(1,math.min(place.row,grid.rows-(along and 1 or span)+1))
+end
+-- Cursor start: the chosen table's own spot, or the first free spot for a new table.
+function place.reset()
+    local grid=state.layout and state.layout.grid;if not grid then return end
+    local at=state.metadata.layout[state.metadata.tableIds[place.index] or ""]
+    if at and at.col then place.col,place.row,place.rotation=at.col,at.row,at.rotation or 0;return end
+    local taken=place.taken(grid)
+    for _,rotation in ipairs({0,90}) do for row=1,grid.rows do for col=1,grid.cols do
+        if place.free(grid,taken,col,row,rotation) then place.col,place.row,place.rotation=col,row,rotation;return end
+    end end end
+end
+-- Panel-local point of a spot on the hall floor seen through the live camera, or nil when it is behind the camera.
+function place.point(x,z)
+    if not this.Camera then return nil end
+    local at=this.Camera:WorldToScreenPoint(sg.Vector3.New(x,place.ground(),z))
+    if at.z<=0 then return nil end
+    return this.Panel.rectTransform:ScreenToLocalPoint(sg.Vector2.New(at.x,at.y))
+end
+-- Board geometry in panel pixels: cell width, cell height, left, bottom. While the top-view camera is live
+-- (CR_PlaceCamera: orthographic, straight down over the hall) the board is the hall floor itself: the grid's two
+-- corners are projected to the screen and the cells lie between them. Without that camera it is a flat board
+-- above the three option buttons.
+function place.board(grid)
+    if place.live then
+        local a=place.point(grid.x0,grid.z0);local b=place.point(grid.x0+grid.cols*grid.cell,grid.z0+grid.rows*grid.cell)
+        if a and b and b.x-a.x>grid.cols*4 and b.y-a.y>grid.rows*4 then return (b.x-a.x)/grid.cols,(b.y-a.y)/grid.rows,a.x,a.y end
+    end
+    local size=math.min(790/grid.cols,270/grid.rows)
+    return size,size,-grid.cols*size/2,-128
+end
+-- Ground height for tables, guests and the preview: the hall marker's height, else the table station's.
+function place.ground(st) local grid=state.layout and state.layout.grid;return grid and grid.y or (st and st.y) or 0 end
 -- GDD V4 0.7 E1: price of the next table (T3 60, T4 96), nil once maxTables are owned.
 local function nextTableCost()
     local m,cfg=state.metadata,state.config or {};local owned=#m.tableIds
@@ -748,7 +835,7 @@ local function render()
     txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s   금고 %d G · 주머니 %d G\n가방  생선 %d · 조개 %d · 허브 %d   |   보관함 %d / %d / %d\n%s · %s",m.day,phase,m.coins,m.wallet or 0,p.bag.Fish,p.bag.Clam,p.bag.Herb,b.Fish,b.Clam,b.Herb,food and (foodName(food).." 운반 중") or "빈손",save))
     local action=near and (targetLabel(key) or "손님 식탁") or "가까이 이동"
     if near and key=="Board" then action=m.period=="Business" and "영업 마감" or (m.period=="Closed" and "정산 · 개선" or "오늘의 메뉴")
-    elseif near and key:match("^Table") then action="이 테이블에 서빙"
+    elseif near and key:match("^Table") then action=m.period=="Business" and "이 테이블에 서빙" or "테이블 옮기기"
     elseif near and key=="Depot" and food then action="음식 잠시 내려놓기"
     elseif near and key=="Depot" and stationFood("Depot") then action="보관한 음식 집기"
     elseif near and key=="Soup" and stationFood("Soup") and (stationFood("Soup").portions or 0)>0 then action="수프 뜨기 · "..stationFood("Soup").portions.."그릇 남음"
@@ -763,8 +850,9 @@ local function render()
     local open=w~=nil or f~=nil or modal~=nil
     local working=f~=nil or w~=nil or modal=="Grill" or modal=="Ready" or modal=="Prepared" or modal=="Materials" or (modal=="HarvestGate")
     this.Panel:SetActive(open);setPanelMode(open,working);visible("CR_Cancel",open)
-    if this.Shade then this.Shade.color=sg.Color.New(.14,.22,.22,modal=="Placement" and .28 or .34) end
-    if panelImage then panelImage.color=sg.Color.New(.96,.93,.82,1) end
+    -- The placement top view shows the hall itself: no panel plate and only a light shade over the world.
+    if this.Shade then this.Shade.color=sg.Color.New(.14,.22,.22,modal=="Placement" and (place.live and .06 or .28) or .34) end
+    if panelImage then panelImage.color=sg.Color.New(.96,.93,.82,(modal=="Placement" and place.live) and 0 or 1) end
     visible("CR_OrderList",m.period=="Business" and not open);txt(this.OrderListText,"<b>오늘의 주문</b>\n"..table.concat(orders,"\n"))
     visible("CR_TargetBadge",near==true and not open)
     if near and not open then local st=state.stations[key];project("CR_TargetBadge",st.x,st.y+2.3,st.z) end
@@ -777,6 +865,13 @@ local function render()
     for i=1,6 do visible("CR_Dirt"..i,false);if i<=4 then visible("CR_Leaf"..i,false) end;if i<=3 then visible("CR_Bowl"..i,false) end end
     art("CR_FoodArt",nil);art("CR_OrderArt",nil);visible("CR_MenuFishArt",false);visible("CR_MenuSoupArt",false)
     for _,k in ipairs({"Fish","Herb","Clam"}) do visible("CR_Mix"..k,modal=="Menu" or modal=="Inventory" or modal=="Placement" or modal=="Upgrade");this["Mix"..k].interactable=true end
+    -- Top view for table placement: CR_PlaceCamera goes live while the placement view is open and back to sleep
+    -- after it. settle keeps render() running every frame while the camera cut lands, so the tiles follow the floor.
+    if place.top then
+        local want=modal=="Placement" and state.layout~=nil and state.layout.grid~=nil
+        if (place.live or false)~=want then place.live=want;place.top.priority=want and shotConfig.active+20 or -20;place.settle=elapsed+1.5 end
+    end
+    if place.shown and modal~="Placement" then place.shown=false;for _,tile in ipairs(place.tiles) do tile.ref:SetActive(false) end end
     -- The wash ends with its brush stroke; no stage has a finish button now.
     visible("CR_FlowPrimary",modal~=nil);visible("CR_FlowSecondary",modal~=nil)
     this.FlowPrimary.interactable=true;this.FlowSecondary.interactable=true;txt(this.FlowSecondaryText,"닫기")
@@ -896,9 +991,45 @@ local function render()
             txt(this.MixFishText,"테이블 배치");txt(this.MixHerbText,slotCost and ("메뉴판 칸 "..slotCost.." G") or "메뉴판 최대");txt(this.MixClamText,"—");this.MixHerb.interactable=slotCost~=nil and m.coins>=slotCost;this.MixClam.interactable=false
             txt(this.FlowPrimaryText,"정산으로");txt(this.FlowSecondaryText,"닫기")
         elseif modal=="Placement" then
-            local valid=placementValid();mark("CR_PathZone",true,.5,.5);mark(valid and "CR_PreviewGood" or "CR_PreviewBad",true,(place.x+14)/18,(place.z+6)/8)
-            local cost=nextTableCost()
-            txt(this.PanelText,string.format("<b>테이블 배치</b> · 지도 영역을 드래그하세요\n%s · x %.1f / z %.1f · %d°\n중앙 통행로·가구 주변은 비워주세요",place.index==0 and (cost and ("새 테이블 "..cost.." G") or "테이블은 최대 "..(cfg.maxTables or 4).."개예요") or (m.tableIds[place.index].." 이동 · 무료"),place.x,place.z,place.rotation));txt(this.MixFishText,"대상 선택");txt(this.MixHerbText,"90° 회전");txt(this.MixClamText,"위치 초기화");txt(this.FlowPrimaryText,"배치 확정");txt(this.FlowSecondaryText,"배치 취소");this.FlowPrimary.interactable=valid and (place.index>0 or cost~=nil)
+            -- Cell board: every hall cell is a tile. Brown = tables, tan = their seat cells, dark = blocked, green/red =
+            -- the spot being chosen (footprint strong, seat cells light). A Scene without tiles shows the old single marker.
+            local grid=state.layout and state.layout.grid;local cost=nextTableCost();local valid=false
+            if grid then
+                if place.count~=#m.tableIds then place.count=#m.tableIds;place.reset() end
+                place.clamp()
+                local taken=place.taken(grid);local ok,cells,seats=place.free(grid,taken,place.col,place.row,place.rotation);valid=ok
+                local mine={};for _,index in ipairs(seats or {}) do mine[index]="seat" end;for _,index in ipairs(cells or {}) do mine[index]="table" end
+                local sx,sy,left,bottom=place.board(grid)
+                -- One tile per hall cell: clones of the Scene's CR_Cell template, made the first time the board opens,
+                -- so the board follows whatever hall size the Scene marker gives.
+                while #place.tiles>0 and #place.tiles<grid.cols*grid.rows and not place.cloneFailed do
+                    local source=place.tiles[1].ref
+                    local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(source);if c and source.parent then c:SetParent(source.parent,sg.Vector3.New(0,0,0)) end;return c end)
+                    if not made or not copy then place.cloneFailed=true;this.scriptObject:Log("[CR_PLACE] tile clone failed at "..#place.tiles.." "..tostring(copy)) break end
+                    local found,raw=copy:GetComponentByType(typeof(sg.UI.RawImage));place.tiles[#place.tiles+1]={ref=copy,raw=found and raw or nil}
+                end
+                for i,tile in ipairs(place.tiles) do
+                    local on=i<=grid.cols*grid.rows;tile.ref:SetActive(on)
+                    if on then
+                        local col,row=(i-1)%grid.cols+1,math.floor((i-1)/grid.cols)+1
+                        tile.ref.anchoredPosition=sg.Vector2.New(left+(col-.5)*sx,bottom+(row-.5)*sy);tile.ref.sizeDelta=sg.Vector2.New(sx-3,sy-3)
+                        if tile.raw then
+                            local c=mine[i] and (valid and (mine[i]=="table" and {.36,.72,.4,.95} or {.62,.86,.6,.85}) or (mine[i]=="table" and {.86,.36,.3,.95} or {.94,.66,.6,.85}))
+                                or (taken[i]=="table" and {.58,.4,.24,.95}) or (taken[i]=="seat" and {.84,.72,.52,.85}) or (taken[i]=="block" and {.3,.32,.32,.6}) or {.98,.96,.88,.55}
+                            -- On the floor view the hall shows through the tiles.
+                            tile.raw.color=sg.Color.New(c[1],c[2],c[3],c[4]*(place.live and .6 or 1))
+                        end
+                    end
+                end
+                place.shown=#place.tiles>0
+                if #place.tiles==0 then
+                    local x,z=place.center(grid,place.col,place.row,place.rotation)
+                    mark("CR_PathZone",true,.5,.5);mark(valid and "CR_PreviewGood" or "CR_PreviewBad",true,(x-grid.x0)/(grid.cols*grid.cell),(z-grid.z0)/(grid.rows*grid.cell))
+                end
+            end
+            local target=place.index==0 and (cost and ("새 테이블 "..cost.." G") or "테이블은 최대 "..(cfg.maxTables or 4).."개예요") or ("테이블 "..place.index.." 옮기기 · 무료")
+            txt(this.PanelText,grid and string.format("<b>테이블 배치</b> · 바닥 칸을 눌러 옮기세요\n%s · %d열 %d행 · %d°\n초록 칸에 놓을 수 있어요 · 옅은 칸은 손님 자리",target,place.col,place.row,place.rotation) or "<b>테이블 배치</b>\n이 캠핑장에는 배치 칸이 없어요\nScene에 CR_TableHall 표시가 필요해요")
+            txt(this.MixFishText,"대상 선택");txt(this.MixHerbText,"90° 회전");txt(this.MixClamText,"자리 초기화");txt(this.FlowPrimaryText,"배치 확정");txt(this.FlowSecondaryText,"배치 취소");this.FlowPrimary.interactable=valid and (place.index>0 or cost~=nil)
         elseif modal=="Reset" then txt(this.PanelText,"<b>처음부터 다시 시작할까요?</b>\n1일차 낮으로 돌아가요. 식당 돈은 0 G가 되고\n재료·추가 테이블·진행 중 요리가 모두 사라져요 · 되돌릴 수 없어요");txt(this.FlowPrimaryText,"처음부터 시작");txt(this.FlowSecondaryText,"취소")
         elseif modal=="Discard" then txt(this.PanelText,"<b>진행 중 요리를 폐기할까요?</b>\n사용한 재료는 반환되지 않아요\n재료가 부족하면 연결된 미서빙 주문을 취소해요");txt(this.FlowPrimaryText,"요리 폐기 확정");txt(this.FlowSecondaryText,"취소") end
     end
@@ -933,11 +1064,11 @@ local function render()
     for i=1,(cfg.maxTables or 4)*(cfg.tableSeats or 2) do
         local ref=worlds["CR_Guest"..i];local o=guests[i]
         art("CR_OrderBadge"..i,o and not open and not o.rewarded and (o.recipeId=="HerbGrilledFish" and 4 or (o.recipeId=="HerbTea" and 2 or 8)) or nil)
-        -- Guests walk in from the middle bridge BR2 (H7, (-5,-11)) up the H column aisle (brief M.4).
-        if ref then ref:SetActive(o~=nil);if o then local st=state.stations[o.tableId];local at=m.layout[o.tableId];local off=(cfg.seatOffsets or {})[o.seat or 1] or {x=0,z=-1.8};local a=math.rad(at and at.rotation or 0);local sx,sz=st.x+off.x*math.cos(a)+off.z*math.sin(a),st.z-off.x*math.sin(a)+off.z*math.cos(a);local t=1;if o.customerState=="Entering" then t=0 elseif o.customerState=="Walking" then t=math.min(1,o.customerTime/(cfg.walkSeconds or 2)) elseif o.customerState=="Leaving" then t=1-math.min(1,o.customerTime/(cfg.exitSeconds or 2)) end;moveWorld(ref,-5+(sx+5)*t,0,-11+(sz+11)*t,0);project("CR_OrderBadge"..i,-5+(sx+5)*t,2.7,-11+(sz+11)*t) end end
+        -- Guests walk in from the Scene's guest entry marker (state.layout.entry); without one they appear at the seat.
+        if ref then ref:SetActive(o~=nil);if o then local st=state.stations[o.tableId];local at=m.layout[o.tableId];local entry=state.layout and state.layout.entry or nil;local off=(cfg.seatOffsets or {})[o.seat or 1] or {x=0,z=0};local a=math.rad(at and at.rotation or 0);local sx,sz=st.x+off.x*math.cos(a)+off.z*math.sin(a),st.z-off.x*math.sin(a)+off.z*math.cos(a);local t=1;if not entry then entry={x=sx,z=sz} elseif o.customerState=="Entering" then t=0 elseif o.customerState=="Walking" then t=math.min(1,o.customerTime/(cfg.walkSeconds or 2)) elseif o.customerState=="Leaving" then t=1-math.min(1,o.customerTime/(cfg.exitSeconds or 2)) end;local gx,gy,gz=entry.x+(sx-entry.x)*t,place.ground(st),entry.z+(sz-entry.z)*t;moveWorld(ref,gx,gy,gz,0);project("CR_OrderBadge"..i,gx,gy+2.7,gz) end end
     end
-    for i=1,(cfg.maxTables or 4) do local key2=i==1 and "Table" or "Table"..i;local ref=i==1 and worlds.Table or worlds["CR_Table"..i];local at=m.layout[key2];if ref then ref:SetActive(at~=nil);if at then moveWorld(ref,at.x,0,at.z,at.rotation) end end end
-    if worlds.CR_TablePreview then worlds.CR_TablePreview:SetActive(modal=="Placement");if modal=="Placement" then moveWorld(worlds.CR_TablePreview,place.x,.12,place.z,place.rotation) end end
+    for i=1,(cfg.maxTables or 4) do local key2=i==1 and "Table" or "Table"..i;local ref=i==1 and worlds.Table or worlds["CR_Table"..i];local at=m.layout[key2];if ref then ref:SetActive(at~=nil);if at then moveWorld(ref,at.x,place.ground(state.stations[key2]),at.z,at.rotation) end end end
+    if worlds.CR_TablePreview then local grid=state.layout and state.layout.grid;local on=modal=="Placement" and grid~=nil;worlds.CR_TablePreview:SetActive(on);if on then local x,z=place.center(grid,place.col,place.row,place.rotation);moveWorld(worlds.CR_TablePreview,x,place.ground()+.12,z,place.rotation) end end
     if ambientPeriod~=m.period and this.serviceApi.environmentService then
         -- Period change: the ambient colour now blends over ambientBlend seconds (updateAmbient) instead of an instant swap.
         ambientPeriod=m.period;local target=m.period=="Business" and amb.night or amb.day
@@ -947,6 +1078,10 @@ local function render()
         amb.from=amb.to or target;amb.to=target;amb.start=elapsed
         -- Lanterns follow the period: instantly on the first snapshot, in sequence on a later change.
         setLanterns(m.period=="Business",first)
+        -- Sky follows the period: NightSky while open; back to the scene's empty skybox (the current clear sky) after closing.
+        -- amb.sky remembers that this client set the night sky, so a day start never calls SetSkyBox(nil) and its warning.
+        local render=this.NightSky and this.serviceApi.environmentService.renderSetting
+        if render then if m.period=="Business" then render:SetSkyBox(this.NightSky);amb.sky=true elseif amb.sky then render:SetSkyBox(nil);amb.sky=false end end
     end
     if worlds.DayLight then worlds.DayLight:SetActive(m.period~="Business") end
     if worlds.NightLight then worlds.NightLight:SetActive(m.period=="Business") end
@@ -1532,6 +1667,14 @@ function this.OnStart()
     campCamera=this.serviceApi.cameraService:FindCameraController("CR_CampCamera")
     if workCamera then workCamera.priority=-20 end
     for _,name in ipairs(shotConfig.names) do shots[name]=this.serviceApi.cameraService:FindCameraController(name) end
+    zoneConfig.read()
+    -- Cell-board tile template for table placement: CR_Cell, a UIObject with a RawImage under the panel. The board
+    -- clones it per hall cell (render). Optional: a Scene without it falls back to the single preview marker.
+    local cell=this.serviceApi.uiService:Find("CR_Cell")
+    if cell then local found,raw=cell:GetComponentByType(typeof(sg.UI.RawImage));place.tiles[1]={ref=cell,raw=found and raw or nil};cell:SetActive(false) end
+    -- Top-view camera for table placement (optional): asleep until the placement view opens.
+    place.top=this.serviceApi.cameraService:FindCameraController("CR_PlaceCamera")
+    if place.top then place.top.priority=-20 end
     -- Follow mode starts with every fixed shot idle so the player camera is live from the first frame.
     -- Without it, start on the camp shot (spawn is inside the camp, so no overview-to-camp blend at spawn).
     if shotConfig.follow then for _,controller in pairs(shots) do controller.priority=shotConfig.idle end
@@ -1541,13 +1684,15 @@ function this.OnStart()
     local ring=this.serviceApi.world:Find("CR_LightRing",typeof(sg.WorldObject))
     if ring then
         local atan2=math.atan2 or math.atan
+        -- Sorted around the camp zone centre (Scene marker); without it, around the ring itself.
+        local centre=zoneConfig.inner or ring.position
         for _,e in ipairs(ring:FindAll("Lamp_Star")) do
             local ok,obj=e:CastByType(typeof(sg.WorldObject))
             local found,renderer=false,nil
             if ok and obj then found,renderer=obj:GetComponentByType(typeof(sg.Renderer)) end
             local mat=found and renderer and renderer.material or nil
             -- Start dark (daytime look) until the first snapshot says otherwise, so a failed load never leaves them lit.
-            if mat then local at=obj.position;mat:SetFloat("_EmissionPower",0);lanterns[#lanterns+1]={mat=mat,level=0,target=0,at=0,angle=atan2(at.z-zoneConfig.cz,at.x-zoneConfig.cx)} end
+            if mat then local at=obj.position;mat:SetFloat("_EmissionPower",0);lanterns[#lanterns+1]={mat=mat,level=0,target=0,at=0,angle=atan2(at.z-centre.z,at.x-centre.x)} end
         end
         table.sort(lanterns,function(a,b) return a.angle<b.angle end)
     end
@@ -1683,15 +1828,29 @@ applyShot=function(name)
     this.scriptObject:Log("[CR_SHOT] "..name)
     return true
 end
-function zoneConfig.inside(x,z,rx,rz) local dx,dz=(x-zoneConfig.cx)/rx,(z-zoneConfig.cz)/rz;return dx*dx+dz*dz<=1 end
+-- Zone shapes come from Scene markers, so moving the level never needs a Lua edit. A missing marker only switches
+-- that zone off (logged once at start).
+function zoneConfig.read()
+    local world=this.serviceApi.world
+    local function shape(name)
+        local ref=world and world:Find(name,typeof(sg.WorldObject))
+        if not ref then this.scriptObject:Log("[CR_ZONE] marker missing "..name);return nil end
+        local p,s=ref.position,ref.lossyScale;return {x=p.x,z=p.z,rx=math.abs(s.x),rz=math.abs(s.z)}
+    end
+    zoneConfig.inner=shape("CR_ZoneCampInner");zoneConfig.outer=shape("CR_ZoneCampOuter")
+    zoneConfig.regions={beach=shape("CR_ZoneBeach"),forest=shape("CR_ZoneForest")}
+end
+-- Ellipse test: e = {x,z,rx,rz} (centre and radii).
+function zoneConfig.inside(x,z,e) local dx,dz=(x-e.x)/e.rx,(z-e.z)/e.rz;return dx*dx+dz*dz<=1 end
 -- L-4: camp zone with hysteresis. Enter on the inner ellipse at once; leave after staying outside the outer one for
 -- exitDwell seconds. The band between keeps the current shot. A second crossing inside repeatWindow is deferred.
--- Outside the camp: east of beachX is the beach, west of forestX is the forest. The current region is kept until
--- the player is regionMargin past its edge; the path between regions keeps whatever shot is showing.
-function zoneConfig.region(x,current)
-    local m=zoneConfig.regionMargin
-    if x>=zoneConfig.beachX-(current=="beach" and m or 0) then return "beach" end
-    if x<=zoneConfig.forestX+(current=="forest" and m or 0) then return "forest" end
+-- Outside the camp: inside the CR_ZoneBeach box is the beach, inside CR_ZoneForest the forest. The current region is
+-- kept until the player is regionMargin past its edge; the path between regions keeps whatever shot is showing.
+function zoneConfig.region(x,z,current)
+    for _,name in ipairs({"beach","forest"}) do
+        local b=zoneConfig.regions[name];local grow=current==name and zoneConfig.regionMargin or 0
+        if b and math.abs(x-b.x)<=b.rx/2+grow and math.abs(z-b.z)<=b.rz/2+grow then return name end
+    end
     return nil
 end
 -- L-4 + 2nd-stage shots: camp ellipse with hysteresis (enter the inner one at once, leave the outer one after
@@ -1703,8 +1862,8 @@ updateZone=function()
     local c=localPlayer and localPlayer.character
     if not c then return end
     local at=c.position
-    local inner=zoneConfig.inside(at.x,at.z,zoneConfig.innerX,zoneConfig.innerZ)
-    local outer=zoneConfig.inside(at.x,at.z,zoneConfig.outerX,zoneConfig.outerZ)
+    local inner=zoneConfig.inner~=nil and zoneConfig.inside(at.x,at.z,zoneConfig.inner)
+    local outer=zoneConfig.outer~=nil and zoneConfig.inside(at.x,at.z,zoneConfig.outer)
     if zoneInside==nil then zoneInside=inner;zoneExitSince=nil
     elseif zoneInside then
         if outer then zoneExitSince=nil
@@ -1725,7 +1884,7 @@ updateZone=function()
     local wanted
     if zoneInside then zoneRegion=nil;wanted=shotConfig.camp
     else
-        zoneRegion=zoneConfig.region(at.x,zoneRegion)
+        zoneRegion=zoneConfig.region(at.x,at.z,zoneRegion)
         if zoneRegion then wanted=shotConfig[zoneRegion]
         elseif currentShot==shotConfig.camp or not currentShot then wanted=shotConfig.overview end
     end
@@ -1857,6 +2016,7 @@ function this.OnUpdate(dt)
     elapsed=elapsed+dt;poll=poll+dt
     if closedTask then local p=player();if elapsed>closedUntil or not p or p.taskId~=closedTask then closedTask=nil;dirty=true end end
     if modal=="Opening" and elapsed>openingUntil then modal=nil;openingCommand=nil;dirty=true end
+    if modal=="Placement" and elapsed<(place.settle or 0) then dirty=true end
     if poll>=.2 or dirty then
         -- Taps and snapshots render on the next frame (17 3.4: button reaction within 100 ms).
         if poll>=.2 then
@@ -1892,6 +2052,7 @@ function this.OnDestroy()
     setPanelMode(false,false)
     if nameplatePolicy~=nil and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=nameplatePolicy end
     if ambientPrevious and this.serviceApi.environmentService then this.serviceApi.environmentService.renderSetting.ambientLight=ambientPrevious end
+    if amb.sky and this.serviceApi.environmentService and this.serviceApi.environmentService.renderSetting then this.serviceApi.environmentService.renderSetting:SetSkyBox(nil);amb.sky=false end
     for _,source in pairs(sounds) do source:Stop() end
     if input then input.OnButtonAction:RemoveListener(this.OnInput);input.OnActionPosition:RemoveListener(this.OnPointer) end
     for key,fn in pairs(handlers or {}) do if this[key] then this[key].onClick:RemoveListener(fn) end end

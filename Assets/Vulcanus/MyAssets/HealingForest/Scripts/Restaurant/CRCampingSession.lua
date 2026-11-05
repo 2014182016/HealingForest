@@ -131,20 +131,59 @@ function this.Create(d)
         local cook=s.participants[w.cookId];if cook then cook.events=(cook.events or 0)+1 end
         for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
     end
-    -- GDD V4 0.7 E1: T1 (the Scene anchor) and T2 are basic. A new session or a save without T2 gets
-    -- it free at its default spot; the owner may move it later like any table (PlaceTable with tableId).
-    local function ensureDefaultTables(s)
+    -- Table spots are hall-grid cells (d.Layout, read from the Scene by the server). metadata.layout[key]
+    -- keeps {col,row,rotation}; its x/z are derived from the current Scene grid every time. Without a
+    -- grid (no CR_TableHall marker) tables keep plain x/z and cannot be moved.
+    local layout=d.Layout or {}
+    local grid=layout.grid
+    local function setTable(s,key,at,fresh)
+        local original=s.stations.Table;local x,z=at.x,at.z
+        if grid and at.col then x,z=rules.TableCenter(grid,at.col,at.row,at.rotation or 0) end
+        s.metadata.layout[key]={col=at.col,row=at.row,rotation=at.rotation or 0,x=x,z=z}
+        local st=s.stations[key]
+        if st and not fresh then st.x,st.z=x,z
+        else s.stations[key]=d.CookingStation.New({id=key,kind="Table",x=x,y=original.y,z=z,range=3.8}) end
+    end
+    -- GDD V4 0.7 E1: T1 (the Scene anchor) and T2 are basic. Every table is put on a free spot: its saved
+    -- cell first, else the cell nearest to its old metre spot (T1: its Scene anchor), else the first free
+    -- one. A new session or a save without T2 gets it free, dCol/dRow cells from T1; the owner may move
+    -- it later like any table (PlaceTable with tableId).
+    local function normalizeTables(s)
         local m=s.metadata;local original=s.stations.Table
+        if not original then return end
+        if type(m.layout)~="table" then m.layout={} end
+        local placed={}
+        -- Saved cells count only while the hall grid has the size it had when they were saved (layoutGrid):
+        -- a level that moved keeps every table in its cell, a hall that was resized keeps every table at
+        -- its old metre spot (nearest cell) instead of sliding with the grid's corner.
+        local saved=m.layoutGrid
+        local same=grid~=nil and type(saved)=="table" and saved.cols==grid.cols and saved.rows==grid.rows and saved.cell==grid.cell
+        local function settle(key,at)
+            local known=at and rules.Finite(at.x) and rules.Finite(at.z)
+            if not grid then if known then setTable(s,key,{x=at.x,z=at.z,rotation=at.rotation}) end;return end
+            local rotation=at and rules.Integer(at.rotation) and at.rotation%90==0 and at.rotation%360 or 0
+            local col,row
+            local cells=at and rules.Integer(at.col) and rules.Integer(at.row)
+            if cells and (same or not known) then col,row=at.col,at.row
+            elseif known then col,row=rules.TableCellAt(grid,at.x,at.z,rotation) end
+            if not col or not rules.PlacementOk(layout,placed,col,row,rotation) then col,row,rotation=rules.FirstFree(layout,placed) end
+            if col then placed[key]={col=col,row=row,rotation=rotation};setTable(s,key,placed[key])
+            elseif known then setTable(s,key,{x=at.x,z=at.z,rotation=at.rotation}) end
+        end
+        for _,key in ipairs(m.tableIds) do
+            settle(key,m.layout[key] or (key=="Table" and {x=original.x,z=original.z,rotation=0}) or nil)
+        end
         for _,t in ipairs(cfg.defaultTables or {}) do
             local present=false
             for _,key in ipairs(m.tableIds) do if key==t.id then present=true end end
-            if not present and original then
+            if not present then
                 table.insert(m.tableIds,math.min(#m.tableIds+1,2),t.id)
-                m.layout[t.id]=m.layout[t.id] or {x=t.x,z=t.z,rotation=t.rotation or 0}
-                local at=m.layout[t.id]
-                s.stations[t.id]=s.stations[t.id] or d.CookingStation.New({id=t.id,kind="Table",x=at.x,y=original.y,z=at.z,range=3.8})
+                local home=m.layout.Table or {x=original.x,z=original.z}
+                if grid and home.col then settle(t.id,{col=home.col+t.dCol,row=home.row+t.dRow,rotation=t.rotation or 0})
+                else settle(t.id,{x=home.x+t.dCol*cfg.cellSize,z=home.z+t.dRow*cfg.cellSize,rotation=t.rotation or 0}) end
             end
         end
+        if grid then m.layoutGrid={cols=grid.cols,rows=grid.rows,cell=grid.cell} end
     end
     function api.Initialize(uid,sessionId,stations,day)
         store.Initialize(sessionId)
@@ -158,9 +197,8 @@ function this.Create(d)
                 coins=0,wallet=0,walletPending={},stats=stats(),friendship={},orderIds={},tableIds={"Table"},layout={},nextSerial=0,menuSlots=cfg.menuSlots}
             for key,v in pairs(stations) do
                 v.id=key;v.kind=rules.NodeKind(key) or key;s.stations[key]=d.CookingStation.New(v)
-                if key=="Table" then s.metadata.layout.Table={x=v.x,z=v.z,rotation=0} end
             end
-            ensureDefaultTables(s);refill(s)
+            normalizeTables(s);refill(s)
             return true
         end)
     end
@@ -443,28 +481,26 @@ function this.Create(d)
                     m.coins=m.coins-cost;m.menuSlots=owned+1
                     return true
                 elseif c.action=="PlaceTable" then
-                    if m.period~="Closed" or p.taskId then return false,"CLOSED_REQUIRED" end
-                    if not rules.Finite(c.x) or not rules.Finite(c.z) or not rules.Integer(c.rotation) or c.rotation%90~=0 then return false,"BAD_PLACEMENT" end
-                    -- Camp land rectangle, coastal boundary, and a central north/south service lane.
-                    -- Hall rows 10~13 of the grid camp (brief M.4): x -14..4, z -6..2, H column aisle (x -5) clear.
-                    if c.x< -14 or c.x>4 or c.z< -6 or c.z>2 or math.abs(c.x+5)<1.2 then return false,"BLOCKED_PLACEMENT" end
-                    for key,st in pairs(s.stations) do
-                        if key~=c.tableId and (st.x-c.x)^2+(st.z-c.z)^2<3.2^2 then return false,"BLOCKED_PLACEMENT" end
-                    end
-                    for _,blocker in ipairs(cfg.placementBlockers) do if (blocker.x-c.x)^2+(blocker.z-c.z)^2<blocker.radius^2 then return false,"BLOCKED_PLACEMENT" end end
-                    local key=c.tableId
+                    -- User decision 2026-11-05: tables may be placed any time the restaurant is not open
+                    -- (before opening and after closing); only business hours are locked.
+                    if m.period=="Business" or p.taskId then return false,"BUSINESS_OPEN" end
+                    -- Cell placement on the hall grid: the Scene decides the area, the aisle and the blocked cells.
+                    if not rules.Integer(c.col) or not rules.Integer(c.row) or not rules.Integer(c.rotation) or c.rotation%90~=0 then return false,"BAD_PLACEMENT" end
+                    local key=c.tableId;local cost
                     if key then
-                        if not m.layout[key] then return false,"UNKNOWN_TABLE" end
+                        if type(key)~="string" or not m.layout[key] then return false,"UNKNOWN_TABLE" end
                     else
                         -- GDD V4 0.7 E1: T3 60 G, T4 96 G; nothing beyond maxTables.
-                        local cost=rules.TableCost(#m.tableIds)
+                        cost=rules.TableCost(#m.tableIds)
                         if not cost then return false,"TABLE_LIMIT" end
+                    end
+                    local free,blocked=rules.PlacementOk(layout,m.layout,c.col,c.row,c.rotation%360,key)
+                    if not free then return false,blocked end
+                    if not key then
                         if m.coins<cost then return false,"NOT_ENOUGH_COINS" end
                         key="Table"..(#m.tableIds+1);m.coins=m.coins-cost;m.tableIds[#m.tableIds+1]=key
                     end
-                    local original=s.stations.Table
-                    m.layout[key]={x=c.x,z=c.z,rotation=c.rotation%360}
-                    s.stations[key]=d.CookingStation.New({id=key,kind="Table",x=c.x,y=original.y,z=c.z,range=3.8})
+                    setTable(s,key,{col=c.col,row=c.row,rotation=c.rotation%360},true)
                     return true
                 end
                 local w=c.workId and s.items[c.workId]
@@ -773,8 +809,9 @@ function this.Create(d)
                     if st then st.x,st.y,st.z=scene.x,scene.y,scene.z else s.stations[key]=d.FrameworkSupport.Copy(scene) end
                 end
             end
-            -- Saves from before 0.7 hold one basic table and no menu slot count.
-            ensureDefaultTables(s)
+            -- Tables go back onto the current Scene grid (a saved cell wins over saved metres). Saves from
+            -- before 0.7 hold one basic table and no menu slot count.
+            normalizeTables(s)
             if not rules.Integer(s.metadata.menuSlots) or s.metadata.menuSlots<1 then s.metadata.menuSlots=cfg.menuSlots end
             return true
         end)

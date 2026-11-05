@@ -21,26 +21,26 @@ MonoBehaviour:
     - _gameId: f3b76e46bc086b7479767ac4ec7eb1b7
       _sceneName: CampIsland
       _runtimeConfigs:
-      - rid: 4802072080113205484
-      - rid: 4802072080113205485
-      - rid: 4802072080113205486
-      - rid: 4802072080113205487
-      - rid: 4802072080113205488
-      - rid: 4802072080113205489
-      - rid: 4802072080113205490
-      - rid: 4802072080113205491
-      - rid: 4802072080113205492
-      - rid: 4802072080113205493
-      - rid: 4802072080113205494
+      - rid: 4802072081785946632
+      - rid: 4802072081785946633
+      - rid: 4802072081785946634
+      - rid: 4802072081785946635
+      - rid: 4802072081785946636
+      - rid: 4802072081785946637
+      - rid: 4802072081785946638
+      - rid: 4802072081785946639
+      - rid: 4802072081785946640
+      - rid: 4802072081785946641
+      - rid: 4802072081785946642
   references:
     version: 2
     RefIds:
-    - rid: 4802072080113205484
+    - rid: 4802072081785946632
       type: {class: PlatformRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _useLeaderboard: 0
         _gameChattingEnabled: 0
-    - rid: 4802072080113205485
+    - rid: 4802072081785946633
       type: {class: LocalizationRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _displayLanguage: 10
@@ -163,14 +163,14 @@ MonoBehaviour:
             text: nama
           - language: 36
             text: "\u0E0A\u0E37\u0E48\u0E2D"
-    - rid: 4802072080113205486
+    - rid: 4802072081785946634
       type: {class: PlayerRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _dataContainer:
           _usingVariables:
-          - rid: 4802072080113205495
-          - rid: 4802072080113205496
-    - rid: 4802072080113205487
+          - rid: 4802072081785946643
+          - rid: 4802072081785946644
+    - rid: 4802072081785946635
       type: {class: CharacterRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _defaultCharacter:
@@ -178,20 +178,20 @@ MonoBehaviour:
           _character: {fileID: 577461426318359751, guid: acb4b1a7116d21a4ab6ca62de863ad11, type: 3}
           _effectiveData:
             _usingVariables:
-            - rid: 4802072080113205497
-            - rid: 4802072080113205498
-            - rid: 4802072080113205499
-            - rid: 4802072080113205500
-            - rid: 4802072080113205501
-            - rid: 4802072080113205502
-            - rid: 4802072080113205503
-            - rid: 4802072080113205504
-            - rid: 4802072080113205505
-            - rid: 4802072080113205506
-            - rid: 4802072080113205507
-            - rid: 4802072080113205508
-            - rid: 4802072080113205509
-            - rid: 4802072080113205510
+            - rid: 4802072081785946645
+            - rid: 4802072081785946646
+            - rid: 4802072081785946647
+            - rid: 4802072081785946648
+            - rid: 4802072081785946649
+            - rid: 4802072081785946650
+            - rid: 4802072081785946651
+            - rid: 4802072081785946652
+            - rid: 4802072081785946653
+            - rid: 4802072081785946654
+            - rid: 4802072081785946655
+            - rid: 4802072081785946656
+            - rid: 4802072081785946657
+            - rid: 4802072081785946658
           _figureMotionData:
             _hasCustomMotionData: 0
             _innerAnimOverrides: []
@@ -202,33 +202,33 @@ MonoBehaviour:
           _character: {fileID: 1566484452972947729, guid: d13a3c8ed3166bf4e914bde137957a04, type: 3}
           _effectiveData:
             _usingVariables:
-            - rid: 4802072080113205511
-            - rid: 4802072080113205512
-            - rid: 4802072080113205513
-            - rid: 4802072080113205514
-            - rid: 4802072080113205515
-            - rid: 4802072080113205516
-            - rid: 4802072080113205517
-            - rid: 4802072080113205518
-            - rid: 4802072080113205519
-            - rid: 4802072080113205520
-            - rid: 4802072080113205521
-            - rid: 4802072080113205522
-            - rid: 4802072080113205523
-            - rid: 4802072080113205524
+            - rid: 4802072081785946659
+            - rid: 4802072081785946660
+            - rid: 4802072081785946661
+            - rid: 4802072081785946662
+            - rid: 4802072081785946663
+            - rid: 4802072081785946664
+            - rid: 4802072081785946665
+            - rid: 4802072081785946666
+            - rid: 4802072081785946667
+            - rid: 4802072081785946668
+            - rid: 4802072081785946669
+            - rid: 4802072081785946670
+            - rid: 4802072081785946671
+            - rid: 4802072081785946672
           _figureMotionData:
             _hasCustomMotionData: 0
             _innerAnimOverrides: []
             _innerAnimExtensions: []
             _motionProfiles: []
-    - rid: 4802072080113205488
+    - rid: 4802072081785946636
       type: {class: CharacterSettingRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _useDefaultCharacter: 0
         _startCharacterIndex: 0
         _spawnCharacterOnPlayerJoin: 1
         _respawnCharacterWhenDied: 0
-    - rid: 4802072080113205489
+    - rid: 4802072081785946637
       type: {class: VLayerRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _layerAuthorityVersion: 1
@@ -242,71 +242,71 @@ MonoBehaviour:
           layerB: 6
         - layerA: 5
           layerB: 7
-    - rid: 4802072080113205490
+    - rid: 4802072081785946638
       type: {class: InputSettingRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _system:
-        - rid: 4802072080113205525
-        - rid: 4802072080113205526
-        - rid: 4802072080113205527
+        - rid: 4802072081785946673
+        - rid: 4802072081785946674
+        - rid: 4802072081785946675
         _official:
-        - rid: 4802072080113205528
-        - rid: 4802072080113205529
-        - rid: 4802072080113205530
-        - rid: 4802072080113205531
-        - rid: 4802072080113205532
-        - rid: 4802072080113205533
-        - rid: 4802072080113205534
-        - rid: 4802072080113205535
-        - rid: 4802072080113205536
-        - rid: 4802072080113205537
-        - rid: 4802072080113205538
-        - rid: 4802072080113205539
-        - rid: 4802072080113205540
-        - rid: 4802072080113205541
-        - rid: 4802072080113205542
-        - rid: 4802072080113205543
-        - rid: 4802072080113205544
-        - rid: 4802072080113205545
-        - rid: 4802072080113205546
+        - rid: 4802072081785946676
+        - rid: 4802072081785946677
+        - rid: 4802072081785946678
+        - rid: 4802072081785946679
+        - rid: 4802072081785946680
+        - rid: 4802072081785946681
+        - rid: 4802072081785946682
+        - rid: 4802072081785946683
+        - rid: 4802072081785946684
+        - rid: 4802072081785946685
+        - rid: 4802072081785946686
+        - rid: 4802072081785946687
+        - rid: 4802072081785946688
+        - rid: 4802072081785946689
+        - rid: 4802072081785946690
+        - rid: 4802072081785946691
+        - rid: 4802072081785946692
+        - rid: 4802072081785946693
+        - rid: 4802072081785946694
         _additional:
-        - rid: 4802072080113205547
-        - rid: 4802072080113205548
-        - rid: 4802072080113205549
-        - rid: 4802072080113205550
-        - rid: 4802072080113205551
-        - rid: 4802072080113205552
-        - rid: 4802072080113205553
-        - rid: 4802072080113205554
-        - rid: 4802072080113205555
-        - rid: 4802072080113205556
-        - rid: 4802072080113205557
-        - rid: 4802072080113205558
-        - rid: 4802072080113205559
-        - rid: 4802072080113205560
-    - rid: 4802072080113205491
+        - rid: 4802072081785946695
+        - rid: 4802072081785946696
+        - rid: 4802072081785946697
+        - rid: 4802072081785946698
+        - rid: 4802072081785946699
+        - rid: 4802072081785946700
+        - rid: 4802072081785946701
+        - rid: 4802072081785946702
+        - rid: 4802072081785946703
+        - rid: 4802072081785946704
+        - rid: 4802072081785946705
+        - rid: 4802072081785946706
+        - rid: 4802072081785946707
+        - rid: 4802072081785946708
+    - rid: 4802072081785946639
       type: {class: PackingRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _useCustomLoadingView: 0
         _luaExecutionOrder: []
-    - rid: 4802072080113205492
+    - rid: 4802072081785946640
       type: {class: MatchRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _startType: 1
         _minPlayerCount: 1
         _maxPlayerCount: 1
         _playerWaitTime: 0
-    - rid: 4802072080113205493
+    - rid: 4802072081785946641
       type: {class: GameSettingRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _gravity: {x: 0, y: -15.62, z: 0}
         _contactOffset: 0.1
         _fixedTime: 0.034
-    - rid: 4802072080113205494
+    - rid: 4802072081785946642
       type: {class: DataTableRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}
       data:
         _tables: []
-    - rid: 4802072080113205495
+    - rid: 4802072081785946643
       type: {class: V_CustomProperties, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -318,7 +318,7 @@ MonoBehaviour:
           _usingVariables: []
         _subDataContainer:
           _usingVariables: []
-    - rid: 4802072080113205496
+    - rid: 4802072081785946644
       type: {class: V_Boolean, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -327,7 +327,7 @@ MonoBehaviour:
         IsSync: 1
         FromScript: 0
         _value: 1
-    - rid: 4802072080113205497
+    - rid: 4802072081785946645
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -340,7 +340,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205498
+    - rid: 4802072081785946646
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -353,7 +353,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205499
+    - rid: 4802072081785946647
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -366,7 +366,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205500
+    - rid: 4802072081785946648
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -379,7 +379,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205501
+    - rid: 4802072081785946649
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -392,7 +392,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205502
+    - rid: 4802072081785946650
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -405,7 +405,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205503
+    - rid: 4802072081785946651
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -418,7 +418,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205504
+    - rid: 4802072081785946652
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -431,7 +431,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205505
+    - rid: 4802072081785946653
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -444,7 +444,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205506
+    - rid: 4802072081785946654
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -457,7 +457,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205507
+    - rid: 4802072081785946655
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -470,7 +470,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205508
+    - rid: 4802072081785946656
       type: {class: V_Int, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -483,7 +483,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205509
+    - rid: 4802072081785946657
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -496,7 +496,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205510
+    - rid: 4802072081785946658
       type: {class: V_CustomProperties, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -508,7 +508,7 @@ MonoBehaviour:
           _usingVariables: []
         _subDataContainer:
           _usingVariables: []
-    - rid: 4802072080113205511
+    - rid: 4802072081785946659
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -521,7 +521,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205512
+    - rid: 4802072081785946660
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -534,7 +534,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205513
+    - rid: 4802072081785946661
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -547,7 +547,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205514
+    - rid: 4802072081785946662
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -560,7 +560,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205515
+    - rid: 4802072081785946663
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -573,7 +573,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205516
+    - rid: 4802072081785946664
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -586,7 +586,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205517
+    - rid: 4802072081785946665
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -599,7 +599,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205518
+    - rid: 4802072081785946666
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -612,7 +612,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205519
+    - rid: 4802072081785946667
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -625,7 +625,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205520
+    - rid: 4802072081785946668
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -638,7 +638,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205521
+    - rid: 4802072081785946669
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -651,7 +651,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205522
+    - rid: 4802072081785946670
       type: {class: V_Int, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -664,7 +664,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205523
+    - rid: 4802072081785946671
       type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -677,7 +677,7 @@ MonoBehaviour:
         _min: 0
         _max: 0
         _step: 0
-    - rid: 4802072080113205524
+    - rid: 4802072081785946672
       type: {class: V_CustomProperties, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -689,376 +689,376 @@ MonoBehaviour:
           _usingVariables: []
         _subDataContainer:
           _usingVariables: []
-    - rid: 4802072080113205525
+    - rid: 4802072081785946673
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Chat
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205561
-        - rid: 4802072080113205562
-    - rid: 4802072080113205526
+        - rid: 4802072081785946709
+        - rid: 4802072081785946710
+    - rid: 4802072081785946674
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Setting
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205563
-        - rid: 4802072080113205564
-    - rid: 4802072080113205527
+        - rid: 4802072081785946711
+        - rid: 4802072081785946712
+    - rid: 4802072081785946675
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Emotion
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205565
-        - rid: 4802072080113205566
-    - rid: 4802072080113205528
+        - rid: 4802072081785946713
+        - rid: 4802072081785946714
+    - rid: 4802072081785946676
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: D-padMove
         actionType: 0
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205567
-        - rid: 4802072080113205568
-    - rid: 4802072080113205529
+        - rid: 4802072081785946715
+        - rid: 4802072081785946716
+    - rid: 4802072081785946677
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Jump
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205569
-        - rid: 4802072080113205570
-    - rid: 4802072080113205530
+        - rid: 4802072081785946717
+        - rid: 4802072081785946718
+    - rid: 4802072081785946678
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Dash
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205571
-        - rid: 4802072080113205572
-    - rid: 4802072080113205531
+        - rid: 4802072081785946719
+        - rid: 4802072081785946720
+    - rid: 4802072081785946679
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Action 1
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205573
-        - rid: 4802072080113205574
-    - rid: 4802072080113205532
+        - rid: 4802072081785946721
+        - rid: 4802072081785946722
+    - rid: 4802072081785946680
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Action 2
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205575
-        - rid: 4802072080113205576
-    - rid: 4802072080113205533
+        - rid: 4802072081785946723
+        - rid: 4802072081785946724
+    - rid: 4802072081785946681
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Action 3
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205577
-        - rid: 4802072080113205578
-        - rid: 4802072080113205579
-    - rid: 4802072080113205534
+        - rid: 4802072081785946725
+        - rid: 4802072081785946726
+        - rid: 4802072081785946727
+    - rid: 4802072081785946682
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: MouseLook
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205580
-        - rid: 4802072080113205581
-    - rid: 4802072080113205535
+        - rid: 4802072081785946728
+        - rid: 4802072081785946729
+    - rid: 4802072081785946683
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Interaction
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205582
-        - rid: 4802072080113205583
-    - rid: 4802072080113205536
+        - rid: 4802072081785946730
+        - rid: 4802072081785946731
+    - rid: 4802072081785946684
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 1
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205584
-        - rid: 4802072080113205585
-    - rid: 4802072080113205537
+        - rid: 4802072081785946732
+        - rid: 4802072081785946733
+    - rid: 4802072081785946685
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 2
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205586
-        - rid: 4802072080113205587
-    - rid: 4802072080113205538
+        - rid: 4802072081785946734
+        - rid: 4802072081785946735
+    - rid: 4802072081785946686
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 3
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205588
-        - rid: 4802072080113205589
-    - rid: 4802072080113205539
+        - rid: 4802072081785946736
+        - rid: 4802072081785946737
+    - rid: 4802072081785946687
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 4
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205590
-        - rid: 4802072080113205591
-    - rid: 4802072080113205540
+        - rid: 4802072081785946738
+        - rid: 4802072081785946739
+    - rid: 4802072081785946688
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 5
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205592
-        - rid: 4802072080113205593
-    - rid: 4802072080113205541
+        - rid: 4802072081785946740
+        - rid: 4802072081785946741
+    - rid: 4802072081785946689
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 6
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205594
-        - rid: 4802072080113205595
-    - rid: 4802072080113205542
+        - rid: 4802072081785946742
+        - rid: 4802072081785946743
+    - rid: 4802072081785946690
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 7
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205596
-        - rid: 4802072080113205597
-    - rid: 4802072080113205543
+        - rid: 4802072081785946744
+        - rid: 4802072081785946745
+    - rid: 4802072081785946691
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 8
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205598
-        - rid: 4802072080113205599
-    - rid: 4802072080113205544
+        - rid: 4802072081785946746
+        - rid: 4802072081785946747
+    - rid: 4802072081785946692
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 9
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205600
-        - rid: 4802072080113205601
-    - rid: 4802072080113205545
+        - rid: 4802072081785946748
+        - rid: 4802072081785946749
+    - rid: 4802072081785946693
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Quick Slot 0
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205602
-        - rid: 4802072080113205603
-    - rid: 4802072080113205546
+        - rid: 4802072081785946750
+        - rid: 4802072081785946751
+    - rid: 4802072081785946694
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Inventory Open Close
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205604
-        - rid: 4802072080113205605
-    - rid: 4802072080113205547
+        - rid: 4802072081785946752
+        - rid: 4802072081785946753
+    - rid: 4802072081785946695
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Touch
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205606
-        - rid: 4802072080113205607
-    - rid: 4802072080113205548
+        - rid: 4802072081785946754
+        - rid: 4802072081785946755
+    - rid: 4802072081785946696
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange1
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205608
-        - rid: 4802072080113205609
-    - rid: 4802072080113205549
+        - rid: 4802072081785946756
+        - rid: 4802072081785946757
+    - rid: 4802072081785946697
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange2
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205610
-        - rid: 4802072080113205611
-    - rid: 4802072080113205550
+        - rid: 4802072081785946758
+        - rid: 4802072081785946759
+    - rid: 4802072081785946698
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange3
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205612
-        - rid: 4802072080113205613
-    - rid: 4802072080113205551
+        - rid: 4802072081785946760
+        - rid: 4802072081785946761
+    - rid: 4802072081785946699
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange4
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205614
-        - rid: 4802072080113205615
-    - rid: 4802072080113205552
+        - rid: 4802072081785946762
+        - rid: 4802072081785946763
+    - rid: 4802072081785946700
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange5
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205616
-        - rid: 4802072080113205617
-    - rid: 4802072080113205553
+        - rid: 4802072081785946764
+        - rid: 4802072081785946765
+    - rid: 4802072081785946701
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange6
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205618
-        - rid: 4802072080113205619
-    - rid: 4802072080113205554
+        - rid: 4802072081785946766
+        - rid: 4802072081785946767
+    - rid: 4802072081785946702
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange7
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205620
-        - rid: 4802072080113205621
-    - rid: 4802072080113205555
+        - rid: 4802072081785946768
+        - rid: 4802072081785946769
+    - rid: 4802072081785946703
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: StarExchange8
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205622
-        - rid: 4802072080113205623
-    - rid: 4802072080113205556
+        - rid: 4802072081785946770
+        - rid: 4802072081785946771
+    - rid: 4802072081785946704
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: AdditionalAction1
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205624
-    - rid: 4802072080113205557
+        - rid: 4802072081785946772
+    - rid: 4802072081785946705
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: AdditionalAction2
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205625
-    - rid: 4802072080113205558
+        - rid: 4802072081785946773
+    - rid: 4802072081785946706
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: AdditionalAction3
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205626
-    - rid: 4802072080113205559
+        - rid: 4802072081785946774
+    - rid: 4802072081785946707
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: AdditionalAction4
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205627
-    - rid: 4802072080113205560
+        - rid: 4802072081785946775
+    - rid: 4802072081785946708
       type: {class: InputAction, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         actionName: Custom Interaction
         actionType: 1
         ignoreLock: 0
         bindingList:
-        - rid: 4802072080113205628
-        - rid: 4802072080113205629
-    - rid: 4802072080113205561
+        - rid: 4802072081785946776
+        - rid: 4802072081785946777
+    - rid: 4802072081785946709
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Chat Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205630
-    - rid: 4802072080113205562
+          rid: 4802072081785946778
+    - rid: 4802072081785946710
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Chat Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205631
-    - rid: 4802072080113205563
+          rid: 4802072081785946779
+    - rid: 4802072081785946711
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Setting Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205632
-    - rid: 4802072080113205564
+          rid: 4802072081785946780
+    - rid: 4802072081785946712
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Setting Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205633
-    - rid: 4802072080113205565
+          rid: 4802072081785946781
+    - rid: 4802072081785946713
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Emotion Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205634
-    - rid: 4802072080113205566
+          rid: 4802072081785946782
+    - rid: 4802072081785946714
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Emotion Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205635
-    - rid: 4802072080113205567
+          rid: 4802072081785946783
+    - rid: 4802072081785946715
       type: {class: UpDownLeftRightCompositeBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: 
@@ -1067,805 +1067,805 @@ MonoBehaviour:
           _pressed: 0
           _released: 0
           _kindData:
-            rid: 4802072080113205636
+            rid: 4802072081785946784
           compositePartType: 0
         - name: Down Key
           _pressed: 0
           _released: 0
           _kindData:
-            rid: 4802072080113205637
+            rid: 4802072081785946785
           compositePartType: 1
         - name: Left Key
           _pressed: 0
           _released: 0
           _kindData:
-            rid: 4802072080113205638
+            rid: 4802072081785946786
           compositePartType: 2
         - name: Right Key
           _pressed: 0
           _released: 0
           _kindData:
-            rid: 4802072080113205639
+            rid: 4802072081785946787
           compositePartType: 3
-    - rid: 4802072080113205568
+    - rid: 4802072081785946716
       type: {class: Vector2Binding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Joystick
         _kindData:
-          rid: 4802072080113205640
-    - rid: 4802072080113205569
+          rid: 4802072081785946788
+    - rid: 4802072081785946717
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Jump Button
         _pressed: 0
         _released: 0
         _kindData:
-          rid: 4802072080113205641
-    - rid: 4802072080113205570
+          rid: 4802072081785946789
+    - rid: 4802072081785946718
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Jump Key
         _pressed: 0
         _released: 0
         _kindData:
-          rid: 4802072080113205642
-    - rid: 4802072080113205571
+          rid: 4802072081785946790
+    - rid: 4802072081785946719
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Dash Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205643
-    - rid: 4802072080113205572
+          rid: 4802072081785946791
+    - rid: 4802072081785946720
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Dash Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205644
-    - rid: 4802072080113205573
+          rid: 4802072081785946792
+    - rid: 4802072081785946721
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Action 1 Button
         _pressed: 0
         _released: 0
         _kindData:
-          rid: 4802072080113205645
-    - rid: 4802072080113205574
+          rid: 4802072081785946793
+    - rid: 4802072081785946722
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Action 1 Key
         _pressed: 0
         _released: 0
         _kindData:
-          rid: 4802072080113205646
-    - rid: 4802072080113205575
+          rid: 4802072081785946794
+    - rid: 4802072081785946723
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Action 2 Button
         _pressed: 0
         _released: 0
         _kindData:
-          rid: 4802072080113205647
-    - rid: 4802072080113205576
+          rid: 4802072081785946795
+    - rid: 4802072081785946724
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Action 2 Key
         _pressed: 0
         _released: 0
         _kindData:
-          rid: 4802072080113205648
-    - rid: 4802072080113205577
+          rid: 4802072081785946796
+    - rid: 4802072081785946725
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Action 3 Mouse Button
         _pressed: 0
         _released: 0
         _kindData:
-          rid: 4802072080113205649
-    - rid: 4802072080113205578
+          rid: 4802072081785946797
+    - rid: 4802072081785946726
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Action 3 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205650
-    - rid: 4802072080113205579
+          rid: 4802072081785946798
+    - rid: 4802072081785946727
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Action 3 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205651
-    - rid: 4802072080113205580
+          rid: 4802072081785946799
+    - rid: 4802072081785946728
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: MouseLook Key LeftAlt
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205652
-    - rid: 4802072080113205581
+          rid: 4802072081785946800
+    - rid: 4802072081785946729
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: MouseLook Key RightAlt
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205653
-    - rid: 4802072080113205582
+          rid: 4802072081785946801
+    - rid: 4802072081785946730
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Interaction Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205654
-    - rid: 4802072080113205583
+          rid: 4802072081785946802
+    - rid: 4802072081785946731
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Interaction Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205655
-    - rid: 4802072080113205584
+          rid: 4802072081785946803
+    - rid: 4802072081785946732
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 1 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205656
-    - rid: 4802072080113205585
+          rid: 4802072081785946804
+    - rid: 4802072081785946733
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 1 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205657
-    - rid: 4802072080113205586
+          rid: 4802072081785946805
+    - rid: 4802072081785946734
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 2 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205658
-    - rid: 4802072080113205587
+          rid: 4802072081785946806
+    - rid: 4802072081785946735
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 2 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205659
-    - rid: 4802072080113205588
+          rid: 4802072081785946807
+    - rid: 4802072081785946736
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 3 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205660
-    - rid: 4802072080113205589
+          rid: 4802072081785946808
+    - rid: 4802072081785946737
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 3 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205661
-    - rid: 4802072080113205590
+          rid: 4802072081785946809
+    - rid: 4802072081785946738
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 4 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205662
-    - rid: 4802072080113205591
+          rid: 4802072081785946810
+    - rid: 4802072081785946739
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 4 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205663
-    - rid: 4802072080113205592
+          rid: 4802072081785946811
+    - rid: 4802072081785946740
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 5 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205664
-    - rid: 4802072080113205593
+          rid: 4802072081785946812
+    - rid: 4802072081785946741
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 5 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205665
-    - rid: 4802072080113205594
+          rid: 4802072081785946813
+    - rid: 4802072081785946742
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 6 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205666
-    - rid: 4802072080113205595
+          rid: 4802072081785946814
+    - rid: 4802072081785946743
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 6 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205667
-    - rid: 4802072080113205596
+          rid: 4802072081785946815
+    - rid: 4802072081785946744
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 7 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205668
-    - rid: 4802072080113205597
+          rid: 4802072081785946816
+    - rid: 4802072081785946745
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 7 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205669
-    - rid: 4802072080113205598
+          rid: 4802072081785946817
+    - rid: 4802072081785946746
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 8 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205670
-    - rid: 4802072080113205599
+          rid: 4802072081785946818
+    - rid: 4802072081785946747
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 8 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205671
-    - rid: 4802072080113205600
+          rid: 4802072081785946819
+    - rid: 4802072081785946748
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 9 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205672
-    - rid: 4802072080113205601
+          rid: 4802072081785946820
+    - rid: 4802072081785946749
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 9 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205673
-    - rid: 4802072080113205602
+          rid: 4802072081785946821
+    - rid: 4802072081785946750
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 0 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205674
-    - rid: 4802072080113205603
+          rid: 4802072081785946822
+    - rid: 4802072081785946751
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Quick Slot 0 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205675
-    - rid: 4802072080113205604
+          rid: 4802072081785946823
+    - rid: 4802072081785946752
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Inventory Open Close Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205676
-    - rid: 4802072080113205605
+          rid: 4802072081785946824
+    - rid: 4802072081785946753
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Inventory Open Close Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205677
-    - rid: 4802072080113205606
+          rid: 4802072081785946825
+    - rid: 4802072081785946754
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: MouseButton
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205678
-    - rid: 4802072080113205607
+          rid: 4802072081785946826
+    - rid: 4802072081785946755
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Touch
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205679
-    - rid: 4802072080113205608
+          rid: 4802072081785946827
+    - rid: 4802072081785946756
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange1 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205680
-    - rid: 4802072080113205609
+          rid: 4802072081785946828
+    - rid: 4802072081785946757
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange1 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205681
-    - rid: 4802072080113205610
+          rid: 4802072081785946829
+    - rid: 4802072081785946758
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange2 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205682
-    - rid: 4802072080113205611
+          rid: 4802072081785946830
+    - rid: 4802072081785946759
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange2 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205683
-    - rid: 4802072080113205612
+          rid: 4802072081785946831
+    - rid: 4802072081785946760
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange3 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205684
-    - rid: 4802072080113205613
+          rid: 4802072081785946832
+    - rid: 4802072081785946761
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange3 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205685
-    - rid: 4802072080113205614
+          rid: 4802072081785946833
+    - rid: 4802072081785946762
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange4 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205686
-    - rid: 4802072080113205615
+          rid: 4802072081785946834
+    - rid: 4802072081785946763
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange4 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205687
-    - rid: 4802072080113205616
+          rid: 4802072081785946835
+    - rid: 4802072081785946764
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange5 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205688
-    - rid: 4802072080113205617
+          rid: 4802072081785946836
+    - rid: 4802072081785946765
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange5 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205689
-    - rid: 4802072080113205618
+          rid: 4802072081785946837
+    - rid: 4802072081785946766
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange6 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205690
-    - rid: 4802072080113205619
+          rid: 4802072081785946838
+    - rid: 4802072081785946767
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange6 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205691
-    - rid: 4802072080113205620
+          rid: 4802072081785946839
+    - rid: 4802072081785946768
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange7 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205692
-    - rid: 4802072080113205621
+          rid: 4802072081785946840
+    - rid: 4802072081785946769
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange7 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205693
-    - rid: 4802072080113205622
+          rid: 4802072081785946841
+    - rid: 4802072081785946770
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange8 Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205694
-    - rid: 4802072080113205623
+          rid: 4802072081785946842
+    - rid: 4802072081785946771
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: StarExchange8 Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205695
-    - rid: 4802072080113205624
+          rid: 4802072081785946843
+    - rid: 4802072081785946772
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: addAction1
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205696
-    - rid: 4802072080113205625
+          rid: 4802072081785946844
+    - rid: 4802072081785946773
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: addAction2
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205697
-    - rid: 4802072080113205626
+          rid: 4802072081785946845
+    - rid: 4802072081785946774
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: addAction3
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205698
-    - rid: 4802072080113205627
+          rid: 4802072081785946846
+    - rid: 4802072081785946775
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: addAction4
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205699
-    - rid: 4802072080113205628
+          rid: 4802072081785946847
+    - rid: 4802072081785946776
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Custom Interaction Key
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205700
-    - rid: 4802072080113205629
+          rid: 4802072081785946848
+    - rid: 4802072081785946777
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         name: Custom Interaction Button
         _pressed: 1
         _released: 0
         _kindData:
-          rid: 4802072080113205701
-    - rid: 4802072080113205630
+          rid: 4802072081785946849
+    - rid: 4802072081785946778
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: Enter
-    - rid: 4802072080113205631
+    - rid: 4802072081785946779
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205632
+    - rid: 4802072081785946780
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: Escape
-    - rid: 4802072080113205633
+    - rid: 4802072081785946781
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205634
+    - rid: 4802072081785946782
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: Tab
-    - rid: 4802072080113205635
+    - rid: 4802072081785946783
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205636
+    - rid: 4802072081785946784
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: W
-    - rid: 4802072080113205637
+    - rid: 4802072081785946785
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: S
-    - rid: 4802072080113205638
+    - rid: 4802072081785946786
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: A
-    - rid: 4802072080113205639
+    - rid: 4802072081785946787
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: D
-    - rid: 4802072080113205640
+    - rid: 4802072081785946788
       type: {class: InputUIVector2KindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiKind: Joystick
-    - rid: 4802072080113205641
+    - rid: 4802072081785946789
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205642
+    - rid: 4802072081785946790
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: Space
-    - rid: 4802072080113205643
+    - rid: 4802072081785946791
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: R
-    - rid: 4802072080113205644
+    - rid: 4802072081785946792
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205645
+    - rid: 4802072081785946793
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205646
+    - rid: 4802072081785946794
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: LeftShift
-    - rid: 4802072080113205647
+    - rid: 4802072081785946795
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205648
+    - rid: 4802072081785946796
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: E
-    - rid: 4802072080113205649
+    - rid: 4802072081785946797
       type: {class: InputMouseKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _button: Mouse Button 1
-    - rid: 4802072080113205650
+    - rid: 4802072081785946798
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: T
-    - rid: 4802072080113205651
+    - rid: 4802072081785946799
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205652
+    - rid: 4802072081785946800
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: LeftAlt
-    - rid: 4802072080113205653
+    - rid: 4802072081785946801
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: RightAlt
-    - rid: 4802072080113205654
+    - rid: 4802072081785946802
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: E
-    - rid: 4802072080113205655
+    - rid: 4802072081785946803
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205656
+    - rid: 4802072081785946804
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 1
-    - rid: 4802072080113205657
+    - rid: 4802072081785946805
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205658
+    - rid: 4802072081785946806
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 2
-    - rid: 4802072080113205659
+    - rid: 4802072081785946807
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205660
+    - rid: 4802072081785946808
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 3
-    - rid: 4802072080113205661
+    - rid: 4802072081785946809
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205662
+    - rid: 4802072081785946810
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 4
-    - rid: 4802072080113205663
+    - rid: 4802072081785946811
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205664
+    - rid: 4802072081785946812
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 5
-    - rid: 4802072080113205665
+    - rid: 4802072081785946813
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205666
+    - rid: 4802072081785946814
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 6
-    - rid: 4802072080113205667
+    - rid: 4802072081785946815
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205668
+    - rid: 4802072081785946816
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 7
-    - rid: 4802072080113205669
+    - rid: 4802072081785946817
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205670
+    - rid: 4802072081785946818
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 8
-    - rid: 4802072080113205671
+    - rid: 4802072081785946819
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205672
+    - rid: 4802072081785946820
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 9
-    - rid: 4802072080113205673
+    - rid: 4802072081785946821
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205674
+    - rid: 4802072081785946822
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 0
-    - rid: 4802072080113205675
+    - rid: 4802072081785946823
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205676
+    - rid: 4802072081785946824
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: I
-    - rid: 4802072080113205677
+    - rid: 4802072081785946825
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205678
+    - rid: 4802072081785946826
       type: {class: InputMouseKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _button: Mouse Button 1
-    - rid: 4802072080113205679
+    - rid: 4802072081785946827
       type: {class: InputTouchKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _touch: TouchScreen
-    - rid: 4802072080113205680
+    - rid: 4802072081785946828
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 1
-    - rid: 4802072080113205681
+    - rid: 4802072081785946829
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205682
+    - rid: 4802072081785946830
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 2
-    - rid: 4802072080113205683
+    - rid: 4802072081785946831
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205684
+    - rid: 4802072081785946832
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 3
-    - rid: 4802072080113205685
+    - rid: 4802072081785946833
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205686
+    - rid: 4802072081785946834
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 4
-    - rid: 4802072080113205687
+    - rid: 4802072081785946835
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205688
+    - rid: 4802072081785946836
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 5
-    - rid: 4802072080113205689
+    - rid: 4802072081785946837
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205690
+    - rid: 4802072081785946838
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 6
-    - rid: 4802072080113205691
+    - rid: 4802072081785946839
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205692
+    - rid: 4802072081785946840
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 7
-    - rid: 4802072080113205693
+    - rid: 4802072081785946841
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205694
+    - rid: 4802072081785946842
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: 8
-    - rid: 4802072080113205695
+    - rid: 4802072081785946843
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button
-    - rid: 4802072080113205696
+    - rid: 4802072081785946844
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: T
-    - rid: 4802072080113205697
+    - rid: 4802072081785946845
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: V
-    - rid: 4802072080113205698
+    - rid: 4802072081785946846
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: B
-    - rid: 4802072080113205699
+    - rid: 4802072081785946847
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: G
-    - rid: 4802072080113205700
+    - rid: 4802072081785946848
       type: {class: InputKeyboardKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         key: F
-    - rid: 4802072080113205701
+    - rid: 4802072081785946849
       type: {class: InputUIButtonKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         _uiButton: Button

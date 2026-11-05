@@ -30,7 +30,7 @@ this.Herb2=__EX_VARIABLE__.worldEntity()
 this.Herb3=__EX_VARIABLE__.worldEntity()
 -- Tea kettle (17 5.2 herb tea). Optional: without an anchor the session has no Kettle station.
 this.Kettle=__EX_VARIABLE__.worldEntity()
-local json,session,owner,config
+local json,session,owner,config,campLayout
 local elapsed,pulse=0,0
 local alive=true
 local saveStore,saveKey,loadPending,writePending,loaded,dirty,saveAt,dirtySince
@@ -46,6 +46,35 @@ local optional={Kettle=true}
 -- Station key -> exposed anchor name where they differ (node 1 keeps its original Inspector slot).
 local anchors={Herb1="Herb",Fish1="Fish",Clam1="Clam"}
 local function anchor(key) return this[anchors[key] or key] end
+-- Camp layout comes from Scene markers under CR_Layout, so no world coordinate lives in Lua:
+--   CR_TableHall  position = hall centre, scale x/z = hall size in metres (the table cell grid)
+--   CR_TableBlock position/scale = a box no table may cover (aisle, fixed props); any number of them
+--   CR_GuestEntry position = where guests walk in from
+-- Fixed stations (everything but tables) also block the cell they stand in. The result goes to the
+-- session (d.Layout) and to the client with every snapshot (state.layout).
+local function readLayout(rules,stations)
+    local out={}
+    local world=this.serviceApi.world
+    local root=world and world:Find("CR_Layout",typeof(sg.WorldObject))
+    if not root then this.scriptObject:Log("[CRCAMP] LAYOUT_MISSING CR_Layout");return out end
+    local hall,boxes,points=nil,{},{}
+    for _,child in ipairs(root:GetChildren()) do
+        local isObject,ref=child:CastByType(typeof(sg.WorldObject))
+        if isObject and ref then
+            local p,s=ref.position,ref.lossyScale
+            local box={x=p.x,y=p.y,z=p.z,sx=math.abs(s.x),sz=math.abs(s.z)}
+            if ref.name=="CR_TableHall" then hall=box
+            elseif ref.name=="CR_TableBlock" then boxes[#boxes+1]=box
+            elseif ref.name=="CR_GuestEntry" then out.entry={x=p.x,y=p.y,z=p.z} end
+        end
+    end
+    out.grid=hall and rules.Grid(hall) or nil
+    if not out.grid then this.scriptObject:Log("[CRCAMP] LAYOUT_MISSING CR_TableHall");return out end
+    for key,st in pairs(stations) do if key~="Table" then points[#points+1]=st end end
+    out.blocked=rules.BlockedCells(out.grid,boxes,points)
+    this.scriptObject:Log(string.format("[CRCAMP] LAYOUT grid=%dx%d cell=%s blocked=%d blocks=%d entry=%s",out.grid.cols,out.grid.rows,tostring(out.grid.cell),#out.blocked,#boxes,tostring(out.entry~=nil)))
+    return out
+end
 local function canReach(uid,key,range)
     local ref=anchor(key)
     local stored=session and session.Read().stations[key]
@@ -77,6 +106,10 @@ local function initialize(player,restaurant,record,wallet)
         else local p=ref.position;stations[key]={x=p.x,y=p.y,z=p.z,range=3.8} end
     end
     owner=tostring(player.userId)
+    -- A layout read failure must not stop the session: tables then keep their spots and cannot be moved.
+    local read,found=pcall(readLayout,d.CRCookingRules,stations)
+    if not read then this.scriptObject:Log("[CRCAMP] LAYOUT_READ_FAILED "..tostring(found)) end
+    campLayout=read and found or {};d.Layout=campLayout
     session=this.CRCampingSessionFactory:GetLua().Create(d)
     local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,restaurant.dayIndex)
     if ok and record then ok,why=session.Restore(record,owner) end
@@ -91,7 +124,7 @@ local function initialize(player,restaurant,record,wallet)
 end
 local function reply(player,result)
     if this.Client then
-        this.scriptObject:CallOwner(this.Client,player.id,"Snapshot",json.encode((function() local s=session and session.Read() or {};s.persistence=persistence;s.config=config;return s end)()),json.encode(result or {}))
+        this.scriptObject:CallOwner(this.Client,player.id,"Snapshot",json.encode((function() local s=session and session.Read() or {};s.persistence=persistence;s.config=config;s.layout=campLayout;return s end)()),json.encode(result or {}))
     end
 end
 -- One save = work snapshot to cr_solo_v2, then (only after it is confirmed) the changed balance/day to
