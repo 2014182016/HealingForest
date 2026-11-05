@@ -4,7 +4,7 @@
 
 | 맵 | 용도 | Scene | 생성 방법 |
 |---|---|---|---|
-| **KawaiiIsland_v3** | 본편 섬. CampingRestaurant 기능을 병합함(USE-048) | `Assets/Vulcanus/MyAssets/HealingForest/Scenes/KawaiiIsland_v3.unity` | `kawaii/gen_kawaii_island.ps1` (기본 배치. `CampingRestaurant.unity`를 바탕으로 쓰고 섬을 (−55, −22) m 옮김. 지형만 원하면 `-NoGameplay`) |
+| **KawaiiIsland_v3** | 본편 섬. CampingRestaurant 기능을 병합함(USE-052) | `Assets/Vulcanus/MyAssets/HealingForest/Scenes/KawaiiIsland_v3.unity` | `kawaii/gen_kawaii_island.ps1` (기본 배치. `CampingRestaurant.unity`를 바탕으로 쓰고 섬을 (−55, −22) m 옮김. 지형만 원하면 `-NoGameplay`) |
 | **CampIsland** | 튜토리얼 맵 | `Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampIsland.unity` | `kawaii/gen_kawaii_island.ps1 -Layout CampIsland` (배치는 `kawaii/layout_campisland.ps1`) |
 
 두 맵 모두 KawaiiLand 타일 1칸 = **2 m**(`-MAPK 2`)이고 단 높이는 2 m다. 1단 윗면 0, 2단 +2, 3단 +4, 바다 수면 −0.6. 테이블·조리대·텐트 같은 캐릭터 기준 소품은 원래 크기를 쓴다.
@@ -23,8 +23,8 @@
 
 1. 11-01~11-03: 레벨·카메라 기획과 원화 브리프 v0.4, 동선 시뮬레이션. 재미스미스 제공 블록으로 격자 블록아웃(USE-043)
 2. 11-03: Kenney 참고 섬 `KenneyIsland.unity`(외부 Kenney Nature Kit). 11-05에 삭제
-3. 11-04: 제공 블록으로 케니 섬 구조를 다시 만든 `CampIsland.unity`(USE-044). 섬 구조도 v1과 그 3D 블록아웃 `CampIsland_v2.unity`(USE-045)
-4. 11-05: KawaiiLand 쉐이더를 URP로 교체. Demo 지형에 구조도 v1 구역을 넣은 `KawaiiIsland_v3.unity`(USE-046). 캐릭터 비율에 맞춰 2배로 키움. CampIsland를 Kawaii 애셋으로 다시 만들어 튜토리얼 맵으로 지정
+3. 11-04: 제공 블록으로 케니 섬 구조를 다시 만든 `CampIsland.unity`(USE-048). 섬 구조도 v1과 그 3D 블록아웃 `CampIsland_v2.unity`(USE-049)
+4. 11-05: KawaiiLand 쉐이더를 URP로 교체. Demo 지형에 구조도 v1 구역을 넣은 `KawaiiIsland_v3.unity`(USE-050). 캐릭터 비율에 맞춰 2배로 키움. CampIsland를 Kawaii 애셋으로 다시 만들어 튜토리얼 맵으로 지정
 5. 11-05 정리: **CampIsland_v2 삭제**(Scene·생성기·좌표표). 문서를 `design/`, `archive/`, `kawaii/`로 나누고 다른 문서의 링크를 고침
 
 ## 11-05 커밋 전 정리

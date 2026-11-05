@@ -53,4 +53,4 @@
 
 ## 3D 블록아웃 (2026-11-04 추가)
 
-구조도 그대로 제공 애셋으로 만든 Scene: `Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampIsland_v2.unity`(인스턴스 256개). 생성 스크립트 `2026-11-04_gen_camp_island_v2.ps1`, 좌표표 `2026-11-04_camp_island_v2_layout.csv`. 상세·미확인은 13번 USE-045.
+구조도 그대로 제공 애셋으로 만든 Scene: `Assets/Vulcanus/MyAssets/HealingForest/Scenes/CampIsland_v2.unity`(인스턴스 256개). 생성 스크립트 `2026-11-04_gen_camp_island_v2.ps1`, 좌표표 `2026-11-04_camp_island_v2_layout.csv`. 상세·미확인은 13번 USE-049.

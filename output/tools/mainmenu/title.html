@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:"Katuri";src:url("file:///C:/Users/User/Documents/GitHub/HealingForest/Packages/com.unity.china.usgframework/Resources/VulcanusPro/Bubblyz/Fonts/katuri/katuri_merged.ttf")}html,body{margin:0;padding:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1000" height="360"></canvas>
+<script>
+// Title logo for the main menu (transparent PNG). Chunky outlined Korean lettering, warm pastel gradient.
+const g=document.getElementById('c').getContext('2d');
+document.fonts.load("128px Katuri").then(draw);function draw(){
+function word(text,x,y,size,fillTop,fillBot){
+  g.font=`${size}px "Katuri"`;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
+  // drop shadow
+  g.fillStyle='rgba(20,30,40,.45)';g.lineWidth=size*.34;g.strokeStyle='rgba(20,30,40,.45)';g.strokeText(text,x+6,y+10);
+  // dark brown outer, cream inner outline
+  g.lineWidth=size*.30;g.strokeStyle='#4A3C3A';g.strokeText(text,x,y);
+  g.lineWidth=size*.16;g.strokeStyle='#FFF6E4';g.strokeText(text,x,y);
+  const gr=g.createLinearGradient(0,y-size*.85,0,y+size*.05);gr.addColorStop(0,fillTop);gr.addColorStop(1,fillBot);
+  g.fillStyle=gr;g.fillText(text,x,y);
+  // gloss
+  g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.22)';g.fillRect(0,y-size*.85,1000,size*.32);g.restore();
+}
+word('힐링 포레스트',500,225,165,'#FFD98A','#E8805A');
+
+// little leaf accent, tucked against the end of the first line
+g.font='165px "Katuri"';const lx=500+g.measureText('힐링 포레스트').width/2+16,ly=100;
+g.fillStyle='#7DB44B';g.strokeStyle='#4A3C3A';g.lineWidth=6;
+g.beginPath();g.ellipse(lx,ly,34,16,-0.7,0,7);g.fill();g.stroke();
+g.beginPath();g.moveTo(lx-25,ly+25);g.lineTo(lx+23,ly-22);g.stroke();
+}
+</script></body></html>

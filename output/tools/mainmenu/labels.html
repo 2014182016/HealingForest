@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:"Katuri";src:url("file:///C:/Users/User/Documents/GitHub/HealingForest/Packages/com.unity.china.usgframework/Resources/VulcanusPro/Bubblyz/Fonts/katuri/katuri_merged.ttf")}html,body{margin:0;padding:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="560" height="132"></canvas>
+<script>
+// Text-only main-menu button label (transparent PNG, 2x of the 280x66 button). Same lettering style as the title:
+// cream fill, cream inner outline, dark brown outer outline, soft drop shadow. ?t=<label> chooses the word.
+const label=decodeURIComponent((location.search.match(/t=([^&]*)/)||[])[1]||'싱글 플레이');
+const g=document.getElementById('c').getContext('2d');
+document.fonts.load('64px Katuri').then(()=>{
+  const size=64,x=280,y=88;
+  g.font=`${size}px "Katuri"`;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
+  g.lineWidth=size*.30;g.strokeStyle='rgba(20,30,40,.40)';g.strokeText(label,x+4,y+7);
+  g.lineWidth=size*.28;g.strokeStyle='#4A3C3A';g.strokeText(label,x,y);
+  const gr=g.createLinearGradient(0,y-size*.8,0,y);gr.addColorStop(0,'#FFFDF6');gr.addColorStop(1,'#FFE9C4');
+  g.fillStyle=gr;g.fillText(label,x,y);
+});
+</script></body></html>
