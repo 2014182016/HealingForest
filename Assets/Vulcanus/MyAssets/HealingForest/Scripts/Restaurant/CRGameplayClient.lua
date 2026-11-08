@@ -300,16 +300,14 @@ local function art(name,index,x,y,width,height)
     local raw=arts[name];if raw then local i=index-1;raw.uvRect=sg.Rect.New((i%4)/4,i<4 and .5 or 0,.25,.5) end
 end
 local function setPanelMode(open,working)
-    -- The options window's "my nameplate" choice applies whenever no work panel covers the screen.
-    if panelOpen~=open and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=(not open) and (not this.Options or this.Options.nameplate) end
+    if panelOpen~=open and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=not open end
     if workPanel~=working then
         workPanel=working;transitionUntil=elapsed+transitionGuard;pointerId=nil;dragVisual=nil;herbReturn=nil;herbDrag={dx=0,dy=0}
     end
     -- Interaction opens only the UI. Never change the camera controller, priority,
     -- target, rotation or position here (including resume, finish and close).
-    for _,n in ipairs({"CR_Use","CR_Save","CR_Reset","CR_Hud","CR_OptionsButton","CR_Edit"}) do visible(n,not open) end
-    visible("CR_Hint",(not open) and (not this.Options or this.Options.hint))
-    if open and this.Options and this.Options.open then this.Options.open(false) end
+    for _,n in ipairs({"CR_Use","CR_Save","CR_Reset","CR_Hud","CR_Edit"}) do visible(n,not open) end
+    visible("CR_Hint",not open)
     if panelOpen==open then return end
     panelOpen=open;clearSpoon();pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+transitionGuard
     -- A shot change requested while the panel was open is applied once it closes (18 4.2).
@@ -703,8 +701,7 @@ function this.OnPointer(action,edge,position,pid)
 end
 local function sound(name,volume)
     local source=sounds[name];if not source or not source.clip or elapsed-(soundAt[name] or -10)<.12 then return end
-    local o=this.Options;if o and (o.mute or o.sfx<=.01) then return end
-    soundAt[name]=elapsed;source:PlayOneShot(source.clip,(volume or 1)*(o and o.sfx or 1))
+    soundAt[name]=elapsed;source:PlayOneShot(source.clip,volume or 1)
 end
 local function celebrate(text) fx.feedback=text;fx.feedbackUntil=elapsed+2.2 end
 __CLIENT_CALL__(this,sg.Type.string,sg.Type.string)
@@ -972,8 +969,10 @@ local function render()
     elseif near and key=="Kettle" and stationFood("Kettle") and stationFood("Kettle").stage=="Steep" then local phase=steepPhase(stationFood("Kettle"));action=phase=="Ready" and "거름망 건지기!" or (phase=="Late" and "차가 쓰게 우러나요!" or "차 우리는 중") end
     txt(this.UseText,action);this.Use.interactable=near==true and not panelOpen and not p.taskId
     this.Alternate.interactable=f~=nil and p.harvest=="Fish";txt(this.AlternateText,"작살 찌르기")
-    this.Cancel.interactable=panelOpen;this.SaveButton.interactable=not p.taskId and not (state.persistence and state.persistence.status=="Saving")
-    if this.ResetButton then this.ResetButton.interactable=this.SaveButton.interactable end
+    -- Save/Reset buttons are optional: a Scene without them (options window removed) must still render.
+    local canSave=not p.taskId and not (state.persistence and state.persistence.status=="Saving")
+    this.Cancel.interactable=panelOpen;if this.SaveButton then this.SaveButton.interactable=canSave end
+    if this.ResetButton then this.ResetButton.interactable=canSave end
     -- The edit button works whenever the restaurant is not open and the Scene has a hall grid.
     if place.editButton then place.editButton.interactable=m.period~="Business" and not p.taskId and state.layout~=nil and state.layout.grid~=nil end
     txt(this.Hint,(panelOpen and notice or (near and ("선택 대상: "..(targetLabel(key) or key)) or "왼쪽 조이스틱 / WASD 이동 · 오른쪽 버튼 / E 상호작용")).."\n"..(panelOpen and "나가기: 진행 보관 · 폐기: 요리 삭제" or "낮 채집 → 보관함 → 메뉴판 → 밤 조리·서빙"))
@@ -1868,14 +1867,12 @@ end
 
 local handlers
 function this.OnStart()
-    -- Options-window values (runtime only, not saved): effect volume/mute, my nameplate, control hint.
-    this.Options={sfx=1,mute=false,nameplate=true,hint=true}
     json=require("cjson");input=this.serviceApi.inputService
     input.OnButtonAction:AddListener(this.OnInput);input.OnActionPosition:AddListener(this.OnPointer)
     handlers={Use=this.UseNearest,Alternate=this.AlternateNearest,Cancel=this.CancelWork,FlowPrimary=this.FlowConfirm,FlowSecondary=this.FlowOther,MixFish=this.SelectFish,MixHerb=this.SelectHerb,MixClam=this.SelectClam,SaveButton=this.SaveGame,DiscardButton=this.DiscardWork,ResetButton=this.ResetGame}
     for key,fn in pairs(handlers) do if this[key] then this[key].onClick:AddListener(fn) end end
     local names={"CR_CarryBadge","CR_ActionNotice","CR_CloseTool","CR_Cancel","CR_Use","CR_Save","CR_Hud","CR_Hint","CR_OrderBadge1","CR_OrderBadge2","CR_OrderBadge3","CR_TargetBadge","CR_OrderList","CR_ModalShade","CR_Alternate","CR_Discard","CR_FarmFish","CR_Shadow2","CR_Shadow3","CR_FarmSand","CR_FarmClam","CR_FarmBasket","CR_PointerMark","CR_StirRing","CR_FoodArt","CR_OrderArt","CR_MenuFishArt","CR_MenuSoupArt","CR_CutLine1","CR_CutLine2","CR_CutLine3","CR_CutStart","CR_CutEnd","CR_FlowPrimary","CR_FlowSecondary","CR_MixFish","CR_MixHerb","CR_MixClam","CR_Ladle","CR_PlateZone","CR_PlateFish","CR_PlateHerb","CR_PreviewGood","CR_PreviewBad","CR_PathZone"}
-    names[#names+1]="CR_Reset";names[#names+1]="CR_OptionsButton";names[#names+1]="CR_Edit"
+    names[#names+1]="CR_Reset";names[#names+1]="CR_Edit"
     -- Order badges for seats 4-8 exist only once the Scene has CR_OrderBadge4..8 (optional).
     for i=4,8 do names[#names+1]="CR_OrderBadge"..i end
     for _,n in ipairs(fxNames) do names[#names+1]=n end
@@ -1885,7 +1882,7 @@ function this.OnStart()
     for i=1,6 do names[#names+1]="CR_Dirt"..i;if i<=4 then names[#names+1]="CR_Leaf"..i end;if i<=3 then names[#names+1]="CR_Bowl"..i end end
     -- Pastel-skinned buttons/panels use a static RawImage frame; keep them out of the close-up art set
     -- so their labels are never hidden and their textures never swapped. (Function-local: top level is at its limit.)
-    local skinnedUI={CR_Use=true,CR_Save=true,CR_Reset=true,CR_Cancel=true,CR_Alternate=true,CR_Discard=true,CR_FlowPrimary=true,CR_FlowSecondary=true,CR_Hud=true,CR_Hint=true,CR_OrderList=true,CR_ActionNotice=true,CR_OptionsButton=true}
+    local skinnedUI={CR_Use=true,CR_Save=true,CR_Reset=true,CR_Cancel=true,CR_Alternate=true,CR_Discard=true,CR_FlowPrimary=true,CR_FlowSecondary=true,CR_Hud=true,CR_Hint=true,CR_OrderList=true,CR_ActionNotice=true}
     skinnedUI.CR_Edit=true
     for _,name in ipairs(names) do
         local ref=this.serviceApi.uiService:Find(name);graphics[name]=ref
@@ -1929,7 +1926,8 @@ function this.OnStart()
     this.scriptObject:Log("[CR_LANTERN] found "..#lanterns)
     for _,name in ipairs(workNames) do local obj=this.serviceApi.world:Find("CR_Work"..name,typeof(sg.WorldObject));if obj then obj:SetActive(false) end end
     joysticks=this.serviceApi.uiService:FindAll("JoyStickUI")
-    for _,name in ipairs({"CR_ProfilePanel","CR_ReloadProfile","Btn_Action_Jump","Btn_Action_Dash","QuickSlotBarUI"}) do
+    -- Mobile controls (Btn_Action_Jump/Dash, QuickSlotBarUI) stay visible (user request 2026-11-08).
+    for _,name in ipairs({"CR_ProfilePanel","CR_ReloadProfile"}) do
         for _,ref in ipairs(this.serviceApi.uiService:FindAll(name)) do hidden[#hidden+1]=ref end
     end
     for _,name in ipairs({"CR_Guest1","CR_Guest2","CR_Guest3","CR_Guest4","CR_Guest5","CR_Guest6","CR_Guest7","CR_Guest8","CR_Table2","CR_Table3","CR_Table4","CR_Table5","CR_Table6","CR_Table7","CR_Table8","CR_TablePreview"}) do worlds[name]=this.serviceApi.world:Find(name,typeof(sg.WorldObject)) end
@@ -1979,39 +1977,6 @@ function this.OnStart()
     if this.serviceApi.characterUIService then nameplatePolicy=this.serviceApi.characterUIService.showLocalCharacterUI end
     if this.serviceApi.environmentService and this.serviceApi.environmentService.renderSetting then ambientPrevious=this.serviceApi.environmentService.renderSetting.ambientLight end
     startCloseup()
-    -- Options window (top-right gear). Tabs swap the three pages; listeners are released in OnDestroy.
-    do
-        local ui=this.serviceApi.uiService;local opt=this.Options;local hooks={}
-        local win=ui:Find("CR_OptionsWindow")
-        local pages={Sound=ui:Find("CR_OptPageSound"),Screen=ui:Find("CR_OptPageScreen"),Game=ui:Find("CR_OptPageGame")}
-        local tabs={Sound=ui:Find("CR_OptTabSound"),Screen=ui:Find("CR_OptTabScreen"),Game=ui:Find("CR_OptTabGame")}
-        local function part(name,kind) local ref=ui:Find(name);if not ref then return nil end;local found,c=ref:GetComponentByType(typeof(kind));if found then return c end end
-        local function hook(event,fn) if event then event:AddListener(fn);hooks[#hooks+1]={event,fn} end end
-        local function show(key)
-            for k,page in pairs(pages) do page:SetActive(k==key) end
-            -- The chosen tab sits a little higher, like a pulled card.
-            for k,tab in pairs(tabs) do tab.anchoredPosition=sg.Vector2.New(tab.anchoredPosition.x,k==key and 256 or 248) end
-        end
-        -- System nameplates draw above our canvas, so switch them off while the window is open and restore the prior policy on close.
-        local function nameplates(hide) local cu=this.serviceApi.characterUIService;if not cu then return end
-            if hide and opt.prevPlates==nil then opt.prevPlates=cu.enabled;cu.enabled=false elseif not hide and opt.prevPlates~=nil then cu.enabled=opt.prevPlates;opt.prevPlates=nil end end
-        opt.open=function(on) opt.isOpen=on==true;nameplates(opt.isOpen);if win then win:SetActive(opt.isOpen);if opt.isOpen then show("Sound") end end end
-        local gear,close=part("CR_OptionsButton",sg.UI.Button),part("CR_OptClose",sg.UI.Button)
-        if gear then hook(gear.onClick,function() if not panelOpen then opt.open(not opt.isOpen) end end) end
-        if close then hook(close.onClick,function() opt.open(false) end) end
-        for key in pairs(tabs) do local b=part("CR_OptTab"..key,sg.UI.Button);if b then hook(b.onClick,function() show(key) end) end end
-        local slider=part("CR_OptSfxSlider",sg.UI.Slider)
-        if slider then slider:SetValueWithoutNotify(opt.sfx);hook(slider.onValueChanged,function(v) opt.sfx=v end) end
-        local mute=part("CR_OptSfxMute",sg.UI.Toggle)
-        if mute then mute:SetIsOnWithoutNotify(opt.mute);hook(mute.onValueChanged,function(v) opt.mute=v end) end
-        local plate=part("CR_OptNameplate",sg.UI.Toggle)
-        if plate then plate:SetIsOnWithoutNotify(opt.nameplate);hook(plate.onValueChanged,function(v)
-            opt.nameplate=v;if not panelOpen and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=v end end) end
-        local hint=part("CR_OptHint",sg.UI.Toggle)
-        if hint then hint:SetIsOnWithoutNotify(opt.hint);hook(hint.onValueChanged,function(v) opt.hint=v;if not panelOpen then visible("CR_Hint",v) end end) end
-        opt.cleanup=function() for _,h in ipairs(hooks) do h[1]:RemoveListener(h[2]) end;hooks={};nameplates(false) end
-        opt.open(false)
-    end
     this.scriptObject:Log("[CRCAMP_UI] READY")
 end
 -- 17 3.4: at most two alert chips at the top centre, shown over open panels too. Each row is a
@@ -2299,7 +2264,6 @@ end
 function this.OnDestroy()
     stopCloseup()
     rimFx.clear()
-    if this.Options and this.Options.cleanup then this.Options.cleanup() end
     setPanelMode(false,false)
     if nameplatePolicy~=nil and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=nameplatePolicy end
     if ambientPrevious and this.serviceApi.environmentService then this.serviceApi.environmentService.renderSetting.ambientLight=ambientPrevious end

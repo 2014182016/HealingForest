@@ -1,6 +1,6 @@
 -- Main menu overlay shown when the client enters CampingRestaurant.
 -- Lua exposes no Scene/Game switch API, so the menu covers this Scene and "start" simply closes it.
--- Single/Coop both enter the current camp for now; Tutorial is intentionally inert; Exit asks the host to leave the Room.
+-- Single/Coop both enter the current camp for now; Exit asks the host to leave the Room.
 ---@class CRMainMenu: MetaTables
 ---@type CRMainMenu: MetaTables
 local this = __CREATOR__.new()
@@ -9,8 +9,6 @@ this.AutoStart = __EX_VARIABLE__.bool(true)
 this.Menu = __EX_VARIABLE__.uiEntity()
 this.Single = __EX_VARIABLE__.component.button()
 this.Coop = __EX_VARIABLE__.component.button()
-this.Settings = __EX_VARIABLE__.component.button()
-this.Tutorial = __EX_VARIABLE__.component.button()
 this.Exit = __EX_VARIABLE__.component.button()
 this.Gameplay = __EX_VARIABLE__.clientScript()
 
@@ -59,22 +57,11 @@ local function plates(hide)
     end
 end
 
--- The options window logic lives in CRGameplayClient (this.Options.open).
-local function gameplayOptions()
-    if this.Gameplay == nil then return nil end
-    local lua = this.Gameplay:GetLua()
-    return lua and lua.Options or nil
-end
-
 local function setOpen(open)
     menuOpen = open
     if this.Menu then this.Menu:SetActive(open) end
     plates(open)
     setMove(not open)
-    if not open then
-        local options = gameplayOptions()
-        if options and options.isOpen and options.open then options.open(false) end
-    end
 end
 
 local function startGame(mode)
@@ -86,15 +73,6 @@ end
 function this.OnStart()
     hook(this.Single, function() startGame("Single") end)
     hook(this.Coop, function() startGame("Coop") end)
-    hook(this.Settings, function()
-        local options = gameplayOptions()
-        if options and options.open then
-            options.open(true)
-        else
-            this.scriptObject:Log("[CR_MENU] OPTIONS_UNAVAILABLE")
-        end
-    end)
-    -- Tutorial: no listener on purpose (not implemented yet).
     hook(this.Exit, function()
         if exitRequested then return end
         local room = this.serviceApi.room

@@ -5,44 +5,10 @@ using UnityEngine;
 
 namespace HealingForest.Editor
 {
-    // Saves the Game view to output/screens/ during Test Play so it can be compared with the concept art.
-    // Captures run automatically 10 s and 20 s after entering Play (scene load and opening cue settle first).
+    // Manual only: saves the Game view to output/screens/ when the menu item is chosen.
+    // Never captures automatically (user request: no screenshots generated during Test Play).
     internal static class GameViewCapture
     {
-        private static readonly double[] Delays = { 10, 20 };
-        private static double enteredAt;
-        private static int next;
-
-        [InitializeOnLoadMethod]
-        private static void Initialize()
-        {
-            EditorApplication.playModeStateChanged -= OnStateChanged;
-            EditorApplication.playModeStateChanged += OnStateChanged;
-        }
-
-        private static void OnStateChanged(PlayModeStateChange state)
-        {
-            EditorApplication.update -= Tick;
-            if (state != PlayModeStateChange.EnteredPlayMode)
-                return;
-            enteredAt = EditorApplication.timeSinceStartup;
-            next = 0;
-            EditorApplication.update += Tick;
-        }
-
-        private static void Tick()
-        {
-            if (!EditorApplication.isPlaying || next >= Delays.Length)
-            {
-                EditorApplication.update -= Tick;
-                return;
-            }
-            if (EditorApplication.timeSinceStartup - enteredAt < Delays[next])
-                return;
-            next++;
-            Capture();
-        }
-
         [MenuItem("HealingForest/Capture Game View")]
         private static void Capture()
         {

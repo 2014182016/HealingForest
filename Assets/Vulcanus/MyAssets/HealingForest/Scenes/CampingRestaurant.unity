@@ -6128,7 +6128,7 @@ MonoBehaviour:
   m_Script: {fileID: -1246999773, guid: 6ccafe1d968dae14fb7a84d37d9fe1d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tableHash: 2042463121
+  tableHash: -535267223
   rootGameObjects:
   - {fileID: 1797001973}
   - {fileID: 1586906129}
@@ -51884,8 +51884,6 @@ MonoBehaviour:
     - rid: 1001
     - rid: 1002
     - rid: 1003
-    - rid: 1004
-    - rid: 1005
     - rid: 1006
     - rid: 1007
   _variableRouter:
@@ -51930,24 +51928,6 @@ MonoBehaviour:
         IsSync: 0
         FromScript: 0
         _value: {fileID: 1892330512}
-    - rid: 1004
-      type: {class: V_Button, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
-      data:
-        Scope: 1
-        IsSystemValue: 0
-        ValueKey: Settings
-        IsSync: 0
-        FromScript: 0
-        _value: {fileID: 1903453988}
-    - rid: 1005
-      type: {class: V_Button, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
-      data:
-        Scope: 1
-        IsSystemValue: 0
-        ValueKey: Tutorial
-        IsSync: 0
-        FromScript: 0
-        _value: {fileID: 729258981}
     - rid: 1006
       type: {class: V_Button, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
