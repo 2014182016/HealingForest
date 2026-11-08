@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1912232843959194199}
   - component: {fileID: 4426311562199115421}
   - component: {fileID: 4643943341015549465}
+  - component: {fileID: 592214477511025551}
   m_Layer: 0
   m_Name: Peach_tree
   m_TagString: Untagged
@@ -349,3 +350,20 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9202385067657510113, guid: 8d0eb710b6309624e836f99712ac156b, type: 3}
   m_PrefabInstance: {fileID: 7528166806652174805}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &592214477511025551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2769034935090710344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _uiType: 1
+  _parent: {fileID: 0}
+  _children: []
+  _networkMode: 0
+  _tags: []

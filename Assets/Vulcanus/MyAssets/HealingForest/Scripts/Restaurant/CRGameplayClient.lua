@@ -317,7 +317,8 @@ local function setPanelMode(open,working)
     -- Interaction opens only the UI. Never change the camera controller, priority,
     -- target, rotation or position here (including resume, finish and close).
     for _,n in ipairs({"CR_Use","CR_Save","CR_Reset","CR_Hud","CR_Edit"}) do visible(n,not open) end
-    visible("CR_Hint",not open)
+    -- Mobile HUD (user request 2026-11-08): no fixed hint line; the action button names the target.
+    visible("CR_Hint",false)
     if panelOpen==open then return end
     panelOpen=open;clearSpoon();pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+transitionGuard
     -- A shot change requested while the panel was open is applied once it closes (18 4.2).
@@ -1159,6 +1160,96 @@ local function project(name,x,y,z)
     local localPoint=this.Panel.rectTransform:ScreenToLocalPoint(sg.Vector2.New(at.x,at.y))
     ref.anchoredPosition=localPoint
 end
+-- World pins (user request 2026-11-08, mobile mockup 01; "텍스트는 제거하고 모두 그림으로", "화면 전체"): every interaction
+-- target on screen keeps an icon pin over it, whatever its distance - pictures only, no text, all the same size.
+-- Icon atlas cells: 1 fish, 2 herb, 3 clam, 4 grill, 5 prep, 6 kettle, 7 soup pot; pin atlas (fx.pinTexture, OnStart):
+-- 1 ingredient storage, 2 menu board, 3 guest table, 4 ingredient box. Runtime clones of CR_OrderBadge1. A filled
+-- box keeps its own ingredient badge instead; tables show once placed; the bonfire and emptied nodes get none.
+-- HUD on top (user request 2026-11-08 "HUD에 띄워져 있는 UI가 최상단"): pins (and the box badges) are children of
+-- JoyStickUI, the first child of AnchoredCanvas, so every later HUD element draws over them. JoyStickUI stretches over
+-- the whole canvas, so its centre is the canvas centre the projected positions are measured from.
+place.pinIcon={Fish={1},Herb={2},Clam={3},Grill={4},Prep={5},Kettle={6},Soup={7},Depot={1,true},Board={2,true},Table={3,true},Box={4,true}}
+function place.pinKind(key,st) return nodeKind(key) or ((type(key)=="string" and key:match("^Table")) and "Table") or (st and st.kind=="Box" and "Box") or key end
+function place.pinLayer() return joysticks[1] or (graphics.CR_OrderBadge1 and graphics.CR_OrderBadge1.parent) end
+place.pins={}
+function place.pinClone(source,parent)
+    local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(source);if c and parent then c:SetParent(parent,sg.Vector3.New(0,0,0)) end;return c end)
+    return made and copy or nil
+end
+function place.pin(key)
+    local pin=place.pins[key];if pin~=nil then return pin or nil end
+    place.pins[key]=false
+    local look=place.pinIcon[place.pinKind(key,state.stations[key])];local texture=look and (look[2] and fx.pinTexture or (not look[2] and fx.iconTexture))
+    if not texture then return nil end
+    local badge=graphics.CR_OrderBadge1;local layer=place.pinLayer()
+    local icon=badge and layer and place.pinClone(badge,layer)
+    if not icon then this.scriptObject:Log("[CR_PIN] icon clone failed "..tostring(key));return nil end
+    local name="CR_Pin_"..key;local found,raw=icon:GetComponentByType(typeof(sg.UI.RawImage))
+    -- raycastTarget is documented for Image only; on RawImage it is tried in pcall so pins never stop render().
+    if found and raw then raw.texture=texture;raw.color=sg.Color.New(1,1,1,1);pcall(function() raw.raycastTarget=false end) end
+    graphics[name]=icon;arts[name]=found and raw or nil;icon:SetActive(false);icon.sizeDelta=sg.Vector2.New(place.pinSize or 48,place.pinSize or 48)
+    pin={name=name,icon=icon,index=look[1]};place.pins[key]=pin;return pin
+end
+-- Pins only near the player (user request 2026-11-08 "raycasting을 없애고, 플레이어 반경으로 아이콘을 표시"): a target
+-- shows its pin while it is within pinRadius metres (ground distance, as nearest()) of the local character. Replaces
+-- the camera Linecast occlusion test. Not a local: the main chunk is at Lua's 200-local limit.
+place.pinRadius=10
+function place.pinVisible(st)
+    local p=this.serviceApi.playerService.localPlayer;local c=p and p.character
+    if not c then return false end
+    local at=c.position
+    return (at.x-st.x)^2+(at.z-st.z)^2<=place.pinRadius*place.pinRadius
+end
+function place.pinsDraw(open)
+    local hide=open or place.menuUp or modal=="Placement"
+    for key,st in pairs(state.stations) do
+        local node=nodeKind(key)
+        local kind=place.pinKind(key,st)
+        local want=not hide and st.kind~="Fire" and not (kind=="Box" and st.item) and not (kind=="Table" and not (state.metadata.layout or {})[key]) and not (node and (st.remaining or 0)<=0)
+        if want and not place.pinVisible(st) then want=false end
+        local pin=(want or place.pins[key]) and place.pin(key) or nil
+        if pin then
+            art(pin.name,want and pin.index or nil)
+            if want then project(pin.name,st.x,st.y+(place.pinHeight or 1.5),st.z) end
+        end
+    end
+end
+-- Outline on the nearest target (user request 2026-11-08: flat outline by screen pixels): a station's props use
+-- HealingForest/CR_Outlined_* shaders (the original ZammySmith/Lit, ZammySmith/SimpleLit or URP Lit passes via
+-- UsePass, plus a screen-space outline pass). The outline pass pushes back faces out by _OutlinePixels screen pixels,
+-- so the white rim has the same thickness at any distance or model scale; with 0 it draws nothing. Per-renderer
+-- material instances, so the shared assets never change. Stations whose props keep other materials show no outline.
+place.outlinePixels=3
+place.outlineSets={}
+-- A place field, not a local: the main chunk is at Lua's 200-local limit.
+function place.outlineWalk(obj,set,depth)
+    -- Material has no documented name; the outlined shaders' materials carry the CR_SCREEN_OUTLINE keyword.
+    local okMat,mat=pcall(function() local found,r=obj:GetComponentByType(typeof(sg.Renderer));local m=found and r and r.material;return m and m:IsKeywordEnabled("CR_SCREEN_OUTLINE") and m or nil end)
+    if okMat and mat then set[#set+1]={mat=mat} end
+    if depth>=4 then return end
+    local okKids,kids=pcall(function() return obj:GetChildren() end)
+    for _,child in ipairs(okKids and kids or {}) do local ok,c=child:CastByType(typeof(sg.WorldObject));if ok and c then place.outlineWalk(c,set,depth+1) end end
+end
+function place.outlineSet(key)
+    local set=place.outlineSets[key];if set then return set end
+    set={};place.outlineSets[key]=set
+    -- A movable piece searches its own Scene group; tables, the menu board and gather spots use place.outlineFind.
+    local g=place.groups and place.groups[key];local roots={}
+    if g and g.ref then roots[1]=g.ref elseif place.outlineFind then roots=place.outlineFind(key) or {} end
+    for _,ref in ipairs(roots) do place.outlineWalk(ref,set,0) end
+    this.scriptObject:Log("[CR_OUTLINE] "..tostring(key).." materials="..#set)
+    return set
+end
+-- The width is re-applied on every render while the same target stays near (user report 2026-11-08: no outline on
+-- the first approach, only on the next). The per-renderer material instance is created on that first approach and the
+-- value set in the same frame did not stick; setting it again each render (every 0.2 s) costs a few SetFloat calls.
+function place.outlineDraw(nearKey)
+    if place.outlineKey~=nearKey then
+        if place.outlineKey then for _,e in ipairs(place.outlineSet(place.outlineKey)) do e.mat:SetFloat("_OutlinePixels",0) end end
+        place.outlineKey=nearKey
+    end
+    if nearKey then for _,e in ipairs(place.outlineSet(nearKey)) do e.mat:SetFloat("_OutlinePixels",place.outlinePixels) end end
+end
 local function render()
     if not state then txt(this.Hud,"HEALINGFOREST\n"..notice);return end
     local m,p=state.metadata,player();if not p then return end
@@ -1172,7 +1263,9 @@ local function render()
     for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.customerState~="Exited" then orders[#orders+1]=(o.tableId=="Queue" and "입장 대기" or place.name(o.tableId)).." · "..recipes[o.recipeId]..(o.preferred and "(취향)" or "").." · "..(({Waiting="대기 중",Cooking="조리 중",Ready="서빙 가능",Served="식사·결제",Cancelled="주문 취소",Left="돌아감"})[o.kitchenStatus] or "주문 중")..(type(o.patienceLeft)=="number" and not o.rewarded and string.format(" · %d초",math.ceil(o.patienceLeft)) or "") end end
     local phase=({Day="낮 · 채집",Prepare="낮 · 메뉴 준비",Business="밤 · 영업",Closed="하루 정산"})[m.period]
     local save=({Saved="저장 완료",Restored="복원 완료",New="새 게임",Saving="저장 중",Unsaved="저장 대기",Unknown="저장 확인 필요",Error="저장 연결 오류"})[state.persistence and state.persistence.status] or "연결 중"
-    txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s   금고 %d G · 주머니 %d G\n가방  생선 %d · 조개 %d · 허브 %d   |   보관함 %d / %d / %d\n%s · %s",m.day,phase,m.coins,m.wallet or 0,p.bag.Fish,p.bag.Clam,p.bag.Herb,b.Fish,b.Clam,b.Herb,food and (foodName(food).." 운반 중") or (p.carry and (((cfg.items or {})[p.carry] or p.carry).." 들고 있음")) or "빈손",save))
+    -- Compact top-left status bar (mobile layout): day/phase/coins, then bag counts with the shared box in brackets.
+    local hand=food and foodName(food) or (p.carry and ((cfg.items or {})[p.carry] or p.carry))
+    txt(this.Hud,string.format("<b>%d일 · %s</b>   %d G%s\n<color=#3A8FD9>●</color>생선 %d(%d)  <color=#E39A3B>●</color>조개 %d(%d)  <color=#55A84A>●</color>허브 %d(%d)%s",m.day,phase,m.coins,(state.persistence and state.persistence.status=="Saved") and "" or ("  · "..save),p.bag.Fish,b.Fish,p.bag.Clam,b.Clam,p.bag.Herb,b.Herb,hand and ("  · "..hand) or ""))
     local action=near and (targetLabel(key) or "손님 식탁") or "가까이 이동"
     if near and key=="Board" then action=m.period=="Business" and "영업 마감" or (m.period=="Closed" and "정산 · 개선" or "오늘의 메뉴")
     elseif near and key:match("^Table") then action=m.period=="Business" and "이 손님에게 서빙" or "영업 전 · 손님 의자"
@@ -1184,7 +1277,8 @@ local function render()
     elseif near and key=="Soup" and stationFood("Soup") and stationFood("Soup").stage=="Soup" then action=stationFood("Soup").soup and stationFood("Soup").soup.phase=="Boil" and "거품 가라앉히기!" or "수프 솥 보기"
     elseif near and key=="Kettle" and stationFood("Kettle") and (stationFood("Kettle").portions or 0)>0 then action="차 따르기 · "..stationFood("Kettle").portions.."잔 남음"
     elseif near and key=="Kettle" and stationFood("Kettle") and stationFood("Kettle").stage=="Steep" then local phase=steepPhase(stationFood("Kettle"));action=phase=="Ready" and "거름망 건지기!" or (phase=="Late" and "차가 쓰게 우러나요!" or "차 우리는 중") end
-    txt(this.UseText,action);this.Use.interactable=near==true and not panelOpen and not p.taskId
+    -- CR_Use was removed (user request 2026-11-08): the native Btn_Action_Jump now sends Interaction. Optional here.
+    txt(this.UseText,action);if this.Use then this.Use.interactable=near==true and not panelOpen and not p.taskId end
     this.Alternate.interactable=f~=nil and p.harvest=="Fish";txt(this.AlternateText,"작살 찌르기")
     -- Save/Reset buttons are optional: a Scene without them (options window removed) must still render.
     local canSave=not p.taskId and not (state.persistence and state.persistence.status=="Saving")
@@ -1205,8 +1299,8 @@ local function render()
     if this.Shade then this.Shade.color=sg.Color.New(.14,.22,.22,modal=="Placement" and (place.live and .06 or .28) or .34) end
     if panelImage then panelImage.color=sg.Color.New(.96,.93,.82,(modal=="Placement" and place.live) and 0 or 1) end
     visible("CR_OrderList",m.period=="Business" and not open);txt(this.OrderListText,"<b>오늘의 주문</b>\n"..table.concat(orders,"\n"))
-    visible("CR_TargetBadge",near==true and not open)
-    if near and not open then local st=state.stations[key];project("CR_TargetBadge",st.x,st.y+2.3,st.z) end
+    -- The world pins (place.pinsDraw, below) mark every target and enlarge the nearest; the single target badge stays off.
+    visible("CR_TargetBadge",false)
     for i,k in ipairs({"Fish","Herb","Clam"}) do if graphics["CR_Mix"..k] then graphics["CR_Mix"..k].anchoredPosition=sg.Vector2.New((i-2)*220,modal=="Placement" and -166 or -110);graphics["CR_Mix"..k].sizeDelta=sg.Vector2.New(200,modal=="Placement" and 40 or 70) end end
     visible("CR_Alternate",f~=nil and p.harvest=="Fish")
     visible("CR_Discard",open and (w~=nil or stationFood(flowTarget)~=nil) and modal~="Discard")
@@ -1512,6 +1606,8 @@ local function render()
         -- An icon whose box is far up the screen would sit on the HUD plate: hide it there (HUD bottom edge is about y 244).
         if index then project("CR_BoxBadge"..i,st.x,st.y+1.7,st.z);local g=graphics["CR_BoxBadge"..i];if g and g.anchoredPosition.y>200 then g:SetActive(false) end end
     end
+    place.pinsDraw(open,near and key or nil)
+    place.outlineDraw((near and not open and not place.menuUp) and key or nil)
     if ambientPeriod~=m.period and this.serviceApi.environmentService then
         -- Period change: the ambient colour now blends over ambientBlend seconds (updateAmbient) instead of an instant swap.
         ambientPeriod=m.period;local target=m.period=="Business" and amb.night or amb.day
@@ -2157,6 +2253,11 @@ function this.OnStart()
     -- New outline icon atlas (user request 2026-11-08): CR_IconAtlas only lends its texture to the ingredient icons
     -- (box badges below, storage slots, menu cards); the guest order badges keep the old atlas.
     if this.IconAtlas then local found,raw=this.IconAtlas:GetComponentByType(typeof(sg.UI.RawImage));if found and raw then fx.iconTexture=raw.texture end;this.IconAtlas:SetActive(false) end
+    -- World-pin icons for stations without an ingredient/dish icon (user request 2026-11-08): UI/Icons/cr_pin_atlas.png
+    -- (4x2 like the icon atlas: 1 storage, 2 menu board, 3 guest table, 4 ingredient box) on a hidden, transparent RawImage
+    -- in AnchoredCanvas, found by its Scene name (no Expose slot: a new one did not reach the Inspector). Missing = no such pins.
+    do local holder=this.serviceApi.uiService:Find("CR_OrderBadge1(Clone)(Clone)");if holder then local found,raw=holder:GetComponentByType(typeof(sg.UI.RawImage));if found and raw then fx.pinTexture=raw.texture end;holder:SetActive(false) end end
+    this.scriptObject:Log("[CR_PIN] pinAtlas="..tostring(fx.pinTexture~=nil))
     -- Carried dish models (CR_FoodGrill/Prepared/Soup/Tea under CR_Camp), hidden until a dish is in hand.
     fx.foods={}
     for key,name in pairs({Grill="CR_FoodGrill",Prepared="CR_FoodPrepared",Soup="CR_FoodSoup",Tea="CR_FoodTea"}) do
@@ -2166,7 +2267,8 @@ function this.OnStart()
     -- Ingredient icons over filled boxes: clones of the order badge with the new icon atlas, one per box.
     for i=1,3 do
         local badge=graphics.CR_OrderBadge1
-        local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(badge);if c and badge.parent then c:SetParent(badge.parent,sg.Vector3.New(0,0,0)) end;return c end)
+        -- Under the pin layer (JoyStickUI) like the world pins, so the HUD draws over them.
+        local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(badge);local layer=place.pinLayer();if c and layer then c:SetParent(layer,sg.Vector3.New(0,0,0)) end;return c end)
         if not made or not copy then this.scriptObject:Log("[CR_BOX] badge clone failed "..i.." "..tostring(copy)) break end
         local found,raw=copy:GetComponentByType(typeof(sg.UI.RawImage));graphics["CR_BoxBadge"..i]=copy;arts["CR_BoxBadge"..i]=found and raw or nil;copy:SetActive(false)
         if found and raw and fx.iconTexture then raw.texture=fx.iconTexture end
@@ -2399,6 +2501,9 @@ function rimFx.add(obj)
     local found,renderer=obj:GetComponentByType(typeof(sg.Renderer))
     local mat=found and renderer and renderer.material
     if not mat then return false end
+    -- Outlined props (CR_Outlined_* shaders) get place.outlineDraw's screen outline instead of the gold rim.
+    local okToon,toon=pcall(function() return mat:IsKeywordEnabled("CR_SCREEN_OUTLINE") end)
+    if okToon and toon then return true end
     rimFx.mats[#rimFx.mats+1]={mat=mat,color=mat:GetColor("_RimColor"),power=mat:GetFloat("_RimPower")}
     mat:SetColor("_RimColor",sg.Color.New(1,.86,.4,1));mat:SetFloat("_RimPower",2)
     return true
@@ -2429,6 +2534,25 @@ function rimFx.update()
             end
         end
     end
+end
+-- Toon outline roots for targets outside place.groups (user request 2026-11-08, rollout after the grill): a guest table
+-- outlines its whole Scene group; the menu board and gather spots use the props rimFx lights (same names and radius).
+function place.outlineFind(key)
+    local st=state and state.stations[key];if not st then return {} end
+    if key=="Table" and worlds.Table then return {worlds.Table} end
+    local n=key:match("^Table(%d+)$");if n and worlds["CR_Table"..n] then return {worlds["CR_Table"..n]} end
+    local kind=nodeKind(key) or (key:match("^Table") and "Table") or key
+    local names=rimFx.names[kind];if not names then return {} end
+    rimFx.camp=rimFx.camp or this.serviceApi.world:Find("CR_Camp",typeof(sg.WorldObject))
+    if not rimFx.camp then return {} end
+    local r=rimFx.radius[kind] or 1.2;local roots={}
+    for _,name in ipairs(names) do
+        for _,e in ipairs(rimFx.camp:FindAll(name)) do
+            local ok,obj=e:CastByType(typeof(sg.WorldObject))
+            if ok and obj then local at=obj.position;if (at.x-st.x)^2+(at.z-st.z)^2<=r*r then roots[#roots+1]=obj end end
+        end
+    end
+    return roots
 end
 -- 1-C remainder: while foam waits for its circles the pot on the soup stove rattles (lid jumping) and the bubbling
 -- repeats, faster and louder as the window runs out. Local presentation; the server owns phase and timing.

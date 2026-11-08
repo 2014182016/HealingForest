@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6570217540953836464}
   - component: {fileID: 8992260477673865082}
   - component: {fileID: -917055044759760927}
+  - component: {fileID: 19715430689987336}
   m_Layer: 0
   m_Name: Rock_01
   m_TagString: Untagged
@@ -96,3 +97,20 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 544721496581875404, guid: 86197e9332695cf40823f69a2b708b8c, type: 3}
+--- !u!114 &19715430689987336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7478809041358511791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _uiType: 1
+  _parent: {fileID: 0}
+  _children: []
+  _networkMode: 0
+  _tags: []

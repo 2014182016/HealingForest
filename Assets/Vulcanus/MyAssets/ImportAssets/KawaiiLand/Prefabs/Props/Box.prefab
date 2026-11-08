@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4231638496771263887}
   - component: {fileID: 2115912833827584325}
   - component: {fileID: -6559133054347401486}
+  - component: {fileID: 20545882394582560}
   m_Layer: 0
   m_Name: Box
   m_TagString: Untagged
@@ -95,3 +96,20 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 0.57923335, y: 0.43811455, z: 0.57923347}
   m_Center: {x: 0, y: 0.21905728, z: 0.00000011920929}
+--- !u!114 &20545882394582560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458742584447342736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _uiType: 1
+  _parent: {fileID: 0}
+  _children: []
+  _networkMode: 0
+  _tags: []

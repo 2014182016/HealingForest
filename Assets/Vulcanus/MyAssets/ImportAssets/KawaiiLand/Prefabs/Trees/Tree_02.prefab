@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3622222601004663446}
   - component: {fileID: 1558332376719210076}
   - component: {fileID: -3249018694736181069}
+  - component: {fileID: 879958885286619021}
   m_Layer: 0
   m_Name: Tree_02
   m_TagString: Untagged
@@ -96,3 +97,20 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -3614366112759628667, guid: 31a303deb97ab5847a11ed842238c4f1, type: 3}
+--- !u!114 &879958885286619021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1054039651435222921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _uiType: 1
+  _parent: {fileID: 0}
+  _children: []
+  _networkMode: 0
+  _tags: []
