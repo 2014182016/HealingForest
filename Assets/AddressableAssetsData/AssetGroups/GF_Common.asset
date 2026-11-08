@@ -163,6 +163,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0767e549c4aa1d341b80f48c0b05834c
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flower_U.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 07738117c5562024aababe13888e697b
     m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Move_Fast.wav
     m_ReadOnly: 0
@@ -174,13 +179,13 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 08d2024533dafac4abfd8efd81c8431b
-    m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Shovel_Item_Swing.asset
+  - m_GUID: 08a60ac5ff9e0db4199c2ad3f3ef428b
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump_Moss_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 08d44db5287fc0c4e9466d82e71b7948
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Winter_Theme_U.png
+  - m_GUID: 08d2024533dafac4abfd8efd81c8431b
+    m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Shovel_Item_Swing.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -407,14 +412,14 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 17bec78cc3e4f0649a0691874466888a
-    m_Address: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
-      Clip/Characters/Human/Human_Male_Back_Hammer.anim
+  - m_GUID: 1797b7c25fd99a64aab09e590b35a900
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Penguin_Theme.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 18011e6932f2e9443b76773bc189c40e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_U.png
+  - m_GUID: 17bec78cc3e4f0649a0691874466888a
+    m_Address: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
+      Clip/Characters/Human/Human_Male_Back_Hammer.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -505,11 +510,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1c248acdc088fa74fab910e7ce45c2b2
     m_Address: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/ZoneBarrier_GF.shader
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1c621f534b5ca6e4aa92b1d4c0bdd738
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Table_Dining.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -770,11 +770,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 302d7fb8d5600e34889600e1a2acf19b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Table_Dining_Mask.tga
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 30b6586fb70459840833fdedb456c9c6
     m_Address: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Spawn.anim
@@ -800,6 +795,11 @@ MonoBehaviour:
   - m_GUID: 31fa4d55ef9679e42951d677bc8de88a
     m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
       Clip/P_Death_6.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 320ac69fd3746664bac0e01458b5cc8e
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stump_Moss.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1288,6 +1288,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4847f1c46bcb2504aaf778100b470ab5
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/TrashCan.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 487fcbe041600656414452b58acad063
     m_Address: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Fx_Direction.png
     m_ReadOnly: 0
@@ -1390,6 +1395,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c339a03db36cc44ba0ca2f5e85ecc0d
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flag_Pole_Mask.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4c6b47092edcb5143818bb3ee78de6a4
     m_Address: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/UVFlow.shader
     m_ReadOnly: 0
@@ -1469,6 +1479,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 525e3e02f216f2c409937d0bfc28e54c
     m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Texture/M_Face_NomalEyes.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5283492dd958eb24999d5bc016391408
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Penguin_Theme_U.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2653,6 +2668,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 906abfe51ff14f24a94253377a9619e2
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flower.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 909714a299e33694fac8f3e99f143d84
     m_Address: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Roll_Forward.anim
@@ -2733,11 +2753,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9602ec4b34bd48142b89be940d1f86ea
     m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/PenguinFigure_Default.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 96b041412092c16488eafb8b03e43d91
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Winter_Theme.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2842,6 +2857,11 @@ MonoBehaviour:
   - m_GUID: 9c31159088a0caa4e904c8453294f7a4
     m_Address: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Block_Spear_Loop.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c38358aa4d64d54b833fabe776207b3
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Long.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3089,6 +3109,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ab686bfaaa2bbeb4a97c91f26affe5b0
     m_Address: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_BasicBlue.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ab860b4c75d3f7a4c8e8310d886ff101
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flag_Pole.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3343,6 +3368,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b901f2580d1df9b40b3049d1387fbcc6
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Rock_Long_Mask.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b96cc095fed53394faf071041d59bbd0
     m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/Snd_Penguin_Bat_Item_Hit.asset
     m_ReadOnly: 0
@@ -3428,11 +3458,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: beaba8c0a9891904d99346813196b3ae
     m_Address: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Texture/M_Hair_Twoblock_Soft.png
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: bf1d5e8bcb2ea51418506f04c11961e2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4043,6 +4068,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dddea1f63c1bc4b49bd822f65efecee7
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Cylinder.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dde9df5c52420a44288ab280e192c76b
     m_Address: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/UI_Additive.shader
     m_ReadOnly: 0
@@ -4204,6 +4234,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e63b439819915d8469fdc53ac4b0221a
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Slope.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e66ac4e7de4191e42ad102e5a02e5c9d
     m_Address: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/Vulcanus_Step_Distort_Transparent_Master.shader
     m_ReadOnly: 0
@@ -4212,6 +4247,11 @@ MonoBehaviour:
   - m_GUID: e673550578987e440877ccf1fa3be659
     m_Address: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Crouch_Idle.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e68b99465131aa44daf3c1d986e2229e
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Ground_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4678,8 +4718,8 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: fd8d126654b413449b56ee770c42db1b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_Mask.tga
+  - m_GUID: fda80e909b2d84344ae770f8b29df538
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/TrashCan_U.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

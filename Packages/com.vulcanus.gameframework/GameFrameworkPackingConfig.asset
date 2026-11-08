@@ -87,7 +87,11 @@ MonoBehaviour:
     - {fileID: 3077977307296931040, guid: 5f2644a31f92486ba2f84ac9dacedacd, type: 3}
     - {fileID: 7622278022742391217, guid: 23bd058cea744f51b95ceab0d25f42c5, type: 3}
     - {fileID: 919132149155446097, guid: 418d6829952aa3b4e974aa66612bfc37, type: 3}
+    - {fileID: 2841507990176207593, guid: 065a6b29b936b364093b648ff82f42d5, type: 3}
     - {fileID: 9215317688435586280, guid: e7006868fc074647a258c1618ca5af94, type: 3}
+    - {fileID: 1517568765085005546, guid: c1b20a1166418d34b95594c79f749ac7, type: 3}
+    - {fileID: 4883342468764033152, guid: 957a2e77876bc224e8d03b15dfe522ec, type: 3}
+    - {fileID: 6504545155036981860, guid: 484e05d9c2bd9c547ac26bed7df0a024, type: 3}
     - {fileID: 9154448640030867135, guid: 47aa0a86475cc8b4c8319b861e96b9c7, type: 3}
     - {fileID: 223617237468941783, guid: 6498f119a5aed584681d8926420fb129, type: 3}
     - {fileID: 5636290657551917559, guid: 4b392ecd5f0d46e6ba45b4c04144035c, type: 3}
@@ -105,7 +109,10 @@ MonoBehaviour:
     - {fileID: 342671000473167650, guid: 2258fb7961dd4d9eaf5d37f5c9d69c94, type: 3}
     - {fileID: 8844037479416988816, guid: 361e76eae4f740ef8c77e7eca91ad771, type: 3}
     - {fileID: 5651406172325234281, guid: e616cd2e22ec4aba9e1a6e8d3b4b3d2b, type: 3}
+    - {fileID: 8446213259537198696, guid: d011527133fd01644b8154340a980652, type: 3}
     - {fileID: 7622278022742391217, guid: 47ed765a44b4436e8b1bab1d43043bdf, type: 3}
+    - {fileID: 6105613729014303849, guid: 38c64418b2734b24aa991479154d530e, type: 3}
+    - {fileID: 5369509738523905097, guid: 2d6c778795ba3194ea5adb7c104827d1, type: 3}
     - {fileID: 4247799758127183355, guid: d88b508d8c614756ad387d598d76879b, type: 3}
     - {fileID: 815598130255539422, guid: 119f66f88a014245bc5744d214188726, type: 3}
     - {fileID: 7072508829518530659, guid: b8ee929707424c11a3d12a02cd1ba409, type: 3}
@@ -256,6 +263,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Run_Bomb.anim
     localId: -1
+  - guid: 046f4903dbae3f44ea352c69a38a932f
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Icons/cr_icon_atlas.png
+    localId: -1
   - guid: 049cc6250d628394dbd304cf5f3b0064
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -311,6 +322,11 @@ MonoBehaviour:
   - guid: 060123d0a7a715546a542c62d9d138fb
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Inventory/InventoryQuickSlotUIScipt.lua
+    localId: -1
+  - guid: 065a6b29b936b364093b648ff82f42d5
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Kitchen
+      Cookware/CuttingBoard_1_A.prefab
     localId: -1
   - guid: 065ef5da3a3f9a44992d9b2ef78f4b45
     asset: {fileID: 0}
@@ -395,14 +411,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Models/Plants/Flower_01.fbx
     localId: -1
-  - guid: 095e5106b689494ba1bf998460d45fdd
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_HeatFill.png
-    localId: -1
-  - guid: 095e5106b689494ba1bf998460d45fdd
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_HeatFill.png
-    localId: 21300000
   - guid: 098628c9829b7fd479a20934901ad5a1
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -578,6 +586,11 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/protobuf/text_format.lua
     localId: -1
+  - guid: 11ff4dd71a3803a4caadfb1353ae6dac
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Food/Steak_Ready.fbx
+    localId: -1
   - guid: 1231975d3fb5f1b4995c9112ea3537f4
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/jit/dis_ppc.lua
@@ -675,14 +688,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/FBX/Pipe_Thin.fbx
     localId: -1
-  - guid: 162f18b3be3f412089e1e71d3befeb38
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Alternate.png
-    localId: -1
-  - guid: 162f18b3be3f412089e1e71d3befeb38
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Alternate.png
-    localId: 21300000
   - guid: 16601ded08c073b498166eb2a098420f
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_vo_Jump_03.wav
@@ -691,14 +696,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Models/Fruits/Peach.fbx
     localId: -1
-  - guid: 16a359b115b44cdaa1baf30893e808e4
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_ActionNotice.png
-    localId: -1
-  - guid: 16a359b115b44cdaa1baf30893e808e4
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_ActionNotice.png
-    localId: 21300000
   - guid: 1782c26c13c793c4d8d566717f2ffd96
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -759,6 +756,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Materials/Tex/Seamless_Displacement_01.png
     localId: -1
+  - guid: 191455784d133eb49a4280fc18e1e7d9
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_HeatTrack.png
+    localId: -1
+  - guid: 191455784d133eb49a4280fc18e1e7d9
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_HeatTrack.png
+    localId: 21300000
   - guid: 1943777ad368cbb4d83e584d78e2554d
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -870,6 +875,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBomb.lua
     localId: -1
+  - guid: 1ec1aaa0de5b2404b89579b18d7348cc
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Alternate.png
+    localId: -1
+  - guid: 1ec1aaa0de5b2404b89579b18d7348cc
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Alternate.png
+    localId: 21300000
   - guid: 1f002a1dc2b460549a015d454fce3666
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRestaurantState.lua
@@ -890,14 +903,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/Object_HDR_add.shadergraph
     localId: -1
-  - guid: 201df18363c64f1ca06053e0e33161e8
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_ProfilePanel.png
-    localId: -1
-  - guid: 201df18363c64f1ca06053e0e33161e8
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_ProfilePanel.png
-    localId: 21300000
   - guid: 203ab3b4bd461d92940113aa2939f9f1
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Base_Cir_Gra_01.png
@@ -1047,14 +1052,6 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Jump_Hammer.anim
     localId: -1
-  - guid: 25422566309a47ff9e470b13153898ad
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Hud.png
-    localId: -1
-  - guid: 25422566309a47ff9e470b13153898ad
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Hud.png
-    localId: 21300000
   - guid: 25fb42e47bafd5d4caf1152a18726027
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -1143,14 +1140,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/BoardDisplay/Board_Display.mat
     localId: -1
-  - guid: 2983064302d1469a8a907ac703699553
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Cancel.png
-    localId: -1
-  - guid: 2983064302d1469a8a907ac703699553
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Cancel.png
-    localId: 21300000
   - guid: 299ba2a71147bdc488688aec5fa4e6ec
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -1209,6 +1198,11 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Wait.anim
+    localId: -1
+  - guid: 2d6c778795ba3194ea5adb7c104827d1
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Kitchen
+      Cookware/CoffyCup_plate_A.prefab
     localId: -1
   - guid: 2d79f3860f2a6a8a9bcd7f0986f88cb5
     asset: {fileID: 0}
@@ -1277,6 +1271,11 @@ MonoBehaviour:
   - guid: 2ff0e5a90e28c0946a5148589f71ac9f
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/SilhouetteMask_GF.shader
+    localId: -1
+  - guid: 3000f84803ef93046a9edfc7b544be68
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Kitchen Cookware/CoffeCup_A.fbx
     localId: -1
   - guid: 300a50de0199e3442acc7a93dab94e68
     asset: {fileID: 0}
@@ -1496,6 +1495,10 @@ MonoBehaviour:
   - guid: 3877b0e9863392a4987c7ab794475a17
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Vo_Dash_S_06.wav
+    localId: -1
+  - guid: 38c64418b2734b24aa991479154d530e
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Food/Egg_Half_A.prefab
     localId: -1
   - guid: 38d553dac9a25c84c9c7d74608783a1b
     asset: {fileID: 0}
@@ -1754,6 +1757,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Core/SessionRecovery.lua
     localId: -1
+  - guid: 40263cbca7592f641adfe1af3d6d5b45
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Hint.png
+    localId: -1
+  - guid: 40263cbca7592f641adfe1af3d6d5b45
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Hint.png
+    localId: 21300000
   - guid: 402e7f5a29db3d14499c0d2b522722b4
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Models/Tiles/Cliff_corner_inside.fbx
@@ -1839,14 +1850,6 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Volume/Lens_Flare
       2.mat
     localId: -1
-  - guid: 4396123d116b4c1381436caaf6eb123c
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Discard.png
-    localId: -1
-  - guid: 4396123d116b4c1381436caaf6eb123c
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Discard.png
-    localId: 21300000
   - guid: 439f0e9888774b50a96e8667135b85bb
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Rock/Rock_Round.mat
@@ -1939,6 +1942,14 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Fishing_Jump_Landing.anim
     localId: -1
+  - guid: 4618e48c14c9bb1469d5a05083c3925e
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_FlowPrimary.png
+    localId: -1
+  - guid: 4618e48c14c9bb1469d5a05083c3925e
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_FlowPrimary.png
+    localId: 21300000
   - guid: 4696cd3032dd550418186fafbec24122
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -1987,6 +1998,10 @@ MonoBehaviour:
   - guid: 4847f1c46bcb2504aaf778100b470ab5
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/TrashCan.png
+    localId: -1
+  - guid: 484e05d9c2bd9c547ac26bed7df0a024
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Food/Fish_1_Sliced_1.prefab
     localId: -1
   - guid: 487f172a9d0047d4b40c2b636eab12db
     asset: {fileID: 0}
@@ -2140,6 +2155,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Stump.fbx/Stump.fbx
     localId: -1
+  - guid: 4db5f515f4ecec84bae932f160c10604
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Edit.png
+    localId: -1
+  - guid: 4db5f515f4ecec84bae932f160c10604
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Edit.png
+    localId: 21300000
   - guid: 4df6e3671aafc8e4d82fee6a2cf5948e
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/misc/strict.lua
@@ -2212,6 +2235,11 @@ MonoBehaviour:
   - guid: 50130fae647d7a544be390074aaebf45
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_White_Alpha_02.mat
+    localId: -1
+  - guid: 50383f702504301468b6a036258c713f
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Food/Fish_1_Sliced_1.fbx
     localId: -1
   - guid: 5040eeedfb5e1bf4b8a5294bba19ca0b
     asset: {fileID: 0}
@@ -2492,6 +2520,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/TargetIntelService.lua
     localId: -1
+  - guid: 5b5362b23f40c124299c0728274f3368
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cozy GUI Pack/Buttons/Square/SquareButton1_white.png
+    localId: -1
+  - guid: 5b5362b23f40c124299c0728274f3368
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cozy GUI Pack/Buttons/Square/SquareButton1_white.png
+    localId: 21300000
   - guid: 5b7235b0332d82e4d94b99dd58bc72e5
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRFoundationTests.lua
@@ -2617,6 +2653,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Shader/URP/URPUnlitCastShadow.shader
     localId: -1
+  - guid: 5dbe2557c2e48b842893ebac90f82626
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_HeatFill.png
+    localId: -1
+  - guid: 5dbe2557c2e48b842893ebac90f82626
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_HeatFill.png
+    localId: 21300000
   - guid: 5dea1b4011cb52a4aa832f01e9e3092d
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Work/HarvestBasket.obj
@@ -2697,6 +2741,14 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Fishing_Fail.anim
     localId: -1
+  - guid: 618cf1e00e059ac418ccc932066e6ee4
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_OrderList.png
+    localId: -1
+  - guid: 618cf1e00e059ac418ccc932066e6ee4
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_OrderList.png
+    localId: 21300000
   - guid: 61dc1ccada3b85b42a9fa8d637d2ef08
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Animation/Animation
@@ -2846,6 +2898,11 @@ MonoBehaviour:
   - guid: 66c27cf60c3d3002fdd1f4b56e3dfaf6
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/InteractPromptUI.lua
+    localId: -1
+  - guid: 66cc66451e3db3244814ae2ae733a31e
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Food/Egg_Half_A.fbx
     localId: -1
   - guid: 66fb7b6e64c892d47a001bad254ba3cc
     asset: {fileID: 0}
@@ -3180,6 +3237,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/FoodMissionRule.lua
     localId: -1
+  - guid: 720b3f11be02f0746aacce630db5b7b3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Use.png
+    localId: -1
+  - guid: 720b3f11be02f0746aacce630db5b7b3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Use.png
+    localId: 21300000
   - guid: 720f3c91e268460f9d16b546798d741d
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Gameplay/ZoneTrigger.lua
@@ -3946,6 +4011,14 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Fishing_Casting.anim
     localId: -1
+  - guid: 915b7e82c8048474bb212789cc1f3572
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_ReloadProfile.png
+    localId: -1
+  - guid: 915b7e82c8048474bb212789cc1f3572
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_ReloadProfile.png
+    localId: 21300000
   - guid: 918be30fcfd74a3b89ac0d209cf27a7a
     asset: {fileID: 0}
     path: Packages/com.vulcanus.gameframework/Runtime/0_Framework/Lua/Core/lua/VRect.lua
@@ -3966,14 +4039,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_PetBanner_01_02_DarkRed.mat
     localId: -1
-  - guid: 92a7d8ff4289455e86310049c6eda1b1
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_FlowPrimary.png
-    localId: -1
-  - guid: 92a7d8ff4289455e86310049c6eda1b1
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_FlowPrimary.png
-    localId: 21300000
   - guid: 93476962347969940818ca1d762224c8
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Prefabs/Vegetable plants/Corn_Plant_03.prefab
@@ -4029,17 +4094,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Presentation/FeedbackPresenter.lua
     localId: -1
-  - guid: 95621bcf3d354f4081870f9619ea6947
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_OrderList.png
-    localId: -1
-  - guid: 95621bcf3d354f4081870f9619ea6947
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_OrderList.png
-    localId: 21300000
   - guid: 956c67933247801449e11c054b9a585b
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/MobileUXData.lua
+    localId: -1
+  - guid: 957a2e77876bc224e8d03b15dfe522ec
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Kitchen
+      Cookware/Plate_1_A.prefab
     localId: -1
   - guid: 959397c7eb0897540b4cc36aa1586329
     asset: {fileID: 0}
@@ -4405,6 +4467,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Plane.lua
     localId: -1
+  - guid: a3b7324c5b50ad04696b444f3eff67d3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Panel.png
+    localId: -1
+  - guid: a3b7324c5b50ad04696b444f3eff67d3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Panel.png
+    localId: 21300000
   - guid: a405dd07f0f230340987d8ab6be3dbe1
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/PerformanceProfile.lua
@@ -4671,14 +4741,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemShovelServer.lua
     localId: -1
-  - guid: ae40f49a69c4497e973e7ceb9dc54df1
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Hint.png
-    localId: -1
-  - guid: ae40f49a69c4497e973e7ceb9dc54df1
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Hint.png
-    localId: 21300000
   - guid: ae6b141720c449e459a1cf6ab87e3c2c
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/ScriptableObject/SFX_Penguin_Emotion_Jump.asset
@@ -4891,6 +4953,14 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Text_FinalStage.anim
     localId: -1
+  - guid: b6af961a8459c8b4ba114474235b8a2f
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_ActionNotice.png
+    localId: -1
+  - guid: b6af961a8459c8b4ba114474235b8a2f
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_ActionNotice.png
+    localId: 21300000
   - guid: b7197171e77b440aa7a1b119c689805b
     asset: {fileID: 0}
     path: Packages/com.vulcanus.gameframework/Runtime/0_Framework/Lua/Legacy/expose_variable_vobject.lua
@@ -5039,14 +5109,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Textures/Wood_01.png
     localId: -1
-  - guid: bbff2054395d41d3beb9b173d5f4db7e
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_ReloadProfile.png
-    localId: -1
-  - guid: bbff2054395d41d3beb9b173d5f4db7e
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_ReloadProfile.png
-    localId: 21300000
   - guid: bc4d94a4585d36d48a84c28f9cdb0c87
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/FlyUpClient.lua
@@ -5195,6 +5257,11 @@ MonoBehaviour:
   - guid: c111622b911145440be2d3002f2eb51c
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Prefab/SystemCharacterUI.prefab
+    localId: -1
+  - guid: c1b20a1166418d34b95594c79f749ac7
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Kitchen
+      Cookware/CoffeCup_A.prefab
     localId: -1
   - guid: c1cd05c99a927674db1b53758bd91e02
     asset: {fileID: 0}
@@ -5474,13 +5541,13 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Prefabs/Plants/Grass_04.prefab
     localId: -1
-  - guid: cb981552d3ce409bb7ff209f63a4ed8f
+  - guid: cb9163e5095701f4fa8b8aa6a00a8205
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_FlowSecondary.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_FlowSecondary.png
     localId: -1
-  - guid: cb981552d3ce409bb7ff209f63a4ed8f
+  - guid: cb9163e5095701f4fa8b8aa6a00a8205
     asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_FlowSecondary.png
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_FlowSecondary.png
     localId: 21300000
   - guid: cbada07f19fdc954ba9956b5ce1110e5
     asset: {fileID: 0}
@@ -5582,6 +5649,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Template/ItemBlockServer.lua
     localId: -1
+  - guid: ced1ae2d06c28fe41bf72149f8f049f3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Hud.png
+    localId: -1
+  - guid: ced1ae2d06c28fe41bf72149f8f049f3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Hud.png
+    localId: 21300000
   - guid: cf22e884fbf9ed64cbe65f6028d9c7de
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Models/Rocks/Rock_04.fbx
@@ -5597,6 +5672,10 @@ MonoBehaviour:
   - guid: d0013d0b8047490bab9e9aea0405cd5a
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Tree_Birch.mat
+    localId: -1
+  - guid: d011527133fd01644b8154340a980652
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/Prefabs/Food/Steak_Ready.prefab
     localId: -1
   - guid: d03874d8b64c71b40b7137de5a534c42
     asset: {fileID: 0}
@@ -5735,6 +5814,11 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Textures/Emotions/T_Chibi_Emo_01.png
     localId: -1
+  - guid: d5d062fdb7841604c94bf8f81c57fc02
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/ImportAssets/Cooking  Kitchen  Restaurant/Arts/3d
+      Models/Kitchen Cookware/CoffyCup_plate_A.fbx
+    localId: -1
   - guid: d5f4e3ba517eaed4183c95be1d494fd1
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/KawaiiLand/Prefabs/Tiles/Tile_road_end.prefab
@@ -5825,14 +5909,6 @@ MonoBehaviour:
   - guid: d98abbd8fcf09f74c8f56e511cd10ae1
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/DropdownArrow.png
-    localId: 21300000
-  - guid: d9ce6a9c4ad54257aed3b871730f545c
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Use.png
-    localId: -1
-  - guid: d9ce6a9c4ad54257aed3b871730f545c
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_Use.png
     localId: 21300000
   - guid: da3b43bc15416bc478493fb5873f418e
     asset: {fileID: 0}
@@ -6343,14 +6419,6 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRCommandGuard.lua
     localId: -1
-  - guid: ec6a22444e2e418980fc8d83ad556d67
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_modal_panel.png
-    localId: -1
-  - guid: ec6a22444e2e418980fc8d83ad556d67
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Common/hf_modal_panel.png
-    localId: 21300000
   - guid: ec827698db241f58b644a503b61eccb9
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/UI_Key_Keyboard.png
@@ -6469,6 +6537,14 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Strafe_Right.anim
     localId: -1
+  - guid: f025bd7174361a14987ffec6e74c2a41
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_ProfilePanel.png
+    localId: -1
+  - guid: f025bd7174361a14987ffec6e74c2a41
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_ProfilePanel.png
+    localId: 21300000
   - guid: f03afb3bc2f0bc07b0d1a80399a72b74
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Script/JoyStick.lua
@@ -6590,6 +6666,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Materials/Tex/Smoke001.png
     localId: -1
+  - guid: f37d0581407d56d4c8b62cb5733ced73
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Discard.png
+    localId: -1
+  - guid: f37d0581407d56d4c8b62cb5733ced73
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Discard.png
+    localId: 21300000
   - guid: f39f31d70a9a8f14eaee83cbeee1d8e1
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRRecipeCatalog.lua
@@ -6753,6 +6837,14 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Stump.png
     localId: -1
+  - guid: fa630003f9677bd47b48607f8aa6c1c9
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Cancel.png
+    localId: -1
+  - guid: fa630003f9677bd47b48607f8aa6c1c9
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Cozy/Fit_CR_Cancel.png
+    localId: 21300000
   - guid: fa8bb2104fa0cd24cb9f6ace2892c79b
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRProfileRepository.lua
@@ -6823,14 +6915,6 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Hit.anim
     localId: -1
-  - guid: fbf732d4cd5c401c8f5bb5f1c79a543b
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_HeatTrack.png
-    localId: -1
-  - guid: fbf732d4cd5c401c8f5bb5f1c79a543b
-    asset: {fileID: 0}
-    path: Assets/Vulcanus/MyAssets/HealingForest/UI/Pastel/Fit/Fit_CR_HeatTrack.png
-    localId: 21300000
   - guid: fc8b5a3dc4fbe3c47927d7c5c74b0c19
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/ScreenTransition_GF.shader

@@ -55,23 +55,25 @@ function this.Create()
         likeWeights={6,3,1},
         entrySeconds=.4,walkSeconds=2,eatSeconds=3,exitSeconds=2,
         -- Movable furniture besides tables (user request 2026-11-06): cooking stations, the delivery counter,
-        -- the bonfire and ingredient boxes take one hall cell each. A key is movable in a session only when
-        -- the Scene has its group object (server: d.Layout.movable). Each ingredient box holds one kind.
-        movable={"Prep","Grill","Soup","Kettle","Depot","Fire","Box1","Box2","Box3"},boxes={"Box1","Box2","Box3"},
+        -- the bonfire take one hall cell each. A key is movable in a session only when the Scene has its
+        -- group object (server: d.Layout.movable). Ingredient boxes are retired (user request 2026-11-08):
+        -- every ingredient is stored at the Depot and carried to the stations one at a time.
+        movable={"Prep","Grill","Soup","Kettle","Depot","Fire"},boxes={},
         pourRate=.6,pourMax=1.5,
         -- Wild nodes regrow one ingredient per respawnSeconds, day or night, up to their share [hypothesis].
         -- GDD V4 0.7 E2: each node regrows at most respawnDailyPerPlayer x headcount per day [hypothesis].
         respawnSeconds=60,respawnDailyPerPlayer=2,
         -- Cells no table may use also come from the Scene (CR_Layout/CR_TableBlock boxes, station anchors).
-        -- 17 5.1/5.2 herb tea (the quick menu, day-2 unlock): one herb steeps into two cups at the kettle.
+        -- User request 2026-11-08: every dish uses one of each ingredient it needs and makes one serving
+        -- (soup: one clam, one bowl; tea: one herb, one cup). The station is where its ingredients are loaded.
         recipes={HerbGrilledFish={name="허브 생선구이",needs={Fish=1,Herb=1},yield=1,price=40,station="Prep"},
-            ClamSoup={name="조개 수프",needs={Clam=3},yield=3,price=28,station="Soup"},
-            HerbTea={name="허브차",needs={Herb=1},yield=2,price=12,station="Kettle",unlockDay=2}},
+            ClamSoup={name="조개 수프",needs={Clam=1},yield=1,price=28,station="Soup"},
+            HerbTea={name="허브차",needs={Herb=1},yield=1,price=12,station="Kettle",unlockDay=2}},
         -- Guests queue over the registered dishes in this order (guest 1 takes the first, guest 2 the next...).
         menuOrder={"HerbGrilledFish","ClamSoup","HerbTea"},
         -- 17 5.2 tea steep (seconds, [hypothesis]): the colour band is bandMin..bandMax. Lifting the strainer
         -- earlier fades the score to 0 over fadeEarly, later (bitter) over fadeLate. minTap ignores the first tap.
-        tea={cups=2,bandMin=5.5,bandMax=6.5,fadeEarly=1.5,fadeLate=2.5,minTap=1},
+        tea={cups=1,bandMin=5.5,bandMax=6.5,fadeEarly=1.5,fadeLate=2.5,minTap=1},
         -- GDD V4 10.3/10.4 participation reward paid to the personal wallet at the closed summary:
         -- min(cap, base + rate x restaurant sales), only with one serving and minEvents valid events
         -- (ingredient deposits, finished cooking processes, successful servings). Values are [hypothesis].
@@ -212,6 +214,13 @@ function this.Create()
     end
     -- GDD V4 0.7 E2: a node regrows at most respawnDailyPerPlayer x headcount ingredients per day.
     function api.RegrowCap(headcount) return api.Config.respawnDailyPerPlayer*math.max(1,headcount or 1) end
+    -- Random spawn (user request 2026-11-08): index of a free candidate spot (1..count, not in taken), chosen by the
+    -- deterministic roll for (day, salt) so a replayed day picks the same spots; nil when every spot is taken.
+    function api.PickSpot(count,taken,day,salt)
+        local free={};for i=1,math.floor(count or 0) do if not (taken or {})[i] then free[#free+1]=i end end
+        if #free==0 then return nil end
+        return free[math.min(#free,math.floor(api.Roll(day or 1,salt or 0)*#free)+1)]
+    end
     -- Deterministic roll in [0,1) for (day, guest index): the same day always replays the same orders.
     function api.Roll(day,index)
         local x=(math.floor(day)*7919+math.floor(index)*104729+12345)%2147483647

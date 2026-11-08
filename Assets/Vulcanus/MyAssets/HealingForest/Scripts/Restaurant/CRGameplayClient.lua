@@ -58,6 +58,9 @@ this.SfxSlice=__EX_VARIABLE__.worldEntity()
 this.SfxPick=__EX_VARIABLE__.worldEntity()
 -- Night sky (user request 2026-11-05): DemoNight's skybox Material (KawaiiLand CloudNight) during Business; the day keeps the scene's own sky.
 this.NightSky=__EX_VARIABLE__.asset.material()
+-- New outline icon atlas (user request 2026-11-08): a hidden RawImage (CR_IconAtlas) holding UI/Icons/cr_icon_atlas.png.
+-- Only its texture is used, by the ingredient icons (storage slots, menu cards, box badges); order badges keep theirs.
+this.IconAtlas=__EX_VARIABLE__.uiEntity()
 -- Soup pot in the world (rattles while foam waits) and each wild node's home transform / empty look.
 local potFx,nodeLook={},{}
 local modal,flowTarget,lastWorkId,resultId,discardReturn,harvestGateReason
@@ -186,11 +189,18 @@ reasons.TABLE_LIMIT="테이블을 더 늘릴 수 없어요"
 reasons.NOT_ENOUGH_COINS="식당 금고의 돈이 부족해요"
 -- Edit view and ingredient boxes (user request 2026-11-06).
 reasons.BUSINESS_OPEN="영업 중에는 배치를 바꿀 수 없어요"
-reasons.USE_BOX="재료는 재료 상자에 담아요"
-reasons.BOX_OTHER_ITEM="이 상자에는 다른 재료가 들어 있어요 · 한 상자에 한 종류"
+-- Carrying ingredients (user request 2026-11-08): one at a time from the Depot to the station that needs it.
+reasons.MATERIALS_MISSING="재료가 부족해요 · 보관함에서 하나씩 들고 와 조리대에 넣어 주세요"
+reasons.HANDS_BUSY="손에 든 것을 먼저 내려놓으세요"
+reasons.CLOSED_PERIOD="정산 중에는 재료를 옮길 수 없어요"
+reasons.STATION_BUSY="조리 중인 조리대에는 재료를 넣을 수 없어요"
+reasons.WRONG_INGREDIENT="이 조리대에는 필요 없는 재료예요"
+reasons.INGREDIENT_LOADED="이 재료는 이미 넣었어요"
+reasons.NOTHING_LOADED="돌려받을 재료가 없어요"
+reasons.BAG_EMPTY="가방에 넣을 재료가 없어요"
 reasons.UNKNOWN_TABLE="옮길 수 없는 대상이에요"
 -- Zones (user request 2026-11-06): cooking pieces only in the cooking zone, tables and the bonfire only in the hall.
-reasons.KITCHEN_ONLY="조리대·재료 상자는 조리 구역(주황 칸)에만 놓을 수 있어요"
+reasons.KITCHEN_ONLY="조리대·보관함은 조리 구역(주황 칸)에만 놓을 수 있어요"
 reasons.HALL_ONLY="의자·모닥불은 홀(밝은 칸)에만 놓을 수 있어요"
 labels.Fire="모닥불"
 -- Chairs (user request 2026-11-06): the placed piece is a chair for one guest; keys stay "Table", "Table2"...
@@ -357,7 +367,8 @@ local function combination()
     end
 end
 local function select(key)
-    if modal=="Inventory" then local p=player();mix[key]=(mix[key]+1)%(math.max(p.bag[key],state.metadata.bin[key])+1)
+    -- Depot (user request 2026-11-08): an ingredient button picks one of that ingredient up.
+    if modal=="Inventory" then send("TakeIngredient","Depot",{item=key});modal=nil
     elseif modal=="Box" then
         -- One kind per box: only the kind already inside (any kind for an empty box), one kind at a time.
         local p=player();local st=state.stations[flowTarget] or {}
@@ -373,7 +384,7 @@ local function select(key)
         -- 17 5.4 improvement counter: tables go to the placement map, a menu board slot is bought here.
         if key=="Fish" then modal="Placement";place.index=0;place.reset()
         elseif key=="Herb" then send("BuyMenuSlot") end
-    else mix[key]=(mix[key]+1)%(key=="Clam" and 4 or 2) end
+    else mix[key]=(mix[key]+1)%2 end
 end
 function this.SelectFish() select("Fish") end
 function this.SelectHerb() select("Herb") end
@@ -392,11 +403,17 @@ function this.UseNearest()
         if state.metadata.period=="Closed" then modal="Summary";return end
         if state.metadata.period~="Business" then modal="Menu";mix={Fish=0,Herb=0,Clam=0};return end
     elseif state.stations[key].kind=="Box" then modal="Box";mix={Fish=0,Herb=0,Clam=0};return
-    elseif key=="Depot" then modal=(heldFood(p) or stationFood("Depot") or place.boxes()) and "Counter" or "Inventory";mix={Fish=0,Herb=0,Clam=0};return
+    elseif key=="Depot" then
+        -- A carried ingredient goes straight back into the Depot (user request 2026-11-08).
+        if p.carry then send("Use","Depot");return end
+        modal=(heldFood(p) or stationFood("Depot")) and "Counter" or "Inventory";mix={Fish=0,Herb=0,Clam=0};return
     elseif key=="Prep" or key=="Soup" or key=="Kettle" then
-        if state.metadata.period=="Business" then
-            local w=stationFood(key)
-            if not w then modal="Materials";return end
+        -- A carried ingredient is loaded onto the station; an empty station shows what it still needs (any time
+        -- but the closed summary, so stations can be filled before opening).
+        if p.carry then send("Use",key);return end
+        local w=stationFood(key)
+        if not w and state.metadata.period~="Closed" then modal="Materials";return end
+        if w and state.metadata.period=="Business" then
             if w.stage=="Prepared" then modal="Prepared";return end
             if w.stage=="SoupReady" or w.stage=="TeaReady" then modal="Ready";return end
         end
@@ -441,7 +458,9 @@ function this.FlowConfirm()
     dirty=true
     local p=player();local w=p.workId and state.items[p.workId] or stationFood(flowTarget)
     if modal=="Menu" then if combination() then send("RegisterMenu","Board",{ingredients=mix}) end
-    elseif modal=="Inventory" or modal=="Box" then transfer("Deposit")
+    -- DepositBag only stores the bag; Use Depot would pick up a dish parked on the counter first.
+    elseif modal=="Inventory" then pendingFlow=send("DepositBag","Depot")
+    elseif modal=="Box" then transfer("Deposit")
     elseif modal=="Materials" then send("StartCooking",flowTarget)
     elseif modal=="Prepared" then pendingFlow=send("Use","Prep")
     elseif modal=="Counter" then pendingFlow=send("Use","Depot")
@@ -463,7 +482,8 @@ function this.FlowOther()
     dirty=true
     if modal=="Menu" then send("Use","Board");modal=nil
     elseif modal=="HarvestGate" then harvestGateReason=nil;send("Use",flowTarget)
-    elseif modal=="Inventory" then transfer("Withdraw")
+    elseif modal=="Inventory" then modal=nil
+    elseif modal=="Materials" then if #((state.stations[flowTarget] or {}).loadOrder or {})>0 then send("UnloadIngredient",flowTarget) else modal=nil end
     elseif modal=="Box" then if (state.stations[flowTarget] or {}).item then transfer("Withdraw") else modal=nil end
     elseif modal=="Counter" then if place.boxes() then modal=nil else modal="Inventory";mix={Fish=0,Herb=0,Clam=0} end
     elseif modal=="Grill" then
@@ -555,6 +575,8 @@ function this.OnPointer(action,edge,position,pid)
     local area=workArea
     local width=w and w.stage=="Soup" and 420 or area.width
     local x,y=(point.x+width/2)/width,(point.y-area.bottom)/area.height
+    if modal=="Inventory" then place.invPointer(kind,point,p);return end
+    if modal=="Menu" and place.cardsPointer(kind,point) then return end
     if modal=="Placement" then
         -- Edit view (user request 2026-11-08): a press on a piece picks it up, a press on a cell puts the piece in
         -- hand there (place.tap); a drag only moves the piece in hand over the board.
@@ -803,6 +825,199 @@ end
 function place.key() return place.list()[place.index] end
 function place.single(key) return key~=nil and key:match("^Table%d*$")==nil end
 function place.boxes() for _,st in pairs(state.stations) do if st.kind=="Box" then return true end end;return false end
+-- Storage window (user request 2026-11-08): the Depot bin and the bag as two rows of slots in the panel.
+-- Drag a slot onto the other row to move that whole stack (bag room permitting); tap a Depot slot to carry one.
+-- Slots are runtime clones: CR_Cell (slot plate), CR_OrderBadge1 (icon atlas 1 fish, 2 herb, 3 clam), CR_Hint (text).
+place.inv={rows={},labels={},order={"Fish","Herb","Clam"},icon={Fish=1,Herb=2,Clam=3},slotX={-240,0,240},rowY={Bin=70,Bag=-120},w=170,h=150}
+function place.invClone(source)
+    local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(source);if c then c:SetParent(this.Panel,sg.Vector3.New(0,0,0)) end;return c end)
+    return made and copy or nil
+end
+function place.invText()
+    local c=graphics.CR_Hint and place.invClone(graphics.CR_Hint);if not c then return nil end
+    local okRaw,raw=c:GetComponentByType(typeof(sg.UI.RawImage));if okRaw and raw then raw.color=sg.Color.New(1,1,1,0) end
+    local child=c:GetChild(0);local okText,label=false,nil
+    if child then okText,label=child:GetComponentByType(typeof(sg.TextMeshProUGUI)) end
+    return {ref=c,label=okText and label or nil}
+end
+function place.invBuild()
+    local v=place.inv;if v.built or v.failed then return v.built==true end
+    local cell=place.tiles[1] and place.tiles[1].ref;local badge=graphics.CR_OrderBadge1
+    if not cell or not badge or not graphics.CR_Hint or not this.Panel then v.failed=true;this.scriptObject:Log("[CR_INV] slot templates missing");return false end
+    for _,row in ipairs({"Bin","Bag"}) do
+        v.rows[row]={}
+        for _,item in ipairs(v.order) do
+            local bg,icon,count=place.invClone(cell),place.invClone(badge),place.invText()
+            if not bg or not icon or not count then v.failed=true;this.scriptObject:Log("[CR_INV] slot clone failed");return false end
+            local _,bgRaw=bg:GetComponentByType(typeof(sg.UI.RawImage));local _,iconRaw=icon:GetComponentByType(typeof(sg.UI.RawImage))
+            if iconRaw and fx.iconTexture then iconRaw.texture=fx.iconTexture end
+            v.rows[row][item]={bg=bg,bgRaw=bgRaw,icon=icon,iconRaw=iconRaw,count=count}
+        end
+        v.labels[row]=place.invText()
+    end
+    v.ghost=place.invClone(badge);if v.ghost then local _,raw=v.ghost:GetComponentByType(typeof(sg.UI.RawImage));v.ghostRaw=raw;if raw and fx.iconTexture then raw.texture=fx.iconTexture end end
+    v.built=true;this.scriptObject:Log("[CR_INV] slots ready text="..tostring(v.labels.Bin and v.labels.Bin.label~=nil))
+    return true
+end
+local function invIcon(raw,item,alpha) if raw then local k=place.inv.icon[item]-1;raw.uvRect=sg.Rect.New((k%4)/4,k<4 and .5 or 0,.25,.5);raw.color=sg.Color.New(1,1,1,alpha) end end
+function place.invDraw(open,bin,bag)
+    local v=place.inv
+    if not open then
+        if v.built then
+            for _,slots in pairs(v.rows) do for _,s in pairs(slots) do s.bg:SetActive(false);s.icon:SetActive(false);s.count.ref:SetActive(false) end end
+            for _,l in pairs(v.labels) do l.ref:SetActive(false) end
+            if v.ghost then v.ghost:SetActive(false) end
+        end
+        v.drag=nil;return
+    end
+    if not place.invBuild() then return end
+    local names=(state.config or {}).items or {}
+    for row,slots in pairs(v.rows) do
+        local stock=row=="Bin" and bin or bag;local y=v.rowY[row]
+        for i,item in ipairs(v.order) do
+            local s=slots[item];local n=stock[item] or 0;local x=v.slotX[i]
+            local held=v.drag~=nil and v.drag.row==row and v.drag.item==item
+            s.bg:SetActive(true);s.bg.anchoredPosition=sg.Vector2.New(x,y);s.bg.sizeDelta=sg.Vector2.New(v.w,v.h)
+            if s.bgRaw then local c=row=="Bin" and {.84,.7,.5} or {.72,.86,.66};s.bgRaw.color=sg.Color.New(c[1],c[2],c[3],held and .5 or .95) end
+            s.icon:SetActive(n>0);s.icon.anchoredPosition=sg.Vector2.New(x,y+20);s.icon.sizeDelta=sg.Vector2.New(88,88);invIcon(s.iconRaw,item,held and .35 or 1)
+            -- The text template (CR_Hint) keeps its bottom anchor inside the panel: lift it by half the panel height.
+            s.count.ref:SetActive(true);s.count.ref.anchoredPosition=sg.Vector2.New(x,y-52+this.Panel.sizeDelta.y/2);s.count.ref.sizeDelta=sg.Vector2.New(v.w,40)
+            if s.count.label then txt(s.count.label,(names[item] or item).." "..math.floor(n+.5)) end
+        end
+        local l=v.labels[row]
+        if l then l.ref:SetActive(true);l.ref.anchoredPosition=sg.Vector2.New(-430,y+this.Panel.sizeDelta.y/2);l.ref.sizeDelta=sg.Vector2.New(140,60);if l.label then txt(l.label,row=="Bin" and "보관함" or "가방") end end
+    end
+    local d=v.drag
+    if v.ghost then
+        v.ghost:SetActive(d~=nil and d.moved==true)
+        if d and d.moved then v.ghost.anchoredPosition=sg.Vector2.New(d.x,d.y);v.ghost.sizeDelta=sg.Vector2.New(110,110);invIcon(v.ghostRaw,d.item,.9) end
+    end
+end
+-- Press on a slot with stock starts a drag; a release on the other row moves the stack, a release without moving on a
+-- Depot slot carries one of that ingredient (TakeIngredient) and closes the window.
+function place.invPointer(kind,point,p)
+    local v=place.inv;if not v.built or not p then return end
+    if kind=="Press" then
+        v.drag=nil
+        for row,y in pairs(v.rowY) do for i,item in ipairs(v.order) do
+            local stock=row=="Bin" and state.metadata.bin or p.bag
+            if math.abs(point.x-v.slotX[i])<=v.w/2 and math.abs(point.y-y)<=v.h/2 and (stock[item] or 0)>0 then v.drag={row=row,item=item,x=point.x,y=point.y,sx=point.x,sy=point.y} end
+        end end
+    elseif v.drag then
+        local d=v.drag;d.x,d.y=point.x,point.y
+        if math.abs(point.x-d.sx)+math.abs(point.y-d.sy)>24 then d.moved=true end
+        if kind=="Release" then
+            v.drag=nil
+            local target;for row,y in pairs(v.rowY) do if math.abs(point.y-y)<=v.h/2+30 and math.abs(point.x)<=430 then target=row end end
+            if not d.moved then
+                if d.row=="Bin" then send("TakeIngredient","Depot",{item=d.item});if not p.carry and not heldFood(p) then modal=nil end end
+            elseif target and target~=d.row then
+                local n=d.row=="Bin" and (state.metadata.bin[d.item] or 0) or (p.bag[d.item] or 0)
+                if d.row=="Bin" then n=math.min(n,((state.config or {}).bagCapacity or 12)-(p.bag.Fish+p.bag.Herb+p.bag.Clam)) end
+                if n>0 then send("Transfer","Depot",{item=d.item,quantity=n,direction=d.row=="Bin" and "Withdraw" or "Deposit"})
+                else actionReason=reasons.BAG_FULL;noticeUntil=elapsed+3 end
+            end
+        end
+    end
+    dirty=true
+end
+-- Menu board cards (user request 2026-11-08, reference: daily menu cards): one card per dish with its picture, the
+-- ingredients one serving needs (outline icons) and how many the Depot holds. Tapping a card registers that dish.
+-- Runtime clones like the storage slots: CR_Cell (card plate), CR_OrderBadge1 (icon), CR_Hint (text).
+place.cards={list={},ids={},w=260,h=270,y=-20,gap=290,dish={HerbGrilledFish=4,ClamSoup=8,HerbTea=6},icon={Fish=1,Herb=2,Clam=3}}
+function place.cardIcon(raw,index,alpha) if raw then local k=index-1;raw.uvRect=sg.Rect.New((k%4)/4,k<4 and .5 or 0,.25,.5);raw.color=sg.Color.New(1,1,1,alpha) end end
+function place.cardsBuild()
+    local v=place.cards;if v.built or v.failed then return v.built==true end
+    local cell=place.tiles[1] and place.tiles[1].ref;local badge=graphics.CR_OrderBadge1
+    if not cell or not badge or not graphics.CR_Hint or not this.Panel then v.failed=true;this.scriptObject:Log("[CR_MENU] card templates missing");return false end
+    for i=1,3 do
+        local c={bg=place.invClone(cell),dish=place.invClone(badge),name=place.invText(),note=place.invText(),parts={}}
+        for j=1,2 do c.parts[j]={icon=place.invClone(badge),count=place.invText()} end
+        local ok=c.bg and c.dish and c.name and c.note
+        for _,part in ipairs(c.parts) do ok=ok and part.icon and part.count end
+        if not ok then v.failed=true;this.scriptObject:Log("[CR_MENU] card clone failed");return false end
+        local _,bgRaw=c.bg:GetComponentByType(typeof(sg.UI.RawImage));c.bgRaw=bgRaw
+        local _,dishRaw=c.dish:GetComponentByType(typeof(sg.UI.RawImage));c.dishRaw=dishRaw
+        if dishRaw and fx.iconTexture then dishRaw.texture=fx.iconTexture end
+        for _,part in ipairs(c.parts) do local _,raw=part.icon:GetComponentByType(typeof(sg.UI.RawImage));part.raw=raw;if raw and fx.iconTexture then raw.texture=fx.iconTexture end end
+        v.list[i]=c
+    end
+    v.built=true;this.scriptObject:Log("[CR_MENU] cards ready atlas="..tostring(fx.iconTexture~=nil))
+    return true
+end
+function place.cardsDraw(open)
+    local v=place.cards
+    if not open then
+        if v.built then for _,c in ipairs(v.list) do c.bg:SetActive(false);c.dish:SetActive(false);c.name.ref:SetActive(false);c.note.ref:SetActive(false);for _,part in ipairs(c.parts) do part.icon:SetActive(false);part.count.ref:SetActive(false) end end end
+        return
+    end
+    if not state or not place.cardsBuild() then return end
+    local cfg=state.config or {};local m=state.metadata;local bin=m.bin or {}
+    -- Text clones keep CR_Hint's bottom anchor inside the panel: lift them by half the panel height.
+    local lift=this.Panel.sizeDelta.y/2
+    for i,c in ipairs(v.list) do
+        local id2=(cfg.menuOrder or {})[i];local r=id2 and (cfg.recipes or {})[id2] or nil
+        v.ids[i]=r and id2 or nil
+        c.bg:SetActive(r~=nil);c.dish:SetActive(r~=nil);c.name.ref:SetActive(r~=nil);c.note.ref:SetActive(r~=nil)
+        local parts={};for _,k in ipairs({"Fish","Herb","Clam"}) do if r and (r.needs or {})[k] then parts[#parts+1]=k end end
+        if r then
+            local x,y=(i-2)*v.gap,v.y
+            local locked=(r.unlockDay or 1)>(m.day or 1);local reg=m.registered and m.registered[id2]
+            local can=nil;for k,n in pairs(r.needs or {}) do local each=math.floor((bin[k] or 0)/n);can=can and math.min(can,each) or each end
+            c.bg.anchoredPosition=sg.Vector2.New(x,y);c.bg.sizeDelta=sg.Vector2.New(v.w,v.h)
+            if c.bgRaw then local col=reg and {.72,.86,.66} or (locked and {.72,.7,.66} or {.98,.9,.74});c.bgRaw.color=sg.Color.New(col[1],col[2],col[3],.97) end
+            c.dish.anchoredPosition=sg.Vector2.New(x,y+42);c.dish.sizeDelta=sg.Vector2.New(136,136);place.cardIcon(c.dishRaw,v.dish[id2] or 4,locked and .45 or 1)
+            c.name.ref.anchoredPosition=sg.Vector2.New(x,y+v.h/2-24+lift);c.name.ref.sizeDelta=sg.Vector2.New(v.w,36);txt(c.name.label,"<b>"..(recipes[id2] or r.name or id2).."</b>")
+            c.note.ref.anchoredPosition=sg.Vector2.New(x,y-v.h/2+18+lift);c.note.ref.sizeDelta=sg.Vector2.New(v.w,32)
+            txt(c.note.label,locked and ((r.unlockDay or 2).."일차부터") or (reg and "등록됨" or ((can or 0)>0 and ("눌러서 등록 · "..can.."인분") or "재료 부족")))
+        end
+        for j,part in ipairs(c.parts) do
+            local k=parts[j];part.icon:SetActive(k~=nil);part.count.ref:SetActive(k~=nil)
+            if k then
+                local px,py=(i-2)*v.gap+(j-(#parts+1)/2)*96,v.y-52
+                part.icon.anchoredPosition=sg.Vector2.New(px,py);part.icon.sizeDelta=sg.Vector2.New(78,78);place.cardIcon(part.raw,v.icon[k],1)
+                part.count.ref.anchoredPosition=sg.Vector2.New(px,py-40+lift);part.count.ref.sizeDelta=sg.Vector2.New(90,30)
+                local have,need=math.floor((bin[k] or 0)+.5),math.floor(r.needs[k]+.5)
+                txt(part.count.label,have>=need and (have.." / "..need) or ("<color=#c0392b>"..have.." / "..need.."</color>"))
+            end
+        end
+    end
+end
+-- A release on a card registers that dish (mix = its needs); the server keeps every check (slots, unlock, stock).
+function place.cardsPointer(kind,point)
+    local v=place.cards;if kind~="Release" or not v.built or not state then return false end
+    for i,id2 in pairs(v.ids) do
+        if math.abs(point.x-(i-2)*v.gap)<=v.w/2 and math.abs(point.y-v.y)<=v.h/2 then
+            local r=((state.config or {}).recipes or {})[id2]
+            if r and not (state.metadata.registered or {})[id2] then
+                for k in pairs(mix) do mix[k]=(r.needs or {})[k] or 0 end
+                send("RegisterMenu","Board",{ingredients={Fish=mix.Fish,Herb=mix.Herb,Clam=mix.Clam}})
+            end
+            dirty=true;return true
+        end
+    end
+    return false
+end
+-- Carried dish as a 3D model (user request 2026-11-08): CR_FoodGrill/Prepared/Soup/Tea under CR_Camp (fx.foods), held in
+-- front of the character. The old single plate (FoodVisual) is only the fallback when a model is missing.
+function fx.showFood(food,bob)
+    local key=food and (food.stage=="Prepared" and "Prepared" or (food.recipeId=="ClamSoup" and "Soup" or (food.recipeId=="HerbTea" and "Tea" or "Grill"))) or nil
+    local models=fx.foods or {}
+    for k,ref in pairs(models) do ref:SetActive(k==key) end
+    local ref=key and (models[key] or this.FoodVisual) or nil
+    if this.FoodVisual then this.FoodVisual:SetActive(key~=nil and models[key]==nil) end
+    local lp=this.serviceApi.playerService.localPlayer;local c=lp and lp.character
+    if ref and c then local at,f=c.position,c.forward;ref:SetTransform(sg.Vector3.New(at.x+f.x*.7,at.y+1.35+(bob or 0),at.z+f.z*.7),c.rotation) end
+end
+-- Fish nodes swim at the surface of their spot: a slow sway and a small hop now and then (presentation only).
+function fx.nodeBob()
+    for key,f in pairs(fx.fishAt or {}) do
+        local phase=key=="Fish2" and 2.1 or 0
+        local hop=math.max(0,math.sin(elapsed*1.5+phase))^3
+        local a=(f.ry+math.sin(elapsed*.9+phase)*30)*math.pi/360
+        f.ref:SetTransform(sg.Vector3.New(f.x,f.y+hop*.45,f.z),sg.Quaternion.New(0,math.sin(a),0,math.cos(a)))
+    end
+end
 function place.name(key)
     if not place.single(key) then return "의자 "..(key=="Table" and "1" or (key:gsub("Table",""))) end
     local n=key:match("^Box(%d+)$");return n and ("재료 상자 "..n) or labels[key] or key
@@ -957,10 +1172,12 @@ local function render()
     for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.customerState~="Exited" then orders[#orders+1]=(o.tableId=="Queue" and "입장 대기" or place.name(o.tableId)).." · "..recipes[o.recipeId]..(o.preferred and "(취향)" or "").." · "..(({Waiting="대기 중",Cooking="조리 중",Ready="서빙 가능",Served="식사·결제",Cancelled="주문 취소",Left="돌아감"})[o.kitchenStatus] or "주문 중")..(type(o.patienceLeft)=="number" and not o.rewarded and string.format(" · %d초",math.ceil(o.patienceLeft)) or "") end end
     local phase=({Day="낮 · 채집",Prepare="낮 · 메뉴 준비",Business="밤 · 영업",Closed="하루 정산"})[m.period]
     local save=({Saved="저장 완료",Restored="복원 완료",New="새 게임",Saving="저장 중",Unsaved="저장 대기",Unknown="저장 확인 필요",Error="저장 연결 오류"})[state.persistence and state.persistence.status] or "연결 중"
-    txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s   금고 %d G · 주머니 %d G\n가방  생선 %d · 조개 %d · 허브 %d   |   보관함 %d / %d / %d\n%s · %s",m.day,phase,m.coins,m.wallet or 0,p.bag.Fish,p.bag.Clam,p.bag.Herb,b.Fish,b.Clam,b.Herb,food and (foodName(food).." 운반 중") or "빈손",save))
+    txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s   금고 %d G · 주머니 %d G\n가방  생선 %d · 조개 %d · 허브 %d   |   보관함 %d / %d / %d\n%s · %s",m.day,phase,m.coins,m.wallet or 0,p.bag.Fish,p.bag.Clam,p.bag.Herb,b.Fish,b.Clam,b.Herb,food and (foodName(food).." 운반 중") or (p.carry and (((cfg.items or {})[p.carry] or p.carry).." 들고 있음")) or "빈손",save))
     local action=near and (targetLabel(key) or "손님 식탁") or "가까이 이동"
     if near and key=="Board" then action=m.period=="Business" and "영업 마감" or (m.period=="Closed" and "정산 · 개선" or "오늘의 메뉴")
     elseif near and key:match("^Table") then action=m.period=="Business" and "이 손님에게 서빙" or "영업 전 · 손님 의자"
+    elseif near and key=="Depot" and p.carry then action=((cfg.items or {})[p.carry] or p.carry).." 되돌리기"
+    elseif near and (key=="Prep" or key=="Soup" or key=="Kettle") and p.carry then action=((cfg.items or {})[p.carry] or p.carry).." 넣기"
     elseif near and key=="Depot" and food then action="음식 잠시 내려놓기"
     elseif near and key=="Depot" and stationFood("Depot") then action="보관한 음식 집기"
     elseif near and key=="Soup" and stationFood("Soup") and (stationFood("Soup").portions or 0)>0 then action="수프 뜨기 · "..stationFood("Soup").portions.."그릇 남음"
@@ -998,7 +1215,8 @@ local function render()
     for _,n in ipairs({"CR_FarmFish","CR_Shadow2","CR_Shadow3","CR_FarmSand","CR_FarmClam","CR_FarmBasket","CR_PointerMark","CR_StirRing","CR_Ladle","CR_PlateZone","CR_PlateFish","CR_PlateHerb","CR_PreviewGood","CR_PreviewBad","CR_PathZone"}) do visible(n,false) end
     for i=1,6 do visible("CR_Dirt"..i,false);if i<=4 then visible("CR_Leaf"..i,false) end;if i<=3 then visible("CR_Bowl"..i,false) end end
     art("CR_FoodArt",nil);art("CR_OrderArt",nil);visible("CR_MenuFishArt",false);visible("CR_MenuSoupArt",false)
-    for _,k in ipairs({"Fish","Herb","Clam"}) do visible("CR_Mix"..k,modal=="Menu" or modal=="Inventory" or modal=="Box" or modal=="Placement" or modal=="Upgrade");this["Mix"..k].interactable=true end
+    -- The menu board uses its dish cards (place.cardsDraw) instead of the ingredient mix buttons.
+    for _,k in ipairs({"Fish","Herb","Clam"}) do visible("CR_Mix"..k,modal=="Box" or modal=="Placement" or modal=="Upgrade");this["Mix"..k].interactable=true end
     -- Top view for table placement: CR_PlaceCamera goes live while the placement view is open and back to sleep
     -- after it. settle keeps render() running every frame while the camera cut lands, so the tiles follow the floor.
     if place.top then
@@ -1071,9 +1289,8 @@ local function render()
             -- Forecast: guests order by taste, so the board shows how many guests may come and what they like best.
             local guestsToday,tastes=place.forecast();local tasteText={}
             for _,id2 in ipairs(cfg.menuOrder or {}) do if tastes[id2] then tasteText[#tasteText+1]=(names[id2] or id2).." "..tastes[id2].."명" end end
-            txt(this.PanelText,string.format("<b>오늘의 메뉴 준비</b> · 메뉴판 %d / %d칸 · 손님 최대 %d명(취향: %s)\n생선 1 + 허브 1 → 구이 %d개 · 조개 3 → 수프 %d인분 · 허브 1 → 차 %d잔\n재료 버튼으로 조합 후 등록하세요%s\n등록: %s",count,slots,guestsToday,table.concat(tasteText," · "),math.min(b.Fish,b.Herb),math.floor(b.Clam/3)*3,b.Herb*2,(m.day or 1)<2 and " · 허브차는 2일차부터" or "",table.concat(listed," · ")))
-            txt(this.MixFishText,"생선 "..mix.Fish);txt(this.MixHerbText,"허브 "..mix.Herb);txt(this.MixClamText,"조개 "..mix.Clam)
-            txt(this.FlowPrimaryText,"메뉴 등록");this.FlowPrimary.interactable=r~=nil and not reg[r];txt(this.FlowSecondaryText,"밤 영업 시작");this.FlowSecondary.interactable=count>0
+            txt(this.PanelText,string.format("<b>오늘의 메뉴</b> · 메뉴판 %d / %d칸 · 손님 최대 %d명(취향: %s)\n카드를 눌러 메뉴에 올려요 · 재료 숫자 = 보관함 / 1인분",count,slots,guestsToday,table.concat(tasteText," · ")))
+            visible("CR_FlowPrimary",false);txt(this.FlowSecondaryText,"밤 영업 시작");this.FlowSecondary.interactable=count>0
         elseif modal=="Box" then
             -- Ingredient box (2026-11-06): one kind per box; the amount buttons pick how many to put in or take out.
             local st=state.stations[flowTarget] or {};local names=cfg.items or {}
@@ -1082,20 +1299,25 @@ local function render()
             for _,k in ipairs({"Fish","Herb","Clam"}) do this["Mix"..k].interactable=not st.item or st.item==k end
             txt(this.FlowPrimaryText,"상자에 담기");txt(this.FlowSecondaryText,st.item and "상자에서 꺼내기" or "닫기")
         elseif modal=="Inventory" then
-            txt(this.PanelText,string.format("<b>가방 ↔ 식당 보관함</b>\n가방: 생선 %d · 허브 %d · 조개 %d\n보관함: 생선 %d · 허브 %d · 조개 %d\n버튼으로 이동할 수량을 선택하세요",p.bag.Fish,p.bag.Herb,p.bag.Clam,b.Fish,b.Herb,b.Clam))
-            txt(this.MixFishText,"생선 "..mix.Fish);txt(this.MixHerbText,"허브 "..mix.Herb);txt(this.MixClamText,"조개 "..mix.Clam);txt(this.FlowPrimaryText,"선택 수량 입고");txt(this.FlowSecondaryText,"선택 수량 꺼내기")
+            -- Depot (user request 2026-11-08): two rows of slots (place.invDraw); drag between the Depot and the bag,
+            -- tap a Depot slot to carry one ingredient to a station; the main button stores the whole bag.
+            txt(this.PanelText,"<b>식당 보관함</b>\n재료를 끌어 보관함과 가방 사이로 옮겨요 · 보관함 재료를 누르면 하나를 손에 들어요")
+            txt(this.FlowPrimaryText,"가방 재료 모두 넣기");this.FlowPrimary.interactable=p.bag.Fish+p.bag.Herb+p.bag.Clam>0
         elseif modal=="Materials" then
             local recipe=flowTarget=="Prep" and "HerbGrilledFish" or (flowTarget=="Kettle" and "HerbTea" or "ClamSoup")
             local def=(cfg.recipes or {})[recipe] or {needs={},yield=1};local needs=def.needs or {}
-            local stock={};for k in pairs(cfg.items) do stock[k]=b[k]+(m.reserved[k] or 0) end
+            -- Ingredients are carried here one at a time (user request 2026-11-08); cooking uses what is loaded.
+            local stock=(state.stations[flowTarget] or {}).loaded or {}
             local missing,parts=0,{}
-            for _,k in ipairs({"Fish","Clam","Herb"}) do local n=needs[k];if n then missing=missing+math.max(0,n-stock[k]);parts[#parts+1]=(cfg.items[k] or k).." "..n.." / 보유 "..stock[k] end end
+            for _,k in ipairs({"Fish","Clam","Herb"}) do local n=needs[k];if n then missing=missing+math.max(0,n-(stock[k] or 0));parts[#parts+1]=(cfg.items[k] or k).." "..(stock[k] or 0).." / "..n end end
             local hasOrder=false;for _,oid in ipairs(m.orderIds) do local o=state.orders[oid];if o.recipeId==recipe and not o.workId and (o.state=="Active" or o.state=="Queued") then hasOrder=true end end
-            local blocked=food and "HANDS_BUSY" or (not m.registered[recipe] and "MENU_DISABLED") or (not hasOrder and "NO_UNASSIGNED_ORDER") or (missing>0 and "MATERIALS_MISSING")
-            local guidance=blocked and reasons[blocked] or "조리 시작 시 재료를 한 번만 사용합니다"
-            if food then guidance="손에 든 "..foodName(food).."를 서빙하거나 보관함에 내려놓으세요" end
-            txt(this.PanelText,"<b>"..recipes[recipe].." · 조리 준비</b>\n"..table.concat(parts," · ")..((def.yield or 1)>1 and (" → "..recipes[recipe].." "..def.yield..(recipe=="HerbTea" and "잔" or "인분")) or "").."\n"..guidance)
+            local blocked=(food or p.carry) and "HANDS_BUSY" or (missing>0 and "MATERIALS_MISSING") or (m.period~="Business" and "BUSINESS_REQUIRED") or (not m.registered[recipe] and "MENU_DISABLED") or (not hasOrder and "NO_UNASSIGNED_ORDER")
+            local guidance=blocked and reasons[blocked] or "넣어 둔 재료로 조리를 시작해요"
+            if food then guidance="손에 든 "..foodName(food).."를 서빙하거나 보관함에 내려놓으세요"
+            elseif missing>0 and not p.carry then guidance="보관함에서 재료를 하나씩 들고 와 이 조리대에 넣어 주세요" end
+            txt(this.PanelText,"<b>"..recipes[recipe].." · 조리 준비</b>\n조리대 재료  "..table.concat(parts," · ").."\n"..guidance)
             art("CR_FoodArt",recipe=="HerbGrilledFish" and 4 or (recipe=="HerbTea" and 2 or 8),0,-35,210,210);txt(this.FlowPrimaryText,blocked and "시작 조건 확인" or "조리 시작");this.FlowPrimary.interactable=not blocked
+            txt(this.FlowSecondaryText,#((state.stations[flowTarget] or {}).loadOrder or {})>0 and "재료 회수" or "닫기")
         elseif modal=="Counter" then
             local waiting=stationFood("Depot");local dish=food or waiting
             txt(this.PanelText,"<b>음식 임시 보관</b>\n"..(dish and foodName(dish) or "빈 보관대").."\n"..(food and (waiting and "보관대가 차 있어요. 손에 든 요리를 먼저 서빙하세요" or "음식을 잠시 내려놓고 다른 요리를 시작할 수 있어요") or (waiting and waiting.stage=="Prepared" and "손질 생선을 집어 생선 화구로 옮기세요" or "맡겨 둔 음식을 다시 집어 서빙하세요")))
@@ -1217,25 +1439,18 @@ local function render()
     txt(this.ActionNoticeText,status or "")
     if pendingFlow then this.FlowPrimary.interactable=false end
     if this.Customer then this.Customer:SetActive(false) end
-    -- Node visuals (17 5.7.2): an emptied herb bush bends over and an emptied clam bed sinks flat instead of vanishing;
-    -- regrowth stands it back up. The fish shallows stay invisible anchors.
+    -- Wild nodes (user request 2026-11-08, random spawn): each node's model stands on the candidate spot the server
+    -- picked for it (st.x/y/z from the CR_Spawns markers) and shows only while it has something left. An emptied
+    -- node disappears and regrows on another free spot; fish swim at their spot (fx.nodeBob, every frame).
+    fx.fishAt={}
     for key,ref in pairs({Fish1=this.FishDisplay,Fish2=this.Fish2Display,Herb1=this.HerbDisplay,Herb2=this.Herb2Display,Herb3=this.Herb3Display,Clam1=this.ClamDisplay,Clam2=this.Clam2Display,Clam3=this.Clam3Display}) do
         local st=state.stations[key];local kind=nodeKind(key)
-        ref:SetActive(kind~="Fish" and st~=nil)
-        if kind and kind~="Fish" then
-            local look=nodeLook[key]
-            if not look then look={p=ref.localPosition,r=ref.localEulerAngles,s=ref.localScale};nodeLook[key]=look end
-            local empty=st.remaining<=0
-            if look.empty~=empty then
-                look.empty=empty;local p,r,s=look.p,look.r,look.s
-                if not empty then ref.localPosition=p;ref.localEulerAngles=r;ref.localScale=s
-                elseif kind=="Herb" then
-                    ref.localPosition=sg.Vector3.New(p.x,p.y-.05,p.z);ref.localEulerAngles=sg.Vector3.New(r.x+58,r.y,r.z+12);ref.localScale=sg.Vector3.New(s.x*.9,s.y*.55,s.z*.9)
-                else
-                    ref.localPosition=sg.Vector3.New(p.x,p.y-.04,p.z);ref.localScale=sg.Vector3.New(s.x*.85,s.y*.3,s.z*.85)
-                end
-            end
-        end
+        local look=nodeLook[key]
+        if not look then look={ry=ref.localEulerAngles.y};nodeLook[key]=look end
+        local on=kind~=nil and (st.remaining or 0)>0
+        ref:SetActive(on)
+        if on and (look.x~=st.x or look.z~=st.z) then look.x,look.z=st.x,st.z;moveWorld(ref,st.x,st.y,st.z,look.ry) end
+        if on and kind=="Fish" then fx.fishAt[key]={ref=ref,x=st.x,y=st.y,z=st.z,ry=look.ry} end
     end
     -- Guest line (user request 2026-11-06): queued guests stand one behind the other at the Scene's guest entry,
     -- away from the hall, and the head of the line walks in. Each guest keeps one visual for the whole visit
@@ -1314,7 +1529,7 @@ local function render()
     if worlds.DayLight then worlds.DayLight:SetActive(m.period~="Business") end
     if worlds.NightLight then worlds.NightLight:SetActive(m.period=="Business") end
     local localPlayer=this.serviceApi.playerService.localPlayer
-    if this.FoodVisual then this.FoodVisual:SetActive(food~=nil);if food and localPlayer and localPlayer.character then local c=localPlayer.character;local at,fwd=c.position,c.forward;this.FoodVisual:SetTransform(sg.Vector3.New(at.x+fwd.x*.7,at.y+1.35,at.z+fwd.z*.7),c.rotation) end end
+    fx.showFood(food)
 end
 
 local function tint(name,r,g,b,a)
@@ -1411,13 +1626,9 @@ local function animatePresentation(dt)
         pose("CR_FxSpark",128+math.sin(age*2)*8,-12,68+age*12,68+age*12,age*15)
         tint("CR_FxSpark",1,1,1,math.max(0,1-age/2.1))
     end
-    -- Carry the dish smoothly, instead of only at the 5 Hz snapshot UI rate.
+    -- Carry the dish model smoothly, instead of only at the 5 Hz snapshot UI rate.
     local held=p.slots[1] or p.slots["1"]
-    local localPlayer=this.serviceApi.playerService.localPlayer
-    if held and this.FoodVisual and localPlayer and localPlayer.character then
-        local c=localPlayer.character;local at,f=c.position,c.forward
-        this.FoodVisual:SetTransform(sg.Vector3.New(at.x+f.x*.7,at.y+1.35+math.sin(elapsed*2.2)*.012,at.z+f.z*.7),c.rotation)
-    end
+    if held then fx.showFood(state.items[held],math.sin(elapsed*2.2)*.012) end
 end
 
 -- Close-up presentation uses bounded one-shot model captures, never the game camera.
@@ -1943,12 +2154,22 @@ function this.OnStart()
     -- StarExchange5 = Q, StarExchange7 = B; F and E are the existing Custom Interaction / Interaction actions.
     place.keys={StarExchange1="Up",StarExchange2="Down",StarExchange3="Left",StarExchange4="Right",StarExchange5="Next",StarExchange7="Close",["Custom Interaction"]="Rotate",Interaction="Confirm"}
     if graphics.CR_Edit then local found,button=graphics.CR_Edit:GetComponentByType(typeof(sg.UI.Button));if found then place.editButton=button;button.onClick:AddListener(this.EditLayout) end end
-    -- Ingredient icons over filled boxes: clones of the order badge (same icon atlas), one per box.
+    -- New outline icon atlas (user request 2026-11-08): CR_IconAtlas only lends its texture to the ingredient icons
+    -- (box badges below, storage slots, menu cards); the guest order badges keep the old atlas.
+    if this.IconAtlas then local found,raw=this.IconAtlas:GetComponentByType(typeof(sg.UI.RawImage));if found and raw then fx.iconTexture=raw.texture end;this.IconAtlas:SetActive(false) end
+    -- Carried dish models (CR_FoodGrill/Prepared/Soup/Tea under CR_Camp), hidden until a dish is in hand.
+    fx.foods={}
+    for key,name in pairs({Grill="CR_FoodGrill",Prepared="CR_FoodPrepared",Soup="CR_FoodSoup",Tea="CR_FoodTea"}) do
+        local ref=this.serviceApi.world:Find(name,typeof(sg.WorldObject));if ref then fx.foods[key]=ref;ref:SetActive(false) end
+    end
+    this.scriptObject:Log("[CR_LOOK] iconAtlas="..tostring(fx.iconTexture~=nil).." foods="..tostring(fx.foods.Grill~=nil and fx.foods.Soup~=nil and fx.foods.Tea~=nil and fx.foods.Prepared~=nil))
+    -- Ingredient icons over filled boxes: clones of the order badge with the new icon atlas, one per box.
     for i=1,3 do
         local badge=graphics.CR_OrderBadge1
         local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(badge);if c and badge.parent then c:SetParent(badge.parent,sg.Vector3.New(0,0,0)) end;return c end)
         if not made or not copy then this.scriptObject:Log("[CR_BOX] badge clone failed "..i.." "..tostring(copy)) break end
         local found,raw=copy:GetComponentByType(typeof(sg.UI.RawImage));graphics["CR_BoxBadge"..i]=copy;arts["CR_BoxBadge"..i]=found and raw or nil;copy:SetActive(false)
+        if found and raw and fx.iconTexture then raw.texture=fx.iconTexture end
     end
     for _,name in ipairs({"Chop","Pickup","Complete","Boil"}) do
         local obj=this.serviceApi.world:Find("CR_Sfx"..name,typeof(sg.WorldObject))
@@ -2251,11 +2472,12 @@ function this.OnUpdate(dt)
     updatePot()
     rimFx.update()
     local p=player();local food=heldFood(p)
-    art("CR_CarryBadge",food and not panelOpen and foodArtIndex(food) or nil)
-    local localPlayer=this.serviceApi.playerService.localPlayer
-    if food and not panelOpen and localPlayer and localPlayer.character then
-        local at=localPlayer.character.position;project("CR_CarryBadge",at.x+.8,at.y+2.4,at.z)
-    end
+    place.invDraw(modal=="Inventory" and state~=nil and p~=nil,state and state.metadata.bin or {},p and p.bag or {})
+    -- What the player carries is shown only as a 3D model now (user request 2026-11-08): ingredients on the hand mount
+    -- (CRGameplayServer syncHeld), dishes in front of the character (fx.showFood). The floating icon stays hidden.
+    art("CR_CarryBadge",nil)
+    place.cardsDraw(modal=="Menu" and state~=nil)
+    fx.nodeBob()
     updateSceneCue(false)
     updateAmbient()
     updateLanterns(dt)

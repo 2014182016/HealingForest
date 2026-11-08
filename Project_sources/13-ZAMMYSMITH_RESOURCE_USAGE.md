@@ -1010,3 +1010,64 @@
 - 검증 근거: Play 캡처 `output/screens/play_20261108_114055.png`(집은 조각 없음)·`…_114105.png`(손질대를 집은 상태: 아웃라인·배지·"손질대 옮기는 중"). 저장이 영업 중이어서 편집 화면은 캡처용 임시 코드로 직접 열었고, 내려놓기는 서버가 `BUSINESS_OPEN`으로 거절한 것까지 확인했다(저장 변경 없음). 임시 코드는 되돌렸다. `luac -p`·`lua.check_syntax` 통과, 격리 테스트 94/43건 통과(클라이언트 변경이라 테스트 범위 밖).
 - 캡처 보고 고친 것: 새 의자 가격이 "40.0 G"로 보여 정수로 표시하게 했다. HUD 안내의 "선택 대상: Table2"를 "손님 의자 2"로 바꿨다.
 - 미확인: 영업 전 실제 터치로 집기·놓기(놓기 성공 뒤 손이 비는지), 드래그 중 미리보기, 다른 조각 위를 눌렀을 때의 거절 안내, 집어 든 조각이 떠 보이는 높이.
+
+### USE-064 — 손에 든 재료를 캐릭터 오른손에 붙이기: 보관함에서 하나씩 들고 조리대로 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 통과, Play 미확인** / 2026-11-08 / 사용자 요청: "재료 상자에서 재료를 꺼내서 각 조리대에 가져가서 시작하는 것으로 바꿔줘", "필요한 재료를 장착해서 가져갈 수 있도록", "모델링은 찾아서 넣어줘", "조개는 모델링 비슷한걸로".
+- 출처·종류: 공식 API `Character:GetMountPoint`·`Character:AttachToMountPoint`·`Character:DetachFromMountPoint`(docs-confirmed, Server에서 네트워크 객체끼리 부착), `GameEntity:SetActive`. 모델: 생선 `Fish_Mackerel`(AssetBox `Fish Mackerel` 원본, 프로젝트 `Gameplay/Farming/Fish/Fish_Mackerel.prefab`) — 재미스미스 제공. 허브 `Grass_BroadLeaf_S`(AssetBox `Grass BroadLeaf S`, 프로젝트 `ImportAssets/Grass_BroadLeaf_S.prefab`) — 재미스미스 제공. 조개 `Egg_Half_A`(외부 에셋 `Cooking  Kitchen  Restaurant`) — **외부 에셋, 제공 실적 아님**(20번 R-01).
+- 적용 위치: Scene `KawaiiIsland_v3`의 `CR_Camp/CR_HeldFish`·`CR_HeldClam`·`CR_HeldHerb`(빈 WorldObject 아래 모델 프리팹, 땅 아래 y −20에 대기). `CRGameplayServer` — `heldRef`(처음 한 번 이름으로 찾아 숨김), `syncHeld`(명령 성공 뒤 소유자 `carry`가 바뀌면 `Righthand`에 부착·해제). `CRCampingSession` — `TakeIngredient`·`UnloadIngredient` 명령, 재료를 든 채 조리대 `Use` = 넣기, 보관함 `Use` = 되돌리기, 조리 시작은 조리대에 넣은 재료만 소비. `CRGameplayClient` — 보관함 창(재료별 "들기" 버튼), 조리 준비 창(조리대 재료 n/필요 수, `재료 회수`), 행동 버튼·HUD·머리 위 운반 아이콘.
+- 플레이 상황과 재미: 재료가 상자에 있기만 하면 바로 조리되던 것을 실제로 나르는 주방 동선으로 바꿨다. 한 손에 하나라 생선구이는 생선·허브를 두 번 날라야 하고, 영업 전에 조리대를 미리 채워 둘 수 있다. 협동 시 "누가 무엇을 나르는지"가 생긴다.
+- 창의적 활용: 장비 착용용 MountPoint를 무기 대신 식재료 소품에 썼다. 채집 지점에 쓰던 생선 모델을 손에 든 재료 표시로 재사용했다.
+- 직접 추가한 부분: 재료 운반 규칙 전체(손 1칸 공유, 조리대 적재 `loaded`/`loadOrder`, 시간대 제한, 마감·이탈 시 보관함 복귀, 옛 저장의 상자 재고·끓이던 냄비 호환), 레시피 변경(수프 조개 1 → 1그릇, 차 허브 1 → 1잔).
+- 검증: 격리 Lua 테스트(`output/tools/luarun`)로 운반·적재·시작·회수·마감·복원 규칙 확인. Editor `lua.check_syntax` 3개 파일 통과. Scene 저장 확인(`isDirty: false`).
+- 남은 미확인 사항: 플레이어 Figure에 `Righthand`가 있는지, Scene WorldObject를 서버에서 부착할 때 네트워크 준비 조건을 만족하는지, 모델 위치·크기(`heldPose` 가설값), 머리 위 아이콘 아틀라스 번호(1 생선·2 허브·3 조개)가 운반 배지에서도 맞는지, 2인 접속 시 상대 손 모델(참가자별 세트 없음, 솔로 빌드 1세트). 기존 재료 상자 `CR_Box1~3`(나무 상자 모델 포함)는 사용자 요청으로 Scene에서 삭제했다(2026-11-08, 비활성화 도구가 없어 삭제, 20번 C-17).
+- 평가 설명: 재미스미스의 캐릭터 MountPoint 부착 기능과 제공 생선·풀 모델을 조합해, 보관함에서 꺼낸 재료를 손에 들고 조리대로 나르는 주방 동선을 만들었다.
+
+### USE-065 — 보관함 창: 보관함·가방 두 줄 슬롯, 끌어서 옮기고 눌러서 들기 (2026-11-08)
+
+- 상태 / 일자: **Lua 적용, 에디터 Play 캡처로 화면 확인, 드래그·탭 입력은 미확인** / 2026-11-08 / 사용자 요청: "재료보관함이랑 가방의 인벤토리가 공유되어서 드래그로 옮길 수 있게 해줘 재료보관함의 재료를 선택하면 꺼낼 수 있게해줘"(참고 이미지는 다른 게임 화면, 구성 방식만 참고하고 그림은 쓰지 않음).
+- 출처·종류: 새 원본 도입 없음. 기존 Scene UI를 `UIService:Instantiate`로 복제해 슬롯을 만든다 — `CR_Cell`(칸 판, USE-053), `CR_OrderBadge1`(재료 아이콘 아틀라스 1 생선·2 허브·3 조개), `CR_Hint`의 `Text (TMP)` 자식(숫자·줄 이름, `GetChild(0)` + `TextMeshProUGUI`). 서버 명령은 기존 `Transfer`(Deposit/Withdraw)·`TakeIngredient`·`DepositBag`.
+- 동작: 빈손으로 보관함을 열면 위 줄 보관함, 아래 줄 가방 슬롯 3개씩(생선·허브·조개, 수량). 슬롯을 다른 줄로 끌면 그 재료 전부가 옮겨진다(가방으로는 남은 칸만큼). 보관함 슬롯을 끌지 않고 누르면 그 재료 1개를 손에 들고 창이 닫힌다. "가방 재료 모두 넣기"는 가방 전체를 넣는다.
+- 적용 위치: `CRGameplayClient` — `place.inv`·`place.invBuild`(복제 1회)·`place.invDraw`(매 프레임 배치·수량)·`place.invPointer`(`OnPointer`의 Inventory 분기). 이전의 재료별 "들기" 버튼(CR_Mix*)은 이 창에서 숨긴다.
+- 검증: Play 캡처 `output/screens/play_20261108_132022.png` — 보관함 생선 0·허브 2·조개 5, 가방 생선 2·허브 3·조개 0이 두 줄로 보임, 콘솔 `[CR_INV] slots ready text=true`, Lua 오류 없음. 첫 캡처(`…_131911.png`)에서 글자가 패널 아래로 밀리고(복제한 `CR_Hint`가 아래 기준점 유지) 보관함 칸이 패널 색과 같아 보이지 않던 것을 고쳤다. 캡처용 임시 코드(메뉴 생략·창 자동 열기)는 되돌렸다.
+- 미확인: 실제 터치·마우스로 끌기와 누르기, 끄는 동안 따라다니는 아이콘, 가방이 찼을 때 안내, 모바일 화면 크기에서 글자 크기.
+- 평가 설명: 이미 있던 칸 판·아이콘·안내 글 UI를 복제해 새 에셋 없이 보관함과 가방을 한 화면에서 끌어 옮기는 인벤토리를 만들었다.
+
+### USE-066 — 채집 지점 무작위 출현: 후보 지점 사이를 옮겨 다니는 재료 모델 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 통과, Play에서 지점 이동 확인(좌표 read-back), 화면 캡처 미확인** / 2026-11-08 / 사용자 요청: "채집 스폰 지점 추가 및 지점 노출 방식 변경. 지금은 작살이 떨어진 지점에 상호작용하는데 다른 방식으로 스폰시키고 싶어" → 선택안 "랜덤 후보지 스폰".
+- 출처·종류: 재미스미스 제공 모델을 지점 표시로 재사용 — `Fish_Mackerel`(AssetBox `Fish Mackerel`), `Rock_Flat_Moss`(조개밭), `Grass_BroadLeaf_S`(허브 덤불). 공식 API `World:Find`·`GetChildren`·`CastByType`·`SetTransform`·`SetActive`. 새 원본 도입 없음.
+- 적용 위치: Scene `KawaiiIsland_v3`의 `CR_Camp/CR_Spawns` 아래 빈 WorldObject 후보 19개(`CR_SpawnFish`×6 물가 x 22~23, `CR_SpawnClam`×6 모래 x 9~14, `CR_SpawnHerb`×7 숲 x −12~−20; 기존 지점 위치 포함). 생선 지점 표시용 작살 소품 `CR_Camp/Spear_Wood`는 삭제했다(손질 화면의 `CR_WorkSpear/Spear_Wood`는 유지). `CRGameplayServer.readSpawns` → `d.Spawns`. `CRCampingSession.relocate`(같은 재료의 다른 지점이 차지하지 않은 후보, 직전 자리는 피함)·`refill`(새 날 전부 다시 뽑기)·`Tick` 재생 시 이동·`Restore`(저장된 후보 번호 유지). `CRCookingRules.PickSpot`(날짜·순번으로 정해지는 뽑기). `CRGameplayClient` — 지점 모델을 서버 좌표로 옮기고 남은 수량 0이면 숨김(예전의 눕기·가라앉기 연출 대체), 생선은 `fx.nodeBob`으로 물 위에서 흔들리며 가끔 튀어 오름.
+- 플레이 상황과 재미: 매일·재생마다 재료가 다른 자리에 나타나 섬을 둘러보며 찾는 재미가 생긴다. 생선이 실제로 물 위에 보여 "작살 꽂힌 자리"를 외울 필요가 없다.
+- 직접 추가한 부분: 후보 선택·저장 규칙, 클라이언트 표시와 생선 움직임.
+- 검증: 격리 테스트 108/0(새 테스트 "wild nodes take distinct candidate spots, regrow on a new one and keep it through a save"), 저장 테스트 43/0, `luac -p`, Editor `lua.check_syntax` 통과. Play 로그 `[CRCAMP] SPAWNS fish=6 clam=6 herb=7`, Play 중 클라이언트 측 `Fish_Mackerel` 월드 좌표 (22, −0.97, 12)·회전 변화(헤엄 연출), 조개 지점 (12, −0.3, 0)(새 후보)로 이동 확인.
+- 미확인: 새 후보 좌표의 지면 높이와 소품 겹침(특히 숲 x −19~−20, 모래 z 10), 생선 높이(물 표면 −1.3 가정), 실제로 걸어가 채집하는 동선, 2인 접속 시 두 클라이언트의 표시 일치.
+- 평가 설명: 제공 물고기·바위·풀 모델을 고정 장식이 아닌 "오늘 재료가 나온 자리" 표시로 쓰고, Scene 표식으로 레벨 디자이너가 후보 지점을 늘리거나 옮길 수 있게 했다.
+
+### USE-067 — 손에 든 요리·재료를 3D 모델로, 머리 위 아이콘 제거 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, Play에서 모델 탐색 확인(`foods=true`), 실제 들고 다니는 화면 미확인** / 2026-11-08 / 사용자 요청: "화면 뜨는 재료/완성된 음식이 ui로 표시되고 있는데 이걸 모델링으로 수정하고싶어"(대상: 손에 든 재료·음식. 손님 주문 말풍선은 바꾸지 않음).
+- 출처·종류: **외부 에셋** `Cooking  Kitchen  Restaurant`의 `Plate_1_A`+`Steak_Ready`(생선구이), `CuttingBoard_1_A`+`Fish_1_Sliced_1`(손질 생선), `Bowl_1_A`(수프), `CoffyCup_plate_A`+`CoffeCup_A`(허브차) — 제공 실적 아님. 재료(생선·허브·조개)는 USE-064의 오른손 부착 모델을 그대로 쓴다.
+- 적용 위치: `CR_Camp/CR_FoodGrill`·`CR_FoodPrepared`·`CR_FoodSoup`·`CR_FoodTea`(y −20 대기). `CRGameplayClient` — `fx.foods`(이름으로 찾아 숨김), `fx.showFood`(요리 종류별 모델 하나만 캐릭터 앞 0.7 m·높이 1.35 m에 표시, 모델이 없으면 기존 접시 `FoodVisual`), 머리 위 `CR_CarryBadge` 아이콘은 항상 숨김.
+- 미확인: 모델 크기·높이가 캐릭터와 맞는지, 그릇·컵이 비어 보이는지(수프·차 내용물 모델 없음), 오른손 재료 모델(USE-064)이 실제로 붙는지.
+- 평가 설명: 아이콘 대신 실제 접시·그릇·컵을 들고 다녀 무엇을 나르는지 화면에서 바로 보인다.
+
+### USE-068 — 재료 아이콘 새 그림(흰 테두리)과 메뉴판 요리 카드 (2026-11-08)
+
+- 상태 / 일자: **텍스처·Scene·Lua 적용, Play 캡처로 메뉴판 카드 확인** / 2026-11-08 / 사용자 요청: "메뉴판 등록 ui 개선: 메뉴에 필요한 재료가 같이 표시되도록", "재료 ui 이미지 아이콘도 레퍼런스처럼 간단한 아이콘+흰색아웃라인으로", "이런 느낌 아이콘 흰색 아웃라인으로 바꿔줘"(참고 이미지는 다른 게임·에셋 화면, 그림은 쓰지 않고 스타일만 참고).
+- 출처·종류: 직접 제작 텍스처 `UI/Icons/cr_icon_atlas.png`(4×2칸, 1 생선·2 허브·3 조개·4 생선구이·5 손질 생선·6 허브차·7 냄비·8 수프 그릇; 둥근 그라데이션 면 + 짙은 선 + 흰 바깥 테두리). 생성 스크립트 `Editor/Tools/make_icon_atlas.ps1`(System.Drawing). 재미스미스 제공 원본 아님.
+- 적용 위치: `AnchoredCanvas/CR_OrderBadge1(Clone)`(투명 RawImage, 텍스처만 빌려 줌, 실행 시 숨김) → 클라이언트 Expose `IconAtlas`. 새 아틀라스를 쓰는 곳: 보관함 창 슬롯·끌기 아이콘, 재료 상자 배지, 메뉴판 카드. 손님 주문 말풍선 `CR_OrderBadge1~8`과 조리 화면 큰 그림(`CR_FoodArt`)은 기존 그림 유지. `CRGameplayClient` — `place.cards`·`cardsBuild`·`cardsDraw`·`cardsPointer`(`CR_Cell`·`CR_OrderBadge1`·`CR_Hint` 복제), 메뉴판 창에서 재료 조합 버튼(`CR_Mix*`)과 "메뉴 등록" 버튼 숨김, 카드 탭 = `RegisterMenu`.
+- 검증: Play 캡처 `output/screens/play_20261108_135741.png`(카드 배치, 이때는 Expose 미연결로 옛 아이콘)·`…_135852.png`(새 아이콘, 생선구이 "등록됨", 수프·허브차 "눌러서 등록 · 5인분", 재료 수 "2 / 1"·"5 / 1"). 첫 캡처에서 수량이 "2.0 / 1.0"으로 보여 정수로 고쳤고, 그 뒤 아이콘을 키웠다(최종 크기는 화면 미확인). Lua 오류 없음.
+- 미확인: 카드 탭으로 등록하는 실제 입력, 해금 전 허브차 카드(1일차) 표시, 모바일 화면에서 글자 크기.
+- 평가 설명: 메뉴를 고르는 순간 필요한 재료와 보관함 재고를 한눈에 보여 주고, 탭 한 번으로 등록하게 해 메뉴 준비 단계를 줄였다.
+
+### USE-069 — 게임 UI 틀을 Cozy GUI Pack으로 교체, 기존 파스텔·hf UI 삭제 (2026-11-08)
+
+- 상태 / 일자: **Scene 적용·저장, Play에서 Lua 오류 없음(`[CR_LOOK] iconAtlas=true`), 화면 미확인** / 2026-11-08 / 사용자 요청: "ui를 새로 임포트한 Cozy GUI Pack 리소스로 대체해줘. 기존에 쓰던 ui 리소스는 제거해도돼", 적용 방식 질문에 "만든 복사본 사용".
+- 출처·종류: **외부 에셋** `ImportAssets/Cozy GUI Pack`(Duplo UI, Unity Asset Store) — 재미스미스 제공 실적 아님. 쓴 원본: `Buttons/Square/SquareButton2_yellow·green·cream·red`, `SquareButton1_white`, `Buttons/Inflated/InflatedButton2_turquoise`, `Containers/NoteContainers/NoteContainerSimple`, `Cards/CardRegular/CardRegular1_cream`, `Inventory/InventoryModal`, `Frames/Frame1`, `ProgressBars/ProgressBar/ProgressBar1·ProgressBarBackground`.
+- 방식: 버튼·HUD·패널이 RawImage(9-slice 불가)라 원본을 그대로 늘리면 테두리가 찌그러진다. `Editor/Tools/make_cozy_fit.ps1`가 원본을 칸 크기 2배로 3-slice(버튼·막대: 높이에 맞춰 가운데만 늘림)·9-slice(패널·카드)해 `UI/Cozy/Fit_CR_*.png` 16장을 만든다(가져오기 설정은 이전 파스텔 Fit과 같게 Sprite·알파 투명). 칸 크기가 바뀌면 스크립트 표의 크기를 고쳐 다시 실행한다.
+- 적용 위치(`KawaiiIsland_v3`): `CR_Use`(노랑), `CR_FlowPrimary`(초록), `CR_FlowSecondary`·`CR_Cancel`(크림), `CR_Discard`·`CR_Alternate`(빨강), `CR_ReloadProfile`(청록), `CR_Edit`(크림, Image → RawImage로 바꾸고 Button Target Graphic 다시 연결), `CR_Hud`·`CR_Hint`·`CR_ActionNotice`(노트 종이), `CR_OrderList`(카드), `CR_ProfilePanel`(인벤토리 창), `CR_Panel`(작업 패널 틀), `CR_HeatTrack1/2`·`CR_HeatFill1/2`(게이지), `CR_Cell`(배치 칸·보관함 슬롯·메뉴 카드 바탕, Lua가 색을 곱함 → 흰 사각 버튼 원본 그대로).
+- 삭제: `UI/Pastel/` 전체(USE-044 자체 제작 버튼·패널·아이콘·Fit), `UI/HUD/` 전체, `UI/Common/hf_*.png` 16장, `UI/MainMenu/MainMenu_Btn_*.png` 5장. 남긴 것: 게임 그림(`UI/Cooking`·`UI/Farming`·`cr_cooking_atlas`), 재료 아이콘 `UI/Icons`(USE-068), 메인 메뉴 배경·제목·글자 그림, `UI/Common/Textures·Template·Controls`(조이스틱·단축키·인벤토리 프리팹·물 재질이 사용). `GF_User_Config`의 삭제 파일 항목 17개도 지웠다.
+- 영향: 예전 Scene `CampingRestaurant.unity`·`Base.unity`는 삭제한 텍스처를 참조해 열면 빈 칸(Missing)으로 보인다. 게임 시작 Scene(`KawaiiIsland_v3`·`CampIsland`)은 영향 없음.
+- 검증: Scene 저장 `saved: true`, 텍스처 연결 read-back 17곳, Play 1회 Lua 오류 없음. 화면 캡처는 자동 캡처가 꺼져 있어(팀 결정) 보지 못했고, 같은 실행에서 DataStore 403으로 식당 저장을 못 불러와 게임 화면 진행은 확인하지 못했다(아래 미확인).
+- 미확인: 실제 화면에서 글자와 틀의 여백·대비(특히 노트 종이 HUD의 왼쪽 구멍과 글자 겹침), 작업 패널 틀이 클로즈업 배경 교체 뒤 원래대로 돌아오는지, 모바일 해상도.

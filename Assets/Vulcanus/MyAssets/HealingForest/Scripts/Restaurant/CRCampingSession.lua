@@ -17,10 +17,27 @@ function this.Create(d)
     local function count(b) return (b.Fish or 0)+(b.Clam or 0)+(b.Herb or 0) end
     -- Participants in this session (solo build: always the owner). Scales harvest and guests.
     local function headcount(s) local n=0;for _ in pairs(s.participants) do n=n+1 end;return math.max(1,n) end
+    -- Random spawn (user request 2026-11-08): a wild node stands on one of its ingredient's candidate spots (d.Spawns,
+    -- read by the server from the Scene's CR_Spawns markers) that no other node of that ingredient holds. It moves on
+    -- every day refill and when it regrows after being emptied, so the ingredient turns up somewhere new. Without
+    -- candidates (older Scenes, tests) the node keeps its Scene anchor position.
+    local function relocate(s,key,kind)
+        local spots=d.Spawns and d.Spawns[kind];local st=s.stations[key]
+        if not st or st.operator or type(spots)~="table" or #spots==0 then return end
+        local taken={};for _,other in ipairs(cfg.nodes[kind] or {}) do local o=s.stations[other];if other~=key and o and o.spot then taken[o.spot]=true end end
+        s.metadata.spawnRolls=(s.metadata.spawnRolls or 0)+1
+        -- Prefer a spot other than the one the node just left; keep it only when nothing else is free.
+        local own=st.spot;if own then taken[own]=true end
+        local i=rules.PickSpot(#spots,taken,s.metadata.day or 1,s.metadata.spawnRolls)
+        if not i and own then taken[own]=nil;i=rules.PickSpot(#spots,taken,s.metadata.day or 1,s.metadata.spawnRolls) end
+        if i then local p=spots[i];st.spot=i;st.x,st.y,st.z=p.x,p.y,p.z end
+    end
     -- Fill every wild node with today's share (GDD V4 0.6); an unfinished panel does not carry over.
     local function refill(s)
-        for kind in pairs(cfg.nodes) do
-            for key,n in pairs(rules.NodeShares(kind,headcount(s))) do local st=s.stations[key];if st then st.remaining=n;st.farm=nil;st.regen=nil;st.regrown=0 end end
+        for kind,list in pairs(cfg.nodes) do
+            local shares=rules.NodeShares(kind,headcount(s))
+            for _,key in ipairs(list) do local st=s.stations[key];if st then st.spot=nil end end
+            for _,key in ipairs(list) do local st=s.stations[key];if st then st.remaining=shares[key];st.farm=nil;st.regen=nil;st.regrown=0;relocate(s,key,kind) end end
         end
     end
     -- Order to serve at a table: with two seats a table may hold two guests, so the guest whose
@@ -134,23 +151,25 @@ function this.Create(d)
         end
         p.workId=nil;p.taskId=nil;p.harvest=nil;p.node=nil;p.farming=nil
     end
-    -- Every boil-up is over (calmed or boiled over): the pot holds three servings ladled at serving time.
+    -- Every boil-up is over (calmed or boiled over): the pot holds its servings (w.yield; one per clam
+    -- since 2026-11-08, three for a pot started under the old three-clam rule) ladled at serving time.
     local function soupDone(s,w)
         w.scores.stir=rules.StirScore(w.soup);w.lastPointer=nil
         w.score=rules.Quality(S,{wash=w.scores.wash,stir=w.scores.stir,portion=100})
-        w.stage="SoupReady";w.portions=3
+        w.stage="SoupReady";w.portions=w.yield or 3
         local op=w.operator and s.participants[w.operator];if op and op.workId==w.id then release(s,op) end
-        w.operator=nil;w.status="Completed";s.metadata.stats.completed=s.metadata.stats.completed+3
+        w.operator=nil;w.status="Completed";s.metadata.stats.completed=s.metadata.stats.completed+w.portions
         local cook=s.participants[w.cookId];if cook then cook.events=(cook.events or 0)+1 end
         for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
     end
-    -- Tea (17 5.2): the strainer tap ends the steep; the kettle then holds two cups poured at serving time.
+    -- Tea (17 5.2): the strainer tap ends the steep; the kettle then holds its cups (w.yield; two for a
+    -- kettle started under the old rule) poured at serving time.
     local function teaDone(s,w)
         w.scores.steep=rules.SteepScore(w.steep);w.lastPointer=nil
         w.score=rules.Quality(T,{steep=w.scores.steep,portion=100})
-        w.stage="TeaReady";w.portions=cfg.tea.cups
+        w.stage="TeaReady";w.portions=w.yield or 2
         local op=w.operator and s.participants[w.operator];if op and op.workId==w.id then release(s,op) end
-        w.operator=nil;w.status="Completed";s.metadata.stats.completed=s.metadata.stats.completed+cfg.tea.cups
+        w.operator=nil;w.status="Completed";s.metadata.stats.completed=s.metadata.stats.completed+w.portions
         local cook=s.participants[w.cookId];if cook then cook.events=(cook.events or 0)+1 end
         for _,oid in ipairs(w.orderIds) do if s.orders[oid] then s.orders[oid].kitchenStatus="Ready" end end
     end
@@ -331,8 +350,20 @@ function this.Create(d)
         end
         return true
     end
-    local function canPay(m,recipe)
-        for key,n in pairs(cfg.recipes[recipe].needs) do if (m.reserved[key] or 0)+(m.bin[key] or 0)<n then return false end end
+    -- Ingredients on hand (user request 2026-11-08): the Depot bin plus what players carry and what is
+    -- loaded on the stations. Used to plan the day's guests and whether a discarded dish can be redone.
+    local function onHand(s)
+        local m,t=s.metadata,{}
+        for key in pairs(cfg.items) do t[key]=(m.bin[key] or 0)+((m.reserved or {})[key] or 0) end
+        for _,p in pairs(s.participants) do if p.carry and t[p.carry] then t[p.carry]=t[p.carry]+1 end end
+        for _,st in pairs(s.stations) do for key,n in pairs(st.loaded or {}) do if t[key] and rules.Integer(n) then t[key]=t[key]+n end end end
+        return t
+    end
+    local function canPay(s,recipe) return rules.Available(onHand(s),recipe)>0 end
+    -- Recipe cooked at a station (Prep, Soup or Kettle).
+    local function recipeAt(key) return key=="Prep" and F or (key=="Kettle" and T or S) end
+    local function loadedFull(station,recipe)
+        for key,n in pairs(cfg.recipes[recipe].needs) do if ((station.loaded or {})[key] or 0)<n then return false end end
         return true
     end
     -- Ingredient boxes (user request 2026-11-06): stations Box1.. hold one ingredient kind each (st.item,
@@ -344,13 +375,11 @@ function this.Create(d)
             if n>0 and b.item==item and (b.count or 0)>0 then local take=math.min(n,b.count);b.count=b.count-take;n=n-take;if b.count==0 then b.item=nil end end
         end
     end
-    local function pay(s,recipe)
+    -- Starting a dish uses the ingredients loaded on its station, never the Depot bin.
+    local function consume(s,station,recipe)
         local m=s.metadata
-        for key,n in pairs(cfg.recipes[recipe].needs) do
-            local reserved=math.min(n,m.reserved[key]);m.reserved[key]=m.reserved[key]-reserved
-            m.bin[key]=m.bin[key]-(n-reserved);m.stats.used[key]=m.stats.used[key]+n
-            drain(s,key,n-reserved)
-        end
+        for key,n in pairs(cfg.recipes[recipe].needs) do station.loaded[key]=station.loaded[key]-n;m.stats.used[key]=m.stats.used[key]+n end
+        station.loadOrder={}
     end
     local function begin(s,p,w)
         if w.operator and w.operator~=p.id then return false,"WORK_BUSY" end
@@ -380,7 +409,7 @@ function this.Create(d)
             -- Harvest is open day and night (user decision 2026-11-01); only the closed summary blocks it.
             -- Nodes are not refilled at night, so the night uses what the day left.
             if m.period=="Closed" then return false,"HARVEST_DAY_ONLY" end
-            if p.taskId or p.slots[1] then return false,"HANDS_BUSY" end
+            if p.taskId or p.slots[1] or p.carry then return false,"HANDS_BUSY" end
             if count(p.bag)>=cfg.bagCapacity then return false,"BAG_FULL" end
             if station.remaining<=0 then return false,"NODE_EMPTY" end
             if station.operator then return false,"WORK_BUSY" end
@@ -392,6 +421,8 @@ function this.Create(d)
         if station.kind=="Box" then return false,"USE_BOX" end
         if key=="Depot" then
             if p.taskId then return false,"PLAYER_BUSY" end
+            -- A carried ingredient goes back into the Depot bin.
+            if p.carry then m.bin[p.carry]=(m.bin[p.carry] or 0)+1;p.carry=nil;return true end
             local held=p.slots[1] and s.items[p.slots[1]]
             if held then
                 if station.itemId then return false,"COUNTER_FULL" end
@@ -419,7 +450,7 @@ function this.Create(d)
                 -- liked dish has a portion left does not come (same as before this change).
                 local dishes,left,stock={},{},0
                 for _,recipe in ipairs(cfg.menuOrder) do
-                    if m.registered[recipe] then dishes[#dishes+1]=recipe;left[recipe]=rules.Available(m.bin,recipe)*cfg.recipes[recipe].yield;stock=stock+left[recipe] end
+                    if m.registered[recipe] then dishes[#dishes+1]=recipe;left[recipe]=rules.Available(onHand(s),recipe)*cfg.recipes[recipe].yield;stock=stock+left[recipe] end
                 end
                 if #dishes==0 then return false,"NO_REGISTERED_MENU" end
                 if stock==0 then return false,"NO_MENU_INGREDIENTS" end
@@ -441,7 +472,8 @@ function this.Create(d)
             end
             if m.period=="Business" then
                 for _,o in pairs(s.orders) do if o.customerState~="Exited" then return false,"CUSTOMERS_REMAIN" end end
-                for _,other in pairs(s.participants) do release(s,other) end
+                -- Carried ingredients go back to the Depot; ingredients loaded on stations stay for tomorrow.
+                for _,other in pairs(s.participants) do release(s,other);if other.carry then m.bin[other.carry]=(m.bin[other.carry] or 0)+1;other.carry=nil end end
                 -- Closing never destroys paid ingredients or a work in progress.
                 m.summary=d.FrameworkSupport.Copy(m.stats);m.summary.day=m.day
                 -- 16 14.1 settlement: guests handled, then each participant's pocket (GDD V4 10.3/10.4
@@ -470,10 +502,22 @@ function this.Create(d)
                 return true
             end
         end
+        -- Ingredients are carried to the stations one at a time (user request 2026-11-08), any time but the
+        -- closed summary, so stations can be filled before opening. Each needed ingredient is loaded once.
+        if (key=="Prep" or key=="Soup" or key=="Kettle") and p.carry then
+            if m.period=="Closed" then return false,"CLOSED_PERIOD" end
+            if station.itemId and s.items[station.itemId] then return false,"STATION_BUSY" end
+            local needs=cfg.recipes[recipeAt(key)].needs
+            if not needs[p.carry] then return false,"WRONG_INGREDIENT" end
+            station.loaded=station.loaded or {};station.loadOrder=station.loadOrder or {}
+            if (station.loaded[p.carry] or 0)>=needs[p.carry] then return false,"INGREDIENT_LOADED" end
+            station.loaded[p.carry]=(station.loaded[p.carry] or 0)+1;station.loadOrder[#station.loadOrder+1]=p.carry;p.carry=nil
+            return true
+        end
         if m.period~="Business" then return false,"BUSINESS_REQUIRED" end
         if p.taskId then return false,"PLAYER_BUSY" end
         if key=="Prep" or key=="Soup" or key=="Kettle" then
-            if p.slots[1] then return false,"HANDS_BUSY" end
+            if p.slots[1] or p.carry then return false,"HANDS_BUSY" end
             local food=station.itemId and s.items[station.itemId]
             if food then
                 if confirmed then return false,"WORK_EXISTS" end
@@ -481,10 +525,10 @@ function this.Create(d)
                 if food.stage=="SoupReady" or food.stage=="TeaReady" then return false,"USE_PLATE_ACTION" end
                 return begin(s,p,food)
             end
-            local recipe=key=="Prep" and F or (key=="Kettle" and T or S)
+            local recipe=recipeAt(key)
             if not confirmed then return false,"SELECT_MATERIALS" end
             if not m.registered[recipe] then return false,"MENU_DISABLED" end
-            if not canPay(m,recipe) then return false,"MATERIALS_MISSING" end
+            if not loadedFull(station,recipe) then return false,"MATERIALS_MISSING" end
             local linked={}
             for _,oid in ipairs(m.orderIds) do local o=s.orders[oid]
                 -- Only guests still waiting or in line: a guest who left (cancelled, wait over) is never cooked for.
@@ -492,12 +536,12 @@ function this.Create(d)
                 if #linked>=cfg.recipes[recipe].yield then break end
             end
             if #linked==0 then return false,"NO_UNASSIGNED_ORDER" end
-            pay(s,recipe)
+            consume(s,station,recipe)
             -- The kettle starts steeping at once (17 5.2); the tap that lifts the strainer ends it (Pointer).
             food=d.FoodItem.New({id=id("work"),recipeId=recipe,location=key,stage=key=="Prep" and "Cut" or (key=="Kettle" and "Steep" or "Wash"),
                 cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0,steep=0,scores={},dirt={0,0,0,0,0,0},orderIds=linked})
             for _,oid in ipairs(linked) do s.orders[oid].workId=food.id;s.orders[oid].kitchenStatus="Cooking" end
-            s.items[food.id]=food;station.itemId=food.id
+            food.yield=cfg.recipes[recipe].yield;s.items[food.id]=food;station.itemId=food.id
             return begin(s,p,food)
         end
         if key=="Grill" then
@@ -509,7 +553,7 @@ function this.Create(d)
                 food.heat={0,0};food.face=1;food.heating=true;station.itemId=food.id
                 return true
             end
-            if p.slots[1] then return false,"HANDS_BUSY" end
+            if p.slots[1] or p.carry then return false,"HANDS_BUSY" end
             if food.stage=="Plating" and not (food.placed.fish and food.placed.herb) then return begin(s,p,food) end
             return false,"USE_PLATE_ACTION"
         end
@@ -525,10 +569,41 @@ function this.Create(d)
         local ok,reason
         if c.action=="Cancel" then
             ok,reason=store.Commit(nil,function(s) release(s,s.participants[pid]);return true end)
-        elseif c.action=="Transfer" or c.action=="FinishStage" or c.action=="Discard" or c.action=="PlaceTable" or c.action=="BuyMenuSlot" then
+        elseif c.action=="Transfer" or c.action=="FinishStage" or c.action=="Discard" or c.action=="PlaceTable" or c.action=="BuyMenuSlot"
+            or c.action=="TakeIngredient" or c.action=="UnloadIngredient" or c.action=="DepositBag" then
             ok,reason=store.Commit(nil,function(s)
                 local m,p=s.metadata,s.participants[pid]
-                if c.action=="Transfer" then
+                -- Stores the whole bag in the Depot bin and nothing else: unlike Use Depot it never picks up a
+                -- dish parked on the counter or returns a carried ingredient (user request 2026-11-08).
+                if c.action=="DepositBag" then
+                    if p.taskId or not reachable(pid,"Depot") then return false,"OUT_OF_RANGE" end
+                    local deposited=0
+                    for ingredient,n in pairs(p.bag) do if cfg.items[ingredient] and n>0 then m.bin[ingredient]=(m.bin[ingredient] or 0)+n;p.bag[ingredient]=0;deposited=deposited+n end end
+                    if deposited==0 then return false,"BAG_EMPTY" end
+                    -- Stocking the shared bin is a valid participation event (GDD V4 10.3).
+                    p.events=(p.events or 0)+1
+                    return true
+                -- User request 2026-11-08: one ingredient at a time from the Depot into an empty hand.
+                elseif c.action=="TakeIngredient" then
+                    if p.taskId or not reachable(pid,"Depot") then return false,"OUT_OF_RANGE" end
+                    if m.period=="Closed" then return false,"CLOSED_PERIOD" end
+                    if not cfg.items[c.item] then return false,"BAD_QUANTITY" end
+                    if p.slots[1] or p.carry then return false,"HANDS_BUSY" end
+                    if (m.bin[c.item] or 0)<1 then return false,"MATERIALS_MISSING" end
+                    m.bin[c.item]=m.bin[c.item]-1;p.carry=c.item
+                    return true
+                elseif c.action=="UnloadIngredient" then
+                    -- Takes back the ingredient loaded last on a station that has not started cooking.
+                    local st=s.stations[c.target]
+                    if not st or not (c.target=="Prep" or c.target=="Soup" or c.target=="Kettle") then return false,"TARGET_MISSING" end
+                    if p.taskId or not reachable(pid,c.target) then return false,"OUT_OF_RANGE" end
+                    if m.period=="Closed" then return false,"CLOSED_PERIOD" end
+                    if p.slots[1] or p.carry then return false,"HANDS_BUSY" end
+                    local order=st.loadOrder or {};local item=order[#order]
+                    if not item or ((st.loaded or {})[item] or 0)<1 then return false,"NOTHING_LOADED" end
+                    order[#order]=nil;st.loaded[item]=st.loaded[item]-1;p.carry=item
+                    return true
+                elseif c.action=="Transfer" then
                     -- target = an ingredient box when the session has boxes, else the shared bin at the Depot.
                     local box=rules.IsBox(c.target) and s.stations[c.target] or nil
                     if p.taskId or not reachable(pid,box and c.target or "Depot") then return false,"OUT_OF_RANGE" end
@@ -592,7 +667,7 @@ function this.Create(d)
                         local o=s.orders[oid]
                         if o and not o.rewarded then
                             o.workId=nil;o.kitchenStatus="Waiting"
-                            if not canPay(m,w.recipeId) then
+                            if not canPay(s,w.recipeId) then
                                 o.state="Cancelled";o.kitchenStatus="Cancelled";o.customerState=o.tableId=="Queue" and "Exited" or "Leaving";o.customerTime=0
                             end
                         end
@@ -760,7 +835,8 @@ function this.Create(d)
                         local st=s.stations[key]
                         if st and (st.remaining or 0)<share and (st.regrown or 0)<cap then
                             st.regen=(st.regen or 0)+dt
-                            if st.regen>=cfg.respawnSeconds then st.remaining=(st.remaining or 0)+1;st.regrown=(st.regrown or 0)+1;st.regen=0 end
+                            -- An emptied node regrows on another free candidate spot (random spawn, 2026-11-08).
+                            if st.regen>=cfg.respawnSeconds then if (st.remaining or 0)<=0 then relocate(s,key,kind) end;st.remaining=(st.remaining or 0)+1;st.regrown=(st.regrown or 0)+1;st.regen=0 end
                         elseif st then st.regen=nil end
                     end
                 end
@@ -868,6 +944,11 @@ function this.Create(d)
                     local sc=w.scores or {};w.stage="SoupReady";w.portions=3;w.status="Completed";w.liquid=nil;w.amounts=nil
                     w.score=rules.Quality(S,{wash=sc.wash,stir=sc.stir,portion=100})
                 end
+                -- A pot or kettle started under the old rule (three clams, one herb for two cups) finishes
+                -- with the servings it was paid for and the guests linked to it.
+                if (w.recipeId==S or w.recipeId==T) and not w.yield and (w.stage=="Wash" or w.stage=="Soup" or w.stage=="Steep") then
+                    w.yield=w.recipeId==S and 3 or 2
+                end
             end
             -- Saves from older builds may keep a guest linked to a dish that is gone (eaten by another guest
             -- of the same recipe, or thrown away) or to work that no longer lists the guest: that guest showed
@@ -890,11 +971,25 @@ function this.Create(d)
                 if not rules.Integer(participant.events) then participant.events=0 end
                 if not rules.Integer(participant.servedToday) then participant.servedToday=0 end
                 if participant.slots["1"] then participant.slots[1]=participant.slots["1"];participant.slots["1"]=nil end
+                if participant.carry~=nil and not cfg.items[participant.carry] then participant.carry=nil end
             end
             for key,st in pairs(s.stations) do
                 if st.farm and st.farm.leaves then local normalized={};for i=1,4 do normalized[i]=st.farm.leaves[i] or st.farm.leaves[tostring(i)] or false end;st.farm.leaves=normalized end
                 if st.farm then normalizeFarm(st.farm,st.kind or rules.NodeKind(key)) end
+                -- Loaded ingredients (2026-11-08): only known kinds, whole counts, and a load order that matches.
+                if st.loaded~=nil then
+                    local loaded,order={},{}
+                    for item in pairs(cfg.items) do local n=st.loaded[item];if rules.Integer(n) and n>0 then loaded[item]=n end end
+                    for _,item in ipairs(st.loadOrder or {}) do if (loaded[item] or 0)>0 then local used=0;for _,o in ipairs(order) do if o==item then used=used+1 end end;if used<loaded[item] then order[#order+1]=item end end end
+                    for item,n in pairs(loaded) do local used=0;for _,o in ipairs(order) do if o==item then used=used+1 end end;for _=used+1,n do order[#order+1]=item end end
+                    st.loaded,st.loadOrder=loaded,order
+                end
             end
+            -- Ingredient boxes are retired (2026-11-08): the bin already holds what they held; drop their stations
+            -- and spots. Old reserved stock goes back into the bin.
+            for key in pairs(s.stations) do if rules.IsBox(key) then s.stations[key]=nil end end
+            if type(s.metadata.layout)=="table" then for key in pairs(s.metadata.layout) do if rules.IsBox(key) then s.metadata.layout[key]=nil end end end
+            for item in pairs(cfg.items) do local r=(s.metadata.reserved or {})[item] or 0;if r>0 then s.metadata.bin[item]=s.metadata.bin[item]+r;s.metadata.reserved[item]=0 end end
             -- Wild nodes take their position from the current Scene and never exceed today's share.
             -- Saves from before the split hold one node per ingredient, keyed by its name: what was left
             -- there is spread over the new nodes in order, so the day's total never grows.
@@ -908,6 +1003,9 @@ function this.Create(d)
                         if left or not st then st=d.FrameworkSupport.Copy(scene);st.remaining=math.min(shares[key],left or shares[key]);left=left and left-st.remaining
                         elseif rules.Finite(st.remaining) then st.remaining=math.min(st.remaining,shares[key]) end
                         st.x,st.y,st.z,st.kind=scene.x,scene.y,scene.z,kind;s.stations[key]=st
+                        -- A saved candidate spot stays where it was; a save without one (or a spot the Scene lost) draws one.
+                        local spot=st.spot and d.Spawns and d.Spawns[kind] and d.Spawns[kind][st.spot]
+                        if spot then st.x,st.y,st.z=spot.x,spot.y,spot.z else st.spot=nil;relocate(s,key,kind) end
                         if not rules.Integer(st.regrown) then st.regrown=0 end
                     end
                 end
@@ -954,7 +1052,8 @@ function this.Create(d)
         return ok,why
     end
     function api.Disconnect(pid)
-        return store.Commit(nil,function(s) local p=s.participants[pid];if p then release(s,p);p.connected=false end;return true end)
+        -- A player who leaves gives back the ingredient in hand, so it is never stuck in an empty slot.
+        return store.Commit(nil,function(s) local p=s.participants[pid];if p then release(s,p);p.connected=false;if p.carry then s.metadata.bin[p.carry]=(s.metadata.bin[p.carry] or 0)+1;p.carry=nil end end;return true end)
     end
     return api
 end

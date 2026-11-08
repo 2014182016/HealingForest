@@ -44,15 +44,55 @@ local ledger,ledgerPlayer,ledgerWaiting
 local persistence={status="Loading"}
 local saveGeneration=0
 local budgets={}
-local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Kettle","Table","Board","Fire","Box1","Box2","Box3"}
-local optional={Kettle=true,Fire=true,Box1=true,Box2=true,Box3=true}
+-- Ingredient boxes are retired (user request 2026-11-08): every ingredient is stored at the Depot.
+local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Kettle","Table","Board","Fire"}
+local optional={Kettle=true,Fire=true}
 -- Station key -> exposed anchor name where they differ (node 1 keeps its original Inspector slot).
 local anchors={Herb1="Herb",Fish1="Fish",Clam1="Clam"}
 -- Scene groups found by name (user request 2026-11-06): the pieces the owner may move in the edit view. The client
--- moves the group object; the bonfire and the ingredient boxes have no Inspector slot, so their group is also their anchor.
-local groups={Fire="CR_Fire",Box1="CR_Box1",Box2="CR_Box2",Box3="CR_Box3",Prep="CR_StationPrep",Grill="CR_StationGrill",Soup="CR_StationSoup",Kettle="CR_StationKettle",Depot="CR_StationDepot"}
+-- moves the group object; the bonfire has no Inspector slot, so its group is also its anchor.
+local groups={Fire="CR_Fire",Prep="CR_StationPrep",Grill="CR_StationGrill",Soup="CR_StationSoup",Kettle="CR_StationKettle",Depot="CR_StationDepot"}
 local function group(key) local world=this.serviceApi.world;return groups[key] and world and world:Find(groups[key],typeof(sg.WorldObject)) or nil end
-local function anchor(key) return this[anchors[key] or key] or ((key=="Fire" or key:match("^Box")) and group(key)) or nil end
+local function anchor(key) return this[anchors[key] or key] or (key=="Fire" and group(key)) or nil end
+-- Carried ingredient models (user request 2026-11-08): the Scene objects below are attached to the owner's
+-- Righthand mount point while that ingredient is carried (Character:AttachToMountPoint, Server) and hidden
+-- otherwise. Pose values are relative to the mount Anchor [hypothesis, tuned in Test Play].
+local heldNames={Fish="CR_HeldFish",Clam="CR_HeldClam",Herb="CR_HeldHerb"}
+local heldPose={Fish={p={0,.05,0},r={0,90,0},s={.6,.6,.6}},Clam={p={0,.05,0},r={0,0,0},s={.8,.8,.8}},Herb={p={0,.05,0},r={0,0,0},s={.7,.7,.7}}}
+local heldShown,heldWarned,heldRefs
+-- The models stay active in the Scene so they can be found by name once; they are cached and hidden here.
+local function heldRef(item)
+    if not heldRefs then
+        local world=this.serviceApi.world;if not world then return nil end
+        heldRefs={}
+        for key,name in pairs(heldNames) do local obj=world:Find(name,typeof(sg.WorldObject));if obj then heldRefs[key]=obj;obj:SetActive(false) end end
+    end
+    return item and heldRefs[item] or nil
+end
+local function v3(t) return sg.Vector3.New(t[1],t[2],t[3]) end
+local function syncHeld(player)
+    if not session or not player or not player.character then return end
+    local me=session.Read().participants[owner];local carry=me and me.carry or nil
+    if carry==heldShown then return end
+    local world=this.serviceApi.world;if not world then return end
+    local character=player.character
+    if heldShown then
+        local old=heldRef(heldShown)
+        if old then character:DetachFromMountPoint(old);old:SetActive(false) end
+        heldShown=nil
+    end
+    if not carry then return end
+    local obj=heldRef(carry)
+    if not obj or not character:GetMountPoint("Righthand") then
+        if not heldWarned then heldWarned=true;this.scriptObject:Log("[CRCAMP] HELD_MODEL_UNAVAILABLE item="..carry.." object="..tostring(obj~=nil)) end
+        return
+    end
+    obj:SetActive(true)
+    local pose=heldPose[carry]
+    local attached=character:AttachToMountPoint(obj,"Righthand",v3(pose.p),v3(pose.r),v3(pose.s))
+    this.scriptObject:Log("[CRCAMP] HELD_MODEL item="..carry.." attached="..tostring(attached))
+    if attached then heldShown=carry else obj:SetActive(false) end
+end
 -- Camp layout comes from Scene markers under CR_Layout, so no world coordinate lives in Lua:
 --   CR_TableHall  position = hall centre, scale x/z = hall size in metres (the table cell grid)
 --   CR_TableBlock position/scale = a box no table may cover (aisle, fixed props); any number of them
@@ -87,6 +127,22 @@ local function readLayout(rules,stations)
     out.blocked=rules.BlockedCells(out.grid,boxes,points)
     if kitchen then out.kitchen=rules.BlockedCells(out.grid,{kitchen},{}) end
     this.scriptObject:Log(string.format("[CRCAMP] LAYOUT grid=%dx%d cell=%s blocked=%d blocks=%d entry=%s",out.grid.cols,out.grid.rows,tostring(out.grid.cell),#out.blocked,#boxes,tostring(out.entry~=nil)))
+    return out
+end
+-- Random spawn candidates (user request 2026-11-08): children of CR_Spawns named CR_SpawnFish/CR_SpawnClam/
+-- CR_SpawnHerb, in hierarchy order. The session moves the wild nodes between them; a Scene without them leaves the
+-- nodes on their anchors.
+local function readSpawns()
+    local out={}
+    local world=this.serviceApi.world
+    local root=world and world:Find("CR_Spawns",typeof(sg.WorldObject))
+    if not root then this.scriptObject:Log("[CRCAMP] SPAWNS_MISSING CR_Spawns");return out end
+    for _,child in ipairs(root:GetChildren()) do
+        local isObject,ref=child:CastByType(typeof(sg.WorldObject))
+        local kind=isObject and ref and ref.name:match("^CR_Spawn(%a+)$")
+        if kind=="Fish" or kind=="Clam" or kind=="Herb" then local p=ref.position;out[kind]=out[kind] or {};out[kind][#out[kind]+1]={x=p.x,y=p.y,z=p.z} end
+    end
+    this.scriptObject:Log(string.format("[CRCAMP] SPAWNS fish=%d clam=%d herb=%d",#(out.Fish or {}),#(out.Clam or {}),#(out.Herb or {})))
     return out
 end
 local function canReach(uid,key,range)
@@ -125,6 +181,10 @@ local function initialize(player,restaurant,record,wallet)
     local read,found=pcall(readLayout,d.CRCookingRules,stations)
     if not read then this.scriptObject:Log("[CRCAMP] LAYOUT_READ_FAILED "..tostring(found)) end
     campLayout=read and found or {};d.Layout=campLayout
+    local spawned,spots=pcall(readSpawns)
+    if not spawned then this.scriptObject:Log("[CRCAMP] SPAWNS_READ_FAILED "..tostring(spots)) end
+    d.Spawns=spawned and spots or {}
+    local hid,hideErr=pcall(heldRef,nil);if not hid then this.scriptObject:Log("[CRCAMP] HELD_MODEL_FAILED "..tostring(hideErr)) end
     session=this.CRCampingSessionFactory:GetLua().Create(d)
     local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,restaurant.dayIndex)
     if ok and record then ok,why=session.Restore(record,owner) end
@@ -294,6 +354,7 @@ function this.Command(payload)
         reply(p,{ok=ok,reason=why,commandId=c.commandId});return
     end
     local ok,why=session.Command(owner,c)
+    if ok then local held,err=pcall(syncHeld,p);if not held then this.scriptObject:Log("[CRCAMP] HELD_MODEL_FAILED "..tostring(err)) end end
     -- Bounded evidence for real cut gestures; never invoke or synthesize input here.
     if c.action=="Pointer" and (c.edge=="Press" or c.edge=="Release") then
         local s=session.Read();local w=s.items[c.workId];local cut=w and w.cut

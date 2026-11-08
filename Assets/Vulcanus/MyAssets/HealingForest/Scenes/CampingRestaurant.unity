@@ -6128,7 +6128,7 @@ MonoBehaviour:
   m_Script: {fileID: -1246999773, guid: 6ccafe1d968dae14fb7a84d37d9fe1d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tableHash: -535267223
+  tableHash: -1527714379
   rootGameObjects:
   - {fileID: 1797001973}
   - {fileID: 1586906129}
@@ -28602,6 +28602,7 @@ MonoBehaviour:
     - rid: 1047
     - rid: 1048
     - rid: 1049
+    - rid: 1050
   _variableRouter:
     Connections: []
   _lastGuid: 287b81a3c41522149bc5a527fb4399e2
@@ -29055,6 +29056,15 @@ MonoBehaviour:
         Scope: 1
         IsSystemValue: 0
         ValueKey: NightSky
+        IsSync: 0
+        FromScript: 0
+        _value: {fileID: 0}
+    - rid: 1050
+      type: {class: V_UIEntityVo, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
+      data:
+        Scope: 1
+        IsSystemValue: 0
+        ValueKey: IconAtlas
         IsSync: 0
         FromScript: 0
         _value: {fileID: 0}
