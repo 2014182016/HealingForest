@@ -24,17 +24,40 @@ function this.Create()
         -- headcount + customersPerExtraTable per table beyond T1 (T2 counts) + customersPerTerrace per
         -- terrace. Menu registrations are limited by menuSlots (basic 2; slots 3/4 are later purchases).
         -- The T2 default spot and the seat offsets are [hypothesis]; terraces are not implemented yet.
-        basicTables=2,tableCosts={60,96},maxTables=4,tableSeats=2,
+        -- Chairs (user request 2026-11-06): the placed piece is a chair, not a table. One chair = one cell =
+        -- one guest, who sits on it (seatOffsets 0, seatHeight above the ground). Keys stay "Table", "Table2"...
+        -- for save compatibility. Four basic chairs, four more to buy (40/60/80/100 G), eight at most [hypothesis].
+        basicTables=4,tableCosts={40,60,80,100},maxTables=8,tableSeats=1,
         -- 17 5.4 sinks: menu board slots 3/4 cost 120/300 beyond the basic menuSlots; bought at the closed summary.
         menuSlotCosts={120,300},maxMenuSlots=4,
         -- Table spots are cells of the hall grid the server reads from the Scene (CR_Layout/CR_TableHall);
         -- no world coordinate lives here. cellSize is the level grid step (19: 2 m cells). A table covers
         -- tableSpan cells along its length plus the cells its seats stand in. T1 snaps from its Scene
         -- anchor; a default table sits dCol/dRow cells from T1 (T2: three columns east, across the aisle).
-        cellSize=2,tableSpan=2,
-        defaultTables={{id="Table2",dCol=3,dRow=0,rotation=0}},seatOffsets={{x=0,z=-1.8},{x=1.8,z=0}},
+        cellSize=2,tableSpan=1,
+        -- Default chairs sit two cells apart around chair 1 (its Scene anchor): across the aisle and one row pair south.
+        defaultTables={{id="Table2",dCol=2,dRow=0,rotation=0},{id="Table3",dCol=0,dRow=-2,rotation=0},{id="Table4",dCol=2,dRow=-2,rotation=0}},
+        seatOffsets={{x=0,z=0}},seatHeight=.5,
         customersPerPlayer=3,customersPerExtraTable=1,customersPerTerrace=2,menuSlots=2,
-        entrySeconds=2,walkSeconds=2,eatSeconds=3,exitSeconds=2,
+        -- Guest flow (user request 2026-11-06): guests wait in line at the entry and fill free tables one at a
+        -- time, entryGap seconds apart. A table takes guestsPerTable guests and is free again the moment its
+        -- guest starts leaving, so the next one in line walks in at once. Values are [hypothesis].
+        guestsPerTable=1,entryGap=1.2,
+        -- Guest wait (GDD V4 0.5 / 7.1): a guest whose order is not served within guestWaitSeconds of ordering
+        -- leaves without paying and without affinity, and counts as handled. 0 = guests wait forever. This is
+        -- the default; the server's Inspector value (CRGameplayServer.GuestWaitSeconds) replaces it [hypothesis: 120].
+        guestWaitSeconds=120,
+        -- Guests order by taste (17 5.2, user request 2026-11-06): a guest type likes the dishes in this order
+        -- and picks among the registered dishes with portions left, weighted likeWeights by rank (favourite
+        -- first). The favourite earns the +5 taste bonus. Types repeat in this order over the day's guests.
+        guests={{id="penguin1",likes={"HerbGrilledFish","HerbTea","ClamSoup"}},{id="penguin2",likes={"ClamSoup","HerbGrilledFish","HerbTea"}},
+            {id="penguin3",likes={"HerbGrilledFish","ClamSoup","HerbTea"}}},
+        likeWeights={6,3,1},
+        entrySeconds=.4,walkSeconds=2,eatSeconds=3,exitSeconds=2,
+        -- Movable furniture besides tables (user request 2026-11-06): cooking stations, the delivery counter,
+        -- the bonfire and ingredient boxes take one hall cell each. A key is movable in a session only when
+        -- the Scene has its group object (server: d.Layout.movable). Each ingredient box holds one kind.
+        movable={"Prep","Grill","Soup","Kettle","Depot","Fire","Box1","Box2","Box3"},boxes={"Box1","Box2","Box3"},
         pourRate=.6,pourMax=1.5,
         -- Wild nodes regrow one ingredient per respawnSeconds, day or night, up to their share [hypothesis].
         -- GDD V4 0.7 E2: each node regrows at most respawnDailyPerPlayer x headcount per day [hypothesis].
@@ -105,26 +128,30 @@ function this.Create()
     function api.CellAt(grid,x,z) return math.floor((x-grid.x0)/grid.cell)+1,math.floor((z-grid.z0)/grid.cell)+1 end
     -- A table is addressed by the lowest cell of its footprint: tableSpan cells along x at 0/180
     -- degrees, along z at 90/270.
-    local function footprint(rotation) local span=api.Config.tableSpan;if rotation%180==0 then return span,1 end;return 1,span end
-    function api.TableCenter(grid,col,row,rotation)
-        local w,h=footprint(rotation)
+    -- Tables are "Table", "Table2"...; every other placed key (station, bonfire, box) takes one cell and
+    -- has no seats. A missing key means a table, so older callers keep the table footprint.
+    function api.IsTable(key) return key==nil or (type(key)=="string" and key:match("^Table%d*$")~=nil) end
+    function api.IsBox(key) return type(key)=="string" and key:match("^Box%d+$")~=nil end
+    local function footprint(rotation,key) local span=api.IsTable(key) and api.Config.tableSpan or 1;if rotation%180==0 then return span,1 end;return 1,span end
+    function api.TableCenter(grid,col,row,rotation,key)
+        local w,h=footprint(rotation,key)
         return grid.x0+(col-1+w/2)*grid.cell,grid.z0+(row-1+h/2)*grid.cell
     end
     -- Anchor cell of the table whose centre is nearest to a world point (Scene anchor, old metre layouts).
-    function api.TableCellAt(grid,x,z,rotation)
-        local w,h=footprint(rotation)
+    function api.TableCellAt(grid,x,z,rotation,key)
+        local w,h=footprint(rotation,key)
         return math.floor((x-grid.x0)/grid.cell-w/2+.5)+1,math.floor((z-grid.z0)/grid.cell-h/2+.5)+1
     end
     -- Footprint cells and seat cells (index lists), or nil when any of them leaves the grid. Seats use
     -- seatOffsets rotated with the table; a seat standing on a cell edge takes the cells on both sides.
-    function api.TableCells(grid,col,row,rotation)
-        local w,h=footprint(rotation);local cells,seats,seen={},{},{}
+    function api.TableCells(grid,col,row,rotation,key)
+        local w,h=footprint(rotation,key);local cells,seats,seen={},{},{}
         for i=0,w-1 do for j=0,h-1 do
             local index=api.CellIndex(grid,col+i,row+j);if not index then return nil end
             cells[#cells+1]=index;seen[index]=true
         end end
-        local cx,cz=api.TableCenter(grid,col,row,rotation);local a=math.rad(rotation);local e=grid.cell*.05
-        for _,off in ipairs(api.Config.seatOffsets) do
+        local cx,cz=api.TableCenter(grid,col,row,rotation,key);local a=math.rad(rotation);local e=grid.cell*.05
+        for _,off in ipairs(api.IsTable(key) and api.Config.seatOffsets or {}) do
             local sx,sz=cx+off.x*math.cos(a)+off.z*math.sin(a),cz-off.x*math.sin(a)+off.z*math.cos(a)
             for _,dx in ipairs({-e,e}) do for _,dz in ipairs({-e,e}) do
                 local index=api.CellIndex(grid,api.CellAt(grid,sx+dx,sz+dz));if not index then return nil end
@@ -147,15 +174,28 @@ function this.Create()
     -- layout = {grid=,blocked=} from the Scene; placed = table key -> {col,row,rotation} (metadata.layout).
     -- A spot is free when the table's footprint and seat cells are inside the grid, not blocked and not
     -- used by another table's footprint or seats. ignore is the table being moved.
-    function api.PlacementOk(layout,placed,col,row,rotation,ignore)
+    -- Cooking pieces: every placed key that is neither a table nor the bonfire.
+    function api.IsCooking(key) return type(key)=="string" and key~="Fire" and not api.IsTable(key) end
+    function api.PlacementOk(layout,placed,col,row,rotation,ignore,key)
         local grid=layout and layout.grid;if not grid then return false,"PLACEMENT_UNAVAILABLE" end
-        local cells,seats=api.TableCells(grid,col,row,rotation)
+        local cells,seats=api.TableCells(grid,col,row,rotation,key)
         if not cells then return false,"BLOCKED_PLACEMENT" end
+        -- Zones (user request 2026-11-06): layout.kitchen is the cell list of the cooking zone (Scene marker
+        -- CR_LayoutKitchen). Cooking pieces (stations, counter, ingredient boxes) go only inside it; tables
+        -- with their seat cells and the bonfire go only outside it (the hall). Without the list there is one zone.
+        if layout.kitchen then
+            local zone={};for _,index in ipairs(layout.kitchen) do zone[index]=true end
+            local cooking=api.IsCooking(key)
+            for _,list in ipairs({cells,seats}) do for _,index in ipairs(list) do
+                if cooking and not zone[index] then return false,"KITCHEN_ONLY" end
+                if not cooking and zone[index] then return false,"HALL_ONLY" end
+            end end
+        end
         local taken={}
         for _,index in ipairs(layout.blocked or {}) do taken[index]=true end
-        for key,at in pairs(placed or {}) do
-            if key~=ignore and api.Integer(at.col) and api.Integer(at.row) then
-                local c2,s2=api.TableCells(grid,at.col,at.row,api.Integer(at.rotation) and at.rotation or 0)
+        for other,at in pairs(placed or {}) do
+            if other~=ignore and api.Integer(at.col) and api.Integer(at.row) then
+                local c2,s2=api.TableCells(grid,at.col,at.row,api.Integer(at.rotation) and at.rotation or 0,other)
                 for _,list in ipairs({c2 or {},s2 or {}}) do for _,index in ipairs(list) do taken[index]=true end end
             end
         end
@@ -164,14 +204,46 @@ function this.Create()
     end
     -- First free spot, lengthwise first, scanning rows then columns: the default cursor and the fallback
     -- for a table whose saved spot no longer fits the Scene.
-    function api.FirstFree(layout,placed,ignore)
+    function api.FirstFree(layout,placed,ignore,key)
         local grid=layout and layout.grid;if not grid then return nil end
         for _,rotation in ipairs({0,90}) do for row=1,grid.rows do for col=1,grid.cols do
-            if api.PlacementOk(layout,placed,col,row,rotation,ignore) then return col,row,rotation end
+            if api.PlacementOk(layout,placed,col,row,rotation,ignore,key) then return col,row,rotation end
         end end end
     end
     -- GDD V4 0.7 E2: a node regrows at most respawnDailyPerPlayer x headcount ingredients per day.
     function api.RegrowCap(headcount) return api.Config.respawnDailyPerPlayer*math.max(1,headcount or 1) end
+    -- Deterministic roll in [0,1) for (day, guest index): the same day always replays the same orders.
+    function api.Roll(day,index)
+        local x=(math.floor(day)*7919+math.floor(index)*104729+12345)%2147483647
+        for _=1,3 do x=(x*48271)%2147483647 end
+        return x/2147483647
+    end
+    -- Dish a guest orders: weighted by taste among the registered dishes that still have portions (left).
+    -- Returns the recipe id and whether it is the guest's favourite, or nil when no liked dish has a
+    -- portion left (that guest does not come today, as before; GDD V4 0.5 "sold out, guests still come"
+    -- is not implemented).
+    function api.PickOrder(guest,registered,left,roll)
+        local options,total
+        local function collect(needStock)
+            options,total={},0
+            for rank,recipe in ipairs(guest.likes or {}) do
+                if registered[recipe] and (not needStock or (left[recipe] or 0)>0) then
+                    local weight=api.Config.likeWeights[rank] or 1;options[#options+1]={recipe=recipe,weight=weight};total=total+weight
+                end
+            end
+        end
+        collect(true)
+        if #options==0 then return nil end
+        local at=clamp(roll or 0,0,.999999)*total
+        for _,option in ipairs(options) do at=at-option.weight;if at<0 then return option.recipe,option.recipe==guest.likes[1] end end
+        local last=options[#options].recipe;return last,last==guest.likes[1]
+    end
+    -- Forecast for the menu board: how many of the day's guests have each dish as favourite.
+    function api.GuestTastes(count)
+        local tastes={};local list=api.Config.guests
+        for i=1,count do local favourite=list[(i-1)%#list+1].likes[1];tastes[favourite]=(tastes[favourite] or 0)+1 end
+        return tastes
+    end
     -- 17 5.4: price of the next menu board slot (3rd 120, 4th 300), nil once maxMenuSlots are owned.
     function api.MenuSlotCost(owned)
         local c=api.Config;if (owned or 0)>=c.maxMenuSlots then return nil end

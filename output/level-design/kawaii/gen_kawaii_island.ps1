@@ -249,7 +249,9 @@ foreach ($L in 1, 2, 3) {
         }
         $pc = Piece $x $z $L
         if ($pc[0] -eq 'BAD') { throw "unresolved terrain $x,$z L$L" }
-        if ($pc[0] -eq 'Tile_Grass_plane' -and $h -gt $L) { continue }   # 위 단에 가려지는 바닥은 생략
+        # 위 단에 가려지는 바닥은 생략. 단, 위 단 조각이 온전한 정사각 바닥일 때만 가려진다.
+        # 위가 절벽 변·모서리 조각이면 깎인 쪽으로 아래 바닥이 드러나므로 깔아야 한다(2026-11-06: 구멍으로 바다가 비치던 문제).
+        if ($pc[0] -eq 'Tile_Grass_plane' -and $h -gt $L) { $up = Piece $x $z ($L + 1); if ($up[0] -eq 'Tile_Grass_plane') { continue }; $tileCount['underfill'] = 1 + [int]$tileCount['underfill'] }
         A ("Terrain_L{0}" -f $L) $pc[0] ($x + 0.5) ($L - 2) ($z + 0.5) $pc[1] 1 1 1 ("{0}_{1}_{2}" -f $pc[0], $x, $z)
         $tileCount[$pc[0]] = 1 + [int]$tileCount[$pc[0]]
     } }
@@ -542,6 +544,10 @@ if ($baseText) {
     $rm = @{}; $q = New-Object System.Collections.Queue
     function AddGo($go) { if (-not $go -or $go -eq '0' -or $rm.ContainsKey($go) -or -not $info.ContainsKey($go)) { return }; $rm[$go] = 1; foreach ($c in [regex]::Matches($info[$go].text, '- component: \{fileID: (-?\d+)\}')) { $rm[$c.Groups[1].Value] = 1 } }
     AddGo $lvGo; $q.Enqueue($lvTr)
+    # 에디터에서 도구로 채워 둔 바닥 묶음(<Layout>_Underfill, 2026-11-06)도 함께 지운다: 생성 루트가 같은 타일을 다시 만든다
+    $ufGo = ''; $ufTr = ''
+    if ($inPlace) { $ufGo = [regex]::Match($text, ('(?ms)^--- !u!1 &(-?\d+)\nGameObject:(?:(?!^--- ).)*?m_Name: ' + [regex]::Escape("${Layout}_Underfill") + '\n')).Groups[1].Value }
+    if ($ufGo) { $ufTr = [regex]::Match($info[$ufGo].text, '- component: \{fileID: (-?\d+)\}').Groups[1].Value; AddGo $ufGo; $q.Enqueue($ufTr) }
     while ($q.Count -gt 0) {
         $tr = $q.Dequeue(); $rm[$tr] = 1
         if ($byFather[$tr]) { foreach ($c in $byFather[$tr]) { $q.Enqueue($c); AddGo ([regex]::Match($info[$c].text, 'm_GameObject: \{fileID: (-?\d+)').Groups[1].Value) } }
@@ -551,7 +557,8 @@ if ($baseText) {
     foreach ($b in $cb) { $id = [regex]::Match($b, '^--- !u!\d+ &(-?\d+)').Groups[1].Value; if ($rm.ContainsKey($id)) { $nrm++ } else { [void]$kept.Append($b) } }
     $text = $kept.ToString()
     $text = $text.Replace("  - {fileID: $lvGo}`n", '').Replace("  - {fileID: $lvTr}`n", '')
-    Write-Output ("base: removed {0} subtree blocks={1}" -f $lvName, $nrm)
+    if ($ufGo) { $text = $text.Replace("  - {fileID: $ufGo}`n", '').Replace("  - {fileID: $ufTr}`n", '') }
+    Write-Output ("base: removed {0} subtree blocks={1} (underfill group removed={2})" -f $lvName, $nrm, [bool]$ufGo)
     # 채집 지점 위치 보정: 섬을 옮긴 뒤 CR 해변 좌표(x 9~17)가 v3 해변(모래 윗면 −0.3, x 9~21)에 걸린다
     #  · 물고기 Fish1·Fish2 (x 17 → 23): 모래 위가 아니라 바다(수면 −0.6) 안으로
     #  · 조개 Clam1~3 (y −1.5 → −0.3): 모래 속에 묻히지 않게 모래 윗면으로

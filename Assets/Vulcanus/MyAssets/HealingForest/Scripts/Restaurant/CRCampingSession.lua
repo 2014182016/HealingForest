@@ -35,22 +35,26 @@ function this.Create(d)
         end
         return first
     end
-    -- GDD V4 0.7 E3: seats are per person. Each table seats cfg.tableSeats guests; a queued guest
-    -- takes the first free seat of the first table with one. o.seat tells the client where to stand.
+    -- Guest flow (user request 2026-11-06, replaces the per-seat rush of 0.7 E3): guests wait in line
+    -- (customerState "Queued", tableId "Queue") and the head of the line walks to the emptiest table with
+    -- a free place, one guest per cfg.entryGap seconds. A table holds cfg.guestsPerTable guests and counts
+    -- as free once its guest is leaving. o.seat tells the client which chair to stand at.
     local function issue(s)
-        local m=s.metadata
-        for _,tableKey in ipairs(m.tableIds) do
-            local st=s.stations[tableKey];local seats=st and st.seats or cfg.tableSeats
-            local taken={}
-            for _,o in pairs(s.orders) do if o.tableId==tableKey and o.customerState~="Exited" then taken[o.seat or 1]=true end end
-            for seat=1,seats do
-                if not taken[seat] then
-                    for _,oid in ipairs(m.orderIds) do
-                        local o=s.orders[oid]
-                        if o.customerState=="Queued" then o.tableId=tableKey;o.seat=seat;o.customerState="Entering";o.customerTime=0;taken[seat]=true;break end
-                    end
+        local m=s.metadata;local per=math.min(cfg.guestsPerTable or cfg.tableSeats,cfg.tableSeats)
+        local head
+        for _,oid in ipairs(m.orderIds) do local o=s.orders[oid];if o.customerState=="Queued" then head=o;break end end
+        if head and (not m.lastEntry or now<m.lastEntry or now-m.lastEntry>=cfg.entryGap) then
+            local best,bestCount,bestSeat
+            for _,tableKey in ipairs(m.tableIds) do
+                local taken,n={},0
+                for _,o in pairs(s.orders) do
+                    if o.tableId==tableKey and o.customerState~="Exited" and o.customerState~="Leaving" then taken[o.seat or 1]=true;n=n+1 end
+                end
+                if n<per and (not best or n<bestCount) then
+                    for seat=1,cfg.tableSeats do if not taken[seat] then best,bestCount,bestSeat=tableKey,n,seat;break end end
                 end
             end
+            if best then head.tableId=best;head.seat=bestSeat;head.customerState="Entering";head.customerTime=0;m.lastEntry=now end
         end
         m.orderId=nil
         for _,oid in ipairs(m.orderIds) do local o=s.orders[oid];if o.state=="Active" then m.orderId=oid;break end end
@@ -66,6 +70,25 @@ function this.Create(d)
             for i=#other.orderIds,1,-1 do if other.orderIds[i]==order.id then table.remove(other.orderIds,i) end end
         end
         order.workId=workId
+        -- The dish may have been cooked for someone else: its work keeps only as many waiting guests as it
+        -- can still feed (a plate: none; a pot: portions left plus bowls ladled and not yet served). The rest
+        -- wait again (kitchenStatus Waiting, no work), so they are not shown as ready and can be cooked for.
+        local work=s.items[workId]
+        if work and work.orderIds then
+            local left=0
+            if food.batchId then
+                if work.location~="Consumed" and work.location~="Discarded" then left=work.portions or 0 end
+                for _,it in pairs(s.items) do if it.batchId==workId and it.id~=food.id and it.location~="Consumed" and it.location~="Discarded" then left=left+1 end end
+            end
+            local kept={}
+            for _,oid in ipairs(work.orderIds) do local o=s.orders[oid]
+                if oid~=order.id and o and not o.rewarded then
+                    if left>0 then left=left-1;kept[#kept+1]=oid
+                    elseif o.workId==workId then o.workId=nil;if o.kitchenStatus=="Ready" or o.kitchenStatus=="Cooking" then o.kitchenStatus="Waiting" end end
+                end
+            end
+            work.orderIds=kept
+        end
         local revenue,affinity,satisfaction,base,tip,bonus=rules.Reward(food.recipeId,food.score or 0,order.preferred)
         local m=s.metadata
         order.rewarded=true;order.customerState="Eating";order.customerTime=0;order.kitchenStatus="Served"
@@ -134,14 +157,18 @@ function this.Create(d)
     -- Table spots are hall-grid cells (d.Layout, read from the Scene by the server). metadata.layout[key]
     -- keeps {col,row,rotation}; its x/z are derived from the current Scene grid every time. Without a
     -- grid (no CR_TableHall marker) tables keep plain x/z and cannot be moved.
+    -- Movable stations, the bonfire and ingredient boxes (2026-11-06) use the same cells, one cell each.
+    -- layout.movable[key] is true for the ones the Scene can move (it has their group object).
     local layout=d.Layout or {}
     local grid=layout.grid
+    local movable=layout.movable or {}
+    -- A table station is made here; a movable station exists already and only changes its spot.
     local function setTable(s,key,at,fresh)
         local original=s.stations.Table;local x,z=at.x,at.z
-        if grid and at.col then x,z=rules.TableCenter(grid,at.col,at.row,at.rotation or 0) end
+        if grid and at.col then x,z=rules.TableCenter(grid,at.col,at.row,at.rotation or 0,key) end
         s.metadata.layout[key]={col=at.col,row=at.row,rotation=at.rotation or 0,x=x,z=z}
         local st=s.stations[key]
-        if st and not fresh then st.x,st.z=x,z
+        if st and (not fresh or not rules.IsTable(key)) then st.x,st.z=x,z
         else s.stations[key]=d.CookingStation.New({id=key,kind="Table",x=x,y=original.y,z=z,range=3.8}) end
     end
     -- GDD V4 0.7 E1: T1 (the Scene anchor) and T2 are basic. Every table is put on a free spot: its saved
@@ -158,6 +185,26 @@ function this.Create(d)
         -- its old metre spot (nearest cell) instead of sliding with the grid's corner.
         local saved=m.layoutGrid
         local same=grid~=nil and type(saved)=="table" and saved.cols==grid.cols and saved.rows==grid.rows and saved.cell==grid.cell
+        -- Movable stations settle first so tables keep clear of them: a saved cell, else the cell under
+        -- the Scene spot when the hall covers it. One the hall does not cover stays where the Scene puts
+        -- it (no layout entry) until the owner places it.
+        for _,key in ipairs(cfg.movable or {}) do
+            local st=s.stations[key];local at=m.layout[key]
+            if not st or not movable[key] or not grid then m.layout[key]=nil
+            else
+                local rotation=at and rules.Integer(at.rotation) and at.rotation%90==0 and at.rotation%360 or 0
+                local col,row
+                if at and rules.Integer(at.col) and rules.Integer(at.row) and same then col,row=at.col,at.row
+                else
+                    local x=at and rules.Finite(at.x) and at.x or st.x;local z=at and rules.Finite(at.z) and at.z or st.z
+                    col,row=rules.TableCellAt(grid,x,z,rotation,key)
+                end
+                if not rules.PlacementOk(layout,placed,col,row,rotation,nil,key) then
+                    col=nil;if at then col,row,rotation=rules.FirstFree(layout,placed,nil,key) end
+                end
+                if col then placed[key]={col=col,row=row,rotation=rotation};setTable(s,key,placed[key]) else m.layout[key]=nil end
+            end
+        end
         local function settle(key,at)
             local known=at and rules.Finite(at.x) and rules.Finite(at.z)
             if not grid then if known then setTable(s,key,{x=at.x,z=at.z,rotation=at.rotation}) end;return end
@@ -177,7 +224,7 @@ function this.Create(d)
             local present=false
             for _,key in ipairs(m.tableIds) do if key==t.id then present=true end end
             if not present then
-                table.insert(m.tableIds,math.min(#m.tableIds+1,2),t.id)
+                m.tableIds[#m.tableIds+1]=t.id
                 local home=m.layout.Table or {x=original.x,z=original.z}
                 if grid and home.col then settle(t.id,{col=home.col+t.dCol,row=home.row+t.dRow,rotation=t.rotation or 0})
                 else settle(t.id,{x=home.x+t.dCol*cfg.cellSize,z=home.z+t.dRow*cfg.cellSize,rotation=t.rotation or 0}) end
@@ -196,7 +243,7 @@ function this.Create(d)
                 bin={Fish=0,Clam=0,Herb=0},reserved={Fish=0,Clam=0,Herb=0},queue={},sessionOnly=false,
                 coins=0,wallet=0,walletPending={},stats=stats(),friendship={},orderIds={},tableIds={"Table"},layout={},nextSerial=0,menuSlots=cfg.menuSlots}
             for key,v in pairs(stations) do
-                v.id=key;v.kind=rules.NodeKind(key) or key;s.stations[key]=d.CookingStation.New(v)
+                v.id=key;v.kind=rules.NodeKind(key) or (rules.IsBox(key) and "Box") or key;s.stations[key]=d.CookingStation.New(v)
             end
             normalizeTables(s);refill(s)
             return true
@@ -288,10 +335,21 @@ function this.Create(d)
         for key,n in pairs(cfg.recipes[recipe].needs) do if (m.reserved[key] or 0)+(m.bin[key] or 0)<n then return false end end
         return true
     end
-    local function pay(m,recipe)
+    -- Ingredient boxes (user request 2026-11-06): stations Box1.. hold one ingredient kind each (st.item,
+    -- st.count). While a session has boxes, metadata.bin is their sum and the delivery counter (Depot)
+    -- no longer stocks ingredients; cooking takes what it needs out of the boxes.
+    local function boxKeys(s) local list={};for _,key in ipairs(cfg.boxes or {}) do if s.stations[key] then list[#list+1]=key end end;return list end
+    local function drain(s,item,n)
+        for _,key in ipairs(boxKeys(s)) do local b=s.stations[key]
+            if n>0 and b.item==item and (b.count or 0)>0 then local take=math.min(n,b.count);b.count=b.count-take;n=n-take;if b.count==0 then b.item=nil end end
+        end
+    end
+    local function pay(s,recipe)
+        local m=s.metadata
         for key,n in pairs(cfg.recipes[recipe].needs) do
             local reserved=math.min(n,m.reserved[key]);m.reserved[key]=m.reserved[key]-reserved
             m.bin[key]=m.bin[key]-(n-reserved);m.stats.used[key]=m.stats.used[key]+n
+            drain(s,key,n-reserved)
         end
     end
     local function begin(s,p,w)
@@ -330,6 +388,8 @@ function this.Create(d)
             if station.farm then p.farming=station.farm;p.farming.status="Progress" else resetFarm(p) end
             return true
         end
+        -- A box is filled and emptied by Transfer with a chosen ingredient, not by a plain Use.
+        if station.kind=="Box" then return false,"USE_BOX" end
         if key=="Depot" then
             if p.taskId then return false,"PLAYER_BUSY" end
             local held=p.slots[1] and s.items[p.slots[1]]
@@ -343,6 +403,7 @@ function this.Create(d)
                 if waiting and waiting.location=="Depot" then hold(s,p,waiting);station.itemId=nil;return true end
                 station.itemId=nil
             end
+            if #boxKeys(s)>0 then return false,"USE_BOX" end
             local deposited=0
             for ingredient,n in pairs(p.bag) do m.bin[ingredient]=m.bin[ingredient]+n;p.bag[ingredient]=0;deposited=deposited+n end
             -- Stocking the shared bin is a valid participation event (GDD V4 10.3).
@@ -352,27 +413,31 @@ function this.Create(d)
         if key=="Board" then
             if m.period=="Day" then m.period="Prepare";return true end
             if m.period=="Prepare" then
-                -- Guests queue over the registered dishes in menuOrder (guest 1 the first dish, guest 2 the
-                -- next...); a dish out of portions falls back to the first one that still has some.
-                local dishes,left={},{}
-                for _,recipe in ipairs(cfg.menuOrder) do if m.registered[recipe] then dishes[#dishes+1]=recipe;left[recipe]=rules.Available(m.bin,recipe)*cfg.recipes[recipe].yield end end
+                -- Guests order by taste (17 5.2, user request 2026-11-06): each guest type picks among the
+                -- registered dishes that still have portions, weighted by its taste (rules.PickOrder). The pick is
+                -- fixed at opening, so the day's orders can be planned and cooked ahead. A guest for whom no
+                -- liked dish has a portion left does not come (same as before this change).
+                local dishes,left,stock={},{},0
+                for _,recipe in ipairs(cfg.menuOrder) do
+                    if m.registered[recipe] then dishes[#dishes+1]=recipe;left[recipe]=rules.Available(m.bin,recipe)*cfg.recipes[recipe].yield;stock=stock+left[recipe] end
+                end
                 if #dishes==0 then return false,"NO_REGISTERED_MENU" end
-                local queue={}
-                -- GDD V4 0.7 L9: 3 per participant + 1 per table beyond T1 (T2 counts) + 2 per terrace.
+                if stock==0 then return false,"NO_MENU_INGREDIENTS" end
+                local queue={};m.orderIds={}
+                -- GDD V4 0.7 L9: 3 per participant + 1 per chair beyond the first + 2 per terrace.
                 for i=1,rules.GuestCount(headcount(s),#m.tableIds,m.terraces or 0) do
-                    local pick=dishes[(i-1)%#dishes+1]
-                    if left[pick]<=0 then pick=nil;for _,recipe in ipairs(dishes) do if left[recipe]>0 then pick=recipe;break end end end
-                    if pick then queue[#queue+1]=pick;left[pick]=left[pick]-1 end
+                    local guest=cfg.guests[(i-1)%#cfg.guests+1]
+                    local pick,favourite=rules.PickOrder(guest,m.registered,left,rules.Roll(m.day,i))
+                    if pick then
+                    left[pick]=left[pick]-1;queue[#queue+1]=pick
+                    local oid=id("order")
+                    local o=d.Order.New({id=oid,tableId="Queue",recipeId=pick,deadline=1000000000,preferred=favourite==true})
+                    o.state="Queued";o.customerState="Queued";o.customerId=guest.id;o.kitchenStatus="Waiting";o.customerTime=0
+                    s.orders[oid]=o;m.orderIds[#m.orderIds+1]=oid
+                    end
                 end
                 if #queue==0 then return false,"NO_MENU_INGREDIENTS" end
-                m.orderIds={}
-                for i,recipe in ipairs(queue) do
-                    local oid=id("order");local customerId="penguin"..(((i-1)%3)+1)
-                    local o=d.Order.New({id=oid,tableId="Queue",recipeId=recipe,deadline=1000000000,preferred=cfg.preferences[(i-1)%3+1]==recipe})
-                    o.state="Queued";o.customerState="Queued";o.customerId=customerId;o.kitchenStatus="Waiting";o.customerTime=0
-                    s.orders[oid]=o;m.orderIds[#m.orderIds+1]=oid
-                end
-                m.queue=queue;m.period="Business";m.issued=0;m.servedToday=0;issue(s);return true
+                m.queue=queue;m.period="Business";m.issued=0;m.servedToday=0;m.lastEntry=nil;issue(s);return true
             end
             if m.period=="Business" then
                 for _,o in pairs(s.orders) do if o.customerState~="Exited" then return false,"CUSTOMERS_REMAIN" end end
@@ -422,11 +487,12 @@ function this.Create(d)
             if not canPay(m,recipe) then return false,"MATERIALS_MISSING" end
             local linked={}
             for _,oid in ipairs(m.orderIds) do local o=s.orders[oid]
-                if o.recipeId==recipe and not o.workId and o.state~="Served" then linked[#linked+1]=oid end
+                -- Only guests still waiting or in line: a guest who left (cancelled, wait over) is never cooked for.
+                if o.recipeId==recipe and not o.workId and (o.state=="Active" or o.state=="Queued") then linked[#linked+1]=oid end
                 if #linked>=cfg.recipes[recipe].yield then break end
             end
             if #linked==0 then return false,"NO_UNASSIGNED_ORDER" end
-            pay(m,recipe)
+            pay(s,recipe)
             -- The kettle starts steeping at once (17 5.2); the tap that lifts the strainer ends it (Pointer).
             food=d.FoodItem.New({id=id("work"),recipeId=recipe,location=key,stage=key=="Prep" and "Cut" or (key=="Kettle" and "Steep" or "Wash"),
                 cookId=p.id,cut=rules.NewCut(),elapsed=0,good=0,steep=0,scores={},dirt={0,0,0,0,0,0},orderIds=linked})
@@ -463,15 +529,27 @@ function this.Create(d)
             ok,reason=store.Commit(nil,function(s)
                 local m,p=s.metadata,s.participants[pid]
                 if c.action=="Transfer" then
-                    if p.taskId or not reachable(pid,"Depot") then return false,"OUT_OF_RANGE" end
+                    -- target = an ingredient box when the session has boxes, else the shared bin at the Depot.
+                    local box=rules.IsBox(c.target) and s.stations[c.target] or nil
+                    if p.taskId or not reachable(pid,box and c.target or "Depot") then return false,"OUT_OF_RANGE" end
                     if not cfg.items[c.item] or not rules.Integer(c.quantity) or c.quantity<1 then return false,"BAD_QUANTITY" end
+                    if not box and #boxKeys(s)>0 then return false,"USE_BOX" end
                     local from,to
                     if c.direction=="Deposit" then from,to=p.bag,m.bin
                     elseif c.direction=="Withdraw" then from,to=m.bin,p.bag
                     else return false,"BAD_DIRECTION" end
+                    if box and to==m.bin and box.item and box.item~=c.item then return false,"BOX_OTHER_ITEM" end
+                    if box and from==m.bin and (box.item~=c.item or (box.count or 0)<c.quantity) then return false,"MATERIALS_MISSING" end
                     if from[c.item]<c.quantity then return false,"MATERIALS_MISSING" end
                     if to==p.bag and count(p.bag)+c.quantity>cfg.bagCapacity then return false,"BAG_FULL" end
-                    from[c.item]=from[c.item]-c.quantity;to[c.item]=to[c.item]+c.quantity;return true
+                    from[c.item]=from[c.item]-c.quantity;to[c.item]=to[c.item]+c.quantity
+                    if box then
+                        box.count=(box.count or 0)+(to==m.bin and c.quantity or -c.quantity)
+                        box.item=box.count>0 and c.item or nil
+                        -- Stocking a box is a valid participation event, like stocking the shared bin (GDD V4 10.3).
+                        if to==m.bin then p.events=(p.events or 0)+1 end
+                    end
+                    return true
                 elseif c.action=="BuyMenuSlot" then
                     -- 17 5.4: menu board slot 3 (120 G) and 4 (300 G), bought at the closed summary like tables.
                     if m.period~="Closed" or p.taskId then return false,"CLOSED_REQUIRED" end
@@ -488,13 +566,16 @@ function this.Create(d)
                     if not rules.Integer(c.col) or not rules.Integer(c.row) or not rules.Integer(c.rotation) or c.rotation%90~=0 then return false,"BAD_PLACEMENT" end
                     local key=c.tableId;local cost
                     if key then
-                        if type(key)~="string" or not m.layout[key] then return false,"UNKNOWN_TABLE" end
+                        -- A table must be owned; a station, the bonfire or a box must be one the Scene can move.
+                        if type(key)~="string" then return false,"UNKNOWN_TABLE" end
+                        if rules.IsTable(key) then if not m.layout[key] then return false,"UNKNOWN_TABLE" end
+                        elseif not s.stations[key] or not movable[key] then return false,"UNKNOWN_TABLE" end
                     else
                         -- GDD V4 0.7 E1: T3 60 G, T4 96 G; nothing beyond maxTables.
                         cost=rules.TableCost(#m.tableIds)
                         if not cost then return false,"TABLE_LIMIT" end
                     end
-                    local free,blocked=rules.PlacementOk(layout,m.layout,c.col,c.row,c.rotation%360,key)
+                    local free,blocked=rules.PlacementOk(layout,m.layout,c.col,c.row,c.rotation%360,key,key)
                     if not free then return false,blocked end
                     if not key then
                         if m.coins<cost then return false,"NOT_ENOUGH_COINS" end
@@ -687,6 +768,21 @@ function this.Create(d)
             if s.metadata.period=="Business" then
                 for _,o in pairs(s.orders) do
                     o.customerTime=(o.customerTime or 0)+dt
+                    -- Guest wait (GDD V4 0.5 / 7.1): counted from the order until it is served. When it runs out the
+                    -- guest leaves without paying and without affinity (state TimedOut, counted as "left" in the
+                    -- summary); a dish being cooked for that guest stays and may serve another guest.
+                    if o.customerState=="Waiting" and not o.rewarded then
+                        local limit=cfg.guestWaitSeconds or 0
+                        if limit>0 then
+                            o.waited=(o.waited or 0)+dt;o.patienceLeft=math.max(0,limit-o.waited)
+                            if o.waited>=limit then
+                                local w=o.workId and s.items[o.workId]
+                                if w and w.orderIds then for k=#w.orderIds,1,-1 do if w.orderIds[k]==o.id then table.remove(w.orderIds,k) end end end
+                                o.state="TimedOut";o.kitchenStatus="Left";o.customerState="Leaving";o.customerTime=0;o.workId=nil;o.patienceLeft=nil
+                                s.metadata.lastLeft={orderId=o.id,recipeId=o.recipeId,tableId=o.tableId}
+                            end
+                        else o.patienceLeft=nil end
+                    elseif o.patienceLeft then o.patienceLeft=nil end
                     local transition={Entering={cfg.entrySeconds,"Walking"},Walking={cfg.walkSeconds,"Seated"},Seated={.5,"Ordering"},
                         Ordering={.5,"Waiting"},Eating={cfg.eatSeconds,"Paying"},Paying={1,"Leaving"},Leaving={cfg.exitSeconds,"Exited"}}
                     local nextState=transition[o.customerState]
@@ -773,6 +869,22 @@ function this.Create(d)
                     w.score=rules.Quality(S,{wash=sc.wash,stir=sc.stir,portion=100})
                 end
             end
+            -- Saves from older builds may keep a guest linked to a dish that is gone (eaten by another guest
+            -- of the same recipe, or thrown away) or to work that no longer lists the guest: that guest showed
+            -- as ready to serve and could not be cooked for. Unlink it so it waits again.
+            for _,o in pairs(s.orders or {}) do
+                if o.workId and not o.rewarded then
+                    local w=s.items[o.workId];local listed=false
+                    -- A pot ladled empty still feeds the guest through a bowl not yet served (batchId).
+                    local live=w and w.location~="Consumed" and w.location~="Discarded"
+                    if w and not live then for _,it in pairs(s.items) do if it.batchId==w.id and it.location~="Consumed" and it.location~="Discarded" then live=true;break end end end
+                    if live then for _,oid in ipairs(w.orderIds or {}) do if oid==o.id then listed=true;break end end end
+                    if not listed then
+                        if w and w.orderIds then for k=#w.orderIds,1,-1 do if w.orderIds[k]==o.id then table.remove(w.orderIds,k) end end end
+                        o.workId=nil;if o.kitchenStatus=="Ready" or o.kitchenStatus=="Cooking" then o.kitchenStatus="Waiting" end
+                    end
+                end
+            end
             for _,participant in pairs(s.participants) do
                 release(s,participant);participant.connected=true
                 if not rules.Integer(participant.events) then participant.events=0 end
@@ -807,6 +919,29 @@ function this.Create(d)
                 if not rules.NodeKind(key) and key~="Table" then
                     local st=s.stations[key]
                     if st then st.x,st.y,st.z=scene.x,scene.y,scene.z else s.stations[key]=d.FrameworkSupport.Copy(scene) end
+                end
+            end
+            -- A box or bonfire the current Scene no longer has leaves the session; what a box held stays in the bin.
+            for _,key in ipairs(cfg.movable or {}) do
+                if (rules.IsBox(key) or key=="Fire") and not (initial and initial[key]) then s.stations[key]=nil end
+            end
+            -- Ingredient boxes: a broken record empties the box. A save from before the boxes moves the
+            -- shared bin into them, one kind per box, so nothing is lost; the bin never exceeds what the
+            -- boxes hold unless no box was free for a kind.
+            local boxes=boxKeys(s);local boxed={Fish=0,Clam=0,Herb=0}
+            for _,key in ipairs(boxes) do local b=s.stations[key]
+                b.kind="Box"
+                if not cfg.items[b.item] or not rules.Integer(b.count) or b.count<1 then b.item=nil;b.count=0 else boxed[b.item]=boxed[b.item]+b.count end
+            end
+            if #boxes>0 then
+                for _,item in ipairs({"Fish","Clam","Herb"}) do
+                    local extra=s.metadata.bin[item]-boxed[item]
+                    if extra>0 then
+                        local target
+                        for _,key in ipairs(boxes) do if s.stations[key].item==item then target=s.stations[key];break end end
+                        if not target then for _,key in ipairs(boxes) do if not s.stations[key].item then target=s.stations[key];break end end end
+                        if target then target.item=item;target.count=(target.count or 0)+extra end
+                    elseif extra<0 then s.metadata.bin[item]=boxed[item] end
                 end
             end
             -- Tables go back onto the current Scene grid (a saved cell wins over saved metres). Saves from

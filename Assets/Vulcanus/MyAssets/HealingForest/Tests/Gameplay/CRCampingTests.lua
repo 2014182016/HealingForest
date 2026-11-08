@@ -6,17 +6,43 @@ function this.Create()
  local api={}
  function api.Run(f)
     local report={cases={},passed=0,failed=0}
-    local function test(name,fn) local ok,why=pcall(fn);report.cases[#report.cases+1]={name=name,passed=ok,reason=tostring(why)};if ok then report.passed=report.passed+1 else report.failed=report.failed+1 end end
+    -- Since 2026-11-06 the game places one-cell chairs (one guest each). The rules still support wider tables
+    -- with seat cells beside them; the cases named here keep testing that general mechanism (and the older
+    -- two-table day) by running with the previous table configuration. Every other case runs with the real one.
+    local wideTables={tableSpan=2,seatOffsets={{x=0,z=-1.8},{x=1.8,z=0}},tableSeats=2,basicTables=2,maxTables=4,tableCosts={60,96},defaultTables={{id="Table2",dCol=3,dRow=0,rotation=0}}}
+    local wideCases={}
+    for _,name in ipairs({"solo day admits four guests (3 per person + basic T2) even with spare portions",
+        "placement rejects cells outside the hall, the aisle, T1, T2 seats and duplicate debit",
+        "complete mixed-menu day furniture purchase and JSON restart",
+        "placement keeps seat cells free, rotates seats with the table and moves T1 by cells",
+        "without a Scene hall grid tables keep metre spots and cannot be moved",
+        "tables can be placed before opening and after closing, never during business",
+        "a resized hall keeps tables at their metre spots, a moved hall keeps their cells",
+        "basic T1 and T2, bought tables cost 60 then 96 and stop at four",
+        "guests per day follow 3 per person plus extra tables and terraces",
+        "guests line up, fill free tables one at a time and the next walks in when one leaves",
+        "legacy one-table save gains the basic T2 and a bought T2 keeps its spot",
+        "three registered dishes queue guests in menu order with fallback",
+        "movable stations settle on cells, move by PlaceTable and keep their spot through a save",
+        "cooking pieces stay in the cooking zone, tables with their seats and the bonfire stay in the hall"}) do wideCases[name]=true end
+    local tableMode=nil
+    local function test(name,fn) tableMode=wideCases[name] and wideTables or nil;local ok,why=pcall(fn);tableMode=nil;report.cases[#report.cases+1]={name=name,passed=ok,reason=tostring(why)};if ok then report.passed=report.passed+1 else report.failed=report.failed+1 end end
     local function eq(a,b) assert(a==b,tostring(a).." ~= "..tostring(b)) end
-    local function setup()
+    -- extra.movable = keys the Scene can move (d.Layout.movable), extra.stations = more Scene anchors (bonfire, boxes).
+    local function setup(extra)
         local d={};for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
         local near=true;d.WorldAdapter={CanReach=function() return near end};d.ServingFactory=f.ServingService
         -- Hall grid as the server builds it from the Scene markers: 9 x 4 cells of 2 m (x -14..4, z -6..2),
         -- the middle column (aisle) blocked. T1's anchor sits on cells 3-4 of row 3.
         local grid=d.CRCookingRules.Grid({x=-5,y=0,z=-2,sx=18,sz=8})
         d.Layout={grid=grid,blocked=d.CRCookingRules.BlockedCells(grid,{{x=-5,z=-2,sx=2,sz=8}},{})}
+        d.Layout.movable=extra and extra.movable or nil
+        for key,value in pairs(tableMode or {}) do d.CRCookingRules.Config[key]=value end
+        -- extra.kitchen = Scene box of the cooking zone (CR_LayoutKitchen); the server turns it into a cell list.
+        if extra and extra.kitchen then d.Layout.kitchen=d.CRCookingRules.BlockedCells(grid,{extra.kitchen},{}) end
         local s=f.CRCampingSession.Create(d)
         local stations={Herb1={x=-13,y=0,z=0},Herb2={x=-15,y=0,z=-7},Herb3={x=-15,y=0,z=8},Fish1={x=17,y=0,z=4},Fish2={x=17,y=0,z=-7},Clam1={x=10,y=0,z=-5},Clam2={x=9,y=0,z=6},Clam3={x=13,y=0,z=-11},Depot={x=-1,y=0,z=2},Prep={x=-9,y=0,z=5},Grill={x=-5,y=0,z=5},Soup={x=-1,y=0,z=5},Kettle={x=1,y=0,z=5},Table={x=-8,y=0,z=-1},Board={x=2,y=0,z=-2}}
+        for key,at in pairs(extra and extra.stations or {}) do stations[key]={x=at.x,y=at.y,z=at.z} end
         assert(s.Initialize("owner","session",stations,1));local seq=0
         local function c(action,target,extra)
             seq=seq+1;local cmd=extra or {};local state=s.Read();cmd.action=action;cmd.target=target;cmd.commandId=seq;cmd.sessionId=state.sessionId;cmd.epoch=state.epoch
@@ -352,6 +378,7 @@ function this.Create()
     end)
     test("without a Scene hall grid tables keep metre spots and cannot be moved",function()
         local d={};for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
+        for key,value in pairs(tableMode or {}) do d.CRCookingRules.Config[key]=value end
         d.WorldAdapter={CanReach=function() return true end};d.ServingFactory=f.ServingService
         local s=f.CRCampingSession.Create(d)
         assert(s.Initialize("owner","session",{Table={x=-7,y=0,z=-4},Board={x=2,y=0,z=-2},Depot={x=-1,y=0,z=2}},1))
@@ -376,6 +403,7 @@ function this.Create()
         eq(record.state.metadata.layoutGrid.cols,9);eq(record.state.metadata.layoutGrid.rows,4)
         local function restore(box)
             local d={};for _,n in ipairs({"FrameworkSupport","StateStore","CommandLedger","FoodItem","CookingStation","Order","CRCookingRules"}) do d[n]=f[n].Create(d) end
+            for key,value in pairs(tableMode or {}) do d.CRCookingRules.Config[key]=value end
             d.WorldAdapter={CanReach=function() return true end};d.ServingFactory=f.ServingService
             d.Layout={grid=d.CRCookingRules.Grid(box),blocked={}}
             local s=f.CRCampingSession.Create(d)
@@ -398,14 +426,16 @@ function this.Create()
         assert(a.c("Use","Depot"));eq(a.s.Read().participants.owner.slots[1],nil);eq(a.s.Read().stations.Depot.itemId,dish)
         local ok,why,cmd=a.c("StartCooking","Soup");assert(ok,why);assert(a.s.Command("owner",cmd));eq(a.s.Read().metadata.stats.used.Clam,3)
         assert(a.c("Cancel"));assert(a.c("Use","Depot"));eq(a.s.Read().participants.owner.slots[1],dish)
-        assert(a.c("Use","Table"));eq(a.s.Read().metadata.stats.sold,1)
+        assert(a.serve());eq(a.s.Read().metadata.stats.sold,1)
         assert(a.c("Use","Soup"));eq(a.s.Read().metadata.stats.used.Clam,3)
     end)
     test("parked completed dish survives JSON restore and serves only once",function()
         local a=setup();a.open(1,1);local dish=a.cookFish();assert(a.c("Use","Depot"))
         local json=require("cjson");local b=setup();assert(b.s.Restore(json.decode(json.encode(a.s.Export())),"owner"))
         eq(b.s.Read().stations.Depot.itemId,dish);assert(b.c("Use","Depot"))
-        local ok,why,cmd=b.c("Use","Table");assert(ok,why);assert(b.s.Command("owner",cmd))
+        -- Guests order by taste now, so the fish guest may sit at any chair: serve where that order is.
+        local seat;for _,oid in ipairs(b.s.Read().metadata.orderIds) do local o=b.s.Read().orders[oid];if o.recipeId=="HerbGrilledFish" and o.state=="Active" then seat=o.tableId end end
+        local ok,why,cmd=b.c("Use",seat);assert(ok,why);assert(b.s.Command("owner",cmd))
         eq(b.s.Read().metadata.stats.sold,1);eq(b.s.Read().participants.owner.slots[1],nil)
         assert(b.c("StartCooking","Soup"));eq(b.s.Read().metadata.stats.used.Clam,3)
     end)
@@ -565,14 +595,26 @@ function this.Create()
         eq(r.GuestCount(1,2,0),4);eq(r.GuestCount(2,2,0),7);eq(r.GuestCount(4,2,0),13);eq(r.GuestCount(1,4,1),8);eq(r.GuestCount(1,1,0),3)
         a.open(3,1);eq(#a.s.Read().metadata.orderIds,4)
     end)
-    test("two seats per table and the matching dish serves the right guest",function()
-        local a=setup();a.open(2,1);local m=a.s.Read().metadata;eq(#m.orderIds,4)
-        local o=a.s.Read().orders
-        eq(o[m.orderIds[1]].tableId,"Table");eq(o[m.orderIds[1]].seat,1);eq(o[m.orderIds[2]].tableId,"Table");eq(o[m.orderIds[2]].seat,2)
-        eq(o[m.orderIds[3]].tableId,"Table2");eq(o[m.orderIds[3]].seat,1);eq(o[m.orderIds[4]].tableId,"Table2");eq(o[m.orderIds[4]].seat,2)
-        eq(o[m.orderIds[1]].recipeId,"HerbGrilledFish");eq(o[m.orderIds[2]].recipeId,"ClamSoup")
-        local batch=a.cookSoup();assert(a.ladle(batch));assert(a.c("Use","Table"))
-        o=a.s.Read().orders;eq(o[m.orderIds[2]].rewarded,true);eq(o[m.orderIds[1]].rewarded,nil)
+    test("guests line up, fill free tables one at a time and the next walks in when one leaves",function()
+        -- One dish on the menu (soup, three portions), so three guests come whatever their taste.
+        local a=setup();local cfg=a.d.CRCookingRules.Config
+        for i=1,3 do a.clam() end;a.c("Use","Depot")
+        assert(a.c("RegisterMenu","Board",{ingredients={Clam=3}}));assert(a.c("Use","Board"))
+        local m=a.s.Read().metadata;eq(#m.orderIds,3)
+        local function guest(i) return a.s.Read().orders[m.orderIds[i]] end
+        -- Opening: only the head of the line walks in; everyone else waits at the entry.
+        eq(guest(1).customerState,"Entering");eq(guest(1).tableId,"Table");eq(guest(1).seat,1)
+        for i=2,3 do eq(guest(i).customerState,"Queued");eq(guest(i).tableId,"Queue") end
+        -- The second guest follows entryGap later and takes the other (empty) table, not the free chair.
+        a.tick(cfg.entryGap-.2);eq(guest(2).customerState,"Queued")
+        a.tick(.4);eq(guest(2).tableId,"Table2");eq(guest(2).seat,1)
+        -- Both tables hold one guest: the rest of the line waits.
+        a.tick(8);eq(guest(3).customerState,"Queued")
+        -- Serving guest 2: the table is free the moment the guest starts leaving, and guest 3 walks in.
+        local batch=a.cookSoup();assert(a.ladle(batch));assert(a.c("Use","Table2"))
+        eq(guest(2).rewarded,true);eq(guest(1).rewarded,nil)
+        a.tick(cfg.eatSeconds+1-.2);eq(guest(2).customerState,"Paying");eq(guest(3).customerState,"Queued")
+        a.tick(.4);eq(guest(2).customerState,"Leaving");eq(guest(3).tableId,"Table2")
     end)
     test("legacy one-table save gains the basic T2 and a bought T2 keeps its spot",function()
         local json=require("cjson");local a=setup();local record=json.decode(json.encode(a.s.Export()))
@@ -649,13 +691,25 @@ function this.Create()
         local b=setup();b.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.metadata.coins=119;return true end)
         ok,why=b.c("BuyMenuSlot");eq(ok,false);eq(why,"NOT_ENOUGH_COINS");eq(b.s.Read().metadata.menuSlots,2)
     end)
-    test("three registered dishes queue guests in menu order with fallback",function()
-        local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.menuSlots=3;s.metadata.day=2;return true end)
-        a.fish();a.herb();a.herb();for i=1,3 do a.clam() end;a.c("Use","Depot")
-        assert(a.c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1}}));assert(a.c("RegisterMenu","Board",{ingredients={Clam=3}}));assert(a.c("RegisterMenu","Board",{ingredients={Herb=1}}))
-        assert(a.c("Use","Board"));local st=a.s.Read();eq(#st.metadata.orderIds,4)
-        local got={};for i,oid in ipairs(st.metadata.orderIds) do got[i]=st.orders[oid].recipeId end
-        eq(got[1],"HerbGrilledFish");eq(got[2],"ClamSoup");eq(got[3],"HerbTea");eq(got[4],"ClamSoup")
+    test("three registered dishes: guests order by taste within the stock and the same day replays the same orders",function()
+        local function day()
+            local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.menuSlots=3;s.metadata.day=2;return true end)
+            a.fish();a.herb();a.herb();for i=1,3 do a.clam() end;a.c("Use","Depot")
+            assert(a.c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1}}));assert(a.c("RegisterMenu","Board",{ingredients={Clam=3}}));assert(a.c("RegisterMenu","Board",{ingredients={Herb=1}}))
+            assert(a.c("Use","Board"));return a
+        end
+        local a=day();local st=a.s.Read();local cfg=a.d.CRCookingRules.Config
+        -- Stock: 1 grilled fish, 3 soups, 4 cups of tea; four chairs bring six guests.
+        eq(#st.metadata.orderIds,6)
+        local count,got={},{}
+        for i,oid in ipairs(st.metadata.orderIds) do
+            local o=st.orders[oid];local guest=cfg.guests[(i-1)%#cfg.guests+1]
+            got[i]=o.recipeId;count[o.recipeId]=(count[o.recipeId] or 0)+1
+            -- Each guest is the type whose turn it is, and the taste bonus goes only to that type's favourite.
+            eq(o.customerId,guest.id);eq(o.preferred,o.recipeId==guest.likes[1])
+        end
+        assert((count.HerbGrilledFish or 0)<=1);assert((count.ClamSoup or 0)<=3);assert((count.HerbTea or 0)<=4)
+        local again=day().s.Read();for i,oid in ipairs(again.metadata.orderIds) do eq(again.orders[oid].recipeId,got[i]) end
     end)
     test("settlement pocket pays the participation reward once and keeps it apart from the safe",function()
         local r=setup().d.CRCookingRules
@@ -670,6 +724,179 @@ function this.Create()
         assert(a.s.ConfirmWallet({m.walletPending[1].id},19));eq(#a.s.Read().metadata.walletPending,0);eq(a.s.Read().metadata.wallet,19)
         assert(a.c("Use","Board"));p=a.s.Read().participants.owner;eq(p.events,0);eq(p.servedToday,0);eq(a.s.Read().metadata.day,2)
         eq(a.s.SetWallet(-1),false);eq(a.s.SetWallet(2.5),false)
+    end)
+    test("movable stations settle on cells, move by PlaceTable and keep their spot through a save",function()
+        local extra={movable={Fire=true,Box1=true,Soup=true},stations={Fire={x=1.4,y=0,z=.6},Box1={x=3,y=0,z=1}}}
+        local a=setup(extra);local r=a.d.CRCookingRules;local st=a.s.Read()
+        -- Inside the hall a movable station snaps to its cell; outside it (Soup) it keeps the Scene spot.
+        eq(st.metadata.layout.Fire.col,8);eq(st.metadata.layout.Fire.row,4);eq(st.stations.Fire.x,1);eq(st.stations.Fire.z,1)
+        eq(st.metadata.layout.Soup,nil);eq(st.stations.Soup.z,5)
+        -- One cell and no seat cells.
+        local cells,seats=r.TableCells(a.d.Layout.grid,8,4,0,"Fire");eq(#cells,1);eq(#seats,0)
+        -- A cell another piece uses, the aisle and a table are refused; Prep is not movable in this Scene.
+        eq(a.c("PlaceTable",nil,{tableId="Fire",col=9,row=4,rotation=0}),false)
+        eq(a.c("PlaceTable",nil,{tableId="Fire",col=5,row=1,rotation=0}),false)
+        eq(a.c("PlaceTable",nil,{tableId="Fire",col=3,row=3,rotation=0}),false)
+        local ok,why=a.c("PlaceTable",nil,{tableId="Prep",col=1,row=1,rotation=0});eq(ok,false);eq(why,"UNKNOWN_TABLE")
+        -- Soup comes into the hall for free and its station follows the cell centre.
+        assert(a.c("PlaceTable",nil,{tableId="Soup",col=1,row=4,rotation=90}))
+        st=a.s.Read();eq(st.stations.Soup.x,-13);eq(st.stations.Soup.z,1);eq(st.metadata.layout.Soup.rotation,90);eq(st.metadata.coins,0)
+        -- A table whose seat would stand on it is refused.
+        eq(a.c("PlaceTable",nil,{tableId="Table",col=1,row=3,rotation=180}),false)
+        -- The spot survives a JSON save; a Scene that cannot move the station puts it back.
+        local json=require("cjson");local record=json.decode(json.encode(a.s.Export()))
+        local b=setup(extra);assert(b.s.Restore(record,"owner"))
+        eq(b.s.Read().stations.Soup.x,-13);eq(b.s.Read().metadata.layout.Soup.col,1);eq(b.s.Read().metadata.layout.Fire.col,8)
+        local plain=setup();assert(plain.s.Restore(record,"owner"))
+        eq(plain.s.Read().metadata.layout.Soup,nil);eq(plain.s.Read().stations.Soup.z,5);eq(plain.s.Read().stations.Fire,nil)
+        -- Business hours lock every piece.
+        a.d.StateStore.Commit(nil,function(s)s.metadata.period="Business";return true end)
+        ok,why=a.c("PlaceTable",nil,{tableId="Fire",col=1,row=1,rotation=0});eq(ok,false);eq(why,"BUSINESS_OPEN")
+    end)
+    test("ingredient boxes hold one kind each, feed the cooking and replace the shared bin at the counter",function()
+        local a=setup({movable={Box1=true,Box2=true},stations={Box1={x=3,y=0,z=1},Box2={x=3,y=0,z=-1}}})
+        a.fish();a.herb();a.herb()
+        -- With boxes the delivery counter no longer stocks ingredients.
+        local ok,why=a.c("Use","Depot");eq(ok,false);eq(why,"USE_BOX")
+        ok,why=a.c("Transfer","Depot",{item="Fish",quantity=1,direction="Deposit"});eq(ok,false);eq(why,"USE_BOX")
+        assert(a.c("Transfer","Box1",{item="Fish",quantity=1,direction="Deposit"}))
+        local st=a.s.Read();eq(st.stations.Box1.item,"Fish");eq(st.stations.Box1.count,1);eq(st.metadata.bin.Fish,1);eq(st.participants.owner.bag.Fish,0)
+        -- One kind per box; another kind needs another box.
+        ok,why=a.c("Transfer","Box1",{item="Herb",quantity=1,direction="Deposit"});eq(ok,false);eq(why,"BOX_OTHER_ITEM")
+        assert(a.c("Transfer","Box2",{item="Herb",quantity=2,direction="Deposit"}))
+        ok,why=a.c("Transfer","Box2",{item="Herb",quantity=3,direction="Withdraw"});eq(ok,false);eq(why,"MATERIALS_MISSING")
+        ok,why=a.c("Transfer","Box2",{item="Fish",quantity=1,direction="Withdraw"});eq(ok,false);eq(why,"MATERIALS_MISSING")
+        -- Cooking takes its needs out of the boxes; an emptied box is free for any kind again.
+        assert(a.c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1}}));assert(a.c("Use","Board"));a.tick(6)
+        assert(a.c("StartCooking","Prep"))
+        st=a.s.Read();eq(st.stations.Box1.item,nil);eq(st.stations.Box1.count,0);eq(st.stations.Box2.count,1);eq(st.metadata.bin.Fish,0);eq(st.metadata.bin.Herb,1)
+        a.c("Cancel")
+        assert(a.c("Transfer","Box2",{item="Herb",quantity=1,direction="Withdraw"}));st=a.s.Read();eq(st.stations.Box2.item,nil);eq(st.participants.owner.bag.Herb,1)
+        assert(a.c("Transfer","Box1",{item="Herb",quantity=1,direction="Deposit"}));eq(a.s.Read().stations.Box1.item,"Herb")
+        ok,why=a.c("Use","Box1");eq(ok,false);eq(why,"USE_BOX")
+    end)
+    test("a save from before the boxes moves the shared bin into them and a Scene without boxes keeps the bin",function()
+        local a=setup();for i=1,3 do a.clam() end;a.herb();a.c("Use","Depot")
+        local json=require("cjson");local record=json.decode(json.encode(a.s.Export()))
+        local b=setup({movable={Box1=true,Box2=true},stations={Box1={x=3,y=0,z=1},Box2={x=3,y=0,z=-1}}});assert(b.s.Restore(record,"owner"));local st=b.s.Read()
+        eq(st.stations.Box1.item,"Clam");eq(st.stations.Box1.count,3);eq(st.stations.Box2.item,"Herb");eq(st.stations.Box2.count,1);eq(st.metadata.bin.Clam,3)
+        -- Back in a Scene without boxes the counts stay in the bin.
+        record=json.decode(json.encode(b.s.Export()));local plain=setup();assert(plain.s.Restore(record,"owner"))
+        eq(plain.s.Read().stations.Box1,nil);eq(plain.s.Read().metadata.bin.Clam,3);assert(plain.c("Transfer","Depot",{item="Clam",quantity=1,direction="Withdraw"}))
+    end)
+    test("cooking pieces stay in the cooking zone, tables with their seats and the bonfire stay in the hall",function()
+        -- Cooking zone = the two east columns (x 0..4) of the 9 x 4 hall grid.
+        local extra={kitchen={x=2,z=-2,sx=4,sz=8},movable={Fire=true,Box1=true,Soup=true},stations={Fire={x=1.4,y=0,z=.6},Box1={x=3,y=0,z=1}}}
+        local a=setup(extra);local st=a.s.Read()
+        -- The box starts on its Scene cell inside the zone; the bonfire's Scene cell is in the zone, so it is not placed.
+        eq(st.metadata.layout.Box1.col,9);eq(st.metadata.layout.Fire,nil);eq(st.stations.Fire.x,1.4)
+        -- A cooking piece cannot leave the zone, and moves freely inside it.
+        local ok,why=a.c("PlaceTable",nil,{tableId="Box1",col=1,row=1,rotation=0});eq(ok,false);eq(why,"KITCHEN_ONLY")
+        ok,why=a.c("PlaceTable",nil,{tableId="Soup",col=6,row=1,rotation=0});eq(ok,false);eq(why,"KITCHEN_ONLY")
+        assert(a.c("PlaceTable",nil,{tableId="Box1",col=8,row=1,rotation=0}));assert(a.c("PlaceTable",nil,{tableId="Soup",col=9,row=2,rotation=0}))
+        -- A table cannot stand in the zone, and neither can one of its seats (turned 270 degrees a seat stands east of it).
+        ok,why=a.c("PlaceTable",nil,{tableId="Table",col=8,row=3,rotation=0});eq(ok,false);eq(why,"HALL_ONLY")
+        ok,why=a.c("PlaceTable",nil,{tableId="Table",col=7,row=2,rotation=270});eq(ok,false);eq(why,"HALL_ONLY")
+        assert(a.c("PlaceTable",nil,{tableId="Table",col=1,row=3,rotation=0}))
+        -- The bonfire belongs to the hall.
+        ok,why=a.c("PlaceTable",nil,{tableId="Fire",col=9,row=4,rotation=0});eq(ok,false);eq(why,"HALL_ONLY")
+        assert(a.c("PlaceTable",nil,{tableId="Fire",col=1,row=1,rotation=0}));eq(a.s.Read().stations.Fire.x,-13)
+        -- The first free spot for a new table is outside the zone, for a cooking piece inside it.
+        local r=a.d.CRCookingRules;local m=a.s.Read().metadata
+        local col=r.FirstFree(a.d.Layout,m.layout,nil,"Kettle");eq(col>=8,true)
+        col=r.FirstFree(a.d.Layout,m.layout);eq(col<8,true)
+    end)
+    test("chairs: four basic one-cell chairs, a guest sits on the chair cell, four more cost 40/60/80/100",function()
+        local a=setup();local r=a.d.CRCookingRules;local cfg=r.Config;local m=a.s.Read().metadata
+        eq(#m.tableIds,4);eq(cfg.tableSpan,1);eq(cfg.tableSeats,1)
+        eq(m.layout.Table.col,4);eq(m.layout.Table.row,3);eq(m.layout.Table2.col,6);eq(m.layout.Table3.row,1);eq(m.layout.Table4.col,6);eq(m.layout.Table4.row,1)
+        -- A chair is one cell and the guest sits on that cell: no seat cells beside it.
+        local cells,seats=r.TableCells(a.d.Layout.grid,4,3,0);eq(#cells,1);eq(#seats,0)
+        eq(a.c("PlaceTable",nil,{tableId="Table",col=6,row=3,rotation=0}),false)
+        assert(a.c("PlaceTable",nil,{tableId="Table",col=3,row=3,rotation=0}));eq(a.s.Read().stations.Table.x,-9)
+        -- Chairs 5-8 cost 40, 60, 80 and 100 G; a ninth is refused.
+        eq(r.TableCost(4),40);eq(r.TableCost(5),60);eq(r.TableCost(6),80);eq(r.TableCost(7),100);eq(r.TableCost(8),nil)
+        a.d.StateStore.Commit(nil,function(s)s.metadata.coins=300;return true end)
+        for _,spot in ipairs({{1,1},{2,1},{1,2},{2,2}}) do assert(a.c("PlaceTable",nil,{col=spot[1],row=spot[2],rotation=0})) end
+        m=a.s.Read().metadata;eq(#m.tableIds,8);eq(m.coins,20);eq(m.tableIds[8],"Table8")
+        local ok,why=a.c("PlaceTable",nil,{col=3,row=1,rotation=0});eq(ok,false);eq(why,"TABLE_LIMIT")
+        -- Guests per day: 3 per person + 1 per chair beyond the first.
+        eq(r.GuestCount(1,4,0),6);eq(r.GuestCount(1,8,0),10)
+    end)
+    test("chairs: guests take one chair each, one at a time, and the rest wait in line",function()
+        local a=setup();local cfg=a.d.CRCookingRules.Config
+        for i=1,3 do a.fish();a.herb() end;for i=1,3 do a.clam() end;a.c("Use","Depot")
+        assert(a.c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1}}));assert(a.c("RegisterMenu","Board",{ingredients={Clam=3}}))
+        assert(a.c("Use","Board"));local m=a.s.Read().metadata;eq(#m.orderIds,6)
+        a.tick(cfg.entryGap*4+.5)
+        local seated,queued,used=0,0,{}
+        for _,oid in ipairs(m.orderIds) do local o=a.s.Read().orders[oid]
+            if o.customerState=="Queued" then queued=queued+1 else seated=seated+1;eq(o.seat,1);eq(used[o.tableId],nil);used[o.tableId]=true end
+        end
+        eq(seated,4);eq(queued,2)
+    end)
+    test("a guest picks by taste among dishes in stock: favourite first, sold-out dishes skipped, nothing left means no guest",function()
+        local r=setup().d.CRCookingRules;local guest={id="g",likes={"HerbGrilledFish","HerbTea","ClamSoup"}}
+        local all={HerbGrilledFish=true,HerbTea=true,ClamSoup=true};local full={HerbGrilledFish=1,HerbTea=1,ClamSoup=1}
+        -- Weights 6/3/1: rolls up to .6 are the favourite, up to .9 the second choice, the rest the third.
+        local pick,favourite=r.PickOrder(guest,all,full,0);eq(pick,"HerbGrilledFish");eq(favourite,true)
+        pick,favourite=r.PickOrder(guest,all,full,.65);eq(pick,"HerbTea");eq(favourite,false)
+        pick=r.PickOrder(guest,all,full,.95);eq(pick,"ClamSoup")
+        pick,favourite=r.PickOrder(guest,all,{HerbGrilledFish=0,HerbTea=2,ClamSoup=1},0);eq(pick,"HerbTea");eq(favourite,false)
+        pick=r.PickOrder(guest,{ClamSoup=true},{ClamSoup=3},.1);eq(pick,"ClamSoup")
+        eq(r.PickOrder(guest,all,{HerbGrilledFish=0,HerbTea=0,ClamSoup=0},.5),nil)
+        local one,two=r.Roll(3,2),r.Roll(3,2);eq(one,two);assert(one>=0 and one<1);assert(r.Roll(3,2)~=r.Roll(3,3))
+        -- Forecast for the menu board: favourites of the day's guests.
+        local tastes=r.GuestTastes(6);eq(tastes.HerbGrilledFish,4);eq(tastes.ClamSoup,2)
+    end)
+    test("a dish served to another guest of the same recipe frees the guest it was cooked for",function()
+        local a=setup();a.d.CRCookingRules.Config.guestWaitSeconds=0;a.open(2,0)
+        local function active(st) local list={};for _,oid in ipairs(st.metadata.orderIds) do local o=st.orders[oid];if o.state=="Active" and not o.rewarded and o.recipeId=="HerbGrilledFish" then list[#list+1]=o end end;return list end
+        for i=1,60 do if #active(a.s.Read())>=2 then break end;a.tick(1) end
+        eq(#active(a.s.Read())>=2,true)
+        local id=a.cookFish();local st=a.s.Read();local first=st.items[id].orderIds[1];assert(first)
+        -- Serve the plate at a table where the first unpaid fish guest is not the one it was cooked for.
+        local target
+        for _,o in ipairs(active(st)) do if o.id~=first then local head;for _,p in ipairs(active(st)) do if p.tableId==o.tableId then head=p;break end end;if head.id==o.id then target=o;break end end end
+        assert(target,"no other fish guest to serve");assert(a.c("Use",target.tableId))
+        st=a.s.Read();eq(st.orders[target.id].rewarded,true)
+        -- The plate is eaten: its own guest waits again and can be cooked for, not "ready to serve".
+        local o=st.orders[first];eq(o.rewarded,nil);eq(o.kitchenStatus,"Waiting");eq(o.workId,nil)
+        local cooking=a.cookFish();eq(a.s.Read().orders[first].workId,cooking)
+    end)
+    test("a save whose order points at an eaten dish restores that guest as waiting",function()
+        local json=require("cjson");local a=setup();a.d.CRCookingRules.Config.guestWaitSeconds=0;a.open(2,0)
+        for i=1,60 do local st=a.s.Read();local o=st.orders[st.metadata.orderIds[1]];if o and o.state=="Active" then break end;a.tick(1) end
+        local id=a.cookFish();local first=a.s.Read().items[id].orderIds[1];eq(a.s.Read().orders[first].kitchenStatus,"Ready")
+        -- A save written by the old build: the plate went to someone else but this order still points at it.
+        local record=json.decode(json.encode(a.s.Export()));local plate=record.state.items[id]
+        plate.location="Consumed";plate.ownerId=nil;plate.slot=nil
+        for k,v in pairs(record.state.participants.owner.slots) do if v==id then record.state.participants.owner.slots[k]=nil end end
+        local b=setup();assert(b.s.Restore(record,"owner"))
+        local o=b.s.Read().orders[first];eq(o.kitchenStatus,"Waiting");eq(o.workId,nil)
+        b.tick(1);local cooking=b.cookFish();eq(b.s.Read().orders[first].workId,cooking)
+    end)
+    test("a guest whose order is not served in time leaves unpaid; the wait is tunable and 0 turns it off",function()
+        local a=setup();a.d.CRCookingRules.Config.guestWaitSeconds=20
+        for i=1,3 do a.clam() end;a.c("Use","Depot");assert(a.c("RegisterMenu","Board",{ingredients={Clam=3}}));assert(a.c("Use","Board"))
+        local m=a.s.Read().metadata;eq(#m.orderIds,3)
+        local function guest(i) return a.s.Read().orders[m.orderIds[i]] end
+        -- The wait starts with the order (about 3.4 s after walking in) and is sent to the client as patienceLeft.
+        a.tick(5);eq(guest(1).customerState,"Waiting");assert(guest(1).patienceLeft<20 and guest(1).patienceLeft>15,guest(1).patienceLeft)
+        -- A pot is started for the guests, who then give up: the pot stays, nobody pays.
+        assert(a.c("StartCooking","Soup"));local work=a.s.Read().participants.owner.workId;a.c("Cancel")
+        a.tick(20)
+        local o=guest(1);eq(o.state,"TimedOut");eq(o.kitchenStatus,"Left");eq(o.rewarded,nil);eq(o.workId,nil);eq(o.patienceLeft,nil)
+        assert(o.customerState=="Leaving" or o.customerState=="Exited",o.customerState)
+        eq(a.s.Read().metadata.coins,0);eq(a.s.Read().metadata.lastLeft.recipeId,"ClamSoup")
+        for _,oid in ipairs(a.s.Read().items[work].orderIds) do assert(oid~=o.id) end
+        -- A guest who left is never cooked for again, and once all have left the day closes with them counted as left.
+        a.tick(40);assert(a.c("Use","Board"));local s=a.s.Read().metadata.summary
+        eq(s.guests.served,0);eq(s.guests.left,3);eq(s.sales,0)
+        -- 0 = guests wait forever.
+        local b=setup();b.d.CRCookingRules.Config.guestWaitSeconds=0
+        for i=1,3 do b.clam() end;b.c("Use","Depot");assert(b.c("RegisterMenu","Board",{ingredients={Clam=3}}));assert(b.c("Use","Board"))
+        b.tick(200);local first=b.s.Read().orders[b.s.Read().metadata.orderIds[1]];eq(first.customerState,"Waiting");eq(first.patienceLeft,nil)
     end)
     return report
  end

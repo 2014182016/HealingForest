@@ -30,6 +30,9 @@ this.Herb2=__EX_VARIABLE__.worldEntity()
 this.Herb3=__EX_VARIABLE__.worldEntity()
 -- Tea kettle (17 5.2 herb tea). Optional: without an anchor the session has no Kettle station.
 this.Kettle=__EX_VARIABLE__.worldEntity()
+-- Guest wait in seconds (GDD V4 0.5 / 7.1): how long a guest waits for the order before leaving unpaid. 0 = forever.
+-- Tunable in the Inspector; it replaces CRCookingRules.Config.guestWaitSeconds for the session.
+this.GuestWaitSeconds=__EX_VARIABLE__.float(120)
 local json,session,owner,config,campLayout
 local elapsed,pulse=0,0
 local alive=true
@@ -41,11 +44,15 @@ local ledger,ledgerPlayer,ledgerWaiting
 local persistence={status="Loading"}
 local saveGeneration=0
 local budgets={}
-local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Kettle","Table","Board"}
-local optional={Kettle=true}
+local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Kettle","Table","Board","Fire","Box1","Box2","Box3"}
+local optional={Kettle=true,Fire=true,Box1=true,Box2=true,Box3=true}
 -- Station key -> exposed anchor name where they differ (node 1 keeps its original Inspector slot).
 local anchors={Herb1="Herb",Fish1="Fish",Clam1="Clam"}
-local function anchor(key) return this[anchors[key] or key] end
+-- Scene groups found by name (user request 2026-11-06): the pieces the owner may move in the edit view. The client
+-- moves the group object; the bonfire and the ingredient boxes have no Inspector slot, so their group is also their anchor.
+local groups={Fire="CR_Fire",Box1="CR_Box1",Box2="CR_Box2",Box3="CR_Box3",Prep="CR_StationPrep",Grill="CR_StationGrill",Soup="CR_StationSoup",Kettle="CR_StationKettle",Depot="CR_StationDepot"}
+local function group(key) local world=this.serviceApi.world;return groups[key] and world and world:Find(groups[key],typeof(sg.WorldObject)) or nil end
+local function anchor(key) return this[anchors[key] or key] or ((key=="Fire" or key:match("^Box")) and group(key)) or nil end
 -- Camp layout comes from Scene markers under CR_Layout, so no world coordinate lives in Lua:
 --   CR_TableHall  position = hall centre, scale x/z = hall size in metres (the table cell grid)
 --   CR_TableBlock position/scale = a box no table may cover (aisle, fixed props); any number of them
@@ -57,27 +64,34 @@ local function readLayout(rules,stations)
     local world=this.serviceApi.world
     local root=world and world:Find("CR_Layout",typeof(sg.WorldObject))
     if not root then this.scriptObject:Log("[CRCAMP] LAYOUT_MISSING CR_Layout");return out end
-    local hall,boxes,points=nil,{},{}
+    local hall,boxes,points,kitchen=nil,{},{},nil
     for _,child in ipairs(root:GetChildren()) do
         local isObject,ref=child:CastByType(typeof(sg.WorldObject))
         if isObject and ref then
             local p,s=ref.position,ref.lossyScale
             local box={x=p.x,y=p.y,z=p.z,sx=math.abs(s.x),sz=math.abs(s.z)}
             if ref.name=="CR_TableHall" then hall=box
-            elseif ref.name=="CR_TableBlock" then boxes[#boxes+1]=box
+            -- Any marker whose name starts with CR_TableBlock blocks its cells (CR_TableBlock = aisle, CR_TableBlockDecor = fixed props).
+            elseif ref.name:match("^CR_TableBlock") then boxes[#boxes+1]=box
+            -- CR_LayoutKitchen: box of the cooking zone. Cooking pieces go only inside it, tables and the bonfire only outside.
+            elseif ref.name=="CR_LayoutKitchen" then kitchen=box
             elseif ref.name=="CR_GuestEntry" then out.entry={x=p.x,y=p.y,z=p.z} end
         end
     end
     out.grid=hall and rules.Grid(hall) or nil
     if not out.grid then this.scriptObject:Log("[CRCAMP] LAYOUT_MISSING CR_TableHall");return out end
-    for key,st in pairs(stations) do if key~="Table" then points[#points+1]=st end end
+    -- A movable piece (its Scene group exists) takes its cell through the session layout instead of blocking one.
+    out.movable={}
+    for key in pairs(groups) do if stations[key] and group(key) then out.movable[key]=true end end
+    for key,st in pairs(stations) do if key~="Table" and not out.movable[key] then points[#points+1]=st end end
     out.blocked=rules.BlockedCells(out.grid,boxes,points)
+    if kitchen then out.kitchen=rules.BlockedCells(out.grid,{kitchen},{}) end
     this.scriptObject:Log(string.format("[CRCAMP] LAYOUT grid=%dx%d cell=%s blocked=%d blocks=%d entry=%s",out.grid.cols,out.grid.rows,tostring(out.grid.cell),#out.blocked,#boxes,tostring(out.entry~=nil)))
     return out
 end
 local function canReach(uid,key,range)
-    local ref=anchor(key)
     local stored=session and session.Read().stations[key]
+    local ref=not stored and anchor(key) or nil
     if not ref and not stored then return false,"TARGET_MISSING" end
     for _,p in ipairs(this.serviceApi.playerService:GetPlayers()) do
         if tostring(p.userId)==uid and p.character then
@@ -96,6 +110,7 @@ local function initialize(player,restaurant,record,wallet)
         d[name]=f.Create(d)
     end
     config=d.CRCookingRules.Config
+    if type(this.GuestWaitSeconds)=="number" and this.GuestWaitSeconds>=0 then config.guestWaitSeconds=this.GuestWaitSeconds end
     d.ServingFactory=this.ServingServiceFactory:GetLua()
     d.WorldAdapter={CanReach=canReach}
     local stations={}

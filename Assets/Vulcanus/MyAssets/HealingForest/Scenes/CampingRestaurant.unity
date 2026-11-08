@@ -6128,7 +6128,7 @@ MonoBehaviour:
   m_Script: {fileID: -1246999773, guid: 6ccafe1d968dae14fb7a84d37d9fe1d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tableHash: 1058085640
+  tableHash: 2042463121
   rootGameObjects:
   - {fileID: 1797001973}
   - {fileID: 1586906129}
@@ -46674,6 +46674,7 @@ MonoBehaviour:
     - rid: 1023
     - rid: 1024
     - rid: 1025
+    - rid: 1026
   _variableRouter:
     Connections: []
   _lastGuid: 6aba828ad563c69448167790c3ce722d
@@ -46914,6 +46915,19 @@ MonoBehaviour:
         IsSync: 0
         FromScript: 0
         _value: {fileID: 940291440}
+    - rid: 1026
+      type: {class: V_Float, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
+      data:
+        Scope: 1
+        IsSystemValue: 0
+        ValueKey: GuestWaitSeconds
+        IsSync: 0
+        FromScript: 0
+        _value: 120
+        _range: 0
+        _min: 0
+        _max: 0
+        _step: 0
 --- !u!4 &1847795135
 Transform:
   m_ObjectHideFlags: 0
