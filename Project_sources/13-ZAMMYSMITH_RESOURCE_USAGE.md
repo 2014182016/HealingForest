@@ -1185,3 +1185,21 @@
 - 재확인(2026-11-08, 사용자 "아직도 에러 로그가 있어"): 적용 뒤 Play 로그에 `UCollisionWrap ... has no VObject`는 0건 → 충돌 상대는 모두 Entity로 인식됨. 그러나 `ClientPhysicsEventRequestHandler.TrySend` NullReferenceException은 남음(OnCollisionEnter 28·Exit 29건). 이미 Entity였던 바닥 타일 충돌에서도 이전부터 나던 오류이므로 "Entity 없음"이 이 NRE의 원인은 아님. 스택에 null 대상이 드러나지 않고 엔진 내부 코드라 프로젝트 데이터로 더 좁히지 못함 — 재미스미스 측 문의 대상(재현: 단일 플레이 시작 후 캐릭터가 지형·울타리에 닿거나 떨어질 때). `_networkMode` 0은 Inspector에서 `Networked`.
 - 원인 추가 확인·조치(2026-11-08, 사용자 "이거 원인 모르겠어?" → "Independent로 바꿔줘"): Play 중 컴포넌트 조회 결과 오류를 내는 `ClientPhysicsEventRequestHandler`는 로컬 캐릭터(Client 사본)에 있고 캐릭터는 `Mirage.NetworkIdentity`·`VoNetHub`를 가짐. 장면 최상위 Entity `CR_Camp`도 `NetworkIdentity`·`VoNetHub`를 갖지만, `KawaiiIsland_v3/Hill` 아래 지도 Entity(타일·울타리·나무)는 둘 다 없고 부모도 Entity가 아님 → 캐릭터가 충돌 이벤트를 서버로 보낼 때 상대의 네트워크 허브가 없어 NRE로 추정(엔진 내부는 미확인). 조치: KawaiiLand 프리팹 44개(타일 19·장식 25)의 `WorldGameObjectVo._networkMode`를 0(Networked) → 1(Independent). 장면 인스턴스 재정의 없음 확인. 재가져오기는 Play 종료 후 실행되도록 요청. 미확인: Independent 상대에 대해 엔진이 충돌 이벤트 전송을 건너뛰는지(오류 소멸), Independent가 충돌·이동에 주는 영향.
 - 결과·되돌림(2026-11-08, 사용자 "그냥 걸어다녀도 에러가 나와"): 재가져오기 후 장면 인스턴스가 `Independent`로 조회됨을 확인했으나 같은 NRE가 걸을 때 계속 발생 → "상대 네트워크 허브 없음" 가설로는 해결 안 됨. 44개 프리팹을 `_networkMode` 0(Networked)으로 되돌림. 남은 판단: 원인은 재미스미스 엔진 내부(`ClientPhysicsEventRequestHandler.TrySend`)로, 프로젝트 데이터로 확인 가능한 범위를 넘음 — 재미스미스 문의 대상. 같은 Play에서 발견한 Lua 오류(`CRGameplayClient.lua:1240` 외곽선 로그의 `string.format`에 사라진 `width` 값 사용, 수정 9에서 남은 것)는 로그 문구에서 두께 표기를 빼 수정.
+
+### USE-075 — 책 버튼 + 3탭 창(가이드·인벤토리·평판/레시피) (2026-11-09)
+
+- 플레이 아이디어: 편집 버튼 옆 책 버튼 하나로 하루 흐름 안내, 지금 가진 재료, 식당 평판(별)과 레시피 해금 정보를 한 창에서 확인한다.
+- 제공 원본·재사용: 기존 HUD 템플릿 UI(`CR_Cell` 판, `CR_OrderBadge1` 아이콘 아틀라스, `CR_Hint` 텍스트)를 런타임 복제해 창을 구성(Inventory·메뉴판 창과 같은 방식). 버튼은 재미스미스 UI 컨트롤 `button`(create_ui_control)에 RawImage를 붙여 사용.
+- 직접 구현: `CRGameplayClient.lua`의 `place.book*`·`this.OpenBook`(탭·주제 선택, 렌더, 포인터), 책 아이콘 `UI/Cozy/Fit_CR_Book.png`와 별 `Fit_CR_Star.png`(직접 그린 PNG, 외부 에셋 아님). 평판 점수 = 누적 매출 + 단골 호감도 × 15, 별 기준 0·150·400·800·1400점(프로젝트 결정, 기획서에 별 개념 없음).
+- 적용 위치: Scene `CR_Book`(우상단, CR_Edit 오른쪽), `CR_BookStar`(별 원본). 가이드용 `CR_GuideShot1..6`은 아직 없음(없으면 글만 표시).
+- 검증: Scene 저장 확인, Play에서 `CRCAMP_UI READY`와 Lua 오류 없음 확인. `lua.check_syntax`는 다른 파일도 실패해 확인 못함. 책 버튼 클릭·탭 전환·화면 표시는 **실행 미검증**.
+- 알려진 차이: 서버는 레시피를 일차(`unlockDay`)로만 연다. 창의 "별 N개"는 표시용이다.
+- USE-075 갱신(2026-11-09, 사용자 참고 이미지 "cozy gui를 사용해서"): 책 창을 Cozy GUI Pack(`ImportAssets/Cozy GUI Pack`)의 `InventoryModal`(패널 9분할), `InventoryTabs/Short2·Short3`(탭), `ItemSlots/ItemSlot1`·`ItemSlotSelected1`(슬롯), `Buttons/Round/RoundButton1_red`(닫기, X는 직접 그림)로 재구성. 조합 PNG `Fit_CR_BookPanel.png`·`Fit_CR_BookKit.png`(UI/Cozy), Scene 소스 `CR_BookPanel`·`CR_BookKit`. 검증: Play 로그 `[CR_BOOK] ready stars=5 shots=0`(복제 조각 생성 성공)과 기존 NullReferenceException 외 새 오류 없음. 화면 모양·탭 전환·닫기 버튼은 실행 미검증.
+- USE-075 재갱신(2026-11-09, 사용자 "직접 만든 UI 말고 Cozy GUI 사용"): 직접 그린 책 아이콘·별 PNG(`Fit_CR_Star.png`, `CR_BookStar`)를 폐기하고 Cozy GUI Pack만 사용. 책 버튼 `Fit_CR_Book.png` = `Buttons/Round/RoundButton1_cream` + `Icons/IconsDefault/128px` 58번(책). 키트 `Fit_CR_BookKit.png` = `InventoryTabs/Short2·Short3`, `ItemSlots/ItemSlot1`·`ItemSlotSelected1`, `Labels/Label1`, `TabsTransparentContainer`, `CozySeparator`(회전), `inventoryPlayerSection`, 아이콘 25(닫기 X)·51(압정)·41(LVL 배지)·58(책)·54(물약병)·8(별). 패널 `Fit_CR_BookPanel.png` = `Inventory/InventoryModal` 9분할. 글자는 `CR_Hint` 복제본(`CR_Hint(Clone)`: 가운데 정렬·자동 크기 끔·22pt)으로 통일. 실행 화면 미검증.
+
+### USE-076 — 날짜·해야 할 일 HUD (Cozy GUI) (2026-11-09)
+
+- 플레이 아이디어: 화면 좌상단 텍스트 HUD(일차·소지금·가방 수량)를 없애고, 날짜(일차·낮/밤 단계)와 지금 해야 할 일 3가지를 체크박스 카드로 보여 준다. 낮은 재료 모으기→보관함 넣기→메뉴 정하기, 밤은 주문 확인→서빙→마감, 정산은 확인→배치→다음 날.
+- 제공 원본: Cozy GUI Pack 리본(`Labels/Label1`)·달력 아이콘(`Icons/IconsDefault` 28)·체크박스(`Checkboxes/Checkbox_checked·unchecked`)·카드 틀(`Inventory/InventoryModal` 9분할)을 `Fit_CR_BookKit.png`에 합침. 글자는 `CR_Hint(Clone)`(가운데)·`CR_Hint(Clone)(Clone)`(왼쪽 정렬) 복제본.
+- 직접 구현: `CRGameplayClient.lua`의 `place.hud*`(복제 생성, 할 일 판정, 그리기). 서버 변경 없음, 상태(`metadata.day/period/bin/registered/issued/served`, 가방)만 읽는다. 기존 `CR_Hud`는 숨김, `CR_OrderList`는 카드 아래(-250)로 이동.
+- 검증: 코드 반영·Scene 저장까지. Play 화면, 할 일 완료 판정 정확도는 실행 미검증. 소지금·가방 수량 표시는 HUD에서 빠졌다(책 인벤토리 탭에서 확인).
