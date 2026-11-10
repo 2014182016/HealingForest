@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8744298275193473292}
+  - component: {fileID: 7700000000000003072}
   - component: {fileID: 5689778502312183465}
   - component: {fileID: 7571342824296690275}
   - component: {fileID: -424753081721434021}
@@ -349,3 +350,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5690640464713074889, guid: fe7aed49c5db4684788afdbb523106e0, type: 3}
   m_PrefabInstance: {fileID: 8565897991577452120}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7700000000000003072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8219681057180980150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _uiType: 1
+  _parent: {fileID: 0}
+  _children: []
+  _tags: []

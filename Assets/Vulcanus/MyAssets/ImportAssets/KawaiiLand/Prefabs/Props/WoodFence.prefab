@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1137082903582706113}
+  - component: {fileID: 7700000000000003072}
   - component: {fileID: 4064605819146634852}
   - component: {fileID: 2273357100520862382}
   - component: {fileID: -198443828390848447}
@@ -95,3 +96,19 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 1.0035613, y: 0.49857163, z: 0.16181424}
   m_Center: {x: -0.0016557574, y: 0.24928582, z: 0.030768603}
+--- !u!114 &7700000000000003072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 327753751006270331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _uiType: 1
+  _parent: {fileID: 0}
+  _children: []
+  _tags: []

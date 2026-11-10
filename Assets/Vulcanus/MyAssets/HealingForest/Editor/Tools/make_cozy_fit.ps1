@@ -24,7 +24,16 @@ $jobs=@(
  @('CR_ActionNotice','Containers\NoteContainers\NoteContainerSimple.png',2080,128,'H',110,0,50,0,1),
  @('CR_OrderList','Cards\CardRegular\CardRegular1_cream.png',600,400,'N',56,84,56,56,1),
  @('CR_ProfilePanel','Inventory\InventoryModal.png',1360,380,'N',40,40,40,40,1),
- @('CR_Panel','Frames\Frame1.png',2120,1300,'N',84,84,84,96,1.2)
+ @('CR_Panel','Frames\Frame1.png',2120,1300,'N',84,84,84,96,1.2),
+ # 2026-11-10: remaining flat-colour UI (mini-game footers/titles, ingredient buttons, station badge)
+ @('CR_Footer','Buttons\Round\RoundButton2_turquoise.png',1800,108,'H',80,0,80,0,1),
+ @('CR_HerbTitle','Headers\Header2.png',1080,176,'H',170,0,170,0,1),
+ @('CR_BasketLabel','Labels\Label2.png',300,72,'H',34,0,34,0,1),
+ @('CR_Mix','Buttons\Square\SquareButton2_wood.png',400,140,'H',44,0,64,0,1),
+ @('CR_TargetBadge','Labels\Label10.png',160,68,'H',34,0,34,0,1),
+ # 2026-11-10: result windows - title ribbon behind the first text line, slot frame behind the food art
+ @('CR_TitleRibbon','Headers\Header10.png',880,80,'H',170,0,170,0,1),
+ @('CR_ArtSlot','Frames\Frame10.png',540,540,'N',84,84,84,96,1)
 )
 function Draw($g,$img,$sx,$sy,$sw,$sh,$dx,$dy,$dw,$dh){
   if($sw -le 0 -or $sh -le 0 -or $dw -le 0 -or $dh -le 0){return}

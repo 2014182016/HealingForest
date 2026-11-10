@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 675454933690857499}
+  - component: {fileID: 7700000000000002001}
   - component: {fileID: 4535240530080217022}
   - component: {fileID: 1807243564362646388}
   - component: {fileID: -5503026495698590485}
-  - component: {fileID: 6525974377502244129}
   m_Layer: 6
   m_Name: Tile_Grass_plane
   m_TagString: Untagged
@@ -96,16 +96,19 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 1.0000004, y: 0.00000017881393, z: 1.0000004}
   m_Center: {x: 0, y: 1, z: 0.00000017881393}
---- !u!65 &6525974377502244129
-BoxCollider:
+--- !u!114 &7700000000000002001
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 149852449998234273}
-  m_Material: {fileID: 0}
-  m_IsTrigger: 0
   m_Enabled: 1
-  serializedVersion: 2
-  m_Size: {x: 1.0000004, y: 0.00000017881393, z: 1.0000004}
-  m_Center: {x: 0, y: 1, z: 0.00000017881393}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _uiType: 1
+  _parent: {fileID: 0}
+  _children: []
+  _tags: []

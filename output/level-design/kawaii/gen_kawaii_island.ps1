@@ -266,6 +266,8 @@ foreach ($o in $demoObjs) {
     $inClear = $false; foreach ($r in $clear) { if ($cx -ge $r[0] -and $cx -le $r[1] -and $cz -ge $r[2] -and $cz -le $r[3]) { $inClear = $true } }
     $old = $DH[($cx - $X0), ($cz - $Z0)]
     if ($inClear -or $old -ne (gH $cx $cz)) { $dropped++; continue }
+    # 2026-11-08: 줍지 못하는 장식 나뭇가지와 작은 돌(원본 크기 1 이하 Rock_01~04)은 자재처럼 보여 혼동되므로 빼고, CR_Materials의 자재만 남긴다.
+    if ($o.src.name -like 'Branch_*' -or ($o.src.name -like 'Rock_0[1-4]' -and [math]::Max($o.sx, $o.sz) -le 1.0001)) { $dropped++; continue }
     $grp = switch -Wildcard ($o.src.name) { 'Tile_*' { 'Demo_Farm' } 'Farmland*' { 'Demo_Farm' } '*_Plant_*' { 'Demo_Farm' } 'WoodFence' { 'Demo_Farm' } default { 'Demo_Nature' } }
     AQ $grp $o.src $o.x $o.y $o.z $o.qx $o.qy $o.qz $o.qw $o.sx $o.sy $o.sz $o.name
     $kept++

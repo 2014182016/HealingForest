@@ -1,4 +1,4 @@
-# Builds UI/Icons/cr_icon_atlas.png: 4x2 cells of 256 px, simple flat icons with a dark line and a thick
+# Builds UI/Icons/cr_icon_atlas.png: 4x4 cells of 256 px (rows 3-4: growth slice 2026-11-08), simple flat icons with a dark line and a thick
 # white outer outline (user request 2026-11-08, reference: ingredient picker style).
 # Cell order matches the old cr_cooking_atlas indices: 1 fish, 2 herb, 3 clam, 4 grilled fish plate,
 # 5 prepared fillet, 6 herb tea, 7 soup pot, 8 soup bowl.
@@ -6,7 +6,7 @@
 param([string]$Out)
 Add-Type -AssemblyName System.Drawing
 $cell = 256
-$bmp = New-Object System.Drawing.Bitmap ($cell * 4), ($cell * 2), ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+$bmp = New-Object System.Drawing.Bitmap ($cell * 4), ($cell * 4), ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.SmoothingMode = 'AntiAlias'
 $g.Clear([System.Drawing.Color]::Transparent)
@@ -136,6 +136,68 @@ Icon 3 1 @(
     (S (Ellipse 168 128 16 10) (C '#79bf5c') $null)
 )
 
+# --- Growth slice (2026-11-08): rows 3-4. 9 carrot, 10 mushroom, 11 rice sack, 12 carrot dish, 13 skewer,
+# 14 rice pot, 15 gift box, 16 campfire. Same style as above.
+Icon 0 2 @(
+    (S (Rot (Curve @(128, 20, 150, 60, 128, 100, 106, 60)) -30 128 100) (C '#5fa04e') $line),
+    (S (Rot (Curve @(128, 20, 150, 60, 128, 100, 106, 60)) 30 128 100) (C '#5fa04e') $line),
+    (S (Curve @(128, 14, 150, 60, 128, 104, 106, 60)) (C '#7cc35e') $line),
+    (S (Poly @(84, 96, 172, 96, 134, 236, 122, 236)) (C '#ef8a2f') $line),
+    (S (Line @(96, 130, 150, 136)) $null $thin),
+    (S (Line @(104, 166, 144, 170)) $null $thin)
+)
+Icon 1 2 @(
+    (S (RRect 104 120 48 100 18) (C '#f1e3c4') $line),
+    (S (Curve @(128, 40, 200, 70, 222, 120, 192, 134, 128, 140, 64, 134, 34, 120, 56, 70)) (C '#d8664a') $line),
+    (S (Ellipse 84 72 26 20) (C '#ffffff') $null),
+    (S (Ellipse 150 60 20 16) (C '#ffffff') $null),
+    (S (Ellipse 120 100 18 14) (C '#ffffff') $null)
+)
+Icon 2 2 @(
+    (S (Curve @(60, 220, 48, 120, 90, 70, 128, 50, 166, 70, 208, 120, 196, 220)) (C '#e9d8b4') $line),
+    (S (RRect 100 40 56 30 10) (C '#c79a6a') $line),
+    (S (Ellipse 86 128 84 60) (C '#f8f3e6') $thin),
+    (S (Ellipse 104 142 14 10) (C '#ffffff') $null),
+    (S (Ellipse 128 150 14 10) (C '#ffffff') $null),
+    (S (Ellipse 148 138 14 10) (C '#ffffff') $null)
+)
+Icon 3 2 @(
+    (S (Ellipse 22 112 212 104) (C '#f4efe4') $line),
+    (S (Rot (RRect 48 136 160 44 20) -8 128 158) (C '#ef8a2f') $line),
+    (S (Line @(80, 146, 70, 176)) $null $thin),
+    (S (Line @(120, 142, 110, 176)) $null $thin),
+    (S (Line @(160, 142, 150, 176)) $null $thin),
+    (S (Rot (Curve @(176, 96, 194, 114, 176, 134, 160, 114)) -30 176 126) (C '#79bf5c') $line)
+)
+Icon 0 3 @(
+    (S (Rot (RRect 118 30 20 200 8) 30 128 130) (C '#c79a6a') $line),
+    (S (Rot (Ellipse 96 60 64 44) 30 128 130) (C '#d8664a') $line),
+    (S (Rot (Ellipse 96 112 64 44) 30 128 130) (C '#79bf5c') $line),
+    (S (Rot (Ellipse 96 164 64 44) 30 128 130) (C '#d8664a') $line)
+)
+Icon 1 3 @(
+    (S (RRect 22 112 34 22 8) (C '#5c5a63') $line),
+    (S (RRect 200 112 34 22 8) (C '#5c5a63') $line),
+    (S (RRect 44 96 168 120 30) (C '#6f6d78') $line),
+    (S (Ellipse 50 88 156 34) (C '#f8f3e6') $line),
+    (S (Ellipse 96 90 26 18) (C '#d8664a') $null),
+    (S (Ellipse 140 94 22 14) (C '#79bf5c') $null),
+    (S (Line @(100, 72, 90, 52, 102, 30)) $null $thin),
+    (S (Line @(150, 72, 140, 52, 152, 30)) $null $thin)
+)
+Icon 2 3 @(
+    (S (RRect 40 110 176 110 16) (C '#e26a7a') $line),
+    (S (RRect 30 84 196 40 12) (C '#f08596') $line),
+    (S (RRect 116 84 24 136 6) (C '#f6d35b') $line),
+    (S (Rot (Ellipse 70 40 60 36) -20 100 58) (C '#f6d35b') $line),
+    (S (Rot (Ellipse 126 40 60 36) 20 156 58) (C '#f6d35b') $line)
+)
+Icon 3 3 @(
+    (S (Rot (RRect 40 180 176 30 12) -14 128 195) (C '#9a6334') $line),
+    (S (Rot (RRect 40 180 176 30 12) 14 128 195) (C '#9a6334') $line),
+    (S (Curve @(128, 30, 170, 90, 186, 150, 150, 186, 106, 186, 70, 150, 86, 90)) (C '#f08a2b') $line),
+    (S (Curve @(128, 86, 154, 128, 150, 166, 128, 176, 106, 166, 102, 128)) (C '#ffd23f') $null)
+)
 $g.Dispose()
 $bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Dispose()

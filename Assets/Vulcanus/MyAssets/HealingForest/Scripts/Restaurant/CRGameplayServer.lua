@@ -33,6 +33,10 @@ this.Kettle=__EX_VARIABLE__.worldEntity()
 -- Guest wait in seconds (GDD V4 0.5 / 7.1): how long a guest waits for the order before leaving unpaid. 0 = forever.
 -- Tunable in the Inspector; it replaces CRCookingRules.Config.guestWaitSeconds for the session.
 this.GuestWaitSeconds=__EX_VARIABLE__.float(120)
+-- Dev switch (user request 2026-11-08): with this on, the first Hello after the save loads starts the camp over at day 1
+-- (same path as the in-game reset). Turn it off again afterwards or every Play starts from scratch.
+this.ResetOnLoad=__EX_VARIABLE__.bool(false)
+local resetOnLoadDone=false
 local json,session,owner,config,campLayout
 local elapsed,pulse=0,0
 local alive=true
@@ -45,54 +49,24 @@ local persistence={status="Loading"}
 local saveGeneration=0
 local budgets={}
 -- Ingredient boxes are retired (user request 2026-11-08): every ingredient is stored at the Depot.
-local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Kettle","Table","Board","Fire"}
-local optional={Kettle=true,Fire=true}
+-- Plate (plating table, user request 2026-11-08): the Scene group CR_StationPlate is its anchor, like the bonfire.
+-- Fish3 (third fish spot, 2026-11-09): anchored to the Scene object CR_Camp/CR_Fish3, found by name like the plate.
+local keys={"Herb1","Herb2","Herb3","Fish1","Fish2","Fish3","Clam1","Clam2","Clam3","Depot","Prep","Grill","Soup","Kettle","Plate","Table","Board","Fire"}
+local optional={Kettle=true,Fire=true,Plate=true,Fish3=true}
 -- Station key -> exposed anchor name where they differ (node 1 keeps its original Inspector slot).
 local anchors={Herb1="Herb",Fish1="Fish",Clam1="Clam"}
 -- Scene groups found by name (user request 2026-11-06): the pieces the owner may move in the edit view. The client
 -- moves the group object; the bonfire has no Inspector slot, so its group is also its anchor.
-local groups={Fire="CR_Fire",Prep="CR_StationPrep",Grill="CR_StationGrill",Soup="CR_StationSoup",Kettle="CR_StationKettle",Depot="CR_StationDepot"}
+local groups={Fire="CR_Fire",Prep="CR_StationPrep",Grill="CR_StationGrill",Soup="CR_StationSoup",Kettle="CR_StationKettle",Depot="CR_StationDepot",Plate="CR_StationPlate"}
 local function group(key) local world=this.serviceApi.world;return groups[key] and world and world:Find(groups[key],typeof(sg.WorldObject)) or nil end
-local function anchor(key) return this[anchors[key] or key] or (key=="Fire" and group(key)) or nil end
--- Carried ingredient models (user request 2026-11-08): the Scene objects below are attached to the owner's
--- Righthand mount point while that ingredient is carried (Character:AttachToMountPoint, Server) and hidden
--- otherwise. Pose values are relative to the mount Anchor [hypothesis, tuned in Test Play].
-local heldNames={Fish="CR_HeldFish",Clam="CR_HeldClam",Herb="CR_HeldHerb"}
-local heldPose={Fish={p={0,.05,0},r={0,90,0},s={.6,.6,.6}},Clam={p={0,.05,0},r={0,0,0},s={.8,.8,.8}},Herb={p={0,.05,0},r={0,0,0},s={.7,.7,.7}}}
-local heldShown,heldWarned,heldRefs
--- The models stay active in the Scene so they can be found by name once; they are cached and hidden here.
-local function heldRef(item)
-    if not heldRefs then
-        local world=this.serviceApi.world;if not world then return nil end
-        heldRefs={}
-        for key,name in pairs(heldNames) do local obj=world:Find(name,typeof(sg.WorldObject));if obj then heldRefs[key]=obj;obj:SetActive(false) end end
-    end
-    return item and heldRefs[item] or nil
+local function anchor(key)
+    if key=="Fish3" then local world=this.serviceApi.world;return world and world:Find("CR_Fish3",typeof(sg.WorldObject)) or nil end
+    return this[anchors[key] or key] or ((key=="Fire" or key=="Plate") and group(key)) or nil
 end
-local function v3(t) return sg.Vector3.New(t[1],t[2],t[3]) end
-local function syncHeld(player)
-    if not session or not player or not player.character then return end
-    local me=session.Read().participants[owner];local carry=me and me.carry or nil
-    if carry==heldShown then return end
-    local world=this.serviceApi.world;if not world then return end
-    local character=player.character
-    if heldShown then
-        local old=heldRef(heldShown)
-        if old then character:DetachFromMountPoint(old);old:SetActive(false) end
-        heldShown=nil
-    end
-    if not carry then return end
-    local obj=heldRef(carry)
-    if not obj or not character:GetMountPoint("Righthand") then
-        if not heldWarned then heldWarned=true;this.scriptObject:Log("[CRCAMP] HELD_MODEL_UNAVAILABLE item="..carry.." object="..tostring(obj~=nil)) end
-        return
-    end
-    obj:SetActive(true)
-    local pose=heldPose[carry]
-    local attached=character:AttachToMountPoint(obj,"Righthand",v3(pose.p),v3(pose.r),v3(pose.s))
-    this.scriptObject:Log("[CRCAMP] HELD_MODEL item="..carry.." attached="..tostring(attached))
-    if attached then heldShown=carry else obj:SetActive(false) end
-end
+-- Carried ingredient models (CR_HeldFish/Clam/Herb/Carrot/Mushroom/Rice under CR_Camp): since 2026-11-08 the client
+-- shows them at the local Character's Righthand MountPoint (CRGameplayClient fx.showCarry, MountPoint:TransformPoint),
+-- like the dish models. The server-side AttachToMountPoint path never showed the model in hand in Test Play, so it
+-- is gone; the server only states what is carried (participant.carry).
 -- Camp layout comes from Scene markers under CR_Layout, so no world coordinate lives in Lua:
 --   CR_TableHall  position = hall centre, scale x/z = hall size in metres (the table cell grid)
 --   CR_TableBlock position/scale = a box no table may cover (aisle, fixed props); any number of them
@@ -140,10 +114,62 @@ local function readSpawns()
     for _,child in ipairs(root:GetChildren()) do
         local isObject,ref=child:CastByType(typeof(sg.WorldObject))
         local kind=isObject and ref and ref.name:match("^CR_Spawn(%a+)$")
-        if kind=="Fish" or kind=="Clam" or kind=="Herb" then local p=ref.position;out[kind]=out[kind] or {};out[kind][#out[kind]+1]={x=p.x,y=p.y,z=p.z} end
+        if kind=="Fish" or kind=="Clam" or kind=="Herb" or kind=="Carrot" or kind=="Mushroom" then local p=ref.position;out[kind]=out[kind] or {};out[kind][#out[kind]+1]={x=p.x,y=p.y,z=p.z} end
     end
-    this.scriptObject:Log(string.format("[CRCAMP] SPAWNS fish=%d clam=%d herb=%d",#(out.Fish or {}),#(out.Clam or {}),#(out.Herb or {})))
+    this.scriptObject:Log(string.format("[CRCAMP] SPAWNS fish=%d clam=%d herb=%d carrot=%d mushroom=%d",#(out.Fish or {}),#(out.Clam or {}),#(out.Herb or {}),#(out.Carrot or {}),#(out.Mushroom or {})))
     return out
+end
+-- Building materials (user request 2026-11-08): children of CR_Camp/CR_Materials named CR_Mat_<Key> (Twig1, Pebble2,
+-- HallStone3, Tree1, Rock2...) and the workshop site CR_Workshop become session stations at their Scene position.
+-- They are added after the layout read, so they never block hall cells. A Scene without them simply has none.
+local function readMaterials(rules,stations)
+    local world=this.serviceApi.world;local count=0
+    local root=world and world:Find("CR_Materials",typeof(sg.WorldObject))
+    if root then
+        for _,child in ipairs(root:GetChildren()) do
+            local isObject,ref=child:CastByType(typeof(sg.WorldObject))
+            local key=isObject and ref and ref.name:match("^CR_Mat_(%w+)$")
+            if key and rules.MaterialKind(key) then local p=ref.position;stations[key]={x=p.x,y=p.y,z=p.z,range=3.8};count=count+1 end
+        end
+    end
+    -- Growth slice nodes: CR_Nodes/CR_Node_<Key> (Carrot1.., Mushroom1..) are wild nodes like the herb bushes, at their
+    -- Scene position; the plaza market CR_Market sells rice. Keys the rules do not know are ignored.
+    local nodes=0;local nodeRoot=world and world:Find("CR_Nodes",typeof(sg.WorldObject))
+    if nodeRoot then
+        for _,child in ipairs(nodeRoot:GetChildren()) do
+            local isObject,ref=child:CastByType(typeof(sg.WorldObject))
+            local key=isObject and ref and ref.name:match("^CR_Node_(%w+)$")
+            if key and rules.NodeKind(key) and not stations[key] then local p=ref.position;stations[key]={x=p.x,y=p.y,z=p.z,range=3.8};nodes=nodes+1 end
+        end
+    end
+    local market=world and world:Find("CR_Market",typeof(sg.WorldObject))
+    if market then local p=market.position;stations.Market={x=p.x,y=p.y,z=p.z,range=3.8} end
+    this.scriptObject:Log(string.format("[CRCAMP] NODES extra=%d market=%s",nodes,tostring(market~=nil)))
+    local shop=world and world:Find("CR_Workshop",typeof(sg.WorldObject))
+    if shop then local p=shop.position;stations.Workshop={x=p.x,y=p.y,z=p.z,range=3.8} end
+    -- Build sites (step 3): CR_Sites/CR_Site_<Build> marks where a facility goes; its sign shows the progress.
+    local sites=0;local siteRoot=world and world:Find("CR_Sites",typeof(sg.WorldObject))
+    if siteRoot then
+        for _,child in ipairs(siteRoot:GetChildren()) do
+            local isObject,ref=child:CastByType(typeof(sg.WorldObject))
+            local name=isObject and ref and ref.name:match("^CR_Site_(%w+)$")
+            if name and rules.MaterialKind("Site"..name)=="Site" then local p=ref.position;stations["Site"..name]={x=p.x,y=p.y,z=p.z,range=3.8};sites=sites+1 end
+        end
+    end
+    this.scriptObject:Log(string.format("[CRCAMP] MATERIALS nodes=%d workshop=%s sites=%d",count,tostring(shop~=nil),sites))
+end
+-- Ride reward (reputation star 4, 2026-11-08): the owner's run speed is the Character's own run speed x perks.ride.
+-- Character.runSpeed is readable everywhere and writable on the server (docs-confirmed); the base is read once,
+-- before this script changes it. The ride model itself is client presentation (CRGameplayClient fx.showRide).
+local rideBase
+local function syncRide(player)
+    if not session or not player or not player.character then return end
+    local rep=session.Read().metadata.rep;local factor=rep and rep.perks and rep.perks.ride or 1
+    local c=player.character
+    if not rideBase then rideBase=c.runSpeed end
+    if type(rideBase)~="number" or rideBase<=0 then return end
+    local want=rideBase*factor
+    if math.abs((c.runSpeed or 0)-want)>.01 then c.runSpeed=want;this.scriptObject:Log(string.format("[CRCAMP] RIDE runSpeed=%.2f base=%.2f",want,rideBase)) end
 end
 local function canReach(uid,key,range)
     local stored=session and session.Read().stations[key]
@@ -184,7 +210,8 @@ local function initialize(player,restaurant,record,wallet)
     local spawned,spots=pcall(readSpawns)
     if not spawned then this.scriptObject:Log("[CRCAMP] SPAWNS_READ_FAILED "..tostring(spots)) end
     d.Spawns=spawned and spots or {}
-    local hid,hideErr=pcall(heldRef,nil);if not hid then this.scriptObject:Log("[CRCAMP] HELD_MODEL_FAILED "..tostring(hideErr)) end
+    local matOk,matErr=pcall(readMaterials,d.CRCookingRules,stations)
+    if not matOk then this.scriptObject:Log("[CRCAMP] MATERIALS_READ_FAILED "..tostring(matErr)) end
     session=this.CRCampingSessionFactory:GetLua().Create(d)
     local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,restaurant.dayIndex)
     if ok and record then ok,why=session.Restore(record,owner) end
@@ -279,6 +306,10 @@ function this.Hello()
     if not p or not p.character then return end
     local profile=this.Profile and this.Profile:GetLua().GetOwnProfile(p)
     if not profile then reply(p,{reason="PROFILE_LOADING"});return end
+    -- Dev switch: once the save is loaded, start over at day 1 (same path as the in-game reset), one time per Play.
+    if session and loaded and this.ResetOnLoad==true and not resetOnLoadDone and not writePending and not loadPending then
+        resetOnLoadDone=true;local rok,rwhy=resetCamp(p);this.scriptObject:Log("[CRCAMP] RESET_ON_LOAD ok="..tostring(rok).." "..tostring(rwhy))
+    end
     if not session then
         if loadPending then reply(p,{reason="SAVE_LOADING"});return end
         if persistence.status=="Error" or persistence.status=="Unknown" then reply(p,{reason="SAVE_LOAD_FAILED"});return end
@@ -330,6 +361,7 @@ function this.Hello()
         return
     end
     if tostring(p.userId)~=owner then reply(p,{reason="OWNER_ONLY_SOLO_BUILD"});return end
+    local rode,rideErr=pcall(syncRide,p);if not rode then this.scriptObject:Log("[CRCAMP] RIDE_FAILED "..tostring(rideErr)) end
     reply(p)
 end
 __SERVER_CALL__(this,sg.Type.string)
@@ -354,7 +386,6 @@ function this.Command(payload)
         reply(p,{ok=ok,reason=why,commandId=c.commandId});return
     end
     local ok,why=session.Command(owner,c)
-    if ok then local held,err=pcall(syncHeld,p);if not held then this.scriptObject:Log("[CRCAMP] HELD_MODEL_FAILED "..tostring(err)) end end
     -- Bounded evidence for real cut gestures; never invoke or synthesize input here.
     if c.action=="Pointer" and (c.edge=="Press" or c.edge=="Release") then
         local s=session.Read();local w=s.items[c.workId];local cut=w and w.cut

@@ -1071,3 +1071,242 @@
 - 영향: 예전 Scene `CampingRestaurant.unity`·`Base.unity`는 삭제한 텍스처를 참조해 열면 빈 칸(Missing)으로 보인다. 게임 시작 Scene(`KawaiiIsland_v3`·`CampIsland`)은 영향 없음.
 - 검증: Scene 저장 `saved: true`, 텍스처 연결 read-back 17곳, Play 1회 Lua 오류 없음. 화면 캡처는 자동 캡처가 꺼져 있어(팀 결정) 보지 못했고, 같은 실행에서 DataStore 403으로 식당 저장을 못 불러와 게임 화면 진행은 확인하지 못했다(아래 미확인).
 - 미확인: 실제 화면에서 글자와 틀의 여백·대비(특히 노트 종이 HUD의 왼쪽 구멍과 글자 겹침), 작업 패널 틀이 클로즈업 배경 교체 뒤 원래대로 돌아오는지, 모바일 해상도.
+
+### USE-070 — 식당 평판(별) 성장과 보상: 레시피·의자·탈 것·능력치 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 111/0·저장 43/0, Play에서 세션 복원·평판 창 그리기 확인(Lua 오류 없음), 화면·탈 것 실제 모습 미확인** / 2026-11-08 / 사용자 요청: "레스토랑 영업 보상 시스템을 추가해줘. 특정 메뉴, 금액 조건을 채워서 보상으로 새로운 레시피, 영업 공간 확대(테이블 증가), 탈 것(이동 속도 증가), 특정 능력치 확대", 구성은 "17번 성장 컨텐츠를 보고 적절한 분량으로", 탈 것은 "속도 증가 + 모델".
+- 출처·종류: 공식 API `Character.runSpeed`(docs-confirmed: 읽기 공용, 쓰기 서버 전용, `zammy-docs://api/01-editor/06-api-reference/Entity/Character/Property/runSpeed.md`). 재미스미스 제공 모델 **`Car_Open`**(AssetBox Prop_Architecture, `4a1f1d12d8dfb404985f59963803538a`, 프로젝트 `Environment/Car_Open.prefab`) — 탈 것. 기본 UI 컨트롤 `create_ui_control`(button)로 HUD `CR_Reputation` 생성(Image → RawImage, Cozy 버튼 그림 `Fit_CR_Edit` 재사용, 글꼴 Katuri_Merged).
+- 적용 위치: `CRCookingRules` — `Config.stars`·`tableCap`, `RepPoints`·`NewReputation`·`StarGoal`·`StarProgress`·`ApplyStarRewards`·`TableCap`·`RecipeUnlocked`, `TableCost(owned,cap)`, `Reward(...,tipBonus)`, 새 레시피 `SeafoodSoup`. `CRCampingSession` — `metadata.rep`(별·평점·메뉴별 서빙·최고 영업 매출·보상 perks), 서빙 시 누적, `ClaimStar` 명령, 가방·손님 인내·팁·의자 한도·레시피 해금에 perks 반영, 수프 솥 해물 수프 판정, 저장 복원 검증·이전 저장 이전. `CRGameplayServer.syncRide` — 소유자 캐릭터 `runSpeed`. `CRGameplayClient` — HUD 버튼(`평판 ★n`), 평판 창(별 줄·조건 진행 막대·보상·`별 받기`), 별 달성 알림·효과음, 탈 것 모델(`CR_Camp/CR_Ride/Car_Open`, 충돌체 6개 제거, 0.45배)을 캐릭터 위치에 매 프레임 붙임, 메뉴 카드 4장(해물 수프 포함, 잠긴 메뉴는 "평판 ★n 보상").
+- 플레이 상황과 재미: 매일 영업이 "다음 별"이라는 중기 목표로 이어진다. 별마다 다른 메뉴 서빙을 요구해 메뉴를 고루 쓰게 하고, 보상이 처리량(의자·인내·팁)·이동(탈 것)·선택지(레시피)로 나뉜다.
+- 검증: 새 테스트 3건(별 조건·보상·이전 저장 이전, 서빙 시 평점 누적, 해물 수프 조리). Play 로그 `SESSION_READY restored=true`, 임시 확인 코드로 평판 창 글자·버튼(`조건을 채워 주세요`)·HUD 글자(`평판 ★1`)가 그려지는 것을 확인한 뒤 코드를 지웠다. 첫 확인에서 "+1.0"처럼 실수로 보이던 숫자를 정수 표시로 고쳤다.
+- 미확인: 화면 모습(자동 캡처 꺼짐 — 팀 결정), 글꼴에 ★☆■●○ 기호가 있는지, 탈 것 모델 크기·방향·높이, `runSpeed` 변경이 실제 이동 속도에 반영되는지(★4 이후), 수치 밸런스.
+
+### USE-071 — 건설 자재 줍기(나뭇가지·돌), 나무 도끼질·바위 굴려 빼기 패널, 목공소 수리 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 114/0·저장 43/0, Play에서 자재 노드 20개·목공소 읽기와 이전 저장(4일차) 복원 확인(Lua 오류 없음), 줍기·패널·목공소 창의 실제 조작과 화면 모습 미확인** / 2026-11-08 / 사용자 요청: "필드에 떨어져 있는 걸 줍는 거는 일반 상호작용으로 … 나무나 바위에 직접 패널을 띄워서 내려치기/굴려빼기로 얻을 수도 있게 … 돌, 나뭇가지를 주워서 목공소 수리까지 구현해줘."
+- 출처·종류: 재미스미스 제공(가져온 KawaiiLand 팩, 이미 Scene에서 쓰던 것) `Branch_01/02`(나뭇가지, 2배), `Rock_01~04`(돌·바위), `Tree_01/02`(도끼질 나무, 1.6배). 프로젝트 소품 `CraftingTable`·`Crate_Wood`·`Barrel_Oak`·`Board_Notice`·`Lamp_Star`(목공소 부서진/완성 모습), 홀에 남아 있던 `Rock_Round` 8개·`Stump` 2개(튜토리얼 자재로 재사용). 직접 그린 그림: `UI/Farming/gather_trunk/axe/rock/dirt/chip.png`(`Editor/Tools/make_gather_art.ps1`, System.Drawing) — 재미스미스 제공 실적 아님. 제공 효과음 `CR_SfxChop`·`CR_SfxPickup`·`CR_SfxComplete` 재사용.
+- 적용 위치: Scene `CR_Camp/CR_Materials/CR_Mat_<Key>` 20개 — 매일 다시 놓이는 `Twig1~3`(서쪽 숲·남쪽 길)·`Pebble1~2`, 한 번만 주울 수 있는 `HallStone1~8`(옛 화덕 돌 둘레)·`HallWood1~2`(그루터기), 하루 1번 패널로 얻는 `Tree1~3`(서쪽 숲)·`Rock1~2`. `CR_Camp/CR_Workshop`(-60, 0, -4, 지점 ⓪) 아래 `CR_WorkshopBroken`·`CR_WorkshopBuilt`. 패널 그림 `CR_Panel/CR_RefTrunk·RefAxe·RefRock·RefDirt·RefChip`(RawImage). `CRCookingRules` — `Config.materials·gather·builds`, `MaterialKind`, `NewGather`, `Chop`(위에서 아래로 긋기 3번 = 나무 1), `Pry`(누른 채 좌우 흔들기 4번 → 위로 튕기기 = 돌 1). `CRCampingSession` — `metadata.materials`·`builds`, 줍기(Use), 나무·바위 패널(FarmPointer), `BuildDeposit` 명령(자재 넣기, 다 차면 다음 날 완성), 하루 전환 시 완성·자재 재배치, 저장 복원 검증·이전 저장 이전. `CRGameplayServer.readMaterials` — `CR_Mat_*`·`CR_Workshop`을 위치 그대로 세션 지점으로. `CRGameplayClient` — 상호작용 버튼 글자(나뭇가지 줍기·도끼로 나무 패기·바위 굴려 빼기·목공소 수리하기), 주운 자재 숨김, `+1` 알림, HUD `나무 n · 돌 n`, 도끼질/바위 패널 그림·흔들림·조각 튀기기, 목공소 창(진행 막대·가진 자재·`가진 자재 넣기`), 완성 모델 전환과 완료 알림.
+- 플레이 상황과 재미: 첫 목표가 "홀 정리 → 숲에서 자재 모으기 → 목공소 고치기"로 이어진다. 홀 잔재로 돌 8·나무 2를 바로 얻고, 나머지 나무 4는 숲의 나뭇가지와 도끼질로 채워야 해서 두 방식을 모두 써 본다. 한 번에 다 넣지 않아도 되고(나눠 넣기), 다 넣으면 밤사이 고쳐져 다음 날 아침 모습이 바뀐다.
+- 검증: 새 테스트 3건(줍기·다음 날 재배치·튜토리얼 자재 1회, 도끼질 3번·흔들기 4번+튕기기·중단 후 이어 하기, 목공소 나눠 넣기·다음 날 완성·저장 복원·이전 저장 이전). Play 로그 `MATERIALS nodes=20 workshop=true`, `SESSION_READY restored=true ok=true`, Lua 오류 없음(콘솔의 `Tile_Grass_plane` 충돌 오류는 기존 지형 문제로 이번 변경과 무관).
+- 미확인: 실제 조작(버튼·스와이프 판정 거리가 손에 맞는지), 그림 크기·위치, 나무·바위·목공소 모델 크기와 지면 높이, 서쪽 숲까지의 이동 거리, 하루 자재량(나무 6·돌 4 [가설]).
+- 후속 수정(2026-11-08, 사용자 요청 "그루터기 자재는 나뭇가지 모델링로 변경 · 상호작용 없이 놓인 장식용 나뭇가지·돌은 제거 · 도끼 찍는 판정이 잘 되지 않는 문제"):
+  - ① `HallWood1~2`의 `Stump`를 지우고 제공 `Branch_01/02`(2배)를 넣었다. 이제 줍는 나무 자재는 모두 나뭇가지 모습이다.
+  - ② `KawaiiIsland_v3/Demo_Nature`(KawaiiLand Demo에서 복사한 장식)에서 다음을 Scene 파일에서 지웠다:
+    - `Branch_01/02` 12개
+    - 크기 2배인 작은 `Rock_01~04` 12개
+    - 지운 방법: Editor MCP가 Entity가 아닌 프리팹 인스턴스를 찾거나 지울 수 없어, YAML에서 직접 제거했다(20번 C-20).
+    - 남긴 것: 큰 바위·절벽(3배 이상), 광장·해변·언덕의 표지 돌, 부서진 목공소의 나뭇가지.
+    - 지도를 다시 생성해도 돌아오지 않게, `gen_kawaii_island.ps1`의 Demo 소품 복사에서도 같은 기준으로 뺀다.
+  - ③ `CRCookingRules.Chop`을 다시 짰다.
+    - 이전 방식: 손을 뗄 때 판정했다. 시작점이 패널 위쪽 절반이고 0.2 이상 내려가야 했다.
+    - 새 방식: 누른 채 가장 높았던 지점에서 0.12만 내려가면 그 순간 `쿵`이다. 옆으로 흐른 거리는 내려간 거리의 1.5배까지 허용한다.
+    - 한 번 맞힌 뒤에는 조금(0.05) 올리거나 다시 눌러야 다음 타격이 된다.
+    - 바꾼 근거: 사용자 Play 로그에서 손가락 끝점이 대부분 줄기 근처(y 0.15~0.48)에 짧게 찍혀 이전 기준에 걸리지 않았다.
+  - 검증: 테스트 114/0. 짧은 스윙, 한 스윙 1타, 다시 올려 2타를 추가로 확인했다.
+  - 미확인: 바뀐 Scene을 에디터가 다시 불러온 뒤의 화면, 새 판정의 손맛.
+
+### USE-072 — 목공소 건설 흐름(설계도·판자 켜기·돌 다듬기·건설 시작·밤사이 설치)과 ★1 시설 2곳 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 115/0·저장 43/0, Play에서 건설 터 2곳 읽기(`MATERIALS nodes=20 workshop=true sites=2`)와 이전 저장(4일차, 금고 110 G) 복원 확인(Lua 오류 없음), 설계도 창·톱질·정 쪼기의 실제 조작과 화면 모습 미확인** / 2026-11-08 / 사용자 요청: "다음 구현을 진행해줘"(12번 10절 ③단계).
+- 출처·종류:
+  - 재미스미스 제공(가져온 KawaiiLand 팩, 이미 Scene에서 쓰던 것): `WoodFence`(울타리, 2배), `Farmland_02`(밭 이랑, 2배).
+  - 프로젝트 소품: `Rock_Round`(모닥불 돌 테두리), `Board_Notice`(텃밭 터 팻말).
+  - 직접 그린 그림: `UI/Farming/craft_log/saw/block/chisel/crack/mark.png`(`Editor/Tools/make_gather_art.ps1`에 추가, System.Drawing). 재미스미스 제공 실적이 아니다.
+  - 재사용한 제공 효과음: `CR_SfxChop` 계열(Slice·Pick·Complete).
+  - 재사용한 UI 버튼: 기존 `CR_MixFish/MixHerb` 버튼을 설계도 고르기 버튼으로 쓴다.
+- 적용 위치:
+  - Scene `CR_Camp/CR_Sites`:
+    - `CR_Site_Campfire`(-7, 0, 5, 영업장 모닥불 자리). 아래 `CR_Site_CampfireBroken`(흩어진 돌 2개)·`CR_Site_CampfireBuilt`(돌 10개 테두리).
+    - `CR_Site_Garden`(-38, 0, -2.6). 아래 `CR_Site_GardenBroken`(쓰러진 울타리 2개)·`CR_Site_GardenBuilt`(울타리 10개와 이랑 8칸), 그리고 팻말.
+    - 텃밭 터를 기획 위치(서문 밖 -33, 8)에서 옮긴 이유: 그 자리에는 이미 Demo 밭이 깔려 있어, 바로 남서쪽 빈 풀밭으로 옮겼다.
+  - 패널 그림: `CR_Panel/CR_RefLog·RefSaw·RefBlock·RefChisel·RefCrack1~3·RefMark`(RawImage).
+  - `CRCookingRules`:
+    - `Config.builds`: Campfire는 판자 2·다듬은 돌 4·30 G, Garden은 판자 3·다듬은 돌 1·50 G.
+    - `Config.parts`: 판자 = 나무 2, 다듬은 돌 = 돌 2. `Config.craft` 추가.
+    - `Saw`: 점선 띠 안에서 좌우로 6번 밀면 판자가 된다. 띠를 벗어나면 0부터 다시 켠다.
+    - `Chisel`: 금 3곳을 순서대로 탭한다.
+    - `MaterialKind`가 `Site<Build>`를 인식한다.
+  - `CRCampingSession`:
+    - 새 명령: `PickBlueprint`·`Craft`(부품 패널 열기)·`BuildStart`(부품과 금고 차감, 한 번에 1건, 다음 날 완성).
+    - 영업 중에는 막는다. `metadata.parts`·`blueprint`를 저장·복원한다.
+    - 부품 패널은 재료가 남는 동안 계속 열려 있다.
+  - `CRGameplayServer.readMaterials`: `CR_Sites/CR_Site_*`를 읽는다.
+  - `CRGameplayClient`:
+    - 목공소 창(수리 후): 캠핑장 등급, 가진 자재와 창고 부품, 설계도 버튼 2개, 주 버튼 하나. 주 버튼은 다음 할 일(판자 켜기 → 돌 만들기 → 건설 시작)을 알려 준다.
+    - 판자 켜기와 돌 다듬기 패널 그림과 연출.
+    - 건설 터 팻말 창.
+    - 완성 모델 전환과 "○○ 완성! 캠핑장 등급 n" 알림.
+    - 부품 패널이 닫히면 목공소 창으로 돌아온다.
+- 플레이 상황과 재미:
+  - 숲에서 모은 원자재를 목공소에서 직접 손으로 부품으로 바꾼다. 톱은 리듬, 정은 순서 맞히기다.
+  - 금고 돈을 내고 건설을 시작하면 다음 날 아침 터의 모습이 바뀐다.
+  - 하루 1건이라 무엇을 먼저 지을지 고르게 된다.
+- 검증:
+  - 새 테스트 1건: 설계도 고르기, 톱질 중 선 이탈 시 초기화, 정 순서, 부품 부족·금고 부족·동시 건설·영업 중 거절, 다음 날 완성, 저장 복원(열린 부품 패널과 모르는 설계도 정리, 이전 저장의 부품 0).
+  - Play 로그로 건설 터 읽기와 저장 복원을 확인했고, Lua 오류는 없었다.
+- 미확인:
+  - 톱질 띠 폭(±0.15)과 정 탭 반경(0.1)의 손맛.
+  - 그림 크기와 위치.
+  - 모닥불 돌 테두리와 홀 돌(튜토리얼 자재)이 겹쳐 보이는지.
+  - 텃밭 터 위치와 지면 높이, 울타리 방향.
+- 아직 없는 것:
+  - 시설 효과: 모닥불 휴식·분위기는 ⑤단계, 당근 채집은 ④단계에서 넣는다.
+  - 밤사이 수레 연출.
+  - 설계도 판 전용 모델.
+
+### USE-073 — 엔딩 직행 슬라이스: 평판 표 교체, 당근·버섯 채집, 새 메뉴 3종, 손님 6종, 선물·분위기, ★2~★5 시설 10곳, 시장, 14일차 엔딩 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 118/0·저장 43/0, Play에서 새 채집 노드 6개·시장·건설 터 12곳 읽기(`NODES extra=6 market=true`, `MATERIALS … sites=12`)와 이전 저장(4일차) 복원 확인(Lua 오류 없음). 새 창·패널·엔딩의 실제 조작과 화면 모습은 미확인** / 2026-11-08 / 사용자 요청: "대화에서 정한 엔딩까지 필요한 컨텐츠 구현해줘" → 범위 선택 "엔딩 직행 슬라이스(새 미니게임은 기존 조작 재사용)".
+- 출처·종류:
+  - 재미스미스 제공(가져온 KawaiiLand 팩): `Carrot_plant_01~03`(당근밭 노드), `Mushroom_01~03`(버섯 노드), `TreeStump`(버섯 재배 원목), `WoodFence`, `Branch_01/02`, `Box`(쌀 자루·시장), `Carrot`, `FlowerBush_pink`.
+  - 프로젝트 소품: `Board_Display`·`Crate_Wood`(시장), `Fence_Arch`(정문·랜턴 아치), `Board_Notice`, `Lamp_Star`(줄전구·별빛 조명·시설 조명), `Floor_Stone_Round`·`Barrier_Rope`·`Rock_Long`(전망대), `Rock_Round`(캠프파이어 광장·부서진 모습), `Stump_Moss`, `PlantPot_Ceramic`, `Mushroom_Glow`, `Bridge_Board`.
+  - 가져온 단일 프리팹: `Store`(오두막 대용), `Bench_Fabric`(쉼터·데크·해먹 대용), `Floor_Stone_Pattern`(데크 바닥), `Lamp_Street_Round`(파라솔 대용), `Roof_Gable_Plain`(텐트 대용). 프로젝트에 텐트·해먹·파라솔 프리팹이 없어 대용품을 썼다.
+  - 직접 그린 그림: `UI/Farming/gather_carrot.png`·`gather_mushroom.png`(`make_gather_art.ps1`), `UI/Icons/cr_icon_atlas.png`를 4x2에서 4x4로 확장(9 당근, 10 버섯, 11 쌀, 12 당근구이, 13 꼬치, 14 솥밥, 15 선물 상자, 16 모닥불; `make_icon_atlas.ps1`). 재미스미스 제공 실적이 아니다.
+- 적용 위치:
+  - `CRCookingRules`: `items`에 Carrot·Mushroom·Rice, `itemOrder`, `nodes`에 Carrot1~3·Mushroom1~3, `nodeNeeds`(Carrot→Garden, Mushroom→MushroomLog), `pryKinds`, `market`·`marketStar`, 새 레시피 3종(`HerbCarrot`·`MushroomSkewer`는 Prep, `MushroomRice`는 Soup), `menuOrder` 7종, `guests` 9종(kind·star·wait·gourmet·group·late), `stars` 표 교체, `builds` 12곳(mood·guests·terrace·tables·cabin 효과), `gifts`·`giftAt`·`moodPerTip`·`moodTipMax`, `endingDay`, `Mood`·`MoodTip`·`GuestList`·`NodeOpen`, `GuestTastes(count,star,neighbors)`, `Quality`(Prep 공통식), `Reward(..,gourmet)`, `MaterialKind("Market")`.
+  - `CRCampingSession`: 재료 전수 일반화(`zeroItems`·`count`·`stats`), 시설 건설 전 노드 잠금(`refill`·Tick 재생·`NODE_LOCKED`), 당근·버섯은 `rules.Pry`로 뽑아 가방으로(`farmPointer`), 조리대별 요리 선택(`stationRecipes`·`recipeAt`: 등록된 것 우선, 적재 재료에 맞는 것 중 재료 종류가 가장 적은 요리), 적재 판정 일반화, 하루 손님 줄(`GuestList` 회전, 단체, 늦은 손님, 텐트 +1, 이웃 +1), 주문별 대기(`o.wait`)·미식가(`o.gourmet`), 선물(`friendship`을 종류별로 합산, `props`·`lastGift`·`mood`), 시설 완성 효과(`finishBuild`: 테라스·의자 한도·오두막 이웃), `BuyRice`·`EndingSeen` 명령, 14일차 정산 뒤 `metadata.ending`, 복원 정규화(새 재료 0, 옛 `penguin1~3` 호감 합산, props·neighbors·ending·mood).
+  - `CRGameplayServer`: `CR_Nodes/CR_Node_<Key>`·`CR_Market` 읽기, 들고 다니는 모델 `CR_HeldCarrot/Mushroom/Rice`, 스폰 후보 Carrot·Mushroom 허용.
+  - `CRGameplayClient`: 이름·라벨·사유, 보관함 6칸, 메뉴판 카드 2줄 8장(부품 최대 4개), 아이콘 UV 4x4, 조리 준비 창의 요리 선택(`fx.stationRecipe`), HUD 재료 줄 동적, 주문 목록에 손님 이름, 평판 창에 등급·분위기·선물, 당근·버섯 패널(바위 패널 재사용, 그림 교체), 시장 창(1·5·10개), 선물·이웃 알림과 소품 표시, 엔딩 4장과 손님 모이기, 14일차 HUD "캠핑 축제".
+  - Scene: `CR_Camp/CR_Nodes/CR_Node_Carrot1~3`(텃밭 안), `CR_Node_Mushroom1~3`(원목 옆), `CR_Market`(-16, 0, -26), `CR_Sites`에 Tent(13, 0, 22)·Deck(11, 0, 5)·MushroomLog(-69, 0, 2)·Gate(-8, 0, -28)·Cabin1~3(언덕 y 2)·Shelter(-72, 4, 64)·Viewpoint(-4, 0, 17)·Finale(1, 4, 64) 각각 Broken/Built 자식, `CR_Props/CR_Prop_<id>` 7개, `CR_Held*` 3개, `CR_Panel/CR_RefCarrot·RefMushroom`.
+- 플레이 상황과 재미: 별이 오를 때마다 새 손님·레시피·설계도가 함께 열려 "채집처 짓기 → 새 재료 → 새 메뉴 → 새 손님"이 한 고리로 돈다. 선물 소품이 캠핑장 곳곳에 쌓이며 팁이 늘고, 오두막을 지으면 선물 준 손님이 이웃이 되어 매일 온다. 14일차 밤 축제 뒤 모두 모닥불에 모여 마시멜로를 굽고 캠핑 일지로 끝난다.
+- 검증: 새 테스트 3건(시설 전 노드 잠금·뽑기·시장·옛 저장, 조리대별 요리 선택·별 손님 회전·단체·대기·미식가, 선물·분위기 팁·시설 효과·이웃·엔딩 플래그·복원). 기존 테스트 갱신(별 표, 손님 회전, 노드 반복). 합계 118/0, 저장 43/0. Play 로그로 노드·시장·터 읽기와 저장 복원 확인.
+- 미확인: 모든 새 창과 패널의 화면 모습(메뉴판 2줄, 보관함 6칸, 시장, 엔딩), 당근·버섯 패널의 손맛, 대용 모델의 크기·높이(텐트 지붕, 오두막 `Store` 0.8배, 언덕 y 2·4), 엔딩 중 손님 모델 위치·카메라, 별 조건 수치의 난이도.
+- 계획과 다른 점(12번 10절에도 기록): 새 미니게임 7개는 기존 조작으로 대체, 소품은 자동 배치(편집 배치 후속), 너구리 상인·비 오는 날·수레 연출·이중 석쇠·큰 냄비·좋은 칼 없음, 시장은 매일 열림, 손님 외형은 펭귄 모델 공용.
+
+### USE-074 — 성장 미니게임 7종: 당근 물주기·뽑기, 버섯 비틀어 따기, 당근 어슷썰기·굴리기·허브 얹기, 꼬치 꿰기, 솥밥 볶기·뚜껑, 마시멜로 (2026-11-08)
+
+- 상태 / 일자: **Lua·Scene 적용, 격리 테스트 119/0·저장 43/0, Play 로드에서 Lua 오류 없음. 각 패널의 실제 손 조작·그림 위치는 미확인** / 2026-11-08 / 사용자 요청: "미니게임 7종 구현"(12번 3~4절·8절의 조작을 앞 슬라이스의 재사용 조작 대신 그대로 넣음).
+- 출처·종류: 직접 그린 그림 `UI/Farming/craft_can/sprout/skewer/pan/lid/mallow.png`(`make_gather_art.ps1`, System.Drawing). 재미스미스 제공 실적이 아니다. 기존 `CR_CookKnife`·`CR_FoodArt`(솥)·`CR_FxSteam`·`CR_CutLine1`·`CR_RefCarrot`·`CR_RefMushroom`·`CR_RefDirt` 재사용. 제공 효과음 `Boil`·`Warning`·`Pop`·`Pickup` 재사용.
+- 조작(모두 서버 `CRCookingRules.Config.mini`에서 판정, 수치는 [가설]):
+  1. **당근 물주기(`Water`)**: 물뿌리개를 끌어 새싹 3개 위에 각각 0.5초 이상 머물면 "퐁"하고 일어선다. 한 곳에 1.6초 넘게 머물면 웅덩이(보너스 없음), 한 표본에 0.14 넘게 뛰면 물이 닿지 않는다.
+  2. **당근 뽑기(`Pull`)**: 잎 원(0.5, 0.64, r 0.2)을 잡고 좌우로 3번 흔든 뒤 위로 0.18 이상 튕긴다. 덜 흔들고 당기면 "잎만 끊어졌어요"로 흔들기가 0이 된다. 웅덩이 없이 물을 주면 당근 +1(`lastHarvest.quantity=2`).
+  3. **버섯 비틀어 따기(`Twist`)**: 밑동 원을 잡고 작은 원을 그려 1.2바퀴. 14 rad/s보다 빠르거나 반지름 0.3 밖으로 나가면 갓이 부서져 그 버섯은 사라진다(`lastBroken`).
+  4. **당근 어슷썰기(`CarrotCut`)**: 길이 0.16 이상, 45°에 가까운 사선 3번. 45°에서 벗어난 각도(허용 30°)만큼 점수가 내려가고, 축에 가까운 획(40° 이상 벗어남)은 세지 않는다.
+  5. **석쇠 굴리기(`Alternate`, 3면)**: 좌우 스와이프(80 px 이상, 가로가 세로의 1.2배)가 다음 면으로 굴린다. 2번 굴리고 세 면이 모두 익어야 내릴 수 있다(`ROLL_MORE`). **허브 얹기**: 접시 단계에서 허브를 톡 눌러 올린다(당근·꼬치는 요리가 이미 접시 위).
+  6. **꼬치 꿰기(`Skewer`)**: 왼쪽 끝(x≤0.32)에서 시작해 점선(y 0.5)을 따라 오른쪽 끝(x≥0.8)까지 한 번에. 선에서 벗어난 평균 거리로 점수.
+  7. **솥밥(`Fry`→`Boil`)**: 팬을 좌우로 6번 흔든다(1.2초 넘게 멈추면 0부터, 리셋마다 -20점). 쌀이 들어가면 끓기 시작하고 6~8.5초 사이에 톡 눌러 뚜껑을 열면 100점, 이르면 최대 70점, 늦으면 내려가 12.5초에 저절로 열린다(`LidScore`). 품질 = 볶기 0.4 + 뚜껑 0.4 + 뜨기 0.2.
+  8. **마시멜로(엔딩 3장)**: 화면을 0.18 이상 쓸어 올리면 뒤집힌다. 클라이언트 전용.
+- 적용 위치: `CRCookingRules`(`Config.mini`, `NewCarrot`·`Water`·`WaterEven`·`Pull`, `NewTwist`·`Twist`, `NewCarrotCut`·`CarrotCut`, `NewSkewer`·`Skewer`, `NewFry`·`Fry`·`FryScore`, `LidScore`, `GrillVerdict`·`GrillScore` 면 수 일반화, `Quality`에 솥밥식), `CRCampingSession`(채집 분기, 조리 시작 시 레시피별 `cut`·`fry`·단계, 3면 석쇠·굴림 수, 접시 탭, `Fry`·`Boil` 포인터, 솥 자동 개방 Tick, `riceDone`, 복원 정규화), `CRGameplayClient`(`fx.growText`·`drawGrow`·`drawPrep`·`drawRoll`·`drawFry`·`drawBoil`·`drawMallow`·`endingPointer`, 당근 굴림 스와이프, 엔딩 모달을 작업 패널로), Scene `CR_Panel/CR_RefCan·RefSprout1~3·RefSkewer·RefPan·RefLid·RefMallow`.
+- 검증: 새 테스트 1건(어슷썰기 거부·3컷·100점, 3면 굴리기와 `UNDERCOOKED`·`ROLL_MORE`, 허브 탭 완성, 꼬치 시작점·100점, 팬 흔들기 리셋과 80점, 뚜껑 점수 표, 솥 완성·품질) + 기존 성장 테스트를 물주기·뽑기(보너스·웅덩이)·비틀기·부서짐으로 갱신. 합계 119/0, 저장 43/0.
+- 미확인: 손맛(물주기 반경·속도, 비틀기 속도 한계, 굴리기 스와이프 길이, 뚜껑 창), 패널 그림 위치, 마시멜로 쓸어 올리기 입력이 엔딩 패널에서 들어오는지.
+
+### USE-075 — 처음부터 다시 시작: 식당 개선 창의 "처음부터 시작" 버튼과 서버 개발용 `ResetOnLoad` (2026-11-08)
+
+- 상태 / 일자: **적용·Play 확인(`RESET day=1 … previousDay=4`, `CRCAMP_SAVE CONFIRMED day=1 balance=0`)** / 2026-11-08 / 사용자 요청: "처음부터 플레이하고 싶어 리셋해줘".
+- 배경: 옛 옵션 창이 사라지면서 `ResetButton` 바인딩이 비어 있어 게임 안에서 리셋할 길이 없었다.
+- 적용: `CRGameplayClient` — 정산 → 식당 개선 창의 세 번째 버튼(`MixClam`)이 "처음부터 시작"이 되어 기존 확인 창(`Reset` 모달)을 연다. `CRGameplayServer` — Inspector 스위치 `ResetOnLoad`(기본 false). 켜 두면 저장을 불러온 뒤 첫 Hello에서 `resetCamp`를 한 번 실행한다. 이번에 켜서 4일차 저장을 1일차로 되돌리고 바로 꺼 두었다(씬 저장).
+- 주의: `ResetOnLoad`를 켠 채 두면 Play마다 처음부터 시작한다. 개인 주머니(`cr_player_v1`)는 리셋 대상이 아니다.
+
+### USE-076 — 플레이팅 테이블·손에 드는 모델·연속 손님·칸 자유 배치 (2026-11-08~09)
+
+- 상태 / 일자: **적용·테스트 통과·Play 로드 확인(세션 READY, Lua 오류 없음)** / 2026-11-09 / 사용자 피드백 1일차 묶음.
+- 제공 원본: `Table_Dining`(HealingForest 프롭)·`Plate_1_A`(Cooking Kitchen Restaurant 임포트 에셋, 외부 에셋) → Scene `CR_Camp/CR_StationPlate`(월드 −3,0,7, 접시 2개 y 0.78 [hypothesis]). Character `GetMountPoint("Righthand")`·MountPoint `TransformPoint`(공식 Lua API, 클라이언트 읽기) → 손 위치 추적. 기존 UI 복제(`CR_Cell`·`CR_OrderBadge1`·`CR_Hint`) → 창고/가방 칸.
+- 추가 구현: `CRCookingRules` `recipes.prep/plate`, `arrivalGap/tentGap/arrivalGapMin`, `basicTables=2`·`tableCap=3`·`tableCosts 6단`, `NormalizeOrder`·`ArrangeOrder`; `CRCampingSession` `needsAt`·`toppingsFull`, Plate 적재·올리기·패널·`Plate` 액션, `dishesLeft`·`freeChairs`·`arrive`·마감 준비(`closing`), `ArrangeSlot`, 복원 정규화; `CRGameplayServer` Plate 그룹 앵커, 서버 부착 제거; `CRGameplayClient` Plate 흐름(`PlateInfo` 모달·라벨·사유), `fx.handPos/heldAt/showCarry`, `place.invOrder`와 칸 드래그 교환.
+- 플레이 효과: 손질→굽기→플레이팅이 세 자리로 나뉘어 동선이 생기고, 손에 든 것이 보여 "지금 뭘 들었는지"가 드러나며, 손님이 끊기지 않아 영업이 리듬을 갖는다. 재료가 떨어지면 손님도 끊겨 채집의 이유가 분명해진다.
+- 검증: `run_camping_tests.sh` 121/0(새 테스트: 플레이팅 테이블 흐름·저장, 연속 손님·마감·재료 소진·텐트 간격, 칸 정렬·저장), `run_persistence_tests.sh` 43/0. Play 로드: `[CRCAMP] SESSION_READY`, `[CRCAMP_UI] READY`, Lua 오류 없음.
+- 미확인: 손 위치 실제 확인(재료를 들어 봐야 `[CR_HELD] Righthand mount in use` 로그가 남음), 접시 높이, Plate 패널 그림(기존 Plating 그림 재사용), 해변 Pier 제거는 씬 다시 불러오기 뒤 화면 확인 필요. Play 콘솔의 `NullReferenceException` 2건은 Lua 바깥(원인 미확인).
+- 2026-11-09 수정: (1) 손질이 시작되지 않던 문제 — 클라이언트 재료 창이 손질대에도 허브를 요구해 "조리 시작"이 막혀 있었다(서버 로그에 StartCooking이 한 번도 없음). `fx.needsAt`로 서버와 같은 기준(플레이팅 테이블이 있으면 생선만)을 쓰고, 영업 중 생선을 넣어 재료가 다 차면 확인 응답을 받는 즉시 손질을 자동 시작한다(`fx.autoStart`). (2) 손에 모델이 안 붙던 문제 — 플레이어 Figure(`SuriyunCatCharacter.prefab`의 GenericFigure)에 MountPoint가 없었다. 프리팹에 `MountPointRighthand`(Id `Righthand`, 앵커 `Hand_r_equipment`)를 추가해 Play에서 `[CR_HELD] Righthand mount in use via character` 확인. 마운트가 없을 때의 대체 위치도 몸 오른쪽 허리 높이로 바꿨다. (3) `Bridge_Board`는 해변 다리가 아니라 테라스 데크 건설 터의 부서진 데크(`CR_Site_DeckBroken`) 그림이라 유지(데크 완성 시 `fx.siteTick`이 숨김). 20번 C-21 갱신.
+
+### USE-077 — 팬 흔들기·소금·뒤집기 굽기와 불 조절·조개 건지기 수프 (2026-11-09)
+
+- 상태 / 일자: **적용·테스트 통과** / 2026-11-09 / 사용자 요청: 참고 게시물(브라우저 요리 놀이 사이트 6곳: 사과 깎기·소프트아이스크림 cm·팬 반죽 그림·계란말이·오므라이스 케첩 글씨·경단 꼬치)처럼 한 손가락 연속 제스처 + 수치 표기로 독창적으로, 각 10초 내외, 기존 그림풍 유지.
+- 제공 원본·재사용 그림: 기존 패널 그림만 사용 — `CR_CookGrillBG`·`CR_CookFish`·`CR_CookSpatula`, `CR_CookFill`(소금통·소금 알), `CR_Dirt1~6`(소금 알·조개 자리), `CR_RefClam`(조개), `CR_StirRing`(국물), `CR_FxSteam1·2`(거품), `CR_HeatTrack1·2`·`CR_HeatFill1`(장작 슬라이더), `CR_CookLadle`(국자). 새 PNG 없음.
+- 추가 구현: `CRCookingRules.Config.pan`·`soup`, `NewPan`·`Pan`·`PanTick`·`SaltScore`, `GrillVerdict(heat,pan)`(`STUCK_FOOD`)·`GrillScore(heat,pan)`, `NewSoup(v3)`·`SoupTick`·`Stir`(불 슬라이더·조개 탭)·`StirScore`, `Quality` 손질 .25·굽기 .5·소금 .25, `heatRate 15`·완벽 띠 60~88; `CRCampingSession` 석쇠 올릴 때 `pan`, 작업 없이 보내는 팬 포인터(`workId`만), 뒤집기=흔들기, 복원(옛 끓어오름 기록은 새 솥으로); `CRGameplayClient` `fx.panPointer`, 팬 흔들림·소금통·알갱이·눌어붙음 색, 수프 패널(국물 색=불, 조개 벌어짐 팝, 슬라이더), 알림 칩·소리.
+- 플레이 효과: 굽기 동안 손을 놓을 수 없고(눌어붙음), 소금은 "몇 알"로 보이며, 수프는 불을 쥔 채 조개가 벌어지는 순간을 노린다. 둘 다 약 10초.
+- 검증: 규칙 테스트 5건(팬 흔들기·눌어붙음·소금 알·점수, 솥 방치·정시 건지기 약 9초·늦은 건지기·넘침·약불) + 흐름 테스트 갱신(`grillFor`·`salt`·`stir`), 합계 121/0.
+- 미확인: 실제 손맛(흔들기 최소폭 .06, 눌어붙음 22%/초, 소금 2알/흔들기, 불 띠 40~70%), 패널 그림 배치, 소금통·조개 그림이 의도대로 보이는지(Play 조작 필요).
+
+### USE-078 — 1일차 플레이 수정 2차: 평판 하향·생선 지점 3곳·한 번에 밤 영업·소금 제거·잔디 타일 충돌 오류 (2026-11-09)
+
+- 상태 / 일자: **적용·테스트 통과** / 2026-11-09 / 사용자 피드백.
+- 평판: `CRCookingRules.Config.stars`의 평점(rep)만 ★2 80→50, ★3 220→140, ★4 420→260, ★5 750→470. 서빙 수·한 영업 매출 조건과 보상은 그대로.
+- 생선 지점 3곳: `Config.nodes.Fish`에 `Fish3`. 앵커와 모델은 새 Scene 객체 `CR_Camp/CR_Fish3`(제공 `Fish_Mackerel` 프리팹, 프로젝트 에셋)이고, 서버(`anchor`)와 클라이언트(노드 표시)가 이름으로 찾는다(Inspector 슬롯 추가 없음). 하루 3마리를 지점마다 1마리씩 나누고, 지점은 `CR_Spawns`의 생선 후보 6곳 중에서 무작위로 고른다.
+- 한 번에 밤 영업: `CRCampingSession` Board — 낮(Day)에서 메뉴판을 쓰면 준비(Prepare)를 거쳐 바로 영업을 연다. 메뉴나 재료가 없으면 명령 전체가 거절되고 낮 그대로다.
+- 소금 제거: `Config.pan.shaker` 삭제, `Pan`은 모든 누름을 팬으로 처리, `Quality` 손질 .3 + 굽기 .7, 클라이언트 소금통·알갱이·소금 표기·소리 삭제.
+- 잔디 타일 충돌 오류: KawaiiLand 임포트 프리팹 `Tile_Grass_plane.prefab`(BoxCollider 2개, 씬에 2019개)에 WorldObject 컴포넌트가 없어, 캐릭터가 닿을 때마다 `Collider lookup GameObject 'Tile_Grass_plane_*' has no VObject`와 `ClientPhysicsEventRequestHandler.TrySend` NullReferenceException이 났다. 프로젝트 지면 프리팹(`Ground_Sand_Rect`)과 같은 WorldObject 컴포넌트를 프리팹에 추가했다(외부 에셋 수정, 원본 백업 보관).
+- 검증: 새 테스트 1건(한 번에 밤 영업·메뉴 없으면 거절·★2 평점 50) + 소금·생선 지점 기대값 갱신, 122/0, 저장 43/0.
+- 미확인: 잔디 타일 2019개가 Entity가 된 뒤의 성능, 오류가 완전히 사라졌는지는 이번 Play에서 확인 중.
+- 2026-11-09 추가 2: 남은 NullReferenceException(캐릭터가 움직일 때)은 한 오브젝트에 Collider가 두 개인 경우였다(20번 C-23). 잔디 타일 프리팹의 똑같은 BoxCollider 하나를 지우자 72건 → 1건. 같은 구조인 `Stove`·`Board_Notice` 프리팹은 두 번째 BoxCollider를 WorldObject가 있는 자식 `Collider2`로 옮겼다(충돌 모양은 그대로). 요청에 따라 데크 건설 터의 `Bridge_Board`를 지웠다(데크 완성 전 터에는 부서진 판자가 보이지 않는다).
+- 2026-11-09 추가: 잔디 타일을 고친 뒤 `Box`(해변 캠프 상자)에서 같은 오류가 났다. 씬이 쓰는 프리팹 144종을 전수 검사해 VObject 없는 Collider를 가진 KawaiiLand 임포트 프리팹 39종을 찾았다(절벽·길·밭 타일, 나무·과일나무, 바위, 덤불·꽃덤불, 울타리, 상자, 나뭇가지, 그루터기, 나무 구멍, 다리; 씬 인스턴스 약 1,360개). 각 Collider 오브젝트에 WorldObject 컴포넌트를 Transform 다음 순서로 추가했다(원본 백업 보관). 씬에 직접 놓인 `WaterBottom`·`WaterBottom Surface`(Demo ToonWater 바닥 평면, 프리팹 아님) 2개도 씬 YAML에 같은 컴포넌트를 넣었다. 남은 VObject 없는 Collider는 0개(정적 검사).
+- 2026-11-09 추가 3: 이동할 때 NullReferenceException이 계속 났다. (1) 손에 드는 모델(`CR_HeldClam`·`CR_HeldRice`·`CR_FoodGrill`·`CR_FoodPrepared`·`CR_FoodSoup`·`CR_FoodTea`)에 쓴 제공 음식·식기 프리팹 인스턴스에 중력을 받는 Rigidbody 3개와 MeshCollider·BoxCollider 9개가 남아 있었다. 클라이언트가 이 모델을 켜고 끄며 매 프레임 손 위치로 옮기므로 캐릭터와 계속 부딪혔다. Editor MCP `remove_component`로 씬 인스턴스에서 12개를 지웠다(보이기만 하는 모델, 원본 프리팹은 그대로). (2) 남은 1건은 Play 시작 직후 캐릭터가 처음 디딘 바닥이었다. 임시 진단 로그(`PhysicsService.RaycastAll`·`OverlapSphere`)로 발밑의 `Terrain_L1~L3` 잔디 타일 Collider 3겹이 모두 Lua Collider로 바뀌지 않는 것을 확인했다(같은 위치의 `Zone1`·캐릭터는 정상). `GameFramework.Runtime.dll`을 보면 Collider 변환은 그 GameObject가 현재 Game의 VO 맵에 등록돼 있어야 하고, VO는 `_parent`/`_children`으로 상위 VO에 이어진다. `KawaiiIsland_v3` 루트와 그룹 15개(Terrain_L1~L3·Bank·Beach·Hill 등)에 WorldObject가 없어 앞서 넣은 타일 VO가 계층에서 떨어져 있었다(저장 후에도 `_parent: 0`). 루트와 그룹 16개에 WorldObject 컴포넌트를 씬 YAML로 넣었다(백업 보관, 20번 C-24). 검증(실행): 에디터가 씬을 다시 읽은 뒤 Play에서 발밑 Collider 3개가 `Tile_Grass_plane`·`WaterBottom Surface`·`WaterBottom`으로 정상 변환되고, 주변 타일도 `OverlapSphere` 결과에 들어왔다. Editor.log 기준 NullReferenceException 0건, `has no VObject` 0건. 진단 함수 `fx.probeGround`는 지웠다(클라이언트 Lua가 진단 전 내용과 같은 해시로 돌아옴). 테스트 122/0, 저장 43/0. 미확인: 캐릭터가 지도 전체를 돌아다닐 때와 모바일 2대 접속.
+
+### USE-079 — 건설 즉시 완성 · 1일차에 ★2 (2026-11-10)
+
+- 상태 / 일자: **적용·테스트 통과** / 2026-11-10 / 사용자 피드백.
+- 건설: `CRCampingSession`의 건설 시작(`BuildStart`)과 목공소 수리(`BuildDeposit`)가 다음 날 아침을 기다리지 않고 그 자리에서 `Built`가 된다. 같은 명령 안에서 시설 효과(`finishBuild`: 의자 한도·데크·오두막 이웃)와 분위기(`Mood`)를 다시 계산하고, 완성 알림용 `lastBuilt`를 남긴다. 예전 저장에 `Building`으로 남은 시설은 복원할 때 완성한다. 제공 기능 활용은 바뀌지 않았다(직접 구현 규칙 변경).
+- 평판: `Config.stars`의 ★2 조건을 평점 50→25, 허브 생선구이 6→2회, 한 영업 매출 120→60 G로 낮췄다. 보상과 ★3 이후 조건은 그대로.
+- 검증: 건설 테스트 2건과 평판 테스트 2건의 기대값 갱신, 예전 저장 복원 검사 1줄 추가. 122/0, 저장 43/0, luac 문법 통과.
+- 미확인: Play에서 건설 직후 시설 모델이 바로 바뀌는지(서버가 `Built` 상태를 보내면 클라이언트가 같은 프레임에 모델을 바꾸는 기존 경로를 씀). 평점 25는 손님 만족도에 따라 생선구이 2회만으로는 모자랄 수 있다(손님 1명당 평점 1~10).
+
+### USE-080 — 2일차 플레이 수정: 시설을 지으면 당근·버섯이 바로 난다 (2026-11-10)
+
+- 상태 / 일자: **적용·테스트 통과** / 2026-11-10 / USE-079(건설 즉시 완성) 후속.
+- 원인: 당근·버섯 지점은 하루 전환의 `refill`에서만 오늘 몫을 받고, 그 전에는 60초마다 1개(하루 2개 한도) 재생으로만 늘었다. 건설이 즉시 완성되자 텃밭을 지은 날에는 당근이 늦게 나왔다.
+- 변경: `CRCampingSession`의 `finishBuild`가 `Config.nodeNeeds`에서 방금 지은 시설이 여는 재료(텃밭→당근, 버섯 원목→버섯)를 찾아 각 지점을 `NodeShares` 몫까지 채우고 `relocate`로 출현 위치(CR_Spawns 후보)를 고른다. `relocate`는 앞에서 선언만 하고 같은 로컬에 정의(메인 청크 로컬 수 그대로). 제공 기능 활용은 바뀌지 않았다(직접 구현 규칙 변경).
+- 검증: 건설 테스트에 텃밭 건설 직후 당근 1·1, 버섯 0 확인 추가, 성장 테스트는 저장에 직접 쓴 텃밭이 다음 날 채워지는 경로로 남김(주석). 122/0, 저장 43/0, luac 문법 통과.
+- 참고: 예전 저장에 `Building`으로 남은 시설은 복원 때 지점 복원(1440행) 뒤에 완성 처리(1523행)되므로 같은 채우기가 덮이지 않고 적용된다(소스 확인, Play 미확인).
+
+### USE-081 — 2일차 플레이 수정: 텃밭 당근·원목 버섯 모델 복구 (2026-11-10)
+
+- 상태 / 일자: **Scene·Lua 적용, Play 확인** / 2026-11-10 / 사용자 피드백("텃밭에 인터랙션할 당근이 없어").
+- 원인: USE-073에서 노드 모델로 쓴 KawaiiLand `Carrot_plant_01~03`·`Mushroom_01~03`가 `KawaiiIsland_v3` 재생성 때 빠져 `CR_Node_Carrot1~3`·`CR_Node_Mushroom1~3`가 빈 위치 표시만 남았다. 서버 노드는 동작했지만 화면에 당근이 없었다. 사용자 저장(4일차)은 예전 코드로 텃밭을 지어 그날 당근이 0개였고, 재생(60초)으로 채워진다.
+- 출처·종류: 재미스미스 제공(가져온 KawaiiLand 팩) `Prefabs/Vegetable plants/Carrot_plant_01~03`, `Mushroom_01~03`(배율 2). 직접 구현: 표시 규칙.
+- 적용 위치: Scene `CR_Camp/CR_NodeLooks/CR_Look_<Key>`(노드와 같은 월드 위치: 당근 (-41,0,-0.5)·(-38,0,1)·(-35,0,-0.5), 버섯 (-70.5,0,3.6)·(-68,0,3.8)·(-69,0,0.2)) 아래 프리팹 인스턴스. 서버가 읽는 `CR_Nodes` 아래가 아니라서 노드 읽기에 영향이 없다. `CRGameplayClient`가 이름으로 한 번 찾아(`fx.looks`) 물고기·허브·조개와 같은 표시 루프에서 남은 수량>0일 때만 켜고, 출현 위치가 바뀌면 옮긴다.
+- 검증: luac 문법, 122/0, 저장 43/0. Play에서 사용자 저장 복원 후 당근 모델이 처음엔 꺼져 있다가(남은 0) 재생 뒤 켜짐(클라이언트 `CR_Look_Carrot1` activeSelf true, 위치 -41,0,-0.5), 버섯은 원목 미건설로 꺼짐, Lua 오류·경고 없음.
+- 추가 수정(같은 날, 사용자 "여전히 안 보여"): ① 새싹 모델(`Carrot_plant_01·02`, 배율 2)은 밭에서 거의 안 보여 세 지점 모두 다 자란 당근 `Carrot_plant_03` 배율 3(회전 40°·−25°·0°)으로 바꿨다. ② 사용자 저장은 텃밭이 예전 코드로 지어져 매번 당근 0개로 복원됐다(재생분은 저장 전에 Play를 끝내 사라짐). `CRCampingSession`에 `openNodes`(시설이 여는 노드 채우기)를 따로 두고, 저장 표시 `metadata.nodeFill`(이 채우기·하루 리필 때 true)이 없는 예전 저장은 복원 때 지어진 시설의 노드를 한 번 채운다. 테스트 추가(뽑아서 비운 당근은 다시 불러와도 0, 표시 없는 예전 저장은 1개씩, 버섯 0).
+- 검증(추가): 122/0, 저장 43/0, luac 통과. Play 화면 캡처(임시로 메인 메뉴 끄기·텃밭 앞 순간이동, 캡처 뒤 원래대로 되돌림)로 텃밭 이랑 위 당근 확인, 복원 직후 바로 켜짐, Lua 오류·경고 없음.
+- 미확인: 텃밭 건설 팻말(`CR_Site_Garden/Board_Notice`)이 완성 뒤에도 밭 가운데 앞을 가려 오른쪽 당근이 잘 안 보인다. 버섯 모델 위치(원목 미건설로 화면 미확인).
+
+### USE-082 — 2일차 플레이 수정: 당근·버섯 채집 완료 창 그림·수량 (2026-11-10)
+
+- 상태 / 일자: **Lua 적용** / 2026-11-10 / Play 캡처에서 발견("당근 +2.0"에 허브 다발 그림).
+- 원인: 채집 완료 창(`HarvestResult`)이 음식 그림판 `CR_FoodArt`(생선·허브·조개…8칸)에서 생선·조개가 아니면 모두 허브(2번)를 골랐고, 수량을 실수 그대로 이어 붙였다.
+- 변경: `CRGameplayClient` — 수량은 반올림 정수. 생선·허브·조개는 그대로, 그 밖(당근·버섯·쌀)은 같은 `CR_FoodArt` 이미지에 USE-073의 아이콘 그림판(`fx.iconTexture`, 4x4)을 끼우고 보관함과 같은 `invIcon` 칸(9 당근·10 버섯·11 쌀)을 쓴다. `art()`가 `CR_FoodArt`를 다시 그릴 때 처음 기록한 원래 그림판(`fx.foodArtTex`)으로 되돌린다. 제공 기능 활용은 바뀌지 않았다(직접 그린 아이콘 재사용).
+- 검증: luac 문법, 122/0. Play 캡처는 아래 결과로 갱신.
+- Play 확인: 임시 자동 입력(메인 메뉴 끄기·텃밭 순간이동·물주기/뽑기 입력, 확인 뒤 되돌림)으로 당근 채집 완료 창이 "당근 +2"와 당근 아이콘으로 나옴, Lua 오류·경고 없음. 캡처 `output/screens/day2_carrot_result_fixed.png`. 이 확인으로 사용자 저장의 당근 지점 2곳(Carrot1·2)을 뽑았다(가방 당근 +4).
+- 미확인: 버섯·쌀 완료 창 그림(같은 경로, 화면 미확인).
+
+### USE-083 — 남은 UI를 Cozy GUI Pack으로 교체: 미니게임 띠·재료 버튼·조작 버튼 (2026-11-10)
+
+- 상태 / 일자: **Scene 적용, Play에서 점프·대시 Cozy 버튼 확인, Lua 오류 0건 / 메인 메뉴 버튼은 같은 날 사용자 요청("메인화면 버튼만 이전 ui로 돌려줘")으로 원래 글자 그림으로 복구** / 2026-11-10 / 사용자 요청: "현재 프로젝트 내 적용된 모든 UI를 Cozy GUI로 교체해줘".
+- 출처·종류: **외부 에셋** `ImportAssets/Cozy GUI Pack` — 재미스미스 제공 실적 아님. 쓴 원본: `Buttons/Square/SquareButton2_wood`, `Buttons/Round/RoundButton2_turquoise`, `Buttons/Round/RoundButton1_green·turquoise·cream·wood`, `Headers/Header2`, `Labels/Label2·Label10`.
+- 재미스미스 제공 UI는 그대로 쓴다: 기본 조이스틱(`JoyStickUI`, sg.UI.Joystick)과 조작 버튼(`ControlButtonUI`, 점프·대시, 쿨타임 채움)은 장치·스크립트를 유지하고 바탕 그림만 Cozy로 바꿨다. 점프·대시 아이콘(`UI_Icon_Jump`·`UI_Icon_DashAttack`)과 조이스틱 화살표는 Cozy에 같은 뜻의 그림이 없어 재미스미스 원본을 유지한다.
+- 변경:
+  - `Editor/Tools/make_cozy_fit.ps1` 표에 5개 추가 → `UI/Cozy/Fit_CR_Footer·HerbTitle·BasketLabel·Mix·TargetBadge.png`(기존 16장은 바이트 동일). 나무 버튼은 오른쪽 조각 경계에 원본의 세로선이 비쳐 오른쪽 조각을 64px로 넓혔다. 가져오기 설정은 기존 Fit과 같게(Sprite·알파 투명) meta를 복사하고 GUID만 새로 냈다.
+  - 메인 메뉴 `CR_MenuSingle·Coop·Exit`: 한때 Cozy 버튼(초록·노랑·빨강) + 보이는 TMP 글자로 바꿨다가, 사용자 요청으로 원래 글자 그림(`MainMenu_Label_*`)과 투명 TMP(40pt, 알파 0, 커밋본 값)로 되돌렸다. 버튼 그림 3장(`Fit_CR_MenuSingle·Coop·Exit`)과 생성 표의 줄은 삭제.
+  - 미니게임 `CR_FishFooter·ClamFooter·HerbFooter`(청록 알약), `CR_HerbTitle`(크림 리본), `CR_HerbBasketLabel`(크림 라벨), `CR_MixFish·Herb·Clam`(나무 버튼), `CR_TargetBadge`(노랑 라벨): 단색 Image → RawImage + Cozy 텍스처(20번 C-18 우회). 글자 없는 띠·제목은 Raycast Target 끔, 버튼은 Button Target Graphic을 새 RawImage로 다시 연결.
+  - `CRGameplayClient.lua`: 위 9개를 `skinnedUI`에 추가 — RawImage가 되면서 근접 그림 묶음(arts)에 들어가 자식 글자가 숨겨지는 것을 막는다(함수 안 지역 표, 최상위 지역 변수 수 변화 없음).
+  - 조이스틱·점프·대시(Image, MCP로 Sprite 연결 불가): Scene YAML에서 점프 바탕 → `RoundButton1_green`, 대시 바탕 → `RoundButton1_turquoise`, 조이스틱 바탕 → `RoundButton1_cream`(알파 0.6), 손잡이 → `RoundButton1_wood`로 `m_Sprite`·흰색·Preserve Aspect를 바꾸고 점프 테두리(`BG_Btn_Outline`)는 투명으로. 13줄만 바뀐 것을 diff로 확인.
+- 추가(같은 날, 사용자 캡처 "안에 있는 애들이 안 바뀌었어" → "완료 창 안쪽" 선택):
+  - 결과 창(채집 완료·손님 평가): 첫 줄 제목 뒤에 Cozy 리본 `CR_TitleRibbon`(`Headers/Header10` → `Fit_CR_TitleRibbon` 880×80), 음식·재료 그림 뒤에 Cozy 칸 틀 `CR_ArtSlot`(`Frames/Frame10` → `Fit_CR_ArtSlot` 540×540 9-slice).
+  - 그리는 순서: MCP·Lua 모두 형제 순서를 바꿀 수 없어(20번 C-25) `CR_Panel` 아래 전체 크기 투명 컨테이너 `CR_PanelDeco`를 만들고 그 안에 리본·칸 틀을 먼저, 캡션 TMP와 `CR_FoodArt`를 뒤에 옮겨 넣었다(`move_entity`, 위치 유지 확인). 그래서 캡션·음식 그림은 이제 패널의 다른 그림보다 위에 그려진다.
+  - `CRGameplayClient.lua`: 캡션 찾기가 `CR_Panel` 바로 아래만 보던 것을 `CR_PanelDeco`까지 보게 고침(안 고치면 캡션 위치 조정이 멈춘다). `fx.panelDeco`(초기화 안에서 정의, 최상위 지역 변수 증가 없음)가 `render()` 뒤에 칸 틀을 `CR_FoodArt`의 표시·위치·크기에 맞추고, 리본은 `HarvestResult`·`Result`일 때만 캡션 첫 줄 위치에 둔다.
+  - 기존 버그 수정: `CR_Panel` RawImage의 UV Rect가 예전 그림용 잘라내기(0.165, 0.14, 0.67, 0.71)로 남아 Cozy 나무 테두리가 잘려 안 보였다(커밋본에도 있음). (0,0,1,1)로 바꿔 테두리가 보인다.
+- 바꾸지 못한 것: 가까이 가면 뜨는 손 모양 상호작용(E) 버튼은 재미스미스 `InteractPromptUI.prefab`(패키지, 실행 중 생성)이다. 공식 문서상 바꾸려면 InteractPrompt의 UI Type을 Custom + TargetTracker 프리셋으로 바꾸고 길게 누르기·진행 표시·`Interact()` 호출을 직접 만들어야 한다(docs-confirmed, `zammy-docs://guide/01-editor/03-creator-elements/03-entity-reference/17-interact-prompt.md`). 이번에는 하지 않았다.
+- 그대로 둔 것: 재료·요리·도구 그림(`UI/Farming`, `UI/Cooking`, 아이콘 그림판) — Cozy GUI Pack에는 음식·도구 그림이 없다. 놓기 미리보기·흙·그릇 같은 단색 게임 요소, 모달 어둡게 하기(`CR_ModalShade`)도 유지.
+- 검증: luac 문법 통과(`lua.check_syntax`는 "Unable to validate"로 판정 불가), 122/0·43/0. Play: 메인 메뉴 원래 글자 그림 복구와 점프(초록)·대시(청록) Cozy 바탕 확인(`output/screens/cozy_menu_reverted_controls.png`), 로그에 Lua 오류 0건.
+- 주의: Play는 디스크의 Scene을 읽어 조작 버튼이 바뀌어 보이지만, 편집 모드 에디터는 아직 예전 Sprite를 들고 있다(`BG_Btn` read-back = `UI_Base_Cir_100`, 사용자가 다시 열어도 그대로). 편집 모드에서 Scene을 저장하면 이 13줄이 되돌아가므로, 2026-11-10 메뉴 복구 저장 뒤 같은 13줄을 다시 적용했다.
+- Play 확인(임시 훅: 메뉴 끄기, 클라이언트에서 HarvestGate·HarvestResult·Result 창 강제 표시 — 확인 뒤 되돌림, CRMainMenu 해시 원본과 일치): 허브 채집 창의 Cozy 리본 제목·바구니 라벨, 채집 완료 창의 리본·칸 틀·나무 테두리, 손님 평가 창의 리본을 화면으로 확인(`output/screens/cozy_herb_panel.png`·`cozy_harvest_result.png`·`cozy_sale_result.png`), Lua 오류 0건, 122/0·43/0.
+- 미확인: 생선·조개 채집 중 하단 띠(채집 시작 전 화면만 봄), 재료 버튼·조리대 배지 화면, 조이스틱 바탕·손잡이(PC Play 화면에 조이스틱이 나오지 않음), 모바일 실기기.
+
+### USE-084 — 영업 중 "오늘의 주문" 목록 상자 제거 (2026-11-10)
+
+- 상태 / 일자: **Lua·Scene 적용, Play에서 `CR_OrderList` 없음·Lua 오류 0건 확인** / 2026-11-10 / 사용자 요청: 영업 중 오른쪽에 뜨는 "오늘의 주문" 상자 캡처와 함께 "이거 없애줘", 이어서 "안 없어졌어. 다시 고쳐".
+- 변경 1: `CRGameplayClient.lua` `render()` — `CR_OrderList`를 영업 중에도 숨기고 목록 글자 갱신을 뺐다.
+- 변경 1만으로 안 사라진 이유(runtime-observed): Play 중 `CR_OrderList`가 두 개(GameVo 아래) 생기고, 스크립트가 잡는 쪽만 숨겨졌다. 다른 쪽은 Scene 기본값(켜짐)대로 남아 예전 실행에서 Scene에 저장된 글자("의자 1 · 조개 수프 · 대기 중 · 107초", 손님 이름 없는 옛 형식)를 그대로 보여 줬다. 두 번째 사본이 왜 생기는지는 [미확인].
+- 변경 2: Scene에서 `CR_OrderList`와 자식 TMP를 삭제했다(`delete_entity`). 남은 Lua 참조(`visible`의 nil 검사, 쓰지 않는 `OrderListText` 노출 변수, `skinnedUI` 항목)는 없어도 안전하다. 주문 내용은 좌석 위 주문 배지(`CR_OrderBadge*`)로 계속 보인다.
+- 직접 구현: 표시 조건 한 줄. 재미스미스 제공 기능 변화 없음.
+
+### USE-085 — 2일차 플레이 수정: 메뉴판 칸을 평판 별로 바로 해금 (2026-11-10)
+
+- 문제: 메뉴판 2칸이 차면 정산 화면에서 120 G를 내고 칸을 사야 했고, 등록한 메뉴를 내리는 기능이 없어 ★2에서 연 당근구이를 올릴 수 없었다(사용자 "메뉴판은 평판에 따라 바로 해금되도록").
+- 변경: `CRCookingRules` — `menuSlotCosts`·`MenuSlotCost` 삭제, ★2·★3 보상에 `{kind="menu",n=1}` 추가, `MenuSlotsFor(star)`(기본 2 + 받은 별의 menu 보상, 최대 4). `CRCampingSession` — `BuyMenuSlot` 명령 삭제(이제 알 수 없는 명령), `ClaimStar`에서 `menuSlots`를 `MenuSlotsFor`로 올림, 복원 때 도달한 별만큼 칸 보정(산 칸은 유지). `CRGameplayClient` — 별 보상 문구 "메뉴판 +1칸", 칸이 찼을 때 안내, 식당 개선 창은 "다음 칸 ★n에서 열림"만 표시하고 구매 버튼 비활성.
+- 재미스미스 제공 기능: 새로 쓴 것 없음(기존 평판 창·식당 개선 창 UI 재사용). 직접 구현: 위 Lua 규칙.
+- 검증: luac 4파일 통과, 격리 테스트 122/0(구매 테스트를 별 해금·저장 보정 테스트로 교체, 별 테스트에 칸 수 확인 추가), 저장 테스트 43/0, Play 로드 Lua 오류 확인(아래 보고). 실제 별 받기 뒤 메뉴판 화면은 Play에서 직접 보지 않았다[미확인].
+
+### USE-086 — 2일차 플레이 수정: ★2 수달이 허브 당근구이를 주문 (2026-11-10)
+
+- 문제: 손님은 자기 `likes` 목록의 요리만 주문하는데, ★2까지 오는 펭귄 3종·수달 누구에게도 `HerbCarrot`이 없어 당근구이 주문이 들어오지 않았다. ★3 조건(당근구이 8회)을 채울 수 없었다.
+- 변경: `CRCookingRules` `guests.otter.likes`를 `{"ClamSoup","HerbCarrot","SeafoodSoup","MushroomRice","HerbGrilledFish"}`로(가중치 6:3:1:1:1). `CRCampingTests`에 "별마다 조건 요리를 그 전 별의 손님이 좋아한다" 검사 추가.
+- 재미스미스 제공 기능: 새로 쓴 것 없음. 직접 구현: 손님 취향 설정값.
+- 검증: luac 통과, 격리 테스트 123/0, 저장 테스트 43/0. Play에서 실제 수달 주문은 보지 않았다[미확인].
