@@ -1388,7 +1388,8 @@ function place.hudDraw(show)
     place.bookKit(v.card,"card",cx,cardTop-h/2,300,h)
     place.bookKit(v.ribbon,"banner",cx,top,300,58)
     place.bookKit(v.calendar,"calendar",cx-136,top+2,48,48)
-    place.hudText(v.date,cx+16,top+1,210,40,"<b>"..(m.day or 1).."일차 · "..phase.."</b>")
+    -- Saved days come back as floats (6.0): show the whole day number.
+    place.hudText(v.date,cx+16,top+1,210,40,"<b>"..math.floor((m.day or 1)+.5).."일차 · "..phase.."</b>")
     place.hudText(v.title,cx,cardTop-24,260,32,"<b>해야 할 일</b>")
     for i,row in ipairs(v.rows) do
         local t=tasks[i]
