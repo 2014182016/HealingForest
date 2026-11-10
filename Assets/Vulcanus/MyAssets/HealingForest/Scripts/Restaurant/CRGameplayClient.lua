@@ -346,8 +346,10 @@ local function setPanelMode(open,working)
     end
     -- Interaction opens only the UI. Never change the camera controller, priority,
     -- target, rotation or position here (including resume, finish and close).
-    for _,n in ipairs({"CR_Use","CR_Save","CR_Reset","CR_Hud","CR_Edit","CR_Reputation"}) do visible(n,not open) end
-    visible("CR_Hint",not open)
+    -- Merge 2026-11-10: the teammate's Book button and mobile HUD (no fixed hint) plus our reputation button.
+    for _,n in ipairs({"CR_Use","CR_Save","CR_Reset","CR_Edit","CR_Book","CR_Reputation"}) do visible(n,not open) end
+    -- Mobile HUD (user request 2026-11-08): no fixed hint line; the action button names the target.
+    visible("CR_Hint",false)
     if panelOpen==open then return end
     panelOpen=open;clearSpoon();pointerId=nil;pointerTask=nil;cutPoint=nil;cutPreviewId=nil;cutPreviewTask=nil;transitionUntil=elapsed+transitionGuard
     -- A shot change requested while the panel was open is applied once it closes (18 4.2).
@@ -540,6 +542,7 @@ function this.FlowOther()
     elseif modal=="Menu" then send("Use","Board");modal=nil
     elseif modal=="HarvestGate" then harvestGateReason=nil;send("Use",flowTarget)
     elseif modal=="Inventory" then modal=nil
+    elseif modal=="Book" then modal=nil
     elseif modal=="Materials" then if #((state.stations[flowTarget] or {}).loadOrder or {})>0 then send("UnloadIngredient",flowTarget) else modal=nil end
     elseif modal=="Box" then if (state.stations[flowTarget] or {}).item then transfer("Withdraw") else modal=nil end
     elseif modal=="Counter" then if place.boxes() then modal=nil else modal="Inventory";mix={Fish=0,Herb=0,Clam=0} end
@@ -557,6 +560,7 @@ function this.AlternateNearest()
     local p=player();if p and p.harvest=="Fish" then send("Spear",nil,{taskId=p.taskId}) end
 end
 function this.CancelWork()
+    if modal=="Book" then modal=nil;dirty=true;return end
     if elapsed<transitionUntil then return end
     -- Close locally at once; the server keeps the progress, so say it can be picked up again.
     local p=player();if p and p.taskId then closedTask=p.taskId;closedUntil=elapsed+2;resumeUntil=elapsed+1 end
@@ -641,6 +645,7 @@ function this.OnPointer(action,edge,position,pid)
     local width=area.width
     local x,y=(point.x+width/2)/width,(point.y-area.bottom)/area.height
     if modal=="Ending" then fx.endingPointer(kind,x,y);return end
+    if modal=="Book" then place.bookPointer(kind,point);return end
     if modal=="Inventory" then place.invPointer(kind,point,p);return end
     if modal=="Menu" and place.cardsPointer(kind,point) then return end
     if modal=="Placement" then
@@ -1114,6 +1119,286 @@ function place.cardsPointer(kind,point)
     end
     return false
 end
+-- Book window (user request 2026-11-09): the book button (CR_Book, left of the edit button) opens one window with three
+-- tabs: guide (day flow + Scene screenshots), inventory (everything the player holds) and reputation (stars) with the
+-- recipe list. Display only: no server command. Layout follows the user's reference (Cozy GUI Pack "Equipment" window):
+-- tabs on top (blue = open), a left info column (ribbon + framed summary), a vertical divider and a right area with a
+-- pill row on top and brown item slots below, a red round close button. Pieces are runtime clones of Scene templates:
+-- CR_BookPanel (Fit_CR_BookPanel.png, 1000x540), CR_BookKit (Fit_CR_BookKit.png 1024x1024 atlas cut by uvRect),
+-- CR_Cell (plate), CR_OrderBadge1 (icon atlas), CR_Hint(Clone) (text) and CR_GuideShot1..6 (optional). Art is Cozy GUI Pack only (no hand-drawn pieces).
+-- Reputation (user choice 2026-11-09): points = cumulative sales + regular-guest affinity x affinityWeight; stars are the
+-- thresholds reached. The server still unlocks recipes by day only (unlockDay); the list shows both.
+place.book={tab=1,topic=1,all={},tabs={"인벤토리","평판·레시피","가이드"},starCount=5,thresholds={0,150,400,800,1400},affinityWeight=15,
+    items={"Fish","Herb","Clam"},itemIcon={Fish=1,Herb=2,Clam=3},
+    panelY=-5,tabX=-340,tabStep=210,tabY=294,closeX=470,closeY=278,chipY=200,chipX=-54,chipStep=92,
+    leftX=-310,rightX=180,gridX={-40,70,180,290,400},gridY={100,-20,-140},
+    kit={tabOff={0,0,256,132},tabOn={256,0,256,132},close={512,0,128,128},banner={660,0,326,75},slot={0,170,160,160},slotCream={170,170,160,160},pill={440,170,425,65},sepV={990,90,12,420},frame={0,350,292,435},
+        pin={320,350,128,128},badge={460,350,128,128},iconGuide={600,350,128,128},iconInv={740,350,128,128},iconRep={620,500,128,128}},
+    tabIcons={"iconInv","iconRep","iconGuide"},
+    topics={
+        {name="흐름",title="하루의 흐름",body="낮 · 채집  생선·허브·조개를 모아 가방에 담아요\n보관함  식당 보관함에 재료를 넣어요\n메뉴판  오늘 팔 메뉴를 골라요\n밤 · 영업  주문에 맞춰 조리하고 서빙해요\n마감  하루 정산을 보고 다음 날 낮으로"},
+        {name="채집",title="채집하기",body="낮에 채집 지점 가까이에서 상호작용 버튼을 눌러요\n조개 · 모래를 쓸고 튀어나온 조개를 톡\n허브 · 잘 자란 잎만 톡 (어린잎은 그대로)\n가방이 차면 식당 보관함에 넣어요"},
+        {name="낚시",title="작살 낚시",body="물가 낚시 지점에서 작살 낚시가 시작돼요\n그림자를 따라 드래그로 조준해요\n작살 찌르기 버튼을 누르면 작살이 날아가요\n작살이 도착할 때 판정되니 그림자를 잘 봐요"},
+        {name="요리",title="요리하기",body="생선구이 · 손질 → 굽기(뒤집기) → 접시 담기\n조개 수프 · 세척 → 젓기 → 그릇에 나누기\n허브차 · 허브를 넣고 우려서 제때 건지기\n솜씨가 좋을수록 만족도와 팁이 올라가요"},
+        {name="개업",title="레스토랑 개업",body="메뉴판에서 오늘 팔 메뉴를 등록해요\n밤 영업 시작을 누르면 가게가 문을 열어요\n손님이 의자에 앉으면 주문이 떠요\n완성한 음식을 그 손님에게 서빙하면 매출이 쌓여요"},
+        {name="낮밤",title="낮과 밤",body="낮 · 채집과 준비, 밤 · 영업\n영업 마감 뒤에는 하루 정산을 확인해요\n영업 중에는 배치를 바꿀 수 없어요\n낮에 편집 버튼으로 의자와 설비를 옮겨요"}
+    }}
+function place.bookBuild()
+    local v=place.book;if v.built or v.failed then return v.built==true end
+    local cell=place.tiles[1] and place.tiles[1].ref;local badge=graphics.CR_OrderBadge1
+    if not cell or not badge or not graphics["CR_Hint(Clone)"] or not this.Panel or not graphics.CR_BookPanel or not graphics.CR_BookKit then v.failed=true;this.scriptObject:Log("[CR_BOOK] templates missing");return false end
+    local function add(ref) if ref then v.all[#v.all+1]=ref end;return ref end
+    local function raw(c) if not c then return nil end;local _,r=c:GetComponentByType(typeof(sg.UI.RawImage));return r end
+    local function plate() local c=add(place.invClone(cell));if not c then return nil end;return {ref=c,raw=raw(c)} end
+    local function kit() local c=add(place.invClone(graphics.CR_BookKit));if not c then return nil end;return {ref=c,raw=raw(c)} end
+    local function label() local c=add(place.invClone(graphics["CR_Hint(Clone)"]));if not c then return nil end;local r=raw(c);if r then r.color=sg.Color.New(1,1,1,0) end;local child=c:GetChild(0);local ok,l=false,nil;if child then ok,l=child:GetComponentByType(typeof(sg.TextMeshProUGUI)) end;return {ref=c,label=ok and l or nil} end
+    local function icon() local c=add(place.invClone(badge));if not c then return nil end;local r=raw(c);if r and fx.iconTexture then r.texture=fx.iconTexture end;return {ref=c,raw=r} end
+    local function star() return kit() end
+    -- Draw order = creation order: tabs first so the panel edge covers their feet, then the panel, then the contents.
+    v.tabBtn={};for i=1,#v.tabs do v.tabBtn[i]={bg=kit(),text=label(),icon=kit()} end
+    v.panel=add(place.invClone(graphics.CR_BookPanel))
+    v.closeBtn=kit();v.pin=kit();v.banner=kit();v.bannerText=label();v.badge=kit();v.badgeText=label();v.frame=kit();v.sep=kit();v.pill=kit()
+    v.leftText=label();v.leftStar=star()
+    v.chip={};for i=1,#v.topics do v.chip[i]={bg=plate(),text=label()} end
+    v.guideText=label()
+    v.shots={};for i=1,#v.topics do local src=graphics["CR_GuideShot"..i];if src then v.shots[i]=add(place.invClone(src)) end end
+    -- 5 x 3 slots like the reference: columns 1-3 hold items (bag / Depot / dishes rows, or the recipes in row 1) with an
+    -- icon, a count line and a note line; columns 4-5 are empty brown slots. Index = (row-1)*5+col.
+    v.slots={};for i=1,15 do local col=(i-1)%5+1;local full=col<=3;v.slots[i]={bg=kit(),icon=full and icon() or nil,count=full and label() or nil,note=full and label() or nil,full=full} end
+    v.starImg={};for i=1,v.starCount do v.starImg[i]=star() end
+    v.repHeader=label()
+    local function good(t,...) if not t then return false end;for _,k in ipairs({...}) do if not t[k] then return false end end;return true end
+    local ok=v.panel and good(v.closeBtn,"raw") and good(v.pin,"raw") and good(v.banner,"raw") and v.bannerText and good(v.badge,"raw") and v.badgeText and good(v.frame,"raw") and good(v.sep,"raw") and good(v.pill,"raw") and v.leftText and v.guideText and v.repHeader
+    for _,t in ipairs(v.tabBtn) do ok=ok and good(t,"bg","text","icon") and t.bg.raw and t.icon.raw end
+    for _,t in ipairs(v.chip) do ok=ok and good(t,"bg","text") end
+    for _,t in ipairs(v.slots) do ok=ok and good(t,"bg") and t.bg.raw and (not t.full or good(t,"icon","count","note")) end
+    for _,r in ipairs(v.all) do r:SetActive(false) end
+    if not ok then v.failed=true;this.scriptObject:Log("[CR_BOOK] clone failed");return false end
+    v.built=true;this.scriptObject:Log("[CR_BOOK] ready stars="..tostring(v.leftStar~=nil).." shots="..tostring(#v.shots))
+    return true
+end
+-- Text clones are centred (CR_Hint(Clone): centre anchor, middle/centre alignment, fixed size 22, no auto size).
+function place.bookText(t,x,y,w,h,s)
+    t.ref:SetActive(true);t.ref.anchoredPosition=sg.Vector2.New(x,y);t.ref.sizeDelta=sg.Vector2.New(w,h);txt(t.label,s)
+end
+function place.bookPlate(t,x,y,w,h,c,a)
+    t.ref:SetActive(true);t.ref.anchoredPosition=sg.Vector2.New(x,y);t.ref.sizeDelta=sg.Vector2.New(w,h)
+    if t.raw then t.raw.color=sg.Color.New(c[1],c[2],c[3],a or .96) end
+end
+-- A piece of the kit atlas (1024x1024, pixel rect from the top-left) at a spot; tint is white unless given.
+function place.bookKit(t,name,x,y,w,h,tint)
+    local r=place.book.kit[name];t.ref:SetActive(true);t.ref.anchoredPosition=sg.Vector2.New(x,y);t.ref.sizeDelta=sg.Vector2.New(w,h)
+    t.raw.uvRect=sg.Rect.New(r[1]/1024,1-(r[2]+r[4])/1024,r[3]/1024,r[4]/1024)
+    t.raw.color=tint and sg.Color.New(tint[1],tint[2],tint[3],1) or sg.Color.New(1,1,1,1)
+end
+function place.bookIcon(t,index,x,y,size,alpha)
+    t.ref:SetActive(true);t.ref.anchoredPosition=sg.Vector2.New(x,y);t.ref.sizeDelta=sg.Vector2.New(size,size);place.cardIcon(t.raw,index,alpha or 1)
+end
+-- Stars are the Cozy star icon of the kit; empty ones are the same icon tinted dark.
+function place.bookStar(t,filled,x,y,size) place.bookKit(t,"iconRep",x,y,size,size,filled and nil or {.45,.4,.38}) end
+function place.bookReputation(m)
+    local v=place.book;local points=math.floor((m.revenue or 0)+(m.affinity or 0)*v.affinityWeight)
+    local stars=0;for i,need in ipairs(v.thresholds) do if points>=need then stars=i end end
+    return points,stars,v.thresholds[stars+1]
+end
+-- One slot of the 3 x 3 grid: filled slots are cream with a bright icon, empty ones stay brown with a dim icon.
+function place.bookSlot(s,col,row,index,n,name,note,tint)
+    local x,y=place.book.gridX[col],place.book.gridY[row]
+    place.bookKit(s.bg,n>0 and "slotCream" or "slot",x,y,100,100,n>0 and tint or nil)
+    place.bookIcon(s.icon,index,x,y+10,56,n>0 and 1 or .3)
+    place.bookText(s.count,x,y-34,100,26,n>0 and name or ("<color=#f6e3c6>"..name.."</color>"))
+    if note then place.bookText(s.note,x,y-64,120,26,note) end
+end
+-- An empty brown slot (columns 4-5, and unused cells).
+function place.bookEmpty(s,col,row)
+    place.bookKit(s.bg,"slot",place.book.gridX[col],place.book.gridY[row],100,100)
+end
+function place.bookDraw(open)
+    local v=place.book
+    if not open then
+        if v.shown then for _,r in ipairs(v.all) do r:SetActive(false) end;v.shown=false;v.sig=nil end
+        return
+    end
+    if not state or not place.bookBuild() then return end
+    local m=state.metadata;local p=player();local cfg=state.config or {};local bag=p and p.bag or {};local bin=m.bin or {}
+    local food=p and heldFood(p);local parked=stationFood("Depot")
+    local sig=table.concat({v.tab,v.topic,m.day or 0,m.coins or 0,m.revenue or 0,m.affinity or 0,bag.Fish or 0,bag.Herb or 0,bag.Clam or 0,bin.Fish or 0,bin.Herb or 0,bin.Clam or 0,tostring(p and p.carry),tostring(food~=nil),tostring(parked~=nil)},"|")
+    if v.shown and v.sig==sig then return end
+    v.shown=true;v.sig=sig
+    for _,r in ipairs(v.all) do r:SetActive(false) end
+    for i,t in ipairs(v.tabBtn) do
+        local on=v.tab==i;local x=v.tabX+(i-1)*v.tabStep
+        -- Icon and label share one centre line inside the visible part of the tab (above the panel edge), icon left of the label.
+        local cy=on and v.tabY+12 or v.tabY+8
+        place.bookKit(t.bg,on and "tabOn" or "tabOff",x,on and v.tabY+4 or v.tabY,200,on and 82 or 74)
+        place.bookKit(t.icon,v.tabIcons[i],x-64,cy,40,40)
+        place.bookText(t.text,x+18,cy,124,44,"<size=20>"..(on and ("<b>"..v.tabs[i].."</b>") or v.tabs[i]).."</size>")
+    end
+    v.panel:SetActive(true);v.panel.anchoredPosition=sg.Vector2.New(0,v.panelY);v.panel.sizeDelta=sg.Vector2.New(1000,540)
+    place.bookKit(v.closeBtn,"close",v.closeX,v.closeY,70,80)
+    -- The pin holds the panel's top-left corner, left of the first tab (not over its icon).
+    place.bookKit(v.pin,"pin",-492,284,52,52)
+    -- Left info column and the divider, shared by all tabs.
+    place.bookKit(v.frame,"frame",v.leftX,-55,300,400)
+    place.bookKit(v.sep,"sepV",-135,-40,10,420)
+    place.bookKit(v.banner,"banner",v.leftX,200,300,64)
+    local names=cfg.items or {}
+    local points,stars,nextNeed=place.bookReputation(m)
+    -- Level badge of the reference = the restaurant's star count.
+    place.bookKit(v.badge,"badge",-440,204,76,76)
+    place.bookText(v.badgeText,-440,214,60,36,"<size=26><b>"..stars.."</b></size>")
+    if v.tab==3 then
+        local t=v.topics[v.topic]
+        place.bookText(v.bannerText,v.leftX+22,200,230,44,"<b>하루의 흐름</b>")
+        place.bookText(v.leftText,v.leftX,-55,270,370,"<size=22>"..v.topics[1].body.."</size>")
+        place.bookKit(v.pill,"pill",v.rightX,v.chipY,570,56)
+        for i,c in ipairs(v.chip) do
+            local on=v.topic==i;local x=v.chipX+(i-1)*v.chipStep
+            place.bookPlate(c.bg,x,v.chipY,86,40,on and {1,.88,.6} or {.86,.78,.68},on and 1 or .85)
+            place.bookText(c.text,x,v.chipY,86,40,on and ("<b>"..v.topics[i].name.."</b>") or v.topics[i].name)
+        end
+        local shot=v.shots[v.topic]
+        local body=string.format("<size=28><b>%s</b></size>\n\n<size=23>%s</size>",t.title,t.body)
+        if shot then
+            shot:SetActive(true);shot.anchoredPosition=sg.Vector2.New(30,35);shot.sizeDelta=sg.Vector2.New(300,169)
+            place.bookText(v.guideText,330,35,250,320,body)
+        else place.bookText(v.guideText,v.rightX,20,540,320,body) end
+    elseif v.tab==1 then
+        local hand=food and foodName(food) or (p and p.carry and (names[p.carry] or p.carry)) or "없음"
+        local cap=cfg.bagCapacity or 12;local used=(bag.Fish or 0)+(bag.Herb or 0)+(bag.Clam or 0)
+        place.bookText(v.bannerText,v.leftX+22,200,230,44,"<b>내 소지품</b>")
+        place.bookText(v.leftText,v.leftX,-55,270,370,string.format("<size=26><b>%d G</b></size>\n식당 돈\n\n<size=22>손에 든 것\n<b>%s</b>\n\n보관해 둔 음식\n<b>%s</b>\n\n가방 %d / %d</size>",m.coins or 0,hand,parked and foodName(parked) or "없음",math.floor(used+.5),cap))
+        place.bookKit(v.pill,"pill",v.rightX,v.chipY,570,56)
+        place.bookText(v.repHeader,v.rightX,v.chipY,540,40,"<size=24><b>가방 · 보관함 · 음식</b></size>")
+        local tints={{.86,.96,.8},{1,.94,.82}}
+        for row=1,2 do
+            local stock=row==1 and bag or bin
+            for c,k in ipairs(v.items) do
+                local n=math.floor((stock[k] or 0)+.5)
+                place.bookSlot(v.slots[(row-1)*5+c],c,row,v.itemIcon[k],n,(names[k] or k).." "..n,row==1 and "가방" or "보관함",tints[row])
+            end
+        end
+        -- Dishes row: the dish in hand and the dish parked on the counter.
+        local dishes={food,parked}
+        for c=1,3 do
+            local d=dishes[c];local id2=d and d.recipeId
+            place.bookSlot(v.slots[10+c],c,3,place.cards.dish[id2] or 4,d and 1 or 0,d and foodName(d) or (c==1 and "손" or (c==2 and "카운터" or "비어 있음")),c==1 and "손에 든 음식" or (c==2 and "보관 중" or nil),{1,.94,.82})
+        end
+        for row=1,3 do for c=4,5 do place.bookEmpty(v.slots[(row-1)*5+c],c,row) end end
+    else
+        place.bookText(v.bannerText,v.leftX+22,200,230,44,"<b>식당 평판</b>")
+        if v.leftStar then place.bookStar(v.leftStar,true,v.leftX,95,120) end
+        place.bookText(v.leftText,v.leftX,-65,270,300,string.format("<size=28><b>별 %d개 / %d개</b></size>\n\n<size=22>누적 매출 %d G\n단골 호감도 %d × %d\n= %d점\n\n%s</size>",stars,v.starCount,m.revenue or 0,m.affinity or 0,v.affinityWeight,points,nextNeed and ("다음 별까지 "..(nextNeed-points).."점") or "최고 평판이에요"))
+        place.bookKit(v.pill,"pill",v.rightX,v.chipY,570,56)
+        for i,s in ipairs(v.starImg) do if s then place.bookStar(s,i<=stars,v.rightX+(i-3)*80,v.chipY,46) end end
+        -- Recipes fill row 1; every other cell stays an empty brown slot (new menus open as stars and days pass).
+        for row=1,3 do for c=1,5 do
+            local id2=row==1 and c<=3 and (cfg.menuOrder or {})[c] or nil;local r=id2 and (cfg.recipes or {})[id2] or nil
+            if r then
+                local day=r.unlockDay or 1;local locked=day>(m.day or 1)
+                place.bookSlot(v.slots[c],c,1,place.cards.dish[id2] or 4,locked and 0 or 1,"<b>"..(recipes[id2] or r.name or id2).."</b>",locked and ("<size=18><color=#a05a2c>별 "..math.max(1,day).."개 · "..day.."일차</color></size>") or "<size=18><color=#3a7d2c><b>열림</b></color></size>",{1,.94,.82})
+            else place.bookEmpty(v.slots[(row-1)*5+c],c,row) end
+        end end
+    end
+end
+-- Tabs sit above the panel, the guide topics in the pill row; a release on one selects it. The red button closes.
+function place.bookPointer(kind,point)
+    -- The tap that opened the window also arrives here (its release lands on the book button, next to the close
+    -- button): only a press made after the window is open arms the following release.
+    local v=place.book;if not v.built then return end
+    if kind=="Press" then v.armed=true;return end
+    if kind~="Release" or not v.armed then return end
+    v.armed=false
+    if math.abs(point.x-v.closeX)<=44 and math.abs(point.y-v.closeY)<=50 then modal=nil;dirty=true;return end
+    if math.abs(point.y-v.tabY)<=40 then
+        for i=1,#v.tabs do if math.abs(point.x-(v.tabX+(i-1)*v.tabStep))<=100 and v.tab~=i then v.tab=i;v.sig=nil;dirty=true end end
+    elseif v.tab==3 and math.abs(point.y-v.chipY)<=24 then
+        for i=1,#v.topics do if math.abs(point.x-(v.chipX+(i-1)*v.chipStep))<=44 and v.topic~=i then v.topic=i;v.sig=nil;dirty=true end end
+    end
+end
+-- The book button toggles the window. It never opens over another window or while a task (farming, cooking) runs,
+-- and never when its pieces could not be built (an invisible modal would block the screen).
+function this.OpenBook()
+    if not state or elapsed<transitionUntil then return end
+    if modal=="Book" then modal=nil;dirty=true;return end
+    local p=player();if not p or p.taskId or modal~=nil or panelOpen then return end
+    if not place.bookBuild() then return end
+    place.book.sig=nil;place.book.armed=false;modal="Book";dirty=true
+end
+-- Date and to-do HUD (user request 2026-11-09): replaces the text HUD (CR_Hud: day, coins, bag counts). Cozy GUI Pack only:
+-- a ribbon with the calendar icon (day + phase) and a card with checkbox rows (what to do next). Pieces are clones of
+-- CR_BookKit (kit atlas, see place.book.kit), CR_Hint(Clone) (centred text) and CR_Hint(Clone)(Clone) (left-aligned text)
+-- under the pin layer (JoyStickUI: canvas-centred coordinates, drawn below the HUD buttons). Display only.
+for name,r in pairs({calendar={320,500,128,128},checkOn={460,500,64,64},checkOff={540,500,64,64},card={320,650,600,280}}) do place.book.kit[name]=r end
+place.hud={all={},rowCount=3}
+function place.hudClone(src)
+    local made,c=pcall(function() local c=this.serviceApi.uiService:Instantiate(src);local layer=place.pinLayer();if c and layer then c:SetParent(layer,sg.Vector3.New(0,0,0)) end;return c end)
+    return made and c or nil
+end
+function place.hudBuild()
+    local v=place.hud;if v.built or v.failed then return v.built==true end
+    local kitSrc,centre,left=graphics.CR_BookKit,graphics["CR_Hint(Clone)"],graphics["CR_Hint(Clone)(Clone)"]
+    if not kitSrc or not centre or not left then v.failed=true;this.scriptObject:Log("[CR_HUD] templates missing");return false end
+    if not place.pinLayer() then return false end
+    local function add(ref) if ref then v.all[#v.all+1]=ref end;return ref end
+    local function raw(c) local _,r=c:GetComponentByType(typeof(sg.UI.RawImage));return r end
+    local function kit() local c=add(place.hudClone(kitSrc));if not c then return nil end;return {ref=c,raw=raw(c)} end
+    local function label(src) local c=add(place.hudClone(src));if not c then return nil end;local r=raw(c);if r then r.color=sg.Color.New(1,1,1,0) end
+        local child=c:GetChild(0);local ok,l=false,nil;if child then ok,l=child:GetComponentByType(typeof(sg.TextMeshProUGUI)) end;return {ref=c,label=ok and l or nil} end
+    -- Card first so the ribbon overlaps its top edge.
+    v.card=kit();v.ribbon=kit();v.calendar=kit();v.date=label(centre);v.title=label(centre)
+    v.rows={};for i=1,v.rowCount do v.rows[i]={box=kit(),text=label(left)} end
+    local ok=v.card and v.card.raw and v.ribbon and v.ribbon.raw and v.calendar and v.calendar.raw and v.date and v.title
+    for _,row in ipairs(v.rows) do ok=ok and row.box and row.box.raw and row.text end
+    for _,r in ipairs(v.all) do r:SetActive(false) end
+    if not ok then v.failed=true;this.scriptObject:Log("[CR_HUD] clone failed");return false end
+    v.built=true;this.scriptObject:Log("[CR_HUD] ready")
+    return true
+end
+-- Phase name and the three things to do next; done = true shows a checked box.
+function place.hudTasks(m,p)
+    local bag,bin=p.bag or {},m.bin or {}
+    local carried=(bag.Fish or 0)+(bag.Herb or 0)+(bag.Clam or 0);local stored=(bin.Fish or 0)+(bin.Herb or 0)+(bin.Clam or 0)
+    local regs=0;for _,on in pairs(m.registered or {}) do if on then regs=regs+1 end end
+    if m.period=="Business" then
+        local issued,served=m.issued or 0,m.served or 0
+        return "밤 · 영업",{{"손님 주문 확인하기",issued>0},{string.format("요리해서 서빙하기 %d/%d",served,issued),issued>0 and served>=issued},{"끝나면 메뉴판에서 마감",false}}
+    elseif m.period=="Closed" then
+        return "하루 정산",{{"메뉴판에서 정산 확인",false},{"편집 버튼으로 배치 바꾸기",false},{"다음 날 낮으로",false}}
+    end
+    return m.period=="Prepare" and "낮 · 준비" or "낮 · 채집",{{string.format("재료 모으기 (%d개)",carried+stored),carried+stored>=3},{"보관함에 재료 넣기",stored>0 and carried==0},{"메뉴판에서 메뉴 정하기",regs>0}}
+end
+function place.hudText(t,x,y,w,h,s) t.ref:SetActive(true);t.ref.anchoredPosition=sg.Vector2.New(x,y);t.ref.sizeDelta=sg.Vector2.New(w,h);txt(t.label,s) end
+function place.hudDraw(show)
+    local v=place.hud
+    if not show then
+        if v.shown then for _,r in ipairs(v.all) do r:SetActive(false) end;v.shown=false;v.sig=nil end
+        return
+    end
+    if not state or not place.hudBuild() then return end
+    local p=player();if not p then return end
+    local m=state.metadata;local phase,tasks=place.hudTasks(m,p)
+    local parts={m.day or 1,phase};for _,t in ipairs(tasks) do parts[#parts+1]=t[1];parts[#parts+1]=tostring(t[2]) end
+    local sig=table.concat(parts,"|")
+    if v.shown and v.sig==sig then return end
+    v.shown=true;v.sig=sig
+    for _,r in ipairs(v.all) do r:SetActive(false) end
+    local cx,top=-462,320
+    local h=56+#tasks*34;local cardTop=top-29-6
+    place.bookKit(v.card,"card",cx,cardTop-h/2,300,h)
+    place.bookKit(v.ribbon,"banner",cx,top,300,58)
+    place.bookKit(v.calendar,"calendar",cx-136,top+2,48,48)
+    place.hudText(v.date,cx+16,top+1,210,40,"<b>"..(m.day or 1).."일차 · "..phase.."</b>")
+    place.hudText(v.title,cx,cardTop-24,260,32,"<b>해야 할 일</b>")
+    for i,row in ipairs(v.rows) do
+        local t=tasks[i]
+        if t then
+            local y=cardTop-60-(i-1)*34
+            place.bookKit(row.box,t[2] and "checkOn" or "checkOff",cx-126,y,26,26)
+            place.hudText(row.text,cx+8,y,236,30,t[2] and ("<color=#a79a8a>"..t[1].."</color>") or t[1])
+        end
+    end
+end
 -- Carried dish as a 3D model (user request 2026-11-08): CR_FoodGrill/Prepared/Soup/Tea under CR_Camp (fx.foods), held in
 -- front of the character. The old single plate (FoodVisual) is only the fallback when a model is missing.
 -- Reputation stars (user request 2026-11-08). Chairs the restaurant may own now (base cap + star rewards).
@@ -1379,6 +1664,96 @@ local function project(name,x,y,z)
     local localPoint=this.Panel.rectTransform:ScreenToLocalPoint(sg.Vector2.New(at.x,at.y))
     ref.anchoredPosition=localPoint
 end
+-- World pins (user request 2026-11-08, mobile mockup 01; "텍스트는 제거하고 모두 그림으로", "화면 전체"): every interaction
+-- target on screen keeps an icon pin over it, whatever its distance - pictures only, no text, all the same size.
+-- Icon atlas cells: 1 fish, 2 herb, 3 clam, 4 grill, 5 prep, 6 kettle, 7 soup pot; pin atlas (fx.pinTexture, OnStart):
+-- 1 ingredient storage, 2 menu board, 3 guest table, 4 ingredient box. Runtime clones of CR_OrderBadge1. A filled
+-- box keeps its own ingredient badge instead; tables show once placed; the bonfire and emptied nodes get none.
+-- HUD on top (user request 2026-11-08 "HUD에 띄워져 있는 UI가 최상단"): pins (and the box badges) are children of
+-- JoyStickUI, the first child of AnchoredCanvas, so every later HUD element draws over them. JoyStickUI stretches over
+-- the whole canvas, so its centre is the canvas centre the projected positions are measured from.
+place.pinIcon={Fish={1},Herb={2},Clam={3},Grill={4},Prep={5},Kettle={6},Soup={7},Depot={1,true},Board={2,true},Table={3,true},Box={4,true}}
+function place.pinKind(key,st) return nodeKind(key) or ((type(key)=="string" and key:match("^Table")) and "Table") or (st and st.kind=="Box" and "Box") or key end
+function place.pinLayer() return joysticks[1] or (graphics.CR_OrderBadge1 and graphics.CR_OrderBadge1.parent) end
+place.pins={}
+function place.pinClone(source,parent)
+    local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(source);if c and parent then c:SetParent(parent,sg.Vector3.New(0,0,0)) end;return c end)
+    return made and copy or nil
+end
+function place.pin(key)
+    local pin=place.pins[key];if pin~=nil then return pin or nil end
+    place.pins[key]=false
+    local look=place.pinIcon[place.pinKind(key,state.stations[key])];local texture=look and (look[2] and fx.pinTexture or (not look[2] and fx.iconTexture))
+    if not texture then return nil end
+    local badge=graphics.CR_OrderBadge1;local layer=place.pinLayer()
+    local icon=badge and layer and place.pinClone(badge,layer)
+    if not icon then this.scriptObject:Log("[CR_PIN] icon clone failed "..tostring(key));return nil end
+    local name="CR_Pin_"..key;local found,raw=icon:GetComponentByType(typeof(sg.UI.RawImage))
+    -- raycastTarget is documented for Image only; on RawImage it is tried in pcall so pins never stop render().
+    if found and raw then raw.texture=texture;raw.color=sg.Color.New(1,1,1,1);pcall(function() raw.raycastTarget=false end) end
+    graphics[name]=icon;arts[name]=found and raw or nil;icon:SetActive(false);icon.sizeDelta=sg.Vector2.New(place.pinSize or 48,place.pinSize or 48)
+    pin={name=name,icon=icon,index=look[1]};place.pins[key]=pin;return pin
+end
+-- Pins only near the player (user request 2026-11-08 "raycasting을 없애고, 플레이어 반경으로 아이콘을 표시"): a target
+-- shows its pin while it is within pinRadius metres (ground distance, as nearest()) of the local character. Replaces
+-- the camera Linecast occlusion test. Not a local: the main chunk is at Lua's 200-local limit.
+place.pinRadius=10
+function place.pinVisible(st)
+    local p=this.serviceApi.playerService.localPlayer;local c=p and p.character
+    if not c then return false end
+    local at=c.position
+    return (at.x-st.x)^2+(at.z-st.z)^2<=place.pinRadius*place.pinRadius
+end
+function place.pinsDraw(open)
+    local hide=open or place.menuUp or modal=="Placement"
+    for key,st in pairs(state.stations) do
+        local node=nodeKind(key)
+        local kind=place.pinKind(key,st)
+        local want=not hide and st.kind~="Fire" and not (kind=="Box" and st.item) and not (kind=="Table" and not (state.metadata.layout or {})[key]) and not (node and (st.remaining or 0)<=0)
+        if want and not place.pinVisible(st) then want=false end
+        local pin=(want or place.pins[key]) and place.pin(key) or nil
+        if pin then
+            art(pin.name,want and pin.index or nil)
+            if want then project(pin.name,st.x,st.y+(place.pinHeight or 1.5),st.z) end
+        end
+    end
+end
+-- Outline on the nearest target (user request 2026-11-08: flat outline by screen pixels): a station's props use
+-- HealingForest/CR_Outlined_* shaders (the original ZammySmith/Lit, ZammySmith/SimpleLit or URP Lit passes via
+-- UsePass, plus a screen-space outline pass). The outline pass pushes back faces out by _OutlinePixels screen pixels,
+-- so the white rim has the same thickness at any distance or model scale; with 0 it draws nothing. Per-renderer
+-- material instances, so the shared assets never change. Stations whose props keep other materials show no outline.
+place.outlinePixels=3
+place.outlineSets={}
+-- A place field, not a local: the main chunk is at Lua's 200-local limit.
+function place.outlineWalk(obj,set,depth)
+    -- Material has no documented name; the outlined shaders' materials carry the CR_SCREEN_OUTLINE keyword.
+    local okMat,mat=pcall(function() local found,r=obj:GetComponentByType(typeof(sg.Renderer));local m=found and r and r.material;return m and m:IsKeywordEnabled("CR_SCREEN_OUTLINE") and m or nil end)
+    if okMat and mat then set[#set+1]={mat=mat} end
+    if depth>=4 then return end
+    local okKids,kids=pcall(function() return obj:GetChildren() end)
+    for _,child in ipairs(okKids and kids or {}) do local ok,c=child:CastByType(typeof(sg.WorldObject));if ok and c then place.outlineWalk(c,set,depth+1) end end
+end
+function place.outlineSet(key)
+    local set=place.outlineSets[key];if set then return set end
+    set={};place.outlineSets[key]=set
+    -- A movable piece searches its own Scene group; tables, the menu board and gather spots use place.outlineFind.
+    local g=place.groups and place.groups[key];local roots={}
+    if g and g.ref then roots[1]=g.ref elseif place.outlineFind then roots=place.outlineFind(key) or {} end
+    for _,ref in ipairs(roots) do place.outlineWalk(ref,set,0) end
+    this.scriptObject:Log("[CR_OUTLINE] "..tostring(key).." materials="..#set)
+    return set
+end
+-- The width is re-applied on every render while the same target stays near (user report 2026-11-08: no outline on
+-- the first approach, only on the next). The per-renderer material instance is created on that first approach and the
+-- value set in the same frame did not stick; setting it again each render (every 0.2 s) costs a few SetFloat calls.
+function place.outlineDraw(nearKey)
+    if place.outlineKey~=nearKey then
+        if place.outlineKey then for _,e in ipairs(place.outlineSet(place.outlineKey)) do e.mat:SetFloat("_OutlinePixels",0) end end
+        place.outlineKey=nearKey
+    end
+    if nearKey then for _,e in ipairs(place.outlineSet(nearKey)) do e.mat:SetFloat("_OutlinePixels",place.outlinePixels) end end
+end
 local function render()
     if not state then txt(this.Hud,"HEALINGFOREST\n"..notice);return end
     local m,p=state.metadata,player();if not p then return end
@@ -1389,12 +1764,13 @@ local function render()
     if closedTask and p.taskId==closedTask then w,f=nil,nil end
     local phase=({Day="낮 · 채집",Prepare="낮 · 메뉴 준비",Business="밤 · 영업",Closed="하루 정산"})[m.period]
     local save=({Saved="저장 완료",Restored="복원 완료",New="새 게임",Saving="저장 중",Unsaved="저장 대기",Unknown="저장 확인 필요",Error="저장 연결 오류"})[state.persistence and state.persistence.status] or "연결 중"
-    -- Building materials (2026-11-08): the restaurant's wood and stone follow the storage counts.
+    -- Compact top-left status bar (mobile layout, merged 2026-11-10): day/phase/coins, then every ingredient the
+    -- restaurant has (bag count with the shared box in brackets) and the building materials.
     local mats=m.materials or {}
-    -- Growth slice: the bag and bin lines list every ingredient the restaurant has (fish, clam and herb always).
-    local bagText,binText={},{}
-    for _,k in ipairs(cfg.itemOrder or {"Fish","Clam","Herb"}) do if k=="Fish" or k=="Clam" or k=="Herb" or (p.bag[k] or 0)>0 or (b[k] or 0)>0 then bagText[#bagText+1]=((cfg.items or {})[k] or k).." "..math.floor((p.bag[k] or 0)+.5);binText[#binText+1]=tostring(math.floor((b[k] or 0)+.5)) end end
-    txt(this.Hud,string.format("<b>숲과 바다 캠핑 식당</b>   %d일 · %s%s   금고 %d G · 주머니 %d G\n가방  %s   |   보관함 %s   |   나무 %d · 돌 %d\n%s · %s",m.day,phase,m.day==(cfg.endingDay or 14) and " · 캠핑 축제" or "",m.coins,m.wallet or 0,table.concat(bagText," · "),table.concat(binText," / "),math.floor((mats.Wood or 0)+.5),math.floor((mats.Stone or 0)+.5),food and (foodName(food).." 운반 중") or (p.carry and (((cfg.items or {})[p.carry] or p.carry).." 들고 있음")) or "빈손",save))
+    local hand=food and foodName(food) or (p.carry and ((cfg.items or {})[p.carry] or p.carry))
+    local bagText={}
+    for _,k in ipairs(cfg.itemOrder or {"Fish","Clam","Herb"}) do if k=="Fish" or k=="Clam" or k=="Herb" or (p.bag[k] or 0)>0 or (b[k] or 0)>0 then bagText[#bagText+1]=((cfg.items or {})[k] or k).." "..math.floor((p.bag[k] or 0)+.5).."("..math.floor((b[k] or 0)+.5)..")" end end
+    txt(this.Hud,string.format("<b>%d일 · %s%s</b>   %d G%s\n%s  · 나무 %d · 돌 %d%s",m.day,phase,m.day==(cfg.endingDay or 14) and " · 캠핑 축제" or "",m.coins,(state.persistence and state.persistence.status=="Saved") and "" or ("  · "..save),table.concat(bagText,"  "),math.floor((mats.Wood or 0)+.5),math.floor((mats.Stone or 0)+.5),hand and ("  · "..hand) or ""))
     local action=near and (targetLabel(key) or "손님 식탁") or "가까이 이동"
     if near and fx.useLabel(state.stations[key]) then action=fx.useLabel(state.stations[key])
     elseif near and key=="Board" then action=m.period=="Business" and (m.closing and "마감 중 · 손님 퇴장 대기" or "마감 준비 · 새 손님 중단") or (m.period=="Closed" and "정산 · 개선" or "오늘의 메뉴")
@@ -1410,7 +1786,8 @@ local function render()
     elseif near and key=="Soup" and stationFood("Soup") and stationFood("Soup").stage=="Soup" then action=stationFood("Soup").soup and stationFood("Soup").soup.phase=="Boil" and "거품 가라앉히기!" or "수프 솥 보기"
     elseif near and key=="Kettle" and stationFood("Kettle") and (stationFood("Kettle").portions or 0)>0 then action="차 따르기 · "..stationFood("Kettle").portions.."잔 남음"
     elseif near and key=="Kettle" and stationFood("Kettle") and stationFood("Kettle").stage=="Steep" then local phase=steepPhase(stationFood("Kettle"));action=phase=="Ready" and "거름망 건지기!" or (phase=="Late" and "차가 쓰게 우러나요!" or "차 우리는 중") end
-    txt(this.UseText,action);this.Use.interactable=near==true and not panelOpen and not p.taskId
+    -- CR_Use was removed (user request 2026-11-08): the native Btn_Action_Jump now sends Interaction. Optional here.
+    txt(this.UseText,action);if this.Use then this.Use.interactable=near==true and not panelOpen and not p.taskId end
     this.Alternate.interactable=f~=nil and p.harvest=="Fish";txt(this.AlternateText,"작살 찌르기")
     -- Save/Reset buttons are optional: a Scene without them (options window removed) must still render.
     local canSave=not p.taskId and not (state.persistence and state.persistence.status=="Saving")
@@ -1426,12 +1803,14 @@ local function render()
     -- hide themselves while it is up.
     place.menu=place.menu or this.serviceApi.uiService:Find("CR_MainMenu")
     place.menuUp=place.menu~=nil and place.menu.activeSelf==true
-    if place.menuUp then visible("CR_Edit",false);visible("CR_Reputation",false) end
+    if place.menuUp then visible("CR_Edit",false);visible("CR_Book",false);visible("CR_Reputation",false) end
+    if place.bookButton then place.bookButton.interactable=not p.taskId end
     -- The placement top view shows the hall itself: no panel plate and only a light shade over the world.
     if this.Shade then this.Shade.color=sg.Color.New(.14,.22,.22,modal=="Placement" and (place.live and .06 or .28) or .34) end
-    if panelImage then panelImage.color=sg.Color.New(.96,.93,.82,(modal=="Placement" and place.live) and 0 or 1) end
-    visible("CR_TargetBadge",near==true and not open)
-    if near and not open then local st=state.stations[key];project("CR_TargetBadge",st.x,st.y+2.3,st.z) end
+    if panelImage then panelImage.color=sg.Color.New(.96,.93,.82,((modal=="Placement" and place.live) or modal=="Book") and 0 or 1) end
+    -- The world pins (place.pinsDraw, below) mark every target and enlarge the nearest; the single target badge stays off.
+    -- (The business order list box was removed on 2026-11-10, USE-084.)
+    visible("CR_TargetBadge",false)
     for i,k in ipairs({"Fish","Herb","Clam"}) do if graphics["CR_Mix"..k] then graphics["CR_Mix"..k].anchoredPosition=sg.Vector2.New((i-2)*220,modal=="Placement" and -166 or -110);graphics["CR_Mix"..k].sizeDelta=sg.Vector2.New(200,modal=="Placement" and 40 or 70) end end
     visible("CR_Alternate",f~=nil and p.harvest=="Fish")
     visible("CR_Discard",open and (w~=nil or stationFood(flowTarget)~=nil) and modal~="Discard")
@@ -1540,6 +1919,8 @@ local function render()
             txt(this.PanelText,"<b>식당 보관함</b>\n재료를 끌어 보관함과 가방 사이로 옮겨요 · 보관함 재료를 누르면 하나를 손에 들어요")
             local bagN=0;for _,n in pairs(p.bag) do bagN=bagN+(tonumber(n) or 0) end
             txt(this.FlowPrimaryText,"가방 재료 모두 넣기");this.FlowPrimary.interactable=bagN>0
+        elseif modal=="Book" then
+            txt(this.PanelText," ");visible("CR_FlowPrimary",false);visible("CR_FlowSecondary",false);visible("CR_Cancel",false)
         elseif modal=="Materials" then
             -- The soup pot cooks seafood soup when a fish is loaded with the clam (star 3 recipe).
             local recipe=fx.stationRecipe(flowTarget)
@@ -1768,6 +2149,8 @@ local function render()
         -- An icon whose box is far up the screen would sit on the HUD plate: hide it there (HUD bottom edge is about y 244).
         if index then project("CR_BoxBadge"..i,st.x,st.y+1.7,st.z);local g=graphics["CR_BoxBadge"..i];if g and g.anchoredPosition.y>200 then g:SetActive(false) end end
     end
+    place.pinsDraw(open,near and key or nil)
+    place.outlineDraw((near and not open and not place.menuUp) and key or nil)
     if ambientPeriod~=m.period and this.serviceApi.environmentService then
         -- Period change: the ambient colour now blends over ambientBlend seconds (updateAmbient) instead of an instant swap.
         ambientPeriod=m.period;local target=m.period=="Business" and amb.night or amb.day
@@ -2881,7 +3264,7 @@ function this.OnStart()
     handlers={Use=this.UseNearest,Alternate=this.AlternateNearest,Cancel=this.CancelWork,FlowPrimary=this.FlowConfirm,FlowSecondary=this.FlowOther,MixFish=this.SelectFish,MixHerb=this.SelectHerb,MixClam=this.SelectClam,SaveButton=this.SaveGame,DiscardButton=this.DiscardWork,ResetButton=this.ResetGame}
     for key,fn in pairs(handlers) do if this[key] then this[key].onClick:AddListener(fn) end end
     local names={"CR_CarryBadge","CR_ActionNotice","CR_CloseTool","CR_Cancel","CR_Use","CR_Save","CR_Hud","CR_Hint","CR_OrderBadge1","CR_OrderBadge2","CR_OrderBadge3","CR_TargetBadge","CR_ModalShade","CR_Alternate","CR_Discard","CR_FarmFish","CR_Shadow2","CR_Shadow3","CR_FarmSand","CR_FarmClam","CR_FarmBasket","CR_PointerMark","CR_StirRing","CR_FoodArt","CR_OrderArt","CR_MenuFishArt","CR_MenuSoupArt","CR_CutLine1","CR_CutLine2","CR_CutLine3","CR_CutStart","CR_CutEnd","CR_FlowPrimary","CR_FlowSecondary","CR_MixFish","CR_MixHerb","CR_MixClam","CR_Ladle","CR_PlateZone","CR_PlateFish","CR_PlateHerb","CR_PreviewGood","CR_PreviewBad","CR_PathZone"}
-    names[#names+1]="CR_Reset";names[#names+1]="CR_Edit";names[#names+1]="CR_Reputation"
+    names[#names+1]="CR_Reset";names[#names+1]="CR_Edit";names[#names+1]="CR_Reputation";names[#names+1]="CR_Book";names[#names+1]="CR_BookStar";for i=1,6 do names[#names+1]="CR_GuideShot"..i end;names[#names+1]="CR_BookPanel";names[#names+1]="CR_BookKit";names[#names+1]="CR_Hint(Clone)";names[#names+1]="CR_Hint(Clone)(Clone)"
     -- Order badges for seats 4-8 exist only once the Scene has CR_OrderBadge4..8 (optional).
     for i=4,8 do names[#names+1]="CR_OrderBadge"..i end
     for _,n in ipairs(fxNames) do names[#names+1]=n end
@@ -2896,6 +3279,7 @@ function this.OnStart()
     -- Cozy frames (2026-11-10): footers, herb title/basket label, ingredient buttons and the station badge are RawImages now.
     for _,n in ipairs({"CR_FishFooter","CR_ClamFooter","CR_HerbFooter","CR_HerbTitle","CR_HerbBasketLabel","CR_MixFish","CR_MixHerb","CR_MixClam","CR_TargetBadge"}) do skinnedUI[n]=true end
     for _,n in ipairs({"CR_TitleRibbon","CR_ArtSlot"}) do skinnedUI[n]=true;names[#names+1]=n end
+    skinnedUI.CR_Book=true;skinnedUI.CR_BookStar=true;for i=1,6 do skinnedUI["CR_GuideShot"..i]=true end;skinnedUI.CR_BookPanel=true;skinnedUI.CR_BookKit=true;skinnedUI["CR_Hint(Clone)"]=true;skinnedUI["CR_Hint(Clone)(Clone)"]=true
     for _,name in ipairs(names) do
         local ref=this.serviceApi.uiService:Find(name);graphics[name]=ref
         if ref then ref:SetActive(false);local found,raw=ref:GetComponentByType(typeof(sg.UI.RawImage));if found and not skinnedUI[name] then arts[name]=raw end end
@@ -2960,9 +3344,15 @@ function this.OnStart()
         local found,button=graphics.CR_Reputation:GetComponentByType(typeof(sg.UI.Button));if found then fx.repButton=button;button.onClick:AddListener(this.OpenReputation) end
         local child=graphics.CR_Reputation:GetChild(0);if child then local ok,label=child:GetComponentByType(typeof(sg.TextMeshProUGUI));if ok then fx.repLabel=label end end
     end
+    if graphics.CR_Book then local found,button=graphics.CR_Book:GetComponentByType(typeof(sg.UI.Button));if found then place.bookButton=button;button.onClick:AddListener(this.OpenBook) end end
     -- New outline icon atlas (user request 2026-11-08): CR_IconAtlas only lends its texture to the ingredient icons
     -- (box badges below, storage slots, menu cards); the guest order badges keep the old atlas.
     if this.IconAtlas then local found,raw=this.IconAtlas:GetComponentByType(typeof(sg.UI.RawImage));if found and raw then fx.iconTexture=raw.texture end;this.IconAtlas:SetActive(false) end
+    -- World-pin icons for stations without an ingredient/dish icon (user request 2026-11-08): UI/Icons/cr_pin_atlas.png
+    -- (4x2 like the icon atlas: 1 storage, 2 menu board, 3 guest table, 4 ingredient box) on a hidden, transparent RawImage
+    -- in AnchoredCanvas, found by its Scene name (no Expose slot: a new one did not reach the Inspector). Missing = no such pins.
+    do local holder=this.serviceApi.uiService:Find("CR_OrderBadge1(Clone)(Clone)");if holder then local found,raw=holder:GetComponentByType(typeof(sg.UI.RawImage));if found and raw then fx.pinTexture=raw.texture end;holder:SetActive(false) end end
+    this.scriptObject:Log("[CR_PIN] pinAtlas="..tostring(fx.pinTexture~=nil))
     -- Carried dish models (CR_FoodGrill/Prepared/Soup/Tea under CR_Camp), hidden until a dish is in hand.
     fx.foods={}
     for key,name in pairs({Grill="CR_FoodGrill",Prepared="CR_FoodPrepared",Soup="CR_FoodSoup",Tea="CR_FoodTea"}) do
@@ -2972,7 +3362,8 @@ function this.OnStart()
     -- Ingredient icons over filled boxes: clones of the order badge with the new icon atlas, one per box.
     for i=1,3 do
         local badge=graphics.CR_OrderBadge1
-        local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(badge);if c and badge.parent then c:SetParent(badge.parent,sg.Vector3.New(0,0,0)) end;return c end)
+        -- Under the pin layer (JoyStickUI) like the world pins, so the HUD draws over them.
+        local made,copy=pcall(function() local c=this.serviceApi.uiService:Instantiate(badge);local layer=place.pinLayer();if c and layer then c:SetParent(layer,sg.Vector3.New(0,0,0)) end;return c end)
         if not made or not copy then this.scriptObject:Log("[CR_BOX] badge clone failed "..i.." "..tostring(copy)) break end
         local found,raw=copy:GetComponentByType(typeof(sg.UI.RawImage));graphics["CR_BoxBadge"..i]=copy;arts["CR_BoxBadge"..i]=found and raw or nil;copy:SetActive(false)
         if found and raw and fx.iconTexture then raw.texture=fx.iconTexture end
@@ -3209,6 +3600,9 @@ function rimFx.add(obj)
     local found,renderer=obj:GetComponentByType(typeof(sg.Renderer))
     local mat=found and renderer and renderer.material
     if not mat then return false end
+    -- Outlined props (CR_Outlined_* shaders) get place.outlineDraw's screen outline instead of the gold rim.
+    local okToon,toon=pcall(function() return mat:IsKeywordEnabled("CR_SCREEN_OUTLINE") end)
+    if okToon and toon then return true end
     rimFx.mats[#rimFx.mats+1]={mat=mat,color=mat:GetColor("_RimColor"),power=mat:GetFloat("_RimPower")}
     mat:SetColor("_RimColor",sg.Color.New(1,.86,.4,1));mat:SetFloat("_RimPower",2)
     return true
@@ -3239,6 +3633,25 @@ function rimFx.update()
             end
         end
     end
+end
+-- Toon outline roots for targets outside place.groups (user request 2026-11-08, rollout after the grill): a guest table
+-- outlines its whole Scene group; the menu board and gather spots use the props rimFx lights (same names and radius).
+function place.outlineFind(key)
+    local st=state and state.stations[key];if not st then return {} end
+    if key=="Table" and worlds.Table then return {worlds.Table} end
+    local n=key:match("^Table(%d+)$");if n and worlds["CR_Table"..n] then return {worlds["CR_Table"..n]} end
+    local kind=nodeKind(key) or (key:match("^Table") and "Table") or key
+    local names=rimFx.names[kind];if not names then return {} end
+    rimFx.camp=rimFx.camp or this.serviceApi.world:Find("CR_Camp",typeof(sg.WorldObject))
+    if not rimFx.camp then return {} end
+    local r=rimFx.radius[kind] or 1.2;local roots={}
+    for _,name in ipairs(names) do
+        for _,e in ipairs(rimFx.camp:FindAll(name)) do
+            local ok,obj=e:CastByType(typeof(sg.WorldObject))
+            if ok and obj then local at=obj.position;if (at.x-st.x)^2+(at.z-st.z)^2<=r*r then roots[#roots+1]=obj end end
+        end
+    end
+    return roots
 end
 -- 1-C remainder: while foam waits for its circles the pot on the soup stove rattles (lid jumping) and the bubbling
 -- repeats, faster and louder as the window runs out. Local presentation; the server owns phase and timing.
@@ -3285,6 +3698,8 @@ function this.OnUpdate(dt)
     place.invDraw(modal=="Inventory" and state~=nil and p~=nil,state and state.metadata.bin or {},p and p.bag or {},p)
     -- Carried ingredient in the hand (2026-11-08): client-side at the Righthand mount, like the dish models.
     if state then fx.showCarry(p) end
+    place.bookDraw(modal=="Book" and state~=nil)
+    place.hudDraw(state~=nil and not panelOpen and not place.menuUp)
     -- What the player carries is shown only as a 3D model now (user request 2026-11-08): ingredients on the hand mount
     -- (CRGameplayServer syncHeld), dishes in front of the character (fx.showFood). The floating icon stays hidden.
     art("CR_CarryBadge",nil)
@@ -3310,5 +3725,6 @@ function this.OnDestroy()
     for key,fn in pairs(handlers or {}) do if this[key] then this[key].onClick:RemoveListener(fn) end end
     if place.editButton then place.editButton.onClick:RemoveListener(this.EditLayout) end
     if fx.repButton then fx.repButton.onClick:RemoveListener(this.OpenReputation) end
+    if place.bookButton then place.bookButton.onClick:RemoveListener(this.OpenBook) end
 end
 

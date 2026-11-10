@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7063493961081536400}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 6172545853831426101}
   - component: {fileID: 8236448792564352255}
   - component: {fileID: 1602143180116482069}
+  - component: {fileID: 484017777595535232}
   m_Layer: 0
   m_Name: Rock_04
   m_TagString: Untagged
@@ -97,7 +97,7 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 6513441189457872472, guid: cf22e884fbf9ed64cbe65f6028d9c7de, type: 3}
---- !u!114 &7700000000000003072
+--- !u!114 &484017777595535232
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -112,4 +112,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

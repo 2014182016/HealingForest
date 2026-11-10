@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8744298275193473292}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 5689778502312183465}
   - component: {fileID: 7571342824296690275}
   - component: {fileID: -424753081721434021}
+  - component: {fileID: 576473948541800622}
   m_Layer: 0
   m_Name: Pomegranate_tree
   m_TagString: Untagged
@@ -350,7 +350,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5690640464713074889, guid: fe7aed49c5db4684788afdbb523106e0, type: 3}
   m_PrefabInstance: {fileID: 8565897991577452120}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7700000000000003072
+--- !u!114 &576473948541800622
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -365,4 +365,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

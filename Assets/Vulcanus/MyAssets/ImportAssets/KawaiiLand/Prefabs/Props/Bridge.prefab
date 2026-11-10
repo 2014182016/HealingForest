@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7046857549031471239}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 6225289768155215650}
   - component: {fileID: 8178637280799556584}
   - component: {fileID: 7256063953571225426}
+  - component: {fileID: 872583432177618277}
   m_Layer: 0
   m_Name: Bridge
   m_TagString: Untagged
@@ -97,7 +97,7 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 674340280032488212, guid: 97939e49a2ada9a47aca447a093e319e, type: 3}
---- !u!114 &7700000000000003072
+--- !u!114 &872583432177618277
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -112,4 +112,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

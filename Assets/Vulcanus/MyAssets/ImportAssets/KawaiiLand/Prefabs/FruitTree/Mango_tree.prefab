@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4782122947919321714}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 8498953229130175959}
   - component: {fileID: 5915108293782954269}
   - component: {fileID: -5024797986258888458}
+  - component: {fileID: 659057663055585357}
   m_Layer: 0
   m_Name: Mango_tree
   m_TagString: Untagged
@@ -350,7 +350,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 955570727257118050, guid: aba3ed5e43ba42d4080edeb5599be7d3, type: 3}
   m_PrefabInstance: {fileID: 8724836745992510251}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7700000000000003072
+--- !u!114 &659057663055585357
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -365,4 +365,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

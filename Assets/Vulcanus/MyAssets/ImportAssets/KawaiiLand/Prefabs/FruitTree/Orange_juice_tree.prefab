@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8617036348426777336}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 4628019753864428893}
   - component: {fileID: 7484683770294208919}
   - component: {fileID: 4537507351199304858}
+  - component: {fileID: 642108693257787422}
   m_Layer: 0
   m_Name: Orange_juice_tree
   m_TagString: Untagged
@@ -350,7 +350,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7335488837444290728, guid: 41cd87fec3f12b04399cf9018d0474dd, type: 3}
   m_PrefabInstance: {fileID: 7362130513770883932}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7700000000000003072
+--- !u!114 &642108693257787422
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -365,4 +365,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

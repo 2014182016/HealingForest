@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 531431255671886051}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 3517274458539941702}
   - component: {fileID: 1669473398721555340}
   - component: {fileID: 683284790666556763}
+  - component: {fileID: 760705146734863843}
   m_Layer: 0
   m_Name: Avocado_tree
   m_TagString: Untagged
@@ -398,7 +398,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 279344931459515062, guid: dd324597d148b8447a3fc9ba60a2c31a, type: 3}
   m_PrefabInstance: {fileID: 9142001508444141298}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7700000000000003072
+--- !u!114 &760705146734863843
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -413,4 +413,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

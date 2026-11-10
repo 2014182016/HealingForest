@@ -1310,3 +1310,137 @@
 - 변경: `CRCookingRules` `guests.otter.likes`를 `{"ClamSoup","HerbCarrot","SeafoodSoup","MushroomRice","HerbGrilledFish"}`로(가중치 6:3:1:1:1). `CRCampingTests`에 "별마다 조건 요리를 그 전 별의 손님이 좋아한다" 검사 추가.
 - 재미스미스 제공 기능: 새로 쓴 것 없음. 직접 구현: 손님 취향 설정값.
 - 검증: luac 통과, 격리 테스트 123/0, 저장 테스트 43/0. Play에서 실제 수달 주문은 보지 않았다[미확인].
+
+> 2026-11-10 병합: 팀원 커밋(게임플레이 폴리싱 #1·#2)의 USE-070~076은 이 저장소의 같은 번호와 겹쳐 USE-087~093으로 번호를 바꿨다(070→087, 071→088, 072→089, 073→090, 074→091, 075→092, 076→093).
+
+### USE-087 — 필드 HUD를 모바일 목업 구조로 재배치 (2026-11-08)
+
+- 상태 / 일자: **Scene·Lua 적용, Scene 저장, Play·화면 미확인** / 2026-11-08 / 사용자 요청: "이제 현재 가지고 있는 UI를 가지고 위와 같은 형태로 구현해줘"(기준: `output/ui/day-farming-mockup-mobile/01_field_view.png`).
+- 출처·종류: 기존 Scene UI 재배치 + **외부 에셋** `Cozy GUI Pack/Buttons/Round/RoundButton1_yellow·cream`(재미스미스 제공 실적 아님). 새 UI는 만들지 않았다.
+- 적용 위치(`KawaiiIsland_v3`, AnchoredCanvas 1280×720):
+  - `CR_Hud`: 화면 위 가운데 980×104 → 왼쪽 위 상태 막대 500×84, (28, −14).
+  - `CR_Use`: 오른쪽 아래 300×72 사각 → 점프·대시 위 원형 156×156, 기준점 가운데, (−250, 363), 텍스처 `RoundButton1_yellow`. 글자 칸(`Text (TMP)`) 여백을 −36×−56으로 늘림(자동 크기 12~24 유지).
+  - `CR_Edit`: 메뉴 버튼 왼쪽 원형 84×84, (−100, −14), 텍스처 `RoundButton1_cream`.
+  - `CR_OrderList`: 오른쪽 가운데 → 상태 막대 아래 왼쪽 (28, −110). 원형 행동 버튼과 겹치지 않게 옮김.
+  - `CRGameplayClient`: HUD 글을 2줄로 줄임(`N일 · 단계  금고 G`, 색 점 + 가방 수(보관함 수), 손에 든 것; 저장 완료면 저장 상태 숨김). `CR_Hint` 아래 고정 안내 줄은 항상 숨김(행동 버튼이 대상 이름을 보여 줌). 경고 칩 `CR_ActionNotice`는 원래대로 위 가운데 알림 자리 사용.
+- 하지 않은 것: 목업 02~04의 패널 구조. 작업 패널 `CR_Panel`(1060×650)은 화면을 거의 덮고 안쪽 그림 위치를 Lua가 이 크기 기준으로 잡아, 크기를 바꾸면 채집·조리 화면이 어긋난다. 입고대·귀환 준비 화면은 게임 기능 자체가 아직 없다. "가게로" 귀환 버튼도 대응 기능이 없어 그 자리에 기존 배치 편집 버튼(`CR_Edit`)을 두었다.
+- 검증: RectTransform·텍스처 read-back 일치, `scene.save` `saved: true`·`isDirty: false`. `lua.check_syntax`는 "Unable to validate"로 실행되지 않아 문법은 패치 내용 검토로만 확인.
+- 미확인: Play 화면에서 원형 버튼 글자 크기·줄바꿈, 상태 막대 글자 넘침, 네이티브 메뉴 버튼과 `CR_Edit` 간격, 실제 모바일 해상도.
+
+### USE-088 — 기본 점프 버튼을 상호작용 버튼으로, 대시 아이콘을 고양이로 교체 (2026-11-08)
+
+- 상태 / 일자: **Scene·Lua 적용, Scene 저장, Play·화면 미확인** / 2026-11-08 / 사용자 요청: "대쉬 버튼의 이미지를 고양이가 대쉬하는 이미지로 바꾸고, 펭귄이 점프하는 이미지는 손 이미지로 바꿔줘. 이걸 상호작용하는 버튼으로 교체할거야. 그리고 위쪽 살색 버튼은 없애줘."
+- 출처·종류: **재미스미스 제공** 모바일 조작 버튼 `MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Jump·Btn_Action_Dash`(Btn Action Device)와 `InputBindingHandler`, 제공 스프라이트 `Packages/com.v.gameframework.resources/.../UIResource/Sprite/Icon_Touch.png`(손 아이콘). 고양이 대시 아이콘 `UI/Icons/cr_icon_cat_dash.png`는 직접 제작(System.Drawing, 생성 스크립트는 세션 임시 폴더라 저장소에 없음; 가져오기 설정은 `UI_Icon_DashAttack.png.meta`를 복사해 Sprite·알파 투명) — 제공 실적 아님.
+- 적용 위치:
+  - `Btn_Action_Jump` `InputBindingHandler`: `Jump`/`Jump Button` → `Interaction`/`Interaction Button`. 기존 `CRGameplayClient.OnInput`이 `Interaction`을 `UseNearest`로 처리하므로 Lua 입력 코드는 그대로.
+  - `Btn_Action_Jump/Icon`: Image(`UI_Icon_Jump`) → RawImage(`Icon_Touch`), 88×88. MCP 참조 도구가 PNG를 Texture2D로만 넣을 수 있어 Image(Sprite 전용)를 지우고 RawImage를 붙였다.
+  - `Btn_Action_Dash/Icon`: 같은 방식으로 RawImage(`cr_icon_cat_dash`), 80×80. 대시 입력은 그대로.
+  - `CR_Use`(USE-087에서 원형으로 만든 위쪽 상호작용 버튼) 삭제. `CRGameplayClient` render는 `this.Use`가 없을 때 건너뛰도록 보강(`UseText`는 기존 `txt`가 nil을 무시).
+- 영향: 모바일에서 점프 버튼이 사라지고 그 자리가 상호작용이 된다(PC Space 점프 키 바인딩은 설정에 남아 있음). 버튼 위 행동 이름 글은 없어졌고, 대상 표시는 `CR_TargetBadge`가 맡는다.
+- 검증: 바인딩·텍스처·RectTransform read-back 일치, `scene.save` `saved: true`·`isDirty: false`. `lua.check_syntax`는 "Unable to validate"로 실행되지 않음.
+- 미확인: 버튼 Animator가 Icon Image 색을 바꾸던 연출이 RawImage에 적용되는지, 단축키 표시(HotKey)가 E로 바뀌는지, 실제 탭으로 상호작용이 열리는지, Play 화면.
+- 제거(2026-11-08, 사용자 "대쉬 버튼 없애줘"): 재미스미스 기본 조작 UI의 `MainCanvas/ControlButtonUI/ControlUI/Btn_Action_Dash` Entity를 삭제하고 Scene 저장. 이 버튼을 Inspector 변수 `dashButton`으로 가진 `ControlButtonUIScript`(제공 `ControlButtonUI.lua`)는 선언만 하고 사용하지 않음을 소스로 확인. `KitchenRuntimeClient`는 이름으로 찾아 숨기기만 하므로 없어도 문제없음. 고양이 대쉬 아이콘(`cr_icon_cat_dash.png`)은 화면에서 더 쓰이지 않음. 키보드 대쉬 입력(캐릭터 기본 동작)은 그대로이며 미확인.
+
+### USE-089 — 모든 상호작용 대상 위에 상시 표시되는 핀 (2026-11-08)
+
+- 상태 / 일자: **Lua 적용, Play·화면 미확인** / 2026-11-08 / 사용자 요청: "이것과 같이 상호작용할 수 있는 대상에 대해 UI를 계속 띄워줘"(기준: 모바일 목업 01의 지점 핀).
+- 출처·종류: 기존 Scene UI의 실행 중 복제(`CR_OrderBadge1` 아이콘 판, `CR_Cell` 이름판, `CR_Hint` 글자)와 직접 만든 아이콘 아틀라스 `UI/Icons/cr_icon_atlas.png`(USE-068). 새 Scene UI·에셋 없음. 제공 API: `uiService:Instantiate`·`SetParent`, `Camera:WorldToScreenPoint`, `rectTransform:ScreenToLocalPoint`(기존 `project`).
+- 적용 위치: `CRGameplayClient` — `place.pinIcon`·`place.pins`·`place.pinClone`·`place.pin`·`place.pinsDraw`(render에서 상자 배지 다음에 호출). 대상: 채집 지점(남은 수가 있을 때만, 아이콘 생선·허브·조개), 생선 화구(4)·손질대(5)·찻주전자(6)·수프 솥(7), 재료 보관함·메뉴판(아이콘 없이 이름판만). 이름판 글은 기존 `targetLabel`("얕은 물 · 2마리" 등). 가장 가까운 대상은 아이콘을 크게(78), 이름판을 노랗게. 상자(자체 배지)·손님 식탁·모닥불·빈 지점은 제외. 작업 패널·메인 메뉴·배치 편집 중에는 숨김. 위치는 기존 `shotConfig.badges` 경로로 매 프레임 따라감. 기존 단일 대상 배지 `CR_TargetBadge`는 필드에서 끔(배치 편집 표시는 그대로).
+- 검증: 패치 read-back. `lua.check_syntax`는 "Unable to validate"로 실행되지 않음. RawImage `raycastTarget`은 문서에 Image만 있어 pcall로 감쌌다.
+- 미확인: Play 화면에서 핀 크기·이름판 글자 크기와 가독성(`CR_Cell` 원본을 150×36으로 늘린 모양), 핀이 화면 터치·카메라 드래그를 가로막는지, 핀 수가 많을 때 화면 혼잡, 위쪽(y>250) 핀 숨김 규칙이 새 HUD 위치와 맞는지.
+- 가림 처리(2026-11-08, 사용자 "다른 메쉬에 가려진 대상은 아이콘이 뜨지 않도록 해줘"): `place.pinVisible` — `GameCamera:ScreenPointToRay`로 대상 위 0.8m 지점을 지나는 카메라 Ray를 만들고 `PhysicsService:RaycastWithHit`(문서 확인)로 검사. 대상 중심 반경 약 1.6m 안의 충돌은 대상 자신으로 보고 표시, 그보다 앞의 실체 Collider면 핀 숨김. Trigger(구역)는 지나쳐 다시 검사(최대 4회); Client에서 `isTrigger`를 못 읽으면 지나침(핀이 잘못 사라지지 않게). 마스크 -197 = 기본(-5)에서 6 Own·7 Other 제외 → 플레이어 캐릭터는 핀을 가리지 않음. 0.2초마다 그리는 `pinsDraw`에서 판정. 미확인: Collider가 없는 모델(풀 등)은 가림 판정 불가, 대상 자기 소품이 1.6m보다 넓으면 스스로 가리는 경우, Client에서 `isTrigger` 읽기 가능 여부.
+- 가림 처리 수정(2026-11-08, 사용자 "안가려지는데?" — 천막(Awning, Default 레이어·볼록 MeshCollider) 뒤 핀이 그대로): 콘솔에 `UCollisionWrap: Collider lookup GameObject 'Tree_01' has no VObject` 반복 → `RaycastWithHit`는 Entity가 아닌 Collider에서 오류 로그를 남김. 또 Client에서 `isTrigger` 읽기 실패 시 "지나침" 규칙 때문에 천막도 지나쳐 핀이 남은 것으로 판단. 조치: `PhysicsService:Linecast`(문서 확인, boolean만 반환, 레이어 이름 배열)로 교체 — 카메라 Ray 시작점에서 대상 위 0.8m 지점 1.8m 앞까지 `{"Default"}` 레이어만 검사, 적중이면 숨김. 장면에 Trigger Collider 없음(구역은 거리 기반)을 확인. `[CR_PIN_HIDE]` 진단 로그(첫 오류, 200회마다 숨김 수) 추가. 미확인: Play 결과.
+- 가림 처리 수정 2(2026-11-08, 사용자 "이젠 아예 안보여"): 진단 로그상 판정의 약 70%가 가려짐, 막은 물체는 `Zone1`(카메라 3.9m 앞) — `CR_Camp/ZoneManager/Zone1`은 ZoneManager가 실행 중 만드는 Sphere Trigger(Default 레이어)로, 카메라 밖→대상 안쪽 선이 매번 표면에 닿음. 조치: Linecast를 카메라→대상, 대상→카메라 양방향으로 하고 둘 다 맞을 때만 숨김(Unity 물리 조회는 구·상자를 안쪽에서 맞히지 않으므로 대상이나 카메라를 감싼 구역은 한쪽만 맞음; 천막처럼 사이의 실체는 양쪽 다 맞음). 이름 진단 코드는 제거(RaycastWithHit 오류 로그 방지), 200회마다 숨김 수 로그는 유지. 미확인: Play 결과, 오목 MeshCollider(지형) 뒤쪽은 한쪽만 맞아 표시될 수 있음.
+- 가림용 충돌체(2026-11-08, 사용자 "아직 보일때가 있어" → "가림용 충돌체 추가"): 물리 판정은 충돌체 기준이라 `Tree_Birch`(줄기 Capsule 반지름 0.5만 있음)의 잎 뒤 대상은 가려지지 않음. 조치: 직접 만든 프리팹 `HealingForest/Environment/CR_PinOccluder.prefab`(레이어 1 TransparentFX, SphereCollider 반지름 1, 렌더러 없음 — 사용처 없던 레이어를 가림 전용으로 지정; 에디터 도구로 레이어 지정 불가해 프리팹 파일에 레이어를 담음). `gameframework.set_layer_collision`으로 TransparentFX와 0·1·2·4·5·6·7 레이어 충돌을 모두 끔(캐릭터 이동·충돌 이벤트 영향 없음). 캠프 `Tree_Birch` 8개·`Tree_Birch(Clone)` 2개 아래 로컬 (0,3.6,0), 배율 1.6으로 배치, Scene 저장. Lua `place.pinLayers`={"Default","TransparentFX"}. 미확인: 잎 크기와 구 크기 일치, 카메라 충돌 회피가 TransparentFX를 장애물로 보는지, 섬 바깥 나무(`Tree_01`, Entity 아님)는 미적용.
+- 반경 표시로 교체(2026-11-08, 사용자 "raycasting을 없애고, 플레이어 반경으로 아이콘을 표시하도록 바꿔줘"; 앞서 렌더링 기반 판별 문의 — `Renderer.isVisible`/`rendererVisible`은 문서상 카메라 시야·그림자·Scene 카메라 기준이라 가림 판정 불가로 답함): `place.pinVisible`이 로컬 캐릭터와 대상의 수평 거리 `place.pinRadius`(10m) 이내일 때만 핀 표시. 카메라 Linecast 가림 판정·진단 로그 제거. 가림용 충돌체 되돌림: `CR_PinOccluder` 인스턴스 10개 삭제, 프리팹·meta 삭제, Addressables `GF_User_Config.asset`에 자동 등록된 해당 항목 제거, TransparentFX 레이어 충돌표 원래대로(무시 쌍 0-5·4-5·5-6·5-7만 남음), Scene 저장. 미확인: Play에서 10m가 적당한지.
+- 핀 높이(2026-11-08, 사용자 "오브젝트와 위에 뜨는 아이콘 간의 거리를 줄여줘"): 핀을 대상 기준 높이 2.2m → 1.5m(`place.pinHeight`, 미설정 시 1.5)로 낮춤. 미확인: Play에서 키 큰 소품(화로·메뉴판)에 아이콘이 겹치는지.
+- 핀 크기(2026-11-08, 사용자 "오브젝트 아이콘 크기를 좀 줄여줘"): 핀 아이콘 64×64 → 48×48(`place.pinSize`, 미설정 시 48). 미확인: Play.
+
+### USE-089 수정 — 핀을 그림만으로, 거리와 관계없이 화면 전체에 (2026-11-08)
+
+- 상태 / 일자: **Lua·텍스처 적용, Expose 값 연결은 동기화 미확인, Play·화면 미확인** / 2026-11-08 / 사용자 요청: "텍스트는 제거하고 모두 그림으로 대체해줘. 그리고 가까이 갔을 때 보이는게 아니라 화면 전체를 대상으로 상호작용할 수 있는 대상에 대해 UI를 띄워줘".
+- 변경: 이름판(`CR_Cell` 복제)과 글(`CR_Hint` 복제)을 없애고 아이콘(64×64)만 남김. 가장 가까운 대상 강조(크기·노란 판)와 화면 위쪽(y>250) 숨김 규칙 삭제 → 거리와 화면 위치에 관계없이 화면에 들어온 모든 대상에 같은 크기로 표시. 재료 보관함·메뉴판은 새 아틀라스의 그림 사용.
+- 새 에셋(직접 제작, 제공 실적 아님): `UI/Icons/cr_pin_atlas.png`(4×2×256 px, 1 재료 보관함 나무 상자, 2 메뉴 칠판), 생성 스크립트 `Editor/Tools/make_pin_atlas.ps1`(`make_icon_atlas.ps1`과 같은 그림체·칸 배치). 가져오기 설정은 `cr_icon_atlas.png.meta` 복사.
+- Lua: `this.PinAtlas=__EX_VARIABLE__.asset.texture2D()`를 Expose 목록 맨 끝(IconAtlas 다음)에 추가(기존 순서 유지, 문서 근거: RawImage.texture 예제의 `asset.texture2D()`). `place.pinIcon`을 {칸, 핀 아틀라스 여부}로 바꾸고, 아틀라스가 없으면 그 대상은 핀을 만들지 않음.
+- 미확인: Lua 저장 뒤 `CR_CRGameplayClient`(KawaiiIsland_v3)에 `PinAtlas` 키가 정해진 재시도(약 3.5초) 안에 나타나지 않아 값을 연결하지 못함 — Unity 창으로 돌아가 스크립트가 다시 가져와진 뒤 `PinAtlas`에 `cr_pin_atlas.png`를 연결해야 보관함·메뉴판 핀이 보인다. `lua.check_syntax` 실행 안 됨. Play 화면에서 핀이 많을 때 혼잡·HUD와 겹침.
+
+### USE-089 수정 2 — 식탁·빈 상자 아이콘 추가, HUD를 핀 위에 (2026-11-08)
+
+- 상태 / 일자: **Lua·텍스처·Scene 적용, Scene 저장, PinAtlas 값 연결은 동기화 미확인, Play·화면 미확인** / 2026-11-08 / 사용자 요청: "현재 그림이 없는 대상은 새로 만들어줘. 그리고 HUD에 띄워져 있는 UI가 최상단에 보이게 해줘. 상호작용 아이콘이 더 먼저 보이면 안돼".
+- 그림: `cr_pin_atlas.png`에 3 손님 식탁(둥근 탁자·의자), 4 재료 상자(손잡이 바구니) 추가(`make_pin_atlas.ps1` 갱신, 직접 제작). 식탁은 배치된(`metadata.layout`에 있는) 것만, 재료 상자는 비어 있을 때만 핀 표시(채워지면 기존 재료 배지).
+- HUD 최상단: Lua API에 형제 순서 변경 함수가 없어(`GameEntity` 메서드 목록 확인), 핀과 상자 배지를 AnchoredCanvas의 첫 자식이자 화면 전체 크기인 재미스미스 제공 `JoyStickUI` 아래에 붙인다(`place.pinLayer`). 그 뒤에 오는 HUD(`CR_Hud`·`CR_OrderList`·`CR_ActionNotice`·`CR_Edit`·메인 메뉴·작업 패널)가 핀 위에 그려지고, MainCanvas(정렬 1000: 점프·대시·메뉴 버튼)는 원래부터 위.
+- 입력: 핀·배지 원본 `CR_OrderBadge1` RawImage의 Raycast Target을 꺼서(Scene 값) 복제본이 조이스틱·화면 터치를 가로채지 않게 함. 주문 배지·보관함·메뉴 카드의 탭은 Lua가 좌표로 판정하므로 영향 없음(코드 확인, 실행 미확인).
+- 시도 후 되돌림: Scene에 빈 레이어 `CR_PinLayer`를 MCP `create_entity`(ui)로 만들었으나 RectTransform 없이 생성되며 도구가 실패해 바로 삭제했다.
+- 미확인: `PinAtlas` Expose 키가 여전히 Inspector에 동기화되지 않아 보관함·메뉴판·식탁·상자 핀은 연결 전까지 안 보임. 조이스틱이 꺼지는 상황(PC 빌드 등)에서 핀도 함께 사라지는지, 핀이 조이스틱 손잡이 위에 그려지는 모습, Play 화면.
+
+### USE-089 수정 3 — 핀 아틀라스 연결 방식 변경 (2026-11-08)
+
+- 상태 / 일자: **Scene·Lua 적용, Scene 저장, Play 미확인** / 2026-11-08 / 사용자 요청: "연결해줘".
+- 변경: Expose `PinAtlas`가 Inspector에 끝내 동기화되지 않아 선언을 지우고, AnchoredCanvas에 기존 아틀라스 보관용 RawImage(`CR_OrderBadge1(Clone)`)를 MCP로 복제한 `CR_OrderBadge1(Clone)(Clone)`에 `cr_pin_atlas.png`를 연결(색 알파 0, Raycast Target 끔). `CRGameplayClient.OnStart`가 이 이름으로 찾아 텍스처만 `fx.pinTexture`에 담고 숨긴다. 로그 `[CR_PIN] pinAtlas=true/false`로 연결 확인 가능. 이름 변경 도구가 없어 복제본 이름을 그대로 쓴다(Scene에서 이름을 바꾸면 Lua 문자열도 같이 바꿔야 함).
+- 검증: 텍스처·색·Raycast read-back 일치, `scene.save` `saved: true`. Play 미실행이라 로그·화면 미확인.
+
+### USE-088 수정 — 고양이 대시 아이콘을 플레이어 캐릭터 모습으로 다시 그림 (2026-11-08)
+
+- 상태 / 일자: **텍스처 교체, Unity 가져오기·화면 미확인(작업 시 Play 중)** / 2026-11-08 / 사용자 요청: "고양이 대쉬 그림은 얘를 참고해서 다시 그려줘"(참고: 게임 속 플레이어 고양이 캐릭터 캡처).
+- 변경: `UI/Icons/cr_icon_cat_dash.png`를 같은 파일(같은 GUID)로 덮어씀 — 흰 실루엣 대신 캐릭터처럼 큰 둥근 머리의 황갈색 고양이, 짙은 갈색 귀 안쪽, 검은 눈과 하이라이트, 분홍 볼, 왼쪽으로 달리는 자세와 흰 속도선. 아이콘 아틀라스와 같은 그림체(굵은 흰 테두리·짙은 선). 생성 스크립트 `Editor/Tools/make_cat_dash_icon.ps1`(직접 제작, 제공 실적 아님). `Btn_Action_Dash/Icon` RawImage 연결은 그대로.
+- 미확인: Play 종료 뒤 Unity가 새 그림을 다시 가져오는지, 대시 버튼(70→80 칸) 안에서의 크기·대비.
+- 재수정(같은 날): 사용자 요청 "UI_Icon_DashAttack가 기반으로 만들어져야 하긴 해. 다만 보여준 캐릭터는 실루엣을 참고하기 위함이야". 색칠 그림을 버리고 **재미스미스 제공 `UI_Icon_DashAttack` 스타일**로 다시 그림 — 밝은 흰색(240) 한 덩어리 실루엣, 눈·코·앞발·뒷다리 경계는 투명으로 뚫고, 뒤쪽에 반투명 흰 속도선 3줄. 실루엣만 캐릭터를 따름(큰 둥근 머리, 작은 귀, 통통한 몸, 앞으로 뻗은 앞발, 뒤로 찬 뒷다리, 꼬리). `make_cat_dash_icon.ps1`도 이 방식으로 다시 씀. 작업 시 Play 중이라 Unity 가져오기·화면 미확인.
+- 재수정 2(같은 날): 사용자 요청 "고양이가 두팔 두다리 벌려서 앞으로 점프하는 느낌으로". 같은 `UI_Icon_DashAttack` 스타일(흰 한 덩어리·투명 컷아웃·반투명 속도선)로 자세만 바꿈 — 큰 둥근 머리를 앞에 두고 앞다리 둘은 앞쪽 위·아래로, 뒷다리 둘은 뒤쪽 위·아래로 쭉 벌린 도약 자세, 꼬리는 위로. 속도선은 다리와 겹치지 않게 위·가운데·아래 뒤쪽으로 옮김. 화면 반영 미확인.
+- 재수정 3(같은 날): 사용자 요청 "이런 포즈로 다시 만들어줘"(달려들듯 도약하는 고양이 실루엣 참고 그림, 그림 자체는 쓰지 않음). 같은 `UI_Icon_DashAttack` 스타일로 자세를 바꿈 — 어깨로 솟는 긴 몸, 턱 밑으로 앞으로 뻗은 앞발 둘, 아래 뒤로 쭉 편 뒷다리 둘, 뒤로 휘어 뻗은 긴 꼬리, 뾰족한 두 귀. 오른쪽을 보도록 그린 뒤 좌우를 뒤집어 기본 대시 아이콘처럼 왼쪽으로 달리게 하고 속도선은 오른쪽 뒤에 둠. 눈과 앞발·뒷다리 경계는 투명 컷아웃. 화면 반영 미확인.
+- 재수정 4(같은 날): 사용자 요청 "고양이 몸은 모두 흰색으로 채워주고 몸체와 얼굴을 이것처럼 바꿔줘"(이전 둥근 머리 버전 캡처 참고). 도약 자세(앞발 앞으로, 뒷다리 뒤로, 긴 꼬리)는 유지하고, 머리·몸을 캐릭터형으로 — 큰 둥근 머리와 작은 귀, 앞을 보는 얼굴(하이라이트 있는 두 눈·작은 코만 투명 컷아웃), 통통한 몸. 몸·다리의 경계선 컷아웃은 없애 몸 전체를 흰색으로 채움. 왼쪽으로 직접 그려 좌우 뒤집기는 없앰. 화면 반영 미확인.
+
+### 수정 기록 — 가려진 땅에 외곽선이 그려지던 문제 (2026-11-08)
+
+- 상태 / 일자: **프리팹 수정, Play·화면 미확인** / 2026-11-08 / 사용자 보고: "땅 부분이 다른 객체에 가려졌을때만 아웃라인이 그려져".
+- 원인: 외부 에셋 KawaiiLand의 지형 타일 프리팹 19종(`Prefabs/Tiles/` Tile_Grass_plane·Tile_Grass_cube·Cliff_Edge_1~4·Cliff_Corner_outside·Cliff_corner_inside·Farmland_01~06·Tile_road·Tile_road_curse·Tile_road_end·Tile_crossroads_3·4)이 Unity 레이어 6을 쓰는데, 이 프로젝트에서 6은 재미스미스 시스템 레이어 **Own**(내 캐릭터, `Project.VLayer.asset`, 읽기 전용)이다. 내 캐릭터가 가려질 때 윤곽을 보여 주는 표시가 땅에도 적용됐다. 땅 재질·셰이더(외곽선 0)·LineRenderer·기즈모는 원인이 아님을 확인.
+- 조치: 19개 프리팹의 `m_Layer` 6 → 0(Default). 씬(KawaiiIsland_v3·CampIsland)에는 레이어 재정의나 레이어 6 직접 객체가 없어 프리팹 수정으로 모든 타일에 반영. 레이어 충돌표상 Default는 Own·Other와 충돌하므로 캐릭터가 땅에 서는 것은 그대로(설정 확인, 실행 미확인). Lua는 레이어를 쓰지 않음.
+- 미확인: 재미스미스의 가려짐 윤곽 기능이 Own 레이어 기준이라는 점은 문서가 아닌 레이어 이름과 증상으로 추정. Play에서 외곽선이 사라졌는지, 땅 위 이동·충돌이 그대로인지.
+
+### USE-090 — 가장 가까운 상호작용 대상에 플레이어와 같은 툰 외곽선 (시험: 생선 화구) (2026-11-08)
+
+- 상태 / 일자: **Scene·Lua·재질 적용, Scene 저장, Play·화면 미확인** / 2026-11-08 / 사용자 요청: "상호작용 대상이 가까이 있을 때, 아웃라인 효과가 내 캐릭터의 아웃라인 효과처럼 보여졌으면 좋겠어" → 방식 선택 "툰 외곽선".
+- 확인한 사실: 플레이어 고양이(`Characters/Player/SuriyunCat`, Suriyun Pspsps `M_Chibi_Cat_*`)는 Unity Toon Shader(`com.unity.toonshader` 0.12.0-preview, `UnityToon.shader`) 재질로 외곽선 두께 2·흰색(광원·기본색과 섞임)을 쓴다. 재미스미스 "Own" 레이어 가림 윤곽은 Lua에서 레이어가 읽기 전용(`GameEntity.layer`)이라 대상별로 켤 수 없어 쓰지 않음. 문서에 외곽선 API 없음.
+- 출처·종류: 외부 패키지 Unity Toon Shader(재미스미스 제공 실적 아님). 직접 만든 재질 `HealingForest/Materials/CR_Outline_WinterTheme.mat`(Winter_Theme 아틀라스 텍스처), `CR_Outline_KitchenMetal.mat`(Cooking Kitchen Restaurant 금속 텍스처) — `M_Chibi_Cat_00.mat` 복사, 기본 텍스처만 교체, 노멀맵 제거, 1차 그림자색 회색으로, 외곽선 두께 0.
+- 적용 위치: `CR_Camp/CR_StationGrill`의 Stove(→ WinterTheme), Pan_2_A·CookingPot_1_A·Pan_1Cover_A(→ KitchenMetal)의 첫 재질 슬롯. 그루터기·모래 원판은 그대로. `CRGameplayClient` — `place.outlineSet`(시설 그룹 아래 Renderer 중 공유 재질 이름이 `CR_Outline_`인 것의 개별 재질 인스턴스 수집, `[CR_OUTLINE] <키> materials=N` 로그), `place.outlineDraw`(가장 가까운 대상만 `_Outline_Width`=2, 이전 대상 0; 패널·메인 메뉴 중에는 끔). 재질 API는 기존 랜턴 코드와 같은 `Renderer.material`·`Material:SetFloat` 경로, `Renderer.sharedMaterial`은 문서 확인.
+- 다음 단계: 아래 확장 적용으로 진행함.
+- 확장 적용(2026-11-08, 사용자 "확인 후 나머지 적용"): 사용자 Play에서 `[CR_OUTLINE] Depot materials=0`(전환 전이라 정상) 확인, Lua 오류 없음(같은 Play의 NullReferenceException은 엔진 `ClientPhysicsEventRequestHandler.OnCollisionEnter`에서 발생, 외곽선 코드와 무관). 재질 8개를 같은 방식으로 추가 — `CR_Outline_TableDining`·`CrateWood`(원본 기본색 틴트 반영)·`BarrelOak`·`BoardDisplay`(틴트 0.9)·`Stump`·`KayKitRestaurant`·`GrassBroadLeaf`·`RockFlatMoss`; 원본 재질의 `_BaseMap` 텍스처 사용, 1차 그림자색 = 틴트 × (0.82, 0.8, 0.86). 연결: 손질대 Table_Dining·Crate_Wood(Clone)×3, 수프 솥 Stove(WinterTheme)·stew_pot, 찻주전자 Stove(WinterTheme), 보관함 Barrel_Oak, 메뉴판 Board_Display(첫 슬롯만, 화면 슬롯 유지), 식탁 8개의 Stump, 허브 Grass_BroadLeaf_S×3, 조개 Rock_Flat_Moss×3. Lua: `place.outlineSet`이 그룹이 없는 대상은 `place.outlineFind`로 루트를 찾음 — 식탁은 `worlds.Table`/`CR_TableN` 그룹 전체, 메뉴판·채집 지점은 기존 `rimFx`와 같은 이름·반경 탐색. Asset 가져오기는 기존 `HaonCharacterSetup` 요청 파일 `refresh` 동작으로 수행. 제외: 재료 상자(현재 규칙 `boxes={}`로 비활성), 작살 낚시 지점(대상 모델 없음), 배치 미리보기 그루터기. Lua 문법 검사는 "Unable to validate"로 실행 안 됨.
+- 수정(2026-11-08, 사용자 "이상한 빛이 나는데요?" — 찻주전자 근처 큰 흰 번짐): Play 로그상 모든 대상이 `materials=0`이라 외곽선은 켜진 적이 없었고, 번짐은 툰 재질 자체 원인. UTS `_Is_Filter_LightColor`가 0이면 추가 광원(점광원) 색을 상한 없이 더함(`UniversalToonBodyDoubleShadeWithFeather.hlsl` 확인) → 가까운 불빛에서 흰색 초과·블룸으로 추정. 재질 10개 모두 `_Is_Filter_LightColor` 1(셰이더 기본값), `_RimLight` 0. `materials=0` 원인: 문서의 Material 속성에 `name`이 없음 → 식별을 `Material:IsKeywordEnabled("_IS_OUTLINE_CLIPPING_NO")`(문서 확인 메서드, UTS 외곽선 패스 키워드)로 변경. `rimFx.add`는 툰 재질이면 `_RimColor`/`_RimPower`를 건드리지 않음(오류 로그 제거). 미확인: 번짐이 사라졌는지, 키워드 판정이 런타임에서 true인지.
+- 수정 2(2026-11-08, 사용자 "번짐 아직도 있어"): 위 수정 뒤 Play에서 외곽선 판정은 동작(`Kettle materials=1`, `Prep=4`, `Soup=2`, `Table2=1`)했으나 번짐 유지. 외곽선이 꺼져 있던 첫 Play에도 번짐이 있었으므로 외곽선 원인 아님. 원인: `HealingForest/Environment/Props/Stove/Stove.fbx`의 가져오기 설정이 접선 없음(`tangentImportMode: 2`)이고, UTS는 노멀맵이 없어도 접선 행렬로 법선을 계산 → 접선 0에서 NaN 화소 → 블룸이 번짐으로 퍼짐(추정, 화로 3곳 모두 해당). 다른 전환 모델(오크통·식탁·나무상자·그루터기·stew_pot·풀·바위·메뉴판·주방 도구)은 모두 MikkTSpace 계산(3). 조치: `Stove.fbx.meta`만 `tangentImportMode` 3으로 바꾸고 다시 가져옴(Lit 재질의 다른 Stove 사용처에는 영향 없음). 미확인: Play에서 번짐 소멸.
+- 수정 3(2026-11-08, 사용자 "툰 아웃라인은 제대로 노출되지 않아"): UTS 외곽선은 `_Outline_Width × 0.001`만큼 오브젝트 공간 법선 방향으로 밀어냄(`UniversalToonOutline.hlsl`) → 미터 단위 소품에 두께 2는 약 2mm로 거의 보이지 않음. 또 `_Is_BlendBaseColor` 1이라 외곽선 색이 기본 텍스처 색과 섞여 소품과 구분되지 않음. 조치: Lua `outlineWalk`가 대상 아래 WorldObject를 따라가며 툰 재질과 `lossyScale`(문서 확인)을 모아, 두께를 `place.outlineWorld`(0.035m) ÷ (0.001 × 배율)로 개별 지정. 로그에 첫 재질의 두께 표시. 재질 10개 `_Is_BlendBaseColor` 0(흰 `_Outline_Color` × 주광원색). 미확인: 실제 두께가 적당한지, 각진 모델(분리된 법선)에서 모서리 틈이 보이는지.
+- 수정 4(2026-11-08, 사용자 "메인화면에서 버튼 클릭이 안돼"): 수정 3의 `local function outlineWalk`로 `CRGameplayClient.lua` 메인 청크 지역 변수가 Lua 한도 200을 넘어 스크립트가 로드되지 않음(콘솔 `:2548: too many local variables (limit is 200)`) → 메인 메뉴 등 클라이언트 UI 전체 무반응. `place.outlineWalk`(테이블 필드)로 바꿔 지역 변수 수를 수정 3 이전과 같게 되돌림. 이 파일에는 새 최상위 `local`을 추가하지 않는다. 미확인: Play에서 로드 정상 여부.
+- 수정 5(2026-11-08, 사용자 "아웃라인을 노멀로 계산하는게 아니라 외곽선에 대해서만 지정할 수 있어?" → 1안 "바꿔줘"): 재질 10개의 외곽선 방식을 UTS 법선 방식(`_OUTLINE_NML`)에서 위치 확대 방식(`_OUTLINE_POS`, `_OUTLINE` 1)으로 변경 — 정점을 모델 중심에서 바깥으로 밀어 각진 모델의 모서리 틈 없이 바깥 윤곽만 따름. 셰이더가 이 방식에서 두께를 2배로 하므로 `place.outlineWorld` 0.0175(화면상 약 3.5cm 유지). 화면 기준 실루엣(렌더러 확장 C#)은 프로젝트 지침상 미채택. 미확인: 기준점이 바닥인 모델의 위·아래 두께 차, 오목한 부분 표현.
+- 수정 6(2026-11-08, 사용자 "아웃라인을 더 두껍게 해줘"): `place.outlineWorld` 0.0175 → 0.035(위치 확대 방식 2배 포함 화면상 약 7cm).
+- 수정 7(2026-11-08, 사용자 "상호작용 대상의 아웃라인을 캐릭터한테 적용된 아웃라인과 동일하게" → 색 "흰색으로"): 재질 10개를 플레이어 고양이(`M_Chibi_Cat_00`) 외곽선 설정과 같게 — 법선 방식(`_OUTLINE_NML`, `_OUTLINE` 0), `_Is_BlendBaseColor` 1(흰 `_Outline_Color`에 기본색 혼합). 법선 방식은 두께를 2배로 하지 않으므로 `place.outlineWorld` 0.035 = 약 3.5cm. 두께는 소품 배율이 달라 고양이의 값 2를 그대로 쓰지 않고 Lua 계산 유지. 미확인: 각진 모델 모서리 틈 재발, 고양이와 같은 두께로 보이는지, 혼합으로 소품마다 테두리 색이 달라 보이는 정도.
+- 수정 8(2026-11-08, 사용자 "상호작용 아웃라인은 하얀색으로 바꿔줘"): 재질 10개 `_Is_BlendBaseColor` 0 — 기본색 혼합 없이 흰 `_Outline_Color` × 주광원색. 미확인: Play 화면.
+- 수정 9(2026-11-08, 사용자 "픽셀 쉐이더를 기준으로 그리게 해서 평면 형식으로" → 2안 "화면 픽셀 두께가 일정한 외곽선 셰이더"): Unity Toon Shader 재질을 걷어내고 원래 재질로 되돌린 뒤 외곽선 패스만 추가. 직접 만든 셰이더 3개 `HealingForest/Materials/CR_Outlined_ZammySmithLit`·`CR_Outlined_ZammySmithSimpleLit`·`CR_Outlined_URPLit` — 원본(`ZammySmith/Lit`·`ZammySmith/SimpleLit`(재미스미스 제공 패키지 `com.v.gameframework.resources`), URP `Lit`)의 Properties를 그대로 복사하고 FORWARDLIT·SHADOWCASTER·DEPTHONLY·DEPTHNORMALS·META 패스를 `UsePass`로 재사용, 외곽선 패스(`SRPDefaultUnlit`, Cull Front, 법선을 화면에 투영해 `_OutlinePixels` 픽셀만큼 밀어냄, 0이면 정점을 화면 밖으로 보내 그리지 않음, 단색 `_OutlineColor` 흰색) 추가. 재질 10개 `CR_OL_*`는 원본 재질 복사본(셰이더만 교체, `CR_SCREEN_OUTLINE` 키워드·`_OutlinePixels` 0 추가)으로 같은 26개 렌더러 첫 슬롯에 연결. 재질 슬롯 추가는 에디터 도구가 배열 크기 변경을 지원하지 않아 대신 셰이더 결합 방식 사용. Lua: `place.outlineWalk`가 `CR_SCREEN_OUTLINE` 키워드로 재질을 찾고 `place.outlineDraw`가 `_OutlinePixels`를 `place.outlinePixels`(3)/0으로 전환; `rimFx`는 이 재질을 건너뜀(금색 테두리와 중복 방지). 이전 UTS 재질 `CR_Outline_*` 10개와 Addressables 자동 등록 항목 10개 삭제. 직접 만든 셰이더 사용 — Unity 기본 셰이더 기능만 쓰지만 재미스미스 실행·빌드 호환 미확인. 미확인: Play 화면, 각진 모델 모서리 틈, SRP Batcher 비호환에 따른 그리기 비용(외곽선 속성이 UnityPerMaterial 밖).
+- 수정 10(2026-11-08, 사용자 "처음 다가가면 아웃라인이 바로 안 뜨고, 멀어졌다가 다시 다가가면 그때부터 생겨"): 첫 접근 때 `Renderer.material`로 개별 재질 인스턴스가 만들어지는 같은 프레임에 넣은 `_OutlinePixels`가 유지되지 않은 것으로 추정(문서: getter가 인스턴스 초기화를 일으킬 수 있음). `place.outlineDraw`가 같은 대상이 가까이 있는 동안 매 render(0.2초)마다 두께를 다시 넣도록 변경. 미확인: Play.
+- 미확인: 재미스미스 실행 환경에서 Unity Toon Shader의 외곽선 패스가 실제로 그려지는지(빌드·출시 포함), 재질 교체 뒤 화구·냄비의 색감 변화, 외곽선 두께 2가 시설 크기에 맞는지, `material.name` 접근이 가능한지(실패 시 해당 시설은 외곽선 없음, pcall로 보호).
+
+### USE-091 — 지도 장식 충돌체를 WorldObject로 등록해 물리 이벤트 NullReferenceException 제거 (2026-11-08)
+
+- 상태 / 일자: **프리팹 적용, Unity 재가져오기·에디터 확인, Play 미확인** / 2026-11-08 / 사용자 요청: 콘솔 `NullReferenceException ... ClientPhysicsEventRequestHandler.TrySend ... OnCollisionExit` "원인 수정해줘".
+- 원인(source/editor 확인): 재미스미스 Client 물리 이벤트 처리기가 충돌 상대 Collider의 VObject(Entity)를 찾아 이벤트를 보내는데, 상대가 Entity가 아니면 `UCollisionWrap: Collider lookup GameObject '<이름>' has no VObject` 오류 뒤 `TrySend`에서 NullReferenceException. 섬 지도(`KawaiiIsland_v3/Hill`)의 KawaiiLand 장식 프리팹 중 바닥 타일(Tile_*, Cliff_*, Farmland_*)은 이전 작업(f05d32b7)에서 `WorldGameObjectVo`가 붙어 있었지만, 울타리·나무·바위·덤불 등 25종(장면 인스턴스 약 430개)은 Collider만 있고 Entity 컴포넌트가 없었음.
+- 조치: 타일과 같은 `WorldGameObjectVo` 블록(`_uiType` 1, `_parent` 없음, `_networkMode` 0)을 각 프리팹의 Collider가 붙은 GameObject에 추가 — WoodFence, Tree_01/02, Rock_01~04, Bush_01/02, TreeStump, Branch_01/02, TreeHollow_01/02, Bridge, Box, FruitTree 7종(Apple·Avocado·Mango·Orange_juice·Peach·Pear·Pomegranate), FlowerBush_pink/yellow. 도구: `HealingForest/Editor/Tools/add_worldobject_vo.sh`(프리팹 YAML에 컴포넌트 참조와 MonoBehaviour 블록 추가). 에디터 MCP로 Prefab 원본 컴포넌트 추가가 지원되지 않아 파일 편집 후 재가져오기. 확인: `gameframework.find_entity`에서 `Hill/Guest1_Fence_E`가 `sg.WorldObject`로 조회됨.
+- 출처·종류: 재미스미스 제공 Entity 컴포넌트(`WorldGameObjectVo`)를 외부 에셋(KawaiiLand)에 적용. 외부 에셋 자체는 재미스미스 제공 실적 아님.
+- 미확인: Play에서 해당 오류가 사라졌는지, 수백 개 Entity 추가에 따른 실행·네트워크 부담(`_networkMode` 0 = 타일과 동일 설정), 다른 장면이 같은 프리팹을 쓰는 경우의 영향.
+- 재확인(2026-11-08, 사용자 "아직도 에러 로그가 있어"): 적용 뒤 Play 로그에 `UCollisionWrap ... has no VObject`는 0건 → 충돌 상대는 모두 Entity로 인식됨. 그러나 `ClientPhysicsEventRequestHandler.TrySend` NullReferenceException은 남음(OnCollisionEnter 28·Exit 29건). 이미 Entity였던 바닥 타일 충돌에서도 이전부터 나던 오류이므로 "Entity 없음"이 이 NRE의 원인은 아님. 스택에 null 대상이 드러나지 않고 엔진 내부 코드라 프로젝트 데이터로 더 좁히지 못함 — 재미스미스 측 문의 대상(재현: 단일 플레이 시작 후 캐릭터가 지형·울타리에 닿거나 떨어질 때). `_networkMode` 0은 Inspector에서 `Networked`.
+- 원인 추가 확인·조치(2026-11-08, 사용자 "이거 원인 모르겠어?" → "Independent로 바꿔줘"): Play 중 컴포넌트 조회 결과 오류를 내는 `ClientPhysicsEventRequestHandler`는 로컬 캐릭터(Client 사본)에 있고 캐릭터는 `Mirage.NetworkIdentity`·`VoNetHub`를 가짐. 장면 최상위 Entity `CR_Camp`도 `NetworkIdentity`·`VoNetHub`를 갖지만, `KawaiiIsland_v3/Hill` 아래 지도 Entity(타일·울타리·나무)는 둘 다 없고 부모도 Entity가 아님 → 캐릭터가 충돌 이벤트를 서버로 보낼 때 상대의 네트워크 허브가 없어 NRE로 추정(엔진 내부는 미확인). 조치: KawaiiLand 프리팹 44개(타일 19·장식 25)의 `WorldGameObjectVo._networkMode`를 0(Networked) → 1(Independent). 장면 인스턴스 재정의 없음 확인. 재가져오기는 Play 종료 후 실행되도록 요청. 미확인: Independent 상대에 대해 엔진이 충돌 이벤트 전송을 건너뛰는지(오류 소멸), Independent가 충돌·이동에 주는 영향.
+- 결과·되돌림(2026-11-08, 사용자 "그냥 걸어다녀도 에러가 나와"): 재가져오기 후 장면 인스턴스가 `Independent`로 조회됨을 확인했으나 같은 NRE가 걸을 때 계속 발생 → "상대 네트워크 허브 없음" 가설로는 해결 안 됨. 44개 프리팹을 `_networkMode` 0(Networked)으로 되돌림. 남은 판단: 원인은 재미스미스 엔진 내부(`ClientPhysicsEventRequestHandler.TrySend`)로, 프로젝트 데이터로 확인 가능한 범위를 넘음 — 재미스미스 문의 대상. 같은 Play에서 발견한 Lua 오류(`CRGameplayClient.lua:1240` 외곽선 로그의 `string.format`에 사라진 `width` 값 사용, 수정 9에서 남은 것)는 로그 문구에서 두께 표기를 빼 수정.
+
+### USE-092 — 책 버튼 + 3탭 창(가이드·인벤토리·평판/레시피) (2026-11-09)
+
+- 플레이 아이디어: 편집 버튼 옆 책 버튼 하나로 하루 흐름 안내, 지금 가진 재료, 식당 평판(별)과 레시피 해금 정보를 한 창에서 확인한다.
+- 제공 원본·재사용: 기존 HUD 템플릿 UI(`CR_Cell` 판, `CR_OrderBadge1` 아이콘 아틀라스, `CR_Hint` 텍스트)를 런타임 복제해 창을 구성(Inventory·메뉴판 창과 같은 방식). 버튼은 재미스미스 UI 컨트롤 `button`(create_ui_control)에 RawImage를 붙여 사용.
+- 직접 구현: `CRGameplayClient.lua`의 `place.book*`·`this.OpenBook`(탭·주제 선택, 렌더, 포인터), 책 아이콘 `UI/Cozy/Fit_CR_Book.png`와 별 `Fit_CR_Star.png`(직접 그린 PNG, 외부 에셋 아님). 평판 점수 = 누적 매출 + 단골 호감도 × 15, 별 기준 0·150·400·800·1400점(프로젝트 결정, 기획서에 별 개념 없음).
+- 적용 위치: Scene `CR_Book`(우상단, CR_Edit 오른쪽), `CR_BookStar`(별 원본). 가이드용 `CR_GuideShot1..6`은 아직 없음(없으면 글만 표시).
+- 검증: Scene 저장 확인, Play에서 `CRCAMP_UI READY`와 Lua 오류 없음 확인. `lua.check_syntax`는 다른 파일도 실패해 확인 못함. 책 버튼 클릭·탭 전환·화면 표시는 **실행 미검증**.
+- 알려진 차이: 서버는 레시피를 일차(`unlockDay`)로만 연다. 창의 "별 N개"는 표시용이다.
+- USE-092 갱신(2026-11-09, 사용자 참고 이미지 "cozy gui를 사용해서"): 책 창을 Cozy GUI Pack(`ImportAssets/Cozy GUI Pack`)의 `InventoryModal`(패널 9분할), `InventoryTabs/Short2·Short3`(탭), `ItemSlots/ItemSlot1`·`ItemSlotSelected1`(슬롯), `Buttons/Round/RoundButton1_red`(닫기, X는 직접 그림)로 재구성. 조합 PNG `Fit_CR_BookPanel.png`·`Fit_CR_BookKit.png`(UI/Cozy), Scene 소스 `CR_BookPanel`·`CR_BookKit`. 검증: Play 로그 `[CR_BOOK] ready stars=5 shots=0`(복제 조각 생성 성공)과 기존 NullReferenceException 외 새 오류 없음. 화면 모양·탭 전환·닫기 버튼은 실행 미검증.
+- USE-092 재갱신(2026-11-09, 사용자 "직접 만든 UI 말고 Cozy GUI 사용"): 직접 그린 책 아이콘·별 PNG(`Fit_CR_Star.png`, `CR_BookStar`)를 폐기하고 Cozy GUI Pack만 사용. 책 버튼 `Fit_CR_Book.png` = `Buttons/Round/RoundButton1_cream` + `Icons/IconsDefault/128px` 58번(책). 키트 `Fit_CR_BookKit.png` = `InventoryTabs/Short2·Short3`, `ItemSlots/ItemSlot1`·`ItemSlotSelected1`, `Labels/Label1`, `TabsTransparentContainer`, `CozySeparator`(회전), `inventoryPlayerSection`, 아이콘 25(닫기 X)·51(압정)·41(LVL 배지)·58(책)·54(물약병)·8(별). 패널 `Fit_CR_BookPanel.png` = `Inventory/InventoryModal` 9분할. 글자는 `CR_Hint` 복제본(`CR_Hint(Clone)`: 가운데 정렬·자동 크기 끔·22pt)으로 통일. 실행 화면 미검증.
+
+### USE-093 — 날짜·해야 할 일 HUD (Cozy GUI) (2026-11-09)
+
+- 플레이 아이디어: 화면 좌상단 텍스트 HUD(일차·소지금·가방 수량)를 없애고, 날짜(일차·낮/밤 단계)와 지금 해야 할 일 3가지를 체크박스 카드로 보여 준다. 낮은 재료 모으기→보관함 넣기→메뉴 정하기, 밤은 주문 확인→서빙→마감, 정산은 확인→배치→다음 날.
+- 제공 원본: Cozy GUI Pack 리본(`Labels/Label1`)·달력 아이콘(`Icons/IconsDefault` 28)·체크박스(`Checkboxes/Checkbox_checked·unchecked`)·카드 틀(`Inventory/InventoryModal` 9분할)을 `Fit_CR_BookKit.png`에 합침. 글자는 `CR_Hint(Clone)`(가운데)·`CR_Hint(Clone)(Clone)`(왼쪽 정렬) 복제본.
+- 직접 구현: `CRGameplayClient.lua`의 `place.hud*`(복제 생성, 할 일 판정, 그리기). 서버 변경 없음, 상태(`metadata.day/period/bin/registered/issued/served`, 가방)만 읽는다. 기존 `CR_Hud`는 숨김, `CR_OrderList`는 카드 아래(-250)로 이동.
+- 검증: 코드 반영·Scene 저장까지. Play 화면, 할 일 완료 판정 정확도는 실행 미검증. 소지금·가방 수량 표시는 HUD에서 빠졌다(책 인벤토리 탭에서 확인).

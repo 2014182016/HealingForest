@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8567053665982773781}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 4705015305625367984}
   - component: {fileID: 7399244003591553402}
   - component: {fileID: 7322542318002488082}
+  - component: {fileID: 1265725655964393}
   m_Layer: 0
   m_Name: Apple_tree
   m_TagString: Untagged
@@ -350,7 +350,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3948604541458936371, guid: 3a8f68d3e6575c54896d6dc301c89114, type: 3}
   m_PrefabInstance: {fileID: 8599869934125423930}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7700000000000003072
+--- !u!114 &1265725655964393
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -365,4 +365,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

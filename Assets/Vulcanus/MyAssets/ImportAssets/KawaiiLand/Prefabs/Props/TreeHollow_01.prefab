@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 419679397400844769}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 3638024102866818628}
   - component: {fileID: 1556043065892758158}
   - component: {fileID: -2172167790154609334}
+  - component: {fileID: 702754055672397002}
   m_Layer: 0
   m_Name: TreeHollow_01
   m_TagString: Untagged
@@ -97,7 +97,7 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 452277450257343271, guid: 5b3abe38f10503143953891d0ab350e6, type: 3}
---- !u!114 &7700000000000003072
+--- !u!114 &702754055672397002
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -112,4 +112,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

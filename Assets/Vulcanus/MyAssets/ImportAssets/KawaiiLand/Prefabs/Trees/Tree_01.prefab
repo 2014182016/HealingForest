@@ -41,10 +41,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7015154272491463136}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 6265930063903321669}
   - component: {fileID: 8147567495561419407}
   - component: {fileID: 4308104942239850936}
+  - component: {fileID: 666136844487900530}
   m_Layer: 0
   m_Name: Tree_01
   m_TagString: Untagged
@@ -210,7 +210,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &7700000000000003072
+--- !u!114 &666136844487900530
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -225,4 +225,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

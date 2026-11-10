@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2957154111044214890}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 2208505900320124879}
   - component: {fileID: 4126079164497238789}
   - component: {fileID: 5167947148674294094}
+  - component: {fileID: 992990767496089369}
   m_Layer: 0
   m_Name: Branch_01
   m_TagString: Untagged
@@ -97,7 +97,7 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4700992264803637715, guid: 9ca1555c573394e439adf6985842906a, type: 3}
---- !u!114 &7700000000000003072
+--- !u!114 &992990767496089369
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -112,4 +112,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []

@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5489284302451862604}
-  - component: {fileID: 7700000000000003072}
   - component: {fileID: 8899677360107447273}
   - component: {fileID: 6658279724916840227}
   - component: {fileID: 5731264626765899408}
+  - component: {fileID: 172177060080811349}
   m_Layer: 0
   m_Name: FlowerBush_yellow
   m_TagString: Untagged
@@ -96,7 +96,7 @@ SphereCollider:
   serializedVersion: 2
   m_Radius: 0.33506626
   m_Center: {x: -0.0055467486, y: 0.12141705, z: -0.014540702}
---- !u!114 &7700000000000003072
+--- !u!114 &172177060080811349
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -111,4 +111,5 @@ MonoBehaviour:
   _uiType: 1
   _parent: {fileID: 0}
   _children: []
+  _networkMode: 0
   _tags: []
