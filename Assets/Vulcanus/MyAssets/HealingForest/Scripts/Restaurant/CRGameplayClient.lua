@@ -336,8 +336,9 @@ local function art(name,index,x,y,width,height)
     if x then ref.anchoredPosition=sg.Vector2.New(x,y) end
     if width then ref.sizeDelta=sg.Vector2.New(width,height) end
     local raw=arts[name];if raw then local i=index-1;raw.uvRect=sg.Rect.New((i%4)/4,i<4 and .5 or 0,.25,.5) end
-    -- The harvest result may have put the icon atlas on this image (carrot / mushroom); its own atlas comes back here.
-    if raw and name=="CR_FoodArt" then if not fx.foodArtTex then fx.foodArtTex=raw.texture else raw.texture=fx.foodArtTex end end
+    -- The harvest result or a dish without its own picture may have put the icon atlas on this image (carrot /
+    -- mushroom / rice); its own atlas comes back here.
+    if raw then fx.artTex=fx.artTex or {};if not fx.artTex[name] then fx.artTex[name]=raw.texture else raw.texture=fx.artTex[name] end end
 end
 local function setPanelMode(open,working)
     if panelOpen~=open and this.serviceApi.characterUIService then this.serviceApi.characterUIService.showLocalCharacterUI=not open end
@@ -1936,7 +1937,7 @@ local function render()
             if food then guidance="손에 든 "..foodName(food).."를 서빙하거나 보관함에 내려놓으세요"
             elseif missing>0 and not p.carry then guidance="보관함에서 재료를 하나씩 들고 와 이 조리대에 넣어 주세요" end
             txt(this.PanelText,"<b>"..recipes[recipe].." · 조리 준비</b>\n조리대 재료  "..table.concat(parts," · ").."\n"..guidance)
-            art("CR_FoodArt",fx.dishArt(recipe),0,-35,210,210);txt(this.FlowPrimaryText,blocked and "시작 조건 확인" or "조리 시작");this.FlowPrimary.interactable=not blocked
+            fx.dishArtOn("CR_FoodArt",recipe,0,-35,210,210);txt(this.FlowPrimaryText,blocked and "시작 조건 확인" or "조리 시작");this.FlowPrimary.interactable=not blocked
             txt(this.FlowSecondaryText,#((state.stations[flowTarget] or {}).loadOrder or {})>0 and "재료 회수" or "닫기")
         elseif modal=="Counter" then
             local waiting=stationFood("Depot");local dish=food or waiting
@@ -1949,7 +1950,7 @@ local function render()
             local need=((cfg.recipes or {})[v and v.recipeId or ""] or {}).plate or {Herb=1};local parts={}
             for k,n in pairs(need) do parts[#parts+1]=((cfg.items or {})[k] or k).." "..((v and v.toppings or {})[k] or 0).." / "..n end
             txt(this.PanelText,"<b>플레이팅 테이블</b>\n"..(v and (recipes[v.recipeId] or v.recipeId) or "요리").." 접시에 올림 · 고명 "..table.concat(parts," · ").."\n보관함에서 허브를 하나 들고 와 접시 요리에 얹어요")
-            art("CR_FoodArt",fx.dishArt(v and v.recipeId),0,-35,210,210);txt(this.FlowPrimaryText,"확인");txt(this.FlowSecondaryText,"닫기")
+            fx.dishArtOn("CR_FoodArt",v and v.recipeId,0,-35,210,210);txt(this.FlowPrimaryText,"확인");txt(this.FlowSecondaryText,"닫기")
         elseif modal=="Prepared" then txt(this.PanelText,"<b>손질 완료</b>\n손질한 생선을 집어 옆 화구로 옮기세요\n손질 점수 "..math.floor(v and v.prepScore or 0));art("CR_FoodArt",5,0,-35,300,210);txt(this.FlowPrimaryText,"손질 생선 집기")
         elseif modal=="Grill" then
             local grilling=v~=nil and v.stage=="Grill" and v.heat~=nil
@@ -2113,7 +2114,7 @@ local function render()
     -- GDD V4 0.7 E3: one visual per seat (tables x seats); a guest stands at its seat offset, rotated with the table.
     for i=1,(cfg.maxTables or 4)*(cfg.tableSeats or 2) do
         local ref=worlds["CR_Guest"..i];local o=guests[i];local queued=o and o.customerState=="Queued" and o or nil;if queued then o=nil end
-        art("CR_OrderBadge"..i,o and not open and not o.rewarded and fx.dishArt(o.recipeId) or nil)
+        fx.dishArtOn("CR_OrderBadge"..i,o and not open and not o.rewarded and o.recipeId or nil)
         -- Guests walk in from the Scene's guest entry marker (state.layout.entry); without one they appear at the seat.
         if ref then ref:SetActive(o~=nil);if o then local st=state.stations[o.tableId];local at=m.layout[o.tableId];local entry=state.layout and state.layout.entry or nil;local off=(cfg.seatOffsets or {})[o.seat or 1] or {x=0,z=0};local a=math.rad(at and at.rotation or 0);local sx,sz=st.x+off.x*math.cos(a)+off.z*math.sin(a),st.z-off.x*math.sin(a)+off.z*math.cos(a);local t=1;if not entry then entry={x=sx,z=sz} elseif o.customerState=="Entering" then t=0 elseif o.customerState=="Walking" then t=math.min(1,o.customerTime/(cfg.walkSeconds or 2)) elseif o.customerState=="Leaving" then t=1-math.min(1,o.customerTime/(cfg.exitSeconds or 2)) end;local gx,gy,gz=entry.x+(sx-entry.x)*t,place.ground(st),entry.z+(sz-entry.z)*t;moveWorld(ref,gx,gy,gz,0);project("CR_OrderBadge"..i,gx,gy+2.7,gz) end end
         -- Chairs: a guest who has arrived sits on the chair (cfg.seatHeight above the ground); the order badge rises with it.
@@ -2710,6 +2711,14 @@ function fx.dishArt(recipeId)
     local def=((state.config or {}).recipes or {})[recipeId] or {}
     if recipeId=="HerbTea" then return 2 end
     return (def.station=="Soup" or recipeId=="ClamSoup" or recipeId=="SeafoodSoup") and 8 or 4
+end
+-- Dishes the food atlas has no picture for (2026-11-10 play report: a herb carrot order showed the grilled fish):
+-- the menu cards' dish picture from the icon atlas (place.cards.dish 12-14) stands in.
+fx.dishIcons={HerbCarrot=true,MushroomSkewer=true,MushroomRice=true}
+function fx.dishArtOn(name,recipeId,x,y,width,height)
+    art(name,recipeId and fx.dishArt(recipeId) or nil,x,y,width,height)
+    local index=recipeId and fx.dishIcons[recipeId] and place.cards.dish[recipeId];local raw=arts[name]
+    if index and raw and fx.iconTexture then raw.texture=fx.iconTexture;place.cardIcon(raw,index,1) end
 end
 function fx.bagCount(p) local n=0;for _,v in pairs(p.bag or {}) do n=n+(tonumber(v) or 0) end;return n end
 function fx.giftCount() local n=0;for _ in pairs(state.metadata.props or {}) do n=n+1 end;return n end

@@ -1470,6 +1470,19 @@ function this.Create()
         a.d.StateStore.Commit(nil,function(s)s.metadata.bin.Fish=1;s.metadata.bin.Clam=1;s.metadata.bin.Mushroom=1;s.metadata.bin.Rice=1;return true end)
         assert(a.c("Plate","Soup",{workId=rice.id}));a.c("Use","Depot")
     end)
+    -- 2026-11-10 play report: a grilled-fish order with the herb carrot also on the board (same prep board); the
+    -- stock runs out after the order and fish is gathered at night, stored, carried to the board and cooked.
+    test("grilled fish starts at the prep board with night-gathered fish while the herb carrot is also on the menu",function()
+        local a=setup();a.fish();a.herb();a.c("Use","Depot")
+        a.d.StateStore.Commit(nil,function(s)local m=s.metadata;m.rep.star=2;m.rep.perks.recipes.HerbCarrot=true;m.rep.perks.recipes.HerbTea=true;m.menuSlots=3;m.bin.Carrot=(m.bin.Carrot or 0)+1;m.bin.Herb=m.bin.Herb+1;return true end)
+        assert(a.c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1}}));assert(a.c("RegisterMenu","Board",{ingredients={Carrot=1,Herb=1}}))
+        assert(a.c("Use","Board"));a.tick(6)
+        local st=a.s.Read();local fishOrder=false;for _,oid in ipairs(st.metadata.orderIds) do if st.orders[oid].recipeId=="HerbGrilledFish" then fishOrder=true end end
+        a.d.StateStore.Commit(nil,function(s)s.metadata.bin.Fish=0;s.metadata.bin.Herb=0;return true end)
+        a.fish();assert(a.c("Use","Depot"));eq(a.s.Read().metadata.bin.Fish,1)
+        assert(a.carry("Fish","Prep"));local ok=a.raw("StartCooking","Prep")
+        assert(fishOrder);assert(ok)
+    end)
     -- Plating table (user request 2026-11-08): the board takes the fish only; the grilled fish is carried to the plate,
     -- the herb brought there and laid on; a Scene without the plate station keeps the old grill plating.
     test("plating table: fish only at the board, the grilled fish is carried to the plate and the herb laid on there",function()
