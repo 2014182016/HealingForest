@@ -3235,7 +3235,9 @@ local function startCloseup()
     fx.panelDeco=function()
         local food,slot,ribbon=graphics.CR_FoodArt,graphics.CR_ArtSlot,graphics.CR_TitleRibbon
         if slot and food then
-            local on=food.activeSelf==true;slot:SetActive(on)
+            -- Only the result windows get the frame (user request 2026-11-10): during cooking CR_FoodArt is active
+            -- too, and the frame showed as an empty square over the pot.
+            local on=food.activeSelf==true and (modal=="HarvestResult" or modal=="Result");slot:SetActive(on)
             if on then local z=food.sizeDelta;slot.anchoredPosition=food.anchoredPosition;slot.sizeDelta=sg.Vector2.New(z.x+44,z.y+44) end
         end
         if ribbon then

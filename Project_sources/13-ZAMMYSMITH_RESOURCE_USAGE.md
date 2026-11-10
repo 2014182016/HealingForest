@@ -1444,3 +1444,9 @@
 - 제공 원본: Cozy GUI Pack 리본(`Labels/Label1`)·달력 아이콘(`Icons/IconsDefault` 28)·체크박스(`Checkboxes/Checkbox_checked·unchecked`)·카드 틀(`Inventory/InventoryModal` 9분할)을 `Fit_CR_BookKit.png`에 합침. 글자는 `CR_Hint(Clone)`(가운데)·`CR_Hint(Clone)(Clone)`(왼쪽 정렬) 복제본.
 - 직접 구현: `CRGameplayClient.lua`의 `place.hud*`(복제 생성, 할 일 판정, 그리기). 서버 변경 없음, 상태(`metadata.day/period/bin/registered/issued/served`, 가방)만 읽는다. 기존 `CR_Hud`는 숨김, `CR_OrderList`는 카드 아래(-250)로 이동.
 - 검증: 코드 반영·Scene 저장까지. Play 화면, 할 일 완료 판정 정확도는 실행 미검증. 소지금·가방 수량 표시는 HUD에서 빠졌다(책 인벤토리 탭에서 확인).
+
+### USE-094 — 조리 화면의 빈 네모 틀 제거 (2026-11-10)
+
+- 문제: 결과 창용 Cozy 틀 `CR_ArtSlot`(USE-083)이 `CR_FoodArt`가 켜질 때마다 함께 켜져, 조개 수프 끓이기 등 조리 화면 가운데에 빈 네모 틀로 보였다(사용자 캡처).
+- 변경: `CRGameplayClient` `fx.panelDeco` — 틀은 결과 창(`HarvestResult`, `Result`)에서만 켠다. 제공 기능 변화 없음.
+- 검증: luac 통과, 격리 테스트 123/0, Play 로드 Lua 오류 없음. 조리 화면에서 틀이 사라진 모습은 Play로 보지 않았다[미확인].
