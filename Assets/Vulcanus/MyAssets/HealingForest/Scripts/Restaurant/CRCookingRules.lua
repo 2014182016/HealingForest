@@ -87,7 +87,8 @@ function this.Create()
         pourRate=.6,pourMax=1.5,
         -- Wild nodes regrow one ingredient per respawnSeconds, day or night, up to their share [hypothesis].
         -- GDD V4 0.7 E2: each node regrows at most respawnDailyPerPlayer x headcount per day [hypothesis].
-        respawnSeconds=60,respawnDailyPerPlayer=2,
+        -- 20-minute run (user request 2026-11-11): a node regrows every 30 s, three times a day.
+        respawnSeconds=30,respawnDailyPerPlayer=3,
         -- Cells no table may use also come from the Scene (CR_Layout/CR_TableBlock boxes, station anchors).
         -- User request 2026-11-08: every dish uses one of each ingredient it needs and makes one serving
         -- (soup: one clam, one bowl; tea: one herb, one cup). The station is where its ingredients are loaded.
@@ -183,19 +184,21 @@ function this.Create()
     -- that opens the blueprint. Effects of the star-1 facilities (fire rest, carrots) come with later steps.
     -- Effects (slice 2026-11-08): mood adds to the camp mood (tips); guests = extra guests a day; terrace / tables feed
     -- GuestCount and the chair cap; cabin = a gift-giving guest kind moves in and visits daily; Finale = ending place.
-    api.Config.builds={Workshop={Wood=6,Stone=4,nights=1},
-        Campfire={name="모닥불 돌 광장",star=1,order=1,Plank=2,Cut=4,cost=30,nights=1,mood=5,effect="모닥불 휴식 · 분위기 +5"},
-        Garden={name="텔밭 울타리·이랑",star=1,order=2,Plank=3,Cut=1,cost=50,nights=1,effect="당근 채집 열림"},
-        Tent={name="해변 텐트 사이트",star=2,order=3,Plank=4,Cut=2,cost=120,nights=1,guests=1,effect="캠핑 손님 하루 +1"},
-        Deck={name="테라스 데크",star=2,order=4,Plank=6,Cut=0,cost=150,nights=1,terrace=1,tables=1,effect="의자 한도 +1 · 바다 전망 자리"},
-        MushroomLog={name="버섯 재배 원목",star=3,order=5,Plank=4,Cut=1,cost=150,nights=1,effect="버섯 채집 열림"},
-        Gate={name="정문 아치·안내소",star=3,order=6,Plank=4,Cut=4,cost=150,nights=1,mood=5,effect="캠핑장 정문 · 분위기 +5"},
-        Cabin1={name="숲 언덕 손님 오두막 1",star=4,order=7,Plank=5,Cut=3,cost=250,nights=1,cabin=true,effect="선물 준 손님이 이사 와 매일 방문"},
-        Cabin2={name="숲 언덕 손님 오두막 2",star=4,order=8,Plank=5,Cut=3,cost=250,nights=1,cabin=true,effect="선물 준 손님이 이사 와 매일 방문"},
-        Cabin3={name="숲 언덕 손님 오두막 3",star=4,order=9,Plank=5,Cut=3,cost=250,nights=1,cabin=true,effect="선물 준 손님이 이사 와 매일 방문"},
-        Shelter={name="숲 언덕 쉨터",star=4,order=10,Plank=3,Cut=2,cost=80,nights=1,mood=10,effect="마을 쉨터 · 분위기 +10"},
-        Viewpoint={name="돌다리·폭포 전망대",star=5,order=11,Plank=2,Cut=6,cost=250,nights=1,mood=10,effect="분위기 +10"},
-        Finale={name="캠프파이어 광장",star=5,order=12,Plank=6,Cut=8,cost=400,nights=1,mood=10,effect="엔딩 장소"}}
+    -- 20-minute run (user request 2026-11-11): parts and prices cut to about a third, so the three facilities the
+    -- stars need (workshop, garden, mushroom log) fit in one day's wood and stone; the rest stay optional.
+    api.Config.builds={Workshop={Wood=3,Stone=2,nights=1},
+        Campfire={name="모닥불 돌 광장",star=1,order=1,Plank=1,Cut=1,cost=20,nights=1,mood=5,effect="모닥불 휴식 · 분위기 +5"},
+        Garden={name="텃밭 울타리·이랑",star=1,order=2,Plank=1,Cut=1,cost=30,nights=1,effect="당근 채집 열림"},
+        Tent={name="해변 텐트 사이트",star=2,order=3,Plank=1,Cut=1,cost=50,nights=1,guests=1,effect="캠핑 손님 하루 +1"},
+        Deck={name="테라스 데크",star=2,order=4,Plank=2,Cut=0,cost=60,nights=1,terrace=1,tables=1,effect="의자 한도 +1 · 바다 전망 자리"},
+        MushroomLog={name="버섯 재배 원목",star=3,order=5,Plank=1,Cut=1,cost=40,nights=1,effect="버섯 채집 열림"},
+        Gate={name="정문 아치·안내소",star=3,order=6,Plank=1,Cut=1,cost=60,nights=1,mood=5,effect="캠핑장 정문 · 분위기 +5"},
+        Cabin1={name="숲 언덕 손님 오두막 1",star=4,order=7,Plank=2,Cut=1,cost=80,nights=1,cabin=true,effect="선물 준 손님이 이사 와 매일 방문"},
+        Cabin2={name="숲 언덕 손님 오두막 2",star=4,order=8,Plank=2,Cut=1,cost=80,nights=1,cabin=true,effect="선물 준 손님이 이사 와 매일 방문"},
+        Cabin3={name="숲 언덕 손님 오두막 3",star=4,order=9,Plank=2,Cut=1,cost=80,nights=1,cabin=true,effect="선물 준 손님이 이사 와 매일 방문"},
+        Shelter={name="숲 언덕 쉼터",star=4,order=10,Plank=1,Cut=1,cost=40,nights=1,mood=10,effect="마을 쉼터 · 분위기 +10"},
+        Viewpoint={name="돌다리·폭포 전망대",star=5,order=11,Plank=1,Cut=2,cost=80,nights=1,mood=10,effect="분위기 +10"},
+        Finale={name="캠프파이어 광장",star=5,order=12,Plank=2,Cut=2,cost=120,nights=1,mood=10,effect="엔딩 장소"}}
     -- Guest gifts (12 growth plan 6, slice): at giftAt affinity a guest kind leaves a camping prop. The prop stands at
     -- its matching spot at once (Scene CR_Prop_<id>; placing it from the edit view is a later step) and adds mood.
     -- Every moodPerTip mood is +1%p tip on every tipping tier, at most moodTipMax; facilities add their own mood.
@@ -206,7 +209,9 @@ function this.Create()
     api.Config.giftAt=15;api.Config.moodPerTip=10;api.Config.moodTipMax=.05
     -- Ending (12 growth plan 8): the camping festival is the business of day endingDay; the ending plays once at its
     -- settlement, then day endingDay+1 goes on as free play.
-    api.Config.endingDay=14
+    -- 20-minute run (user request 2026-11-11): the ending now plays when the last star is claimed (session ClaimStar);
+    -- endingDay 0 never matches a day, so no festival day is announced.
+    api.Config.endingDay=0
     function api.Mood(props,builds)
         local n=0
         for _,g in pairs(api.Config.gifts) do if (props or {})[g.id] then n=n+(g.mood or 0) end end
@@ -230,7 +235,7 @@ function this.Create()
     end
     -- Parts made at the workshop: a plank from 2 wood (saw), a cut stone from 2 stone (chisel). [hypothesis] counts.
     api.Config.parts={Plank={name="판자",Wood=2},Cut={name="다듬은 돌",Stone=2}}
-    api.Config.craft={sawStrokes=6,sawLine=.5,sawBand=.15,sawLeft=.35,sawRight=.65,chiselHit=.1,chiselMove=.08,
+    api.Config.craft={sawStrokes=4,sawLine=.5,sawBand=.15,sawLeft=.35,sawRight=.65,chiselHit=.1,chiselMove=.08,
         cracks={{x=.36,y=.62},{x=.56,y=.5},{x=.44,y=.34}}}
     local materialKeys={{"^Twig%d+$","Pickup","Wood"},{"^Pebble%d+$","Pickup","Stone"},{"^HallWood%d+$","Pickup","Wood",true},
         {"^HallStone%d+$","Pickup","Stone",true},{"^Tree%d+$","Tree","Wood"},{"^Rock%d+$","Rock","Stone"}}
@@ -601,10 +606,12 @@ function this.Create()
     api.Config.stars={
         -- Restaurant rating goals lowered on 2026-11-09 (user request: star 2 = 50; the later stars scaled down with it).
         -- Star 2 lowered again on 2026-11-10 so day 1 can reach it: rating 25, two grilled fish, 60 G in one shift.
-        {star=2,rep=25,dish="HerbGrilledFish",serve=2,shift=60,rewards={{kind="recipe",id="HerbCarrot"},{kind="recipe",id="HerbTea"},{kind="tables",n=1},{kind="menu",n=1}}},
-        {star=3,rep=140,dish="HerbCarrot",serve=8,shift=180,rewards={{kind="recipe",id="MushroomSkewer"},{kind="recipe",id="SeafoodSoup"},{kind="ride",speed=1.35},{kind="bag",n=4},{kind="menu",n=1}}},
-        {star=4,rep=260,dish="MushroomSkewer",serve=8,shift=260,rewards={{kind="recipe",id="MushroomRice"},{kind="patience",n=20}}},
-        {star=5,rep=470,dish="MushroomRice",serve=6,shift=400,rewards={{kind="tips",n=.1},{kind="tables",n=1}}},
+        -- 20-minute run (user request 2026-11-11): about four minutes a star for one player. Each star asks for two
+        -- servings of the dish the star before opened, about four more guests (8-9 points each) and one modest night.
+        {star=2,rep=15,dish="HerbGrilledFish",serve=2,shift=60,rewards={{kind="recipe",id="HerbCarrot"},{kind="recipe",id="HerbTea"},{kind="tables",n=1},{kind="menu",n=1}}},
+        {star=3,rep=40,dish="HerbCarrot",serve=2,shift=80,rewards={{kind="recipe",id="MushroomSkewer"},{kind="recipe",id="SeafoodSoup"},{kind="ride",speed=1.35},{kind="bag",n=4},{kind="menu",n=1}}},
+        {star=4,rep=70,dish="MushroomSkewer",serve=2,shift=100,rewards={{kind="recipe",id="MushroomRice"},{kind="patience",n=20}}},
+        {star=5,rep=100,dish="MushroomRice",serve=2,shift=120,rewards={{kind="tips",n=.1},{kind="tables",n=1}}},
     }
     -- Chairs a restaurant may own before star rewards: the two basic ones and one to buy (user request 2026-11-08).
     api.Config.tableCap=3

@@ -1,0 +1,280 @@
+<title>힐링포레스트 고정 맵 프로토타입</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: one 16:9 camp screen in the middle; a short how-to line above, a play log below. Single look (the game's own cozy UI). */
+:root{
+  --forest:#1f3a2b; --forest-deep:#162a1f; --cream:#fff3d6; --cream-2:#f6e2b3; --bark:#5a3a22; --bark-soft:#8a6540;
+  --leaf:#5fae3f; --ember:#e8873a; --ink:#3a2718; --mute:#c9d8c4;
+  --display:"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif; --body:"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--forest-deep);color:var(--mute);font-family:var(--body);padding-block:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;align-items:center;gap:10px}
+header{width:min(100%,1280px);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-family:var(--display);font-weight:400;font-size:22px;color:var(--cream);margin:0}
+header p{margin:0;font-size:14px;min-width:0}
+#stage{position:relative;width:min(100%,1280px,calc((100vh - 150px)*16/9));aspect-ratio:16/9;max-width:100%;border-radius:14px;overflow:hidden;
+  background:var(--forest);box-shadow:0 0 0 3px var(--bark),0 10px 30px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,620px);max-height:86%;overflow:auto;
+  background:var(--cream);color:var(--ink);border:4px solid var(--bark);border-radius:18px;padding:16px 18px;font-family:var(--display);
+  box-shadow:0 8px 0 #0003;display:flex;flex-direction:column;gap:10px}
+#sheet h2{margin:0;font-weight:400;font-size:clamp(18px,3.2vw,26px);text-wrap:balance}
+#sheet p{margin:0;font-family:var(--body);font-size:clamp(12px,2vw,15px);line-height:1.5}
+.row{display:flex;align-items:center;gap:10px;background:var(--cream-2);border-radius:12px;padding:8px 10px}
+.row .grow{flex:1;min-width:0;font-size:clamp(13px,2.2vw,17px)}
+.row small{display:block;font-family:var(--body);font-size:clamp(11px,1.8vw,13px);color:var(--bark-soft)}
+button{font-family:var(--display);font-size:clamp(13px,2.2vw,17px);color:var(--cream);background:var(--leaf);border:0;border-bottom:4px solid #3d7f28;
+  border-radius:12px;padding:8px 14px;cursor:pointer}
+button:disabled{background:#b9b09a;border-bottom-color:#958c78;cursor:default}
+button.ghost{background:var(--bark-soft);border-bottom-color:var(--bark)}
+button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+#open{position:absolute;right:2%;bottom:3%;font-size:clamp(14px,2.6vw,22px);padding:10px 18px;background:var(--ember);border-bottom-color:#b55f1e}
+#close{position:absolute;left:1.5%;top:2.5%}
+#log{width:min(100%,1280px);font-size:13px;min-height:1.4em}
+</style>
+<header><h1>힐링포레스트 고정 맵 프로토타입</h1>
+<p>아이콘을 누르면 고양이가 걸어가 패널을 엽니다. 재료를 모아 조리대에서 요리하고, 영업을 열어 손님에게 내면 평점이 오릅니다.</p></header>
+<div id="stage"><canvas id="cv" width="1280" height="720"></canvas>
+  <button id="close" class="ghost" hidden>닫기</button><button id="open">영업 시작</button><div id="sheet" hidden></div></div>
+<div id="log" aria-live="polite"></div>
+<script>
+const W=1280,H=720,cv=document.getElementById('cv'),ctx=cv.getContext('2d'),sheet=document.getElementById('sheet'),
+  btnOpen=document.getElementById('open'),btnClose=document.getElementById('close'),logEl=document.getElementById('log');
+const FILES={map:'jpg',bg_fish:'jpg',bg_clam:'jpg',bg_herb:'jpg',bg_garden:'jpg',bg_tree:'jpg',bg_rock:'jpg',bg_mush:'jpg',bg_bench:'jpg',bg_camp:'jpg',
+  bg_board:'jpg',bg_grate:'jpg',bg_pot:'jpg',bg_pan:'jpg'};
+['cat','cat_walk','cat_carry','penguin','otter','rabbit','penguin_sit','otter_sit','rabbit_sit','b_workshop','b_ruin','b_garden','b_mushlog','b_tent',
+ 'b_campfire','fish','clam','leaf','spear','trunk','axe','rock','dirt','chip','carrot','mushroom','log','saw','block','chisel','can','sprout','skewer',
+ 'pan','lid','mallow','knife','cookfish','icons'].forEach(n=>FILES[n]='png');
+const IMG={};let loaded=0;const total=Object.keys(FILES).length;
+// A picture that fails to load is tried again a few times; one that never arrives is skipped when drawing.
+for(const n in FILES){const im=new Image();let tries=0;im.onload=()=>{loaded++};
+  im.onerror=()=>{if(++tries<5)setTimeout(()=>{im.src='a/'+n+'.'+FILES[n]+'?r='+tries},400*tries);else loaded++};im.src='a/'+n+'.'+FILES[n];IMG[n]=im}
+function full(name){const im=IMG[name];if(im&&im.naturalWidth)ctx.drawImage(im,0,0,W,H);else{ctx.fillStyle='#2f5a3c';ctx.fillRect(0,0,W,H)}}
+
+// ---- rules (same numbers as the game's 20-minute balance) ----
+const ICON={fish:1,herb:2,clam:3,pan:4,board:5,soup:7,carrot:11,mush:12,wood:13,stone:14,hammer:15,rice:16};
+const ITEM={fish:'생선',clam:'조개',herb:'허브',carrot:'당근',mush:'버섯',rice:'쌀',wood:'나무',stone:'돌'};
+const RECIPES={
+  fish:{name:'허브 생선구이',needs:{fish:1,herb:1},price:40,star:1,icon:'pan',steps:['cutFish','shakePan']},
+  soup:{name:'조개 수프',needs:{clam:1},price:28,star:1,icon:'soup',steps:['popClams']},
+  carrot:{name:'허브 당근구이',needs:{carrot:1,herb:1},price:36,star:2,icon:'carrot',steps:['cutCarrot','rollCarrot']},
+  skewer:{name:'버섯꼬치',needs:{mush:2,herb:1},price:50,star:3,icon:'mush',steps:['skewer','turnSkewer']},
+  rice:{name:'버섯 솥밥',needs:{fish:1,clam:1,mush:1,rice:1},price:95,star:4,icon:'rice',steps:['fryMush','lid']}};
+const STARS=[{star:2,rep:15,dish:'fish',serve:2,shift:60},{star:3,rep:40,dish:'carrot',serve:2,shift:80},
+  {star:4,rep:70,dish:'skewer',serve:2,shift:100},{star:5,rep:100,dish:'rice',serve:2,shift:120}];
+const PLOTS={workshop:{x:.198,y:.2},mushlog:{x:.183,y:.5},garden:{x:.196,y:.83},campfire:{x:.497,y:.855},tent:{x:.773,y:.86}};
+const BLUEPRINTS={garden:{name:'텃밭',star:1,wood:2,stone:2,cost:30,effect:'당근 채집이 열려요'},
+  campfire:{name:'모닥불 광장',star:1,wood:2,stone:2,cost:20,effect:'팁 +10%'},
+  tent:{name:'해변 텐트',star:2,wood:2,stone:2,cost:50,effect:'손님이 더 자주 와요'},
+  mushlog:{name:'버섯 원목',star:3,wood:2,stone:2,cost:40,effect:'버섯 채집이 열려요'}};
+const TABLES=[{x:.345,y:.604},{x:.501,y:.59},{x:.665,y:.604}];
+const HOME={x:.5,y:.3};
+const NODE_MAX={fish:3,clam:2,herb:3,wood:3,stone:2,carrot:2,mush:2};
+function fresh(){return{day:1,coins:0,open:false,star:1,rep:0,served:{},best:0,shift:0,guestsToday:0,ended:false,
+  inv:{fish:0,clam:0,herb:0,carrot:0,mush:0,rice:0,wood:0,stone:0},builds:{},nodes:Object.assign({},NODE_MAX),plates:[]}}
+let S=fresh();
+const cat={x:HOME.x,y:HOME.y,path:null,then:null,face:1,carry:false};
+let guests=[],panel=null,toast=null,lastSpawn=0,now=0,busyUntil=0;
+function say(t){toast={t,until:now+2.6};logEl.textContent=t}
+
+// ---- hotspots on the map ----
+const SPOTS=[
+  {id:'fish',x:.86,y:.42,icon:'fish',label:'작살',game:'spear',node:'fish'},
+  {id:'clam',x:.875,y:.64,icon:'clam',label:'조개',game:'clam',node:'clam'},
+  {id:'herb',x:.3,y:.34,icon:'herb',label:'허브',game:'herb',node:'herb'},
+  {id:'wood',x:.06,y:.3,icon:'wood',label:'나무',game:'chop',node:'wood'},
+  {id:'stone',x:.845,y:.76,icon:'stone',label:'돌',game:'pry',node:'stone'},
+  {id:'cook',x:.5,y:.4,icon:'pan',label:'조리대',sheet:'cook'},
+  {id:'workshop',x:.198,y:.2,icon:'hammer',label:'목공소',sheet:'workshop'},
+  {id:'garden',x:.196,y:.83,icon:'carrot',label:'텃밭',game:'carrot',node:'carrot',need:'garden'},
+  {id:'mushlog',x:.183,y:.5,icon:'mush',label:'버섯',game:'mushroom',node:'mush',need:'mushlog'}];
+const spotOn=s=>!s.need||S.builds[s.need];
+
+// ---- mini-game steps: every step is one gesture kind ----
+// kinds: taps (hit targets), swipe (n strokes in a direction), shake (n side changes), rub (drag distance), circle (turns), timing (tap in the green band)
+const STEPS={
+  spear:{bg:'bg_fish',title:'작살 낚시',hint:'지나가는 물고기를 톡 눌러 잡아요',kind:'taps',n:3,life:1.5,obj:'fish',size:190,tool:'spear',area:[.2,.3,.8,.8]},
+  clamRub:{bg:'bg_clam',title:'조개 캐기',hint:'모래를 길게 쓸어 내요',kind:'rub',need:900,obj:'clam',size:150,pos:[.45,.5],hideUntilDone:true},
+  clamTap:{bg:'bg_clam',title:'조개 캐기',hint:'튀어나온 조개를 톡!',kind:'taps',n:2,life:9,obj:'clam',size:170,area:[.3,.4,.7,.7]},
+  herb:{bg:'bg_herb',title:'허브 따기',hint:'다 자란 잎을 톡 눌러 따요',kind:'taps',n:3,life:9,obj:'leaf',size:170,area:[.25,.3,.75,.75]},
+  chop:{bg:'bg_tree',title:'도끼질',hint:'위에서 아래로 힘껏 세 번 내려요',kind:'swipe',n:3,dir:'down',obj:'trunk',size:300,pos:[.45,.52],tool:'axe'},
+  pryShake:{bg:'bg_rock',title:'바위 빼기',hint:'바위를 잡고 좌우로 흔들어요',kind:'shake',n:4,obj:'rock',size:330,pos:[.5,.55]},
+  pryUp:{bg:'bg_rock',title:'바위 빼기',hint:'위로 튕겨 빼내요',kind:'swipe',n:1,dir:'up',obj:'rock',size:330,pos:[.5,.52]},
+  water:{bg:'bg_garden',title:'당근 물주기',hint:'물뿌리개를 끌어 새싹 위를 쓸어요',kind:'rub',need:800,obj:'sprout',size:120,pos:[.5,.52],tool:'can'},
+  pull:{bg:'bg_garden',title:'당근 뽑기',hint:'잎을 잡고 위로 쑥 뽑아요',kind:'swipe',n:2,dir:'up',obj:'carrot',size:230,pos:[.5,.5]},
+  twist:{bg:'bg_mush',title:'버섯 비틀어 따기',hint:'밑동을 잡고 원을 두 바퀴 그려요',kind:'circle',turns:2,obj:'mushroom',size:240,pos:[.5,.48]},
+  saw:{bg:'bg_bench',title:'판자 켜기',hint:'톱을 좌우로 밀고 당겨요',kind:'shake',n:4,obj:'log',size:620,pos:[.5,.5],tool:'saw'},
+  chisel:{bg:'bg_bench',title:'돌 다듬기',hint:'빛나는 곳을 정으로 톡 쳐요',kind:'taps',n:3,life:9,obj:null,size:90,area:[.38,.35,.62,.65],base:'block',tool:'chisel',mark:true},
+  cutFish:{bg:'bg_board',title:'생선 손질',hint:'칼로 세 번 그어요',kind:'swipe',n:3,dir:'any',obj:'cookfish',size:520,pos:[.5,.52],tool:'knife'},
+  shakePan:{bg:'bg_pan',title:'생선 굽기',hint:'팬을 좌우로 흔들어요 · 멈추면 눌어붙어요',kind:'shake',n:6,obj:'cookfish',size:480,pos:[.5,.42]},
+  popClams:{bg:'bg_pot',title:'조개 수프',hint:'입을 벌린 조개를 놓치지 말고 톡!',kind:'taps',n:3,life:1.6,obj:'clam',size:150,area:[.3,.3,.7,.6]},
+  cutCarrot:{bg:'bg_board',title:'당근 어슷썰기',hint:'비스듬히 세 번 그어요',kind:'swipe',n:3,dir:'diag',obj:'carrot',size:330,pos:[.5,.52],rot:90,tool:'knife'},
+  rollCarrot:{bg:'bg_grate',title:'당근 석쇠구이',hint:'초록 링이 뜨면 톡 눌러 굴려요',kind:'timing',n:3,obj:'carrot',size:300,pos:[.5,.5],rot:90},
+  skewer:{bg:'bg_board',title:'꼬치 꿰기',hint:'왼쪽에서 오른쪽으로 한 번에 꿰어요',kind:'swipe',n:1,dir:'right',obj:'mushroom',size:170,pos:[.5,.52],pair:true,tool:'skewer'},
+  turnSkewer:{bg:'bg_grate',title:'꼬치 굽기',hint:'초록 링이 뜨면 톡 눌러 뒤집어요',kind:'timing',n:2,obj:'mushroom',size:170,pos:[.5,.5],pair:true,stick:true},
+  fryMush:{bg:'bg_grate',title:'버섯 볶기',hint:'팬을 좌우로 리듬 있게 흔들어요',kind:'shake',n:6,obj:'pan',size:470,pos:[.5,.5]},
+  lid:{bg:'bg_pot',title:'솥밥 끓이기',hint:'초록 링이 뜨면 뚜껑을 톡 열어요',kind:'timing',n:1,obj:'lid',size:330,pos:[.5,.42]},
+  mallow:{bg:'bg_camp',title:'마시멜로 굽기',hint:'위로 튕겨 한 번 뒤집어요',kind:'swipe',n:1,dir:'up',obj:'mallow',size:260,pos:[.5,.42]}};
+const GAMES={spear:{steps:['spear'],give:'fish',per:'hit'},clam:{steps:['clamRub','clamTap'],give:'clam',per:'hit'},herb:{steps:['herb'],give:'herb',per:'hit'},
+  chop:{steps:['chop'],give:'wood',n:2},pry:{steps:['pryShake','pryUp'],give:'stone',n:2},carrot:{steps:['water','pull'],give:'carrot',n:2},
+  mushroom:{steps:['twist'],give:'mush',n:2}};
+
+function startPanel(steps,done){panel={steps,i:0,scores:[],hits:0,done};nextStep()}
+function nextStep(){const p=panel,d=STEPS[p.steps[p.i]];p.d=d;p.count=0;p.miss=0;p.t0=now;p.acc=0;p.angle=0;p.heat=0;p.target=null;p.down=null;p.px=W/2;p.py=H/2;p.flash=0;
+  if(d.kind==='taps')spawnTarget();btnClose.hidden=false;btnOpen.hidden=true}
+function spawnTarget(){const p=panel,a=p.d.area;p.target={x:(a[0]+Math.random()*(a[2]-a[0]))*W,y:(a[1]+Math.random()*(a[3]-a[1]))*H,born:now}}
+function stepDone(score){const p=panel;p.scores.push(Math.max(0,Math.min(100,score)));p.i++;p.flash=now;
+  if(p.i>=p.steps.length){const avg=p.scores.reduce((a,b)=>a+b,0)/p.scores.length,done=p.done,hits=p.hits;panel=null;btnClose.hidden=true;btnOpen.hidden=false;done(avg,hits)}else nextStep()}
+function closePanel(){panel=null;btnClose.hidden=true;btnOpen.hidden=false;say('그만뒀어요')}
+function panelPointer(type,x,y){const p=panel,d=p.d;p.px=x;p.py=y;
+  if(type==='down'){p.down={x,y,lx:x,ly:y,side:0,ang:null};
+    if(d.kind==='taps'&&p.target){const t=p.target;if(Math.hypot(x-t.x,y-t.y)<d.size*.6){p.hits++;p.count++;p.target=null;if(p.count>=d.n)stepDone(100-p.miss*25);else setTimeout(()=>{if(panel===p&&p.d===d)spawnTarget()},250)}}
+    if(d.kind==='timing'){const h=p.heat;if(h<.6){say('아직 덜 익었어요')}else{p.scores.push(h<=.88?100:Math.max(30,100-(h-.88)*400));p.count++;p.heat=0;p.t0=now;if(p.count>=d.n){const s=p.scores.splice(-d.n);stepDone(s.reduce((a,b)=>a+b,0)/d.n)}}}
+    return}
+  if(!p.down)return;
+  if(type==='move'){const dn=p.down,dx=x-dn.lx,dy=y-dn.ly;
+    if(d.kind==='rub'){p.acc+=Math.hypot(dx,dy);if(p.acc>=d.need)stepDone(100)}
+    if(d.kind==='shake'){const side=x<W*.45?-1:(x>W*.55?1:0);if(side&&side!==dn.side){if(dn.side)p.count++;dn.side=side;if(p.count>=d.n)stepDone(100)}}
+    if(d.kind==='circle'){const c=d.pos,a=Math.atan2(y-c[1]*H,x-c[0]*W);if(dn.ang!==null){let da=a-dn.ang;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;p.angle+=Math.abs(da)}dn.ang=a;if(p.angle>=d.turns*2*Math.PI)stepDone(100)}
+    dn.lx=x;dn.ly=y}
+  if(type==='up'){const dn=p.down;p.down=null;
+    if(d.kind==='swipe'){const dx=x-dn.x,dy=y-dn.y,len=Math.hypot(dx,dy);let ok=len>110;
+      if(d.dir==='down')ok=ok&&dy>Math.abs(dx);if(d.dir==='up')ok=ok&&-dy>Math.abs(dx);if(d.dir==='right')ok=ok&&dx>Math.abs(dy)*2&&len>380;
+      if(d.dir==='diag')ok=ok&&Math.abs(Math.abs(dx)-Math.abs(dy))<Math.max(Math.abs(dx),Math.abs(dy))*.6;
+      if(ok){p.count++;if(p.count>=d.n)stepDone(100-p.miss*10)}else if(len>40){p.miss++;say(d.dir==='diag'?'더 비스듬히 그어요':'조금 더 길게 그어요')}}}}
+
+// ---- actions ----
+function walkTo(x,y,then){cat.path={x,y};cat.then=then||null}
+function useSpot(s){if(panel||!sheet.hidden)return;
+  walkTo(s.x,s.y+.07,()=>{
+    if(s.sheet==='cook')return cookSheet();if(s.sheet==='workshop')return shopSheet();
+    if(S.nodes[s.node]<=0)return say('오늘은 다 모았어요 · 내일 다시 자라요');
+    const g=GAMES[s.game];startPanel(g.steps,(score,hits)=>{const n=g.per==='hit'?hits:g.n;S.nodes[s.node]--;S.inv[g.give]+=n;say(ITEM[g.give]+' +'+n);walkTo(HOME.x,HOME.y)})})}
+const can=r=>Object.keys(RECIPES[r].needs).every(k=>S.inv[k]>=RECIPES[r].needs[k]);
+function openSheet(html){sheet.innerHTML=html;sheet.hidden=false;btnOpen.hidden=true}
+function closeSheet(){sheet.hidden=true;btnOpen.hidden=false}
+function cookSheet(){let h='<h2>조리대 · 무엇을 만들까요?</h2>';
+  for(const id in RECIPES){const r=RECIPES[id];if(r.star>S.star)continue;const need=Object.keys(r.needs).map(k=>ITEM[k]+' '+S.inv[k]+'/'+r.needs[k]).join(' · ');
+    h+=`<div class="row"><div class="grow">${r.name} · ${r.price} G<small>${need}</small></div><button data-cook="${id}" ${can(id)?'':'disabled'}>조리</button></div>`}
+  if(S.star>=4)h+=`<div class="row"><div class="grow">시장 쌀 한 자루 · 8 G<small>가진 쌀 ${S.inv.rice}</small></div><button data-rice="1" ${S.coins>=8?'':'disabled'}>사기</button></div>`;
+  openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
+function cook(id){const r=RECIPES[id];for(const k in r.needs)S.inv[k]-=r.needs[k];closeSheet();
+  startPanel(r.steps,score=>{S.plates.push({dish:id,q:score});say(r.name+' 완성 · 품질 '+Math.round(score));walkTo(HOME.x,HOME.y)})}
+function shopSheet(){let h;
+  if(!S.builds.workshop){const ok=S.inv.wood>=3&&S.inv.stone>=2;
+    h=`<h2>무너진 목공소</h2><p>나무 3개와 돌 2개로 고치면 캠핑장 시설을 지을 수 있어요. (가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone})</p><button data-fix="1" ${ok?'':'disabled'}>고치기</button>`}
+  else{h=`<h2>목공소 · 설계도</h2><p>가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone} · ${S.coins} G</p>`;
+    for(const id in BLUEPRINTS){const b=BLUEPRINTS[id],built=S.builds[id],lock=b.star>S.star,ok=!built&&!lock&&S.inv.wood>=b.wood&&S.inv.stone>=b.stone&&S.coins>=b.cost;
+      h+=`<div class="row"><div class="grow">${b.name}<small>${built?'지었어요':lock?'★'+b.star+'에 열려요':'나무 '+b.wood+' · 돌 '+b.stone+' · '+b.cost+' G · '+b.effect}</small></div><button data-build="${id}" ${ok?'':'disabled'}>${built?'완성':'짓기'}</button></div>`}}
+  openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
+function build(id){const b=BLUEPRINTS[id];closeSheet();
+  startPanel(['saw','chisel'],()=>{S.inv.wood-=b.wood;S.inv.stone-=b.stone;S.coins-=b.cost;S.builds[id]=true;if(NODE_MAX[id==='garden'?'carrot':'mush']&&(id==='garden'||id==='mushlog'))S.nodes[id==='garden'?'carrot':'mush']=NODE_MAX[id==='garden'?'carrot':'mush'];
+    say(b.name+' 완성! '+b.effect);const pl=PLOTS[id];walkTo(pl.x+.09,pl.y,()=>walkTo(HOME.x,HOME.y))})}
+function starSheet(){const g=STARS.find(s=>s.star===S.star+1);let h=`<h2>캠핑장 평판 ★${S.star}</h2>`;
+  if(!g)h+='<p>별 다섯 캠핑장이에요. 남은 건설과 영업을 자유롭게 이어 가세요.</p>';
+  else{const a=S.rep>=g.rep,b=(S.served[g.dish]||0)>=g.serve,c=S.best>=g.shift;
+    h+=`<div class="row"><div class="grow">평점 ${S.rep} / ${g.rep}</div>${a?'✔':''}</div><div class="row"><div class="grow">${RECIPES[g.dish].name} 서빙 ${S.served[g.dish]||0} / ${g.serve}</div>${b?'✔':''}</div>
+    <div class="row"><div class="grow">하루 매출 ${S.best} / ${g.shift} G</div>${c?'✔':''}</div><button data-star="1" ${a&&b&&c?'':'disabled'}>★${g.star} 받기</button>`}
+  openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
+function claim(){const g=STARS.find(s=>s.star===S.star+1);S.star=g.star;closeSheet();
+  const opened=Object.values(RECIPES).filter(r=>r.star===S.star).map(r=>r.name).join(', ');say('★'+S.star+' 달성!'+(opened?' 새 요리: '+opened:''));
+  if(S.star===5&&!S.ended){S.ended=true;openSheet(`<h2>별 다섯 캠핑장의 밤</h2><p>${S.day}일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 ${Object.keys(S.builds).length}곳 · 누적 평점 ${S.rep}.</p><button data-end="1">마시멜로 굽기</button>`)}}
+function settle(){S.open=false;btnOpen.textContent='영업 시작';guests=[];
+  openSheet(`<h2>${S.day}일차 정산</h2><div class="row"><div class="grow">오늘 매출 ${S.shift} G · 손님 ${S.guestsToday}명</div></div><div class="row"><div class="grow">식당 금고 ${S.coins} G · 평점 ${S.rep}</div></div><p>다음 날 아침에는 채집 지점이 다시 차요.</p><button data-next="1">다음 날</button>`)}
+sheet.addEventListener('click',e=>{const d=e.target.dataset;if(!e.target.matches('button'))return;
+  if(d.x)closeSheet();else if(d.cook)cook(d.cook);else if(d.rice){S.coins-=8;S.inv.rice++;cookSheet()}else if(d.fix){S.inv.wood-=3;S.inv.stone-=2;S.builds.workshop=true;closeSheet();say('목공소 수리 완료!')}
+  else if(d.build)build(d.build);else if(d.star)claim();else if(d.next){S.day++;S.shift=0;S.guestsToday=0;for(const k in NODE_MAX)if((k!=='carrot'||S.builds.garden)&&(k!=='mush'||S.builds.mushlog))S.nodes[k]=NODE_MAX[k];closeSheet();say(S.day+'일차 아침이에요')}
+  else if(d.end){closeSheet();startPanel(['mallow'],()=>say('노릇노릇! 이제 자유롭게 이어 가세요'))}});
+btnOpen.addEventListener('click',()=>{if(panel)return;if(!S.open){S.open=true;S.shift=0;lastSpawn=now-4;btnOpen.textContent='영업 마감';say('영업 시작! 손님이 걸어 들어와요')}else if(guests.some(g=>g.state!=='leave'))say('손님이 아직 있어요');else settle()});
+btnClose.addEventListener('click',closePanel);
+
+// ---- guests ----
+function spawnGuest(){const free=TABLES.findIndex((t,i)=>!guests.some(g=>g.table===i));if(free<0)return;
+  const types=['penguin','otter','rabbit'].slice(0,Math.min(3,S.star)),type=types[Math.floor(Math.random()*types.length)];
+  const open=Object.keys(RECIPES).filter(r=>RECIPES[r].star<=S.star),newest=open.filter(r=>RECIPES[r].star===Math.max(...open.map(o=>RECIPES[o].star)));
+  const dish=Math.random()<.55?newest[Math.floor(Math.random()*newest.length)]:open[Math.floor(Math.random()*open.length)];
+  guests.push({type,table:free,dish,x:.36+free*.07,y:1.06,state:'walk',wait:75,t:0});S.guestsToday++}
+function tickGuests(dt){
+  if(S.open&&now-lastSpawn>(S.builds.tent?4:6.5)&&guests.length<3){lastSpawn=now;spawnGuest()}
+  for(const g of guests){const t=TABLES[g.table];
+    if(g.state==='walk'){if(step(g,t.x,t.y-.085,dt,.5))g.state='sit'}
+    else if(g.state==='sit'){g.wait-=dt;if(g.wait<=0){g.state='leave';say('손님이 기다리다 돌아갔어요')}}
+    else if(g.state==='eat'){g.t+=dt;if(g.t>2.2)g.state='leave'}
+    else if(g.state==='leave'){if(step(g,g.x,1.1,dt,.5))g.gone=true}}
+  guests=guests.filter(g=>!g.gone);
+  // the cat serves a finished plate by itself (candidate B: automatic walking)
+  if(!panel&&sheet.hidden&&!cat.path&&S.plates.length&&now>busyUntil){
+    const g=guests.find(g=>g.state==='sit'&&S.plates.some(p=>p.dish===g.dish));
+    if(g){const pi=S.plates.findIndex(p=>p.dish===g.dish),plate=S.plates.splice(pi,1)[0],t=TABLES[g.table];cat.carry=true;
+      walkTo(t.x+.06,t.y-.02,()=>{cat.carry=false;const r=RECIPES[plate.dish],tipRate=(plate.q>=90?.25:plate.q>=80?.15:plate.q>=60?.05:0)+(S.builds.campfire?.1:0),pay=r.price+Math.round(r.price*tipRate);
+        S.coins+=pay;S.shift+=pay;S.best=Math.max(S.best,S.shift);S.rep+=Math.max(1,Math.round(plate.q/10));S.served[plate.dish]=(S.served[plate.dish]||0)+1;
+        g.state='eat';g.t=0;say(r.name+' 서빙 · +'+pay+' G · 평점 +'+Math.max(1,Math.round(plate.q/10)));busyUntil=now+.3;walkTo(HOME.x,HOME.y)})}}}
+function step(o,tx,ty,dt,speed){const dx=tx-o.x,dy=(ty-o.y)*(H/W),d=Math.hypot(dx,dy),s=speed*dt;if(dx)o.face=dx>0?1:-1;
+  if(d<=s){o.x=tx;o.y=ty;return true}o.x+=dx/d*s;o.y+=dy/d*s*(W/H);return false}
+
+// ---- drawing ----
+function icon(name,x,y,size){if(!IMG.icons.naturalWidth)return;const i=ICON[name]-1;ctx.drawImage(IMG.icons,(i%4)*256,Math.floor(i/4)*256,256,256,x-size/2,y-size/2,size,size)}
+function sprite(name,x,y,h,flip,rot){const im=IMG[name];if(!im||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot*Math.PI/180);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
+function pill(x,y,w,h,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill()}
+function text(t,x,y,size,color,align){ctx.font=size+'px Jua, "Malgun Gothic", sans-serif';ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y)}
+function drawMap(){full('map');
+  for(const id in PLOTS){const p=PLOTS[id],x=p.x*W,y=p.y*H;if(id==='workshop')sprite(S.builds.workshop?'b_workshop':'b_ruin',x,y-10,230);else if(S.builds[id])sprite('b_'+id,x,y-10,id==='mushlog'?190:220)}
+  const actors=guests.map(g=>({y:g.y,draw(){const sit=g.state==='sit'||g.state==='eat';sprite(g.type+(sit?'_sit':''),g.x*W,g.y*H+(sit?0:Math.sin(now*14)*3),92,g.face<0);
+      if(g.state==='sit'){const bx=g.x*W+52,by=g.y*H-62;ctx.fillStyle=g.wait<15?'#ffd2c2':'#fff';ctx.beginPath();ctx.arc(bx,by,30,0,7);ctx.fill();icon(RECIPES[g.dish].icon,bx,by,50)}
+      if(g.state==='eat')text('냠냠',g.x*W+40,g.y*H-58,22,'#fff')}}));
+  actors.push({y:cat.y,draw(){const walking=!!cat.path;sprite(cat.carry?'cat_carry':(walking&&Math.floor(now*7)%2?'cat_walk':'cat'),cat.x*W,cat.y*H+(walking?Math.sin(now*16)*3:0),104,cat.face<0)}});
+  if(cat.path){ctx.fillStyle='#fffc';const dx=cat.path.x-cat.x,dy=cat.path.y-cat.y,n=Math.floor(Math.hypot(dx*W,dy*H)/26);for(let i=1;i<=n;i++){ctx.beginPath();ctx.arc((cat.x+dx*i/n)*W,(cat.y+dy*i/n)*H+44,5,0,7);ctx.fill()}}
+  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
+  for(const s of SPOTS){if(!spotOn(s))continue;const x=s.x*W,y=s.y*H,pulse=1+.04*Math.sin(now*3+s.x*9),empty=s.node&&S.nodes[s.node]<=0;
+    ctx.globalAlpha=empty?.45:1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,36*pulse,0,7);ctx.fill();icon(s.icon,x,y,60*pulse);ctx.globalAlpha=1;
+    if(s.node){pill(x+16,y+16,30,24,'#5a3a22');text(String(S.nodes[s.node]),x+31,y+29,17,'#fff3d6','center')}
+    if(s.id==='cook'&&S.plates.length){pill(x+16,y-40,30,24,'#e8873a');text(String(S.plates.length),x+31,y-27,17,'#fff','center')}}
+  // HUD
+  pill(16,14,300,48,'#fff3d6');for(let i=0;i<5;i++)text('★',34+i*34,39,30,i<S.star?'#f2b21c':'#d9cdb0');text(S.rep+'점',216,40,20,'#5a3a22');
+  pill(W-246,14,230,48,'#22382c');ctx.fillStyle='#f2b21c';ctx.beginPath();ctx.arc(W-220,38,17,0,7);ctx.fill();text(S.coins+' G',W-30,39,24,'#fff3d6','right');
+  pill(W/2-90,14,180,40,'#fff3d6');text(S.day+'일차 · '+(S.open?'영업 중':'준비'),W/2,35,20,'#5a3a22','center');
+  const keys=Object.keys(S.inv).filter(k=>S.inv[k]>0||['fish','clam','herb','wood','stone'].includes(k));pill(14,H-58,keys.length*74+12,46,'#fff3d6e6');
+  keys.forEach((k,i)=>{icon(k,44+i*74,H-35,40);text(String(S.inv[k]),66+i*74,H-33,20,'#5a3a22')})}
+function drawPanel(){const p=panel,d=p.d;full(d.bg);
+  const pos=d.pos||[.5,.5],ox=pos[0]*W,oy=pos[1]*H,wob=p.down&&d.kind==='shake'?(p.px-W/2)*.25:0;
+  if(d.base)sprite(d.base,W/2,H/2,380);
+  if(d.kind==='taps'){if(p.target){const t=p.target,age=now-t.born;if(age>d.life){p.miss++;spawnTarget()}else{
+      if(d.mark){ctx.strokeStyle='#ffe37a';ctx.lineWidth=8;ctx.beginPath();ctx.arc(t.x,t.y,34+6*Math.sin(now*8),0,7);ctx.stroke()}
+      else{ctx.globalAlpha=Math.min(1,age*5,(d.life-age)*4);sprite(d.obj,t.x,t.y,d.size);ctx.globalAlpha=1}}}}
+  else if(d.obj&&!(d.hideUntilDone)){
+    if(d.pair){if(d.stick||d.tool==='skewer')sprite('skewer',ox,oy,46);sprite(d.obj,ox-110,oy,d.size);sprite(d.obj,ox+110,oy,d.size)}
+    else if(d.kind==='rub'&&d.obj==='sprout'){for(let i=-1;i<=1;i++)sprite('sprout',ox+i*230,oy+20,d.size*(1+.4*Math.min(1,p.acc/d.need)))}
+    else sprite(d.obj,ox+wob,oy-(d.kind==='swipe'&&d.dir==='up'&&p.down?Math.max(0,p.down.y-p.py)*.4:0),d.size,false,(d.rot||0)+(d.kind==='circle'?p.angle*30:0)+(d.kind==='shake'&&d.obj==='rock'?wob*.08:0))}
+  if(d.kind==='timing'){p.heat=(now-p.t0)/4.2;const h=p.heat;if(h>1.15){p.scores.push(25);p.count++;p.heat=0;p.t0=now;say('앗, 탔어요');if(p.count>=d.n){const s=p.scores.splice(-d.n);stepDone(s.reduce((a,b)=>a+b,0)/d.n);return}}
+    if(h>=.6){ctx.strokeStyle=h<=.88?'#7be06a':'#ffb347';ctx.lineWidth=12;ctx.beginPath();ctx.ellipse(ox,oy,260+10*Math.sin(now*6),170,0,0,7);ctx.stroke()}
+    pill(W/2-200,H-70,400,22,'#0006');pill(W/2-200+240,H-70,112,22,'#7be06a');pill(W/2-200,H-70,Math.max(22,Math.min(400,h*400)),22,'#ffd08a')}
+  if(d.tool&&(p.down||d.kind!=='taps'))sprite(d.tool,p.px+50,p.py+40,d.tool==='knife'?260:d.tool==='skewer'?40:180,false,d.tool==='axe'&&p.down?35:0);
+  const prog=d.kind==='rub'?Math.round(Math.min(1,p.acc/d.need)*100)+'%':d.kind==='circle'?Math.round(Math.min(1,p.angle/(d.turns*2*Math.PI))*100)+'%':p.count+' / '+d.n;
+  pill(W/2-330,18,660,84,'#fff3d6');text((p.steps.length>1?(p.i+1)+' / '+p.steps.length+'  ':'')+d.title+'  ·  '+prog,W/2,46,28,'#3a2718','center');text(d.hint,W/2,80,19,'#8a6540','center')}
+let last=performance.now();
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
+  if(loaded<total){ctx.fillStyle='#1f3a2b';ctx.fillRect(0,0,W,H);text('그림을 불러오는 중… '+loaded+' / '+total,W/2,H/2,28,'#fff3d6','center');return requestAnimationFrame(frame)}
+  if(cat.path){if(step(cat,cat.path.x,cat.path.y,dt,.95)){cat.path=null;const f=cat.then;cat.then=null;if(f)f()}}
+  tickGuests(dt);
+  if(panel)drawPanel();else drawMap();
+  if(toast&&now<toast.until){ctx.font='22px Jua, sans-serif';const w=ctx.measureText(toast.t).width+44;pill(W/2-w/2,H-118,w,44,'#22382cee');text(toast.t,W/2,H-95,22,'#fff3d6','center')}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+// ---- input ----
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);if(!sheet.hidden)return;
+  if(panel)return panelPointer('down',x,y);
+  if(x<320&&y<66)return starSheet();
+  let best=null,bd=60;for(const s of SPOTS){if(!spotOn(s))continue;const d=Math.hypot(x-s.x*W,y-s.y*H);if(d<bd){bd=d;best=s}}
+  if(best)return useSpot(best);
+  for(const id in PLOTS)if(id!=='workshop'&&!S.builds[id]&&Math.hypot(x-PLOTS[id].x*W,y-PLOTS[id].y*H)<90)return say('빈 터예요 · 목공소에서 '+BLUEPRINTS[id].name+'을(를) 지을 수 있어요')});
+cv.addEventListener('pointermove',e=>{if(panel){const[x,y]=pt(e);panelPointer('move',x,y)}});
+cv.addEventListener('pointerup',e=>{if(panel){const[x,y]=pt(e);panelPointer('up',x,y)}});
+say('먼저 해변에서 생선을, 숲에서 허브를 모아 보세요');
+</script>

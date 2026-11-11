@@ -742,8 +742,7 @@ function this.Create(d)
                 -- A site whose materials are all in is finished overnight (12 growth plan: night install).
                 for key,b in pairs(m.builds or {}) do if b.stage=="Building" and m.day>=(b.readyDay or 0) then b.stage="Built";m.lastBuilt={id=id("built"),key=key,day=m.day};finishBuild(s,key) end end
                 m.mood=rules.Mood(m.props,m.builds)
-                -- Ending (12 growth plan 8): the festival day's settlement is over; the ending plays once this morning.
-                if m.day==(cfg.endingDay or 14)+1 and not m.ending then m.ending={day=cfg.endingDay or 14,seen=false,serial=1} end
+                -- Ending: since 2026-11-11 it plays when the last star is claimed (ClaimStar), not after a fixed day.
                 refill(s)
                 return true
             end
@@ -817,7 +816,9 @@ function this.Create(d)
                 -- A carrot is rolled over three faces (growth mini-games); a fish or a skewer is flipped over two.
                 food.heat=food.recipeId=="HerbCarrot" and {0,0,0} or {0,0};food.face=1;food.rolls=0;food.heating=true;station.itemId=food.id
                 -- Pan (2026-11-08): the fish must be shaken and salted while it heats; the pan sticks when left still.
-                food.pan=rules.NewPan();food.pan.lastShake=now
+                -- Only the fish (2026-11-11, user report "굽는 로직도 이상해"): the carrot and the skewer sit on a grate over
+                -- the embers, so nothing sticks; their game is turning each face at the right moment (heat only).
+                if food.recipeId==F then food.pan=rules.NewPan();food.pan.lastShake=now end
                 return true
             end
             if p.slots[1] or p.carry then return false,"HANDS_BUSY" end
@@ -1058,6 +1059,9 @@ function this.Create(d)
                 -- Menu board slots open with the star itself (user request 2026-11-10); slots bought before stay.
                 m.menuSlots=math.max(m.menuSlots or cfg.menuSlots,rules.MenuSlotsFor(rep.star))
                 m.lastStar={star=goal.star,serial=((m.lastStar or {}).serial or 0)+1}
+                -- Ending (20-minute run, user request 2026-11-11): the top star is the end of the story; it plays once,
+                -- then free play goes on.
+                if not rules.StarGoal(rep.star) and not m.ending then m.ending={day=m.day,seen=false,serial=1} end
                 return true
             end)
         elseif c.action=="RegisterMenu" then
@@ -1378,7 +1382,9 @@ function this.Create(d)
                     w.soup.sliding=false
                 end
                 -- A fish on the grill from before the pan gets a fresh pan (the sticking timer starts at the restore).
-                if w.stage=="Grill" and type(w.pan)~="table" then w.pan=rules.NewPan() end
+                if w.stage=="Grill" and w.recipeId==F and type(w.pan)~="table" then w.pan=rules.NewPan() end
+                -- A carrot or skewer saved with the old pan drops it (no sticking since 2026-11-11).
+                if w.stage=="Grill" and w.recipeId~=F then w.pan=nil end
                 if w.stage=="Grill" and w.pan then w.pan.down=false;w.pan.salting=false;w.pan.dir=nil;w.pan.lastShake=nil end
                 -- An unfinished wash stroke is not saved: the brush starts again on clean marks.
                 if w.stage=="Wash" then w.dirt={0,0,0,0,0,0};w.washPointer=nil;w.washPath=nil end

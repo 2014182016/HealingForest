@@ -1457,3 +1457,31 @@
 - 변경: `CRGameplayClient` — `fx.dishArtOn`(음식 그림판에 없는 당근구이·버섯꼬치·버섯 솥밥은 메뉴 카드가 쓰는 아이콘 그림판 12·13·14번 요리 그림으로 바꿈), 주문 말풍선(`CR_OrderBadge*`)·조리 준비 창·플레이팅 안내 창에 적용. `art()`는 이미지마다 원래 텍스처를 기억했다가 다음 그림 때 되돌린다(전에는 `CR_FoodArt`만). `CRCampingTests`에 "주문 뒤 밤에 잡은 생선으로 생선구이 시작" 테스트 추가.
 - 재미스미스 제공 기능: 기존 RawImage·아이콘 그림판 재사용, 새로 쓴 것 없음.
 - 검증: luac 통과, 격리 테스트 124/0, Play 로드 Lua 오류 없음. 말풍선 그림은 Unity 창이 가려져 캡처하지 못했다[미확인]. 완성 요리 창(`Ready`)은 아직 생선구이 그림을 쓴다[남은 일].
+
+### USE-096 — 20분 판 밸런스와 성장 미니게임 1인칭 배경 자리 (2026-11-11)
+
+- **요청:** "힉스필드를 이용해서 기존의 컨셉과 비슷하게 미니게임을 구현", "엔딩까지 최대 20분".
+- **제공 원본:** 없음(자체 Lua 규칙과 자체 제작 그림). 재미스미스 제공 실적이 아니다. 기존 패널의 RawImage 텍스처 교체 방식(UI `RawImage.texture`, `uiService:Find`)을 그대로 쓴다.
+- **직접 구현:** `CRCookingRules.lua` 별 조건·건설 비용·재생 속도·톱질 횟수·`endingDay=0`, `CRCampingSession.lua` ClaimStar에서 엔딩 설정, `CRGameplayClient.lua`의 `fx.backdrop`(성장 패널 배경 고르기)과 엔딩 문구. 수치는 12번 성장 정리본 11절.
+- **배경 자리:** 클라이언트가 Scene UI `CR_RefTreeBackdrop`(나무 베기), `CR_RefRockBackdrop`(바위), `CR_RefGardenBackdrop`(텃밭 물주기·당근 뽑기), `CR_RefMushroomBackdrop`(버섯 따기), `CR_RefBenchBackdrop`(목공소 톱·정), `CR_RefFireBackdrop`(엔딩 마시멜로)을 찾는다. 없으면 이전처럼 색을 입힌 허브 배경을 쓴다.
+- **그림(같은 날 적용):** 사용자가 로그인한 힉스필드 사이트(브라우저)에서 GPT Image 2 · 16:9 · 중간 · 1K로 6장 생성(1344×752, 장당 1크레딧). 첫 시안(어둡고 사실적인 텃밭)은 사용자가 "그림체가 좀 안맞는데"라고 해 버렸고, 기존 허브 채집 패널 그림을 화풍 참고 이미지로 붙여 다시 만든 것을 사용자가 승인("굿 이런 그림체로 계속 진행해")했다. 총 7크레딧 사용. 파일: `UI/Farming/{tree,rock,garden,mushroom,bench,fire}_background_v1.png`(임포트 설정은 `herb_background_v2.png.meta` 복사). 출처 구분: 프로젝트 자체 제작(힉스필드 생성), 재미스미스 제공·외부 에셋 아님. 힉스필드 커넥터는 조회 전용이라 생성에는 쓰지 못했다.
+- **Scene:** `KawaiiIsland_v3`의 `CR_Panel` 아래에 위 여섯 UI 개체를 만들고 RawImage와 텍스처를 연결, 저장. `gameframework.create_entity`(kind ui)가 RectTransform 오류를 내면서도 개체는 만들어, Raw Image 추가로 RectTransform이 붙는 것을 확인하고 이어 갔다(20번 문서 기록).
+- **상태:** 규칙·코드·그림·Scene 적용.
+- **검증:** 격리 테스트 `CRCampingTests` 124건, `CRPersistenceTests` 43건 통과. `luac -p` 4개 파일 통과, `lua.check_syntax`는 `CRGameplayClient.lua`·`CRCookingRules.lua`만 확인(유효). 에디터 Play 1회: `SESSION_READY`, Console Warning·Error 0건. **패널에 새 배경이 실제로 보이는지와 개체(나무·바위·당근 등)와의 어울림, 20분 실측은 확인하지 않았다.**
+
+### USE-097 — 성장 미니게임 오브젝트·필드 아이콘 그림 교체, 당근·꼬치 굽기 분리, 주문 말풍선 4~8번 (2026-11-11)
+
+- **요청(사용자 Play 캡처 4장):** 패널 오브젝트 그림도 배경과 같은 그림체로, 필드 상호작용 아이콘 화질 개선과 나뭇가지·돌 표시, 당근구이 주문 말풍선이 안 뜸, 당근 굽기 로직이 이상하니 생선구이와 다른 방식으로, 버섯 채집·요리 확인.
+- **제공 원본:** 없음(자체 Lua, 힉스필드 생성 그림). UI `RawImage.texture`·`uiService:Instantiate`(말풍선·핀 복제)는 기존 사용 방식 그대로다.
+- **그림(힉스필드 GPT Image 2, 허브 패널 그림을 화풍 참고로):**
+  - 시트 A·B(1:1, 2K, 마젠타 단색 배경 3×3): 나무 밑동·도끼·바위·흙더미·나무 조각·통나무·톱·돌 블록·정 / 당근·버섯·물뿌리개·새싹·꼬치·팬·뚜껑·마시멜로·금. `output/tools/sprites/cut_sprites.ps1`(System.Drawing)이 마젠타를 걷어 내고 칸마다 잘라 **기존 파일 이름·크기 그대로** `UI/Farming/gather_*.png`·`craft_*.png` 18개를 덮어썼다(Scene 참조 유지). `craft_mark.png`(빛나는 표시)는 그대로다.
+  - 시트 C(4×4 아이콘, 흰 테두리) → `UI/Icons/cr_pin_atlas_v2.png`(1024, 칸 256). Scene의 핀 텍스처 보관 개체 `CR_OrderBadge1(Clone)(Clone)`에 연결.
+  - 배경 2장(16:9, 1K): `UI/Cooking/board_bg_v1.png`(빈 도마), `fire_bg_v1.png`(숯불 석쇠). Scene `CR_Panel` 아래 `CR_CookBoardBG`·`CR_CookFireBG`.
+  - 크레딧 8 사용(이 작업), 남은 크레딧 약 2.75. 원본 시트는 `output/tools/sprites/src/`.
+- **직접 구현:**
+  - 주문 말풍선: Scene에 말풍선은 3개, 손님 모델은 8개라 그날 네 번째 손님부터(★2의 수달·당근구이 포함) 말풍선이 없었다. 시작할 때 1번 말풍선을 복제해 4~8번을 만든다.
+  - 당근구이: 생선과 같은 팬(좌우로 흔들지 않으면 눌어붙음)에 좌우 쓸기 굴리기가 겹쳐 있었다. 서버에서 팬을 생선 전용으로 바꿔 당근·꼬치는 눌어붙지 않는다. 당근은 석쇠 위에서 초록 링이 뜰 때 **톡 눌러** 세 면을 굴리는 타이밍 게임(쓸기도 유지), 버섯꼬치는 석쇠 위 꼬치를 **위로 튕겨** 두 면을 뒤집는다(이전엔 팬 위 생선 그림으로 나왔다). 예전 저장의 당근·꼬치 팬 기록은 복원 때 지운다.
+  - 당근 썰기·꼬치 꿰기·준비 완료 화면은 생선이 그려진 도마 대신 빈 도마, 당근·꼬치 굽기와 솥밥 버섯 볶기는 석쇠 배경을 쓴다.
+  - 필드 아이콘: 새 4×4 아이콘 판으로 바꾸고 크기 48→64. 나뭇가지·조약돌·나무·바위·당근·버섯·목공소·건설 터·시장에도 아이콘이 뜬다(주운 조각, 다 캔 나무·바위, 완성된 터는 숨김).
+  - 버섯 채집(밑동 잡고 원 그리기)과 솥밥(볶기 → 뚜껑 열기 → 담기)은 규칙을 다시 읽고 테스트로 확인했으며 규칙은 바꾸지 않았다.
+- **검증:** `CRCampingTests` 124건·`CRPersistenceTests` 43건 통과, `luac -p` 통과. 에디터 Play 1회: `[CR_PIN] pinAtlas=true`, 아이콘 복제 실패 로그 없음, Console Warning·Error 0건. **화면에서 새 그림·아이콘·말풍선·굽기 조작이 실제로 어떻게 보이고 느껴지는지는 확인하지 않았다(사용자 확인 대기).** 당근·꼬치에 팬이 없는 것을 직접 검사하는 테스트는 추가하지 않았다.

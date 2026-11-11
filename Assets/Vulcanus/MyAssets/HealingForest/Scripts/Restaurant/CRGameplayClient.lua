@@ -76,7 +76,9 @@ local herbStyle={{x=.33,y=.40,w=235,h=290,angle=42},{x=.51,y=.43,w=220,h=285,ang
 local refNames={"CR_RefFishBackdrop","CR_RefClamBackdrop","CR_RefFish","CR_RefSpear","CR_RefClam","CR_RefBasket","CR_RefSand","CR_RefSandCover","CR_FishFooter","CR_ClamFooter",
     "CR_RefTrunk","CR_RefAxe","CR_RefRock","CR_RefDirt","CR_RefChip",
     "CR_RefLog","CR_RefSaw","CR_RefBlock","CR_RefChisel","CR_RefCrack1","CR_RefCrack2","CR_RefCrack3","CR_RefMark","CR_RefCarrot","CR_RefMushroom",
-    "CR_RefCan","CR_RefSprout1","CR_RefSprout2","CR_RefSprout3","CR_RefSkewer","CR_RefPan","CR_RefLid","CR_RefMallow"}
+    "CR_RefCan","CR_RefSprout1","CR_RefSprout2","CR_RefSprout3","CR_RefSkewer","CR_RefPan","CR_RefLid","CR_RefMallow",
+    -- First-person backdrops of the growth panels (2026-11-11); a Scene without them keeps the tinted herb backdrop.
+    "CR_RefTreeBackdrop","CR_RefRockBackdrop","CR_RefGardenBackdrop","CR_RefMushroomBackdrop","CR_RefBenchBackdrop","CR_RefFireBackdrop"}
 -- 1-D clam dig presentation: step/dip changes seen locally (pop bounce, duck) and the clam flying to the basket.
 local clamView,clamFly={},nil
 local herbNames={"CR_HerbBackdrop","CR_HerbTitle","CR_HerbFooter","CR_HerbBasketLabel","CR_HerbHeld","CR_HerbHeldShadow","CR_HerbShadow1","CR_HerbShadow2","CR_HerbShadow3","CR_HerbStored1","CR_HerbStored2","CR_HerbStored3"}
@@ -235,7 +237,8 @@ local function visible(name,on) if graphics[name] then graphics[name]:SetActive(
 -- Shared panel-space mapping for pointer input and the cut marks.
 local workArea={width=860,height=420,bottom=-220}
 -- Panel-space art geometry from ZIP 10/11/12/16/17/18. Game state stays on the server.
-local cookAssets={"CR_CookCutBG","CR_CookGrillBG","CR_CookPlateBG","CR_CookWashBG","CR_CookStirBG","CR_CookPortionBG","CR_CookKnife","CR_CookFish","CR_CookSpatula","CR_CookBrush","CR_CookLadle","CR_CookFill"}
+-- CR_CookBoardBG / CR_CookFireBG (2026-11-11): an empty board and a grate over embers for the carrot and the skewer.
+local cookAssets={"CR_CookCutBG","CR_CookGrillBG","CR_CookPlateBG","CR_CookWashBG","CR_CookStirBG","CR_CookPortionBG","CR_CookKnife","CR_CookFish","CR_CookSpatula","CR_CookBrush","CR_CookLadle","CR_CookFill","CR_CookBoardBG","CR_CookFireBG"}
 -- knifeX/Y: where the knife tip rests on the board before the head cut picks it up.
 local cookStyle={knifeX=330,knifeY=-200,
     fish={x=-310,y=-105},herb={x=450,y=30},plate={x=205,y=-110},
@@ -630,7 +633,9 @@ local function flickPointer(p,w,kind,point,pid)
     -- (cooldown or a pending reply) the same drag keeps trying instead of being used up.
     -- A fish or skewer flips on an upward flick; a carrot (three faces, growth mini-games) rolls on a sideways swipe.
     if w.recipeId=="HerbCarrot" then
-        if not g.fired and math.abs(dx)>=flickStyle.distance and math.abs(dx)>=math.abs(dy)*1.2 then g.fired=flipFish(w);g.rollDir=dx>0 and 1 or -1 end
+        -- Carrot on the grate (2026-11-11): a tap rolls it to the next face; a sideways swipe still works.
+        if not g.fired and math.abs(dx)>=flickStyle.distance and math.abs(dx)>=math.abs(dy)*1.2 then g.fired=flipFish(w);g.rollDir=dx>0 and 1 or -1
+        elseif not g.fired and kind=="Release" and math.abs(dx)<flickStyle.distance*.5 and math.abs(dy)<flickStyle.distance*.5 then g.fired=flipFish(w);g.rollDir=1 end
     elseif not g.fired and dy>=flickStyle.distance and dy>=math.abs(dx)*.8 then g.fired=flipFish(w) end
     if kind=="Release" then g.id=nil end
 end
@@ -1674,8 +1679,15 @@ end
 -- HUD on top (user request 2026-11-08 "HUD에 띄워져 있는 UI가 최상단"): pins (and the box badges) are children of
 -- JoyStickUI, the first child of AnchoredCanvas, so every later HUD element draws over them. JoyStickUI stretches over
 -- the whole canvas, so its centre is the canvas centre the projected positions are measured from.
-place.pinIcon={Fish={1},Herb={2},Clam={3},Grill={4},Prep={5},Kettle={6},Soup={7},Depot={1,true},Board={2,true},Table={3,true},Box={4,true}}
-function place.pinKind(key,st) return nodeKind(key) or ((type(key)=="string" and key:match("^Table")) and "Table") or (st and st.kind=="Box" and "Box") or key end
+-- Pin atlas v2 (2026-11-11, UI/Icons/cr_pin_atlas_v2.png, 4x4 cells, same art style as the panels): 1 fish, 2 herb,
+-- 3 clam, 4 grill, 5 prep board, 6 kettle, 7 soup pot, 8 storage, 9 menu board, 10 chair, 11 carrot, 12 mushroom,
+-- 13 wood, 14 stone, 15 hammer, 16 rice sack. Twigs, pebbles, trees, rocks, the workshop, build sites and the market
+-- now have pins too (user report: nothing marked the wood and stone on the ground).
+place.pinIcon={Fish=1,Herb=2,Clam=3,Grill=4,Prep=5,Kettle=6,Soup=7,Depot=8,Box=8,Board=9,Table=10,Carrot=11,Mushroom=12,Wood=13,Tree=13,Stone=14,Rock=14,Workshop=15,Site=15,Market=16}
+function place.pinKind(key,st)
+    if st and st.kind=="Pickup" then return st.gives end
+    return nodeKind(key) or ((type(key)=="string" and key:match("^Table")) and "Table") or (st and (st.kind=="Box" or st.kind=="Tree" or st.kind=="Rock" or st.kind=="Site") and st.kind) or key
+end
 function place.pinLayer() return joysticks[1] or (graphics.CR_OrderBadge1 and graphics.CR_OrderBadge1.parent) end
 place.pins={}
 function place.pinClone(source,parent)
@@ -1685,7 +1697,7 @@ end
 function place.pin(key)
     local pin=place.pins[key];if pin~=nil then return pin or nil end
     place.pins[key]=false
-    local look=place.pinIcon[place.pinKind(key,state.stations[key])];local texture=look and (look[2] and fx.pinTexture or (not look[2] and fx.iconTexture))
+    local look=place.pinIcon[place.pinKind(key,state.stations[key])];local texture=look and fx.pinTexture
     if not texture then return nil end
     local badge=graphics.CR_OrderBadge1;local layer=place.pinLayer()
     local icon=badge and layer and place.pinClone(badge,layer)
@@ -1693,8 +1705,8 @@ function place.pin(key)
     local name="CR_Pin_"..key;local found,raw=icon:GetComponentByType(typeof(sg.UI.RawImage))
     -- raycastTarget is documented for Image only; on RawImage it is tried in pcall so pins never stop render().
     if found and raw then raw.texture=texture;raw.color=sg.Color.New(1,1,1,1);pcall(function() raw.raycastTarget=false end) end
-    graphics[name]=icon;arts[name]=found and raw or nil;icon:SetActive(false);icon.sizeDelta=sg.Vector2.New(place.pinSize or 48,place.pinSize or 48)
-    pin={name=name,icon=icon,index=look[1]};place.pins[key]=pin;return pin
+    graphics[name]=icon;arts[name]=found and raw or nil;icon:SetActive(false);icon.sizeDelta=sg.Vector2.New(place.pinSize or 64,place.pinSize or 64)
+    pin={name=name,icon=icon,index=look};place.pins[key]=pin;return pin
 end
 -- Pins only near the player (user request 2026-11-08 "raycasting을 없애고, 플레이어 반경으로 아이콘을 표시"): a target
 -- shows its pin while it is within pinRadius metres (ground distance, as nearest()) of the local character. Replaces
@@ -1712,11 +1724,14 @@ function place.pinsDraw(open)
         local node=nodeKind(key)
         local kind=place.pinKind(key,st)
         local want=not hide and st.kind~="Fire" and not (kind=="Box" and st.item) and not (kind=="Table" and not (state.metadata.layout or {})[key]) and not (node and (st.remaining or 0)<=0)
+        -- Materials and sites (2026-11-11): a picked-up piece, an emptied tree or rock and a finished site get no pin.
+        if st.gone or ((st.kind=="Tree" or st.kind=="Rock") and (st.remaining or 0)<=0) or (st.kind=="Site" and fx.buildOf(st.gives).stage=="Built") then want=false end
         if want and not place.pinVisible(st) then want=false end
         local pin=(want or place.pins[key]) and place.pin(key) or nil
         if pin then
-            art(pin.name,want and pin.index or nil)
-            if want then project(pin.name,st.x,st.y+(place.pinHeight or 1.5),st.z) end
+            -- The pin atlas is 4x4 (art() maps the 4x2 food atlas), so the cell comes from place.cardIcon.
+            art(pin.name,want and 1 or nil)
+            if want then place.cardIcon(arts[pin.name],pin.index,1);project(pin.name,st.x,st.y+(place.pinHeight or 1.5),st.z) end
         end
     end
 end
@@ -2513,11 +2528,21 @@ function fx.gateText(node,reason)
     if reason then return "<b>"..name.."</b>\n"..(reasons[reason] or reason) end
     return "<b>"..name.."</b>\n"..(node.kind=="Tree" and "도끼를 꺼내는 중…" or (node.kind=="Rock" and "바위를 살펴보는 중…" or "잎을 고르는 중…"))
 end
+-- Panel backdrop of a growth mini-game (2026-11-11): its own first-person picture (CR_Ref<key>Backdrop) untinted, or
+-- the herb backdrop tinted r,g,b when the Scene has no such picture.
+fx.backdropKeys={Tree="Tree",Rock="Rock",Carrot="Garden",Mushroom="Mushroom",Saw="Bench",Chisel="Bench",Ending="Fire"}
+function fx.backdrop(mode,r,g,b)
+    if not panelImage then return end
+    local own=originalArt["CR_Ref"..(fx.backdropKeys[mode] or "").."Backdrop"]
+    local source=own or originalArt.CR_HerbBackdrop;if not source then return end
+    panelImage.texture=source.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1)
+    panelImage.color=own and sg.Color.New(1,1,1,1) or sg.Color.New(r,g,b,1)
+end
 -- Close-up art for the tree / rock panels (UI/Farming/gather_*.png on CR_RefTrunk/Axe/Rock/Dirt/Chip). A hit shakes
 -- the trunk and throws a chip; the rock tilts with the finger, rises as it loosens and pops out when it comes free.
 function fx.drawGather(mode,p,f)
     farmHeader(mode)
-    if panelImage and originalArt.CR_HerbBackdrop then panelImage.texture=originalArt.CR_HerbBackdrop.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(.86,.92,.8,1) end
+    fx.backdrop(mode,.86,.92,.8)
     visible("CR_FarmBasket",false);visible("CR_HerbBackdrop",false)
     local g=(state.config or {}).gather or {}
     local gv=fx.gatherView or {};fx.gatherView=gv
@@ -2652,7 +2677,7 @@ end
 -- one glows, and the chisel follows the finger. A finished part jumps away with a chip.
 function fx.drawCraft(mode,p,f)
     farmHeader(mode)
-    if panelImage and originalArt.CR_HerbBackdrop then panelImage.texture=originalArt.CR_HerbBackdrop.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(.9,.84,.72,1) end
+    fx.backdrop(mode,.9,.84,.72)
     visible("CR_FarmBasket",false);visible("CR_HerbBackdrop",false)
     local g=(state.config or {}).craft or {};local cv=fx.craftView or {};fx.craftView=cv
     local lp=state.metadata.lastPart
@@ -2731,6 +2756,8 @@ function fx.moodTip() local cfg=state.config or {};return math.min(cfg.moodTipMa
 -- throttled like the other panels; fx.pan keeps the local finger for the pan wobble and the shaker picture.
 fx.pan={}
 function fx.panPointer(w,kind,point,pid)
+    -- Only the fish rides a pan; the carrot and the skewer sit on the grate (2026-11-11).
+    if not w.pan then return end
     local v=fx.pan
     if kind=="Press" then if v.id then return end;v.id=pid;v.at=0 elseif v.id~=pid then return end
     local x,y=(point.x+640)/1280,(point.y+360)/720
@@ -2789,13 +2816,13 @@ function fx.endingDraw()
     local built={};for _,bp in ipairs(fx.blueprints()) do if fx.buildOf(bp.key).stage=="Built" then built[#built+1]=bp.key end end
     local where=fx.buildOf("Finale").stage=="Built" and "캠프파이어 광장" or "영업장 모닥불"
     local text
-    if page==1 then text=string.format("<b>%d일차 캠핑 축제의 밤</b>\n영업을 마친 손님들이 %s에 모였어요.\n캠핑장 등급 %d · 지은 시설 %d곳 · 평판 ★%d",cfg.endingDay or 14,where,fx.campGrade(),#built,(m.rep or {}).star or 1)
+    if page==1 then text=string.format("<b>별 다섯 캠핑장의 밤 · %d일차</b>\n영업을 마친 손님들이 %s에 모였어요.\n캠핑장 등급 %d · 지은 시설 %d곳 · 평판 ★%d",(m.ending or {}).day or m.day or 1,where,fx.campGrade(),#built,(m.rep or {}).star or 1)
     elseif page==2 then
         local lines={};for _,key in ipairs(built) do lines[#lines+1]="· "..(((cfg.builds or {})[key] or {}).name or key).."  <size=75%>"..(fx.endQuotes[key] or "").."</size>" end
         if #lines==0 then lines[1]="아직 지은 시설이 없어요. 모닥불만으로도 좋은 밤이에요." end
         text="<b>지은 시설을 하나씩 비춰요</b>\n"..table.concat(lines,"\n")
     elseif page==3 then text="<b>마시멜로 굽기</b>\n모두 모닥불 앞에 앉았어요. 버튼을 눌러 마시멜로를 한 번 뒤집어요."..(fx.endMallow and "\n<color=#e8a33a>노릇노릇! 다 같이 한 입.</color>" or "")
-    else text=string.format("<b>캠핑 일지</b>\n평판 ★%d · 만난 손님 %d종 · 지은 시설 %d곳 · 받은 선물 %d개\n서빙한 손님 %d명 · 누적 매출 %d G\n%d일차부터 남은 건설과 영업을 이어 갈 수 있어요.",(m.rep or {}).star or 1,fx.guestKinds(),#built,fx.giftCount(),m.served or 0,math.floor((m.revenue or 0)+.5),(cfg.endingDay or 14)+1) end
+    else text=string.format("<b>캠핑 일지</b>\n평판 ★%d · 만난 손님 %d종 · 지은 시설 %d곳 · 받은 선물 %d개\n서빙한 손님 %d명 · 누적 매출 %d G\n이제부터 남은 건설과 영업을 자유롭게 이어 갈 수 있어요.",(m.rep or {}).star or 1,fx.guestKinds(),#built,fx.giftCount(),m.served or 0,math.floor((m.revenue or 0)+.5)) end
     txt(this.PanelText,text)
     visible("CR_FlowPrimary",true);txt(this.FlowPrimaryText,page==3 and (fx.endMallow and "다음" or "마시멜로를 위로 튕겨요 ↑") or (page>=4 and "캠핑장을 이어 가기" or "다음"));this.FlowPrimary.interactable=not (page==3 and not fx.endMallow)
     txt(this.FlowSecondaryText,"건너뛰기")
@@ -2903,6 +2930,14 @@ function fx.drawPrep(w)
     end
 end
 -- Carrot on the grill: three faces, a sideways swipe rolls it.
+-- Ready ring of the grate dishes: green while the face up is in the perfect band, amber after it, gone near burning.
+function fx.readyRing(h)
+    local ready,perfect,warn=grillLimits();local on=h>=ready and h<warn;visible("CR_StirRing",on)
+    if not on then return end
+    local breathe=.5+.5*math.sin(elapsed*2*math.pi*.8);pose("CR_StirRing",0,12,720+40*breathe,420+24*breathe)
+    if h<=perfect then tint("CR_StirRing",.55,1,.55,.45+.2*breathe) else tint("CR_StirRing",1,.78,.35,.5+.2*breathe) end
+end
+-- Carrot on the grate (2026-11-11, replaces the pan): no shaking; when the ring turns green a tap rolls it.
 function fx.drawRoll(w)
     local g=grillDrag;local mini=((state.config or {}).mini or {}).roll or {rolls=2}
     local roll=math.min(1,math.max(0,(elapsed-fx.flipAt)/.45))
@@ -2911,11 +2946,29 @@ function fx.drawRoll(w)
     refImage("CR_RefCarrot","CR_RefCarrot",cx+slide,cy+math.sin(roll*math.pi)*40,440,330,90+(g.rollDir or 1)*math.sin(roll*math.pi)*70)
     local ready,perfect,_,burnt=grillLimits();local h=w.heat[w.face or 1] or 0
     local burned=math.max(0,math.min(1,(h-perfect)/((burnt-perfect)*2)));tint("CR_RefCarrot",1-burned*.5,1-burned*.6,1-burned*.7,1)
+    fx.readyRing(h)
     local under,over=false,false
     for i=1,#w.heat do if (w.heat[i] or 0)<ready then under=true end;if (w.heat[i] or 0)>=burnt then over=true end end
-    local guide=over and "탄 당근은 팔 수 없어요 · 폐기하고 다시 조리해요" or (not under and ((w.rolls or 0)>=(mini.rolls or 2) and "세 면이 알맞아요 · 불에서 내리세요" or "한 번 더 굴려요 ↔") or (h>=ready and "이 면은 알맞아요 · 좌우로 쓸어 굴려요 ↔" or "노릇해질 때까지 기다려요 · 패널을 닫아도 계속 구워져요"))
+    local guide=over and "탄 당근은 팔 수 없어요 · 폐기하고 다시 조리해요" or (not under and ((w.rolls or 0)>=(mini.rolls or 2) and "세 면이 알맞아요 · 불에서 내리세요" or "한 번 더 굴려요 · 당근을 톡 눌러요") or (h>=ready and "초록 링이 떴어요 · 지금 당근을 톡 눌러 굴려요" or "석쇠 위에서 노릇해질 때까지 기다려요 · 흔들 필요 없어요"))
     visible("CR_FlowSecondary",true)
-    txt(this.PanelText,string.format("<b>2 / 3  당근 굴리기</b> · 굴림 %d / %d · 면 %d / %d\n<size=21>%s</size>",math.floor((w.rolls or 0)+.5),mini.rolls or 2,w.face or 1,#w.heat,guide))
+    txt(this.PanelText,string.format("<b>2 / 3  당근 석쇠구이</b> · 굴림 %d / %d · 면 %d / %d\n<size=21>%s</size>",math.floor((w.rolls or 0)+.5),mini.rolls or 2,w.face or 1,#w.heat,guide))
+end
+-- Mushroom skewer over the embers (2026-11-11, was drawn as the fish in the pan): no pan; an upward flick turns it.
+function fx.drawSkewer(w)
+    local g=grillDrag
+    local flip=math.min(1,math.max(0,(elapsed-fx.flipAt)/.45));local squash=math.max(.2,math.abs(math.cos(flip*math.pi)))
+    local lift=g.id and not g.fired and math.max(0,math.min(60,(g.y-g.startY)*.5)) or 0
+    local y=12+lift+math.sin(flip*math.pi)*65
+    local ready,perfect,_,burnt=grillLimits();local h=w.heat[w.face or 1] or 0
+    local burned=math.max(0,math.min(1,(h-perfect)/((burnt-perfect)*2)))
+    refImage("CR_RefSkewer","CR_RefSkewer",0,y,640,60*squash,0)
+    for i=1,2 do local name="CR_RefSprout"..i;refImage(name,"CR_RefMushroom",i==1 and -110 or 110,y+8,150,195*squash,0);tint(name,1-burned*.5,1-burned*.6,1-burned*.7,1) end
+    fx.readyRing(h)
+    local under,over=false,false
+    for i=1,#w.heat do if (w.heat[i] or 0)<ready then under=true end;if (w.heat[i] or 0)>=burnt then over=true end end
+    local guide=over and "탄 꼬치는 팔 수 없어요 · 폐기하고 다시 조리해요" or (not under and "양면이 알맞아요 · 불에서 내리세요" or (h>=ready and "초록 링이 떴어요 · 꼬치를 위로 튕겨 뒤집어요 ↑" or "석쇠 위에서 노릇해질 때까지 기다려요 · 흔들 필요 없어요"))
+    visible("CR_FlowSecondary",true)
+    txt(this.PanelText,string.format("<b>2 / 3  꼬치 굽기</b> · 면 %d / %d\n<size=21>%s</size>",w.face or 1,#w.heat,guide))
 end
 -- Mushroom rice: the pan follows the finger sideways; then the pot with its rattling lid.
 function fx.drawFry(w)
@@ -2938,7 +2991,7 @@ function fx.drawBoil(w)
 end
 -- Ending page 3: the marshmallow on its stick over the fire; a flick upward turns it.
 function fx.drawMallow()
-    if panelImage and originalArt.CR_HerbBackdrop then panelImage.texture=originalArt.CR_HerbBackdrop.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(.38,.32,.34,1) end
+    fx.backdrop("Ending",.38,.32,.34)
     visible("CR_HerbTitle",false);visible("CR_FarmBasket",false);visible("CR_HerbBackdrop",false);visible("CR_Cancel",false)
     if (fx.endPage or 1)~=3 then return end
     local held=fx.mallowDown;local lift=fx.endMallow and .22 or (held and math.max(0,math.min(.22,touchY-(fx.mallowY or touchY))) or 0)
@@ -3041,7 +3094,10 @@ local function updateCloseup(dt)
         if modal~="HarvestGate" then txt(this.PanelText,"<b>작살 낚시</b> · 남은 "..string.format("%.0f",nodeLeft(p)).."마리\n<size=20>"..(f.result or "물속 그림자를 따라 조준하세요").."</size>") end
     elseif mode=="Cut" or mode=="Grill" or mode=="Wash" or mode=="Soup" or mode=="Steep" or mode=="Portion" or mode=="Plating" or mode=="Prepared" or mode=="SoupReady" or mode=="TeaReady" or mode=="FishMaterials" or mode=="SoupMaterials" or mode=="TeaMaterials" or mode=="Fry" or mode=="Boil" then
         local backgrounds={FishMaterials="CR_CookCutBG",SoupMaterials="CR_CookWashBG",TeaMaterials="CR_CookStirBG",Prepared="CR_CookCutBG",SoupReady="CR_CookPortionBG",TeaReady="CR_CookPortionBG",Cut="CR_CookCutBG",Grill="CR_CookGrillBG",Wash="CR_CookWashBG",Soup="CR_CookStirBG",Steep="CR_CookStirBG",Portion="CR_CookPortionBG",Plating="CR_CookPlateBG",Fry="CR_CookGrillBG",Boil="CR_CookStirBG"}
-        local source=originalArt[backgrounds[mode]]
+        -- Carrot and skewer (2026-11-11): an empty board and a grate over embers instead of the fish board and the pan.
+        -- The mushroom rice pan (Fry) also sits on the grate: the old backdrop already showed a pan under the pan sprite.
+        local own=(w and (w.recipeId=="HerbCarrot" or w.recipeId=="MushroomSkewer")) and (((mode=="Cut" or mode=="Prepared") and "CR_CookBoardBG") or (mode=="Grill" and "CR_CookFireBG")) or (mode=="Fry" and "CR_CookFireBG") or nil
+        local source=(own and originalArt[own]) or originalArt[backgrounds[mode]]
         if panelImage and source then panelImage.texture=source.texture;panelImage.uvRect=sg.Rect.New(0,0,1,1);panelImage.color=sg.Color.New(1,1,1,1) end
         visible("CR_FoodArt",false);visible("CR_FxEmbers",false);visible("CR_FxGrill",false);visible("CR_FxSpoon",false);visible("CR_FxSpatula",false)
         for i=1,2 do visible("CR_FxSteam"..i,false) end
@@ -3101,6 +3157,9 @@ local function updateCloseup(dt)
             local feel=""
             if fx.cutScore and elapsed-fx.cutAt<1.2 then feel=fx.cutScore>=80 and "   ·   <color=#2F8F45>좋아요!</color>" or (fx.cutScore>=50 and "   ·   괜찮아요" or "   ·   <color=#C98018>아쉬워요</color>") end
             txt(this.PanelText,"<b>1 / 3  생선 손질</b>   ·   "..step.." / 3 컷"..feel.."\n<size=21>"..guide.."</size>")
+        elseif mode=="Grill" and w.recipeId=="MushroomSkewer" then
+            if grillDrag.workId and (grillDrag.workId~=w.id or grillDrag.face~=w.face) then grillDrag={} end
+            fx.drawSkewer(w)
         elseif mode=="Grill" and w.recipeId=="HerbCarrot" then
             if grillDrag.workId and (grillDrag.workId~=w.id or grillDrag.face~=w.face) then grillDrag={} end
             fx.drawRoll(w)
@@ -3371,6 +3430,15 @@ function this.OnStart()
         local ref=this.serviceApi.world:Find(name,typeof(sg.WorldObject));if ref then fx.foods[key]=ref;ref:SetActive(false) end
     end
     this.scriptObject:Log("[CR_LOOK] iconAtlas="..tostring(fx.iconTexture~=nil).." foods="..tostring(fx.foods.Grill~=nil and fx.foods.Soup~=nil and fx.foods.Tea~=nil and fx.foods.Prepared~=nil))
+    -- Order bubbles 4-8 (2026-11-11): the Scene has three badges but eight guest visuals, so the day's fourth guest
+    -- onward (the otter with its herb carrot) showed no order. Runtime clones of badge 1 fill the missing ones.
+    for i=4,8 do
+        local badge=graphics.CR_OrderBadge1
+        if badge and not graphics["CR_OrderBadge"..i] then
+            local copy=place.pinClone(badge,badge.parent)
+            if copy then local found,raw=copy:GetComponentByType(typeof(sg.UI.RawImage));graphics["CR_OrderBadge"..i]=copy;arts["CR_OrderBadge"..i]=found and raw or nil;copy:SetActive(false) end
+        end
+    end
     -- Ingredient icons over filled boxes: clones of the order badge with the new icon atlas, one per box.
     for i=1,3 do
         local badge=graphics.CR_OrderBadge1

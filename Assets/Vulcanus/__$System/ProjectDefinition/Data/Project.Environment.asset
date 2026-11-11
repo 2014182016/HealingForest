@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _authoringDisplayName: 
   _skyboxMaterial: {fileID: 0}
-  _ambientLight: {r: 1, g: 1, b: 1, a: 1}
+  _ambientLight: {r: 0.86, g: 0.86, b: 0.84, a: 1}
   _fog: 0
   _fogColor: {r: 0.627451, g: 0.8745099, b: 0.97647065, a: 1}
   _fogMode: 1
   _fogStartDistance: 100
   _fogEndDistance: 500
-  _threshold: 1.05
-  _intensity: 0
-  _scatter: 0.5
-  _contrast: 0
-  _saturation: 0
+  _threshold: 1
+  _intensity: 0.35
+  _scatter: 0.65
+  _contrast: 6
+  _saturation: 8

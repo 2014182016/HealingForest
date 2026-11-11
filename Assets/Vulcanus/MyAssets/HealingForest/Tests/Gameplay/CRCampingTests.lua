@@ -589,16 +589,16 @@ function this.Create()
         local ok,why=a.c("Use","Herb3");eq(ok,false);eq(why,"HARVEST_DAY_ONLY");eq(a.s.Read().stations.Herb3.remaining,1)
     end)
     test("wild nodes regrow one per respawn period day or night, up to their share",function()
-        local a=setup();local cfg=a.d.CRCookingRules.Config;eq(cfg.respawnSeconds,60)
+        local a=setup();local cfg=a.d.CRCookingRules.Config;eq(cfg.respawnSeconds,30)
         a.clam();eq(a.s.Read().stations.Clam1.remaining,0)
-        a.tick(59);eq(a.s.Read().stations.Clam1.remaining,0);eq(a.s.Read().stations.Herb2.regen,nil)
+        a.tick(29);eq(a.s.Read().stations.Clam1.remaining,0);eq(a.s.Read().stations.Herb2.regen,nil)
         a.tick(1.5);eq(a.s.Read().stations.Clam1.remaining,1);a.tick(130);eq(a.s.Read().stations.Clam1.remaining,1)
         assert(a.c("Use","Clam1"));assert(a.c("Cancel"))
         a.d.StateStore.Commit(nil,function(s)s.metadata.period="Business";s.stations.Fish1.remaining=0;return true end)
         -- A fish spot's share is one since there are three spots (2026-11-09): it regrows to one and stops.
-        a.tick(60.5);eq(a.s.Read().stations.Fish1.remaining,1);a.tick(61);eq(a.s.Read().stations.Fish1.remaining,1)
+        a.tick(30.5);eq(a.s.Read().stations.Fish1.remaining,1);a.tick(31);eq(a.s.Read().stations.Fish1.remaining,1)
         a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";s.stations.Herb3.remaining=0;return true end)
-        a.tick(61);eq(a.s.Read().stations.Herb3.remaining,0)
+        a.tick(31);eq(a.s.Read().stations.Herb3.remaining,0)
     end)
     test("soup pot boils outside the panel and the wash cannot be skipped",function()
         local a=setup();a.open(0,1);assert(a.c("StartCooking","Soup"));local id=a.s.Read().participants.owner.workId
@@ -732,13 +732,14 @@ function this.Create()
         -- The soup is one clam a bowl now: the old three-clam mix is no recipe.
         ok,why=a.c("RegisterMenu","Board",{ingredients={Clam=3}});eq(ok,false);eq(why,"UNKNOWN_RECIPE")
     end)
-    test("a wild node regrows at most two per day for one player and resets next day",function()
+    test("a wild node regrows at most three per day for one player and resets next day",function()
         local a=setup();a.clam();eq(a.s.Read().stations.Clam1.remaining,0)
-        a.tick(60.5);eq(a.s.Read().stations.Clam1.remaining,1);eq(a.s.Read().stations.Clam1.regrown,1)
-        a.clam();eq(a.s.Read().stations.Clam1.remaining,0);a.tick(60.5);eq(a.s.Read().stations.Clam1.remaining,1);eq(a.s.Read().stations.Clam1.regrown,2)
+        a.tick(30.5);eq(a.s.Read().stations.Clam1.remaining,1);eq(a.s.Read().stations.Clam1.regrown,1)
+        a.clam();eq(a.s.Read().stations.Clam1.remaining,0);a.tick(30.5);eq(a.s.Read().stations.Clam1.remaining,1);eq(a.s.Read().stations.Clam1.regrown,2)
+        a.clam();eq(a.s.Read().stations.Clam1.remaining,0);a.tick(30.5);eq(a.s.Read().stations.Clam1.remaining,1);eq(a.s.Read().stations.Clam1.regrown,3)
         a.clam();eq(a.s.Read().stations.Clam1.remaining,0);a.tick(200);eq(a.s.Read().stations.Clam1.remaining,0);eq(a.s.Read().stations.Clam1.regen,nil)
         a.d.StateStore.Commit(nil,function(s)s.metadata.period="Closed";return true end);assert(a.c("Use","Board"))
-        eq(a.s.Read().stations.Clam1.remaining,1);eq(a.s.Read().stations.Clam1.regrown,0);a.clam();a.tick(60.5);eq(a.s.Read().stations.Clam1.remaining,1)
+        eq(a.s.Read().stations.Clam1.remaining,1);eq(a.s.Read().stations.Clam1.regrown,0);a.clam();a.tick(30.5);eq(a.s.Read().stations.Clam1.remaining,1)
     end)
     -- Random spawn (user request 2026-11-08): wild nodes stand on distinct Scene candidate spots, an emptied node
     -- regrows on a spot no other node holds and not the one it left, and a save keeps every node's spot.
@@ -1237,15 +1238,15 @@ function this.Create()
         eq(a.s.Read().stations.Tree1.remaining,1);eq(a.s.Read().stations.Rock1.remaining,1)
         assert(a.c("Use","Tree1"));chop(a);a.c("Cancel");assert(a.c("Use","Tree1"));eq(a.s.Read().participants.owner.farming.hits,1)
     end)
-    test("workshop repair: wood 6 and stone 4 go in (in parts), it is built at once and survives a save",function()
+    test("workshop repair: wood 3 and stone 2 go in (in parts), it is built at once and survives a save",function()
         local a=setup({stations=matStations})
         local ok,why=a.c("BuildDeposit","Workshop");eq(ok,false);eq(why,"MATERIALS_MISSING")
-        a.d.StateStore.Commit(nil,function(s)s.metadata.materials={Wood=4,Stone=9};return true end)
+        a.d.StateStore.Commit(nil,function(s)s.metadata.materials={Wood=2,Stone=7};return true end)
         assert(a.c("BuildDeposit","Workshop"));local m=a.s.Read().metadata
-        eq(m.builds.Workshop.stage,"Broken");eq(m.builds.Workshop.Wood,4);eq(m.builds.Workshop.Stone,4);eq(m.materials.Stone,5);eq(m.materials.Wood,0)
-        a.d.StateStore.Commit(nil,function(s)s.metadata.materials.Wood=3;return true end)
+        eq(m.builds.Workshop.stage,"Broken");eq(m.builds.Workshop.Wood,2);eq(m.builds.Workshop.Stone,2);eq(m.materials.Stone,5);eq(m.materials.Wood,0)
+        a.d.StateStore.Commit(nil,function(s)s.metadata.materials.Wood=2;return true end)
         assert(a.c("BuildDeposit","Workshop"));m=a.s.Read().metadata
-        eq(m.builds.Workshop.stage,"Built");eq(m.builds.Workshop.Wood,6);eq(m.materials.Wood,1);eq(m.builds.Workshop.readyDay,1);eq(m.lastBuilt.key,"Workshop")
+        eq(m.builds.Workshop.stage,"Built");eq(m.builds.Workshop.Wood,3);eq(m.materials.Wood,1);eq(m.builds.Workshop.readyDay,1);eq(m.lastBuilt.key,"Workshop")
         ok,why=a.c("BuildDeposit","Workshop");eq(ok,false);eq(why,"BUILD_STARTED")
         ok,why=a.c("Use","Workshop");eq(ok,false);eq(why,"USE_WORKSHOP")
         a.near(false);ok,why=a.c("BuildDeposit","Workshop");eq(ok,false);eq(why,"OUT_OF_RANGE");a.near(true)
@@ -1263,7 +1264,7 @@ function this.Create()
     end)
     -- Workshop build flow (12 growth plan 5, step 3): blueprint, parts made in panels, one build with restaurant money.
     local siteStations={Workshop={x=-60,y=0,z=-4},SiteCampfire={x=-7,y=0,z=5},SiteGarden={x=-33,y=0,z=8}}
-    local function saw(a) assert(a.point(.1,.5,"Press"));for i=1,7 do assert(a.point(i%2==1 and .9 or .1,.5,"Drag")) end;a.point(.1,.5,"Release") end
+    local function saw(a) assert(a.point(.1,.5,"Press"));for i=1,a.d.CRCookingRules.Config.craft.sawStrokes+1 do assert(a.point(i%2==1 and .9 or .1,.5,"Drag")) end;a.point(.1,.5,"Release") end
     local function chisel(a) for _,c in ipairs(a.d.CRCookingRules.Config.craft.cracks) do assert(a.point(c.x,c.y,"Press"));assert(a.point(c.x,c.y,"Release")) end end
     test("workshop builds: pick a blueprint, saw planks and chisel stones, build with money, usable at once",function()
         local a=setup({stations=siteStations});eq(a.s.Read().stations.SiteCampfire.kind,"Site");eq(a.s.Read().stations.SiteCampfire.gives,"Campfire")
@@ -1285,13 +1286,15 @@ function this.Create()
         assert(a.point(cr[2].x,cr[2].y,"Press"));assert(a.point(cr[2].x,cr[2].y,"Release"));eq(a.s.Read().participants.owner.farming.taps or 0,0)
         chisel(a);chisel(a);chisel(a);eq(a.s.Read().metadata.parts.Cut,3);eq(a.s.Read().metadata.materials.Stone,3)
         a.c("Cancel");eq(a.s.Read().participants.owner.taskId,nil)
+        -- The campfire takes one plank and one cut stone (20-minute run, 2026-11-11).
+        a.d.StateStore.Commit(nil,function(s)s.metadata.parts.Cut=0;return true end)
         ok,why=a.c("BuildStart","Workshop",{});eq(ok,false);eq(why,"PARTS_MISSING")
-        assert(a.c("Craft","Workshop",{part="Cut"}));chisel(a);eq(a.s.Read().metadata.parts.Cut,4)
+        assert(a.c("Craft","Workshop",{part="Cut"}));chisel(a);eq(a.s.Read().metadata.parts.Cut,1)
         a.c("Cancel")
         ok,why=a.c("BuildStart","Workshop",{});eq(ok,false);eq(why,"NOT_ENOUGH_COINS")
         assert(a.s.SetBalance(100));assert(a.c("BuildStart","Workshop",{}));m=a.s.Read().metadata
         -- Built the moment it is crafted (user request 2026-11-10): no night wait, the effect is on the same day.
-        eq(m.coins,70);eq(m.parts.Plank,0);eq(m.parts.Cut,0);eq(m.builds.Campfire.stage,"Built");eq(m.builds.Campfire.readyDay,1);eq(m.blueprint,nil)
+        eq(m.coins,80);eq(m.parts.Plank,1);eq(m.parts.Cut,0);eq(m.builds.Campfire.stage,"Built");eq(m.builds.Campfire.readyDay,1);eq(m.blueprint,nil)
         eq(m.day,1);eq(m.lastBuilt.key,"Campfire");eq(m.mood,a.d.CRCookingRules.Mood(m.props,m.builds))
         -- Not while the restaurant is open.
         a.d.StateStore.Commit(nil,function(s)s.metadata.parts={Plank=3,Cut=1};s.metadata.period="Business";return true end)
@@ -1300,7 +1303,7 @@ function this.Create()
         m=a.s.Read().metadata;eq(m.builds.Campfire.stage,"Built");eq(m.day,2)
         ok,why=a.c("PickBlueprint","Workshop",{blueprint="Campfire"});eq(ok,false);eq(why,"BUILD_STARTED")
         eq(a.s.Read().stations.Carrot1.remaining,0)
-        assert(a.c("BuildStart","Workshop",{blueprint="Garden"}));eq(a.s.Read().metadata.coins,20)
+        assert(a.c("BuildStart","Workshop",{blueprint="Garden"}));eq(a.s.Read().metadata.coins,50)
         -- Built at once, the garden grows today's carrots right away (2026-11-10), not only after the next day refill.
         local st=a.s.Read().stations;eq(st.Carrot1.remaining,1);eq(st.Carrot3.remaining,1);eq(st.Mushroom1.remaining,0)
         -- A save keeps parts and builds; an open part panel and an unknown blueprint are dropped on restore.
@@ -1403,10 +1406,13 @@ function this.Create()
         -- Guests come as chairs free (2026-11-08): opening seats one per chair; the deck's chair is cap, not a chair yet.
         assert(a.c("RegisterMenu","Board",{ingredients={Fish=1,Herb=1}}));assert(a.c("Use","Board"))
         eq(#a.s.Read().metadata.orderIds,#a.s.Read().metadata.tableIds)
-        -- Day 14 is the festival; its settlement sets the ending once, EndingSeen closes it, and a save keeps all of it.
+        -- Claiming the last star sets the ending once (20-minute run, 2026-11-11; was the day-14 festival), EndingSeen
+        -- closes it, and a save keeps all of it. A day change alone never sets it.
         a.d.StateStore.Commit(nil,function(s)for _,o in pairs(s.orders) do o.customerState="Exited" end;s.metadata.day=14;return true end)
-        assert(a.c("Use","Board"));eq(a.s.Read().metadata.ending,nil);assert(a.c("Use","Board"))
-        m=a.s.Read().metadata;eq(m.day,15);eq(m.ending.day,14);eq(m.ending.seen,false)
+        assert(a.c("Use","Board"));assert(a.c("Use","Board"));eq(a.s.Read().metadata.day,15);eq(a.s.Read().metadata.ending,nil)
+        a.d.StateStore.Commit(nil,function(s)local rep=s.metadata.rep;rep.star=4;rep.points=1000;rep.served.MushroomRice=9;rep.bestShift=1000;return true end)
+        assert(a.c("ClaimStar"));m=a.s.Read().metadata;eq(m.rep.star,5);eq(m.ending.day,15);eq(m.ending.seen,false)
+        local ok5,why5=a.c("ClaimStar");eq(ok5,false);eq(why5,"STAR_MAX")
         assert(a.c("EndingSeen"));eq(a.s.Read().metadata.ending.seen,true)
         local record=a.d.FrameworkSupport.Copy(a.s.Export());record.state.metadata.friendship={penguin1=9,penguin2=8,otter=3}
         local b=setup();assert(b.s.Restore(record,"owner"));local mb=b.s.Read().metadata
@@ -1559,13 +1565,13 @@ function this.Create()
     end)
     -- 2026-11-09 play fixes: a menu kept from yesterday opens the night with one board press; star 2 is reachable on day 1
     -- (2026-11-10: rating 25, two grilled fish, a 60 G shift).
-    test("one board press opens the night when the menu is already on the board, and star 2 needs 25 / 2 fish / 60 G",function()
+    test("one board press opens the night when the menu is already on the board, and star 2 needs 15 / 2 fish / 60 G",function()
         local a=setup();a.d.StateStore.Commit(nil,function(s)s.metadata.registered.ClamSoup=true;s.metadata.bin.Clam=2;return true end)
         eq(a.s.Read().metadata.period,"Day");assert(a.c("Use","Board"));eq(a.s.Read().metadata.period,"Business");eq(#a.s.Read().metadata.orderIds,2)
         -- No menu: the press is refused and the day stays as it was.
         local b=setup();local ok,why=b.c("Use","Board");eq(ok,false);eq(why,"NO_REGISTERED_MENU");eq(b.s.Read().metadata.period,"Day")
-        local g=a.d.CRCookingRules.StarGoal(1);eq(g.rep,25);eq(g.dish,"HerbGrilledFish");eq(g.serve,2);eq(g.shift,60)
-        a.d.StateStore.Commit(nil,function(s)local rep=s.metadata.rep;rep.points=25;rep.served.HerbGrilledFish=2;rep.bestShift=60;return true end)
+        local g=a.d.CRCookingRules.StarGoal(1);eq(g.rep,15);eq(g.dish,"HerbGrilledFish");eq(g.serve,2);eq(g.shift,60)
+        a.d.StateStore.Commit(nil,function(s)local rep=s.metadata.rep;rep.points=15;rep.served.HerbGrilledFish=2;rep.bestShift=60;return true end)
         assert(a.c("ClaimStar"));eq(a.s.Read().metadata.rep.star,2)
     end)
     return report
