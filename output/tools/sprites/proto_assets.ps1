@@ -18,7 +18,7 @@ for ($i = 0; $i -lt 9; $i++) { [SpriteCut]::Sprite($builds, 3, $i + 1, (Join-Pat
 $bgs = @{ 'bg_fish' = 'Farming\fish_background_v2.png'; 'bg_clam' = 'Farming\clam_background_v2.png'; 'bg_herb' = 'Farming\herb_background_v2.png'
     'bg_garden' = 'Farming\garden_background_v1.png'; 'bg_tree' = 'Farming\tree_background_v1.png'; 'bg_rock' = 'Farming\rock_background_v1.png'
     'bg_mush' = 'Farming\mushroom_background_v1.png'; 'bg_bench' = 'Farming\bench_background_v1.png'; 'bg_camp' = 'Farming\fire_background_v1.png'
-    'bg_board' = 'Cooking\board_bg_v1.png'; 'bg_grate' = 'Cooking\fire_bg_v1.png'; 'bg_pot' = 'Cooking\stir_bg_v1.png'; 'bg_pan' = 'Cooking\grill_bg_v1.png' }
+    'bg_board' = 'Cooking\board_bg_v1.png'; 'bg_grate' = 'Cooking\fire_bg_v1.png'; 'bg_pan' = 'Cooking\grill_bg_v1.png' }
 foreach ($k in $bgs.Keys) { [SpriteCut]::Resize((Join-Path $ui $bgs[$k]), (Join-Path $out ($k + '.jpg')), 1280, 84) }
 # Object sprites as PNG (at most 512 wide).
 $sprites = @{ 'fish' = 'Farming\fish_v2.png'; 'clam' = 'Farming\clam_v2.png'; 'leaf' = 'Farming\herb_leaf_v2.png'; 'spear' = 'Farming\spear_v2.png'
@@ -39,5 +39,7 @@ $dishes = [SpriteCut]::Key((Join-Path $src 'dishes.png'))
 $names = 'dish_carrot', 'dish_skewer', 'dish_rice'
 for ($i = 0; $i -lt 3; $i++) { [SpriteCut]::Sprite($dishes, 2, $i + 1, (Join-Path $out ('p_' + $names[$i] + '.png')), 420, 420, 0) }
 [SpriteCut]::Resize((Join-Path $src 'bg_rice.png'), (Join-Path $out 'bg_rice.jpg'), 1280, 84)
+# The soup pot without clams (2026-11-13, Higgsfield GPT Image 2 from the earlier pot picture): the clams pop up as sprites.
+[SpriteCut]::Resize((Join-Path $src 'bg_pot.png'), (Join-Path $out 'bg_pot.jpg'), 1280, 84)
 [SpriteCut]::Resize((Join-Path $src 'map_notables.png'), (Join-Path $out 'map2.jpg'), 1920, 86)
 Get-ChildItem $out | Measure-Object Length -Sum | ForEach-Object { '{0} files, {1:N1} MB' -f $_.Count, ($_.Sum / 1MB) }

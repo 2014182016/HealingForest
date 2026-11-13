@@ -235,7 +235,23 @@ function A.say(t) V.toast = { t = t, untilAt = now + 2.6 } end
 function A.coop() return V.mode ~= "solo" end
 function A.toolMax(t) return S.tier[t] and C.toolUsesUp or C.toolUses end
 function A.peddler() return S.day % 2 == 0 end
-function A.tableCount() return S.star >= 3 and 4 or (S.star >= 2 and 3 or 2) end
+function A.tableCount() return #S.tables end
+function A.tableCap() return min(C.tableMax, S.star + 1) end
+function A.guideOn() return S.tut < C.tutSteps end
+-- the same grid and spacing rules as FMRules (Snap / PlaceOk): the server decides, these only colour the ghost table
+function A.snap(x, y)
+    local g = C.grid
+    return g.x0 + clamp(floor((x - g.x0) / g.dx + .5), 0, g.cols - 1) * g.dx, g.y0 + clamp(floor((y - g.y0) / g.dy + .5), 0, g.rows - 1) * g.dy
+end
+function A.placeOk(x, y, skip)
+    for i, t in ipairs(S.tables) do
+        if i ~= skip then
+            local dx, dy = abs(t.x - x), abs(t.y - y)
+            if (dx < .125 and dy < .09) or (dx < .06 and dy < .19) then return false end
+        end
+    end
+    return true
+end
 function A.goal() for _, g in ipairs(C.stars) do if g.star == S.star + 1 then return g end end end
 function A.canClaim() local g = A.goal(); return g ~= nil and S.rep >= g.rep and (S.served[g.dish] or 0) >= g.serve and S.best >= g.shift and not S.open end
 function A.canCook()
@@ -282,7 +298,7 @@ local STEPS = {
     cutFish = { bg = "bg_board", title = "생선 손질", hint = "점선을 따라 곧게 세 번 그어요", kind = "swipe", judge = "line", obj = "cookfish", size = 520, pos = { .5, .52 }, tool = "knife",
         lines = { { .42, .4, .4, .64 }, { .5, .38, .48, .66 }, { .58, .4, .56, .64 } } },
     shakePan = { bg = "bg_grate", title = "생선 굽기", hint = "흔들리는 불길 위로 팬을 끌어 옮겨요", kind = "follow", smooth = true, n = 9, amp = 250, w = 1.7, tol = 40, obj = "cookfish", size = 120 },
-    boilSoup = { bg = "bg_pot", title = "조개 수프 끓이기", hint = "눌어붙는 곳 위에서 국자를 쓱쓱 문질러 풀어요", kind = "stir", n = 6, life = 1.7, need = 460 },
+    boilSoup = { bg = "bg_pot", title = "조개 수프 끓이기", hint = "떠오른 조개 위에서 국자를 쓱쓱 저어 익혀요", kind = "stir", n = 6, life = 1.7, need = 460 },
     cutCarrot = { bg = "bg_board", title = "당근 어슷썰기", hint = "비스듬한 점선을 따라 세 번 그어요", kind = "swipe", judge = "line", obj = "carrot", size = 330, pos = { .5, .52 }, rot = 90, tool = "knife",
         lines = { { .41, .43, .47, .61 }, { .47, .43, .53, .61 }, { .53, .43, .59, .61 } } },
     rollCarrot = { bg = "bg_grate", title = "당근 석쇠구이", hint = "바늘이 진한 초록에 올 때 톡 굴려요", kind = "timing", n = 3, dur = 1.7, obj = "carrot", size = 300, pos = { .5, .5 }, rot = 90 },
@@ -958,7 +974,7 @@ function KIND.stir.tick(p, k, d, dt)
         k.sp[#k.sp + 1] = { x = W * .5 + cos(a) * r * 240, y = H * .46 + sin(a) * r * 115, born = t, w = 0 }
         k.made = k.made + 1; k.next = t + rnd(.7, 1.1); A.tone(260, .05, "triangle", .05)
     end
-    for _, o in ipairs(k.sp) do if not o.dead and t - o.born > d.life then o.dead = true; k.res = k.res + 1; P.mark(p, 0, o.x, o.y, "me", "눌어붙었어요") end end
+    for _, o in ipairs(k.sp) do if not o.dead and t - o.born > d.life then o.dead = true; k.res = k.res + 1; P.mark(p, 0, o.x, o.y, "me", "덜 익었어요") end end
     k.sp = sweepDead(k.sp)
     if k.res >= d.n then P.endStep(p) end
 end
@@ -972,13 +988,14 @@ function KIND.stir.draw(p, k, d)
     end
     G.alpha = 1
     for _, o in ipairs(k.sp) do
-        local r = (t - o.born) / d.life; local f = clamp(o.w / d.need, 0, 1); local Rr = 64 * (1 - .45 * f)
-        G.shape("glow", o.x, o.y, Rr * 2.4, Rr * 2.4, r > .7 and "#7a2a10ee" or "#c8641eee")
+        -- a clam bobs up in the soup (prototype 2026-11-13, in place of the burnt patch) and sinks as it is stirred
+        local r = (t - o.born) / d.life; local f = clamp(o.w / d.need, 0, 1); local up = min(1, (t - o.born) * 8)
+        G.ell(o.x, o.y + 26, 62 * up, 20 * up, "#fff7dc88"); G.spr("clam", o.x, o.y - 10 * up + f * 16, 118 * up * (1 - .3 * f), false, sin(t * 9 + o.x) * 5)
         G.ring(o.x, o.y, (56 + 3 * sin(t * 12)) * (1 - .5 * clamp(r, 0, 1)) + 14, r > .7 and "#ff6a4a" or "#ffd84a", true)
         G.pill(o.x - 40, o.y + 62, 80, 12, "#0007"); G.rect(o.x - 37, o.y + 65, 74 * f, 6, "#7be06a")
     end
     G.spr("p_ladle", k.lx + 58, k.ly - 70 + (hold and sin(t * 14) * 3 or 0), 230)
-    if not hold then G.text("눌어붙는 곳 위에서 국자를 쓱쓱 문질러요", W / 2, H * .84, 24, "#ffffff", "center") end
+    if not hold then G.text("떠오른 조개 위에서 국자를 쓱쓱 저어요", W / 2, H * .84, 24, "#ffffff", "center") end
 end
 
 -- ---- co-op kinds. "me" plays the left half, the partner ("pal") the right half. In bot mode every finger is mine and
@@ -1480,6 +1497,13 @@ function A.shopSheet()
                 btns = { { built and "완성" or "짓기", function() A.build(id) end, ok } } }
         end
     end
+    if S.builds.workshop then
+        local n, cap = #S.tables, A.tableCap(); local cost = C.tableCost[n + 1]
+        items[#items + 1] = { row = "테이블 " .. n .. " / " .. cap,
+            small = S.open and "영업 중에는 사거나 옮길 수 없어요" or (n >= C.tableMax and "더 놓을 수 없어요" or (n >= cap and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or (cost .. " G · 사서 원하는 자리에 놓아요"))),
+            btns = { { "사기" .. (n < cap and (" " .. cost .. " G") or ""), function() A.closeSheet(); A.startPlace(0) end, not S.open and n < cap and S.coins >= (cost or 0) },
+                { "옮기기", function() A.closeSheet(); V.place = { pick = true }; A.say("옮길 테이블을 눌러요") end, not S.open, "ghost" } } }
+    end
     items[#items + 1] = { p = "도구 · 쓸 때마다 닳아요. 강화는 목공소를 고친 뒤에 할 수 있어요." }
     A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     A.openSheet(title, items, A.shopSheet)
@@ -1545,7 +1569,7 @@ end
 function A.serveGuest(g)
     if V.panel or V.sheet or cat.path or g.coming or V.lock then return end
     if not A.hasPlate(g.dish) then A.say(C.recipes[g.dish].name .. " 접시가 없어요 · 조리대에서 만들어요"); return end
-    V.lock = true; local id = g.id; local t = C.tables[g.table]
+    V.lock = true; local id = g.id; local t = S.tables[g.table]
     A.send("Serve", { guest = id }, function(r)
         if not r.ok then V.lock = false; A.sayResult(r); return end
         A.walkTo(C.counter.x, C.counter.y, function()
@@ -1579,11 +1603,11 @@ function A.tickLocal(dt)
         seen[g.id] = true
         local v = V.gv[g.id]
         if not v then v = { x = g.sx or .4, y = g.sy or 1.06, face = 1 }; V.gv[g.id] = v end
-        local t = C.tables[g.table]
+        local t = S.tables[g.table] or S.tables[1]
         if g.state == "walk" then A.step(v, t.x, t.y - .085, dt, C.guestSpeed)
         elseif g.state == "sit" or g.state == "eat" then
             A.step(v, t.x, t.y - .085, dt, 1.5)
-            if g.state == "sit" and not g.coming then g.wait = max(0, g.wait - dt) end
+            if g.state == "sit" and not g.coming and not A.guideOn() then g.wait = max(0, g.wait - dt) end
         else A.step(v, v.x, 1.1, dt, C.guestSpeed) end
     end
     for id in pairs(V.gv) do if not seen[id] then V.gv[id] = nil end end
@@ -1628,7 +1652,20 @@ function A.drawMap()
             G.pill(pal.x * W - 30, pal.y * H - 74, 60, 24, "#2f6d8fe6"); G.text("동료", pal.x * W, pal.y * H - 61, 16, "#ffffff", "center")
         end }
     end
-    for i, t in ipairs(C.tables) do if i <= A.tableCount() then actors[#actors + 1] = { y = t.y, fn = function() G.spr("p_table", t.x * W, t.y * H + 8, 150) end } end end
+    for i, t in ipairs(S.tables) do
+        if not (V.place and V.place.i == i) then
+            actors[#actors + 1] = { y = t.y, fn = function()
+                G.spr("p_table", t.x * W, t.y * H + 8, 150)
+                local d = t.dirty
+                if d then
+                    local x, y, bob = t.x * W, t.y * H, sin(now * 6) * 3
+                    G.alpha = .8; G.dish(d.dish, x, y - 20, 46); G.alpha = 1
+                    G.pill(x - 62, y - 80 + bob, 124, 30, "#e8873a"); G.text("치우기 +" .. d.pay .. " G", x, y - 64 + bob, 17, "#ffffff", "center", 124)
+                end
+                if V.place and V.place.pick then G.ringE(t.x * W, t.y * H + 20, 84, 40, "#ffd84a") end
+            end }
+        end
+    end
     actors[#actors + 1] = { y = .33, fn = function() G.spr("p_counter", W * .5, H * .36, 200) end }
     table.sort(actors, function(a, b) return a.y < b.y end)
     for _, a in ipairs(actors) do a.fn() end
@@ -1701,7 +1738,7 @@ function A.drawMap()
     for i, k in ipairs(keys) do G.icon(k, 44 + (i - 1) * 74, H - 35, 40); G.text(tostring(S.inv[k]), 66 + (i - 1) * 74, H - 33, 20, "#5a3a22", "left", 50) end
     G.button(616, 16, 140, 40, V.mode == "solo" and "모드 · 1인" or (V.mode == "bot" and "모드 · 가상 동료" or "모드 · 2명"), A.cycleMode, true, V.mode == "solo" and "dark" or "ember", 0, 15)
     G.button(764, 16, 76, 40, V.sound and "소리 켬" or "소리 끔", function() V.sound = not V.sound end, true, "dark", 0, 15)
-    if not V.sheet then G.button(W - 196, H - 78, 170, 52, S.open and (S.closing and "마감 중" or "영업 중") or "영업 시작", A.toggleOpen, true, "ember", 0, 22) end
+    if not V.sheet and not V.place then G.button(W - 196, H - 78, 170, 52, S.open and (S.closing and "마감 중" or "영업 중") or "영업 시작", A.toggleOpen, true, "ember", 0, 22) end
 end
 function A.drawSheet()
     local sh = V.sheet; local w, pad = 680, 18
@@ -1737,6 +1774,81 @@ function A.drawSheet()
     end
 end
 
+-- a table a guest ate at: tap it, the cat walks over, clears it and the money comes in
+function A.cleanTable(i)
+    if V.panel or V.sheet or cat.path or V.lock or V.place then return end
+    local t = S.tables[i]; if not t or not t.dirty then return end
+    V.lock = true
+    A.walkTo(t.x + .06, t.y - .02, function()
+        A.send("Clean", { table = i }, function(r) V.lock = false; A.sayResult(r); if r.ok then A.tone(880, .12, "triangle") end end)
+        A.home()
+    end)
+end
+-- ---- table placement: a table being bought (i = 0) or moved (i = its number) follows the finger on the hall grid ----
+function A.startPlace(i)
+    local p = i == 0 and (C.tableStart[#S.tables + 1] or { x = .5, y = .64 }) or S.tables[i]
+    local x, y = A.snap(p.x, p.y); V.place = { i = i, x = x, y = y }
+end
+function A.endPlace(ok)
+    local p = V.place
+    if not ok or p.pick then V.place = nil; A.say(p.i == 0 and "사지 않았어요" or "그대로 뒀어요"); return end
+    if not A.placeOk(p.x, p.y, p.i) then A.say("다른 테이블과 너무 가까워요"); return end
+    V.place = nil
+    if p.i == 0 then A.send("BuyTable", { x = p.x, y = p.y }, A.sayResult) else A.send("MoveTable", { table = p.i, x = p.x, y = p.y }, A.sayResult) end
+end
+function A.placePointer(kind, x, y)
+    local p = V.place; local bx = W - 92
+    if kind == "up" then p.down = false; return end
+    if kind == "down" then
+        if hypot(x - (bx - 113), y - (H - 66)) < 48 then A.endPlace(false); return end
+        if p.pick then
+            for i, t in ipairs(S.tables) do
+                if hypot(x - t.x * W, y - (t.y * H + 10)) < 80 then
+                    if t.dirty then A.say("먼저 자리를 치워요") else A.startPlace(i) end
+                    return
+                end
+            end
+            return
+        end
+        if hypot(x - bx, y - (H - 66)) < 54 then A.endPlace(true); return end
+        p.down = true
+    end
+    if p.pick or not p.down or y > H - 130 then return end
+    p.x, p.y = A.snap(x / W, (y - 10) / H)
+end
+function A.drawPlace()
+    local p = V.place; if not p then return end
+    local bx = W - 92; local g = C.grid
+    if not p.pick then
+        for c = 0, g.cols do local x = (g.x0 + (c - .5) * g.dx) * W; G.line(x, (g.y0 - .5 * g.dy) * H + 20, x, (g.y0 + (g.rows - .5) * g.dy) * H + 20, "#ffffff66", 2) end
+        for r = 0, g.rows do local y = (g.y0 + (r - .5) * g.dy) * H + 20; G.line((g.x0 - .5 * g.dx) * W, y, (g.x0 + (g.cols - .5) * g.dx) * W, y, "#ffffff66", 2) end
+        local ok = A.placeOk(p.x, p.y, p.i); local x, y = p.x * W, p.y * H
+        G.ell(x, y + 20, 92, 46, ok and "#5fe07a99" or "#ff6a5a99"); G.spr("p_table", x, y + 8, 150, false, 0, .8)
+        G.circ(bx, H - 66, 46, ok and "#3fae3f" or "#9aa79a"); G.shape("check", bx, H - 66, 54, 54, "#ffffff")
+    end
+    G.circ(bx - 113, H - 66, 40, "#e0452a"); G.line(bx - 127, H - 80, bx - 99, H - 52, "#ffffff", 9); G.line(bx - 99, H - 80, bx - 127, H - 52, "#ffffff", 9)
+    G.pill(W / 2 - 250, 72, 500, 40, "#22382cee")
+    G.text(p.pick and "옮길 테이블을 눌러요" or (p.i == 0 and ("놓을 자리를 고르고 초록 버튼 · " .. (C.tableCost[#S.tables + 1] or 0) .. " G") or "옮길 자리를 고르고 초록 버튼"), W / 2, 93, 20, "#fff3d6", "center", 500)
+end
+-- ---- first-run guide: the server keeps the step (FMRules tutSteps); here are its wording and where the arrow points ----
+local TUT = { "조개 아이콘을 눌러 조개를 모아요", "영업 시작을 눌러 손님을 받아요", "조리대를 눌러 조개 수프를 만들어요", "기다리는 손님의 말풍선을 눌러 갖다줘요",
+    "손님이 떠난 자리를 눌러 치우면 돈을 받아요", "생선 아이콘을 눌러 작살을 사요 · 20 G", "작살로 물고기를 잡아요", "도끼와 곡괭이를 사서 나무 3개, 돌 2개를 모아요",
+    "목공소를 눌러 고쳐요", "목공소에서 테이블을 사서 놓아요 · 30 G" }
+function A.guideAt(step)
+    if step == 1 then return .875, .64 elseif step == 2 then return .915, .9 elseif step == 3 then return .5, .25
+    elseif step == 4 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
+    elseif step == 5 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end
+    elseif step == 6 or step == 7 then return .86, .42
+    elseif step == 8 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
+    elseif step == 9 or step == 10 then return .198, .2 end
+end
+function A.drawGuide()
+    if not A.guideOn() or V.place or V.sheet then return end
+    local step = S.tut + 1; local bob = sin(now * 7) * 8
+    G.pill(W / 2 - 300, 72, 600, 40, "#e8873af2"); G.text("가이드 " .. step .. " / " .. C.tutSteps .. " · " .. (TUT[step] or ""), W / 2, 93, 20, "#ffffff", "center", 600)
+    local ax, ay = A.guideAt(step)
+    if ax then G.arrow(3, ax * W, ay * H - 66 + bob, 62, "#5a3a22"); G.arrow(3, ax * W, ay * H - 68 + bob, 50, "#ffd84a") end
+end
 function A.pointer(kind, x, y, id)
     if not S or not C then return end
     if kind == "down" then
@@ -1751,8 +1863,10 @@ function A.pointer(kind, x, y, id)
     end
     if V.sheet then return end
     if V.panel then P.pointer(kind, x, y, id); return end
+    if V.place then A.placePointer(kind, x, y); return end
     if kind ~= "down" then return end
     if x < 320 and y < (A.canClaim() and 126 or 66) then A.starSheet(); return end
+    for i, t in ipairs(S.tables) do if t.dirty and hypot(x - t.x * W, y - (t.y * H - 10)) < 72 then A.cleanTable(i); return end end
     for _, g in ipairs(S.guests) do
         local v = V.gv[g.id]
         if v and g.state == "sit" and (hypot(x - (v.x * W + 52), y - (v.y * H - 62)) < 50 or hypot(x - v.x * W, y - v.y * H) < 50) then A.serveGuest(g); return end
@@ -1902,8 +2016,13 @@ function B.script()
         { function() A.pointer("down", .5 * W, .25 * H, 97) end, function() return V.sheet ~= nil end, "the cooking sheet opens" },
         { function() for _, b in ipairs(V.buttons) do if b.layer == 1 and b.on then A.pointer("down", b.x + 5, b.y + 5, 97); break end end end, function() return V.panel ~= nil or #S.plates > 0 end, "cooking starts" },
         { nil, function() return not V.panel and #S.plates > 0 and not cat.path end, "a plate waits on the counter" },
-        { function() for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then A.pointer("down", v.x * W + 52, v.y * H - 62, 97); break end end end, function() return S.coins > 0 end, "the guest pays" },
+        { function() for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then A.pointer("down", v.x * W + 52, v.y * H - 62, 97); break end end end, function() return S.rep > 0 end, "the guest is served" },
+        { nil, function() return S.tables[1].dirty ~= nil and not cat.path and not V.lock end, "the table is left dirty" },
+        { function() A.pointer("down", S.tables[1].x * W, S.tables[1].y * H - 10, 97) end, function() return S.coins > 0 end, "clearing the table pays" },
         { nil, function() return not cat.path and not V.lock end, "the cat is back" },
+        { function() A.startPlace(0) end, function() return now - B.at > 6 end, "the table placement view shows" },
+        { function() A.placePointer("down", .615 * W, .64 * H + 10); A.placePointer("up", 0, 0) end, function() return V.place ~= nil and abs(V.place.x - .615) < .001 and now - B.at > 3 end, "the ghost table follows a tap" },
+        { function() A.endPlace(false) end, function() return V.place == nil end, "placement cancelled" },
         { function() A.pointer("down", .198 * W, .2 * H, 97) end, function() return V.sheet ~= nil end, "the workshop sheet opens" },
         { nil, function() return now - B.at > 7 end, "the workshop sheet stays up" },
         { function() A.closeSheet(); A.pointer("down", 100, 40, 97) end, function() return V.sheet ~= nil end, "the star sheet opens" },
@@ -1988,7 +2107,7 @@ function A.frame(dt)
     if A.coop() and hypot(pal.x - cat.x, pal.y - cat.y) > .075 then A.step(pal, cat.x - .055 * cat.face, cat.y + .02, dt, .9) end
     A.tickLocal(dt)
     if V.panel then P.tick(dt) end
-    if V.panel then P.draw() else A.drawMap() end
+    if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawGuide() end
     if V.sheet and not V.panel then A.drawSheet() end
     local toast = V.toast
     if toast and now < toast.untilAt and not (V.panel and V.panel.phase ~= "play") then

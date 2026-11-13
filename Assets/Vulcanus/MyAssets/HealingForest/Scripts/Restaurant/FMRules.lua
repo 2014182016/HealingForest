@@ -31,7 +31,12 @@ function this.Create(random)
             tent = { name = "해변 텐트", star = 2, wood = 2, stone = 2, cost = 50, effect = "손님이 더 자주 와요" },
             mushlog = { name = "버섯 원목", star = 3, wood = 2, stone = 2, cost = 40, effect = "버섯 채집이 열려요" } },
         fix = { wood = 3, stone = 2 }, buildBack = 10, buildBackScore = 85,
-        tables = { { x = .47, y = .6 }, { x = .61, y = .6 }, { x = .33, y = .6 }, { x = .75, y = .6 } },
+        -- Tables (prototype 2026-11-13): the camp starts with one. More are bought at the workshop and put on a cell of the
+        -- hall grid; the rating caps how many it may have (rating + 1, at most tableMax). tableCost[n + 1] is the price of
+        -- the next one when n are owned. tableStart are the cells offered first.
+        tableStart = { { x = .485, y = .64 }, { x = .615, y = .64 }, { x = .355, y = .64 }, { x = .745, y = .64 }, { x = .42, y = .74 } },
+        tableCost = { 0, 30, 60, 100, 150 }, tableMax = 5,
+        grid = { x0 = .29, y0 = .54, dx = .065, dy = .1, cols = 8, rows = 3 },
         home = { x = .44, y = .31 }, counter = { x = .5, y = .415 }, peddler = { x = .735, y = .3 },
         nodeOrder = { "fish", "clam", "herb", "wood", "stone", "carrot", "mush" },
         nodeMax = { fish = 3, clam = 2, herb = 3, wood = 3, stone = 2, carrot = 2, mush = 2 },
@@ -60,9 +65,50 @@ function this.Create(random)
     api.Config = C
     local ASPECT = 720 / 1280
 
+    -- First-run guide (prototype 2026-11-13): one goal at a time, in this order. While it runs, seated guests do not
+    -- lose patience, so there is time to gather wood and stone and mend the workshop. The client holds the wording.
+    local tutSteps = {
+        function(S) return S.did.clam end, function(S) return S.did.open end, function(S) return S.did.cook end,
+        function(S) return S.did.serve end, function(S) return S.did.clean end, function(S) return S.had.spear end,
+        function(S) return S.did.fish end,
+        function(S) return S.builds.workshop or (S.inv.wood >= C.fix.wood and S.inv.stone >= C.fix.stone) end,
+        function(S) return S.builds.workshop end, function(S) return #S.tables > 1 end }
+    C.tutSteps = #tutSteps
+    local function advanceTut(S)
+        local moved = false
+        while S.tut < #tutSteps and tutSteps[S.tut + 1](S) do S.tut = S.tut + 1; moved = true end
+        if moved and S.tut >= #tutSteps then S.say = "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요" end
+        return moved
+    end
+    function api.TutOn(S) return S.tut < #tutSteps end
+
     function api.ToolMax(S, tool) return S.tier[tool] and C.toolUsesUp or C.toolUses end
     function api.Peddler(S) return S.day % 2 == 0 end
-    function api.TableCount(S) return S.star >= 3 and 4 or (S.star >= 2 and 3 or 2) end
+    function api.TableCount(S) return #S.tables end
+    function api.TableCap(S) return math.min(C.tableMax, S.star + 1) end
+    function api.TableBusy(S, i) for _, g in ipairs(S.guests) do if g.table == i then return true end end; return false end
+    function api.FreeTables(S)
+        local n = 0
+        for i, t in ipairs(S.tables) do if not t.dirty and not api.TableBusy(S, i) then n = n + 1 end end
+        return n
+    end
+    function api.DirtyTables(S) local n = 0; for _, t in ipairs(S.tables) do if t.dirty then n = n + 1 end end; return n end
+    function api.Snap(x, y)
+        local g = C.grid
+        local c = clamp(math.floor((x - g.x0) / g.dx + .5), 0, g.cols - 1)
+        local r = clamp(math.floor((y - g.y0) / g.dy + .5), 0, g.rows - 1)
+        return g.x0 + c * g.dx, g.y0 + r * g.dy
+    end
+    -- two tables may not share a cell, sit side by side in one row, or stand right behind each other
+    function api.PlaceOk(S, x, y, skip)
+        for i, t in ipairs(S.tables) do
+            if i ~= skip then
+                local dx, dy = math.abs(t.x - x), math.abs(t.y - y)
+                if (dx < .125 and dy < .09) or (dx < .06 and dy < .19) then return false end
+            end
+        end
+        return true
+    end
     function api.NodeOpen(S, node) local need = C.nodeNeed[node]; return need == nil or S.builds[need] == true end
     function api.Goal(S) for _, g in ipairs(C.stars) do if g.star == S.star + 1 then return g end end end
     function api.CanClaim(S)
@@ -99,8 +145,9 @@ function this.Create(random)
     end
 
     function api.New()
-        local S = { v = 1, day = 1, coins = 0, open = false, closing = false, star = 1, rep = 0, served = {}, best = 0, shift = 0, guestsToday = 0, ended = false,
+        local S = { v = 2, day = 1, coins = 0, open = false, closing = false, star = 1, rep = 0, served = {}, best = 0, shift = 0, guestsToday = 0, ended = false,
             inv = {}, regen = {}, builds = {}, tools = { spear = 0, axe = 0, pick = 0 }, tier = {}, had = {}, nodes = {}, plates = {}, guests = {},
+            tables = { { x = C.tableStart[1].x, y = C.tableStart[1].y } }, did = {}, tut = 0,
             left = 0, now = 0, lastSpawn = 0, serial = 0, rev = 0 }
         for _, k in ipairs(C.items) do S.inv[k] = 0 end
         for k, n in pairs(C.nodeMax) do S.nodes[k] = n end
@@ -125,15 +172,13 @@ function this.Create(random)
     end
     local function spawnGuest(S)
         local free
-        for i = 1, api.TableCount(S) do
-            local taken = false
-            for _, g in ipairs(S.guests) do if g.table == i then taken = true end end
-            if not taken then free = i; break end
+        for i, t in ipairs(S.tables) do
+            if not t.dirty and not api.TableBusy(S, i) then free = i; break end
         end
         if not free then return false end
         local kinds = math.min(3, S.star)
         local kind = C.guestTypes[math.floor(rnd() * kinds) + 1] or C.guestTypes[1]
-        local t = C.tables[free]; local sx, sy = .36 + (free - 1) * .07, 1.06
+        local t = S.tables[free]; local sx, sy = .36 + (free - 1) * .07, 1.06
         local dx, dy = t.x - sx, (t.y - .085 - sy) * ASPECT
         S.serial = S.serial + 1
         S.guests[#S.guests + 1] = { id = S.serial, type = kind, table = free, dish = pickDish(S), state = "walk", wait = C.wait, wait0 = C.wait, t = 0,
@@ -156,10 +201,11 @@ function this.Create(random)
                 if S.regen[k] >= C.regen then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
             end
         end
-        if S.open and not S.closing and S.now - S.lastSpawn > (S.builds.tent and C.spawnGapTent or C.spawnGap) and #S.guests < api.TableCount(S) then
+        if S.open and not S.closing and S.now - S.lastSpawn > (S.builds.tent and C.spawnGapTent or C.spawnGap) and api.FreeTables(S) > 0 then
             S.lastSpawn = S.now
             if spawnGuest(S) then changed = true end
         end
+        local guide = api.TutOn(S)
         for i = #S.guests, 1, -1 do
             local g = S.guests[i]
             if g.state == "walk" then
@@ -170,13 +216,14 @@ function this.Create(random)
                     g.come = (g.come or 0) + dt
                     -- the waiter never arrived (client gone): the plate goes back on the counter
                     if g.come > C.comeTimeout then S.plates[#S.plates + 1] = g.plate; g.plate = nil; g.coming = false; g.come = nil; changed = true end
-                else
+                elseif not guide then
                     g.wait = g.wait - dt
                     if g.wait <= 0 then g.state = "leave"; g.t = 0; S.say = "손님이 기다리다 돌아갔어요"; changed = true end
                 end
             elseif g.state == "eat" then
                 g.t = g.t + dt
-                if g.t > C.eat then g.state = "leave"; g.t = 0; changed = true end
+                -- the guest is done: the table stays dirty (and the money waits on it) until it is cleared
+                if g.t > C.eat then g.state = "leave"; g.t = 0; S.tables[g.table].dirty = g.due; g.due = nil; changed = true end
             elseif g.state == "leave" then
                 g.t = g.t + dt
                 if g.t > 1 then table.remove(S.guests, i); changed = true end
@@ -187,13 +234,14 @@ function this.Create(random)
             if S.left <= 0 then
                 S.left = 0; S.closing = true; changed = true
                 for _, g in ipairs(S.guests) do g.wait = math.min(g.wait, C.closingWait) end
-                S.say = "영업 시간 끝 · 남은 손님이 가면 정산해요"
+                S.say = "영업 시간 끝 · 남은 손님이 가고 자리를 치우면 정산해요"
             end
         end
-        if S.open and S.closing and #S.guests == 0 then
+        if S.open and S.closing and #S.guests == 0 and api.DirtyTables(S) == 0 then
             S.open = false; S.closing = false; changed = true
             S.settle = { day = S.day, shift = S.shift, guests = S.guestsToday }
         end
+        if advanceTut(S) then changed = true end
         if changed then S.rev = S.rev + 1 end
         return changed
     end
@@ -201,8 +249,8 @@ function this.Create(random)
     local handlers = {}
     function handlers.Open(S)
         if S.settle then return false, "먼저 정산을 마쳐요" end
-        if S.open then return false, S.closing and "남은 손님이 가면 정산해요" or ("영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요") end
-        S.open = true; S.closing = false; S.shift = 0; S.left = C.shift; S.lastSpawn = S.now - 4
+        if S.open then return false, S.closing and "남은 손님이 가고 자리를 치우면 정산해요" or ("영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요") end
+        S.open = true; S.closing = false; S.shift = 0; S.left = C.shift; S.lastSpawn = S.now - 4; S.did.open = true
         return true, "영업 시작! " .. C.shift .. "초 동안 손님을 받아요"
     end
     function handlers.Gather(S, c)
@@ -219,7 +267,7 @@ function this.Create(random)
             S.tools[tool] = S.tools[tool] - 1
             if S.tools[tool] <= 0 then broke = C.tools[tool].name .. C.tools[tool].p .. " 부서졌어요 · 새로 사야 해요" end
         end
-        S.inv[node] = S.inv[node] + n
+        S.inv[node] = S.inv[node] + n; S.did[node] = true
         return true, C.itemName[node] .. " +" .. n .. " · 솜씨 " .. round(score) .. (score >= C.gatherGood and " · 풍작!" or "") .. (duo and " · 동료 몫 +1" or ""), { broke = broke, gained = n }
     end
     function handlers.Cook(S, c)
@@ -234,7 +282,7 @@ function this.Create(random)
     end
     function handlers.CookDone(S, c)
         local id = S.cooking; if not id then return false, "조리 중인 요리가 없어요" end
-        S.cooking = nil
+        S.cooking = nil; S.did.cook = true
         local score = clamp(tonumber(c.score) or 0, 0, 100)
         S.plates[#S.plates + 1] = { dish = id, q = score }
         if c.duo == true then S.plates[#S.plates + 1] = { dish = id, q = score } end
@@ -250,6 +298,7 @@ function this.Create(random)
         g.plate = table.remove(S.plates, i); g.coming = true; g.come = 0
         return true
     end
+    -- The plate reaches the guest: the rating goes up now, the money is paid when the table is cleared (Clean).
     function handlers.Deliver(S, c)
         local g = findGuest(S, c.guest)
         if not g or not g.coming then
@@ -261,10 +310,38 @@ function this.Create(random)
         local pay = r.price + round(r.price * api.TipRate(S, plate.q))
         local fast = g.wait / g.wait0 > .5
         local rep = api.RepOf(plate.q) + (fast and 2 or 0)
-        S.coins = S.coins + pay; S.shift = S.shift + pay; S.best = math.max(S.best, S.shift); S.rep = S.rep + rep
+        S.rep = S.rep + rep; S.did.serve = true
         S.served[plate.dish] = (S.served[plate.dish] or 0) + 1
-        g.state = "eat"; g.t = 0; g.q = plate.q
-        return true, r.name .. " 서빙 · +" .. pay .. " G · 평점 +" .. rep .. (fast and " · 빠른 서빙 +2" or "")
+        g.state = "eat"; g.t = 0; g.q = plate.q; g.due = { pay = pay, dish = plate.dish }
+        return true, r.name .. " 서빙 · 평점 +" .. rep .. (fast and " · 빠른 서빙 +2" or "") .. " · 다 먹으면 자리를 치워요"
+    end
+    function handlers.Clean(S, c)
+        local t = S.tables[tonumber(c.table) or 0]
+        if not t or not t.dirty then return false end
+        local pay = t.dirty.pay; t.dirty = nil
+        S.coins = S.coins + pay; S.shift = S.shift + pay; S.best = math.max(S.best, S.shift); S.did.clean = true
+        return true, "자리 정리 · +" .. pay .. " G"
+    end
+    function api.CanBuyTable(S)
+        local n = #S.tables
+        return S.builds.workshop == true and not S.open and n < api.TableCap(S) and S.coins >= C.tableCost[n + 1]
+    end
+    function handlers.BuyTable(S, c)
+        if not api.CanBuyTable(S) then return false, S.open and "영업 중에는 살 수 없어요" or "지금은 살 수 없어요" end
+        local x, y = api.Snap(tonumber(c.x) or 0, tonumber(c.y) or 0)
+        if not api.PlaceOk(S, x, y) then return false, "다른 테이블과 너무 가까워요" end
+        local cost = C.tableCost[#S.tables + 1]
+        S.coins = S.coins - cost; S.tables[#S.tables + 1] = { x = x, y = y }
+        return true, "테이블을 놓았어요 · -" .. cost .. " G"
+    end
+    function handlers.MoveTable(S, c)
+        local i = tonumber(c.table) or 0; local t = S.tables[i]
+        if not t or S.open then return false, S.open and "영업 중에는 옮길 수 없어요" or nil end
+        if t.dirty then return false, "먼저 자리를 치워요" end
+        local x, y = api.Snap(tonumber(c.x) or 0, tonumber(c.y) or 0)
+        if not api.PlaceOk(S, x, y, i) then return false, "다른 테이블과 너무 가까워요" end
+        t.x = x; t.y = y
+        return true, "테이블을 옮겼어요"
     end
     function handlers.BuyTool(S, c)
         local t = C.tools[c.tool]; if not t then return false end
@@ -326,7 +403,7 @@ function this.Create(random)
         local h = type(c) == "table" and handlers[c.action] or nil
         if not h then return false, nil end
         local ok, say, extra = h(S, c)
-        if ok then S.rev = S.rev + 1 end
+        if ok then S.rev = S.rev + 1; advanceTut(S) end
         return ok, say, extra
     end
     return api

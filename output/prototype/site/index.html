@@ -92,7 +92,11 @@ const BLUEPRINTS={garden:{name:'텃밭',star:1,wood:2,stone:2,cost:30,effect:'�
   campfire:{name:'모닥불 광장',star:1,wood:2,stone:2,cost:20,effect:'팁 +10%'},
   tent:{name:'해변 텐트',star:2,wood:2,stone:2,cost:50,effect:'손님이 더 자주 와요'},
   mushlog:{name:'버섯 원목',star:3,wood:2,stone:2,cost:40,effect:'버섯 채집이 열려요'}};
-const TABLES=[{x:.47,y:.6},{x:.61,y:.6},{x:.33,y:.6},{x:.75,y:.6}],tableCount=()=>S.star>=3?4:S.star>=2?3:2;
+// Tables are bought at the workshop and put on the hall grid. The camp starts with one; the rating caps how many it may have.
+// A table a guest has eaten at stays dirty until it is cleared: the money comes then, and no guest sits there before.
+const TABLE_START=[{x:.485,y:.64},{x:.615,y:.64},{x:.355,y:.64},{x:.745,y:.64},{x:.42,y:.74}],TABLE_COST=[0,30,60,100,150],TABLE_MAX=5,
+  tableCap=()=>Math.min(TABLE_MAX,S.star+1),tableCount=()=>S.tables.length,
+  freeTables=()=>S.tables.filter((t,i)=>!S.dirty[i]&&!guests.some(g=>g.table===i)).length;
 const canCook=()=>S.open&&(!S.closing||guests.some(g=>g.state==='sit'||g.state==='walk'));
 function canClaim(){const g=STARS.find(s=>s.star===S.star+1);return!!g&&S.rep>=g.rep&&(S.served[g.dish]||0)>=g.serve&&S.best>=g.shift&&!S.open}
 const HOME={x:.44,y:.31};
@@ -117,7 +121,7 @@ function toolRows(){let h='';for(const t in TOOLS){const o=TOOLS[t],n=S.tools[t]
   return h}
 function toolSheet(t){reopen=()=>toolSheet(t);openSheet(`<h2>${S.tools[t]>0?TOOLS[t].name+' 준비 완료':TOOLS[t].name+TOOLS[t].p+' 없어요'}</h2><p>${ITEM[TOOLS[t].node]} 채집에는 ${TOOLS[t].name}${TOOLS[t].p} 필요해요. 쓸 때마다 한 칸씩 닳고, 다 닳으면 부서져요. 강화는 목공소를 고친 뒤에 할 수 있어요. 가진 돈 ${S.coins} G</p>`+toolRows()+'<button class="ghost" data-x="1">닫기</button>')}
 function peddlerSheet(){reopen=peddlerSheet;openSheet(`<h2>행상</h2><p>이틀에 한 번 들러요. 가진 돈 ${S.coins} G</p><div class="row"><div class="grow">쌀 한 자루 · ${RICE} G<small>가진 쌀 ${S.inv.rice} · 버섯 솥밥에 들어가요</small></div><button data-rice="1" ${S.coins>=RICE?'':'disabled'}>사기</button></div><button class="ghost" data-x="1">닫기</button>`)}
-function fresh(){return{day:1,coins:0,open:false,star:1,rep:0,served:{},best:0,shift:0,guestsToday:0,ended:false,
+function fresh(){return{tables:[{x:TABLE_START[0].x,y:TABLE_START[0].y}],dirty:{},did:{},tut:0,day:1,coins:0,open:false,star:1,rep:0,served:{},best:0,shift:0,guestsToday:0,ended:false,
   inv:{fish:0,clam:0,herb:0,carrot:0,mush:0,rice:0,wood:0,stone:0},regen:{},builds:{},tools:{spear:0,axe:0,pick:0},tier:{},had:{},nodes:Object.assign({},NODE_MAX),plates:[]}}
 let S=fresh();
 const cat={x:HOME.x,y:HOME.y,path:null,then:null,face:1,carry:false},pal={x:HOME.x+.06,y:HOME.y+.02,face:1};
@@ -160,7 +164,7 @@ const STEPS={
   cutFish:{bg:'bg_board',title:'생선 손질',hint:'점선을 따라 곧게 세 번 그어요',kind:'swipe',judge:'line',obj:'cookfish',size:520,pos:[.5,.52],tool:'knife',
     lines:[[.42,.4,.4,.64],[.5,.38,.48,.66],[.58,.4,.56,.64]]},
   shakePan:{bg:'bg_grate',title:'생선 굽기',hint:'흔들리는 불길 위로 팬을 끌어 옮겨요',kind:'follow',smooth:true,n:9,amp:250,w:1.7,tol:40,obj:'cookfish',size:120},
-  boilSoup:{bg:'bg_pot',title:'조개 수프 끓이기',hint:'눌어붙는 곳 위에서 국자를 쓱쓱 문질러 풀어요',kind:'stir',n:6,life:1.7,need:460},
+  boilSoup:{bg:'bg_pot',title:'조개 수프 끓이기',hint:'떠오른 조개 위에서 국자를 쓱쓱 저어 익혀요',kind:'stir',n:6,life:1.7,need:460},
   cutCarrot:{bg:'bg_board',title:'당근 어슷썰기',hint:'비스듬한 점선을 따라 세 번 그어요',kind:'swipe',judge:'line',obj:'carrot',size:330,pos:[.5,.52],rot:90,tool:'knife',
     lines:[[.41,.43,.47,.61],[.47,.43,.53,.61],[.53,.43,.59,.61]]},
   rollCarrot:{bg:'bg_grate',title:'당근 석쇠구이',hint:'바늘이 진한 초록에 올 때 톡 굴려요',kind:'timing',n:3,dur:1.7,obj:'carrot',size:300,pos:[.5,.5],rot:90},
@@ -448,7 +452,7 @@ KIND.hover={
     ctx.fillStyle=Math.abs(k.v-tg)<=d.band?'#fff':'#ff8a78';ctx.fillRect(bx-10,m(k.v)-5,70,10);text('김',bx+25,by-26,22,'#fff','center');text(tg>.6?'센 불':tg>.4?'중불':'뜸',bx+25,by+bh+30,22,'#ffd84a','center');
     text(hold?'누르는 중 · 김이 빠져요 ↓':'떼면 김이 차올라요 ↑ · 꾹 누르면 빠져요 ↓',cx,H*.82,24,'#fff','center')}};
 
-// stir: the soup boils and spots start to catch on the bottom; scrub the ladle back and forth over each one until it loosens (touching it is not enough)
+// stir: clams bob up in the boiling soup; stir the ladle back and forth over each one until it is cooked through (touching it is not enough)
 KIND.stir={
   start(p,k,d){k.sp=[];k.made=0;k.res=0;k.next=p.t+.4;k.lx=W/2;k.ly=H*.46},
   down(p,k,d,s,x,y){k.lx=x;k.ly=y-36},
@@ -457,16 +461,17 @@ KIND.stir={
       if(o.w>=d.need){const r=(p.t-o.born)/d.life;o.dead=1;k.res++;mark(p,r<.55?100:r<.8?80:65,o.x,o.y);burst(p,o.x,o.y,'#fff3d6',6,220)}}},
   tick(p,k,d,dt){const t=p.t;
     if(k.made<d.n&&t>=k.next&&k.sp.filter(o=>!o.dead).length<2){const a=rnd(0,6.28),r=Math.sqrt(Math.random());k.sp.push({x:W*.5+Math.cos(a)*r*240,y:H*.46+Math.sin(a)*r*115,born:t,w:0});k.made++;k.next=t+rnd(.7,1.1);tone(260,.05,'triangle',.05)}
-    for(const o of k.sp)if(!o.dead&&t-o.born>d.life){o.dead=1;k.res++;mark(p,0,o.x,o.y,'me','눌어붙었어요')}
+    for(const o of k.sp)if(!o.dead&&t-o.born>d.life){o.dead=1;k.res++;mark(p,0,o.x,o.y,'me','덜 익었어요')}
     k.sp=k.sp.filter(o=>!o.dead);if(k.res>=d.n)endStep(p)},
   prog(p,k,d){return'끓이기 '+Math.round(k.res/d.n*100)+'%'},
   draw(p,k,d){const t=p.t,held=Object.keys(p.ptrs).length>0;
     for(let i=0;i<9;i++){const u=(t*.8+i*.37)%1,x=W*.5+Math.cos(i*2.4)*210*((i%3+1)/3),y=H*.46+Math.sin(i*1.7)*95*((i%2+1)/2);ctx.globalAlpha=.5*(1-u);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,6+u*20,0,7);ctx.stroke()}ctx.globalAlpha=1;
-    for(const o of k.sp){const r=(t-o.born)/d.life,f=clamp(o.w/d.need,0,1),R=64*(1-.45*f),g=ctx.createRadialGradient(o.x,o.y,4,o.x,o.y,R);g.addColorStop(0,r>.7?'#7a2a10ee':'#c8641eee');g.addColorStop(1,'#c8641e00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,R,0,7);ctx.fill();
+    for(const o of k.sp){const r=(t-o.born)/d.life,f=clamp(o.w/d.need,0,1),up=Math.min(1,(t-o.born)*8);
+      ctx.fillStyle='#fff7dc88';ctx.beginPath();ctx.ellipse(o.x,o.y+26,62*up,20*up,0,0,7);ctx.fill();sprite('clam',o.x,o.y-10*up+f*16,118*up*(1-.3*f),false,Math.sin(t*9+o.x)*5);
       ctx.strokeStyle=r>.7?'#ff6a4a':'#ffd84a';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(o.x,o.y,56+3*Math.sin(t*12),-1.57,-1.57+6.28*(1-r));ctx.stroke();
       pill(o.x-40,o.y+62,80,12,'#0007');ctx.fillStyle='#7be06a';ctx.fillRect(o.x-37,o.y+65,74*f,6)}
     sprite('p_ladle',k.lx+58,k.ly-70+(held?Math.sin(t*14)*3:0),230);
-    if(!held)text('눌어붙는 곳 위에서 국자를 쓱쓱 문질러요',W/2,H*.84,24,'#fff','center')}};
+    if(!held)text('떠오른 조개 위에서 국자를 쓱쓱 저어요',W/2,H*.84,24,'#fff','center')}};
 
 // shared by timing and fire: how well done is the food when flipped
 function heat(h){return h<.62?[45,'덜 익었어요']:h<.72?[80,null]:h<.84?[100,null]:h<.94?[75,'살짝 눌었어요']:h<1.1?[40,'탔어요']:[10,'새까맣게 탔어요']}
@@ -642,7 +647,7 @@ function useSpot(s){if(panel||!sheet.hidden)return;const tl=TOOL_OF[s.node];if(t
     if(s.sheet==='cook')return canCook()?cookSheet():say(S.open?'손님이 모두 떠나 조리할 수 없어요':'영업을 시작해야 조리할 수 있어요');if(s.sheet==='workshop')return shopSheet();
     if(S.nodes[s.node]<=0)return say('다 모았어요 · '+Math.ceil(REGEN-(S.regen[s.node]||0))+'초 뒤에 다시 자라요');
     const g=GAMES[s.game],duo=coop(),amt=(score,hits)=>(g.per==='hit'?Math.max(1,Math.min(3,hits)):g.n+(score>=85?1:score<40?-1:0))+(duo?1:0)+(tl&&S.tier[tl]?1:0);
-    startPanel(pick(g),(score,hits)=>{const n=amt(score,hits);S.nodes[s.node]--;wear(s.node);S.inv[g.give]+=n;say(ITEM[g.give]+' +'+n+' · 솜씨 '+Math.round(score)+(score>=85?' · 풍작!':'')+(duo?' · 동료 몫 +1':''));walkTo(HOME.x,HOME.y)},
+    startPanel(pick(g),(score,hits)=>{const n=amt(score,hits);S.nodes[s.node]--;wear(s.node);S.inv[g.give]+=n;S.did[g.give]=1;say(ITEM[g.give]+' +'+n+' · 솜씨 '+Math.round(score)+(score>=85?' · 풍작!':'')+(duo?' · 동료 몫 +1':''));walkTo(HOME.x,HOME.y)},
       (score,hits)=>({icon:g.give,text:ITEM[g.give]+' +'+amt(score,hits),note:(g.per==='hit'?'맞힌 만큼 받아요 · 최대 3개':'85점 이상 '+(g.n+1)+'개 · 보통 '+g.n+'개 · 40점 미만 '+(g.n-1)+'개')+(duo?' · 동료 몫 +1 포함':'')}))})}
 const can=r=>Object.keys(RECIPES[r].needs).every(k=>S.inv[k]>=RECIPES[r].needs[k]);
 function openSheet(html){sheet.innerHTML=html;sheet.hidden=false;btnOpen.hidden=true}
@@ -653,7 +658,7 @@ function cookSheet(){let h='<h2>조리대 · 무엇을 만들까요?</h2>';
   if(S.star>=4)h+=`<p>쌀은 행상에게서 사요 · 가진 쌀 ${S.inv.rice} · ${peddler()?'오늘 행상이 와 있어요':'행상은 이틀에 한 번 와요'}</p>`;
   openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
 function cook(id){const r=RECIPES[id];for(const k in r.needs)S.inv[k]-=r.needs[k];closeSheet();
-  const duo=coop();startPanel(pick(r),score=>{S.plates.push({dish:id,q:score});if(duo)S.plates.push({dish:id,q:score});say(r.name+' 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요');walkTo(HOME.x,HOME.y)},
+  const duo=coop();startPanel(pick(r),score=>{S.did.cook=1;S.plates.push({dish:id,q:score});if(duo)S.plates.push({dish:id,q:score});say(r.name+' 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요');walkTo(HOME.x,HOME.y)},
     score=>({icon:r.icon,text:'품질 '+Math.round(score)+(duo?' · 2접시':''),note:'팁 '+(score>=90?'+25%':score>=80?'+15%':score>=60?'+5%':'없음')+' · 평점 +'+repOf(score)+' (90점 이상이면 팁 +25%)'}))}
 function shopSheet(){let h;
   if(!S.builds.workshop){const ok=S.inv.wood>=3&&S.inv.stone>=2;
@@ -661,6 +666,9 @@ function shopSheet(){let h;
   else{h=`<h2>목공소 · 설계도</h2><p>가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone} · ${S.coins} G · 솜씨 85 이상이면 10 G를 돌려받아요</p>`;
     for(const id in BLUEPRINTS){const b=BLUEPRINTS[id],built=S.builds[id],lock=b.star>S.star,ok=!built&&!lock&&S.inv.wood>=b.wood&&S.inv.stone>=b.stone&&S.coins>=b.cost;
       h+=`<div class="row"><div class="grow">${b.name}<small>${built?'지었어요':lock?'★'+b.star+'에 열려요':'나무 '+b.wood+' · 돌 '+b.stone+' · '+b.cost+' G · '+b.effect}</small></div><button data-build="${id}" ${ok?'':'disabled'}>${built?'완성':'짓기'}</button></div>`}}
+  if(S.builds.workshop){const n=S.tables.length,cap=tableCap(),cost=TABLE_COST[n];
+    h+=`<div class="row"><div class="grow">테이블 ${n} / ${cap}<small>${S.open?'영업 중에는 사거나 옮길 수 없어요':n>=TABLE_MAX?'더 놓을 수 없어요':n>=cap?'★'+(S.star+1)+'이 되면 하나 더 놓을 수 있어요':cost+' G · 사서 원하는 자리에 놓아요'}</small></div>`+
+      `<button data-table="1" ${!S.open&&n<cap&&S.coins>=cost?'':'disabled'}>사기${n<cap?' '+cost+' G':''}</button><button class="ghost" data-move="1" ${S.open?'disabled':''}>옮기기</button></div>`}
   reopen=shopSheet;h+='<p>도구 · 쓸 때마다 닳아요. 강화는 목공소를 고친 뒤에 할 수 있어요.</p>'+toolRows();
   openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
 function build(id){const b=BLUEPRINTS[id];closeSheet();
@@ -680,11 +688,12 @@ function settle(){S.open=false;S.closing=false;btnOpen.textContent='영업 시�
   openSheet(`<h2>${S.day}일차 정산</h2><div class="row"><div class="grow">오늘 매출 ${S.shift} G · 손님 ${S.guestsToday}명</div></div><div class="row"><div class="grow">식당 금고 ${S.coins} G · 평점 ${S.rep}</div></div>${canClaim()?'<div class="row"><div class="grow">★'+(S.star+1)+' 조건을 모두 채웠어요!<small>왼쪽 위 별을 누르면 평점이 올라요</small></div>★</div>':''}<p>채집 지점은 시간이 지나면 한 번씩 다시 차고, 다음 날 아침에는 모두 차요.</p><button data-next="1">다음 날</button>`)}
 sheet.addEventListener('click',e=>{const d=e.target.dataset;if(!e.target.matches('button'))return;
   if(d.x)closeSheet();else if(d.cook)cook(d.cook);else if(d.rice){buyRice();reopen()}else if(d.tool){buyTool(d.tool);reopen()}else if(d.up){upTool(d.up);reopen()}else if(d.fix){S.inv.wood-=3;S.inv.stone-=2;S.builds.workshop=true;closeSheet();say('목공소 수리 완료!')}
+  else if(d.table){closeSheet();startPlace(-1)}else if(d.move){closeSheet();place={pick:true};btnOpen.hidden=true;say('옮길 테이블을 눌러요')}
   else if(d.build)build(d.build);else if(d.star)claim();else if(d.next){S.day++;S.shift=0;S.guestsToday=0;for(const k in NODE_MAX)if((k!=='carrot'||S.builds.garden)&&(k!=='mush'||S.builds.mushlog))S.nodes[k]=NODE_MAX[k];closeSheet();say(S.day+'일차 아침이에요'+(peddler()?' · 행상이 왔어요':''))}
   else if(d.end){closeSheet();startPanel(['mallow'],()=>say('노릇노릇! 이제 자유롭게 이어 가세요'))}});
 btnOpen.addEventListener('click',()=>{if(panel)return;
-  if(!S.open){S.open=true;S.closing=false;S.shift=0;S.left=SHIFT;lastSpawn=now-4;btnOpen.textContent='영업 중';say('영업 시작! '+SHIFT+'초 동안 손님을 받아요')}
-  else say(S.closing?'남은 손님이 가면 정산해요':'영업 중이에요 · '+Math.ceil(S.left)+'초 뒤에 자동으로 마감해요')});
+  if(!S.open){S.did.open=1;S.open=true;S.closing=false;S.shift=0;S.left=SHIFT;lastSpawn=now-4;btnOpen.textContent='영업 중';say('영업 시작! '+SHIFT+'초 동안 손님을 받아요')}
+  else say(S.closing?'남은 손님이 가고 자리를 치우면 정산해요':'영업 중이에요 · '+Math.ceil(S.left)+'초 뒤에 자동으로 마감해요')});
 btnClose.addEventListener('click',closePanel);
 document.getElementById('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='snd'){soundOn=!soundOn;b.textContent=soundOn?'소리 켬':'소리 끔';b.setAttribute('aria-pressed',soundOn);return}
@@ -695,7 +704,7 @@ document.getElementById('modes').addEventListener('click',e=>{const b=e.target.c
 // ---- guests ----
 // guests only order dishes whose ingredients can be gathered yet: fish needs the spear bought once, carrots the garden, mushrooms the log
 const canOrder=r=>Object.keys(RECIPES[r].needs).every(k=>k==='fish'?S.had.spear:k==='carrot'?S.builds.garden:k==='mush'?S.builds.mushlog:true);
-function spawnGuest(){const free=TABLES.findIndex((t,i)=>i<tableCount()&&!guests.some(g=>g.table===i));if(free<0)return;
+function spawnGuest(){const free=S.tables.findIndex((t,i)=>!S.dirty[i]&&!guests.some(g=>g.table===i));if(free<0)return;
   const types=['penguin','otter','rabbit'].slice(0,Math.min(3,S.star)),type=types[Math.floor(Math.random()*types.length)];
   const open=Object.keys(RECIPES).filter(r=>RECIPES[r].star<=S.star&&canOrder(r)),newest=open.filter(r=>RECIPES[r].star===Math.max(...open.map(o=>RECIPES[o].star)));
   const top=Math.max(...open.map(o=>RECIPES[o].star)),wt=open.map(r=>(RECIPES[r].star===top?2.2:1)*(r==='soup'&&open.length>1&&(S.day>1||S.star>1)?.25:1));
@@ -703,25 +712,70 @@ function spawnGuest(){const free=TABLES.findIndex((t,i)=>i<tableCount()&&!guests
   guests.push({type,table:free,dish,x:.36+free*.07,y:1.06,state:'walk',wait:45,wait0:45,t:0});S.guestsToday++}
 const repOf=q=>q>=90?12:q>=75?10:q>=55?7:4;
 function tickGuests(dt){
-  if(S.open&&!S.closing&&now-lastSpawn>(S.builds.tent?4:6.5)&&guests.length<tableCount()){lastSpawn=now;spawnGuest()}
-  if(S.closing&&!guests.length&&!panel&&sheet.hidden&&!cat.path)settle();
-  for(const g of guests){const t=TABLES[g.table];
+  if(S.open&&!S.closing&&now-lastSpawn>(S.builds.tent?4:6.5)&&freeTables()>0){lastSpawn=now;spawnGuest()}
+  if(S.closing&&!guests.length&&!Object.keys(S.dirty).length&&!panel&&sheet.hidden&&!cat.path)settle();
+  for(const g of guests){const t=S.tables[g.table];
     if(g.state==='walk'){if(step(g,t.x,t.y-.085,dt,.5))g.state='sit'}
-    else if(g.state==='sit'){if(!g.coming)g.wait-=dt;if(g.wait<=0){g.state='leave';say('손님이 기다리다 돌아갔어요')}}
-    else if(g.state==='eat'){g.t+=dt;if(g.t>2.2)g.state='leave'}
+    else if(g.state==='sit'){if(!g.coming&&S.tut>=TUT.length)g.wait-=dt;if(g.wait<=0){g.state='leave';say('손님이 기다리다 돌아갔어요')}}
+    else if(g.state==='eat'){g.t+=dt;if(g.t>2.2){g.state='leave';S.dirty[g.table]=g.due}}
     else if(g.state==='leave'){if(step(g,g.x,1.1,dt,.5))g.gone=true}}
   guests=guests.filter(g=>!g.gone);
-  if(S.open&&!S.closing){S.left-=dt;if(S.left<=0){S.closing=true;btnOpen.textContent='마감 중';for(const g of guests)g.wait=Math.min(g.wait,22);say('영업 시간 끝 · 남은 손님이 가면 정산해요')}}}
+  if(S.open&&!S.closing){S.left-=dt;if(S.left<=0){S.closing=true;btnOpen.textContent='마감 중';for(const g of guests)g.wait=Math.min(g.wait,22);say('영업 시간 끝 · 남은 손님이 가고 자리를 치우면 정산해요')}}}
 // finished plates wait on the counter; the player picks which waiting guest gets one by tapping that guest
 const SHIFT=60,COUNTER={x:.5,y:.415};
 function serveGuest(g){if(panel||!sheet.hidden||cat.path||g.coming)return;const pi=S.plates.findIndex(p=>p.dish===g.dish);
   if(pi<0)return say(RECIPES[g.dish].name+' 접시가 없어요 · 조리대에서 만들어요');
-  const plate=S.plates.splice(pi,1)[0],t=TABLES[g.table];g.coming=true;
+  const plate=S.plates.splice(pi,1)[0],t=S.tables[g.table];g.coming=true;
   walkTo(COUNTER.x,COUNTER.y,()=>{cat.carry=true;walkTo(t.x+.06,t.y-.02,()=>{cat.carry=false;g.coming=false;
     if(g.state!=='sit'){S.plates.push(plate);say('손님이 먼저 떠났어요 · 음식은 조리대에 다시 뒀어요');return walkTo(HOME.x,HOME.y)}
     const r=RECIPES[plate.dish],tipRate=(plate.q>=90?.25:plate.q>=80?.15:plate.q>=60?.05:0)+(S.builds.campfire?.1:0),pay=r.price+Math.round(r.price*tipRate),fast=g.wait/g.wait0>.5,rep=repOf(plate.q)+(fast?2:0);
-    S.coins+=pay;S.shift+=pay;S.best=Math.max(S.best,S.shift);S.rep+=rep;S.served[plate.dish]=(S.served[plate.dish]||0)+1;
-    g.state='eat';g.t=0;g.q=plate.q;say(r.name+' 서빙 · +'+pay+' G · 평점 +'+rep+(fast?' · 빠른 서빙 +2':''));walkTo(HOME.x,HOME.y)})})}
+    g.due={pay,dish:plate.dish};S.did.serve=1;S.rep+=rep;S.served[plate.dish]=(S.served[plate.dish]||0)+1;
+    g.state='eat';g.t=0;g.q=plate.q;say(r.name+' 서빙 · 평점 +'+rep+(fast?' · 빠른 서빙 +2':'')+' · 다 먹으면 자리를 치워요');walkTo(HOME.x,HOME.y)})})}
+// a table a guest ate at: tap it, the cat walks over, clears it and takes the money
+function cleanTable(i){if(panel||!sheet.hidden||cat.path||place)return;const d=S.dirty[i],t=S.tables[i];if(!d||d.busy)return;d.busy=true;
+  walkTo(t.x+.06,t.y-.02,()=>{delete S.dirty[i];S.did.clean=1;S.coins+=d.pay;S.shift+=d.pay;S.best=Math.max(S.best,S.shift);tone(880,.12,'triangle');
+    say('자리 정리 · +'+d.pay+' G');walkTo(HOME.x,HOME.y)})}
+// ---- table placement: a bought table (or one picked up) is put on a cell of the hall grid ----
+let place=null,placeDown=false;
+const GRID={x0:.29,y0:.54,dx:.065,dy:.1,cols:8,rows:3};
+const snap=(x,y)=>({x:GRID.x0+clamp(Math.round((x-GRID.x0)/GRID.dx),0,GRID.cols-1)*GRID.dx,y:GRID.y0+clamp(Math.round((y-GRID.y0)/GRID.dy),0,GRID.rows-1)*GRID.dy});
+const placeOk=()=>!S.tables.some((t,i)=>{if(i===place.i)return false;const dx=Math.abs(t.x-place.x),dy=Math.abs(t.y-place.y);return(dx<.125&&dy<.09)||(dx<.06&&dy<.19)});
+function startPlace(i){const p=i<0?TABLE_START[S.tables.length]||{x:.5,y:.64}:S.tables[i],s=snap(p.x,p.y);place={i,x:s.x,y:s.y};btnOpen.hidden=true}
+function endPlace(ok){const p=place;
+  if(ok){if(!placeOk())return say('다른 테이블과 너무 가까워요');
+    if(p.i<0){const c=TABLE_COST[S.tables.length];S.coins-=c;S.tables.push({x:p.x,y:p.y});say('테이블을 놓았어요 · -'+c+' G')}else{S.tables[p.i]={x:p.x,y:p.y};say('테이블을 옮겼어요')}}
+  else say(p.i<0?'사지 않았어요':'그대로 뒀어요');
+  place=null;placeDown=false;btnOpen.hidden=false}
+function placePointer(x,y){const bx=W-92;
+  if(Math.hypot(x-(bx-113),y-(H-66))<48)return endPlace(false);
+  if(place.pick){const i=S.tables.findIndex(t=>Math.hypot(x-t.x*W,y-(t.y*H+10))<80);if(i>=0){if(S.dirty[i])return say('먼저 자리를 치워요');startPlace(i)}return}
+  if(Math.hypot(x-bx,y-(H-66))<54)return endPlace(true);
+  const s=snap(x/W,(y-10)/H);place.x=s.x;place.y=s.y}
+function drawPlace(){if(!place)return;const bx=W-92;ctx.lineCap='round';
+  if(!place.pick){ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;
+    for(let c=0;c<=GRID.cols;c++){const x=(GRID.x0+(c-.5)*GRID.dx)*W;ctx.beginPath();ctx.moveTo(x,(GRID.y0-.5*GRID.dy)*H+20);ctx.lineTo(x,(GRID.y0+(GRID.rows-.5)*GRID.dy)*H+20);ctx.stroke()}
+    for(let r=0;r<=GRID.rows;r++){const y=(GRID.y0+(r-.5)*GRID.dy)*H+20;ctx.beginPath();ctx.moveTo((GRID.x0-.5*GRID.dx)*W,y);ctx.lineTo((GRID.x0+(GRID.cols-.5)*GRID.dx)*W,y);ctx.stroke()}
+    const ok=placeOk(),x=place.x*W,y=place.y*H;ctx.fillStyle=ok?'#5fe07a99':'#ff6a5a99';ctx.beginPath();ctx.ellipse(x,y+20,92,46,0,0,7);ctx.fill();
+    ctx.globalAlpha=.8;sprite('p_table',x,y+8,150);ctx.globalAlpha=1;
+    ctx.fillStyle=ok?'#3fae3f':'#9aa79a';ctx.beginPath();ctx.arc(bx,H-66,46,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx-20,H-66);ctx.lineTo(bx-6,H-51);ctx.lineTo(bx+22,H-82);ctx.stroke()}
+  ctx.fillStyle='#e0452a';ctx.beginPath();ctx.arc(bx-113,H-66,40,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx-127,H-80);ctx.lineTo(bx-99,H-52);ctx.moveTo(bx-99,H-80);ctx.lineTo(bx-127,H-52);ctx.stroke();
+  pill(W/2-250,72,500,40,'#22382cee');text(place.pick?'옮길 테이블을 눌러요':place.i<0?'놓을 자리를 고르고 초록 버튼 · '+TABLE_COST[S.tables.length]+' G':'옮길 자리를 고르고 초록 버튼',W/2,93,20,'#fff3d6','center')}
+// ---- first-run guide: one goal at a time, with an arrow on the thing to press ----
+const TUT=[
+  {t:'조개 아이콘을 눌러 조개를 모아요',at:()=>[.875,.64],ok:()=>S.did.clam},
+  {t:'영업 시작을 눌러 손님을 받아요',at:()=>[.915,.9],ok:()=>S.did.open},
+  {t:'조리대를 눌러 조개 수프를 만들어요',at:()=>[.5,.25],ok:()=>S.did.cook},
+  {t:'기다리는 손님의 말풍선을 눌러 갖다줘요',at:()=>{const g=guests.find(g=>g.state==='sit');return g&&[g.x+.04,g.y-.1]},ok:()=>S.did.serve},
+  {t:'손님이 떠난 자리를 눌러 치우면 돈을 받아요',at:()=>{const i=Object.keys(S.dirty)[0];return i!=null&&[S.tables[i].x,S.tables[i].y-.06]},ok:()=>S.did.clean},
+  {t:'생선 아이콘을 눌러 작살을 사요 · 20 G',at:()=>[.86,.42],ok:()=>S.had.spear},
+  {t:'작살로 물고기를 잡아요',at:()=>[.86,.42],ok:()=>S.did.fish},
+  {t:'도끼와 곡괭이를 사서 나무 3개, 돌 2개를 모아요',at:()=>S.inv.wood<3?[.06,.3]:[.845,.76],ok:()=>S.builds.workshop||(S.inv.wood>=3&&S.inv.stone>=2)},
+  {t:'목공소를 눌러 고쳐요',at:()=>[.198,.2],ok:()=>S.builds.workshop},
+  {t:'목공소에서 테이블을 사서 놓아요 · 30 G',at:()=>[.198,.2],ok:()=>S.tables.length>1}];
+function drawGuide(){while(S.tut<TUT.length&&TUT[S.tut].ok()){S.tut++;if(S.tut===TUT.length)say('가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요')}
+  if(S.tut>=TUT.length||place||!sheet.hidden)return;const g=TUT[S.tut],a=g.at(),bob=Math.sin(now*7)*8;
+  pill(W/2-300,72,600,40,'#e8873af2');text('가이드 '+(S.tut+1)+' / '+TUT.length+' · '+g.t,W/2,93,20,'#fff','center');
+  if(a){const x=a[0]*W,y=a[1]*H-52+bob;ctx.fillStyle='#ffd84a';ctx.strokeStyle='#5a3a22';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-22,y-30);ctx.lineTo(x+22,y-30);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke()}}
 function step(o,tx,ty,dt,speed){const dx=tx-o.x,dy=(ty-o.y)*(H/W),d=Math.hypot(dx,dy),s=speed*dt;if(dx)o.face=dx>0?1:-1;
   if(d<=s){o.x=tx;o.y=ty;return true}o.x+=dx/d*s;o.y+=dy/d*s*(W/H);return false}
 
@@ -751,7 +805,10 @@ function drawMap(){full('map2');
   actors.push({y:cat.y,draw(){const walking=!!cat.path;sprite(cat.carry?'cat_carry':(walking&&Math.floor(now*7)%2?'cat_walk':'cat'),cat.x*W,cat.y*H+(walking?Math.sin(now*16)*3:0),104,cat.face<0)}});
   if(coop())actors.push({y:pal.y,draw(){sprite('otter',pal.x*W,pal.y*H+(cat.path?Math.sin(now*16+1)*3:0),96,pal.face<0);pill(pal.x*W-30,pal.y*H-74,60,24,'#2f6d8fe6');text('동료',pal.x*W,pal.y*H-61,16,'#fff','center')}});
   if(cat.path){ctx.fillStyle='#fffc';const dx=cat.path.x-cat.x,dy=cat.path.y-cat.y,n=Math.floor(Math.hypot(dx*W,dy*H)/26);for(let i=1;i<=n;i++){ctx.beginPath();ctx.arc((cat.x+dx*i/n)*W,(cat.y+dy*i/n)*H+44,5,0,7);ctx.fill()}}
-  TABLES.forEach((t,i)=>{if(i<tableCount())actors.push({y:t.y,draw(){sprite('p_table',t.x*W,t.y*H+8,150)}})});actors.push({y:.33,draw(){sprite('p_counter',W*.5,H*.36,200)}});
+  S.tables.forEach((t,i)=>{if(place&&place.i===i)return;actors.push({y:t.y,draw(){sprite('p_table',t.x*W,t.y*H+8,150);
+    const d=S.dirty[i];if(d){const x=t.x*W,y=t.y*H,bob=Math.sin(now*6)*3;ctx.globalAlpha=.8;dishIcon(d.dish,x,y-20,46);ctx.globalAlpha=1;
+      pill(x-62,y-80+bob,124,30,'#e8873a');text('치우기 +'+d.pay+' G',x,y-64+bob,17,'#fff','center')}
+    if(place&&place.pick){ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(t.x*W,t.y*H+20,84,40,0,0,7);ctx.stroke()}}})});actors.push({y:.33,draw(){sprite('p_counter',W*.5,H*.36,200)}});
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
   for(const s of SPOTS){if(!spotOn(s))continue;const x=s.x*W,y=s.y*H,pulse=1+.04*Math.sin(now*3+s.x*9),empty=(s.id==='cook'&&!canCook())||s.node&&(S.nodes[s.node]<=0||(TOOL_OF[s.node]&&S.tools[TOOL_OF[s.node]]<=0));
     ctx.globalAlpha=empty?.45:1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,36*pulse,0,7);ctx.fill();icon(s.icon,x,y,60*pulse);ctx.globalAlpha=1;
@@ -806,7 +863,7 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
   if(coop()&&Math.hypot(pal.x-cat.x,pal.y-cat.y)>.075)step(pal,cat.x-.055*cat.face,cat.y+.02,dt,.9);
   tickGuests(dt);tickNodes(dt);
   if(panel)tickPanel(dt);
-  if(panel)drawPanel();else drawMap();
+  if(panel)drawPanel();else{drawMap();drawPlace();drawGuide()}
   if(toast&&now<toast.until&&!(panel&&panel.phase!=='play')){ctx.font='22px Jua, sans-serif';const w=ctx.measureText(toast.t).width+44;pill(W/2-w/2,H-128,w,44,'#22382cee');text(toast.t,W/2,H-105,22,'#fff3d6','center')}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
@@ -815,13 +872,15 @@ requestAnimationFrame(frame);
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);if(!sheet.hidden)return;
   if(panel)return panelPointer('down',x,y,e.pointerId);
+  if(place){placeDown=true;return placePointer(x,y)}
+  for(const i in S.dirty){const t=S.tables[i];if(Math.hypot(x-t.x*W,y-(t.y*H-10))<72)return cleanTable(+i)}
   if(x<320&&y<(canClaim()?126:66))return starSheet();
   for(const g of guests)if(g.state==='sit'&&(Math.hypot(x-(g.x*W+52),y-(g.y*H-62))<50||Math.hypot(x-g.x*W,y-g.y*H)<50))return serveGuest(g);
   let best=null,bd=60;for(const s of SPOTS){if(!spotOn(s))continue;const d=Math.hypot(x-s.x*W,y-s.y*H);if(d<bd){bd=d;best=s}}
   if(peddler()&&Math.hypot(x-PED.x*W,y-PED.y*H)<85)return walkTo(PED.x-.075,PED.y+.07,peddlerSheet);
   if(best)return useSpot(best);
   for(const id in PLOTS)if(id!=='workshop'&&!S.builds[id]&&Math.hypot(x-PLOTS[id].x*W,y-PLOTS[id].y*H)<90)return say('빈 터예요 · 목공소에서 '+BLUEPRINTS[id].name+'을(를) 지을 수 있어요')});
-cv.addEventListener('pointermove',e=>{if(panel){const[x,y]=pt(e);panelPointer('move',x,y,e.pointerId)}});
-for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(panel){const[x,y]=pt(e);panelPointer('up',x,y,e.pointerId)}});
-say('맨손으로 조개를 모아 수프를 팔고, 번 돈으로 작살을 사 보세요');
+cv.addEventListener('pointermove',e=>{const[x,y]=pt(e);if(panel)panelPointer('move',x,y,e.pointerId);else if(place&&placeDown&&!place.pick&&y<H-130){const s=snap(x/W,(y-10)/H);place.x=s.x;place.y=s.y}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{placeDown=false;if(panel){const[x,y]=pt(e);panelPointer('up',x,y,e.pointerId)}});
+say('가이드를 따라 첫 손님을 맞아 보세요');
 </script>
