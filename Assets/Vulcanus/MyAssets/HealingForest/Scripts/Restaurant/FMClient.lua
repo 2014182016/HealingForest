@@ -141,9 +141,9 @@ function G.put(t, u, v, uw, vh, x, y, w, h, rot, r, g, b, a, text, tr, tg, tb, t
     end
 end
 -- sprite by height (canvas drawImage centred); flip mirrors, rot in degrees clockwise, tint optional
-function G.spr(name, x, y, h, flip, rot, alpha, tint)
+function G.spr(name, x, y, h, flip, rot, alpha, tint, ws)
     local r = R[name]; if not r then return end
-    local w = h * r[6]
+    local w = h * r[6] * (ws or 1)
     local c = tint and hex(tint) or nil
     if flip then G.put(r[1], r[2] + r[4], r[3], -r[4], r[5], x, y, w, h, rot, c and c[1] or 1, c and c[2] or 1, c and c[3] or 1, (alpha or 1) * (c and c[4] or 1))
     else G.put(r[1], r[2], r[3], r[4], r[5], x, y, w, h, rot, c and c[1] or 1, c and c[2] or 1, c and c[3] or 1, (alpha or 1) * (c and c[4] or 1)) end
@@ -1619,8 +1619,8 @@ function A.drawMap()
         end
     end
     actors[#actors + 1] = { y = cat.y, fn = function()
-        local walking = cat.path ~= nil
-        G.spr(cat.carry and "cat_carry" or ((walking and floor(now * 7) % 2 == 1) and "cat_walk" or "cat"), cat.x * W, cat.y * H + (walking and sin(now * 16) * 3 or 0), 104, cat.face < 0)
+        local walking = cat.path ~= nil; local hop = walking and abs(sin(now * pi * 5)) or 0; local squash = walking and (1 - hop) * .07 or sin(now * 2.2) * .012; local h = 104 * (1 - squash + hop * .03); local gx, gy = cat.x * W, cat.y * H; G.ell(gx, gy + 44, 34 * (1 - hop * .3), 9 * (1 - hop * .3), "#0000002e")
+        G.spr(cat.carry and "cat_carry" or ((walking and floor(now * 5) % 2 == 1) and "cat_walk" or "cat"), gx, gy + (104 - h) / 2 - hop * 10, h, cat.face < 0, walking and (3 + sin(now * pi * 2.5) * 4) * cat.face or 0, nil, nil, 1 + squash * 1.2) -- one hop per step, squash on landing, lean while walking
     end }
     if A.coop() then
         actors[#actors + 1] = { y = pal.y, fn = function()
