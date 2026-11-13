@@ -1,0 +1,333 @@
+-- Fixed-map camp (port of output/prototype/site/index.html, user request 2026-11-13): pure rules and data of the
+-- one-screen game. No engine API here, so the same file runs in the isolated Lua tests (Tests/Gameplay/FMRulesTests.lua).
+-- ServerScriptObject FM_Rules holds this script as a factory; FMServer calls Create() once and keeps one state per player.
+-- The numbers are the prototype's (the "20-minute" balance). Mini-game marks (0..100) come from the client.
+---@class FMRules: MetaTables
+---@type FMRules: MetaTables
+local this = __CREATOR__.new()
+function this.GetClassName() return "FMRules" end
+function this.Create(random)
+    local api = {}
+    local rnd = random or math.random
+    local function clamp(v, a, b) return math.max(a, math.min(b, v)) end
+    local function round(v) return math.floor(v + .5) end
+    local C = {
+        items = { "fish", "clam", "herb", "carrot", "mush", "rice", "wood", "stone" },
+        itemName = { fish = "생선", clam = "조개", herb = "허브", carrot = "당근", mush = "버섯", rice = "쌀", wood = "나무", stone = "돌" },
+        -- steps: one-player panel steps; co: the steps used instead when a partner plays (client only reads these)
+        recipeOrder = { "fish", "soup", "carrot", "skewer", "rice" },
+        recipes = {
+            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 1 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coTossFish", "coGrillFish" } },
+            soup = { name = "조개 수프", needs = { clam = 1 }, price = 28, star = 1, icon = "soup", steps = { "boilSoup" }, co = { "coTossClam" } },
+            carrot = { name = "허브 당근구이", needs = { carrot = 1, herb = 1 }, price = 36, star = 2, icon = "carrot", steps = { "cutCarrot", "rollCarrot" }, co = { "coTossCarrot", "coGrillCarrot" } },
+            skewer = { name = "버섯꼬치", needs = { mush = 2, herb = 1 }, price = 50, star = 3, icon = "mush", steps = { "skewer", "grillSkewers" }, co = { "coTossMush", "coGrillSkewer" } },
+            rice = { name = "버섯 솥밥", needs = { fish = 1, clam = 1, mush = 1, rice = 1 }, price = 95, star = 4, icon = "rice", steps = { "layer", "pot" }, co = { "coFry", "coLid" } } },
+        stars = { { star = 2, rep = 15, dish = "fish", serve = 2, shift = 60 }, { star = 3, rep = 40, dish = "carrot", serve = 2, shift = 80 },
+            { star = 4, rep = 70, dish = "skewer", serve = 2, shift = 100 }, { star = 5, rep = 100, dish = "rice", serve = 2, shift = 120 } },
+        plots = { workshop = { x = .198, y = .2 }, mushlog = { x = .183, y = .5 }, garden = { x = .196, y = .83 }, campfire = { x = .497, y = .855 }, tent = { x = .773, y = .86 } },
+        blueprintOrder = { "garden", "campfire", "tent", "mushlog" },
+        blueprints = { garden = { name = "텃밭", star = 1, wood = 2, stone = 2, cost = 30, effect = "당근 채집이 열려요" },
+            campfire = { name = "모닥불 광장", star = 1, wood = 2, stone = 2, cost = 20, effect = "팁 +10%" },
+            tent = { name = "해변 텐트", star = 2, wood = 2, stone = 2, cost = 50, effect = "손님이 더 자주 와요" },
+            mushlog = { name = "버섯 원목", star = 3, wood = 2, stone = 2, cost = 40, effect = "버섯 채집이 열려요" } },
+        fix = { wood = 3, stone = 2 }, buildBack = 10, buildBackScore = 85,
+        tables = { { x = .47, y = .6 }, { x = .61, y = .6 }, { x = .33, y = .6 }, { x = .75, y = .6 } },
+        home = { x = .44, y = .31 }, counter = { x = .5, y = .415 }, peddler = { x = .735, y = .3 },
+        nodeOrder = { "fish", "clam", "herb", "wood", "stone", "carrot", "mush" },
+        nodeMax = { fish = 3, clam = 2, herb = 3, wood = 3, stone = 2, carrot = 2, mush = 2 },
+        nodeNeed = { carrot = "garden", mush = "mushlog" },
+        -- a gathering spot gets one use back every regen seconds (and all of them the next morning)
+        regen = 40,
+        -- what one finished gathering panel gives: per = "hit" counts the catches (1..3), otherwise n and +-1 by the mark
+        gather = { fish = { per = "hit" }, clam = { per = "hit" }, herb = { n = 2 }, wood = { n = 2 }, stone = { n = 2 }, carrot = { n = 2 }, mush = { n = 2 } },
+        gatherGood = 85, gatherPoor = 40,
+        -- tools that must be bought before their spot can be used; every use wears one notch, a worn-out tool is gone
+        toolOrder = { "spear", "axe", "pick" },
+        tools = { spear = { name = "작살", p = "이", node = "fish", cost = 20 }, axe = { name = "도끼", p = "가", node = "wood", cost = 25 }, pick = { name = "곡괭이", p = "가", node = "stone", cost = 25 } },
+        toolOf = { fish = "spear", wood = "axe", stone = "pick" }, toolUses = 3, toolUsesUp = 5, upCost = 40, rice = 8,
+        shift = 60, wait = 45, closingWait = 22, spawnGap = 6.5, spawnGapTent = 4, eat = 2.2, guestSpeed = .5, comeTimeout = 20,
+        guestTypes = { "penguin", "otter", "rabbit" },
+        -- spots on the map (picture coordinates 0..1): game = gathering panel, sheet = menu
+        spots = { { id = "fish", x = .86, y = .42, icon = "fish", label = "작살", game = "spear", node = "fish" },
+            { id = "clam", x = .875, y = .64, icon = "clam", label = "조개", game = "clam", node = "clam" },
+            { id = "herb", x = .3, y = .34, icon = "herb", label = "허브", game = "herb", node = "herb" },
+            { id = "wood", x = .06, y = .3, icon = "wood", label = "나무", game = "chop", node = "wood" },
+            { id = "stone", x = .845, y = .76, icon = "stone", label = "돌", game = "pry", node = "stone" },
+            { id = "cook", x = .5, y = .25, icon = "board", label = "조리대", sheet = "cook" },
+            { id = "workshop", x = .198, y = .2, icon = "hammer", label = "목공소", sheet = "workshop" },
+            { id = "garden", x = .196, y = .83, icon = "carrot", label = "텃밭", game = "carrot", node = "carrot", need = "garden" },
+            { id = "mushlog", x = .183, y = .5, icon = "mush", label = "버섯", game = "mushroom", node = "mush", need = "mushlog" } } }
+    api.Config = C
+    local ASPECT = 720 / 1280
+
+    function api.ToolMax(S, tool) return S.tier[tool] and C.toolUsesUp or C.toolUses end
+    function api.Peddler(S) return S.day % 2 == 0 end
+    function api.TableCount(S) return S.star >= 3 and 4 or (S.star >= 2 and 3 or 2) end
+    function api.NodeOpen(S, node) local need = C.nodeNeed[node]; return need == nil or S.builds[need] == true end
+    function api.Goal(S) for _, g in ipairs(C.stars) do if g.star == S.star + 1 then return g end end end
+    function api.CanClaim(S)
+        local g = api.Goal(S)
+        return g ~= nil and S.rep >= g.rep and (S.served[g.dish] or 0) >= g.serve and S.best >= g.shift and not S.open
+    end
+    function api.CanCook(S)
+        if not S.open then return false end
+        if not S.closing then return true end
+        for _, g in ipairs(S.guests) do if g.state == "sit" or g.state == "walk" then return true end end
+        return false
+    end
+    function api.CanMake(S, recipe)
+        local r = C.recipes[recipe]; if not r then return false end
+        for k, n in pairs(r.needs) do if (S.inv[k] or 0) < n then return false end end
+        return true
+    end
+    -- guests only order dishes whose ingredients can be gathered yet: fish needs the spear bought once, carrots the
+    -- garden, mushrooms the log
+    function api.CanOrder(S, recipe)
+        for k in pairs(C.recipes[recipe].needs) do
+            if k == "fish" and not S.had.spear then return false end
+            if k == "carrot" and not S.builds.garden then return false end
+            if k == "mush" and not S.builds.mushlog then return false end
+        end
+        return true
+    end
+    function api.RepOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or 4)) end
+    function api.TipRate(S, q) return (q >= 90 and .25 or (q >= 80 and .15 or (q >= 60 and .05 or 0))) + (S.builds.campfire and .1 or 0) end
+    function api.GatherAmount(S, node, score, hits, duo)
+        local g = C.gather[node]; local tool = C.toolOf[node]
+        local n = g.per == "hit" and math.max(1, math.min(3, hits or 0)) or (g.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0)))
+        return n + (duo and 1 or 0) + ((tool and S.tier[tool]) and 1 or 0)
+    end
+
+    function api.New()
+        local S = { v = 1, day = 1, coins = 0, open = false, closing = false, star = 1, rep = 0, served = {}, best = 0, shift = 0, guestsToday = 0, ended = false,
+            inv = {}, regen = {}, builds = {}, tools = { spear = 0, axe = 0, pick = 0 }, tier = {}, had = {}, nodes = {}, plates = {}, guests = {},
+            left = 0, now = 0, lastSpawn = 0, serial = 0, rev = 0 }
+        for _, k in ipairs(C.items) do S.inv[k] = 0 end
+        for k, n in pairs(C.nodeMax) do S.nodes[k] = n end
+        return S
+    end
+
+    local function pickDish(S)
+        local open, top = {}, 0
+        for _, id in ipairs(C.recipeOrder) do
+            local r = C.recipes[id]
+            if r.star <= S.star and api.CanOrder(S, id) then open[#open + 1] = id; top = math.max(top, r.star) end
+        end
+        if #open == 0 then return "soup" end
+        local total, weights = 0, {}
+        for i, id in ipairs(open) do
+            local w = (C.recipes[id].star == top and 2.2 or 1) * ((id == "soup" and #open > 1 and (S.day > 1 or S.star > 1)) and .25 or 1)
+            weights[i] = w; total = total + w
+        end
+        local roll = rnd() * total
+        for i, id in ipairs(open) do roll = roll - weights[i]; if roll <= 0 then return id end end
+        return open[1]
+    end
+    local function spawnGuest(S)
+        local free
+        for i = 1, api.TableCount(S) do
+            local taken = false
+            for _, g in ipairs(S.guests) do if g.table == i then taken = true end end
+            if not taken then free = i; break end
+        end
+        if not free then return false end
+        local kinds = math.min(3, S.star)
+        local kind = C.guestTypes[math.floor(rnd() * kinds) + 1] or C.guestTypes[1]
+        local t = C.tables[free]; local sx, sy = .36 + (free - 1) * .07, 1.06
+        local dx, dy = t.x - sx, (t.y - .085 - sy) * ASPECT
+        S.serial = S.serial + 1
+        S.guests[#S.guests + 1] = { id = S.serial, type = kind, table = free, dish = pickDish(S), state = "walk", wait = C.wait, wait0 = C.wait, t = 0,
+            walk = math.sqrt(dx * dx + dy * dy) / C.guestSpeed, sx = sx, sy = sy }
+        S.guestsToday = S.guestsToday + 1
+        return true
+    end
+    local function findGuest(S, id) for _, g in ipairs(S.guests) do if g.id == id then return g end end end
+    local function plateIndex(S, dish) for i, p in ipairs(S.plates) do if p.dish == dish then return i end end end
+
+    -- Advances the clock. Returns true when something other than a running timer changed (the server then sends a
+    -- snapshot at once); timers alone are sent on the server's regular beat.
+    function api.Tick(S, dt)
+        local changed = false
+        S.now = S.now + dt
+        for _, k in ipairs(C.nodeOrder) do
+            if not api.NodeOpen(S, k) or S.nodes[k] >= C.nodeMax[k] then S.regen[k] = 0
+            else
+                S.regen[k] = (S.regen[k] or 0) + dt
+                if S.regen[k] >= C.regen then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
+            end
+        end
+        if S.open and not S.closing and S.now - S.lastSpawn > (S.builds.tent and C.spawnGapTent or C.spawnGap) and #S.guests < api.TableCount(S) then
+            S.lastSpawn = S.now
+            if spawnGuest(S) then changed = true end
+        end
+        for i = #S.guests, 1, -1 do
+            local g = S.guests[i]
+            if g.state == "walk" then
+                g.t = g.t + dt
+                if g.t >= g.walk then g.state = "sit"; g.t = 0; changed = true end
+            elseif g.state == "sit" then
+                if g.coming then
+                    g.come = (g.come or 0) + dt
+                    -- the waiter never arrived (client gone): the plate goes back on the counter
+                    if g.come > C.comeTimeout then S.plates[#S.plates + 1] = g.plate; g.plate = nil; g.coming = false; g.come = nil; changed = true end
+                else
+                    g.wait = g.wait - dt
+                    if g.wait <= 0 then g.state = "leave"; g.t = 0; S.say = "손님이 기다리다 돌아갔어요"; changed = true end
+                end
+            elseif g.state == "eat" then
+                g.t = g.t + dt
+                if g.t > C.eat then g.state = "leave"; g.t = 0; changed = true end
+            elseif g.state == "leave" then
+                g.t = g.t + dt
+                if g.t > 1 then table.remove(S.guests, i); changed = true end
+            end
+        end
+        if S.open and not S.closing then
+            S.left = S.left - dt
+            if S.left <= 0 then
+                S.left = 0; S.closing = true; changed = true
+                for _, g in ipairs(S.guests) do g.wait = math.min(g.wait, C.closingWait) end
+                S.say = "영업 시간 끝 · 남은 손님이 가면 정산해요"
+            end
+        end
+        if S.open and S.closing and #S.guests == 0 then
+            S.open = false; S.closing = false; changed = true
+            S.settle = { day = S.day, shift = S.shift, guests = S.guestsToday }
+        end
+        if changed then S.rev = S.rev + 1 end
+        return changed
+    end
+
+    local handlers = {}
+    function handlers.Open(S)
+        if S.settle then return false, "먼저 정산을 마쳐요" end
+        if S.open then return false, S.closing and "남은 손님이 가면 정산해요" or ("영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요") end
+        S.open = true; S.closing = false; S.shift = 0; S.left = C.shift; S.lastSpawn = S.now - 4
+        return true, "영업 시작! " .. C.shift .. "초 동안 손님을 받아요"
+    end
+    function handlers.Gather(S, c)
+        local node = c.node
+        if not C.gather[node] or not api.NodeOpen(S, node) then return false, "아직 갈 수 없는 곳이에요" end
+        local tool = C.toolOf[node]
+        if tool and S.tools[tool] <= 0 then return false, C.tools[tool].name .. C.tools[tool].p .. " 없어요" end
+        if S.nodes[node] <= 0 then return false, "다 모았어요 · " .. math.ceil(C.regen - (S.regen[node] or 0)) .. "초 뒤에 다시 자라요" end
+        local score = clamp(tonumber(c.score) or 0, 0, 100); local duo = c.duo == true
+        local n = api.GatherAmount(S, node, score, math.floor(tonumber(c.hits) or 0), duo)
+        S.nodes[node] = S.nodes[node] - 1
+        local broke
+        if tool then
+            S.tools[tool] = S.tools[tool] - 1
+            if S.tools[tool] <= 0 then broke = C.tools[tool].name .. C.tools[tool].p .. " 부서졌어요 · 새로 사야 해요" end
+        end
+        S.inv[node] = S.inv[node] + n
+        return true, C.itemName[node] .. " +" .. n .. " · 솜씨 " .. round(score) .. (score >= C.gatherGood and " · 풍작!" or "") .. (duo and " · 동료 몫 +1" or ""), { broke = broke, gained = n }
+    end
+    function handlers.Cook(S, c)
+        local r = C.recipes[c.recipe]
+        if not r or r.star > S.star then return false, "아직 만들 수 없는 요리예요" end
+        if not api.CanCook(S) then return false, S.open and "손님이 모두 떠나 조리할 수 없어요" or "영업을 시작해야 조리할 수 있어요" end
+        if S.cooking then return false, "이미 조리 중이에요" end
+        if not api.CanMake(S, c.recipe) then return false, "재료가 모자라요" end
+        for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n end
+        S.cooking = c.recipe
+        return true
+    end
+    function handlers.CookDone(S, c)
+        local id = S.cooking; if not id then return false, "조리 중인 요리가 없어요" end
+        S.cooking = nil
+        local score = clamp(tonumber(c.score) or 0, 0, 100)
+        S.plates[#S.plates + 1] = { dish = id, q = score }
+        if c.duo == true then S.plates[#S.plates + 1] = { dish = id, q = score } end
+        return true, C.recipes[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
+    end
+    -- The cook quit the panel: the ingredients are gone (as in the prototype), nothing is plated.
+    function handlers.CookQuit(S) S.cooking = nil; return true end
+    function handlers.Serve(S, c)
+        local g = findGuest(S, c.guest)
+        if not g or g.state ~= "sit" or g.coming then return false end
+        local i = plateIndex(S, g.dish)
+        if not i then return false, C.recipes[g.dish].name .. " 접시가 없어요 · 조리대에서 만들어요" end
+        g.plate = table.remove(S.plates, i); g.coming = true; g.come = 0
+        return true
+    end
+    function handlers.Deliver(S, c)
+        local g = findGuest(S, c.guest)
+        if not g or not g.coming then
+            return false, "손님이 먼저 떠났어요 · 음식은 조리대에 다시 뒀어요"
+        end
+        local plate = g.plate; g.plate = nil; g.coming = false; g.come = nil
+        if g.state ~= "sit" then S.plates[#S.plates + 1] = plate; return false, "손님이 먼저 떠났어요 · 음식은 조리대에 다시 뒀어요" end
+        local r = C.recipes[plate.dish]
+        local pay = r.price + round(r.price * api.TipRate(S, plate.q))
+        local fast = g.wait / g.wait0 > .5
+        local rep = api.RepOf(plate.q) + (fast and 2 or 0)
+        S.coins = S.coins + pay; S.shift = S.shift + pay; S.best = math.max(S.best, S.shift); S.rep = S.rep + rep
+        S.served[plate.dish] = (S.served[plate.dish] or 0) + 1
+        g.state = "eat"; g.t = 0; g.q = plate.q
+        return true, r.name .. " 서빙 · +" .. pay .. " G · 평점 +" .. rep .. (fast and " · 빠른 서빙 +2" or "")
+    end
+    function handlers.BuyTool(S, c)
+        local t = C.tools[c.tool]; if not t then return false end
+        local max = api.ToolMax(S, c.tool)
+        if S.tools[c.tool] >= max or S.coins < t.cost then return false end
+        S.coins = S.coins - t.cost; S.had[c.tool] = true; S.tools[c.tool] = max
+        return true, t.name .. " 구매 · " .. max .. "번 쓸 수 있어요"
+    end
+    function handlers.UpTool(S, c)
+        local t = C.tools[c.tool]; if not t then return false end
+        if S.tier[c.tool] or not S.builds.workshop or S.coins < C.upCost then return false end
+        S.coins = S.coins - C.upCost; S.tier[c.tool] = true
+        if S.tools[c.tool] > 0 then S.tools[c.tool] = S.tools[c.tool] + 2 end
+        return true, "튼튼한 " .. t.name .. " · " .. C.toolUsesUp .. "번 쓰고 수확 +1"
+    end
+    function handlers.BuyRice(S)
+        if not api.Peddler(S) or S.coins < C.rice then return false end
+        S.coins = S.coins - C.rice; S.inv.rice = S.inv.rice + 1
+        return true
+    end
+    function handlers.Fix(S)
+        if S.builds.workshop or S.inv.wood < C.fix.wood or S.inv.stone < C.fix.stone then return false end
+        S.inv.wood = S.inv.wood - C.fix.wood; S.inv.stone = S.inv.stone - C.fix.stone; S.builds.workshop = true
+        return true, "목공소 수리 완료!"
+    end
+    function api.CanBuild(S, id)
+        local b = C.blueprints[id]
+        return b ~= nil and S.builds.workshop == true and not S.builds[id] and b.star <= S.star and S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= b.cost
+    end
+    -- Sent when the building panel is finished; the price is paid then (a sturdy job gets buildBack coins back).
+    function handlers.Build(S, c)
+        local id = c.id; local b = C.blueprints[id]
+        if not api.CanBuild(S, id) then return false, "지을 수 없어요" end
+        local score = clamp(tonumber(c.score) or 0, 0, 100)
+        local back = score >= C.buildBackScore and C.buildBack or 0
+        S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - (b.cost - back); S.builds[id] = true
+        if id == "garden" then S.nodes.carrot = C.nodeMax.carrot end
+        if id == "mushlog" then S.nodes.mush = C.nodeMax.mush end
+        return true, b.name .. " 완성! " .. b.effect .. (back > 0 and " · 튼튼하게 지어 " .. back .. " G 절약" or "")
+    end
+    function handlers.Claim(S)
+        if not api.CanClaim(S) then return false end
+        local g = api.Goal(S); S.star = g.star
+        local opened = {}
+        for _, id in ipairs(C.recipeOrder) do if C.recipes[id].star == S.star then opened[#opened + 1] = C.recipes[id].name end end
+        local extra
+        if S.star == 5 and not S.ended then S.ended = true; extra = { ending = true } end
+        return true, "★" .. S.star .. " 달성!" .. (#opened > 0 and " 새 요리: " .. table.concat(opened, ", ") or ""), extra
+    end
+    function handlers.NextDay(S)
+        if not S.settle then return false end
+        S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0
+        for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) then S.nodes[k] = C.nodeMax[k] end end
+        return true, S.day .. "일차 아침이에요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
+    end
+
+    -- Runs one client command. Returns ok, a line to show (or nil) and optional extra result fields.
+    function api.Command(S, c)
+        local h = type(c) == "table" and handlers[c.action] or nil
+        if not h then return false, nil end
+        local ok, say, extra = h(S, c)
+        if ok then S.rev = S.rev + 1 end
+        return ok, say, extra
+    end
+    return api
+end

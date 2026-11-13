@@ -1485,3 +1485,22 @@
   - 필드 아이콘: 새 4×4 아이콘 판으로 바꾸고 크기 48→64. 나뭇가지·조약돌·나무·바위·당근·버섯·목공소·건설 터·시장에도 아이콘이 뜬다(주운 조각, 다 캔 나무·바위, 완성된 터는 숨김).
   - 버섯 채집(밑동 잡고 원 그리기)과 솥밥(볶기 → 뚜껑 열기 → 담기)은 규칙을 다시 읽고 테스트로 확인했으며 규칙은 바꾸지 않았다.
 - **검증:** `CRCampingTests` 124건·`CRPersistenceTests` 43건 통과, `luac -p` 통과. 에디터 Play 1회: `[CR_PIN] pinAtlas=true`, 아이콘 복제 실패 로그 없음, Console Warning·Error 0건. **화면에서 새 그림·아이콘·말풍선·굽기 조작이 실제로 어떻게 보이고 느껴지는지는 확인하지 않았다(사용자 확인 대기).** 당근·꼬치에 팬이 없는 것을 직접 검사하는 테스트는 추가하지 않았다.
+
+### USE-098 — 고정 맵 1단계: 아이콘 탭 자동 이동과 배치표 (2026-11-11)
+
+- **제공 기능:** `Character:MoveTo` / `IsMoveToActive`(목표 지점 자동 이동, docs-confirmed), `FreeCameraController`(직교 고정 카메라, Inspector `_orthographic`·`_size`), `CameraService:FindCameraController` + `priority`, `GameCamera:WorldToScreenPoint`·`pixelHeight`(탭 위치와 아이콘 비교).
+- **활용 아이디어:** 조이스틱으로 넓은 섬을 걷는 대신, 한 화면 그림 위에서 아이콘을 누르면 3D 캐릭터가 스스로 걸어가 기존 1인칭 패널이 열린다. 자동 이동은 원래 NPC용으로 소개된 기능을 플레이어 캐릭터의 "탭 이동"으로 쓴 것이다.
+- **직접 구현:** 배치표(`CRCookingRules.Config.fixedMap`), 서버의 배치표 적용(`CR_FixedMap` 표식이 있을 때), 클라이언트 `fx.fixedTap`/`fx.fixedTick`. 그림은 힉스필드 생성(자체 제작).
+- **적용 위치:** `CRGameplayServer.lua`, `CRGameplayClient.lua`, `CRCookingRules.lua`. 시험 Scene `Scenes/FixedMapTest.unity`에서 고정 카메라·자동 이동·그림 바닥을 먼저 확인했다(runtime-observed: 이동 지점마다 위치 변화 로그, 고정 카메라 화면 캡처).
+- **상태:** 코드 적용. 게임 Scene(`KawaiiIsland_v3`)에는 아직 표식·바닥·카메라가 없어 예전 섬 배치로 동작한다. 실행 미검증.
+- **검증:** `luac -p` 3개 파일, `CRCampingTests` 124건·`CRPersistenceTests` 43건 통과.
+
+### USE-099 — 한 화면 캠핑장: 프로토타입 이식 (2026-11-13)
+
+- **제공 기능:** `UIService:Instantiate`(UI 복제), `UIEntity`의 `anchoredPosition`·`sizeDelta`·`localEulerAngles`·`SetParent`·`SetActive`, `RawImage`의 `texture`·`uvRect`·`color`, `TMP_Text`의 `text`·`color`(크기·정렬은 리치 텍스트 태그), `RectTransform:ScreenToLocalPoint`·`rect`, `InputService.OnActionPosition`(Touch, pointerId), `AudioSource`의 `pitch`·`volume`·`Play`, `ScriptObject:CallServer`·`CallOwner`, 노출 변수 `asset.texture2D()`. 모두 docs-confirmed(2026-11-13).
+- **활용 아이디어:** UI 한 칸(RawImage + 글자)을 캔버스의 "그리기 한 번"처럼 쓴다. 칸을 풀에 모아 두고 매 프레임 그리는 순서대로 다시 배치하면 브라우저 캔버스로 만든 2D 게임을 거의 그대로 옮길 수 있다. 그림은 아틀라스 6장에 모으고 `uvRect`로 잘라 쓴다. `uvRect`의 폭을 음수로 주어 좌우를 뒤집고, 색에 어두운 값을 곱해 물속 그림자를 만든다. 효과음 하나를 `pitch`만 바꿔 연속 성공의 음계로 쓴다.
+- **직접 구현:** `FMRules.lua`(규칙), `FMServer.lua`(상태·명령), `FMClient.lua`(그리기 도구, 미니게임 엔진과 입력 19종, 창, 검증용 자동 시연), `output/tools/sprites/fm_atlas.ps1`(아틀라스 생성). 그림은 프로토타입용으로 만든 힉스필드 생성물과 게임 자체 패널 그림이며 제공 리소스가 아니다. 도형(원·고리·알약·둥근 사각형·불꽃·화살표·별·체크)은 스크립트로 그렸다.
+- **적용 위치:** `Scenes/KawaiiIsland_v3.unity` — `CR_Server/FM_Rules`·`FM_Server`, `CR_Client/FM_Client`·`FM_Mark`, AnchoredCanvas 맨 끝의 스테이지 루트(`CR_Hint(Clone)`, 이름을 바꿀 도구가 없어 복제 이름 그대로)와 그 아래 칸 템플릿. `CRGameplayClient.lua`는 `FM_Mark`가 있으면 그리기·입력·전송을 멈춘다.
+- **상태:** 적용, 실행 검증(1인 PC 에디터).
+- **검증:** runtime-observed — 자동 시연 로그 `[FM_DEMO]` 40개 단계 점수와 `SHIFT PLAYED coins=35 rep=14 served=1 errors=nil`, Console 경고·오류 0건, 화면 캡처 `output/screens/fm_port_*.png`. 격리 테스트 `FMRulesTests` 12건·`CRCampingTests` 124건·`CRPersistenceTests` 43건 통과. 사람 조작·모바일·2인은 미검증.
+- **그림 교체(2026-11-13, 사용자 요청 "허브당근구이, 버섯꼬치, 버섯솥밥 이미지 풍이 안맞아"):** 요리 접시 3종(`p_dish_carrot`·`p_dish_skewer`·`p_dish_rice`)이 사실적인 질감이라 다른 아이콘과 어긋났다. 힉스필드 GPT Image 2(중간·2K, 2크레딧, 잔여 71.75)에서 기존 아이콘 판을 화풍 참고로 넣어 로우폴리 카툰풍으로 다시 만들었다(`output/prototype/src/dishes.png`). `proto_assets.ps1`로 자르고 `fm_atlas.ps1`로 아틀라스를 다시 만들었으며 좌표표는 그대로다. 자체 제작 그림이며 제공 리소스가 아니다. 잘린 그림은 눈으로 확인했고(`output/screens/fm_dishes_new.png`), 게임 안 주문 말풍선에서 보이는 모습은 ★2 이상 진행이 필요해 확인하지 않았다.

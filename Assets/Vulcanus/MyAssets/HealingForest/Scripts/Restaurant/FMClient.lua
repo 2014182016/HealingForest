@@ -1,0 +1,2017 @@
+-- Fixed-map camp client (ClientScriptObject FM_Client): a port of output/prototype/site/index.html (user request
+-- 2026-11-13, "프로토타입의 내용이 최우선"). The whole game is drawn on one 1280 x 720 stage inside the UI entity FM_Root:
+-- every picture and label is a pooled clone of FM_Root's first child (a RawImage with a TMP label under it), placed
+-- each frame like a canvas. Rules, money and timers live on the server (FMServer / FMRules); this script draws the
+-- snapshot, walks the cat, judges its mini-games (marks 0..100) and reports them.
+-- APIs (docs-confirmed 2026-11-13): UIService:Instantiate, UIEntity anchoredPosition / sizeDelta / localEulerAngles /
+-- SetParent / SetActive, RawImage texture / uvRect / color, TMP_Text text / color (rich text tags for size and
+-- alignment), RectTransform:ScreenToLocalPoint / rect, InputService.OnActionPosition ("Touch", with pointerId),
+-- AudioSource pitch / volume / Play, ScriptObject:CallServer.
+---@class FMClient: MetaTables
+---@type FMClient: MetaTables
+local this = __CREATOR__.new()
+
+this.AutoStart = __EX_VARIABLE__.bool(true)
+this.Server = __EX_VARIABLE__.serverScript()
+this.Root = __EX_VARIABLE__.uiEntity()
+this.TexMap = __EX_VARIABLE__.asset.texture2D()
+this.TexBg1 = __EX_VARIABLE__.asset.texture2D()
+this.TexBg2 = __EX_VARIABLE__.asset.texture2D()
+this.TexBg3 = __EX_VARIABLE__.asset.texture2D()
+this.TexS1 = __EX_VARIABLE__.asset.texture2D()
+this.TexS2 = __EX_VARIABLE__.asset.texture2D()
+
+local W, H = 1280, 720
+local sin, cos, floor, ceil, max, min, abs, sqrt, pi = math.sin, math.cos, math.floor, math.ceil, math.max, math.min, math.abs, math.sqrt, math.pi
+local json, input, ui
+local now, S, C = 0, nil, nil
+local A, G, P, KIND = {}, { cells = {}, n = 0, used = 0, k = 1, alpha = 1, tex = {} }, {}, {}
+local V = { mode = "solo", sound = true, pending = {}, seq = 0, gv = {}, buttons = {}, hello = -9, sounds = {}, soundAt = 0 }
+local cat = { x = .44, y = .31, face = 1, carry = false }
+local pal = { x = .5, y = .33, face = 1 }
+
+local function rnd(a, b) return a + math.random() * (b - a) end
+local function clamp(v, a, b) return max(a, min(b, v)) end
+local function hypot(a, b) return sqrt(a * a + b * b) end
+local function avg(t) local s = 0; for _, v in ipairs(t) do s = s + v end; return #t > 0 and s / #t or 0 end
+local function gs() return (math.random() + math.random() + math.random() - 1.5) * 2 end
+local function ulen(s) local _, n = s:gsub("[^\128-\191]", ""); return n end
+local function count(t) local n = 0; for _ in pairs(t) do n = n + 1 end; return n end
+local function first(t) for _, v in pairs(t) do return v end end
+local function shuffle(t) for i = #t, 2, -1 do local j = math.random(i); t[i], t[j] = t[j], t[i] end; return t end
+-- cjson gives every number as a float ("3.0"); whole values become integers again so they print as written
+local function ints(t)
+    if not math.type then return t end
+    for k, v in pairs(t) do
+        if type(v) == "table" then ints(v) elseif math.type(v) == "float" and v == floor(v) then t[k] = math.tointeger(v) end
+    end
+    return t
+end
+
+-- ---- atlas: name = { texture, u, v, width, height (uv), aspect }. Written by output/tools/sprites/fm_atlas.ps1 ----
+local R = {
+    arrow = { 6, 0.41602, 0.41309, 0.0625, 0.0625, 1 }, axe = { 5, 0.58301, 0.74805, 0.125, 0.25, 0.5 }, b_campfire = { 5, 0.16797, 0.10156, 0.16406, 0.16406, 1 },
+    b_garden = { 5, 0.00195, 0.10156, 0.16406, 0.16406, 1 }, b_market = { 6, 0.00195, 0.83398, 0.16406, 0.16406, 1 }, b_mushlog = { 5, 0.83203, 0.10156, 0.16406, 0.16406, 1 },
+    b_ruin = { 5, 0.66602, 0.10156, 0.16406, 0.16406, 1 }, b_tent = { 5, 0.5, 0.10156, 0.16406, 0.16406, 1 }, b_workshop = { 5, 0.33398, 0.10156, 0.16406, 0.16406, 1 },
+    bg_bench = { 3, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_board = { 3, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_camp = { 3, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 },
+    bg_clam = { 2, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_fish = { 2, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_garden = { 2, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 },
+    bg_grate = { 3, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_herb = { 2, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_mush = { 3, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 },
+    bg_pan = { 4, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_pot = { 3, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_rice = { 4, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 },
+    bg_rock = { 2, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_tree = { 2, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, block = { 5, 0.28711, 0.44971, 0.2002, 0.17139, 1.16809 },
+    can = { 6, 0.2041, 0.70703, 0.15625, 0.125, 1.25 }, carrot = { 5, 0.00195, 0.43359, 0.14063, 0.1875, 0.75 }, cat_carry = { 6, 0.00195, 0.47754, 0.1001, 0.1001, 1 },
+    cat_walk = { 6, 0.20605, 0.47754, 0.1001, 0.1001, 1 }, cat = { 6, 0.104, 0.47754, 0.1001, 0.1001, 1 }, check = { 6, 0.00195, 0.41309, 0.0625, 0.0625, 1 },
+    chip = { 6, 0.81641, 0.43652, 0.0625, 0.03906, 1.6 }, chisel = { 6, 0.64453, 0.84961, 0.05469, 0.14844, 0.36842 }, circle = { 6, 0.54492, 0.41309, 0.0625, 0.0625, 1 },
+    clam = { 6, 0.44238, 0.84814, 0.2002, 0.1499, 1.3355 }, cookfish = { 6, 0.16797, 0.58398, 0.2002, 0.11279, 1.77489 }, dirt = { 6, 0.79443, 0.50879, 0.2002, 0.06885, 2.9078 },
+    fish = { 6, 0.00195, 0.69873, 0.2002, 0.1333, 1.50183 }, flame = { 6, 0.06641, 0.41309, 0.03125, 0.0625, 0.5 }, glow = { 6, 0.60938, 0.41309, 0.0625, 0.0625, 1 },
+    icons = { 5, 0.33105, 0.74805, 0.25, 0.25, 1 }, knife = { 6, 0.70117, 0.86475, 0.2002, 0.1333, 1.50183 }, leaf = { 5, 0.12891, 0.73145, 0.2002, 0.2666, 0.75092 },
+    lid = { 6, 0.67383, 0.43262, 0.14063, 0.04297, 3.27273 }, log = { 6, 0.59229, 0.50244, 0.2002, 0.0752, 2.66234 }, mallow = { 6, 0.37012, 0.8418, 0.07031, 0.15625, 0.45 },
+    mushroom = { 5, 0.14453, 0.43359, 0.14063, 0.1875, 0.75 }, otter_sit = { 6, 0.77637, 0.59668, 0.1001, 0.1001, 1 }, otter = { 6, 0.87842, 0.59668, 0.1001, 0.1001, 1 },
+    p_counter = { 5, 0.82129, 0.45703, 0.16406, 0.16406, 1 }, p_dish_carrot = { 5, 0.65527, 0.45703, 0.16406, 0.16406, 1 }, p_dish_rice = { 5, 0.00195, 0.26758, 0.16406, 0.16406, 1 },
+    p_dish_skewer = { 5, 0.66602, 0.26758, 0.16406, 0.16406, 1 }, p_ladle = { 5, 0.48926, 0.45703, 0.16406, 0.16406, 1 }, p_peddler = { 5, 0.83203, 0.26758, 0.16406, 0.16406, 1 },
+    p_pickaxe = { 5, 0.5, 0.26758, 0.16406, 0.16406, 1 }, p_sand = { 5, 0.16797, 0.26758, 0.16406, 0.16406, 1 }, p_table = { 5, 0.33398, 0.26758, 0.16406, 0.16406, 1 },
+    pan = { 6, 0.37012, 0.58447, 0.2002, 0.1123, 1.78261 }, penguin_sit = { 6, 0.30811, 0.47754, 0.1001, 0.1001, 1 }, penguin = { 6, 0.57227, 0.59668, 0.1001, 0.1001, 1 },
+    pill2 = { 6, 0.38086, 0.37988, 0.0625, 0.03125, 2 }, pill4 = { 6, 0.25391, 0.37988, 0.125, 0.03125, 4 }, pill8 = { 6, 0.00195, 0.37988, 0.25, 0.03125, 8 },
+    px = { 6, 0.64946, 0.40532, 0.00381, 0.00381, 1 }, rabbit_sit = { 6, 0.67432, 0.59668, 0.1001, 0.1001, 1 }, rabbit = { 6, 0.41016, 0.47754, 0.1001, 0.1001, 1 },
+    ring = { 6, 0.74121, 0.70703, 0.125, 0.125, 1 }, ringthin = { 6, 0.86816, 0.70703, 0.125, 0.125, 1 }, rock = { 6, 0.16797, 0.84082, 0.2002, 0.15723, 1.27329 },
+    rr = { 6, 0.61426, 0.70703, 0.125, 0.125, 1 }, rr2 = { 6, 0.3623, 0.70703, 0.25, 0.125, 2 }, rr4 = { 6, 0.09961, 0.41309, 0.25, 0.0625, 4 },
+    saw = { 6, 0.00195, 0.57959, 0.16406, 0.11719, 1.4 }, skewer = { 6, 0.44531, 0.38867, 0.2002, 0.02246, 8.91304 }, spear = { 5, 0.00195, 0.62305, 0.125, 0.375, 0.33333 },
+    sprout = { 6, 0.51221, 0.48389, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.35156, 0.41309, 0.0625, 0.0625, 1 }, tri = { 6, 0.48047, 0.41309, 0.0625, 0.0625, 1 },
+    trunk = { 5, 0.70996, 0.74805, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 } }
+local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
+local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
+local TOOLSPR = { spear = { "spear", 40, 40 }, axe = { "axe", 30, 20 }, pick = { "p_pickaxe", 36, 0 } }
+
+-- ---- drawing: a pool of cells reused in call order every frame (later calls draw on top) ----
+local hexCache = {}
+local function hex(c)
+    local v = hexCache[c]; if v then return v end
+    local s = c:sub(2); local r, g, b, a
+    if #s <= 4 then
+        r = tonumber(s:sub(1, 1), 16) * 17; g = tonumber(s:sub(2, 2), 16) * 17; b = tonumber(s:sub(3, 3), 16) * 17
+        a = #s == 4 and tonumber(s:sub(4, 4), 16) * 17 or 255
+    else
+        r = tonumber(s:sub(1, 2), 16); g = tonumber(s:sub(3, 4), 16); b = tonumber(s:sub(5, 6), 16)
+        a = #s == 8 and tonumber(s:sub(7, 8), 16) or 255
+    end
+    v = { r / 255, g / 255, b / 255, a / 255 }; hexCache[c] = v; return v
+end
+function G.begin() G.n = 0; G.alpha = 1; V.buttons = {} end
+function G.finish()
+    for i = G.n + 1, G.used do local c = G.cells[i]; if c.on then c.on = false; c.ref:SetActive(false) end end
+    G.used = G.n
+end
+function G.cell()
+    G.n = G.n + 1
+    local c = G.cells[G.n]
+    if c then return c end
+    if not G.template then return nil end
+    local ref = ui:Instantiate(G.template)
+    if not ref then return nil end
+    ref:SetParent(this.Root, sg.Vector3.New(0, 0, 0))
+    c = { ref = ref, on = false }
+    local found, raw = ref:GetComponentByType(typeof(sg.UI.RawImage)); if found then c.raw = raw end
+    local child = ref:GetChild(0)
+    if child then local ok, label = child:GetComponentByType(typeof(sg.TextMeshProUGUI)); if ok then c.label = label end end
+    G.cells[G.n] = c
+    return c
+end
+-- One cell: a picture (texture index t, uv rectangle) centred at stage point (x, y) and / or a line of text.
+function G.put(t, u, v, uw, vh, x, y, w, h, rot, r, g, b, a, text, tr, tg, tb, ta)
+    local c = G.cell(); if not c then return end
+    if not c.on then c.on = true; c.ref:SetActive(true) end
+    local k = G.k
+    local px, py, pw, ph = (x - W / 2) * k, (H / 2 - y) * k, w * k, h * k
+    if c.x ~= px or c.y ~= py then c.x = px; c.y = py; c.ref.anchoredPosition = sg.Vector2.New(px, py) end
+    if c.w ~= pw or c.h ~= ph then c.w = pw; c.h = ph; c.ref.sizeDelta = sg.Vector2.New(pw, ph) end
+    rot = rot or 0
+    if c.rot ~= rot then c.rot = rot; c.ref.localEulerAngles = sg.Vector3.New(0, 0, -rot) end
+    if c.raw then
+        if c.t ~= t then c.t = t; c.raw.texture = G.tex[t] end
+        if c.u ~= u or c.v ~= v or c.uw ~= uw or c.vh ~= vh then c.u = u; c.v = v; c.uw = uw; c.vh = vh; c.raw.uvRect = sg.Rect.New(u, v, uw, vh) end
+        a = a * G.alpha
+        if c.r ~= r or c.g ~= g or c.b ~= b or c.a ~= a then c.r = r; c.g = g; c.b = b; c.a = a; c.raw.color = sg.Color.New(r, g, b, a) end
+    end
+    if c.label then
+        text = text or ""
+        if c.text ~= text then c.text = text; c.label.text = text end
+        if text ~= "" then
+            ta = (ta or 1) * G.alpha
+            if c.tr ~= tr or c.tg ~= tg or c.tb ~= tb or c.ta ~= ta then c.tr = tr; c.tg = tg; c.tb = tb; c.ta = ta; c.label.color = sg.Color.New(tr, tg, tb, ta) end
+        end
+    end
+end
+-- sprite by height (canvas drawImage centred); flip mirrors, rot in degrees clockwise, tint optional
+function G.spr(name, x, y, h, flip, rot, alpha, tint)
+    local r = R[name]; if not r then return end
+    local w = h * r[6]
+    local c = tint and hex(tint) or nil
+    if flip then G.put(r[1], r[2] + r[4], r[3], -r[4], r[5], x, y, w, h, rot, c and c[1] or 1, c and c[2] or 1, c and c[3] or 1, (alpha or 1) * (c and c[4] or 1))
+    else G.put(r[1], r[2], r[3], r[4], r[5], x, y, w, h, rot, c and c[1] or 1, c and c[2] or 1, c and c[3] or 1, (alpha or 1) * (c and c[4] or 1)) end
+end
+-- dark silhouette (a fish seen through the water)
+function G.shade(name, x, y, h, flip, rot) G.spr(name, x, y, h, flip, rot, .42, "#08283a") end
+-- only the top part of a sprite: its top edge at topY, keep = shown fraction of the height
+function G.sprTop(name, x, topY, h, keep)
+    local r = R[name]; if not r or keep <= 0 then return end
+    keep = min(1, keep)
+    G.put(r[1], r[2], r[3] + r[5] * (1 - keep), r[4], r[5] * keep, x, topY + h * keep / 2, h * r[6], h * keep, 0, 1, 1, 1, 1)
+end
+function G.shape(name, cx, cy, w, h, color, rot)
+    local r = R[name]; local c = hex(color)
+    G.put(r[1], r[2], r[3], r[4], r[5], cx, cy, w, h, rot, c[1], c[2], c[3], c[4])
+end
+function G.rect(x, y, w, h, color) G.shape("px", x + w / 2, y + h / 2, w, h, color) end
+function G.circ(cx, cy, r, color) G.shape("circle", cx, cy, r * 2, r * 2, color) end
+function G.ell(cx, cy, rx, ry, color) G.shape("circle", cx, cy, rx * 2, ry * 2, color) end
+function G.ring(cx, cy, r, color, thin) G.shape(thin and "ringthin" or "ring", cx, cy, r * 2.1, r * 2.1, color) end
+function G.ringE(cx, cy, rx, ry, color) G.shape("ringthin", cx, cy, rx * 2.08, ry * 2.08, color) end
+function G.pill(x, y, w, h, color)
+    if h > w then local q = h / w; G.shape(q > 6 and "pill8" or (q > 3 and "pill4" or "pill2"), x + w / 2, y + h / 2, h, w, color, 90)
+    else local q = w / max(1, h); G.shape(q > 6 and "pill8" or (q > 3 and "pill4" or "pill2"), x + w / 2, y + h / 2, w, h, color) end
+end
+function G.rr(x, y, w, h, color) local q = w / max(1, h); G.shape(q > 3 and "rr4" or (q > 1.5 and "rr2" or "rr"), x + w / 2, y + h / 2, w, h, color) end
+function G.line(x1, y1, x2, y2, color, width)
+    local dx, dy = x2 - x1, y2 - y1
+    G.shape("px", (x1 + x2) / 2, (y1 + y2) / 2, hypot(dx, dy), width, color, math.deg(math.atan(dy, dx)))
+end
+function G.dash(x1, y1, x2, y2, color, width)
+    local len = hypot(x2 - x1, y2 - y1); local n = max(1, floor(len / 30))
+    for i = 0, n - 1 do
+        local a, b = i / n, (i + .55) / n
+        G.line(x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b, color, width)
+    end
+end
+function G.text(t, x, y, size, color, align, w, h)
+    local c = hex(color); local r = R.px
+    w = w or 1000; h = h or size * 1.6
+    local cx = x
+    if align == "left" then cx = x + w / 2 elseif align == "right" then cx = x - w / 2 end
+    local s = "<size=" .. max(6, floor(size * G.k + .5)) .. ">" .. t
+    if align == "left" then s = "<align=left>" .. s elseif align == "right" then s = "<align=right>" .. s end
+    G.put(r[1], r[2], r[3], r[4], r[5], cx, y, w, h, 0, 1, 1, 1, 0, s, c[1], c[2], c[3], c[4])
+end
+function G.outlined(t, x, y, size, color)
+    G.text(t, x + 2, y + 3, size, "#2a1a0ecc", "center"); G.text(t, x, y, size, color, "center")
+end
+function G.icon(name, x, y, size)
+    local r = R.icons; local i = (ICON[name] or 1) - 1
+    G.put(r[1], r[2] + (i % 4) / 4 * r[4], r[3] + (1 - (floor(i / 4) + 1) / 4) * r[5], r[4] / 4, r[5] / 4, x, y, size, size, 0, 1, 1, 1, 1)
+end
+function G.dish(id, x, y, s) if DISH[id] then G.spr(DISH[id], x, y, s * 1.08) else G.icon(C.recipes[id].icon, x, y, s) end end
+function G.full(name) local r = R[name] or R.map; G.put(r[1], r[2], r[3], r[4], r[5], W / 2, H / 2, W, H, 0, 1, 1, 1, 1) end
+function G.arrow(dir, x, y, size, color) G.shape("arrow", x, y, size, size, color, ({ 180, 0, -90, 90 })[dir + 1]) end
+function G.stars(x, y, size, on, total, gap)
+    for i = 0, total - 1 do G.shape("star", x + i * gap, y, size, size, i < on and "#f2b21c" or "#d9cdb0") end
+end
+-- a button: drawn now, and tappable until the next frame (layer 1 = on a sheet)
+function G.button(x, y, w, h, label, fn, enabled, style, layer, size)
+    local face = style == "ghost" and "#8a6540" or (style == "ember" and "#e8873a" or (style == "dark" and "#2c4a39" or "#5fae3f"))
+    local edge = style == "ghost" and "#5a3a22" or (style == "ember" and "#b55f1e" or (style == "dark" and "#1b3226" or "#3d7f28"))
+    if enabled == false then face = "#b9b09a"; edge = "#958c78" end
+    G.rr(x, y + 4, w, h, edge); G.rr(x, y, w, h, face)
+    G.text(label, x + w / 2, y + h / 2, size or 17, style == "dark" and "#c9d8c4" or "#fff3d6", "center", w)
+    V.buttons[#V.buttons + 1] = { x = x, y = y, w = w, h = h + 4, fn = fn, on = enabled ~= false, layer = layer or 0 }
+end
+
+-- ---- sound: the Scene's effect sources, re-pitched (the prototype plays plain tones) ----
+function A.tone(f, d, kind, vol)
+    if not V.sound or now - V.soundAt < .04 then return end
+    V.soundAt = now
+    local name = (kind == "sawtooth" or kind == "square") and "CR_SfxChop" or (kind == "triangle" and f >= 700 and "CR_SfxComplete" or "CR_SfxPickup")
+    local src = V.sounds[name]
+    if src == nil then
+        src = false
+        pcall(function()
+            local e = this.serviceApi.world:Find(name, typeof(sg.WorldObject))
+            if e then local found, a = e:GetComponentByType(typeof(sg.AudioSource)); if found and a then src = a end end
+        end)
+        V.sounds[name] = src
+    end
+    if src then pcall(function() src.pitch = clamp(f / 520, .5, 2.2); src.volume = clamp((vol or .1) * 6, .15, .8); src:Play() end) end
+end
+function A.say(t) V.toast = { t = t, untilAt = now + 2.6 } end
+
+-- ---- state helpers (same formulas as FMRules; the server decides, these only choose what to show) ----
+function A.coop() return V.mode ~= "solo" end
+function A.toolMax(t) return S.tier[t] and C.toolUsesUp or C.toolUses end
+function A.peddler() return S.day % 2 == 0 end
+function A.tableCount() return S.star >= 3 and 4 or (S.star >= 2 and 3 or 2) end
+function A.goal() for _, g in ipairs(C.stars) do if g.star == S.star + 1 then return g end end end
+function A.canClaim() local g = A.goal(); return g ~= nil and S.rep >= g.rep and (S.served[g.dish] or 0) >= g.serve and S.best >= g.shift and not S.open end
+function A.canCook()
+    if not S.open then return false end
+    if not S.closing then return true end
+    for _, g in ipairs(S.guests) do if g.state == "sit" or g.state == "walk" then return true end end
+    return false
+end
+function A.canMake(id) for k, n in pairs(C.recipes[id].needs) do if (S.inv[k] or 0) < n then return false end end; return true end
+function A.spotOn(s) return not s.need or S.builds[s.need] end
+function A.repOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or 4)) end
+function A.hasPlate(dish) for _, p in ipairs(S.plates) do if p.dish == dish then return true end end; return false end
+function A.amount(node, score, hits)
+    local g = C.gather[node]; local tool = C.toolOf[node]
+    local n = g.per == "hit" and max(1, min(3, hits)) or (g.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0)))
+    return n + (A.coop() and 1 or 0) + ((tool and S.tier[tool]) and 1 or 0)
+end
+function A.send(action, fields, cb)
+    if not this.Server then return end
+    V.seq = V.seq + 1
+    local c = fields or {}; c.action = action; c.id = V.seq
+    V.pending[V.seq] = { cb = cb, at = now }
+    this.scriptObject:CallServer(this.Server, "Command", json.encode(c))
+end
+function A.sayResult(r) if r and r.say then A.say(r.say) end end
+
+-- ---- mini-game steps (prototype STEPS). Solo kinds: taps, swipe, tug, shake, follow, rub, seq, juggle, place, hover,
+-- stir, timing. Co-op kinds (the partner is a bot or a second person on the right half): flush, sync, alt, toss, fire.
+local STEPS = {
+    spear = { bg = "bg_fish", title = "작살 낚시", hint = "물속 그림자 한가운데를 톡! 잡아야 정체가 보여요", shadow = true, kind = "taps", mode = "move", n = 3, obj = "fish", size = 190, tool = "spear", area = { .2, .32, .8, .78 }, speed = 330 },
+    clamRub = { bg = "bg_clam", title = "모래 쓸어 내기", hint = "모래를 길게 쓱쓱 쓸어 넘겨요", kind = "rub", mode = "sweep", need = 1500, par = 1.5, area = { .2, .34, .8, .8 }, cols = 6, rows = 3 },
+    clamTap = { bg = "bg_clam", title = "조개 줍기", hint = "고개 내민 조개를 숨기 전에 톡!", kind = "taps", mode = "pop", n = 2, life = 1.25, obj = "clam", size = 160, holes = true,
+        spots = { { .32, .52 }, { .5, .64 }, { .68, .52 }, { .42, .4 }, { .6, .42 } } },
+    herb = { bg = "bg_herb", title = "허브 따기", hint = "노랗게 빛날 때를 골라 잎 다섯 장을 모두 따요", kind = "taps", mode = "ripe", n = 5, life = .9, obj = "leaf", size = 150,
+        spots = { { .3, .44 }, { .5, .38 }, { .7, .46 }, { .4, .68 }, { .62, .7 } } },
+    chop = { bg = "bg_tree", title = "도끼질", hint = "위에서 아래로 빠르고 힘껏 내려쳐요", kind = "swipe", judge = "power", dir = "down", per = .36, obj = "trunk", size = 300, pos = { .45, .52 }, tool = "axe" },
+    pryShake = { bg = "bg_rock", title = "바위 흔들기", hint = "바위를 잡고 좌우로 빠르게 흔들어요", kind = "shake", judge = "fast", fast = .23, min = 60, n = 6, stall = 1, stallMsg = "멈추면 다시 박혀요", obj = "rock", size = 330, pos = { .5, .55 } },
+    pryUp = { bg = "bg_rock", title = "바위 빼기", hint = "아래에서 위로 한 번에 튕겨요", kind = "swipe", judge = "power", dir = "up", per = 1, obj = "rock", size = 330, pos = { .5, .55 } },
+    water = { bg = "bg_garden", title = "당근 물주기", hint = "새싹마다 초록 눈금까지만 물을 줘요", kind = "rub", mode = "fill", fillT = .7, obj = "sprout", size = 120, pos = { .5, .56 }, tool = "can" },
+    pull = { bg = "bg_garden", title = "당근 줄다리기", hint = "초록일 때 위로 쭉 · 빨강일 땐 멈춰요", kind = "tug", n = 2, need = 300, obj = "carrot", size = 230, pos = { .5, .56 } },
+    twist = { bg = "bg_mush", title = "버섯 꺾어 따기", hint = "화살표 순서대로 재빨리 꺾어요", kind = "seq", n = 2, len = 4, obj = "mushroom", size = 240, pos = { .5, .56 } },
+    saw = { bg = "bg_bench", title = "판자 켜기", hint = "톱을 한 번에 끝까지 길게 밀고 당겨요", kind = "shake", judge = "len", len = 300, min = 90, n = 8, stall = 1.3, stallMsg = "톱이 멈췄어요", obj = "log", size = 620, pos = { .5, .5 }, tool = "saw" },
+    chisel = { bg = "bg_bench", title = "돌 다듬기", hint = "줄어드는 고리가 노란 점에 겹칠 때 톡!", kind = "taps", mode = "ring", n = 3, life = 1.1, size = 90, area = { .4, .38, .6, .62 }, base = "block", tool = "chisel" },
+    cutFish = { bg = "bg_board", title = "생선 손질", hint = "점선을 따라 곧게 세 번 그어요", kind = "swipe", judge = "line", obj = "cookfish", size = 520, pos = { .5, .52 }, tool = "knife",
+        lines = { { .42, .4, .4, .64 }, { .5, .38, .48, .66 }, { .58, .4, .56, .64 } } },
+    shakePan = { bg = "bg_grate", title = "생선 굽기", hint = "흔들리는 불길 위로 팬을 끌어 옮겨요", kind = "follow", smooth = true, n = 9, amp = 250, w = 1.7, tol = 40, obj = "cookfish", size = 120 },
+    boilSoup = { bg = "bg_pot", title = "조개 수프 끓이기", hint = "눌어붙는 곳 위에서 국자를 쓱쓱 문질러 풀어요", kind = "stir", n = 6, life = 1.7, need = 460 },
+    cutCarrot = { bg = "bg_board", title = "당근 어슷썰기", hint = "비스듬한 점선을 따라 세 번 그어요", kind = "swipe", judge = "line", obj = "carrot", size = 330, pos = { .5, .52 }, rot = 90, tool = "knife",
+        lines = { { .41, .43, .47, .61 }, { .47, .43, .53, .61 }, { .53, .43, .59, .61 } } },
+    rollCarrot = { bg = "bg_grate", title = "당근 석쇠구이", hint = "바늘이 진한 초록에 올 때 톡 굴려요", kind = "timing", n = 3, dur = 1.7, obj = "carrot", size = 300, pos = { .5, .5 }, rot = 90 },
+    skewer = { bg = "bg_board", title = "꼬치 꿰기", hint = "왼쪽에서 오른쪽으로 점선을 따라 한 번에", kind = "swipe", judge = "line", oneWay = true, obj = "mushroom", size = 170, pos = { .5, .52 }, pair = true, tool = "skewer",
+        lines = { { .27, .52, .73, .52 } } },
+    grillSkewers = { bg = "bg_grate", title = "꼬치 여러 개 굽기", hint = "익은 꼬치부터 톡 · 한 번 뒤집고, 또 익으면 꺼내요", kind = "juggle", dur = 1.8, rows = { .36, .53, .7 }, obj = "mushroom", size = 110 },
+    layer = { bg = "bg_rice", title = "솥에 재료 올리기", hint = "재료를 끌어 제 그림자 자리에 올려요", kind = "place", items = { { "fish", 96 }, { "clam", 92 }, { "mushroom", 112 } } },
+    pot = { bg = "bg_rice", title = "솥밥 뜸 들이기", hint = "누르고 있으면 김이 빠져요 · 바늘을 초록 띠 안에 둬요", kind = "hover", smooth = true, n = 10, band = .075, obj = "lid", size = 330 },
+    mallow = { bg = "bg_camp", title = "마시멜로 굽기", hint = "위로 빠르게 튕겨 뒤집어요", kind = "swipe", judge = "power", dir = "up", per = 1, obj = "mallow", size = 260, pos = { .5, .42 } },
+    coSpear = { bg = "bg_fish", title = "몰이 낚시", hint = "동료가 그림자를 몰면 얕은 물에서 잡아요", shadow = true, kind = "flush", n = 3, life = 1.05, obj = "fish", src = "fish", size = 170, tool = "spear", roles = { "잡기", "몰기" } },
+    coClam = { bg = "bg_clam", title = "숨구멍 조개잡이", hint = "동료가 숨구멍을 누르면 튀어나온 조개를 잡아요", kind = "flush", n = 3, life = 1.05, obj = "clam", src = "bubble", size = 150, roles = { "잡기", "숨구멍 누르기" },
+        spots = { { .62, .42 }, { .82, .56 }, { .66, .74 } } },
+    coHerb = { bg = "bg_herb", title = "덤불 털기", hint = "동료가 덤불을 털면 날리는 잎을 잡아요", kind = "flush", n = 3, life = 1.05, obj = "leaf", src = "bush", size = 140, roles = { "받기", "털기" },
+        spots = { { .64, .4 }, { .84, .5 }, { .7, .72 } } },
+    coChop = { bg = "bg_tree", title = "맞도끼질", hint = "번갈아 내려쳐요 · 동료 도끼가 빠지면 바로!", kind = "alt", dir = "down", n = 6, obj = "trunk", size = 300, tool = "axe", roles = { "번갈아 치기", "번갈아 치기" } },
+    coPry = { bg = "bg_rock", title = "바위 함께 들기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "rock", size = 330, roles = { "셋에 들기", "셋에 들기" } },
+    coCarrot = { bg = "bg_garden", title = "왕당근 함께 뽑기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "carrot", size = 300, roles = { "셋에 당기기", "셋에 당기기" } },
+    coMush = { bg = "bg_mush", title = "번갈아 비틀기", hint = "내 차례에 내 쪽으로 당겨요", kind = "alt", dir = "pull", n = 6, obj = "mushroom", size = 260, roles = { "왼쪽으로 당기기", "오른쪽으로 당기기" } },
+    coSaw = { bg = "bg_bench", title = "둘이 켜는 톱", hint = "내 차례에 내 쪽으로 당겨요 · 밀면 걸려요", kind = "alt", dir = "pull", n = 8, obj = "log", size = 620, tool = "saw", roles = { "왼쪽으로 당기기", "오른쪽으로 당기기" } },
+    coPost = { bg = "bg_bench", title = "주춧돌 함께 놓기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "block", size = 300, roles = { "셋에 놓기", "셋에 놓기" } },
+    coTossFish = { bg = "bg_board", title = "손질해서 넘기기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 팬을 밑에", kind = "toss", n = 2, obj = "fish", size = 120, catcher = "pan" },
+    coTossClam = { bg = "bg_pot", title = "조개 던져 넣기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 냄비를 밑에", kind = "toss", n = 2, obj = "clam", size = 100, catcher = "pan" },
+    coTossCarrot = { bg = "bg_board", title = "썰어서 넘기기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 팬을 밑에", kind = "toss", n = 2, obj = "carrot", size = 120, catcher = "pan" },
+    coTossMush = { bg = "bg_board", title = "꼬치로 받기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 꼬치를 밑에", kind = "toss", n = 2, obj = "mushroom", size = 110, catcher = "skewer" },
+    coGrillFish = { bg = "bg_pan", title = "불 맞춰 굽기", hint = "부채질로 불을 초록에 두고, 다 익으면 뒤집어요", kind = "fire", dur = 2.4, obj = "cookfish", size = 460 },
+    coGrillCarrot = { bg = "bg_grate", title = "불 맞춰 굽기", hint = "부채질로 불을 초록에 두고, 다 익으면 굴려요", kind = "fire", dur = 2.2, obj = "carrot", size = 300, rot = 90 },
+    coGrillSkewer = { bg = "bg_grate", title = "불 맞춰 굽기", hint = "부채질로 불을 초록에 두고, 다 익으면 뒤집어요", kind = "fire", dur = 2, obj = "mushroom", size = 170, pair = true },
+    coFry = { bg = "bg_grate", title = "불 맞춰 볶기", hint = "부채질로 불을 초록에 두고, 다 익으면 뒤적여요", kind = "fire", dur = 2.2, obj = "pan", size = 440 },
+    coLid = { bg = "bg_pot", title = "솥뚜껑 함께 열기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "lid", size = 330, roles = { "셋에 들기", "셋에 들기" } } }
+local GAMES = { spear = { steps = { "spear" }, co = { "coSpear" } }, clam = { steps = { "clamRub", "clamTap" }, co = { "coClam" } }, herb = { steps = { "herb" }, co = { "coHerb" } },
+    chop = { steps = { "chop" }, co = { "coChop" } }, pry = { steps = { "pryShake", "pryUp" }, co = { "coPry" } }, carrot = { steps = { "water", "pull" }, co = { "coCarrot" } },
+    mushroom = { steps = { "twist" }, co = { "coMush" } }, build = { steps = { "saw", "chisel" }, co = { "coSaw", "coPost" } } }
+local function pick(o) return A.coop() and o.co or o.steps end
+
+-- ---- panel engine: intro -> play -> result for each step; every judged action is a mark from 0 to 100 ----
+local function GR(q)
+    if q >= 90 then return "완벽!", "#ffd84a" elseif q >= 65 then return "좋아요", "#9be87f" elseif q >= 35 then return "아쉬워요", "#ffb347" end
+    return "앗!", "#ff8a78"
+end
+local function zoneX(who) return who == "me" and W * .25 or W * .75 end
+local function held(p) return next(p.ptrs) ~= nil end
+-- Every step gets harder as the camp's star rating rises: L runs from 0 at star 1 to 1 at star 5.
+function P.tune(base)
+    local L = (S.star - 1) / 4; local d = {}
+    for k, v in pairs(base) do d[k] = v end
+    local function m(k, f) if d[k] ~= nil then d[k] = d[k] * f end end
+    d.L = L
+    if d.kind == "taps" then if d.mode == "move" then m("speed", 1 + .55 * L); m("size", 1 - .32 * L) else m("life", 1 - .22 * L) end end
+    if d.kind == "swipe" then d.tight = 1 + .7 * L; d.pow = 1 + .3 * L end
+    if d.kind == "tug" then d.ez = 1 - .2 * L end
+    if d.kind == "place" then d.fit = 1 - .35 * L end
+    if d.kind == "shake" then m("len", 1 + .15 * L); m("fast", 1 - .2 * L) end
+    if d.kind == "follow" then m("w", 1 + .25 * L); m("tol", 1 - .15 * L) end
+    if d.kind == "rub" then m("par", 1 - .18 * L); m("need", 1 + .12 * L); m("fillT", 1 - .3 * L) end
+    if d.kind == "seq" then d.len = d.len + floor(2 * L + .5) end
+    if d.kind == "timing" or d.kind == "juggle" or d.kind == "fire" then m("dur", 1 - .28 * L) end
+    if d.kind == "hover" then m("band", 1 - .3 * L) end
+    if d.kind == "stir" then m("life", 1 - .1 * L); m("need", 1 + .12 * L) end
+    if d.kind == "flush" then m("life", 1 - .25 * L) end
+    return d
+end
+function P.start(steps, done, reward, quit)
+    V.panel = { steps = steps, i = 1, scores = {}, hits = 0, done = done, reward = reward, quit = quit, t = 0, shake = 0, freeze = 0, red = -9, px = W / 2, py = H / 2 }
+    P.next()
+end
+function P.next()
+    local p = V.panel; local d = P.tune(STEPS[p.steps[p.i]])
+    p.d = d; p.t = 0; p.red = -9; p.marks = {}; p.combo = 0; p.phase = "intro"; p.pt = now; p.k = {}; p.ptrs = {}; p.fx = {}; p.pops = {}; p.stab = nil; p.shows = {}
+    KIND[d.kind].start(p, p.k, d)
+end
+function P.endStep(p)
+    if p.phase ~= "play" then return end
+    local own = {}
+    for _, a in ipairs(p.marks) do if V.mode ~= "bot" or a.who ~= "pal" then own[#own + 1] = a.q end end
+    if #own == 0 then own = { 50 } end
+    p.score = avg(own); p.scores[#p.scores + 1] = p.score; p.phase = "result"; p.pt = now
+    A.tone(p.score >= 65 and 784 or 300, .25, "triangle")
+end
+function P.advance()
+    local p = V.panel; p.i = p.i + 1
+    if p.i > #p.steps then V.panel = nil; p.done(avg(p.scores), p.hits) else P.next() end
+end
+function P.close()
+    local p = V.panel; V.panel = nil
+    if p and p.quit then p.quit() end
+    A.say("그만뒀어요")
+end
+function P.pop(p, x, y, txt, c, big) p.pops[#p.pops + 1] = { t = p.t, x = clamp(x, 150, W - 150), y = clamp(y, 150, H - 90), txt = txt, c = c or "#ffffff", big = big } end
+function P.burst(p, x, y, c, n, sp)
+    for _ = 1, n do
+        local a, v = rnd(0, 6.28), rnd(120, sp or 420)
+        p.fx[#p.fx + 1] = { x = x, y = y, vx = cos(a) * v, vy = sin(a) * v - 160, t = p.t, c = c, r = rnd(4, 9) }
+    end
+end
+function P.mark(p, q, x, y, who, label)
+    q = clamp(q, 0, 100); p.marks[#p.marks + 1] = { q = q, who = who or "me" }
+    local word, color = GR(q)
+    p.combo = q >= 65 and p.combo + 1 or 0
+    P.pop(p, x, y, (who == "pal" and "동료 · " or "") .. (label or word) .. ((p.combo >= 3 and q >= 65) and ("  x" .. p.combo) or ""), color, q >= 90)
+    if q >= 90 then P.burst(p, x, y, "#ffe37a", 8); if not p.d.smooth then p.freeze = .06 end; p.shake = 10; A.tone(660 + min(p.combo, 7) * 60, .1)
+    elseif q >= 65 then P.burst(p, x, y, "#ffffff", 4); p.shake = 5; A.tone(520, .08)
+    elseif q >= 35 then p.shake = 4; A.tone(330, .09, "triangle")
+    else p.shake = 14; p.red = p.t; A.tone(140, .2, "sawtooth", .08) end
+end
+local function chips(p, x, y, n, vx, vy1, vy2, r1, r2)
+    for _ = 1, n do p.fx[#p.fx + 1] = { x = x, y = y, vx = rnd(-vx, vx), vy = rnd(vy1, vy2), t = p.t, chip = true, r = rnd(r1, r2) } end
+end
+
+KIND.taps = {}
+function KIND.taps.ring(p, d) local a = d.area; return { x = rnd(a[1], a[3]) * W, y = rnd(a[2], a[4]) * H, born = p.t + .25 } end
+function KIND.taps.ringR(o, t, d) return 36 + (1 - (t - o.born) / d.life) * 130 end
+function KIND.taps.leaf(o, t, d)
+    local ph = t - o.t0
+    if ph < 0 then return "wait", 0 elseif ph < o.grow then return "grow", ph / o.grow
+    elseif ph < o.grow + d.life then return "ripe", (ph - o.grow) / d.life
+    elseif ph < o.grow + d.life + .5 then return "wilt", (ph - o.grow - d.life) / .5 end
+    return "gone", 0
+end
+function KIND.taps.start(p, k, d)
+    k.ts = {}; k.spawned = 0; k.res = 0; k.next = .2; k.got = 0
+    if d.mode == "ripe" then
+        local od = {}; for i = 1, #d.spots do od[i] = i - 1 end; shuffle(od)
+        for i, s in ipairs(d.spots) do k.ts[i] = { x = s[1] * W, y = s[2] * H, t0 = p.t + od[i] * .42, grow = rnd(.5, .8) } end
+    end
+    if d.mode == "ring" then k.ts = { KIND.taps.ring(p, d) } end
+end
+local function sweepDead(list) local out = {}; for _, o in ipairs(list) do if not o.dead then out[#out + 1] = o end end; return out end
+function KIND.taps.tick(p, k, d, dt)
+    local t = p.t
+    if d.mode == "move" then
+        if k.spawned < d.n and #k.ts == 0 and t >= k.next then
+            local dir = math.random() < .5 and 1 or -1; local y = rnd(d.area[2], d.area[4]) * H
+            k.ts[1] = { sc = d.shadow and rnd(.8, 1.3) or 1, x = dir > 0 and -90 or W + 90, y = y, yy = y, dir = dir, v = d.speed + k.spawned * 70, born = t, ph = rnd(0, 6) }
+            k.spawned = k.spawned + 1
+        end
+        for _, o in ipairs(k.ts) do
+            o.x = o.x + o.dir * o.v * dt; o.yy = o.y + sin(t * 3 + o.ph) * 26
+            if o.x < -120 or o.x > W + 120 then o.dead = true; k.res = k.res + 1; k.next = t + .4; P.mark(p, 0, o.x, o.yy, "me", "놓쳤어요") end
+        end
+    end
+    if d.mode == "pop" then
+        if k.spawned < d.n and t >= k.next and #k.ts < (k.spawned >= 2 and 2 or 1) then
+            local free = {}
+            for _, s in ipairs(d.spots) do local used = false; for _, o in ipairs(k.ts) do if o.s == s then used = true end end; if not used then free[#free + 1] = s end end
+            local s = free[math.random(#free)]
+            k.ts[#k.ts + 1] = { s = s, x = s[1] * W, y = s[2] * H, born = t }; k.spawned = k.spawned + 1; k.next = t + rnd(.45, .9); A.tone(240, .05, "triangle", .05)
+        end
+        for _, o in ipairs(k.ts) do if t - o.born > d.life then o.dead = true; k.res = k.res + 1; P.mark(p, 0, o.x, o.y, "me", "놓쳤어요") end end
+    end
+    if d.mode == "ring" then
+        local o = k.ts[1]
+        if o and t - o.born > d.life + .22 then P.mark(p, 0, o.x, o.y, "me", "늦었어요"); k.res = k.res + 1; k.ts = k.res < d.n and { KIND.taps.ring(p, d) } or {} end
+    end
+    k.ts = sweepDead(k.ts)
+    if d.mode == "ripe" then
+        for _, o in ipairs(k.ts) do if KIND.taps.leaf(o, t, d) == "gone" then o.dead = true; P.mark(p, 0, o.x, o.y, "me", "놓쳤어요") end end
+        k.ts = sweepDead(k.ts)
+        if #k.ts == 0 then P.endStep(p) end
+    elseif k.res >= d.n then P.endStep(p) end
+end
+function KIND.taps.down(p, k, d, s, x, y)
+    local t = p.t; local Rr = max(64, d.size * .45); p.stab = { x = x, y = y, t = t }
+    if d.mode == "ring" then
+        local o = k.ts[1]; if not o or t < o.born then return end
+        if hypot(x - o.x, y - o.y) > 95 then P.mark(p, 15, x, y, "me", "빗나갔어요")
+        else
+            local e = abs(KIND.taps.ringR(o, t, d) - 36)
+            P.mark(p, e <= 10 and 100 or (e <= 24 and 80 or (e <= 44 and 50 or 20)), o.x, o.y, "me", e > 44 and "박자가 안 맞아요" or nil); P.burst(p, o.x, o.y, "#cfd3d6", 5)
+        end
+        k.res = k.res + 1; k.ts = k.res < d.n and { KIND.taps.ring(p, d) } or {}; return
+    end
+    if d.mode == "ripe" then
+        local o
+        for _, c in ipairs(k.ts) do if not c.dead and hypot(x - c.x, y - c.y) < Rr then o = c; break end end
+        if not o then return end
+        local st, g = KIND.taps.leaf(o, t, d)
+        if st == "ripe" then P.mark(p, abs(g - .5) < .33 and 100 or 80, o.x, o.y); p.hits = p.hits + 1; k.got = k.got + 1; o.dead = true
+        elseif st == "wilt" then P.mark(p, 30, o.x, o.y, "me", "시들었어요"); o.dead = true
+        elseif st == "grow" then if o.early then P.pop(p, o.x, o.y, "아직 어려요") else o.early = true; P.mark(p, 30, o.x, o.y, "me", "아직 어려요") end end
+        return
+    end
+    local best, bd = nil, Rr
+    for _, o in ipairs(k.ts) do local dd = hypot(x - o.x, y - (o.yy or o.y)); if dd < bd then bd = dd; best = o end end
+    if not best then P.mark(p, 20, x, y, "me", "헛손질"); return end
+    best.dead = true; k.ts = sweepDead(k.ts); k.res = k.res + 1; p.hits = p.hits + 1; k.next = t + .4
+    local r = (t - best.born) / (d.life or 1)
+    local sz = d.size * (best.sc or 1); local mid = bd < sz * .24
+    if d.shadow then p.shows[#p.shows + 1] = { n = d.obj, x = best.x, y = best.yy, t = t, h = sz, flip = best.dir > 0 }; P.burst(p, best.x, best.yy, "#cfeeff", 8, 300) end
+    if d.mode == "move" then P.mark(p, mid and 100 or 72, best.x, best.yy, "me", mid and ((best.sc > 1.15) and "월척!" or nil) or "스쳤어요")
+    else P.mark(p, r < .5 and 100 or (r < .8 and 80 or 65), best.x, best.yy or best.y, "me") end
+end
+function KIND.taps.prog(p, k, d) return (d.mode == "ripe" and k.got or k.res) .. " / " .. d.n end
+function KIND.taps.draw(p, k, d)
+    local t = p.t
+    if d.base then G.spr(d.base, W / 2, H / 2, 380) end
+    if d.holes then for _, s in ipairs(d.spots) do G.ell(s[1] * W, s[2] * H + 34, 62, 20, "#5b432c88") end end
+    for _, o in ipairs(k.ts) do
+        if d.mode == "move" then
+            if d.shadow then G.shade(d.obj, o.x, o.yy, d.size * o.sc, o.dir > 0) else G.spr(d.obj, o.x, o.yy, d.size * o.sc, o.dir > 0) end
+        elseif d.mode == "pop" then
+            local a = t - o.born; local sc = min(1, a * 9) * (1 + .06 * sin(t * 20))
+            G.spr(d.obj, o.x, o.y - 10 * min(1, a * 9), d.size * sc)
+            G.ring(o.x, o.y, d.size * (.62 - .3 * clamp(a / d.life, 0, 1)), "#ffffff", true)
+        elseif d.mode == "ripe" then
+            local st, g = KIND.taps.leaf(o, t, d)
+            if st == "ripe" then G.circ(o.x, o.y, 74 + 8 * sin(t * 10), "#ffe37a66"); G.spr(d.obj, o.x, o.y, d.size * (1 + .05 * sin(t * 10)))
+            elseif st == "grow" then G.spr(d.obj, o.x, o.y + 30 * (1 - g), d.size * (.3 + .6 * g))
+            elseif st == "wilt" then G.spr(d.obj, o.x, o.y + 20 * g, d.size * .9, false, 40 * g, .55 * (1 - g)) end
+        elseif t >= o.born then
+            G.circ(o.x, o.y, 14, "#ffe37a"); G.ring(o.x, o.y, 36, "#ffe37a", true)
+            local r = KIND.taps.ringR(o, t, d)
+            if r > 4 then G.ring(o.x, o.y, r, abs(r - 36) <= 10 and "#7be06a" or "#ffffff", true) end
+        end
+    end
+    if d.tool and p.stab and t - p.stab.t < .22 then
+        local spear = d.tool == "spear"
+        G.spr(d.tool, p.stab.x + (spear and 30 or 44), p.stab.y - (spear and 200 or 60) + (t - p.stab.t) * 120, spear and 460 or 150, false, spear and 8 or 0)
+    end
+end
+
+KIND.swipe = {}
+function KIND.swipe.start(p, k, d) k.i = 1; k.cuts = {}; k.prog = 0; k.hit = -9 end
+function KIND.swipe.up(p, k, d, s, x, y)
+    local dx, dy = x - s.x0, y - s.y0; local len = hypot(dx, dy); local dur = max(.03, p.t - s.t0)
+    if len < 90 then if len > 30 then P.pop(p, x, y, "더 길게 그어요") end; return end
+    if d.judge == "power" then
+        local along = d.dir == "down" and dy or -dy
+        if along < abs(dx) then P.pop(p, x, y, d.dir == "down" and "위에서 아래로!" or "아래에서 위로!"); return end
+        local v = len / dur / (d.pow or 1)
+        local q = v >= 2000 and 100 or (v >= 1100 and 65 + (v - 1100) / 900 * 35 or (v >= 500 and 35 + (v - 500) / 600 * 30 or 20))
+        k.prog = k.prog + max(.12, q / 100 * d.per); k.hit = p.t
+        P.mark(p, q, W * d.pos[1], H * d.pos[2] - 90, "me", q >= 90 and "힘껏!" or (q < 65 and "약해요" or nil))
+        chips(p, W * d.pos[1], H * d.pos[2], 3, 380, -520, -200, .6, 1.1)
+        if k.prog >= 1 then P.endStep(p) end
+        return
+    end
+    local g = d.lines[k.i]; local gx, gy = (g[3] - g[1]) * W, (g[4] - g[2]) * H; local gl = hypot(gx, gy)
+    local ang = abs(math.atan(dy, dx) - math.atan(gy, gx)) * 180 / pi % 180
+    if ang > 90 then ang = 180 - ang end
+    if d.oneWay and dx * gx + dy * gy < 0 then ang = 90 end
+    local mx, my = (s.x0 + x) / 2 - g[1] * W, (s.y0 + y) / 2 - g[2] * H
+    local off = hypot(abs(mx * gy - my * gx) / gl, max(0, abs((mx * gx + my * gy) / gl - gl / 2) - gl * .2))
+    local dev = 0
+    for _, q in ipairs(s.path) do dev = max(dev, abs((q[1] - s.x0) * dy - (q[2] - s.y0) * dx) / len) end
+    local pen = { max(0, ang - 5) * 3, max(0, off - 20) * .7, max(0, .75 - len / gl) * 130, max(0, dev - 14) * 1.5 }
+    local q = 100 - (pen[1] + pen[2] + pen[3] + pen[4]) * (d.tight or 1)
+    local worst = 1; for i = 2, 4 do if pen[i] > pen[worst] then worst = i end end
+    k.cuts[#k.cuts + 1] = { s.x0, s.y0, x, y }; k.i = k.i + 1
+    P.mark(p, q, (s.x0 + x) / 2, (s.y0 + y) / 2, "me", q < 65 and ({ "삐뚤어요", "빗나갔어요", "짧아요", "흔들렸어요" })[worst] or nil)
+    if k.i > #d.lines then P.endStep(p) end
+end
+function KIND.swipe.prog(p, k, d) return d.judge == "power" and (floor(min(1, k.prog) * 100 + .5) .. "%") or ((k.i - 1) .. " / " .. #d.lines) end
+function KIND.swipe.draw(p, k, d)
+    local ox, oy = d.pos[1] * W, d.pos[2] * H; local kick = max(0, 1 - (p.t - k.hit) * 6)
+    if d.pair then
+        G.spr(d.obj, ox - 110, oy, d.size); G.spr(d.obj, ox + 110, oy, d.size)
+        if k.i > 1 then G.spr("skewer", ox, oy, 46) end
+    elseif d.judge == "power" and d.dir == "up" then G.spr(d.obj, ox, oy - min(1, k.prog) * 120 - kick * 30, d.size, false, d.rot or 0)
+    else G.spr(d.obj, ox + kick * rnd(-6, 6), oy + kick * 8, d.size, false, d.rot or 0) end
+    if d.judge == "power" and d.dir == "down" then
+        local n = min(1, k.prog)
+        if n > 0 then G.shape("tri", ox - 78 + 75 * n, oy + 10 + (46 * n + 6) / 2, 150 * n, 46 * n + 6, "#3a2414") end
+    end
+    if d.judge == "line" then
+        for i, g in ipairs(d.lines) do
+            if i >= k.i then G.dash(g[1] * W, g[2] * H, g[3] * W, g[4] * H, i == k.i and "#fffffff0" or "#ffffff66", i == k.i and 7 or 4) end
+        end
+        for _, c in ipairs(k.cuts) do G.line(c[1], c[2], c[3], c[4], "#3a1f10cc", 6) end
+    end
+end
+
+-- tug: the soil grips and lets go in turns. Pull up while it is loose (green), hold still while it grips (red); a
+-- yellow moment warns before the grip
+KIND.tug = {}
+function KIND.tug.next(p, k) k.prog = 0; k.st = "loose"; k.untilAt = p.t + rnd(.8, 1.1) * p.d.ez; k.wins = 1; k.got = 0; k.bad = 0; k.lock = 0; k.sc = rnd(.85, 1.3) end
+function KIND.tug.start(p, k, d) k.i = 0; KIND.tug.next(p, k) end
+function KIND.tug.tick(p, k, d)
+    if p.t < k.untilAt then return end
+    if k.st == "loose" then k.st = "warn"; k.untilAt = p.t + .45 * d.ez
+    elseif k.st == "warn" then k.st = "tight"; k.untilAt = p.t + rnd(.5, .8); k.bad = 0; A.tone(200, .1, "square", .04)
+    else k.st = "loose"; k.untilAt = p.t + rnd(.7, 1) * d.ez; k.wins = k.wins + 1; k.got = 0; A.tone(600, .08) end
+end
+function KIND.tug.down(p, k, d, s, x, y)
+    s.grab = hypot(x - W * d.pos[1], y - (H * d.pos[2] - k.prog * 190 - 40)) < 250
+    if not s.grab then P.pop(p, x, y, "잎을 잡아요") end
+end
+function KIND.tug.move(p, k, d, s, x, y)
+    if not s.grab or p.t < k.lock then return end
+    local dy = s.ly - y; if dy <= 0 then return end
+    if k.st == "tight" then
+        k.bad = k.bad + dy
+        if k.bad > 48 then P.mark(p, 15, W * d.pos[1], H * .32, "me", "뚝! 꽉 잡을 땐 멈춰요"); k.prog = max(0, k.prog - .15); k.lock = p.t + .4; k.bad = 0; s.grab = false end
+        return
+    end
+    local add = min(dy / d.need, .56 - k.got); if add <= 0 then return end
+    k.got = k.got + add; k.prog = k.prog + add
+    if k.prog >= 1 then
+        P.mark(p, k.wins <= 2 and 100 or (k.wins == 3 and 82 or 65), W * d.pos[1], H * .32, "me", k.wins <= 2 and (k.sc > 1.15 and "왕당근!" or "쑥!") or nil)
+        p.shows[#p.shows + 1] = { n = d.obj, x = W * d.pos[1], y = H * d.pos[2] - 150, t = p.t, h = d.size * k.sc }
+        k.i = k.i + 1; p.hits = p.hits + 1; s.grab = false
+        if k.i >= d.n then P.endStep(p) else KIND.tug.next(p, k) end
+    end
+end
+function KIND.tug.prog(p, k, d) return k.i .. " / " .. d.n end
+function KIND.tug.draw(p, k, d)
+    local ox, oy = d.pos[1] * W, d.pos[2] * H
+    local c = k.st == "tight" and "#ff8a78" or (k.st == "warn" and "#ffd84a" or "#7be06a"); local sh = k.st == "tight" and rnd(-5, 5) or 0
+    G.ell(ox, oy + 70, 190, 60, c .. "55")
+    local cy = oy + 70 - k.prog * 190; local top = cy - d.size / 2
+    G.sprTop(d.obj, ox + sh, top, d.size, (oy + 62 - top) / d.size)
+    G.spr("dirt", ox, oy + 84, 110)
+    G.pill(ox - 170, oy - 250, 340, 56, c)
+    G.text(k.st == "tight" and "꽉! 멈춰요" or (k.st == "warn" and "곧 꽉 잡아요…" or "느슨해요 · 위로 쭉!"), ox, oy - 221, 26, "#3a2718", "center")
+    G.pill(ox + 220, oy - 170, 26, 240, "#0007")
+    local f = min(1, k.prog); G.rect(ox + 224, oy + 66 - 232 * f, 18, 232 * f, "#ffb347")
+end
+
+-- shake: back-and-forth strokes, no beat to match. judge "len" = every stroke must run long enough (saw),
+-- "fast" = every stroke must be quick (rock)
+KIND.shake = {}
+function KIND.shake.start(p, k, d) k.c = 0; k.dir = 0; k.ext = 0; k.from = 0; k.last = nil; k.cur = 0 end
+function KIND.shake.down(p, k, d, s, x) k.ext = x; k.from = x; k.dir = 0; k.cur = 0 end
+function KIND.shake.move(p, k, d, s, x)
+    if k.dir == 0 then
+        if abs(x - k.ext) > 24 then k.dir = x > k.ext and 1 or -1; k.ext = x; if k.last == nil then k.last = p.t end end
+        return
+    end
+    if (x - k.ext) * k.dir > 0 then k.ext = x; k.cur = abs(k.ext - k.from); return end
+    if abs(x - k.ext) < 40 then return end
+    local st, len = p.t - k.last, abs(k.ext - k.from)
+    k.last = p.t; k.dir = -k.dir; k.from = k.ext; k.ext = x; k.cur = 0
+    if len < d.min then return end
+    k.c = k.c + 1
+    local q
+    if d.judge == "len" then q = len >= d.len and 100 or (len >= d.len * .75 and 72 or 40) else q = st <= d.fast and 100 or (st <= d.fast * 1.5 and 72 or 40) end
+    P.mark(p, q, p.px, H * .3, "me", q ~= 100 and (d.judge == "len" and "짧아요 · 끝까지 밀어요" or "더 빠르게!") or nil)
+    if d.tool == "saw" then chips(p, W / 2 + 40, H * .42, 2, 300, -380, -140, .4, .8) end
+    if k.c >= d.n then P.endStep(p) end
+end
+function KIND.shake.tick(p, k, d) if k.last ~= nil and p.t - k.last > d.stall then k.last = p.t; P.mark(p, 0, W / 2, H * .4, "me", d.stallMsg) end end
+function KIND.shake.prog(p, k, d) return k.c .. " / " .. d.n end
+function KIND.shake.draw(p, k, d)
+    local ox, oy = d.pos[1] * W, d.pos[2] * H; local wob = held(p) and (p.px - W / 2) * .25 or 0
+    if d.tool == "saw" then
+        G.spr(d.obj, ox, oy, 190); G.spr("saw", ox + wob * 1.6 + 40, oy - 70, 210); G.rect(ox + 38, oy - 95, 5, min(1, k.c / d.n) * 190, "#3a2414")
+    else G.spr(d.obj, ox + wob, oy, d.size, false, (d.rot or 0) + (d.obj == "rock" and wob * .08 or 0)) end
+    if d.judge == "len" then
+        local bx, by = W / 2 - 200, H - 74; local full = d.len * 1.4; local g = bx + 400 * d.len / full
+        G.pill(bx - 6, by - 6, 412, 34, "#0007"); G.rect(g, by, bx + 400 - g, 22, "#7be06a")
+        G.rect(bx, by + 4, clamp(k.cur / full, 0, 1) * 400, 14, k.cur >= d.len and "#ffffff" or "#ffd08a")
+        G.text("한 번에 초록까지 길게", W / 2, by - 26, 20, "#ffffff", "center")
+    else G.text("멈추지 말고 빠르게 좌우로!", W / 2, H - 62, 24, "#ffffff", "center") end
+end
+
+-- follow: drag the pan so it stays over a flame that wanders; judged every half second by the average distance
+KIND.follow = {}
+function KIND.follow.start(p, k, d) k.x = W / 2; k.ph = rnd(0, 6); k.acc = 0; k.win = 0; k.n = 0; k.go = false; k.e = 0 end
+function KIND.follow.hot(p, k, d) return clamp(W / 2 + d.amp * (.62 * sin(p.t * d.w + k.ph) + .38 * sin(p.t * d.w * 2.3 + k.ph * 2)), 230, W - 230) end
+function KIND.follow.move(p, k, d, s, x) k.x = clamp(k.x + (x - s.lx), 190, W - 190) end
+function KIND.follow.tick(p, k, d, dt)
+    if not k.go then if held(p) or p.t > 1.2 then k.go = true else return end end
+    k.e = abs(k.x - KIND.follow.hot(p, k, d)); k.acc = k.acc + k.e * dt; k.win = k.win + dt
+    if k.win >= .5 then
+        local m = k.acc / k.win
+        P.mark(p, m <= d.tol and 100 or (m <= d.tol * 2 and 78 or (m <= d.tol * 3.4 and 45 or 15)), k.x, H * .36, "me", m > d.tol * 3.4 and "불에서 벗어났어요" or nil)
+        k.acc = 0; k.win = 0; k.n = k.n + 1
+        if k.n >= d.n then P.endStep(p) end
+    end
+end
+function KIND.follow.prog(p, k, d) return "익힘 " .. floor(k.n / d.n * 100 + .5) .. "%" end
+function KIND.follow.draw(p, k, d)
+    local t = p.t; local hx = KIND.follow.hot(p, k, d); local cy = H * .56; local on = k.e <= d.tol * 2
+    G.shape("glow", hx, cy + 20, 340, 340, "#ff8a2acc"); G.shape("glow", hx, cy + 20, 150, 150, "#ffe9a0ee")
+    for i = 0, 4 do
+        local fh = (70 + 40 * sin(t * 11 + i * 2)) * (.8 + .2 * sin(t * 7 + i)); local x = hx - 80 + i * 40
+        G.shape("flame", x, cy + 70 - fh * .45, 44, fh * .9, "#ffc23add")
+    end
+    G.spr("pan", k.x + 46, cy, 210)
+    G.spr(d.obj, k.x - 26, cy - 4, d.size, false, -6)
+    if on and k.go and math.random() < .3 then p.fx[#p.fx + 1] = { x = k.x - 30 + rnd(-60, 60), y = cy - 20, vx = rnd(-60, 60), vy = rnd(-330, -200), t = p.t, c = "#fff7d0", r = rnd(2, 5) } end
+    G.ringE(k.x - 28, cy, 128, 74, k.e <= d.tol and "#7be06a" or (on and "#ffd84a" or "#ff8a78"))
+    if not k.go then G.text("팬을 잡고 좌우로 끌어요", W / 2, H * .82, 26, "#ffffff", "center") end
+end
+
+KIND.rub = {}
+function KIND.rub.start(p, k, d)
+    k.t0 = nil
+    if d.mode == "fill" then
+        k.f = { 0, 0, 0 }; k.done = { false, false, false }; k.on = 0; k.xs = {}
+        for i = 1, 3 do k.xs[i] = W * d.pos[1] + (i - 2) * 240 end
+    else
+        k.cells = {}; k.acc = 0; local a = d.area
+        for r = 0, d.rows - 1 do for c = 0, d.cols - 1 do
+            k.cells[#k.cells + 1] = { x = (a[1] + (c + .5) / d.cols * (a[3] - a[1])) * W, y = (a[2] + (r + .5) / d.rows * (a[4] - a[2])) * H, on = true }
+        end end
+        k.hid = { k.cells[math.random(1, 9)], k.cells[math.random(10, 18)] }
+    end
+end
+function KIND.rub.judge(p, k, i)
+    local f = k.f[i]; k.done[i] = true
+    P.mark(p, f > 1.4 and 25 or (f > 1.2 and 70 or (f >= .9 and 100 or (f >= .7 and 70 or 40))), k.xs[i], H * .36, "me", f > 1.4 and "물이 넘쳐요" or (f < .7 and "목말라요" or nil))
+    if k.done[1] and k.done[2] and k.done[3] then P.endStep(p) end
+end
+local function anyOn(cells) for _, c in ipairs(cells) do if c.on then return true end end; return false end
+function KIND.rub.move(p, k, d, s, x, y)
+    if d.mode == "fill" then return end
+    if k.t0 == nil then k.t0 = p.t end
+    local dx, dy = x - s.lx, y - s.ly; k.acc = k.acc + hypot(dx, dy)
+    local step = d.need / #k.cells
+    while k.acc >= step and anyOn(k.cells) do
+        k.acc = k.acc - step
+        local b, bd = nil, 1e9
+        for _, c in ipairs(k.cells) do local dd = hypot(x - c.x, y - c.y); if c.on and dd < bd then bd = dd; b = c end end
+        b.on = false
+        for _ = 1, 3 do p.fx[#p.fx + 1] = { x = b.x + rnd(-40, 40), y = b.y + rnd(-20, 20), vx = dx * 18 + rnd(-90, 90), vy = dy * 18 - rnd(60, 200), t = p.t, c = "#d8b98a", r = rnd(4, 9) } end
+        A.tone(rnd(180, 260), .04, "triangle", .05)
+    end
+    if not anyOn(k.cells) then
+        local tt = p.t - k.t0
+        P.mark(p, tt <= d.par and 100 or max(40, 100 - (tt - d.par) / d.par * 60), W / 2, H * .45, "me", tt <= d.par and "재빨라요!" or nil); P.endStep(p)
+    end
+end
+function KIND.rub.down(p, k, d, s, x, y) KIND.rub.move(p, k, d, s, x, y) end
+function KIND.rub.tick(p, k, d, dt)
+    if d.mode ~= "fill" then return end
+    local s = first(p.ptrs); local on = 0
+    if s then for i, x in ipairs(k.xs) do if abs(s.x - x) < 100 then on = i end end end
+    if k.on > 0 and k.on ~= on and not k.done[k.on] and k.f[k.on] >= .5 then KIND.rub.judge(p, k, k.on) end
+    k.on = on
+    if on > 0 and not k.done[on] and p.phase == "play" then
+        k.f[on] = k.f[on] + dt / d.fillT
+        if math.random() < .4 then p.fx[#p.fx + 1] = { x = s.x - 30 + rnd(-14, 14), y = s.y + 50, vx = rnd(-30, 30), vy = 260, t = p.t, c = "#8fd3ff", r = 5 } end
+        if k.f[on] >= 1.6 then KIND.rub.judge(p, k, on) end
+    end
+end
+function KIND.rub.prog(p, k, d)
+    if d.mode == "fill" then local n = 0; for i = 1, 3 do if k.done[i] then n = n + 1 end end; return n .. " / 3" end
+    local off = 0; for _, c in ipairs(k.cells) do if not c.on then off = off + 1 end end
+    return floor(100 * off / #k.cells + .5) .. "%"
+end
+function KIND.rub.draw(p, k, d)
+    if d.mode == "fill" then
+        for i, x in ipairs(k.xs) do
+            local f = k.f[i]; local y = H * d.pos[2]
+            G.spr("sprout", x, y + 20 - 30 * min(1, f), d.size * (1 + .5 * min(1.2, f)))
+            local bx, by, bh = x - 18, y - 250, 150
+            local function m(v) return by + bh - clamp(v / 1.6, 0, 1) * bh end
+            G.pill(bx - 4, by - 4, 44, bh + 8, "#0007"); G.rect(bx, by, 36, m(1.2) - by, "#ff8a78"); G.rect(bx, m(1.2), 36, m(.9) - m(1.2), "#7be06a")
+            G.rect(bx + 6, m(f), 24, by + bh - m(f), "#8fd3ffcc")
+            if k.done[i] then G.shape("check", x, by - 24, 34, 34, "#ffffff") end
+        end
+        local s = first(p.ptrs); if s then G.spr("can", s.x + 50, s.y + 40, 180) end
+    else
+        for _, c in ipairs(k.hid) do G.spr("clam", c.x, c.y, 96) end
+        for _, c in ipairs(k.cells) do if c.on then G.spr("p_sand", c.x, c.y + 4, 150) end end
+    end
+end
+
+-- seq: snap the stem in the order of the arrows; judged by how quickly each one follows and by wrong directions
+KIND.seq = {}
+function KIND.seq.gen(p, k, d)
+    k.arr = {}
+    for i = 1, d.len do local a; repeat a = math.random(0, 3) until i == 1 or a ~= k.arr[i - 1]; k.arr[i] = a end
+    k.j = 1; k.t0 = p.t + .25; k.res = {}
+end
+function KIND.seq.start(p, k, d) k.i = 0; k.hit = -9; k.dir = 0; KIND.seq.gen(p, k, d) end
+function KIND.seq.move(p, k, d, s, x, y)
+    if s.used then return end
+    local dx, dy = x - s.x0, y - s.y0; if hypot(dx, dy) < 70 then return end
+    s.used = true
+    local dir = abs(dx) > abs(dy) and (dx > 0 and 1 or 0) or (dy > 0 and 3 or 2)
+    local ok = dir == k.arr[k.j]; local rt = p.t - k.t0
+    k.dir = dir; k.hit = p.t; k.res[k.j] = ok
+    P.mark(p, ok and (rt <= .55 and 100 or (rt <= 1 and 80 or 60)) or 20, W * d.pos[1], H * .95, "me", (not ok) and "반대로 꺾었어요" or nil)
+    k.j = k.j + 1; k.t0 = p.t
+    if k.j > d.len then
+        p.shows[#p.shows + 1] = { n = d.obj, x = W * d.pos[1], y = H * d.pos[2] - 60, t = p.t, h = d.size }
+        k.i = k.i + 1; p.hits = p.hits + 1
+        if k.i >= d.n then P.endStep(p) else KIND.seq.gen(p, k, d) end
+    end
+end
+function KIND.seq.prog(p, k, d) return k.i .. " / " .. d.n end
+function KIND.seq.draw(p, k, d)
+    local ox, oy = d.pos[1] * W, d.pos[2] * H; local a = max(0, 1 - (p.t - k.hit) * 4)
+    local Vd = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }; local v = Vd[k.dir + 1]
+    G.spr(d.obj, ox + v[1] * 40 * a, oy + v[2] * 30 * a, d.size, false, v[1] * 26 * a)
+    for i, g in ipairs(k.arr) do
+        local x, y = ox + (i - 1 - (d.len - 1) / 2) * 120, oy - 230; local cur, done = i == k.j, i < k.j
+        G.circ(x, y, cur and 50 + 4 * sin(p.t * 10) or 40, done and (k.res[i] and "#7be06a" or "#ff8a78") or (cur and "#ffd84a" or "#fff3d6cc"))
+        G.arrow(g, x, y, cur and 54 or 40, "#3a2718")
+    end
+    if k.j <= d.len then
+        local c = Vd[k.arr[k.j] + 1]; local t = (p.t * 2) % 1
+        G.alpha = 1 - t; G.arrow(k.arr[k.j], ox + c[1] * (190 + t * 60), oy + c[2] * (150 + t * 50), 90, "#ffd84a"); G.alpha = 1
+    end
+end
+
+-- shared by timing, juggle and fire: how well done is the food when flipped
+local function heat(h)
+    if h < .62 then return 45, "덜 익었어요" elseif h < .72 then return 80, nil elseif h < .84 then return 100, nil
+    elseif h < .94 then return 75, "살짝 눌었어요" elseif h < 1.1 then return 40, "탔어요" end
+    return 10, "새까맣게 탔어요"
+end
+local function heatBar(h, bx, by, bw, bh)
+    bx = bx or W / 2 - 200; by = by or H - 74; bw = bw or 400; bh = bh or 22
+    local function m(v) return bx + clamp(v / 1.1, 0, 1) * bw end
+    G.pill(bx - 6, by - 6, bw + 12, bh + 12, "#0007")
+    G.rect(bx, by, m(.62) - bx, bh, "#d9cdb0"); G.rect(m(.62), by, m(.94) - m(.62), bh, "#a5e08f"); G.rect(m(.72), by, m(.84) - m(.72), bh, "#3fae3f"); G.rect(m(.94), by, bx + bw - m(.94), bh, "#b5482a")
+    G.rect(m(max(0, h)) - 4, by - 8, 8, bh + 16, "#ffffff")
+end
+local function food(d, h, flipT)
+    local ox, oy = W / 2, H * (d.pos and d.pos[2] or .48)
+    local sy = flipT < .35 and abs(cos(flipT / .35 * pi)) or 1; local lift = flipT < .35 and sin(flipT / .35 * pi) * 70 or 0
+    sy = max(.06, sy)
+    local function part(name, x, hh, rot) local r = R[name]; G.put(r[1], r[2], r[3], r[4], r[5], ox + x, oy - lift, hh * r[6], hh * sy, rot or 0, 1, 1, 1, 1) end
+    if d.pair then part("skewer", 0, 46); part(d.obj, -110, d.size); part(d.obj, 110, d.size)
+    elseif (d.rot or 0) == 90 then local r = R[d.obj]; G.put(r[1], r[2], r[3], r[4], r[5], ox, oy - lift, d.size * r[6] * sy, d.size, 90, 1, 1, 1, 1)
+    else part(d.obj, 0, d.size) end
+    if h > .94 then for i = 0, 3 do G.circ(ox - 90 + i * 60 + sin(now * 3 + i) * 12, oy - 120 - ((now * 90 + i * 40) % 120), 22, "#55555588") end end
+end
+KIND.timing = {}
+function KIND.timing.start(p, k, d) k.c = 0; k.t0 = 0; k.dur = d.dur; k.flip = -9 end
+function KIND.timing.h(p, k) return (p.t - k.t0) / k.dur end
+function KIND.timing.judge(p, k, d)
+    local q, label = heat(KIND.timing.h(p, k)); P.mark(p, q, W / 2, H * .3, "me", label)
+    k.c = k.c + 1; k.flip = p.t; k.t0 = p.t + .4; k.dur = k.dur * .85
+    if k.c >= d.n then P.endStep(p) end
+end
+function KIND.timing.down(p, k, d, s, x, y)
+    if p.t - k.flip < .4 then return end
+    if KIND.timing.h(p, k) < .4 then P.pop(p, x, y, "아직!"); return end
+    KIND.timing.judge(p, k, d)
+end
+function KIND.timing.tick(p, k, d) if KIND.timing.h(p, k) >= 1.1 then KIND.timing.judge(p, k, d) end end
+function KIND.timing.prog(p, k, d) return k.c .. " / " .. d.n end
+function KIND.timing.draw(p, k, d)
+    local h = KIND.timing.h(p, k); food(d, h, p.t - k.flip)
+    if h >= .62 and h < .94 then G.ringE(W / 2, H * (d.pos and d.pos[2] or .48), 260 + 10 * sin(now * 8), 170, (h >= .72 and h < .84) and "#3fae3f" or "#a5e08f") end
+    heatBar(h)
+end
+
+-- juggle: several skewers cook at their own pace; tap each one when it is done (turn it once, then take it off)
+KIND.juggle = {}
+function KIND.juggle.start(p, k, d)
+    k.s = {}; k.done = 0
+    for i, y in ipairs(d.rows) do k.s[i] = { y = y * H, h = -(i - 1) * .3, dur = d.dur * ({ 1, 1.25, .85 })[(i - 1) % 3 + 1], side = 0, flip = -9, off = false } end
+end
+function KIND.juggle.act(p, k, d, o, auto, x, y)
+    if p.phase ~= "play" or p.t - o.flip < .35 then return end
+    if not auto and o.h < .4 then P.pop(p, x, y, "아직!"); return end
+    local q, label = heat(o.h); P.mark(p, q, W / 2, o.y - 20, "me", label)
+    o.flip = p.t; o.h = -.15; o.side = o.side + 1; o.dur = o.dur * .9
+    if o.side >= 2 then o.off = true; k.done = k.done + 1; if k.done >= #k.s then P.endStep(p) end end
+end
+function KIND.juggle.down(p, k, d, s, x, y)
+    local b, bd = nil, 78
+    for _, o in ipairs(k.s) do local dd = abs(y - o.y); if not o.off and dd < bd then bd = dd; b = o end end
+    if b then KIND.juggle.act(p, k, d, b, false, x, y) end
+end
+function KIND.juggle.tick(p, k, d, dt)
+    for _, o in ipairs(k.s) do if not o.off then o.h = o.h + dt / o.dur; if o.h >= 1.1 then KIND.juggle.act(p, k, d, o, true) end end end
+end
+function KIND.juggle.prog(p, k, d) return k.done .. " / " .. #k.s end
+function KIND.juggle.draw(p, k, d)
+    for _, o in ipairs(k.s) do
+        local a = p.t - o.flip; local cx = W / 2 - 70
+        if not (o.off and a > .45) then
+            if o.off then G.alpha = 1 - a / .45 end
+            local sy = (a < .3 and not o.off) and max(.08, abs(cos(a / .3 * pi))) or 1
+            local up = o.off and a * 260 or (a < .3 and sin(a / .3 * pi) * 40 or 0)
+            if not o.off and o.h >= .62 and o.h < .94 then G.ringE(cx, o.y, 300 + 6 * sin(now * 8), 62, (o.h >= .72 and o.h < .84) and "#3fae3f" or "#a5e08f") end
+            local function part(name, x, hh) local r = R[name]; G.put(r[1], r[2], r[3], r[4], r[5], cx + x, o.y - up, hh * r[6], hh * sy, 0, 1, 1, 1, 1) end
+            part("skewer", 0, 40); part(d.obj, -120, d.size); part(d.obj, 0, d.size); part(d.obj, 120, d.size)
+            G.alpha = 1
+            if not o.off then
+                local bx, by = W / 2 + 270, o.y - 11
+                heatBar(max(0, o.h), bx, by, 190, 22)
+                G.text(o.side > 0 and "꺼내기" or "뒤집기", bx + 95, by - 22, 17, "#ffffff", "center")
+            end
+        end
+    end
+end
+
+-- place: drag each ingredient onto its own outline in the pot
+KIND.place = {}
+function KIND.place.start(p, k, d)
+    local sl = shuffle({ { .44, .4 }, { .57, .47 }, { .48, .61 } }); k.it = {}; k.done = 0
+    for i, n in ipairs(d.items) do
+        k.it[i] = { n = n[1], h = n[2], hx = W * .13, hy = H * (.36 + (i - 1) * .2), x = W * .13, y = H * (.36 + (i - 1) * .2), sx = sl[i][1] * W, sy = sl[i][2] * H, ok = false }
+    end
+end
+function KIND.place.down(p, k, d, s, x, y)
+    s.it = nil
+    for _, o in ipairs(k.it) do if not o.ok and hypot(x - o.x, y - o.y) < 95 then s.it = o; break end end
+end
+function KIND.place.move(p, k, d, s, x, y) if s.it then s.it.x = x; s.it.y = y - 50 end end
+function KIND.place.up(p, k, d, s)
+    local o = s.it; if not o then return end
+    local dd = hypot(o.x - o.sx, o.y - o.sy)
+    if dd <= 95 then
+        o.ok = true; o.x = o.sx; o.y = o.sy; k.done = k.done + 1
+        P.mark(p, dd <= 32 * d.fit and 100 or (dd <= 62 * d.fit and 80 or 60), o.sx, o.sy, "me", dd > 62 * d.fit and "비뚤게 놓였어요" or nil)
+        if k.done >= #k.it then P.endStep(p) end
+    else
+        for _, q in ipairs(k.it) do if q ~= o and not q.ok and hypot(o.x - q.sx, o.y - q.sy) < 95 then P.mark(p, 25, o.x, o.y, "me", "자리가 달라요"); break end end
+        o.x = o.hx; o.y = o.hy
+    end
+end
+function KIND.place.prog(p, k, d) return k.done .. " / " .. #k.it end
+function KIND.place.draw(p, k, d)
+    G.rr(W * .13 - 80, H * .24, 160, H * .56, "#fff3d6cc")
+    for _, o in ipairs(k.it) do if not o.ok then G.ring(o.sx, o.sy, 66, "#ffffffaa", true); G.shade(o.n, o.sx, o.sy, o.h) end end
+    for _, o in ipairs(k.it) do G.spr(o.n, o.x, o.y, o.h * (o.ok and 1 or 1.1)) end
+end
+
+-- hover: steam builds by itself; hold a finger down to let it out. Keep the needle inside the band, which steps down
+-- from strong fire to resting
+KIND.hover = {}
+function KIND.hover.start(p, k, d) k.v = .72; k.inb = 0; k.win = 0; k.n = 0; k.go = false; k.t0 = 0 end
+function KIND.hover.target(p, k, d)
+    local u = clamp((p.t - k.t0) / (d.n * .5), 0, 1)
+    if u < .3 then return .72 elseif u < .4 then return .72 - (u - .3) / .1 * .22 elseif u < .65 then return .5 elseif u < .75 then return .5 - (u - .65) / .1 * .22 end
+    return .28
+end
+function KIND.hover.tick(p, k, d, dt)
+    local hold = held(p)
+    if not k.go then if hold or p.t > 1 then k.go = true; k.t0 = p.t else return end end
+    k.v = clamp(k.v + (hold and -1 or .7) * dt, 0, 1.1)
+    local tg = KIND.hover.target(p, k, d); local ok = abs(k.v - tg) <= d.band
+    k.win = k.win + dt; if ok then k.inb = k.inb + dt end
+    if k.win >= .5 then
+        local f = k.inb / k.win
+        P.mark(p, f >= .8 and 100 or (f >= .5 and 75 or (f >= .25 and 45 or 15)), W * .3, H * .36, "me", f < .25 and (k.v > tg and "끓어 넘쳐요!" or "김이 다 빠졌어요") or nil)
+        k.inb = 0; k.win = 0; k.n = k.n + 1
+        if k.n >= d.n then P.endStep(p) end
+    end
+end
+function KIND.hover.prog(p, k, d) return "뜸 " .. floor(k.n / d.n * 100 + .5) .. "%" end
+function KIND.hover.draw(p, k, d)
+    local hold = held(p); local tg = KIND.hover.target(p, k, d); local cx, cy = W * .5, H * .5; local r = k.v * 10
+    G.spr(d.obj, cx + rnd(-r, r) * .5, cy - (hold and 0 or k.v * 18) + rnd(-r, r) * .4, d.size * .34, false, rnd(-r, r) * .25)
+    if k.go and math.random() < k.v * (hold and .8 or .3) then p.fx[#p.fx + 1] = { x = cx + rnd(-150, 150), y = cy - 30, vx = rnd(-40, 40), vy = rnd(-520, -300) * (hold and 1.3 or .7), t = p.t, c = "#ffffffcc", r = rnd(6, 14) } end
+    local bx, by, bh = W * .78, H * .24, 330
+    local function m(v) return by + bh - clamp(v / 1.1, 0, 1) * bh end
+    G.rr(bx - 6, by - 6, 62, bh + 12, "#0007"); G.rect(bx, by, 50, bh, "#d9cdb0"); G.rect(bx, m(tg + d.band), 50, m(tg - d.band) - m(tg + d.band), "#7be06a")
+    G.rect(bx - 10, m(k.v) - 5, 70, 10, abs(k.v - tg) <= d.band and "#ffffff" or "#ff8a78")
+    G.text("김", bx + 25, by - 26, 22, "#ffffff", "center"); G.text(tg > .6 and "센 불" or (tg > .4 and "중불" or "뜸"), bx + 25, by + bh + 30, 22, "#ffd84a", "center")
+    G.text(hold and "누르는 중 · 김이 빠져요 ↓" or "떼면 김이 차올라요 ↑ · 꾹 누르면 빠져요 ↓", cx, H * .82, 24, "#ffffff", "center")
+end
+
+-- stir: the soup boils and spots start to catch on the bottom; scrub the ladle back and forth over each one until it
+-- loosens (touching it is not enough)
+KIND.stir = {}
+function KIND.stir.start(p, k, d) k.sp = {}; k.made = 0; k.res = 0; k.next = p.t + .4; k.lx = W / 2; k.ly = H * .46 end
+function KIND.stir.down(p, k, d, s, x, y) k.lx = x; k.ly = y - 36 end
+function KIND.stir.move(p, k, d, s, x, y)
+    local dist = hypot(x - s.lx, y - s.ly); k.lx = x; k.ly = y - 36
+    for _, o in ipairs(k.sp) do
+        if not o.dead and hypot(k.lx - o.x, k.ly - o.y) <= 64 then
+            o.w = o.w + dist
+            if math.random() < .2 then p.fx[#p.fx + 1] = { x = o.x + rnd(-30, 30), y = o.y, vx = rnd(-80, 80), vy = rnd(-260, -120), t = p.t, c = "#fff3d6", r = rnd(3, 6) } end
+            if o.w >= d.need then
+                local r = (p.t - o.born) / d.life; o.dead = true; k.res = k.res + 1
+                P.mark(p, r < .55 and 100 or (r < .8 and 80 or 65), o.x, o.y); P.burst(p, o.x, o.y, "#fff3d6", 5, 220)
+            end
+        end
+    end
+end
+function KIND.stir.tick(p, k, d, dt)
+    local t = p.t
+    if k.made < d.n and t >= k.next and #k.sp < 2 then
+        local a, r = rnd(0, 6.28), sqrt(math.random())
+        k.sp[#k.sp + 1] = { x = W * .5 + cos(a) * r * 240, y = H * .46 + sin(a) * r * 115, born = t, w = 0 }
+        k.made = k.made + 1; k.next = t + rnd(.7, 1.1); A.tone(260, .05, "triangle", .05)
+    end
+    for _, o in ipairs(k.sp) do if not o.dead and t - o.born > d.life then o.dead = true; k.res = k.res + 1; P.mark(p, 0, o.x, o.y, "me", "눌어붙었어요") end end
+    k.sp = sweepDead(k.sp)
+    if k.res >= d.n then P.endStep(p) end
+end
+function KIND.stir.prog(p, k, d) return "끓이기 " .. floor(k.res / d.n * 100 + .5) .. "%" end
+function KIND.stir.draw(p, k, d)
+    local t = p.t; local hold = held(p)
+    for i = 0, 5 do
+        local u = (t * .8 + i * .37) % 1
+        local x, y = W * .5 + cos(i * 2.4) * 210 * ((i % 3 + 1) / 3), H * .46 + sin(i * 1.7) * 95 * ((i % 2 + 1) / 2)
+        G.alpha = .5 * (1 - u); G.ring(x, y, 6 + u * 20, "#ffffff", true)
+    end
+    G.alpha = 1
+    for _, o in ipairs(k.sp) do
+        local r = (t - o.born) / d.life; local f = clamp(o.w / d.need, 0, 1); local Rr = 64 * (1 - .45 * f)
+        G.shape("glow", o.x, o.y, Rr * 2.4, Rr * 2.4, r > .7 and "#7a2a10ee" or "#c8641eee")
+        G.ring(o.x, o.y, (56 + 3 * sin(t * 12)) * (1 - .5 * clamp(r, 0, 1)) + 14, r > .7 and "#ff6a4a" or "#ffd84a", true)
+        G.pill(o.x - 40, o.y + 62, 80, 12, "#0007"); G.rect(o.x - 37, o.y + 65, 74 * f, 6, "#7be06a")
+    end
+    G.spr("p_ladle", k.lx + 58, k.ly - 70 + (hold and sin(t * 14) * 3 or 0), 230)
+    if not hold then G.text("눌어붙는 곳 위에서 국자를 쓱쓱 문질러요", W / 2, H * .84, 24, "#ffffff", "center") end
+end
+
+-- ---- co-op kinds. "me" plays the left half, the partner ("pal") the right half. In bot mode every finger is mine and
+-- the bot plays pal. ----
+KIND.flush = {}
+function KIND.flush.start(p, k, d)
+    k.src = {}; k.ts = {}; k.n = 0; k.res = 0; k.bot = .7
+    for i = 1, 3 do
+        if d.spots then k.src[i] = { x = d.spots[i][1] * W, y = d.spots[i][2] * H, vx = 0, off = 0, ph = 0 }
+        else k.src[i] = { x = rnd(.58, .92) * W, y = (.34 + (i - 1) * .2) * H, vx = ((i - 1) % 2 == 1 and 1 or -1) * rnd(70, 120), off = 0, ph = (i - 1) * 2 } end
+    end
+end
+function KIND.flush.palTap(p, k, d, x, y)
+    if k.n >= d.n then return end
+    local best, bd = nil, 120
+    for _, s in ipairs(k.src) do local dd = hypot(x - s.x, y - s.y); if p.t >= s.off and dd < bd then bd = dd; best = s end end
+    P.burst(p, x, y, "#cfeeff", 4, 240)
+    if not best then P.mark(p, 20, x, y, "pal", "헛손질"); return end
+    best.off = p.t + 1.4; k.n = k.n + 1; P.mark(p, bd < 52 and 100 or 78, x, y, "pal", bd < 52 and "잘 몰았어요" or "몰았어요")
+    k.ts[#k.ts + 1] = { sx = best.x, sy = best.y, x = rnd(.1, .42) * W, y = rnd(.36, .76) * H, born = p.t }
+end
+function KIND.flush.down(p, k, d, s, x, y)
+    p.stab = { x = x, y = y, t = p.t }
+    if s.who == "pal" then KIND.flush.palTap(p, k, d, x, y); return end
+    if x > W / 2 then P.pop(p, x, y, "여긴 동료 자리 · 왼쪽에서 잡아요"); return end
+    local best, bd = nil, max(70, d.size * .5)
+    for _, o in ipairs(k.ts) do local dd = hypot(x - o.x, y - o.y); if p.t - o.born > .3 and dd < bd then bd = dd; best = o end end
+    if not best then P.mark(p, 20, x, y, "me", "헛손질"); return end
+    local r = (p.t - best.born - .5) / d.life
+    if d.shadow then p.shows[#p.shows + 1] = { n = d.obj, x = best.x, y = best.y, t = p.t, h = d.size, flip = true }; P.burst(p, best.x, best.y, "#cfeeff", 8, 300) end
+    best.dead = true; k.ts = sweepDead(k.ts); k.res = k.res + 1; p.hits = p.hits + 1
+    P.mark(p, r < .45 and 100 or (r < .8 and 80 or 65), best.x, best.y)
+end
+function KIND.flush.tick(p, k, d, dt)
+    for _, s in ipairs(k.src) do if s.vx ~= 0 then s.x = s.x + s.vx * dt; if s.x < W * .56 or s.x > W * .94 then s.vx = -s.vx end end end
+    for _, o in ipairs(k.ts) do if p.t - o.born > .5 + d.life then o.dead = true; k.res = k.res + 1; P.mark(p, 0, o.x, o.y, "me", "놓쳤어요") end end
+    k.ts = sweepDead(k.ts)
+    if V.mode == "bot" and k.n < d.n and p.t >= k.bot and #k.ts < 2 then
+        local live = {}
+        for _, s in ipairs(k.src) do if p.t >= s.off then live[#live + 1] = s end end
+        if #live > 0 then
+            local s = live[math.random(#live)]; local bad = math.random() < .12
+            KIND.flush.palTap(p, k, d, s.x + (bad and 170 or gs() * 20), s.y + (bad and -150 or gs() * 20)); k.bot = p.t + rnd(1, 1.6)
+        end
+    end
+    if k.res >= d.n then P.endStep(p) end
+end
+function KIND.flush.prog(p, k, d) return k.res .. " / " .. d.n end
+function KIND.flush.roles(p, k, d) return d.roles end
+function KIND.flush.draw(p, k, d)
+    local t = p.t
+    for _, s in ipairs(k.src) do
+        if t >= s.off then
+            if d.src == "fish" then G.shade("fish", s.x, s.y + sin(t * 3 + s.ph) * 14, 120, s.vx > 0)
+            elseif d.src == "bubble" then
+                G.ell(s.x, s.y, 50, 18, "#5b432c99")
+                for i = 0, 2 do local a = (t * 1.2 + i / 3) % 1; G.alpha = 1 - a; G.ring(s.x - 16 + i * 16, s.y - 10 - a * 50, 7 + i * 2, "#ffffff", true) end
+                G.alpha = 1
+            else for i = -1, 1 do G.spr("leaf", s.x + i * 46, s.y + sin(t * 5 + i) * 5, 120, false, i * 24 + sin(t * 7 + i) * 5) end end
+        end
+    end
+    for _, o in ipairs(k.ts) do
+        local a = t - o.born
+        if a < .5 and d.shadow then local u = a / .5; G.shade(d.obj, o.sx + (o.x - o.sx) * u, o.sy + (o.y - o.sy) * u, d.size * .9, true)
+        elseif a < .5 then
+            local u = a / .5; local x, y = o.sx + (o.x - o.sx) * u, o.sy + (o.y - o.sy) * u - sin(u * pi) * 170
+            G.ell(o.x, o.y + 50, 50 * u, 14 * u, "#0003"); G.spr(d.obj, x, y, d.size * .8, false, u * 360)
+        else
+            if d.shadow then G.shade(d.obj, o.x + sin(t * 22) * 4, o.y, d.size, true) else G.spr(d.obj, o.x + sin(t * 22) * 4, o.y, d.size) end
+            G.ring(o.x, o.y, d.size * (.6 - .25 * clamp((a - .5) / d.life, 0, 1)), "#ffffff", true)
+        end
+    end
+    if d.tool and p.stab and t - p.stab.t < .22 and p.stab.x < W / 2 then G.spr(d.tool, p.stab.x + 30, p.stab.y - 200 + (t - p.stab.t) * 120, 460, false, 8) end
+end
+
+KIND.sync = {}
+function KIND.sync.round(p, k)
+    k.iv = rnd(.45, .75); k.b = p.t + .5 + k.iv * 2; k.me = nil; k.pal = nil; k.res = nil
+    k.botT = k.b + gs() * .055 + (math.random() < .08 and .19 or 0)
+end
+function KIND.sync.start(p, k, d) k.r = 0; k.lift = 0; KIND.sync.round(p, k) end
+function KIND.sync.resolve(p, k, d)
+    local q, label = 10, "혼자서는 무거워요"
+    if k.me ~= nil and k.pal ~= nil then
+        local diff = abs(k.me - k.pal); local off = max(abs(k.me - k.b), abs(k.pal - k.b))
+        q = diff <= .07 and 100 or (diff <= .15 and 85 or (diff <= .28 and 60 or 30))
+        label = q == 100 and "찰떡 호흡!" or (string.format("%.2f", diff) .. "초 어긋났어요")
+        if off > .35 then q = min(q, 40); label = "박자를 놓쳤어요" end
+    end
+    P.mark(p, q, W / 2, H * .34, "team", label); k.lift = k.lift + q / 100; k.res = p.t
+end
+function KIND.sync.tap(p, k, d, who)
+    if k.res ~= nil or k[who] ~= nil then return end
+    if p.t < k.b - k.iv * 1.5 then P.pop(p, zoneX(who), H * .6, "셋에 맞춰요"); return end
+    k[who] = p.t; A.tone(who == "me" and 520 or 620, .08); P.burst(p, zoneX(who), H * .62, "#ffffff", 4, 200)
+    if k.me ~= nil and k.pal ~= nil then KIND.sync.resolve(p, k, d) end
+end
+function KIND.sync.down(p, k, d, s) KIND.sync.tap(p, k, d, s.who) end
+function KIND.sync.tick(p, k, d)
+    if V.mode == "bot" and k.pal == nil and k.res == nil and p.t >= k.botT then KIND.sync.tap(p, k, d, "pal") end
+    if k.res == nil and p.t > k.b + .6 then KIND.sync.resolve(p, k, d) end
+    if k.res ~= nil and p.t > k.res + .7 then k.r = k.r + 1; if k.r >= d.n then P.endStep(p) else KIND.sync.round(p, k) end end
+end
+function KIND.sync.prog(p, k, d) return k.r .. " / " .. d.n end
+function KIND.sync.roles(p, k, d) return d.roles end
+function KIND.sync.draw(p, k, d)
+    local t = p.t; local up = k.lift / d.n * 150; local bump = k.res ~= nil and max(0, 1 - (t - k.res) * 3) * 30 or 0
+    G.spr(d.obj, W / 2, H * .56 - up - bump, d.size)
+    if d.obj == "carrot" then G.spr("dirt", W / 2, H * .56 + 110, 120) end
+    for i, w in ipairs({ "하나", "둘", "셋!" }) do
+        local bt = k.b - (3 - i) * k.iv; local on = t >= bt; local x = W / 2 + (i - 2) * 150
+        G.circ(x, 170, on and 44 + max(0, 1 - (t - bt) * 5) * 14 or 36, on and (i == 3 and "#ffd84a" or "#fff3d6") or "#0006")
+        G.text(w, x, 172, 26, on and "#3a2718" or "#ffffffaa", "center")
+    end
+    for _, who in ipairs({ "me", "pal" }) do
+        local x = zoneX(who); local on = k[who] ~= nil
+        G.circ(x, H * .62, on and 64 or 56 + 4 * sin(t * 6), on and "#7be06a" or "#ffffff55"); G.text(on and "영차!" or "톡", x, H * .62, 28, "#3a2718", "center")
+    end
+end
+
+KIND.alt = {}
+function KIND.alt.start(p, k, d) k.turn = "me"; k.c = 0; k.ready = 0; k.jam = 0; k.pos = 0; k.tgt = 0; k.first = true; k.bot = nil; k.hit = -9 end
+function KIND.alt.stroke(p, k, d, who)
+    if p.t < k.jam then return end
+    local x = zoneX(who)
+    if k.turn ~= who then k.jam = p.t + .5; P.mark(p, 0, x, H * .45, who, "걸렸어요! 차례를 기다려요"); return end
+    local gap = p.t - k.ready; local q = gap < 0 and 60 or (gap <= .3 and 100 or (gap <= .6 and 80 or (gap <= 1.1 and 55 or 35)))
+    if k.first then A.tone(440, .07) else P.mark(p, q, x, H * .42, who, q <= 35 and "늦었어요" or (gap < 0 and "성급해요" or nil)) end
+    k.first = false; k.c = k.c + 1; k.turn = who == "me" and "pal" or "me"; k.ready = p.t + .2; k.tgt = who == "me" and -1 or 1; k.hit = p.t; k.bot = nil
+    chips(p, W / 2, H * .5, 2, 300, -420, -160, .5, .9)
+    if k.c >= d.n then P.endStep(p) end
+end
+function KIND.alt.move(p, k, d, s, x, y)
+    if s.used then return end
+    local dx, dy = x - s.x0, y - s.y0; local ok
+    if d.dir == "down" then ok = dy > 110 and dy > abs(dx) else ok = ((s.who == "me" and dx < -110) or (s.who ~= "me" and dx > 110)) and abs(dx) > abs(dy) end
+    if ok then s.used = true; KIND.alt.stroke(p, k, d, s.who) end
+end
+function KIND.alt.tick(p, k, d, dt)
+    k.pos = k.pos + (k.tgt - k.pos) * min(1, dt * 14)
+    if V.mode == "bot" and k.turn == "pal" and p.phase == "play" then
+        if k.bot == nil then k.bot = k.ready + (math.random() < .14 and rnd(.7, 1) or rnd(.14, .42)) end
+        if p.t >= k.bot then KIND.alt.stroke(p, k, d, "pal") end
+    end
+end
+function KIND.alt.prog(p, k, d) return k.c .. " / " .. d.n end
+function KIND.alt.roles(p, k, d) return d.roles end
+function KIND.alt.draw(p, k, d)
+    local t = p.t; local cx, cy = W / 2, H * .52; local kick = max(0, 1 - (t - k.hit) * 6)
+    if d.dir == "down" then
+        G.spr(d.obj, cx, cy, d.size); local n = k.c / d.n
+        if n > 0 then G.shape("tri", cx - 80 + 40 * n, cy + 15 * n + 4, 80 * n, 30 * n + 8, "#3a2414"); G.shape("tri", cx + 80 - 40 * n, cy + 15 * n + 4, 80 * n, 30 * n + 8, "#3a2414", 90) end
+        G.spr("axe", cx - 210, cy - 60, 230, false, k.tgt == -1 and 70 - kick * 40 or 20); G.spr("axe", cx + 210, cy - 60, 230, true, k.tgt == 1 and -70 + kick * 40 or -20)
+    elseif d.tool == "saw" then G.spr(d.obj, cx, cy, 190); G.spr("saw", cx + k.pos * 130 + 30, cy - 70, 210); G.rect(cx - 3, cy - 95, 6, k.c / d.n * 190, "#3a2414")
+    else G.spr(d.obj, cx + k.pos * 26, cy, d.size, false, k.pos * 28) end
+    local jam = t < k.jam
+    for _, who in ipairs({ "me", "pal" }) do
+        local x = zoneX(who); local mine = k.turn == who and not jam
+        G.circ(x, H * .74, mine and 58 + 5 * sin(t * 10) or 46, mine and "#ffd84a" or "#0005")
+        G.arrow(d.dir == "down" and 3 or (who == "me" and 0 or 1), x, H * .74, mine and 56 or 40, mine and "#3a2718" or "#ffffff88")
+    end
+    if jam then G.text("톱이 걸렸어요", cx, H * .3, 30, "#ff8a78", "center") end
+end
+
+KIND.toss = {}
+function KIND.toss.start(p, k, d) k.round = 0; k.i = 0; k.fly = nil; k.next = .5; k.pan = { me = W * .25, pal = W * .75 }; k.banner = -9; k.idle = W * .75 end
+function KIND.toss.thrower(k) return k.round > 0 and "me" or "pal" end
+function KIND.toss.home(who) return who == "me" and W * .2 or W * .8, H * .52 end
+function KIND.toss.range(who) if who == "me" then return 90, W / 2 - 80 end; return W / 2 + 80, W - 90 end
+function KIND.toss.launch(p, k, lx)
+    local th = KIND.toss.thrower(k); local hx, hy = KIND.toss.home(th); local c = th == "me" and "pal" or "me"; local r1, r2 = KIND.toss.range(c)
+    local bad = nil
+    if lx < r1 then bad = c == "pal" and "short" or "long" elseif lx > r2 then bad = c == "pal" and "long" or "short" end
+    k.fly = { sx = hx, sy = hy, lx = lx, t0 = p.t, bad = bad, err = gs() * 22 }; A.tone(380, .12, "triangle")
+end
+function KIND.toss.aim(k, s, x)
+    local th = KIND.toss.thrower(k); local sg1 = th == "me" and 1 or -1; local hx = KIND.toss.home(th)
+    return (x - s.x0) * sg1, hx + (x - s.x0) * 2.4
+end
+function KIND.toss.down(p, k, d, s, x)
+    s.role = s.who == KIND.toss.thrower(k) and "throw" or "catch"
+    if V.mode == "bot" then s.role = k.round > 0 and "throw" or "catch" end
+    if s.role == "catch" then KIND.toss.move(p, k, d, s, x) end
+end
+function KIND.toss.move(p, k, d, s, x)
+    if s.role == "catch" then local who = V.mode == "bot" and "me" or s.who; local r1, r2 = KIND.toss.range(who); k.pan[who] = clamp(x, r1, r2) end
+end
+function KIND.toss.up(p, k, d, s, x, y)
+    if s.role ~= "throw" or k.fly or p.t < k.next then return end
+    local pull, lx = KIND.toss.aim(k, s, x)
+    if pull < 50 then P.pop(p, x, y, "동료 쪽으로 길게 튕겨요"); return end
+    KIND.toss.launch(p, k, lx)
+end
+function KIND.toss.tick(p, k, d, dt)
+    local th = KIND.toss.thrower(k); local c = th == "me" and "pal" or "me"
+    if V.mode == "bot" then
+        if th == "pal" and not k.fly and p.t >= k.next + .2 and p.t - k.banner > 1 then KIND.toss.launch(p, k, rnd(120, W / 2 - 100)) end
+        if c == "pal" then
+            local tgt = (k.fly and not k.fly.bad) and k.fly.lx + k.fly.err or k.idle
+            k.pan.pal = k.pan.pal + clamp(tgt - k.pan.pal, -430 * dt, 430 * dt)
+        end
+    end
+    if k.fly and p.t - k.fly.t0 >= .8 then
+        local f = k.fly; local dx = abs(f.lx - k.pan[c]); local q = f.bad and 0 or (dx <= 48 and 100 or (dx <= 105 and 75 or 0)); k.fly = nil
+        local label
+        if f.bad then label = f.bad == "short" and "너무 약했어요" or "너무 셌어요" elseif q > 0 then label = q == 100 and "쏙!" or nil else label = "떨어뜨렸어요" end
+        P.mark(p, q, clamp(f.lx, 140, W - 140), H * .68, c, label)
+        k.i = k.i + 1; k.next = p.t + .25; k.idle = rnd(W / 2 + 140, W - 150)
+        if k.i >= d.n then
+            if k.round == 0 then k.round = 1; k.i = 0; k.banner = p.t; k.next = p.t + .8; for _, s in pairs(p.ptrs) do s.role = nil end
+            else P.endStep(p) end
+        end
+    end
+end
+function KIND.toss.prog(p, k, d) return (k.round * d.n + k.i) .. " / " .. d.n * 2 end
+function KIND.toss.roles(p, k) if k.round > 0 then return { "던지기", "받기" } end; return { "받기", "던지기" } end
+function KIND.toss.draw(p, k, d)
+    local t = p.t; local th = KIND.toss.thrower(k); local c = th == "me" and "pal" or "me"; local hx, hy = KIND.toss.home(th); local py = H * .7
+    if d.catcher == "skewer" then G.spr("skewer", k.pan[c], py, 40) else G.spr("pan", k.pan[c], py, 150) end
+    if not k.fly and t >= k.next then
+        G.spr(d.obj, hx, hy + sin(t * 6) * 4, d.size)
+        local s
+        for _, q in pairs(p.ptrs) do if q.role == "throw" then s = q end end
+        if s then
+            local pull, lx = KIND.toss.aim(k, s, s.x)
+            if pull > 20 then
+                for i = 1, 12 do local u = i / 12; G.circ(hx + (lx - hx) * u, hy + (py - hy) * u - sin(u * pi) * 260, 5, "#ffffff") end
+                G.ringE(lx, py + 10, 56, 18, "#ffd84a")
+            end
+        elseif th == "me" or V.mode == "two" then G.text(th == "me" and "→ 튕기기" or "튕기기 ←", hx, hy - 90, 24, "#ffffff", "center") end
+    end
+    if k.fly then
+        local f = k.fly; local u = (t - f.t0) / .8; local x, y = f.sx + (f.lx - f.sx) * u, f.sy + (py - f.sy) * u - sin(u * pi) * 260
+        G.ringE(f.lx, py + 10, 56 * (1.6 - .6 * u), 18 * (1.6 - .6 * u), "#ffd84a"); G.spr(d.obj, x, y, d.size, false, u * 540)
+    end
+    if t - k.banner < 1.2 and k.round > 0 then G.pill(W / 2 - 250, H * .3 - 34, 500, 68, "#22382cee"); G.text("역할 교대! 이번엔 내가 던져요", W / 2, H * .3, 28, "#ffd84a", "center") end
+end
+
+KIND.fire = {}
+function KIND.fire.start(p, k, d) k.round = 0; k.f = .6; k.h = 0; k.inb = 0; k.tot = 0; k.flip = -9; k.botFan = 0; k.lazy = 0; k.botFlip = nil; k.puff = -9 end
+function KIND.fire.flipper(k) return k.round > 0 and "pal" or "me" end
+function KIND.fire.fan(p, k) k.f = min(1.25, k.f + .13); k.puff = p.t; A.tone(190, .06, "triangle", .05) end
+function KIND.fire.doFlip(p, k, d, auto, x, y)
+    if p.t - k.flip < .6 then return end
+    if not auto and k.h < .4 then P.pop(p, x, y, "아직!"); return end
+    local fl = KIND.fire.flipper(k); local fa = fl == "me" and "pal" or "me"
+    local q, label = heat(k.h); local ok = k.f >= .55 and k.f <= .8; local fr = k.inb / max(.3, k.tot)
+    P.mark(p, q * (ok and 1 or .75), W / 2, H * .3, fl, ok and label or (k.f < .55 and "불이 약했어요" or "불이 셌어요"))
+    P.mark(p, 20 + 80 * fr, zoneX(fa), H * .5, fa, "불 조절 " .. floor(fr * 100 + .5) .. "%")
+    k.flip = p.t; k.round = k.round + 1
+    if k.round >= 2 then P.endStep(p) else k.h = 0; k.inb = 0; k.tot = 0; k.botFlip = nil end
+end
+function KIND.fire.down(p, k, d, s, x, y)
+    local who = V.mode == "bot" and "me" or s.who
+    if who == KIND.fire.flipper(k) then KIND.fire.doFlip(p, k, d, false, x, y) else KIND.fire.fan(p, k) end
+end
+function KIND.fire.tick(p, k, d, dt)
+    if p.t - k.flip < .9 then return end
+    local fl = KIND.fire.flipper(k); k.f = max(0, k.f - .38 * dt); local ok = k.f >= .55 and k.f <= .8
+    k.h = k.h + dt / d.dur * (k.f < .55 and .3 + k.f or (ok and 1 or 1.7)); k.tot = k.tot + dt; if ok then k.inb = k.inb + dt end
+    if V.mode == "bot" then
+        if fl == "me" then
+            if p.t >= k.lazy then
+                if math.random() < dt * .3 then k.lazy = p.t + rnd(.6, 1.1)
+                elseif k.f < .68 and p.t >= k.botFan then KIND.fire.fan(p, k); k.botFan = p.t + rnd(.12, .3) end
+            end
+        else
+            if k.botFlip == nil then k.botFlip = .78 + gs() * .05 end
+            if k.h >= k.botFlip then KIND.fire.doFlip(p, k, d, true); return end
+        end
+    end
+    if k.h >= 1.1 then KIND.fire.doFlip(p, k, d, true) end
+end
+function KIND.fire.prog(p, k) return k.round .. " / 2" end
+function KIND.fire.roles(p, k) if k.round > 0 then return { "부채질", "뒤집기" } end; return { "뒤집기", "부채질" } end
+function KIND.fire.draw(p, k, d)
+    local t = p.t; local cx, cy = W / 2, H * .48; local fa = KIND.fire.flipper(k) == "me" and "pal" or "me"
+    for i = 0, 6 do
+        local fh = (40 + 150 * k.f) * (.7 + .3 * sin(t * 9 + i * 1.7)); local x = cx - 180 + i * 60
+        G.shape("flame", x, cy + 150 - fh * .5, 56, fh, k.f > .85 and "#ff5a2acc" or "#ffa53acc")
+    end
+    food(d, k.h, t - k.flip); heatBar(k.h)
+    local bx, by, bh = fa == "me" and 70 or W - 106, H * .24, 300
+    local function m(v) return by + bh - clamp(v / 1.25, 0, 1) * bh end
+    G.rr(bx - 5, by - 5, 46, bh + 10, "#0007"); G.rect(bx, by, 36, m(.8) - by, "#ff8a78"); G.rect(bx, m(.8), 36, m(.55) - m(.8), "#7be06a"); G.rect(bx, m(.55), 36, by + bh - m(.55), "#d9cdb0")
+    G.rect(bx - 8, m(k.f) - 4, 52, 8, "#ffffff"); G.text("불", bx + 18, by - 24, 22, "#ffffff", "center")
+    if t - k.puff < .25 then G.circ(zoneX(fa) + (fa == "me" and 1 or -1) * (t - k.puff) * 500, cy + 90, 30 + (t - k.puff) * 120, "#ffffff77") end
+    if k.round > 0 and t - k.flip < 1.1 then G.pill(W / 2 - 250, H * .3 - 34, 500, 68, "#22382cee"); G.text("역할 교대! 이번엔 내가 부채질", W / 2, H * .3, 28, "#ffd84a", "center") end
+end
+
+function P.pointer(kind, x, y, id)
+    local p = V.panel; local d = p.d; local K = KIND[d.kind]
+    if p.phase == "intro" then if kind == "down" and now - p.pt > .25 then p.phase = "play"; p.pt = now end; return end
+    if p.phase == "result" then if kind == "down" and now - p.pt > .35 then P.advance() end; return end
+    if kind == "down" and now - p.pt < .25 then return end -- a tap meant for the start screen is not a play input
+    local s = p.ptrs[id]
+    if kind == "down" then
+        s = { who = (V.mode == "two" and x > W / 2) and "pal" or "me", x0 = x, y0 = y, x = x, y = y, lx = x, ly = y, t0 = p.t, path = { { x, y } } }
+        p.ptrs[id] = s
+        if s.who == "me" then p.px = x; p.py = y end
+        if K.down then K.down(p, p.k, d, s, x, y) end
+        return
+    end
+    if not s then return end
+    if s.who == "me" then p.px = x; p.py = y end
+    s.x = x; s.y = y
+    if kind == "move" then
+        s.path[#s.path + 1] = { x, y }; if #s.path > 40 then table.remove(s.path, 1) end
+        if K.move then K.move(p, p.k, d, s, x, y) end
+        s.lx = x; s.ly = y
+    end
+    if kind == "up" then
+        p.ptrs[id] = nil
+        if K.up and V.panel == p and p.phase == "play" then K.up(p, p.k, d, s, x, y) end
+    end
+end
+function P.tick(dt)
+    local p = V.panel; p.shake = p.shake * (.002 ^ dt)
+    if p.phase == "intro" then if now - p.pt > 1.5 then p.phase = "play"; p.pt = now end; return end
+    if p.phase == "result" then if now - p.pt > 1.5 then P.advance() end; return end
+    if p.freeze > 0 then p.freeze = p.freeze - dt; return end
+    p.t = p.t + dt
+    local K = KIND[p.d.kind]; if K.tick then K.tick(p, p.k, p.d, dt) end
+end
+function P.draw()
+    local p = V.panel; local d = p.d; local K = KIND[d.kind]; local duo = K.roles ~= nil
+    G.full(d.bg)
+    if duo then G.rect(W / 2, 0, W / 2, H, "#2f6d8f22"); G.dash(W / 2, 110, W / 2, H, "#ffffff66", 4) end
+    K.draw(p, p.k, d)
+    local keep = {}
+    for _, o in ipairs(p.shows) do
+        local a = p.t - o.t
+        if a < .7 then keep[#keep + 1] = o; G.spr(o.n, o.x, o.y - sin(min(1, a / .55) * pi) * 90, o.h * (1 + .25 * sin(min(1, a / .3) * pi)), o.flip, (o.flip and -1 or 1) * a * 40) end
+    end
+    p.shows = keep
+    -- finger trail, tool in hand, particles, grade pop-ups
+    for _, s in pairs(p.ptrs) do
+        local n = #s.path
+        for j = max(1, n - 5), n do G.circ(s.path[j][1], s.path[j][2], 6, "#ffffff55") end
+    end
+    if d.tool and d.kind ~= "taps" and not duo and d.tool ~= "saw" and d.tool ~= "can" and held(p) then
+        G.spr(d.tool, p.px + 50, p.py + 40, d.tool == "knife" and 260 or (d.tool == "skewer" and 40 or 180), false, d.tool == "axe" and 35 or 0)
+    end
+    keep = {}
+    for _, f in ipairs(p.fx) do
+        local a = p.t - f.t
+        if a < .7 and #keep < 36 then
+            keep[#keep + 1] = f
+            local x, y = f.x + f.vx * a, f.y + f.vy * a + 700 * a * a
+            G.alpha = 1 - a / .7
+            if f.chip then G.spr("chip", x, y, 34 * f.r, false, a * 600) else G.circ(x, y, f.r, f.c) end
+        end
+    end
+    p.fx = keep; G.alpha = 1
+    keep = {}
+    for _, o in ipairs(p.pops) do
+        local a = p.t - o.t
+        if a < .9 then
+            keep[#keep + 1] = o
+            local sc = a < .12 and .6 + a / .12 * .6 or 1.2 - min(.2, (a - .12) * 2)
+            G.alpha = a > .6 and 1 - (a - .6) / .3 or 1
+            G.outlined(o.txt, o.x, o.y - 70 - a * 50, (o.big and 46 or 34) * sc, o.c)
+        end
+    end
+    p.pops = keep; G.alpha = 1
+    if p.t - p.red < .3 then G.alpha = .28 * (1 - (p.t - p.red) / .3); G.rect(0, 0, W, H, "#ff3c28"); G.alpha = 1 end
+    G.rr(W / 2 - 330, 18, 660, 84, "#fff3d6")
+    G.text((#p.steps > 1 and (p.i .. " / " .. #p.steps .. "  ") or "") .. d.title .. "  ·  " .. K.prog(p, p.k, d), W / 2, 46, 28, "#3a2718", "center")
+    G.text(d.hint, W / 2, 80, 19, "#8a6540", "center")
+    local function mine(who) local t = {}; for _, a in ipairs(p.marks) do if (who and a.who == who) or (not who and (V.mode ~= "bot" or a.who ~= "pal")) then t[#t + 1] = a.q end end; return t end
+    if p.reward and p.phase == "play" then
+        local cur = mine(); local sc = {}
+        for _, v in ipairs(p.scores) do sc[#sc + 1] = v end
+        if #cur > 0 then sc[#sc + 1] = avg(cur) end
+        local Rw = p.reward(#sc > 0 and avg(sc) or 60, p.hits)
+        G.pill(W - 290, 112, 270, 44, "#22382ce6"); G.icon(Rw.icon, W - 264, 134, 36); G.text("지금 " .. Rw.text, W - 240, 135, 20, "#fff3d6", "left", 220)
+    end
+    if duo then
+        local r = K.roles(p, p.k, d)
+        for i, a in ipairs({ { "cat", "나", r[1], 150, "#fff3d6" }, { "otter", V.mode == "bot" and "수달 동료" or "옆 사람", r[2], W - 150, "#cfeeff" } }) do
+            G.pill(a[4] - 134, H - 64, 268, 52, "#22382ce6"); G.spr(a[1], a[4] - 104, H - 40, 50); G.text(a[2] .. " · " .. a[3], a[4] - 72, H - 37, 19, a[5], "left", 200)
+        end
+    end
+    if p.phase == "intro" then
+        G.rect(0, 110, W, H - 110, "#0008"); G.outlined(d.title, W / 2, H * .4, 64, "#fff3d6"); G.outlined(d.hint, W / 2, H * .52, 28, "#ffffff")
+        if duo then
+            local r = K.roles(p, p.k, d)
+            G.outlined("나: " .. r[1] .. "   ·   동료: " .. r[2] .. ((d.kind == "toss" or d.kind == "fire") and "   (중간에 역할 교대)" or ""), W / 2, H * .62, 26, "#ffd84a")
+        end
+        G.outlined("화면을 누르면 시작", W / 2, H * .76, 22, "#ffffffcc")
+        if S.star > 1 then G.outlined("난이도 " .. string.rep("★", S.star) .. " · 평점이 오를수록 빨라져요", W / 2, H * .84, 20, "#ffd84a") end
+    end
+    if p.phase == "result" then
+        local word = GR(p.score); local a = min(1, (now - p.pt) * 6); local st = p.score >= 90 and 3 or (p.score >= 65 and 2 or (p.score >= 35 and 1 or 0))
+        local Rw = (p.reward and p.i == #p.steps) and p.reward(avg(p.scores), p.hits) or nil
+        G.rect(0, 0, W, H, "#0009")
+        G.rr(W / 2 - 290 * a, H / 2 - 150, 580 * a, Rw and 370 or 280, "#fff3d6")
+        if a >= 1 then
+            G.text(d.title, W / 2, H / 2 - 108, 28, "#8a6540", "center"); G.text(floor(p.score + .5) .. "점 · " .. word, W / 2, H / 2 - 50, 56, "#3a2718", "center")
+            G.stars(W / 2 - 70, H / 2 + 22, 60, st, 3, 70)
+            if duo then
+                local function f(w) local m = mine(w); return #m > 0 and tostring(floor(avg(m) + .5)) or "–" end
+                local team = mine("team")
+                G.text("나 " .. f("me") .. "  ·  동료 " .. f("pal") .. (#team > 0 and ("  ·  호흡 " .. f("team")) or ""), W / 2, H / 2 + 80, 22, "#8a6540", "center")
+            else G.text(p.i < #p.steps and ("다음: " .. STEPS[p.steps[p.i + 1]].title) or "완성!", W / 2, H / 2 + 80, 22, "#8a6540", "center") end
+            if Rw then
+                G.pill(W / 2 - 250, H / 2 + 108, 500, 62, "#f6e2b3"); G.icon(Rw.icon, W / 2 - 200, H / 2 + 139, 52)
+                G.text(Rw.text, W / 2 - 160, H / 2 + 140, 34, "#3a2718", "left", 400); G.text(Rw.note, W / 2, H / 2 + 194, 17, "#8a6540", "center")
+            end
+        end
+    end
+    if p.phase == "play" then G.button(20, 22, 96, 44, "닫기", P.close, true, "ghost") end
+end
+
+-- ---- actions on the map ----
+function A.step(o, tx, ty, dt, speed)
+    local dx, dy = tx - o.x, (ty - o.y) * (H / W); local d = hypot(dx, dy); local s = speed * dt
+    if dx ~= 0 then o.face = dx > 0 and 1 or -1 end
+    if d <= s then o.x = tx; o.y = ty; return true end
+    o.x = o.x + dx / d * s; o.y = o.y + dy / d * s * (W / H); return false
+end
+function A.walkTo(x, y, after) cat.path = { x = x, y = y }; cat.after = after end
+function A.home() A.walkTo(C.home.x, C.home.y) end
+function A.openSheet(title, items, reopen) V.sheet = { title = title, items = items }; V.reopen = reopen end
+function A.closeSheet() V.sheet = nil; V.reopen = nil end
+function A.again(r) A.sayResult(r); if V.sheet and V.reopen then V.reopen() end end
+function A.toolRows(items)
+    for _, t in ipairs(C.toolOrder) do
+        local o = C.tools[t]; local n = S.tools[t]; local mx = A.toolMax(t); local btns = {}
+        if n < mx then btns[#btns + 1] = { (n > 0 and "충전 " or "사기 ") .. o.cost .. " G", function() A.send("BuyTool", { tool = t }, A.again) end, S.coins >= o.cost } end
+        if not S.tier[t] then btns[#btns + 1] = { "강화 " .. C.upCost .. " G", function() A.send("UpTool", { tool = t }, A.again) end, S.builds.workshop == true and S.coins >= C.upCost, "ghost" } end
+        items[#items + 1] = { row = (S.tier[t] and "튼튼한 " or "") .. o.name .. " · " .. C.itemName[o.node] .. " 채집",
+            small = (n > 0 and ("남은 횟수 " .. n .. " / " .. mx) or ("없어요 · 사면 " .. mx .. "번 쓸 수 있어요")) .. (S.tier[t] and " · 수확 +1" or ""), btns = btns }
+    end
+end
+function A.toolSheet(t)
+    local o = C.tools[t]; local items = {}
+    items[1] = { p = C.itemName[o.node] .. " 채집에는 " .. o.name .. o.p .. " 필요해요. 쓸 때마다 한 칸씩 닳고, 다 닳으면 부서져요. 강화는 목공소를 고친 뒤에 할 수 있어요. 가진 돈 " .. S.coins .. " G" }
+    A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
+    A.openSheet(S.tools[t] > 0 and (o.name .. " 준비 완료") or (o.name .. o.p .. " 없어요"), items, function() A.toolSheet(t) end)
+end
+function A.peddlerSheet()
+    A.openSheet("행상", { { p = "이틀에 한 번 들러요. 가진 돈 " .. S.coins .. " G" },
+        { row = "쌀 한 자루 · " .. C.rice .. " G", small = "가진 쌀 " .. S.inv.rice .. " · 버섯 솥밥에 들어가요", btns = { { "사기", function() A.send("BuyRice", {}, A.again) end, S.coins >= C.rice } } },
+        { btn = "닫기", fn = A.closeSheet, ghost = true } }, A.peddlerSheet)
+end
+function A.cook(id)
+    if V.lock then return end
+    V.lock = true
+    A.send("Cook", { recipe = id }, function(res)
+        V.lock = false
+        if not res.ok then A.sayResult(res); if V.sheet then A.cookSheet() end; return end
+        A.closeSheet()
+        local r = C.recipes[id]; local duo = A.coop()
+        P.start(pick(r), function(score)
+            A.send("CookDone", { score = score, duo = duo }, A.sayResult); A.home()
+        end, function(score)
+            return { icon = r.icon, text = "품질 " .. floor(score + .5) .. (duo and " · 2접시" or ""),
+                note = "팁 " .. (score >= 90 and "+25%" or (score >= 80 and "+15%" or (score >= 60 and "+5%" or "없음"))) .. " · 평점 +" .. A.repOf(score) .. " (90점 이상이면 팁 +25%)" }
+        end, function() A.send("CookQuit", {}) end)
+    end)
+end
+function A.cookSheet()
+    local items = {}
+    for _, id in ipairs(C.recipeOrder) do
+        local r = C.recipes[id]
+        if r.star <= S.star then
+            local need = {}
+            for _, k in ipairs(C.items) do if r.needs[k] then need[#need + 1] = C.itemName[k] .. " " .. S.inv[k] .. "/" .. r.needs[k] end end
+            items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), btns = { { "조리", function() A.cook(id) end, A.canMake(id) } } }
+        end
+    end
+    if S.star >= 4 then items[#items + 1] = { p = "쌀은 행상에게서 사요 · 가진 쌀 " .. S.inv.rice .. " · " .. (A.peddler() and "오늘 행상이 와 있어요" or "행상은 이틀에 한 번 와요") } end
+    items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
+    A.openSheet("조리대 · 무엇을 만들까요?", items, A.cookSheet)
+end
+function A.build(id)
+    local b = C.blueprints[id]; A.closeSheet()
+    P.start(pick(GAMES.build), function(score)
+        A.send("Build", { id = id, score = score }, function(r)
+            A.sayResult(r)
+            if r.ok then local pl = C.plots[id]; A.walkTo(pl.x + .09, pl.y, A.home) end
+        end)
+    end)
+end
+function A.shopSheet()
+    local items = {}; local title
+    if not S.builds.workshop then
+        title = "무너진 목공소"
+        items[1] = { p = "나무 " .. C.fix.wood .. "개와 돌 " .. C.fix.stone .. "개로 고치면 캠핑장 시설을 지을 수 있어요. (가진 나무 " .. S.inv.wood .. " · 돌 " .. S.inv.stone .. ")" }
+        items[2] = { btn = "고치기", fn = function() A.send("Fix", {}, function(r) A.sayResult(r); if r.ok then A.closeSheet() end end) end, enabled = S.inv.wood >= C.fix.wood and S.inv.stone >= C.fix.stone }
+    else
+        title = "목공소 · 설계도"
+        items[1] = { p = "가진 나무 " .. S.inv.wood .. " · 돌 " .. S.inv.stone .. " · " .. S.coins .. " G · 솜씨 85 이상이면 10 G를 돌려받아요" }
+        for _, id in ipairs(C.blueprintOrder) do
+            local b = C.blueprints[id]; local built = S.builds[id]; local lock = b.star > S.star
+            local ok = not built and not lock and S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= b.cost
+            items[#items + 1] = { row = b.name, small = built and "지었어요" or (lock and ("★" .. b.star .. "에 열려요") or ("나무 " .. b.wood .. " · 돌 " .. b.stone .. " · " .. b.cost .. " G · " .. b.effect)),
+                btns = { { built and "완성" or "짓기", function() A.build(id) end, ok } } }
+        end
+    end
+    items[#items + 1] = { p = "도구 · 쓸 때마다 닳아요. 강화는 목공소를 고친 뒤에 할 수 있어요." }
+    A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
+    A.openSheet(title, items, A.shopSheet)
+end
+function A.claim()
+    A.send("Claim", {}, function(r)
+        if not r.ok then return end
+        A.closeSheet(); A.sayResult(r)
+        if r.ending then
+            A.openSheet("별 다섯 캠핑장의 밤", { { p = S.day .. "일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 " .. count(S.builds) .. "곳 · 누적 평점 " .. S.rep .. "." },
+                { btn = "마시멜로 굽기", fn = function() A.closeSheet(); P.start({ "mallow" }, function() A.say("노릇노릇! 이제 자유롭게 이어 가세요") end) end } })
+        end
+    end)
+end
+function A.starSheet()
+    local g = A.goal(); local items = {}
+    if not g then items[1] = { p = "별 다섯 캠핑장이에요. 남은 건설과 영업을 자유롭게 이어 가세요." }
+    else
+        local a, b, c = S.rep >= g.rep, (S.served[g.dish] or 0) >= g.serve, S.best >= g.shift
+        items[1] = { row = "평점 " .. S.rep .. " / " .. g.rep, check = a }
+        items[2] = { row = C.recipes[g.dish].name .. " 서빙 " .. (S.served[g.dish] or 0) .. " / " .. g.serve, check = b }
+        items[3] = { row = "하루 매출 " .. S.best .. " / " .. g.shift .. " G", check = c }
+        items[4] = { btn = "★" .. g.star .. " 받기", fn = A.claim, enabled = a and b and c and not S.open }
+        if S.open then items[5] = { p = "평점은 영업을 마감한 뒤에 올릴 수 있어요." } end
+    end
+    items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
+    A.openSheet("캠핑장 평판 ★" .. S.star, items, A.starSheet)
+end
+function A.settleSheet()
+    local st = S.settle; local items = {}
+    items[1] = { row = "오늘 매출 " .. st.shift .. " G · 손님 " .. st.guests .. "명" }
+    items[2] = { row = "식당 금고 " .. S.coins .. " G · 평점 " .. S.rep }
+    if A.canClaim() then items[#items + 1] = { row = "★" .. (S.star + 1) .. " 조건을 모두 채웠어요!", small = "왼쪽 위 별을 누르면 평점이 올라요", star = true } end
+    items[#items + 1] = { p = "채집 지점은 시간이 지나면 한 번씩 다시 차고, 다음 날 아침에는 모두 차요." }
+    items[#items + 1] = { btn = "다음 날", fn = function() A.send("NextDay", {}, function(r) A.closeSheet(); V.settleShown = nil; A.sayResult(r) end) end }
+    A.openSheet(st.day .. "일차 정산", items); V.settleShown = true
+end
+function A.useSpot(s)
+    if V.panel or V.sheet or V.lock then return end
+    local tl = C.toolOf[s.node or ""]
+    if tl and S.tools[tl] <= 0 then A.toolSheet(tl); return end
+    A.walkTo(s.x, s.y + .07, function()
+        if s.sheet == "cook" then
+            if A.canCook() then A.cookSheet() else A.say(S.open and "손님이 모두 떠나 조리할 수 없어요" or "영업을 시작해야 조리할 수 있어요") end
+            return
+        end
+        if s.sheet == "workshop" then A.shopSheet(); return end
+        if S.nodes[s.node] <= 0 then A.say("다 모았어요 · " .. ceil(C.regen - (S.regen[s.node] or 0)) .. "초 뒤에 다시 자라요"); return end
+        local g = C.gather[s.node]; local duo = A.coop(); local node = s.node
+        P.start(pick(GAMES[s.game]), function(score, hits)
+            A.send("Gather", { node = node, score = score, hits = hits, duo = duo }, function(r)
+                A.sayResult(r)
+                if r.broke then V.later = { t = now + 1.8, say = r.broke } end
+            end)
+            A.home()
+        end, function(score, hits)
+            return { icon = node, text = C.itemName[node] .. " +" .. A.amount(node, score, hits),
+                note = (g.per == "hit" and "맞힌 만큼 받아요 · 최대 3개" or ("85점 이상 " .. (g.n + 1) .. "개 · 보통 " .. g.n .. "개 · 40점 미만 " .. (g.n - 1) .. "개")) .. (duo and " · 동료 몫 +1 포함" or "") }
+        end)
+    end)
+end
+-- finished plates wait on the counter; the player picks which waiting guest gets one by tapping that guest
+function A.serveGuest(g)
+    if V.panel or V.sheet or cat.path or g.coming or V.lock then return end
+    if not A.hasPlate(g.dish) then A.say(C.recipes[g.dish].name .. " 접시가 없어요 · 조리대에서 만들어요"); return end
+    V.lock = true; local id = g.id; local t = C.tables[g.table]
+    A.send("Serve", { guest = id }, function(r)
+        if not r.ok then V.lock = false; A.sayResult(r); return end
+        A.walkTo(C.counter.x, C.counter.y, function()
+            cat.carry = true
+            A.walkTo(t.x + .06, t.y - .02, function()
+                cat.carry = false
+                A.send("Deliver", { guest = id }, function(res) V.lock = false; A.sayResult(res) end)
+                A.home()
+            end)
+        end)
+    end)
+end
+function A.toggleOpen()
+    if V.panel then return end
+    A.send("Open", {}, A.sayResult)
+end
+function A.cycleMode()
+    if V.panel then A.say("미니게임이 끝난 뒤에 바꿀 수 있어요"); return end
+    V.mode = V.mode == "solo" and "bot" or (V.mode == "bot" and "two" or "solo")
+    A.say(V.mode == "solo" and "1인 모드 · 혼자 하는 미니게임이에요" or (V.mode == "bot" and "협동 모드 · 수달 동료가 오른쪽 역할을 맡아요" or "협동 모드 · 왼쪽은 나, 오른쪽은 옆 사람이 눌러요"))
+end
+
+-- between snapshots the running timers are moved on locally so rings and bars do not jump
+function A.tickLocal(dt)
+    if S.open and not S.closing then S.left = max(0, (S.left or 0) - dt) end
+    for _, k in ipairs(C.nodeOrder) do
+        if A.spotOn({ need = C.nodeNeed[k] }) and S.nodes[k] < C.nodeMax[k] then S.regen[k] = min(C.regen, (S.regen[k] or 0) + dt) end
+    end
+    local seen = {}
+    for _, g in ipairs(S.guests) do
+        seen[g.id] = true
+        local v = V.gv[g.id]
+        if not v then v = { x = g.sx or .4, y = g.sy or 1.06, face = 1 }; V.gv[g.id] = v end
+        local t = C.tables[g.table]
+        if g.state == "walk" then A.step(v, t.x, t.y - .085, dt, C.guestSpeed)
+        elseif g.state == "sit" or g.state == "eat" then
+            A.step(v, t.x, t.y - .085, dt, 1.5)
+            if g.state == "sit" and not g.coming then g.wait = max(0, g.wait - dt) end
+        else A.step(v, v.x, 1.1, dt, C.guestSpeed) end
+    end
+    for id in pairs(V.gv) do if not seen[id] then V.gv[id] = nil end end
+    for id, pnd in pairs(V.pending) do
+        if now - pnd.at > 4 then V.pending[id] = nil; if pnd.cb then pnd.cb({ ok = false }) end end
+    end
+    if V.later and now >= V.later.t then A.say(V.later.say); V.later = nil end
+    if S.settle and not V.settleShown and not V.panel and not V.sheet and not cat.path and not V.lock then A.settleSheet() end
+    if not S.settle then V.settleShown = nil end
+end
+
+-- ---- drawing the map ----
+function A.drawMap()
+    G.full("map")
+    local PED = C.peddler
+    if A.peddler() then
+        G.spr("b_market", PED.x * W, PED.y * H, 150); G.spr("p_peddler", PED.x * W + 84, PED.y * H + 30, 100)
+        G.pill(PED.x * W - 36, PED.y * H - 102, 72, 26, "#e8873ae6"); G.text("행상", PED.x * W, PED.y * H - 88, 17, "#ffffff", "center")
+    end
+    for id, pl in pairs(C.plots) do
+        local x, y = pl.x * W, pl.y * H
+        if id == "workshop" then G.spr(S.builds.workshop and "b_workshop" or "b_ruin", x, y - 10, 230)
+        elseif S.builds[id] then G.spr("b_" .. id, x, y - 10, id == "mushlog" and 190 or 220) end
+    end
+    local actors = {}
+    for _, g in ipairs(S.guests) do
+        local v = V.gv[g.id]
+        if v then
+            actors[#actors + 1] = { y = v.y, fn = function()
+                local sit = g.state == "sit" or g.state == "eat"
+                G.spr(g.type .. (sit and "_sit" or ""), v.x * W, v.y * H + (sit and 0 or sin(now * 14) * 3), 92, v.face < 0)
+            end }
+        end
+    end
+    actors[#actors + 1] = { y = cat.y, fn = function()
+        local walking = cat.path ~= nil
+        G.spr(cat.carry and "cat_carry" or ((walking and floor(now * 7) % 2 == 1) and "cat_walk" or "cat"), cat.x * W, cat.y * H + (walking and sin(now * 16) * 3 or 0), 104, cat.face < 0)
+    end }
+    if A.coop() then
+        actors[#actors + 1] = { y = pal.y, fn = function()
+            G.spr("otter", pal.x * W, pal.y * H + (cat.path and sin(now * 16 + 1) * 3 or 0), 96, pal.face < 0)
+            G.pill(pal.x * W - 30, pal.y * H - 74, 60, 24, "#2f6d8fe6"); G.text("동료", pal.x * W, pal.y * H - 61, 16, "#ffffff", "center")
+        end }
+    end
+    for i, t in ipairs(C.tables) do if i <= A.tableCount() then actors[#actors + 1] = { y = t.y, fn = function() G.spr("p_table", t.x * W, t.y * H + 8, 150) end } end end
+    actors[#actors + 1] = { y = .33, fn = function() G.spr("p_counter", W * .5, H * .36, 200) end }
+    table.sort(actors, function(a, b) return a.y < b.y end)
+    for _, a in ipairs(actors) do a.fn() end
+    if cat.path then
+        local dx, dy = cat.path.x - cat.x, cat.path.y - cat.y; local n = min(14, floor(hypot(dx * W, dy * H) / 26))
+        for i = 1, n do G.circ((cat.x + dx * i / n) * W, (cat.y + dy * i / n) * H + 44, 5, "#ffffffcc") end
+    end
+    -- order bubbles above everything that stands on the ground
+    for _, g in ipairs(S.guests) do
+        local v = V.gv[g.id]
+        if v and g.state == "sit" then
+            local bx, by = v.x * W + 52, v.y * H - 62; local f = clamp(g.wait / g.wait0, 0, 1)
+            local c = f > .5 and "#5fae3f" or (f > .25 and "#f2b21c" or "#e0452a")
+            G.circ(bx, by, 37, c); G.circ(bx, by, 30, "#ffffff"); G.dish(g.dish, bx, by, 50)
+            G.pill(bx - 38, by + 40, 76, 14, "#22382c"); G.pill(bx - 35, by + 43, max(8, 70 * f), 8, c)
+            if not g.coming and A.hasPlate(g.dish) then G.ring(bx, by, 45 + 3 * sin(now * 8), "#ffd84a", true); G.text("톡!", bx + 50, by - 30, 20, "#ffd84a", "left", 80) end
+        elseif v and g.state == "eat" then
+            G.text((g.q or 0) >= 90 and "최고예요!" or ((g.q or 0) >= 65 and "냠냠" or "음…"), v.x * W + 40, v.y * H - 58, 22, "#ffffff", "left", 200)
+        end
+    end
+    for _, s in ipairs(C.spots) do
+        if A.spotOn(s) then
+            local x, y = s.x * W, s.y * H; local pulse = 1 + .04 * sin(now * 3 + s.x * 9)
+            local tl = s.node and C.toolOf[s.node] or nil
+            local empty = (s.id == "cook" and not A.canCook()) or (s.node ~= nil and (S.nodes[s.node] <= 0 or (tl ~= nil and S.tools[tl] <= 0)))
+            G.alpha = empty and .45 or 1
+            G.circ(x, y, 36 * pulse, "#ffffff"); G.icon(s.icon, x, y, 60 * pulse); G.alpha = 1
+            if s.node then
+                G.pill(x + 16, y + 16, 30, 24, "#5a3a22"); G.text(tostring(S.nodes[s.node]), x + 31, y + 29, 17, "#fff3d6", "center", 40)
+                if S.nodes[s.node] < C.nodeMax[s.node] then
+                    local f = clamp((S.regen[s.node] or 0) / C.regen, 0, 1)
+                    G.pill(x - 30, y - 50, 60, 10, "#22382c"); G.pill(x - 28, y - 48, max(6, 56 * f), 6, "#7be06a")
+                end
+            end
+            if tl then
+                local n = S.tools[tl]; local bx, by = x - 36, y + 30
+                if n <= 0 then G.pill(x - 52, y + 40, 104, 28, "#22382c"); G.text(C.tools[tl].name .. " 필요", x, y + 55, 17, "#ffd84a", "center", 104)
+                else
+                    local c = n <= 1 and "#e0452a" or (n <= 2 and "#f2b21c" or "#5fae3f"); local sh = n <= 1 and sin(now * 18) * 2 or 0
+                    G.circ(bx + sh, by, 23, c); G.circ(bx + sh, by, 19, "#fff3d6")
+                    local ts = TOOLSPR[tl]; G.spr(ts[1], bx + sh, by, ts[2], false, ts[3])
+                    G.pill(bx - 15, by + 13, 30, 19, c); G.text(tostring(n), bx, by + 23, 15, "#ffffff", "center", 30)
+                end
+            end
+            if s.id == "cook" and #S.plates > 0 then G.pill(x + 16, y - 40, 30, 24, "#e8873a"); G.text(tostring(#S.plates), x + 31, y - 27, 17, "#ffffff", "center", 30) end
+        end
+    end
+    -- HUD
+    G.pill(16, 14, 300, 48, "#fff3d6"); G.stars(40, 38, 30, S.star, 5, 34); G.text(S.rep .. "점", 216, 40, 20, "#5a3a22", "left", 90)
+    if A.canClaim() then
+        local bob = sin(now * 6) * 4
+        G.alpha = .6 + .4 * sin(now * 8); G.ringE(166, 38, 158, 32, "#ffd84a"); G.alpha = 1
+        for i = 0, 4 do local a = now * 2 + i * 1.26; G.circ(166 + 170 * cos(a), 38 + 34 * sin(a), 4, "#ffd84a") end
+        G.pill(20, 82 + bob, 270, 40, "#e8873a"); G.text("★" .. (S.star + 1) .. " 받을 수 있어요 · 눌러요!", 155, 103 + bob, 20, "#ffffff", "center", 270)
+        if V.told ~= S.star then V.told = S.star; A.say("★" .. (S.star + 1) .. " 조건을 모두 채웠어요 · 왼쪽 위 별을 눌러요"); A.tone(784, .15, "triangle") end
+    end
+    -- the engine's menu button sits in the top right corner, so the purse stops short of it
+    G.pill(W - 340, 14, 230, 48, "#22382c"); G.circ(W - 314, 38, 17, "#f2b21c"); G.text(S.coins .. " G", W - 126, 39, 24, "#fff3d6", "right", 170)
+    for i, pl in ipairs(S.plates) do
+        local x, y = W * .5 + (i - 1 - (#S.plates - 1) / 2) * 62, H * .335
+        G.circ(x, y, 29, "#e8873a"); G.circ(x, y, 26, "#ffffff"); G.dish(pl.dish, x, y, 44)
+    end
+    G.pill(336, 14, 270, 44, "#fff3d6")
+    local phase = S.open and (S.closing and "마감 중" or ("영업 " .. floor(S.left / 60) .. ":" .. string.format("%02d", floor(S.left % 60)))) or "준비"
+    G.text(S.day .. "일차 · " .. phase .. (A.coop() and " · 협동" or ""), 471, 33, 20, "#5a3a22", "center", 270)
+    if S.open and not S.closing then G.rect(471 - 110, 48, 220 * clamp(S.left / C.shift, 0, 1), 5, "#e8873a") end
+    local keys = {}
+    for _, k in ipairs(C.items) do if S.inv[k] > 0 or k == "fish" or k == "clam" or k == "herb" or k == "wood" or k == "stone" then keys[#keys + 1] = k end end
+    G.pill(14, H - 58, #keys * 74 + 12, 46, "#fff3d6e6")
+    for i, k in ipairs(keys) do G.icon(k, 44 + (i - 1) * 74, H - 35, 40); G.text(tostring(S.inv[k]), 66 + (i - 1) * 74, H - 33, 20, "#5a3a22", "left", 50) end
+    G.button(616, 16, 140, 40, V.mode == "solo" and "모드 · 1인" or (V.mode == "bot" and "모드 · 가상 동료" or "모드 · 2명"), A.cycleMode, true, V.mode == "solo" and "dark" or "ember", 0, 15)
+    G.button(764, 16, 76, 40, V.sound and "소리 켬" or "소리 끔", function() V.sound = not V.sound end, true, "dark", 0, 15)
+    if not V.sheet then G.button(W - 196, H - 78, 170, 52, S.open and (S.closing and "마감 중" or "영업 중") or "영업 시작", A.toggleOpen, true, "ember", 0, 22) end
+end
+function A.drawSheet()
+    local sh = V.sheet; local w, pad = 680, 18
+    local hs, total = {}, pad * 2 + 44
+    for i, it in ipairs(sh.items) do
+        local h
+        if it.p then h = max(1, ceil(ulen(it.p) * 15.5 / (w - 2 * pad))) * 22 + 6 elseif it.row then h = it.small and 56 or 46 else h = 46 end
+        hs[i] = h; total = total + h + 8
+    end
+    local f = min(1, 660 / total)
+    local hgt = total * f; local x, y = W / 2 - w / 2, H / 2 - hgt / 2
+    G.rect(0, 0, W, H, "#0006")
+    G.rr(x - 5, y - 5, w + 10, hgt + 14, "#5a3a22"); G.rr(x, y, w, hgt, "#fff3d6")
+    G.text(sh.title, x + pad, y + (pad + 20) * f, 24 * max(.8, f), "#3a2718", "left", w - 2 * pad)
+    local cy = y + (pad + 44) * f
+    for i, it in ipairs(sh.items) do
+        local h = hs[i] * f
+        if it.p then G.text(it.p, x + pad, cy + h / 2, 15 * max(.85, f), "#3a2718", "left", w - 2 * pad, h)
+        elseif it.row then
+            G.rr(x + pad, cy, w - 2 * pad, h, "#f6e2b3")
+            local bx = x + w - pad - 10
+            for j = #(it.btns or {}), 1, -1 do
+                local b = it.btns[j]; local bw = max(84, ulen(b[1]) * 13 + 26)
+                bx = bx - bw; G.button(bx, cy + h / 2 - 19 * f, bw, 34 * f, b[1], b[2], b[3], b[4], 1, 16 * max(.85, f)); bx = bx - 8
+            end
+            if it.check then G.shape("check", x + w - pad - 30, cy + h / 2, 28, 28, "#5fae3f") end
+            if it.star then G.shape("star", x + w - pad - 30, cy + h / 2, 30, 30, "#f2b21c") end
+            if it.small then
+                G.text(it.row, x + pad + 12, cy + h * .32, 17 * max(.85, f), "#3a2718", "left", 420); G.text(it.small, x + pad + 12, cy + h * .7, 13 * max(.9, f), "#8a6540", "left", 440)
+            else G.text(it.row, x + pad + 12, cy + h / 2, 17 * max(.85, f), "#3a2718", "left", 520) end
+        else G.button(x + pad, cy, w - 2 * pad, h - 6, it.btn, it.fn, it.enabled, it.ghost and "ghost" or nil, 1, 18 * max(.85, f)) end
+        cy = cy + h + 8 * f
+    end
+end
+
+function A.pointer(kind, x, y, id)
+    if not S or not C then return end
+    if kind == "down" then
+        local layer = V.sheet and 1 or 0
+        for i = #V.buttons, 1, -1 do
+            local b = V.buttons[i]
+            if b.layer == layer and x >= b.x and x <= b.x + b.w and y >= b.y and y <= b.y + b.h then
+                if b.on and b.fn then A.tone(520, .05); b.fn() end
+                return
+            end
+        end
+    end
+    if V.sheet then return end
+    if V.panel then P.pointer(kind, x, y, id); return end
+    if kind ~= "down" then return end
+    if x < 320 and y < (A.canClaim() and 126 or 66) then A.starSheet(); return end
+    for _, g in ipairs(S.guests) do
+        local v = V.gv[g.id]
+        if v and g.state == "sit" and (hypot(x - (v.x * W + 52), y - (v.y * H - 62)) < 50 or hypot(x - v.x * W, y - v.y * H) < 50) then A.serveGuest(g); return end
+    end
+    local best, bd = nil, 60
+    for _, s in ipairs(C.spots) do if A.spotOn(s) then local d = hypot(x - s.x * W, y - s.y * H); if d < bd then bd = d; best = s end end end
+    local PED = C.peddler
+    if A.peddler() and hypot(x - PED.x * W, y - PED.y * H) < 85 and not V.lock then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet); return end
+    if best then A.useSpot(best); return end
+    for id2, pl in pairs(C.plots) do
+        if id2 ~= "workshop" and not S.builds[id2] and hypot(x - pl.x * W, y - pl.y * H) < 90 then A.say("빈 터예요 · 목공소에서 " .. C.blueprints[id2].name .. "을(를) 지을 수 있어요"); return end
+    end
+end
+
+function this.OnPointer(action, edge, position, pid)
+    if action ~= "Touch" or V.off or not this.Root or not this.Root.rectTransform then return end
+    local kind = edge == sg.ButtonState.Press and "down" or (edge == sg.ButtonState.Release and "up" or (edge == sg.ButtonState.Drag and "move" or nil))
+    if not kind then return end
+    local point = this.Root.rectTransform:ScreenToLocalPoint(position)
+    local ok, why = pcall(A.pointer, kind, point.x / G.k + W / 2, H / 2 - point.y / G.k, pid or 0)
+    if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] POINTER_ERROR " .. tostring(why)) end
+end
+
+__CLIENT_CALL__(this, sg.Type.string, sg.Type.string)
+function this.Snapshot(payload, resultPayload)
+    local ok, m = pcall(json.decode, payload)
+    if not ok or type(m) ~= "table" then return end
+    if m.cfg then C = ints(m.cfg) end
+    if m.s then S = ints(m.s) end
+    local ok2, r = pcall(json.decode, resultPayload or "{}")
+    if not ok2 or type(r) ~= "table" then return end
+    local pnd = r.id and V.pending[r.id] or nil
+    if pnd then
+        V.pending[r.id] = nil
+        if pnd.cb then local okCb, why = pcall(pnd.cb, r); if not okCb then this.scriptObject:Log("[FM] REPLY_ERROR " .. tostring(why)) end end
+    elseif r.say and not r.id then A.say(r.say) end
+end
+
+-- ---- self-test (only in a Scene with the marker FM_Demo): a bot plays every step through the same pointer path a
+-- finger uses, then gathers, opens, cooks and serves once. It logs each step's mark. Nothing here runs in a normal game.
+local B = { i = 0, j = 0, wait = 0, stage = "play", at = 0,
+    list = { "spear", "clamRub", "clamTap", "herb", "chop", "pryShake", "pryUp", "water", "pull", "twist", "saw", "chisel", "cutFish", "shakePan", "boilSoup", "cutCarrot",
+        "rollCarrot", "skewer", "grillSkewers", "layer", "pot", "mallow", "coSpear", "coClam", "coHerb", "coChop", "coPry", "coCarrot", "coMush", "coSaw", "coPost",
+        "coTossFish", "coTossClam", "coTossCarrot", "coTossMush", "coGrillFish", "coGrillCarrot", "coGrillSkewer", "coFry", "coLid" } }
+function B.log(s) this.scriptObject:Log("[FM_DEMO] " .. s) end
+function B.up(x, y) if B.held and V.panel then B.held = false; P.pointer("up", x or B.x, y or B.y, 99) end; B.held = false end
+function B.down(x, y) if not V.panel then return end; if B.held then B.up() end; B.held = true; B.x = x; B.y = y; P.pointer("down", x, y, 99) end
+function B.move(x, y) if B.held and V.panel then B.x = x; B.y = y; P.pointer("move", x, y, 99) end end
+function B.tap(x, y) B.down(x, y); B.up(x, y) end
+function B.drag(x1, y1, x2, y2, frames) B.path = { x1 = x1, y1 = y1, x2 = x2, y2 = y2, n = frames or 4, i = 0 } end
+function B.play(p)
+    local d, k, t = p.d, p.k, p.t
+    if now - p.pt < .3 then return end -- the panel ignores presses right after the start screen
+    if B.path then
+        local q = B.path
+        if q.i == 0 then B.down(q.x1, q.y1) end
+        q.i = q.i + 1
+        local u = q.i / q.n
+        B.move(q.x1 + (q.x2 - q.x1) * u, q.y1 + (q.y2 - q.y1) * u)
+        if q.i >= q.n then B.path = nil; B.up() end
+        return
+    end
+    if t < (B.next or 0) then return end
+    local kind = d.kind
+    if kind == "taps" then
+        local o = k.ts[1]
+        if d.mode == "move" then if o and o.x > 200 and o.x < W - 200 then B.tap(o.x, o.yy) end
+        elseif d.mode == "pop" then for _, c in ipairs(k.ts) do if t - c.born > .25 then B.tap(c.x, c.y); break end end
+        elseif d.mode == "ripe" then for _, c in ipairs(k.ts) do local st, g = KIND.taps.leaf(c, t, d); if st == "ripe" and g > .25 then B.tap(c.x, c.y); break end end
+        elseif o and t >= o.born and abs(KIND.taps.ringR(o, t, d) - 36) < 9 then B.tap(o.x, o.y) end
+    elseif kind == "swipe" then
+        if d.judge == "power" then
+            local x, y = W * d.pos[1], H * d.pos[2]
+            if d.dir == "down" then B.drag(x, y - 200, x, y + 200, 3) else B.drag(x, y + 200, x, y - 200, 3) end
+        else local g = d.lines[k.i]; if g then B.drag(g[1] * W, g[2] * H, g[3] * W, g[4] * H, 5) end end
+        B.next = t + .35
+    elseif kind == "tug" then
+        local x, y = W * d.pos[1], H * d.pos[2] - k.prog * 190 - 40
+        if k.st == "loose" and t >= k.lock then
+            if not B.held then B.down(x, y); B.ty = y else B.ty = B.ty - 14; B.move(x, B.ty) end
+        else B.up() end
+    elseif kind == "shake" then
+        if not B.held then B.down(W / 2, H * .55) end
+        B.move(W / 2 + 220 * sin(t * pi / .14), H * .55)
+    elseif kind == "follow" then
+        if not B.held then B.down(W / 2, H * .6) else B.move(B.x + (KIND.follow.hot(p, k, d) - k.x), H * .6) end
+    elseif kind == "rub" then
+        if d.mode == "fill" then
+            local target
+            for i = 1, 3 do if not k.done[i] then target = i; break end end
+            if target then
+                -- a full sprout is judged when the can moves on to the next one (or away from the last)
+                if k.f[target] >= 1 then B.down(target < 3 and k.xs[target + 1] or 60, H * .5); B.next = t + .05
+                elseif not B.held or abs(B.x - k.xs[target]) > 50 then B.down(k.xs[target], H * .5) end
+            end
+        else
+            if not B.held then B.down(k.cells[1].x, k.cells[1].y); B.ph = 1 end
+            B.ph = B.ph + .5
+            local c = k.cells[floor(B.ph - 1) % #k.cells + 1]; B.move(c.x, c.y)
+        end
+    elseif kind == "seq" then
+        local a = k.arr[k.j]
+        if a then local v = ({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } })[a + 1]; B.drag(W / 2, H / 2, W / 2 + v[1] * 120, H / 2 + v[2] * 120, 2); B.next = t + .25 end
+    elseif kind == "juggle" then
+        for _, o in ipairs(k.s) do if not o.off and o.h >= .72 and o.h < .84 then B.tap(W / 2, o.y); break end end
+    elseif kind == "place" then
+        for _, o in ipairs(k.it) do if not o.ok then B.drag(o.x, o.y, o.sx, o.sy + 50, 4); B.next = t + .2; break end end
+    elseif kind == "hover" then
+        if k.v > KIND.hover.target(p, k, d) then if not B.held then B.down(W / 2, H / 2) end else B.up() end
+    elseif kind == "stir" then
+        local o = k.sp[1]
+        if o then
+            if not B.held then B.down(o.x, o.y + 36); B.ph = 0 end
+            B.ph = B.ph + 1; B.move(o.x + 40 * sin(B.ph * 1.3), o.y + 36)
+        else B.up() end
+    elseif kind == "timing" then
+        local h = KIND.timing.h(p, k)
+        if h >= .72 and h < .84 then B.tap(W / 2, H / 2); B.next = t + .3 end
+    elseif kind == "flush" then
+        for _, o in ipairs(k.ts) do if t - o.born > .6 then B.tap(o.x, o.y); break end end
+    elseif kind == "sync" then
+        if k.res == nil and k.me == nil and t >= k.b then B.tap(W * .25, H * .6) end
+    elseif kind == "alt" then
+        if k.turn == "me" and t >= k.ready + .05 and t >= k.jam then
+            if d.dir == "down" then B.drag(W * .25, H * .3, W * .25, H * .3 + 200, 3) else B.drag(W * .4, H * .5, W * .4 - 200, H * .5, 3) end
+            B.next = t + .15
+        end
+    elseif kind == "toss" then
+        if k.round == 0 then
+            if k.fly then if not B.held then B.down(k.pan.me, H * .7) end; B.move(k.fly.lx, H * .7) end
+        elseif not k.fly and t >= k.next then
+            local hx, hy = KIND.toss.home("me")
+            B.drag(hx, hy, hx + (k.pan.pal - hx) / 2.4, hy, 3); B.next = t + .5
+        end
+    elseif kind == "fire" then
+        if KIND.fire.flipper(k) == "me" then
+            if k.h >= .72 and k.h < .84 then B.tap(W / 2, H / 2); B.next = t + .3 end
+        elseif k.f < .66 then B.tap(W / 2, H / 2); B.next = t + .12 end
+    end
+end
+function B.script()
+    return {
+        { function() V.mode = "solo"; A.pointer("down", .875 * W, .64 * H, 97) end, function() return V.panel ~= nil or S.inv.clam > 0 end, "clam spot opens its panel" },
+        { nil, function() return not V.panel and not cat.path and S.inv.clam > 0 end, "clams reach the store" },
+        { function() A.pointer("down", W - 110, H - 50, 97) end, function() return S.open end, "the shift opens" },
+        { nil, function() for _, g in ipairs(S.guests) do if g.state == "sit" then return true end end; return false end, "a guest sits down" },
+        { function() A.pointer("down", .5 * W, .25 * H, 97) end, function() return V.sheet ~= nil end, "the cooking sheet opens" },
+        { function() for _, b in ipairs(V.buttons) do if b.layer == 1 and b.on then A.pointer("down", b.x + 5, b.y + 5, 97); break end end end, function() return V.panel ~= nil or #S.plates > 0 end, "cooking starts" },
+        { nil, function() return not V.panel and #S.plates > 0 and not cat.path end, "a plate waits on the counter" },
+        { function() for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then A.pointer("down", v.x * W + 52, v.y * H - 62, 97); break end end end, function() return S.coins > 0 end, "the guest pays" },
+        { nil, function() return not cat.path and not V.lock end, "the cat is back" },
+        { function() A.pointer("down", .198 * W, .2 * H, 97) end, function() return V.sheet ~= nil end, "the workshop sheet opens" },
+        { nil, function() return now - B.at > 7 end, "the workshop sheet stays up" },
+        { function() A.closeSheet(); A.pointer("down", 100, 40, 97) end, function() return V.sheet ~= nil end, "the star sheet opens" },
+        { nil, function() return now - B.at > 7 end, "the star sheet stays up" },
+        { function() A.closeSheet(); A.cycleMode() end, function() return now - B.at > 6 end, "co-op mode shows the partner" } }
+end
+function B.tick(dt)
+    local p = V.panel
+    if p then
+        if p.phase == "play" then
+            local ok, why = pcall(B.play, p)
+            if not ok then B.log("BOT_ERROR " .. p.steps[p.i] .. " " .. tostring(why)); B.held = false; B.path = nil; P.close(); return end
+            if p.t > 45 then B.log("TIMEOUT " .. p.steps[p.i]); B.held = false; B.path = nil; P.close() end
+        else
+            B.held = false; B.path = nil; B.next = 0; B.ph = 0
+            if p.phase == "result" and B.seen ~= p.pt then B.seen = p.pt; B.log(p.steps[p.i] .. " " .. floor(p.score + .5) .. " (" .. #p.marks .. " marks, " .. string.format("%.1f", p.t) .. " s)") end
+            if now - p.pt > .5 then P.pointer("down", W / 2, H / 2, 98) end
+        end
+        return
+    end
+    B.held = false; B.path = nil
+    if now < B.wait then return end
+    if B.stage == "steps" then
+        B.i = B.i + 1
+        local name = B.list[B.i]
+        if not name then B.stage = "done"; B.log("ALL STEPS PLAYED errors=" .. tostring(V.errors)); return end
+        V.mode = name:sub(1, 2) == "co" and "bot" or "solo"
+        P.start({ name }, function() B.wait = now + .3 end)
+    elseif B.stage == "play" then
+        B.steps = B.steps or B.script()
+        local st = B.steps[B.j]
+        if st and not st[2]() then
+            if now - B.at > 40 then B.log("FAILED: " .. st[3]); B.stage = "done" end
+            return
+        end
+        if st then B.log("ok: " .. st[3]) end
+        B.j = B.j + 1; st = B.steps[B.j]; B.at = now
+        if not st then B.stage = "steps"; B.log("SHIFT PLAYED coins=" .. S.coins .. " rep=" .. S.rep .. " served=" .. tostring(S.served.soup) .. " cells=" .. #G.cells .. " errors=" .. tostring(V.errors)); return end
+        if st[1] then st[1]() end
+    end
+end
+
+function A.setup()
+    V.setup = true
+    G.tex = { this.TexMap, this.TexBg1, this.TexBg2, this.TexBg3, this.TexS1, this.TexS2 }
+    G.template = this.Root and this.Root:GetChild(0) or nil
+    if G.template then G.template:SetActive(false) end
+    -- This Scene's older island HUD and the engine's move controls stay out of the way: the camp is one screen.
+    for _, name in ipairs({ "JoyStickUI", "Btn_Action_Jump", "Btn_Action_Dash", "QuickSlotBarUI", "CR_MainMenu" }) do
+        pcall(function() for _, ref in ipairs(ui:FindAll(name)) do ref:SetActive(false) end end)
+    end
+    pcall(function() local cu = this.serviceApi.characterUIService; if cu then cu.enabled = false end end)
+    pcall(function() V.demo = this.serviceApi.world:Find("FM_Demo", typeof(sg.WorldObject)) ~= nil end)
+    this.scriptObject:Log("[FM] client setup template=" .. tostring(G.template ~= nil) .. " textures=" .. tostring(this.TexMap ~= nil and this.TexS1 ~= nil and this.TexS2 ~= nil))
+end
+-- The Scene marker FM_Mark switches the one-screen game on. Without it this script hides its stage and the island game
+-- underneath (CRGameplayClient) runs as before.
+function A.enabled()
+    if V.off == nil then
+        V.off = this.serviceApi.world:Find("FM_Mark", typeof(sg.WorldObject)) == nil
+        if V.off then this.Root:SetActive(false); this.scriptObject:Log("[FM] off (no FM_Mark)") end
+    end
+    return not V.off
+end
+function A.frame(dt)
+    if not A.enabled() then return end
+    if not V.setup then A.setup() end
+    local okRect, rect = pcall(function() return this.Root.rectTransform.rect end)
+    if okRect and rect and rect.width and rect.width > 0 then G.k = min(rect.width / W, rect.height / H) end
+    -- the self-test presses like a finger: between frames, while last frame's buttons are still registered
+    if V.demo and S and C then B.tick(dt) end
+    G.begin()
+    if not S or not C then
+        if now - V.hello > 1 and this.Server then V.hello = now; this.scriptObject:CallServer(this.Server, "Hello") end
+        G.rect(0, 0, W, H, "#1f3a2b"); G.text("캠핑장을 불러오는 중…", W / 2, H / 2, 28, "#fff3d6", "center")
+        G.finish(); return
+    end
+    if cat.path and A.step(cat, cat.path.x, cat.path.y, dt, .95) then
+        cat.path = nil; local f = cat.after; cat.after = nil
+        if f then f() end
+    end
+    if A.coop() and hypot(pal.x - cat.x, pal.y - cat.y) > .075 then A.step(pal, cat.x - .055 * cat.face, cat.y + .02, dt, .9) end
+    A.tickLocal(dt)
+    if V.panel then P.tick(dt) end
+    if V.panel then P.draw() else A.drawMap() end
+    if V.sheet and not V.panel then A.drawSheet() end
+    local toast = V.toast
+    if toast and now < toast.untilAt and not (V.panel and V.panel.phase ~= "play") then
+        local w = ulen(toast.t) * 19 + 50
+        G.pill(W / 2 - w / 2, H - 128, w, 44, "#22382cee"); G.text(toast.t, W / 2, H - 105, 22, "#fff3d6", "center", w)
+    end
+    G.finish()
+end
+
+function this.OnStart()
+    json = require("cjson"); input = this.serviceApi.inputService; ui = this.serviceApi.uiService
+    input.OnActionPosition:AddListener(this.OnPointer)
+    this.scriptObject:Log("[FM] client start root=" .. tostring(this.Root ~= nil) .. " server=" .. tostring(this.Server ~= nil))
+end
+
+---@param deltaTime number
+function this.OnUpdate(deltaTime)
+    local dt = min(.05, deltaTime or 0); now = now + dt
+    if not this.Root or not ui then return end
+    local ok, why = pcall(A.frame, dt)
+    if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] FRAME_ERROR " .. tostring(why)) end
+end
+
+function this.OnDestroy()
+    if input then input.OnActionPosition:RemoveListener(this.OnPointer) end
+end

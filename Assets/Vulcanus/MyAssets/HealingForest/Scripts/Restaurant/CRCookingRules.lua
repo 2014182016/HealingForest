@@ -212,6 +212,23 @@ function this.Create()
     -- 20-minute run (user request 2026-11-11): the ending now plays when the last star is claimed (session ClaimStar);
     -- endingDay 0 never matches a day, so no festival day is announced.
     api.Config.endingDay=0
+    -- Fixed map (user decision 2026-11-11): the whole camp is one painted screen (Tests/FixedMap/fm_map.jpg on a ground
+    -- plane of width x depth metres) under a fixed camera. When the Scene has the marker CR_FixedMap, the server places
+    -- every station from this table instead of its island anchor: {u, v} = picture coordinates, 0..1 from the top-left.
+    -- Stations of the old island that are not listed here do not exist on the fixed map. hall = {u, v, size x, size z}
+    -- of the chair grid, entry = where guests walk in, spawns = the spots wild nodes move between. [hypothesis] layout.
+    api.Config.fixedMap={width=20,depth=13.73,
+        stations={Fish1={.86,.2},Fish2={.88,.42},Fish3={.9,.6},Clam1={.84,.3},Clam2={.86,.52},Clam3={.885,.72},
+            Herb1={.255,.34},Herb2={.3,.3},Herb3={.25,.63},
+            Depot={.335,.26},Prep={.45,.4},Grill={.55,.4},Plate={.5,.44},Soup={.637,.32},Kettle={.7,.3},Board={.41,.2},Fire={.637,.27},Table={.3,.675},
+            Workshop={.198,.24},Market={.72,.14},SiteMushroomLog={.183,.5},SiteGarden={.196,.83},SiteCampfire={.497,.855},SiteTent={.773,.86},
+            Carrot1={.165,.8},Carrot2={.2,.87},Carrot3={.235,.8},Mushroom1={.155,.48},Mushroom2={.185,.55},Mushroom3={.215,.48},
+            Twig1={.36,.52},Twig2={.63,.53},Twig3={.45,.76},Pebble1={.7,.46},Pebble2={.33,.6},
+            HallWood1={.42,.5},HallWood2={.56,.5},HallWood3={.5,.53},HallStone1={.6,.56},HallStone2={.4,.57},
+            Tree1={.09,.3},Tree2={.08,.62},Tree3={.3,.08},Rock1={.74,.09},Rock2={.82,.7}},
+        hall={.5,.602,10,4},entry={.36,1.02},
+        spawns={Fish={{.86,.2},{.88,.42},{.9,.6},{.87,.32}},Clam={{.84,.3},{.86,.52},{.885,.72},{.87,.62}},
+            Herb={{.255,.34},{.3,.3},{.25,.63},{.62,.6}},Carrot={{.165,.8},{.2,.87},{.235,.8}},Mushroom={{.155,.48},{.185,.55},{.215,.48}}}}
     function api.Mood(props,builds)
         local n=0
         for _,g in pairs(api.Config.gifts) do if (props or {})[g.id] then n=n+(g.mood or 0) end end

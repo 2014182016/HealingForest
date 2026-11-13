@@ -212,6 +212,30 @@ local function initialize(player,restaurant,record,wallet)
     d.Spawns=spawned and spots or {}
     local matOk,matErr=pcall(readMaterials,d.CRCookingRules,stations)
     if not matOk then this.scriptObject:Log("[CRCAMP] MATERIALS_READ_FAILED "..tostring(matErr)) end
+    -- Fixed map (user decision 2026-11-11): with the Scene marker CR_FixedMap every station takes its place from
+    -- CRCookingRules.Config.fixedMap (picture coordinates on the painted ground) instead of its island anchor; island
+    -- stations the table does not list are dropped. The chair grid, the guest entry and the spawn spots come from the
+    -- same table, and nothing can be moved in the edit view. Without the marker the island layout is used as before.
+    local fm=config.fixedMap;local fmWorld=this.serviceApi.world
+    local mark=fm and fmWorld and fmWorld:Find("CR_FixedMap",typeof(sg.WorldObject)) or nil
+    if mark then
+        local o=mark.position
+        local function at(uv) return {x=o.x+(uv[1]-.5)*fm.width,y=o.y,z=o.z+(.5-uv[2])*fm.depth} end
+        local fixed,kept={},0
+        for key,uv in pairs(fm.stations) do if stations[key] then local p=at(uv);p.range=3.8;fixed[key]=p;kept=kept+1 end end
+        for key in pairs(stations) do stations[key]=nil end
+        for key,p in pairs(fixed) do stations[key]=p end
+        for _,key in ipairs(keys) do if not stations[key] and not optional[key] then return false,"FIXED_MAP_MISSING:"..key end end
+        local h=at(fm.hall)
+        local grid=d.CRCookingRules.Grid({x=h.x,y=h.y,z=h.z,sx=fm.hall[3],sz=fm.hall[4]})
+        campLayout={fixed={x=o.x,y=o.y,z=o.z,width=fm.width,depth=fm.depth},grid=grid,movable={},entry=at(fm.entry)}
+        if grid then campLayout.blocked=d.CRCookingRules.BlockedCells(grid,{},{}) end
+        d.Layout=campLayout
+        local spots={}
+        for kind,list in pairs(fm.spawns) do spots[kind]={};for i,uv in ipairs(list) do spots[kind][i]=at(uv) end end
+        d.Spawns=spots
+        this.scriptObject:Log(string.format("[CRCAMP] FIXED_MAP stations=%d grid=%s",kept,grid and (grid.cols.."x"..grid.rows) or "none"))
+    end
     session=this.CRCampingSessionFactory:GetLua().Create(d)
     local ok,why=session.Initialize(owner,"camp:"..owner..":"..tostring(math.floor(elapsed*1000)),stations,restaurant.dayIndex)
     if ok and record then ok,why=session.Restore(record,owner) end

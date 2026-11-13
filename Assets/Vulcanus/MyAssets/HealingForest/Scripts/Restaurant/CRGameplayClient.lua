@@ -372,6 +372,8 @@ local function nearest()
     local p=this.serviceApi.playerService.localPlayer
     if not state or not p or not p.character then return nil,math.huge end
     local at=p.character.position;local best,dist=nil,math.huge
+    -- Fixed map (2026-11-11): the tapped pin is the target, whatever else stands closer.
+    if fx.goalKey and state.stations[fx.goalKey] then local s=state.stations[fx.goalKey];return fx.goalKey,math.sqrt((at.x-s.x)^2+(at.z-s.z)^2) end
     for key,s in pairs(state.stations) do
         -- An emptied node is no longer a target; the next nearest station is offered instead.
         -- The bonfire is furniture only: it can be moved in the edit view but is never an interaction target.
@@ -380,8 +382,14 @@ local function nearest()
     end
     return best,dist
 end
+-- Fixed-map camp (2026-11-13): a Scene with the marker FM_Mark runs the one-screen game (FMClient.lua) on top of this
+-- one; this script then draws nothing, reads no input and sends nothing. Without the marker nothing changes.
+function fx.fmOn()
+    if fx.fm==nil then fx.fm=this.serviceApi.world:Find("FM_Mark",typeof(sg.WorldObject))~=nil end
+    return fx.fm
+end
 local function send(action,target,extra)
-    if not state or not this.Server then return end
+    if not state or not this.Server or fx.fmOn() then return end
     local gesture=action=="Pointer" or action=="FarmPointer"
     if not gesture and action~="Cancel" and elapsed<pendingUntil then return end
     -- Repeated taps on the same target are ignored until that command's reply (or 1.5 s).
@@ -609,7 +617,7 @@ function this.DiscardWork()
     if w then grillDrag={};discardReturn=modal;modal="Discard";dirty=true end
 end
 function this.OnInput(action,edge)
-    if edge~=sg.ButtonState.Press then return end
+    if edge~=sg.ButtonState.Press or fx.fmOn() then return end
     -- A timed cue can be skipped by a tap after skipAfter seconds (18 5절); the closing rest view is not timed.
     if cueShot and action=="Interaction" and cueUntil<math.huge and elapsed>=cueStart+cueConfig.skipAfter then updateSceneCue(true);return end
     if modal=="Placement" and place.keys and place.keys[action] then place.keyInput(place.keys[action]);return end
@@ -641,11 +649,13 @@ local function flickPointer(p,w,kind,point,pid)
 end
 local gestureSamples=0
 function this.OnPointer(action,edge,position,pid)
-    if action~="Touch" or elapsed<transitionUntil or not this.Panel or not this.Panel.rectTransform then return end
+    if action~="Touch" or elapsed<transitionUntil or not this.Panel or not this.Panel.rectTransform or fx.fmOn() then return end
     local kind=edge==sg.ButtonState.Press and "Press" or (edge==sg.ButtonState.Release and "Release" or (edge==sg.ButtonState.Drag and "Drag" or nil))
     if not kind then return end
     local p=player();local w=p and p.workId and state.items[p.workId]
     if p and closedTask and p.taskId==closedTask then return end
+    -- Fixed map: a tap on a field pin sends the character there (fx.fixedTap); panels keep their own input below.
+    if fx.fixedTap and fx.fixedTap(kind,position) then return end
     local point=this.Panel.rectTransform:ScreenToLocalPoint(position)
     local area=workArea
     local width=area.width
@@ -1713,6 +1723,8 @@ end
 -- the camera Linecast occlusion test. Not a local: the main chunk is at Lua's 200-local limit.
 place.pinRadius=10
 function place.pinVisible(st)
+    -- Fixed map: the whole camp is one screen, so every pin shows.
+    if fx.fixedOn and fx.fixedOn() then return true end
     local p=this.serviceApi.playerService.localPlayer;local c=p and p.character
     if not c then return false end
     local at=c.position
@@ -1728,11 +1740,52 @@ function place.pinsDraw(open)
         if st.gone or ((st.kind=="Tree" or st.kind=="Rock") and (st.remaining or 0)<=0) or (st.kind=="Site" and fx.buildOf(st.gives).stage=="Built") then want=false end
         if want and not place.pinVisible(st) then want=false end
         local pin=(want or place.pins[key]) and place.pin(key) or nil
+        if pin then pin.shown=want end
         if pin then
             -- The pin atlas is 4x4 (art() maps the 4x2 food atlas), so the cell comes from place.cardIcon.
             art(pin.name,want and 1 or nil)
             if want then place.cardIcon(arts[pin.name],pin.index,1);project(pin.name,st.x,st.y+(place.pinHeight or 1.5),st.z) end
         end
+    end
+end
+-- Fixed map (2026-11-11, user decision "배경 맵을 고정으로 두고 아이콘 상호작용"): when the server reports a fixed layout
+-- (state.layout.fixed, Scene marker CR_FixedMap) the camp is one painted screen under the fixed camera CR_FixedCamera.
+-- No joystick walking is needed: a tap on a field pin sends the Character there with Character:MoveTo (docs-confirmed,
+-- owning Client) and the usual Use runs on arrival, so the server's reach check and every rule stay as they are.
+function fx.fixedOn() return state~=nil and state.layout~=nil and state.layout.fixed~=nil end
+function fx.fixedTap(kind,screen)
+    if kind~="Press" or not fx.fixedOn() or panelOpen or modal or place.menuUp or not this.Camera then return false end
+    local p=this.serviceApi.playerService.localPlayer;local c=p and p.character;if not c then return false end
+    local best,dist=nil,this.Camera.pixelHeight*.07
+    for key,pin in pairs(place.pins) do
+        local st=pin and pin.shown and state.stations[key]
+        if st then
+            local at=this.Camera:WorldToScreenPoint(sg.Vector3.New(st.x,st.y+(place.pinHeight or 1.5),st.z))
+            local v=math.sqrt((at.x-screen.x)^2+(at.y-screen.y)^2);if v<dist then best,dist=key,v end
+        end
+    end
+    if not best then return false end
+    local st=state.stations[best]
+    fx.goal=best;fx.goalAt=elapsed
+    -- Stops a little in front (screen-south) of the target so the Character does not stand on the painted object.
+    c:MoveTo(sg.Vector3.New(st.x,st.y,st.z-1.1),.35)
+    return true
+end
+function fx.fixedTick()
+    if not fx.fixedOn() then return end
+    if not fx.fixedCamera then
+        fx.fixedCamera=true
+        local fixed=this.serviceApi.cameraService:FindCameraController("CR_FixedCamera")
+        if fixed then fixed.priority=1000 end
+        this.scriptObject:Log("[CR_FIXED] camera="..tostring(fixed~=nil))
+    end
+    if not fx.goal then return end
+    local p=this.serviceApi.playerService.localPlayer;local c=p and p.character;local st=state.stations[fx.goal]
+    if not c or not st then fx.goal=nil;return end
+    local at=c.position;local near=(at.x-st.x)^2+(at.z-st.z)^2<=2.2*2.2
+    if near or (elapsed-fx.goalAt>.4 and not c:IsMoveToActive()) or elapsed-fx.goalAt>6 then
+        local key=fx.goal;fx.goal=nil
+        fx.goalKey=key;this.UseNearest();fx.goalKey=nil
     end
 end
 -- Outline on the nearest target (user request 2026-11-08: flat outline by screen pixels): a station's props use
@@ -3753,7 +3806,9 @@ local function updatePot()
     end
 end
 function this.OnUpdate(dt)
+    if fx.fmOn() then return end
     elapsed=elapsed+dt;poll=poll+dt
+    fx.fixedTick()
     if closedTask then local p=player();if elapsed>closedUntil or not p or p.taskId~=closedTask then closedTask=nil;dirty=true end end
     if modal=="Opening" and elapsed>openingUntil then modal=nil;openingCommand=nil;dirty=true end
     if modal=="Placement" and elapsed<(place.settle or 0) then dirty=true end
