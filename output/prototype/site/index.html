@@ -37,6 +37,7 @@ button:disabled{background:#b9b09a;border-bottom-color:#958c78;cursor:default}
 button.ghost{background:var(--bark-soft);border-bottom-color:var(--bark)}
 button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
 #open{position:absolute;right:2%;bottom:3%;font-size:clamp(14px,2.6vw,22px);padding:10px 18px;background:var(--ember);border-bottom-color:#b55f1e}
+#open:disabled{background:#b9b09a;border-bottom-color:#958c78}
 #close{position:absolute;left:1.5%;top:2.5%}
 #log{width:min(100%,1280px);font-size:13px;min-height:1.4em}
 /* cheat drawer: test tools only, docked to the right edge of the window so it works at any stage size */
@@ -146,18 +147,22 @@ const HOME={x:.44,y:.31};
 const NODE_MAX={fish:3,clam:2,herb:3,wood:3,stone:2,carrot:2,mush:2};
 // a gathering spot gets one use back every REGEN seconds (and all of them the next morning)
 const REGEN=40;
+// Each spot can be used only so many times a day: its full stock plus the two uses a normal day's regrowth used to give.
+// Waiting before opening therefore no longer gives endless ingredients. The stock and its regrowth carry over the night.
+const DAY_USES={};for(const k in NODE_MAX)DAY_USES[k]=NODE_MAX[k]+2;
+const usesLeft=k=>DAY_USES[k]-(S.used[k]||0);
 const nodeOn=k=>(k!=='carrot'||S.builds.garden)&&(k!=='mush'||S.builds.mushlog);
-function nextDay(){S.day++;S.shift=0;S.guestsToday=0;for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k];say(S.day+'일차 아침이에요'+(peddler()?' · 행상이 왔어요':''))}
+function nextDay(){S.day++;S.shift=0;S.guestsToday=0;S.used={};S.riceToday=0;say(S.day+'일차 아침이에요'+(peddler()?' · 행상이 왔어요':''))}
 function tickNodes(dt){for(const k in NODE_MAX){if(!nodeOn(k)||S.nodes[k]>=NODE_MAX[k]){S.regen[k]=0;continue}
     S.regen[k]=(S.regen[k]||0)+dt;if(S.regen[k]>=REGEN){S.regen[k]=0;S.nodes[k]++}}}
 // tools that must be bought before their spot can be used; every use wears one notch and a worn-out tool is gone until bought again
 const TOOLS={spear:{name:'작살',p:'이',spr:'spear',sh:40,rot:40,node:'fish',cost:20},axe:{name:'도끼',p:'가',spr:'axe',sh:30,rot:20,node:'wood',cost:25},pick:{name:'곡괭이',p:'가',spr:'p_pickaxe',sh:36,rot:0,node:'stone',cost:25}},
-  TOOL_OF={fish:'spear',wood:'axe',stone:'pick'},UPCOST=40,RICE=8,PED={x:.735,y:.3};
+  TOOL_OF={fish:'spear',wood:'axe',stone:'pick'},UPCOST=40,RICE=8,RICE_MAX=6,PED={x:.735,y:.3};
 const toolMax=t=>S.tier[t]?5:3,peddler=()=>CH.peddler||S.day%2===0;
 let reopen=null;
 function buyTool(t){if(S.tools[t]>=toolMax(t)||S.coins<TOOLS[t].cost)return false;S.coins-=TOOLS[t].cost;S.had[t]=1;S.tools[t]=toolMax(t);say(TOOLS[t].name+' 구매 · '+toolMax(t)+'번 쓸 수 있어요');return true}
 function upTool(t){if(S.tier[t]||!S.builds.workshop||S.coins<UPCOST)return false;S.coins-=UPCOST;S.tier[t]=1;if(S.tools[t]>0)S.tools[t]+=2;say('튼튼한 '+TOOLS[t].name+' · 5번 쓰고 수확 +1');return true}
-function buyRice(){if(!peddler()||S.coins<RICE)return false;S.coins-=RICE;S.inv.rice++;return true}
+function buyRice(){if(!peddler()||S.coins<RICE||S.riceToday>=RICE_MAX)return false;S.coins-=RICE;S.inv.rice++;S.riceToday++;return true}
 function wear(node){const t=TOOL_OF[node];if(!t)return;S.tools[t]--;if(S.tools[t]<=0)setTimeout(()=>say(TOOLS[t].name+TOOLS[t].p+' 부서졌어요 · 새로 사야 해요'),1800)}
 function toolRows(){let h='';for(const t in TOOLS){const o=TOOLS[t],n=S.tools[t],mx=toolMax(t);
     h+=`<div class="row"><div class="grow">${S.tier[t]?'튼튼한 ':''}${o.name} · ${ITEM[o.node]} 채집<small>${n>0?'남은 횟수 '+n+' / '+mx:'없어요 · 사면 '+mx+'번 쓸 수 있어요'}${S.tier[t]?' · 수확 +1':''}</small></div>`+
@@ -165,9 +170,9 @@ function toolRows(){let h='';for(const t in TOOLS){const o=TOOLS[t],n=S.tools[t]
       (S.tier[t]?'':`<button class="ghost" data-up="${t}" ${S.builds.workshop&&S.coins>=UPCOST?'':'disabled'}>강화 ${UPCOST} G</button>`)+'</div>'}
   return h}
 function toolSheet(t){reopen=()=>toolSheet(t);openSheet(`<h2>${S.tools[t]>0?TOOLS[t].name+' 준비 완료':TOOLS[t].name+TOOLS[t].p+' 없어요'}</h2><p>${ITEM[TOOLS[t].node]} 채집에는 ${TOOLS[t].name}${TOOLS[t].p} 필요해요. 쓸 때마다 한 칸씩 닳고, 다 닳으면 부서져요. 강화는 목공소를 고친 뒤에 할 수 있어요. 가진 돈 ${S.coins} G</p>`+toolRows()+'<button class="ghost" data-x="1">닫기</button>')}
-function peddlerSheet(){reopen=peddlerSheet;openSheet(`<h2>행상</h2><p>이틀에 한 번 들러요. 가진 돈 ${S.coins} G</p><div class="row"><div class="grow">쌀 한 자루 · ${RICE} G<small>가진 쌀 ${S.inv.rice} · 버섯 솥밥에 들어가요</small></div><button data-rice="1" ${S.coins>=RICE?'':'disabled'}>사기</button></div><button class="ghost" data-x="1">닫기</button>`)}
+function peddlerSheet(){reopen=peddlerSheet;openSheet(`<h2>행상</h2><p>이틀에 한 번 들르고, 올 때마다 쌀을 ${RICE_MAX}자루까지만 팔아요. 가진 돈 ${S.coins} G</p><div class="row"><div class="grow">쌀 한 자루 · ${RICE} G<small>가진 쌀 ${S.inv.rice} · 오늘 남은 수량 ${RICE_MAX-S.riceToday} · 버섯 솥밥에 들어가요</small></div><button data-rice="1" ${S.coins>=RICE&&S.riceToday<RICE_MAX?'':'disabled'}>${S.riceToday<RICE_MAX?'사기':'다 팔렸어요'}</button></div><button class="ghost" data-x="1">닫기</button>`)}
 function fresh(){return{tables:[{x:TABLE_START[0].x,y:TABLE_START[0].y}],dirty:{},did:{},tut:0,day:1,coins:0,open:false,star:1,rep:0,served:{},best:0,shift:0,guestsToday:0,ended:false,
-  inv:{fish:0,clam:0,herb:0,carrot:0,mush:0,rice:0,wood:0,stone:0},regen:{},builds:{},tools:{spear:0,axe:0,pick:0},tier:{},had:{},nodes:Object.assign({},NODE_MAX),plates:[]}}
+  inv:{fish:0,clam:0,herb:0,carrot:0,mush:0,rice:0,wood:0,stone:0},regen:{},used:{},gdone:{},riceToday:0,builds:{},tools:{spear:0,axe:0,pick:0},tier:{},had:{},nodes:Object.assign({},NODE_MAX),plates:[]}}
 let S=fresh();
 const cat={x:HOME.x,y:HOME.y,path:null,then:null,face:1,carry:false},pal={x:HOME.x+.06,y:HOME.y+.02,face:1};
 let guests=[],panel=null,toast=null,lastSpawn=0,now=0,busyUntil=0;
@@ -249,7 +254,7 @@ const pick=o=>coop()?o.co:o.steps;
 
 // ---- panel engine: intro -> play -> result for each step; every judged action is a mark from 0 to 100 ----
 const GR=q=>q>=90?['완벽!','#ffd84a']:q>=65?['좋아요','#9be87f']:q>=35?['아쉬워요','#ffb347']:['앗!','#ff8a78'];
-function startPanel(steps,done,reward){panel={steps,i:0,scores:[],hits:0,done,reward,t:0,shake:0,freeze:0,red:-9,px:W/2,py:H/2};btnClose.hidden=false;btnOpen.hidden=true;nextStep()}
+function startPanel(steps,done,reward){panel={steps,i:0,scores:[],hits:0,done,reward,t:0,shake:0,freeze:0,red:-9,px:W/2,py:H/2};btnClose.hidden=S.tut<TUT.length;btnOpen.hidden=true;nextStep()} // a guide panel cannot be quit
 // Every step gets harder as the camp's star rating rises: L runs from 0 at star 1 to 1 at star 5.
 // The step table keeps the star-1 numbers; tune() returns a copy with the numbers for the current rating.
 function tune(base){const L=((CH.level||S.star)-1)/4,d=Object.assign({},base),m=(k,f)=>{if(d[k]!=null)d[k]=d[k]*f};d.L=L;
@@ -270,7 +275,7 @@ function nextStep(){const p=panel,d=tune(STEPS[p.steps[p.i]]);Object.assign(p,{d
 function endStep(p){if(p.phase!=='play')return;const own=p.marks.filter(a=>MODE!=='bot'||a.who!=='pal'),m=own.length?own:[{q:50}];p.score=avg(m.map(a=>a.q));p.scores.push(p.score);p.phase='result';p.pt=now;
   tone(p.score>=65?784:300,.25,'triangle');if(p.score>=90)setTimeout(()=>tone(1046,.3,'triangle'),120)}
 function advance(){const p=panel;p.i++;if(p.i>=p.steps.length){panel=null;btnClose.hidden=true;btnOpen.hidden=false;p.done(avg(p.scores),p.hits)}else nextStep()}
-function closePanel(){panel=null;btnClose.hidden=true;btnOpen.hidden=false;say('그만뒀어요')}
+function closePanel(){const free=panel.free;panel=null;btnClose.hidden=true;btnOpen.hidden=false;say(free?'그만뒀어요':'그만뒀어요 · 쓴 기회와 재료는 돌아오지 않아요')}
 function pop(p,x,y,txt,c,big){p.pops.push({t:p.t,x:clamp(x,150,W-150),y:clamp(y,150,H-90),txt,c:c||'#fff',big})}
 function burst(p,x,y,c,n,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(120,sp||420);p.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,t:p.t,c,r:rnd(4,9)})}}
 function mark(p,q,x,y,who,label){q=clamp(q,0,100);p.marks.push({q,who:who||'me'});const g=GR(q);p.combo=q>=65?p.combo+1:0;
@@ -687,15 +692,19 @@ function tickPanel(dt){const p=panel;p.shake*=Math.pow(.002,dt);
 
 // ---- actions ----
 function walkTo(x,y,then){cat.path={x,y};cat.then=then||null}
-function useSpot(s){if(panel||!sheet.hidden)return;const tl=TOOL_OF[s.node];if(tl&&S.tools[tl]<=0)return toolSheet(tl);
+function useSpot(s){if(panel||!sheet.hidden||!guideOk(s.sheet||'gather',s.node))return;const tl=TOOL_OF[s.node];if(tl&&S.tools[tl]<=0)return toolSheet(tl);
   walkTo(s.x,s.y+.07,()=>{
     if(s.sheet==='cook')return canCook()?cookSheet():say(S.open?'손님이 모두 떠나 조리할 수 없어요':'영업을 시작해야 조리할 수 있어요');if(s.sheet==='workshop')return shopSheet();
+    if(usesLeft(s.node)<=0)return say('오늘은 여기서 더 모을 수 없어요 · 내일 다시 와요');
     if(S.nodes[s.node]<=0)return say('다 모았어요 · '+Math.ceil(REGEN-(S.regen[s.node]||0))+'초 뒤에 다시 자라요');
-    const g=GAMES[s.game],duo=coop(),amt=(score,hits)=>(g.per==='hit'?Math.max(1,Math.min(3,hits)):g.n+(score>=85?1:score<40?-1:0))+(duo?1:0)+(tl&&S.tier[tl]?1:0);
-    startPanel(pick(g),(score,hits)=>{const n=amt(score,hits);S.nodes[s.node]--;wear(s.node);S.inv[g.give]+=n;S.did[g.give]=1;say(ITEM[g.give]+' +'+n+' · 솜씨 '+Math.round(score)+(score>=85?' · 풍작!':'')+(duo?' · 동료 몫 +1':''));walkTo(HOME.x,HOME.y)},
+    const g=GAMES[s.game],duo=coop(),inGuide=S.tut<TUT.length,amt=(score,hits)=>Math.max(inGuide?GUIDE_MIN[g.give]||1:0,(g.per==='hit'?Math.max(1,Math.min(3,hits)):g.n+(score>=85?1:score<40?-1:0))+(duo?1:0)+(tl&&S.tier[tl]?1:0));
+    S.nodes[s.node]--;S.used[s.node]=(S.used[s.node]||0)+1;wear(s.node);if(inGuide)S.gdone[s.node]=1; // the try is spent when the panel opens, not when it ends
+    startPanel(pick(g),(score,hits)=>{const n=amt(score,hits);S.inv[g.give]+=n;S.did[g.give]=1;say(ITEM[g.give]+' +'+n+' · 솜씨 '+Math.round(score)+(score>=85?' · 풍작!':'')+(duo?' · 동료 몫 +1':''));walkTo(HOME.x,HOME.y)},
       (score,hits)=>({icon:g.give,text:ITEM[g.give]+' +'+amt(score,hits),note:(g.per==='hit'?'맞힌 만큼 받아요 · 최대 3개':'85점 이상 '+(g.n+1)+'개 · 보통 '+g.n+'개 · 40점 미만 '+(g.n-1)+'개')+(duo?' · 동료 몫 +1 포함':'')}))})}
 const can=r=>Object.keys(RECIPES[r].needs).every(k=>S.inv[k]>=RECIPES[r].needs[k]);
-function openSheet(html){sheet.innerHTML=html;sheet.hidden=false;btnOpen.hidden=true}
+function openSheet(html){sheet.innerHTML=html;sheet.hidden=false;btnOpen.hidden=true;
+  // buttons the guide's current step does not allow are switched off
+  for(const b of sheet.querySelectorAll('button')){const n=sheetNeed(b.dataset);if(n&&!guidePass(n[0],n[1]))b.disabled=true}}
 function closeSheet(){sheet.hidden=true;btnOpen.hidden=false}
 function cookSheet(){let h='<h2>조리대 · 무엇을 만들까요?</h2>';
   for(const id in RECIPES){const r=RECIPES[id];if(r.star>S.star)continue;const need=Object.keys(r.needs).map(k=>ITEM[k]+' '+S.inv[k]+'/'+r.needs[k]).join(' · ');
@@ -704,11 +713,11 @@ function cookSheet(){let h='<h2>조리대 · 무엇을 만들까요?</h2>';
   openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
 function cook(id){const r=RECIPES[id];for(const k in r.needs)S.inv[k]-=r.needs[k];closeSheet();
   const duo=coop();startPanel(pick(r),score=>{S.did.cook=1;S.plates.push({dish:id,q:score});if(duo)S.plates.push({dish:id,q:score});say(r.name+' 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요');walkTo(HOME.x,HOME.y)},
-    score=>({icon:r.icon,text:'품질 '+Math.round(score)+(duo?' · 2접시':''),note:'팁 '+(score>=90?'+25%':score>=80?'+15%':score>=60?'+5%':'없음')+' · 평점 +'+repOf(score)+' (90점 이상이면 팁 +25%)'}))}
+    score=>({icon:r.icon,text:'품질 '+Math.round(score)+(duo?' · 2접시':''),note:'팁 '+(score>=90?'+25%':score>=80?'+15%':score>=60?'+5%':'없음')+' · 평점 '+sgn(repOf(score))+' (55점 아래면 평점이 깎여요)'}))}
 function shopSheet(){let h;
   if(!S.builds.workshop){const ok=S.inv.wood>=3&&S.inv.stone>=2;
     h=`<h2>무너진 목공소</h2><p>나무 3개와 돌 2개로 고치면 캠핑장 시설을 지을 수 있어요. (가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone})</p><button data-fix="1" ${ok?'':'disabled'}>고치기</button>`}
-  else{h=`<h2>목공소 · 설계도</h2><p>가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone} · ${S.coins} G · 솜씨 85 이상이면 10 G를 돌려받아요</p>`;
+  else{h=`<h2>목공소 · 설계도</h2><p>가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone} · ${S.coins} G · 짓기 시작하면 재료와 돈이 나가고, 솜씨 85 이상이면 10 G를 돌려받아요</p>`;
     for(const id in BLUEPRINTS){const b=BLUEPRINTS[id],built=S.builds[id],lock=b.star>S.star,ok=!built&&!lock&&S.inv.wood>=b.wood&&S.inv.stone>=b.stone&&S.coins>=b.cost;
       h+=`<div class="row"><div class="grow">${b.name}<small>${built?'지었어요':lock?'★'+b.star+'에 열려요':'나무 '+b.wood+' · 돌 '+b.stone+' · '+b.cost+' G · '+b.effect}</small></div><button data-build="${id}" ${ok?'':'disabled'}>${built?'완성':'짓기'}</button></div>`}}
   if(S.builds.workshop){const n=S.tables.length,cap=tableCap(),cost=TABLE_COST[n];
@@ -716,8 +725,8 @@ function shopSheet(){let h;
       `<button data-table="1" ${!S.open&&n<cap&&S.coins>=cost?'':'disabled'}>사기${n<cap?' '+cost+' G':''}</button><button class="ghost" data-move="1" ${S.open?'disabled':''}>옮기기</button></div>`}
   reopen=shopSheet;h+='<p>도구 · 쓸 때마다 닳아요. 강화는 목공소를 고친 뒤에 할 수 있어요.</p>'+toolRows();
   openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
-function build(id){const b=BLUEPRINTS[id];closeSheet();
-  startPanel(pick(BUILD),score=>{const back=score>=85?10:0;S.inv.wood-=b.wood;S.inv.stone-=b.stone;S.coins-=b.cost-back;S.builds[id]=true;
+function build(id){const b=BLUEPRINTS[id];closeSheet();S.inv.wood-=b.wood;S.inv.stone-=b.stone;S.coins-=b.cost; // paid when the panel opens; quitting does not give it back
+  startPanel(pick(BUILD),score=>{const back=score>=85?10:0;S.coins+=back;S.builds[id]=true;
     if(id==='garden')S.nodes.carrot=NODE_MAX.carrot;if(id==='mushlog')S.nodes.mush=NODE_MAX.mush;
     say(b.name+' 완성! '+b.effect+(back?' · 튼튼하게 지어 10 G 절약':''));const pl=PLOTS[id];walkTo(pl.x+.09,pl.y,()=>walkTo(HOME.x,HOME.y))})}
 function starSheet(){const g=STARS.find(s=>s.star===S.star+1);let h=`<h2>캠핑장 평판 ★${S.star}</h2>`;
@@ -731,15 +740,27 @@ function claim(){const g=STARS.find(s=>s.star===S.star+1);S.star=g.star;closeShe
   if(S.star===5&&!S.ended){S.ended=true;endingSheet()}}
 function endingSheet(){openSheet(`<h2>별 다섯 캠핑장의 밤</h2><p>${S.day}일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 ${Object.keys(S.builds).length}곳 · 누적 평점 ${S.rep}.</p><button data-end="1">마시멜로 굽기</button>`)}
 function settle(){S.open=false;S.closing=false;btnOpen.textContent='영업 시작';guests=[];
-  openSheet(`<h2>${S.day}일차 정산</h2><div class="row"><div class="grow">오늘 매출 ${S.shift} G · 손님 ${S.guestsToday}명</div></div><div class="row"><div class="grow">식당 금고 ${S.coins} G · 평점 ${S.rep}</div></div>${canClaim()?'<div class="row"><div class="grow">★'+(S.star+1)+' 조건을 모두 채웠어요!<small>왼쪽 위 별을 누르면 평점이 올라요</small></div>★</div>':''}<p>채집 지점은 시간이 지나면 한 번씩 다시 차고, 다음 날 아침에는 모두 차요.</p><button data-next="1">다음 날</button>`)}
+  const thrown=S.plates.length;S.plates=[]; // dishes do not keep until the next day
+  openSheet(`<h2>${S.day}일차 정산</h2><div class="row"><div class="grow">오늘 매출 ${S.shift} G · 손님 ${S.guestsToday}명</div></div><div class="row"><div class="grow">식당 금고 ${S.coins} G · 평점 ${S.rep}</div></div>${canClaim()?'<div class="row"><div class="grow">★'+(S.star+1)+' 조건을 모두 채웠어요!<small>왼쪽 위 별을 누르면 평점이 올라요</small></div>★</div>':''}${thrown?'<div class="row"><div class="grow">남은 요리 '+thrown+'접시는 버렸어요<small>요리는 다음 날까지 둘 수 없어요</small></div></div>':''}<p>채집 지점은 ${REGEN}초마다 한 번씩 다시 차요. 하루에 모을 수 있는 횟수는 다음 날 아침에 새로 받아요.</p><button data-next="1">다음 날</button>`)}
 sheet.addEventListener('click',e=>{const d=e.target.dataset;if(!e.target.matches('button'))return;
-  if(d.x)closeSheet();else if(d.cook)cook(d.cook);else if(d.rice){buyRice();reopen()}else if(d.tool){buyTool(d.tool);reopen()}else if(d.up){upTool(d.up);reopen()}else if(d.fix){S.inv.wood-=3;S.inv.stone-=2;S.builds.workshop=true;closeSheet();say('목공소 수리 완료!')}
+  const need=sheetNeed(d);
+  if(need&&!guideOk(need[0],need[1]))return;
+  if(d.x)closeSheet();else if(d.skip){ // the gold the guide gave is taken back (what was bought with it stays); a guide payment still on a table becomes the dish's plain price
+    const lost=Math.min(S.coins,S.gcoins||0);S.coins-=lost;S.gcoins=0;
+    for(const o of Object.values(S.dirty).concat(guests.map(g=>g.due).filter(Boolean)))if(o.guide){o.pay=o.sale;o.guide=false}
+    S.tut=TUT.length;closeSheet();say('가이드를 건너뛰었어요'+(lost?' · 가이드에서 받은 '+lost+' G는 사라졌어요':' · 이제 자유롭게 운영해요'))}else if(d.cook)cook(d.cook);else if(d.rice){buyRice();reopen()}else if(d.tool){buyTool(d.tool);reopen()}else if(d.up){upTool(d.up);reopen()}else if(d.fix){S.inv.wood-=3;S.inv.stone-=2;S.builds.workshop=true;closeSheet();say('목공소 수리 완료!')}
   else if(d.table){closeSheet();startPlace(-1)}else if(d.move){closeSheet();place={pick:true};btnOpen.hidden=true;say('옮길 테이블을 눌러요')}
   else if(d.build)build(d.build);else if(d.star)claim();else if(d.next){closeSheet();nextDay()}
-  else if(d.end){closeSheet();startPanel(['mallow'],()=>say('노릇노릇! 이제 자유롭게 이어 가세요'))}});
+  else if(d.end){closeSheet();startPanel(['mallow'],()=>say('노릇노릇! 이제 자유롭게 이어 가세요'));panel.free=true}});
 btnOpen.addEventListener('click',()=>{if(panel)return;
-  if(!S.open){S.did.open=1;S.open=true;S.closing=false;S.shift=0;S.left=SHIFT;lastSpawn=now-4;btnOpen.textContent='영업 중';say('영업 시작! '+SHIFT+'초 동안 손님을 받아요')}
-  else say(S.closing?'남은 손님이 가고 자리를 치우면 정산해요':'영업 중이에요 · '+Math.ceil(S.left)+'초 뒤에 자동으로 마감해요')});
+  if(!S.open){if(!guideOk('open'))return;S.did.open=1;S.open=true;S.closing=false;S.shift=0;S.left=SHIFT;lastSpawn=now-4;btnOpen.textContent='영업 중';say(S.tut<TUT.length?'영업 시작! 가이드 중에는 마감 시간이 흐르지 않아요':'영업 시작! '+SHIFT+'초 동안 손님을 받아요')}
+  else if(S.closing)say('남은 손님이 가고 자리를 치우면 정산해요');
+  else if(S.tut>=TUT.length)say('영업 중이에요 · '+Math.ceil(S.left)+'초 뒤에 자동으로 마감해요');
+  // In the guide the clock stands still, so the shift is closed by hand where the step allows it. Guests still waiting go
+  // home without a rating penalty; a guest who is eating finishes first.
+  else if(guidePass('close')){S.did.close=1;S.closing=true;btnOpen.textContent='마감 중';for(const g of guests)if((g.state==='sit'||g.state==='walk')&&!g.coming)g.state='leave';
+    say('영업을 마감해요 · 식사가 끝난 자리를 치우면 정산해요')}
+  else say('가이드 중에는 마감 시간이 흐르지 않아요')});
 btnClose.addEventListener('click',closePanel);
 document.getElementById('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='cheat')return toggleCheats();
@@ -757,17 +778,20 @@ function spawnGuest(){const free=S.tables.findIndex((t,i)=>!S.dirty[i]&&!guests.
   const top=Math.max(...open.map(o=>RECIPES[o].star)),wt=open.map(r=>(RECIPES[r].star===top?2.2:1)*(r==='soup'&&open.length>1&&(S.day>1||S.star>1)?.25:1));
   let roll=Math.random()*wt.reduce((a,b)=>a+b,0),dish=open[0];for(let i=0;i<open.length;i++){roll-=wt[i];if(roll<=0){dish=open[i];break}}
   guests.push({type,table:free,dish,x:.36+free*.07,y:1.06,state:'walk',wait:45,wait0:45,t:0});S.guestsToday++}
-const repOf=q=>q>=90?12:q>=75?10:q>=55?7:4;
+// What a served dish does to the rating: a good one raises it, a poor one lowers it. Serving with little patience left
+// costs LATE_REP more, and a guest who gives up waiting costs LEAVE_REP. The rating never goes below 0.
+const repOf=q=>q>=90?12:q>=75?10:q>=55?7:q>=40?-2:q>=25?-5:-8,LEAVE_REP=10,LATE_REP=2,sgn=n=>(n>=0?'+':'')+n;
 function tickGuests(dt){
-  if(S.open&&!S.closing&&now-lastSpawn>(S.builds.tent?4:6.5)&&freeTables()>0){lastSpawn=now;spawnGuest()}
+  if(S.open&&!S.closing&&now-lastSpawn>(S.builds.tent?4:6.5)&&freeTables()>0&&(S.tut>=TUT.length||!S.did.serve)){lastSpawn=now;spawnGuest()} // in the guide no guest comes after its one dish is served
   if(S.closing&&!guests.length&&!Object.keys(S.dirty).length&&!panel&&sheet.hidden&&!cat.path)settle();
   for(const g of guests){const t=S.tables[g.table];
     if(g.state==='walk'){if(step(g,t.x,t.y-.085,dt,.5))g.state='sit'}
-    else if(g.state==='sit'){if(!g.coming&&S.tut>=TUT.length&&!CH.patient)g.wait-=dt;if(g.wait<=0){g.state='leave';say('손님이 기다리다 돌아갔어요')}}
+    else if(g.state==='sit'){if(!g.coming&&S.tut>=TUT.length&&!CH.patient)g.wait-=dt;if(g.wait<=0){g.state='leave';S.rep=Math.max(0,S.rep-LEAVE_REP);tone(140,.25,'sawtooth',.08);say('손님이 기다리다 돌아갔어요 · 평점 -'+LEAVE_REP)}}
     else if(g.state==='eat'){g.t+=dt;if(g.t>2.2){g.state='leave';S.dirty[g.table]=g.due}}
     else if(g.state==='leave'){if(step(g,g.x,1.1,dt,.5))g.gone=true}}
   guests=guests.filter(g=>!g.gone);
-  if(S.open&&!S.closing){S.left-=dt;if(S.left<=0){S.closing=true;btnOpen.textContent='마감 중';for(const g of guests)g.wait=Math.min(g.wait,22);say('영업 시간 끝 · 남은 손님이 가고 자리를 치우면 정산해요')}}}
+  // the closing clock stands still while the guide runs
+  if(S.open&&!S.closing&&S.tut>=TUT.length){S.left-=dt;if(S.left<=0){S.closing=true;btnOpen.textContent='마감 중';for(const g of guests)g.wait=Math.min(g.wait,22);say('영업 시간 끝 · 남은 손님이 가고 자리를 치우면 정산해요')}}}
 // finished plates wait on the counter; the player picks which waiting guest gets one by tapping that guest
 const SHIFT=60,COUNTER={x:.5,y:.415};
 function serveGuest(g){if(panel||!sheet.hidden||cat.path||g.coming)return;const pi=S.plates.findIndex(p=>p.dish===g.dish);
@@ -775,12 +799,13 @@ function serveGuest(g){if(panel||!sheet.hidden||cat.path||g.coming)return;const 
   const plate=S.plates.splice(pi,1)[0],t=S.tables[g.table];g.coming=true;
   walkTo(COUNTER.x,COUNTER.y,()=>{cat.carry=true;walkTo(t.x+.06,t.y-.02,()=>{cat.carry=false;g.coming=false;
     if(g.state!=='sit'){S.plates.push(plate);say('손님이 먼저 떠났어요 · 음식은 조리대에 다시 뒀어요');return walkTo(HOME.x,HOME.y)}
-    const r=RECIPES[plate.dish],tipRate=(plate.q>=90?.25:plate.q>=80?.15:plate.q>=60?.05:0)+(S.builds.campfire?.1:0),pay=r.price+Math.round(r.price*tipRate),fast=g.wait/g.wait0>.5,rep=repOf(plate.q)+(fast?2:0);
-    g.due={pay,dish:plate.dish};S.did.serve=1;S.rep+=rep;S.served[plate.dish]=(S.served[plate.dish]||0)+1;
-    g.state='eat';g.t=0;g.q=plate.q;say(r.name+' 서빙 · 평점 +'+rep+(fast?' · 빠른 서빙 +2':'')+' · 다 먹으면 자리를 치워요');walkTo(HOME.x,HOME.y)})})}
+    const r=RECIPES[plate.dish],tipRate=(plate.q>=90?.25:plate.q>=80?.15:plate.q>=60?.05:0)+(S.builds.campfire?.1:0),sale=r.price+Math.round(r.price*tipRate),guide=S.tut<TUT.length,pay=guide?GUIDE_PAY:sale,left=g.wait/g.wait0,fast=left>.5,late=left<.2,rep=repOf(plate.q)+(fast?2:0)-(late?LATE_REP:0);
+    g.due={pay,dish:plate.dish,sale,guide};S.did.serve=1;S.rep=Math.max(0,S.rep+rep);S.served[plate.dish]=(S.served[plate.dish]||0)+1;
+    g.state='eat';g.t=0;g.q=plate.q;say(r.name+' 서빙 · 평점 '+sgn(rep)+(fast?' · 빠른 서빙 +2':late?' · 늦은 서빙 -'+LATE_REP:'')+(rep<0?' · 손님이 실망했어요':'')+(guide?' · 가이드 보상 '+GUIDE_PAY+' G':'')+' · 다 먹으면 자리를 치워요');walkTo(HOME.x,HOME.y)})})}
 // a table a guest ate at: tap it, the cat walks over, clears it and takes the money
 function cleanTable(i){if(panel||!sheet.hidden||cat.path||place)return;const d=S.dirty[i],t=S.tables[i];if(!d||d.busy)return;d.busy=true;
-  walkTo(t.x+.06,t.y-.02,()=>{delete S.dirty[i];S.did.clean=1;S.coins+=d.pay;S.shift+=d.pay;S.best=Math.max(S.best,S.shift);tone(880,.12,'triangle');
+  walkTo(t.x+.06,t.y-.02,()=>{delete S.dirty[i];S.did.clean=1;S.coins+=d.pay;if(d.guide)S.gcoins=(S.gcoins||0)+d.pay;S.shift+=d.sale==null?d.pay:d.sale; // the guide's fixed pay does not count as a day's sales (the rating conditions use those)
+    S.best=Math.max(S.best,S.shift);tone(880,.12,'triangle');
     say('자리 정리 · +'+d.pay+' G');walkTo(HOME.x,HOME.y)})}
 // ---- table placement: a bought table (or one picked up) is put on a cell of the hall grid ----
 let place=null,placeDown=false;
@@ -814,14 +839,38 @@ const TUT=[
   {t:'조리대를 눌러 조개 수프를 만들어요',at:()=>[.5,.25],ok:()=>S.did.cook},
   {t:'기다리는 손님의 말풍선을 눌러 갖다줘요',at:()=>{const g=guests.find(g=>g.state==='sit');return g&&[g.x+.04,g.y-.1]},ok:()=>S.did.serve},
   {t:'손님이 떠난 자리를 눌러 치우면 돈을 받아요',at:()=>{const i=Object.keys(S.dirty)[0];return i!=null&&[S.tables[i].x,S.tables[i].y-.06]},ok:()=>S.did.clean},
+  {t:'영업 마감을 눌러 오늘 영업을 끝내요',at:()=>[.915,.9],ok:()=>S.did.close},
   {t:'생선 아이콘을 눌러 작살을 사요 · 20 G',at:()=>[.86,.42],ok:()=>S.had.spear},
   {t:'작살로 물고기를 잡아요',at:()=>[.86,.42],ok:()=>S.did.fish},
   {t:'도끼와 곡괭이를 사서 나무 3개, 돌 2개를 모아요',at:()=>S.inv.wood<3?[.06,.3]:[.845,.76],ok:()=>S.builds.workshop||(S.inv.wood>=3&&S.inv.stone>=2)},
   {t:'목공소를 눌러 고쳐요',at:()=>[.198,.2],ok:()=>S.builds.workshop},
   {t:'목공소에서 테이블을 사서 놓아요 · 30 G',at:()=>[.198,.2],ok:()=>S.tables.length>1}];
-function drawGuide(){while(S.tut<TUT.length&&TUT[S.tut].ok()){S.tut++;if(S.tut===TUT.length)say('가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요')}
+// While the guide runs, only its own step can be done. Each step lists what it lets through as kind or kind:id.
+// The dish served in the guide pays GUIDE_PAY whatever its mark: exactly what the guide then asks to be bought (spear, axe,
+// pickaxe, the second table). So no step has to wait for money, and each one lets through only its own action.
+const GUIDE_PAY=TOOLS.spear.cost+TOOLS.axe.cost+TOOLS.pick.cost+TABLE_COST[1];
+// Each spot is gathered only once while the guide runs (S.gdone). So that one try is always enough, a guide panel cannot
+// be quit, and the gathering gives at least what the guide needs next: GUIDE_MIN (the workshop's repair), otherwise 1.
+const GUIDE_MIN={wood:3,stone:2};
+const TUT_ALLOW=[['gather:clam'],['open'],['cook'],['serve'],['clean'],['close'],['gather:fish','tool:spear'],['gather:fish','tool:spear'],
+  ['gather:wood','gather:stone','tool:axe','tool:pick'],['workshop'],['workshop']];
+let guideSkip=null;
+const guidePass=(kind,id)=>{if(S.tut>=TUT.length)return true;if(kind==='gather'&&S.gdone[id])return false;const a=TUT_ALLOW[S.tut];return(typeof a==='function'?a():a).some(a=>a===kind||a===kind+':'+id)};
+// which guide permission a sheet button needs (null = always there: close, next day, skip)
+const sheetNeed=d=>d.cook?['cook']:d.tool?['tool',d.tool]:d.rice?['peddler']:(d.up||d.fix||d.table||d.move||d.build)?['workshop']:d.star?['star']:null;
+function guideOk(kind,id){if(guidePass(kind,id))return true;
+  say('지금은 가이드를 먼저 따라 주세요 · 건너뛰기를 누르면 자유롭게 할 수 있어요');tone(200,.12,'square',.04);return false}
+function skipSheet(){openSheet(`<h2>가이드를 건너뛸까요?</h2><p>지금 ${S.tut+1} / ${TUT.length}단계예요. 건너뛰면 가이드는 다시 나오지 않고, 모든 행동을 바로 할 수 있어요.</p><p>가이드에서 받은 골드는 모두 사라져요${Math.min(S.coins,S.gcoins||0)?' (지금 '+Math.min(S.coins,S.gcoins||0)+' G)':''}. 가이드가 주던 고정 골드와 넉넉한 채집량도 더는 받을 수 없어서, 건너뛴 뒤에는 아무것도 받지 못할 수 있어요.</p><button data-skip="1">건너뛰기</button><button class="ghost" data-x="1">계속 따라 하기</button>`)}
+function drawGuide(){guideSkip=null;btnOpen.disabled=!S.open&&!guidePass('open');if(S.open&&!S.closing)btnOpen.textContent=S.tut<TUT.length&&guidePass('close')?'영업 마감':'영업 중';while(S.tut<TUT.length&&TUT[S.tut].ok()){S.tut++;if(S.tut===TUT.length)say('가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요')}
   if(S.tut>=TUT.length||place||!sheet.hidden)return;const g=TUT[S.tut],a=g.at(),bob=Math.sin(now*7)*8;
-  pill(W/2-300,72,600,40,'#e8873af2');text('가이드 '+(S.tut+1)+' / '+TUT.length+' · '+g.t,W/2,93,20,'#fff','center');
+  // the guide is a rounded cream card under the purse (same look as the other HUD pills): a step badge, then the goal wrapped by words
+  ctx.font='17px Jua, "Malgun Gothic", sans-serif';const bx=W-246,by=70,bw=230,lines=[];let cur='';
+  for(const word of g.t.split(' ')){const nx=cur?cur+' '+word:word;if(cur&&ctx.measureText(nx).width>bw-32){lines.push(cur);cur=word}else cur=nx}
+  lines.push(cur);const bh=50+lines.length*23;
+  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,22);ctx.fill();
+  pill(bx+12,by+10,112,26,'#e8873a');text('가이드 '+(S.tut+1)+' / '+TUT.length,bx+68,by+24,16,'#fff','center');
+  guideSkip={x:bx+134,y:by+10,w:84,h:26};pill(guideSkip.x,guideSkip.y,84,26,'#8a6540');text('건너뛰기',bx+176,by+24,15,'#fff3d6','center');
+  lines.forEach((l,i)=>text(l,bx+16,by+30+(i+1)*23,17,'#5a3a22'));
   if(a){const x=a[0]*W,y=a[1]*H-52+bob;ctx.fillStyle='#ffd84a';ctx.strokeStyle='#5a3a22';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-22,y-30);ctx.lineTo(x+22,y-30);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke()}}
 function step(o,tx,ty,dt,speed){const dx=tx-o.x,dy=(ty-o.y)*(H/W),d=Math.hypot(dx,dy),s=speed*dt;if(dx)o.face=dx>0?1:-1;
   if(d<=s){o.x=tx;o.y=ty;return true}o.x+=dx/d*s;o.y+=dy/d*s*(W/H);return false}
@@ -847,19 +896,21 @@ function drawMap(){full('map2');
       if(g.state==='sit'){const bx=g.x*W+52,by=g.y*H-62,f=clamp(g.wait/g.wait0,0,1);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,30,0,7);ctx.fill();dishIcon(g.dish,bx,by,50);
         ctx.strokeStyle='#0003';ctx.lineWidth=8;ctx.beginPath();ctx.arc(bx,by,35,0,7);ctx.stroke();ctx.strokeStyle=f>.5?'#5fae3f':f>.25?'#f2b21c':'#e0452a';ctx.lineCap='round';ctx.beginPath();ctx.arc(bx,by,35,-1.57,-1.57+6.28*f);ctx.stroke();
         pill(bx-38,by+40,76,14,'#22382c');ctx.fillStyle=f>.5?'#5fae3f':f>.25?'#f2b21c':'#e0452a';ctx.beginPath();ctx.roundRect(bx-35,by+43,Math.max(8,70*f),8,4);ctx.fill();
-        if(!g.coming&&S.plates.some(p=>p.dish===g.dish)){ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(bx,by,45+3*Math.sin(now*8),0,7);ctx.stroke();text('톡!',bx+50,by-30,20,'#ffd84a')}}
-      if(g.state==='eat')text(g.q>=90?'최고예요!':g.q>=65?'냠냠':'음…',g.x*W+40,g.y*H-58,22,'#fff')}}));
+        if(!g.coming&&guidePass('serve')&&S.plates.some(p=>p.dish===g.dish)){ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(bx,by,45+3*Math.sin(now*8),0,7);ctx.stroke();text('톡!',bx+50,by-30,20,'#ffd84a')}}
+      if(g.state==='eat')text(g.q>=90?'최고예요!':g.q>=65?'냠냠':g.q>=55?'음…':'별로예요…',g.x*W+40,g.y*H-58,22,'#fff')}}));
   actors.push({y:cat.y,draw(){const walking=!!cat.path;sprite(cat.carry?'cat_carry':(walking&&Math.floor(now*7)%2?'cat_walk':'cat'),cat.x*W,cat.y*H+(walking?Math.sin(now*16)*3:0),104,cat.face<0)}});
   if(coop())actors.push({y:pal.y,draw(){sprite('otter',pal.x*W,pal.y*H+(cat.path?Math.sin(now*16+1)*3:0),96,pal.face<0);pill(pal.x*W-30,pal.y*H-74,60,24,'#2f6d8fe6');text('동료',pal.x*W,pal.y*H-61,16,'#fff','center')}});
   if(cat.path){ctx.fillStyle='#fffc';const dx=cat.path.x-cat.x,dy=cat.path.y-cat.y,n=Math.floor(Math.hypot(dx*W,dy*H)/26);for(let i=1;i<=n;i++){ctx.beginPath();ctx.arc((cat.x+dx*i/n)*W,(cat.y+dy*i/n)*H+44,5,0,7);ctx.fill()}}
   S.tables.forEach((t,i)=>{if(place&&place.i===i)return;actors.push({y:t.y,draw(){sprite('p_table',t.x*W,t.y*H+8,150);
     const d=S.dirty[i];if(d){const x=t.x*W,y=t.y*H,bob=Math.sin(now*6)*3;ctx.globalAlpha=.8;dishIcon(d.dish,x,y-20,46);ctx.globalAlpha=1;
-      pill(x-62,y-80+bob,124,30,'#e8873a');text('치우기 +'+d.pay+' G',x,y-64+bob,17,'#fff','center')}
+      pill(x-62,y-80+bob,124,30,guidePass('clean')?'#e8873a':'#958c78');text('치우기 +'+d.pay+' G',x,y-64+bob,17,'#fff','center')}
     if(place&&place.pick){ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(t.x*W,t.y*H+20,84,40,0,0,7);ctx.stroke()}}})});actors.push({y:.33,draw(){sprite('p_counter',W*.5,H*.36,200)}});
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
-  for(const s of SPOTS){if(!spotOn(s))continue;const x=s.x*W,y=s.y*H,pulse=1+.04*Math.sin(now*3+s.x*9),empty=(s.id==='cook'&&!canCook())||s.node&&(S.nodes[s.node]<=0||(TOOL_OF[s.node]&&S.tools[TOOL_OF[s.node]]<=0));
-    ctx.globalAlpha=empty?.45:1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,36*pulse,0,7);ctx.fill();icon(s.icon,x,y,60*pulse);ctx.globalAlpha=1;
-    if(s.node){pill(x+16,y+16,30,24,'#5a3a22');text(String(S.nodes[s.node]),x+31,y+29,17,'#fff3d6','center');
+  for(const s of SPOTS){if(!spotOn(s))continue;const x=s.x*W,y=s.y*H,pulse=1+.04*Math.sin(now*3+s.x*9),empty=(s.id==='cook'&&!canCook())||s.node&&(S.nodes[s.node]<=0||(TOOL_OF[s.node]&&S.tools[TOOL_OF[s.node]]<=0)||usesLeft(s.node)<=0);
+    // a spot the guide's current step does not allow is greyed out, holds still and shows no badges
+    const off=!guidePass(s.sheet||'gather',s.node),pz=off?1:pulse;
+    ctx.globalAlpha=off?.3:empty?.45:1;ctx.fillStyle=off?'#b9b09a':'#fff';ctx.beginPath();ctx.arc(x,y,36*pz,0,7);ctx.fill();icon(s.icon,x,y,60*pz);ctx.globalAlpha=1;if(off)continue;
+    if(s.node){pill(x+16,y+16,30,24,'#5a3a22');text(usesLeft(s.node)<=0?'끝':String(S.nodes[s.node]),x+31,y+29,17,'#fff3d6','center');
       if(S.nodes[s.node]<NODE_MAX[s.node]){ctx.strokeStyle='#7be06a';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,42,-1.57,-1.57+6.28*(S.regen[s.node]||0)/REGEN);ctx.stroke()}}
     const tl=TOOL_OF[s.node];if(tl){const n=S.tools[tl],bx=x-36,by=y+30;
       if(n<=0){pill(x-52,y+40,104,28,'#22382c');text(TOOLS[tl].name+' 필요',x,y+55,17,'#ffd84a','center')}
@@ -875,7 +926,7 @@ function drawMap(){full('map2');
     if(S.told!==S.star){S.told=S.star;say('★'+(S.star+1)+' 조건을 모두 채웠어요 · 왼쪽 위 별을 눌러요');tone(784,.15,'triangle');setTimeout(()=>tone(1046,.25,'triangle'),140)}}
   pill(W-246,14,230,48,'#22382c');ctx.fillStyle='#f2b21c';ctx.beginPath();ctx.arc(W-220,38,17,0,7);ctx.fill();text(S.coins+' G',W-30,39,24,'#fff3d6','right');
   S.plates.forEach((pl,i)=>{const x=W*.5+(i-(S.plates.length-1)/2)*62,y=H*.335;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.fill();ctx.strokeStyle='#e8873a';ctx.lineWidth=4;ctx.stroke();dishIcon(pl.dish,x,y,44)});
-  pill(W/2-150,14,300,44,'#fff3d6');text(S.day+'일차 · '+(S.open?(S.closing?'마감 중':'영업 '+Math.floor(S.left/60)+':'+String(Math.floor(S.left%60)).padStart(2,'0')):'준비')+(coop()?' · 협동':''),W/2,33,20,'#5a3a22','center');
+  pill(W/2-150,14,300,44,'#fff3d6');text(S.day+'일차 · '+(S.open?(S.closing?'마감 중':S.tut<TUT.length?'영업 중':'영업 '+Math.floor(S.left/60)+':'+String(Math.floor(S.left%60)).padStart(2,'0')):'준비')+(coop()?' · 협동':''),W/2,33,20,'#5a3a22','center');
   if(S.open&&!S.closing){ctx.fillStyle='#e8873a';ctx.fillRect(W/2-120,48,240*clamp(S.left/SHIFT,0,1),5)}
   const keys=Object.keys(S.inv).filter(k=>S.inv[k]>0||['fish','clam','herb','wood','stone'].includes(k));pill(14,H-58,keys.length*74+12,46,'#fff3d6e6');
   keys.forEach((k,i)=>{icon(k,44+i*74,H-35,40);text(String(S.inv[k]),66+i*74,H-33,20,'#5a3a22')})}
@@ -933,15 +984,15 @@ function syncCheats(){const q=s=>cheatEl.querySelectorAll(s);
   dbgEl.hidden=!CH.dbg;btnCheat.setAttribute('aria-pressed',!cheatEl.hidden);
   btnCheat.textContent='치트'+(CH.speed!==1?' · '+(CH.speed?CH.speed+'×':'정지'):'')}
 // endless gathering and unbreakable tools simply top the counts back up every step
-function cheatTick(){if(CH.nodes)for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k];
+function cheatTick(){if(CH.nodes){S.used={};for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k]}
   if(CH.tools)for(const t in TOOLS){S.had[t]=1;S.tools[t]=toolMax(t)}}
 function buildNow(id){S.builds[id]=true;if(id==='garden')S.nodes.carrot=NODE_MAX.carrot;if(id==='mushlog')S.nodes.mush=NODE_MAX.mush}
 // put a whole saved state in place: guests, open windows and the cat's errand are dropped
-function applyState(s,mode){S=s;for(const i in S.dirty)delete S.dirty[i].busy;guests=[];place=null;placeDown=false;panel=null;btnClose.hidden=true;
+function applyState(s,mode){S=s;S.used=S.used||{};S.gdone=S.gdone||{};S.riceToday=S.riceToday||0;for(const i in S.dirty)delete S.dirty[i].busy;guests=[];place=null;placeDown=false;panel=null;btnClose.hidden=true;
   Object.assign(cat,{x:HOME.x,y:HOME.y,path:null,then:null,carry:false});closeSheet();btnOpen.textContent=S.open?(S.closing?'마감 중':'영업 중'):'영업 시작';if(mode&&mode!==MODE)setMode(mode)}
 function playStep(id){if(!idle())return'열려 있는 창이나 미니게임을 먼저 끝내요';
   if(KIND[STEPS[id].kind].roles&&!coop())setMode('bot');
-  toggleCheats(false);startPanel([id],score=>say(STEPS[id].title+' 연습 끝 · '+Math.round(score)+'점'));return STEPS[id].title+' 열기'}
+  toggleCheats(false);startPanel([id],score=>say(STEPS[id].title+' 연습 끝 · '+Math.round(score)+'점'));panel.free=true;return STEPS[id].title+' 열기'}
 function finishStep(q){const p=panel;if(!p)return'열린 미니게임이 없어요';if(p.phase==='result')return'이미 끝난 단계예요';
   p.phase='play';p.marks=[{q,who:'me'}];p.hits=Math.max(p.hits,q>=90?3:q>=65?2:1);endStep(p);return'지금 단계를 '+q+'점으로 끝냈어요'}
 const CHEAT={
@@ -958,13 +1009,13 @@ const CHEAT={
     return'전부 열었어요 · ★5, 시설, 도구, 재료, 1000 G'},
   ending(){if(!idle())return'열려 있는 창이나 미니게임을 먼저 끝내요';endingSheet();return'엔딩 장면'},
   shift(){if(!S.open||S.closing)return'영업 중이 아니에요';S.left+=60;return'영업 시간 +60초'},
-  closeNow(){if(!S.open||S.closing)return'영업 중이 아니에요';S.left=0;return'영업을 바로 마감해요'},
+  closeNow(){if(!S.open||S.closing)return'영업 중이 아니에요';if(S.tut<TUT.length)return'가이드 중에는 마감 시간이 멈춰 있어요 · 가이드를 건너뛰면 흘러요';S.left=0;return'영업을 바로 마감해요'},
   day(){if(S.open||!idle())return'영업을 마치고 창을 닫은 뒤에 넘길 수 있어요';nextDay();return S.day+'일차로 넘겼어요'},
   guest(){if(!S.open||S.closing)return'영업 중에만 부를 수 있어요';if(!freeTables())return'빈 테이블이 없어요';spawnGuest();lastSpawn=now;return'손님을 불렀어요'},
   plates(){const w=guests.filter(g=>(g.state==='walk'||g.state==='sit')&&!g.coming);let n=0;
     for(const g of w)if(S.plates.filter(p=>p.dish===g.dish).length<w.filter(o=>o.dish===g.dish).length){S.plates.push({dish:g.dish,q:95});n++}
     return n?'주문에 맞춰 95점 접시 '+n+'개를 조리대에 올렸어요':'기다리는 주문이 없거나 접시가 이미 있어요'},
-  refill(){for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k];return'채집 지점을 모두 채웠어요'},
+  refill(){S.used={};for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k];return'채집 지점을 모두 채우고 오늘 횟수도 되돌렸어요'},
   save(){SNAP=JSON.stringify({S,MODE});try{localStorage.setItem('hf_proto_save',SNAP)}catch(e){}return'지금 상태를 저장했어요 · 손님과 진행 중인 창은 저장하지 않아요'},
   load(){let s=SNAP;try{s=s||localStorage.getItem('hf_proto_save')}catch(e){}if(!s)return'저장한 상태가 없어요';
     try{const o=JSON.parse(s);applyState(o.S,o.MODE)}catch(e){return'저장한 상태를 읽지 못했어요'}return'저장한 상태를 불러왔어요'},
@@ -986,7 +1037,7 @@ function drawDebug(){const t=performance.now();if(t-dbgAt<250)return;dbgAt=t;con
     '영업 '+(S.open?(S.closing?'마감 중':Math.ceil(S.left)+'초 남음'):'준비')+' · 오늘 '+S.shift+' G · 최고 '+S.best+' G · 손님 '+S.guestsToday+'명',
     g?'다음 ★'+g.star+': 평점 '+S.rep+'/'+g.rep+' · '+RECIPES[g.dish].name+' '+(S.served[g.dish]||0)+'/'+g.serve+' · 매출 '+S.best+'/'+g.shift:'다음 ★ 없음',
     '재료: '+kv(S.inv,k=>S.inv[k]),
-    '지점: '+kv(NODE_MAX,k=>nodeOn(k)?S.nodes[k]+'/'+NODE_MAX[k]+(S.nodes[k]<NODE_MAX[k]?'('+Math.ceil(REGEN-(S.regen[k]||0))+'초)':''):'잠김'),
+    '지점: '+kv(NODE_MAX,k=>nodeOn(k)?S.nodes[k]+'/'+NODE_MAX[k]+(S.nodes[k]<NODE_MAX[k]?'('+Math.ceil(REGEN-(S.regen[k]||0))+'초)':'')+' 오늘 '+(S.used[k]||0)+'/'+DAY_USES[k]:'잠김'),
     '도구: '+Object.keys(TOOLS).map(t=>TOOLS[t].name+' '+S.tools[t]+'/'+toolMax(t)).join(' · '),
     '시설: '+(Object.keys(S.builds).join(', ')||'없음')+' · 테이블 '+S.tables.length+'/'+tableCap()+' · 치울 자리 '+Object.keys(S.dirty).length,
     '서빙: '+(Object.keys(S.served).map(k=>RECIPES[k].name+' '+S.served[k]).join(' · ')||'없음'),
@@ -1000,11 +1051,12 @@ function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.wi
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);if(!sheet.hidden)return;
   if(panel)return panelPointer('down',x,y,e.pointerId);
   if(place){placeDown=true;return placePointer(x,y)}
-  for(const i in S.dirty){const t=S.tables[i];if(Math.hypot(x-t.x*W,y-(t.y*H-10))<72)return cleanTable(+i)}
-  if(x<320&&y<(canClaim()?126:66))return starSheet();
-  for(const g of guests)if(g.state==='sit'&&(Math.hypot(x-(g.x*W+52),y-(g.y*H-62))<50||Math.hypot(x-g.x*W,y-g.y*H)<50))return serveGuest(g);
+  if(guideSkip&&x>=guideSkip.x-6&&x<=guideSkip.x+guideSkip.w+6&&y>=guideSkip.y-8&&y<=guideSkip.y+guideSkip.h+8)return skipSheet();
+  for(const i in S.dirty){const t=S.tables[i];if(Math.hypot(x-t.x*W,y-(t.y*H-10))<72)return guideOk('clean')&&cleanTable(+i)}
+  if(x<320&&y<(canClaim()?126:66))return guideOk('star')&&starSheet();
+  for(const g of guests)if(g.state==='sit'&&(Math.hypot(x-(g.x*W+52),y-(g.y*H-62))<50||Math.hypot(x-g.x*W,y-g.y*H)<50))return guideOk('serve')&&serveGuest(g);
   let best=null,bd=60;for(const s of SPOTS){if(!spotOn(s))continue;const d=Math.hypot(x-s.x*W,y-s.y*H);if(d<bd){bd=d;best=s}}
-  if(peddler()&&Math.hypot(x-PED.x*W,y-PED.y*H)<85)return walkTo(PED.x-.075,PED.y+.07,peddlerSheet);
+  if(peddler()&&Math.hypot(x-PED.x*W,y-PED.y*H)<85)return guideOk('peddler')&&walkTo(PED.x-.075,PED.y+.07,peddlerSheet);
   if(best)return useSpot(best);
   for(const id in PLOTS)if(id!=='workshop'&&!S.builds[id]&&Math.hypot(x-PLOTS[id].x*W,y-PLOTS[id].y*H)<90)return say('빈 터예요 · 목공소에서 '+BLUEPRINTS[id].name+'을(를) 지을 수 있어요')});
 cv.addEventListener('pointermove',e=>{const[x,y]=pt(e);if(panel)panelPointer('move',x,y,e.pointerId);else if(place&&placeDown&&!place.pick&&y<H-130){const s=snap(x/W,(y-10)/H);place.x=s.x;place.y=s.y}});

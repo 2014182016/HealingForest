@@ -50,6 +50,10 @@ function this.Create(random)
         toolOrder = { "spear", "axe", "pick" },
         tools = { spear = { name = "작살", p = "이", node = "fish", cost = 20 }, axe = { name = "도끼", p = "가", node = "wood", cost = 25 }, pick = { name = "곡괭이", p = "가", node = "stone", cost = 25 } },
         toolOf = { fish = "spear", wood = "axe", stone = "pick" }, toolUses = 3, toolUsesUp = 5, upCost = 40, rice = 8,
+        -- anti-exploit rules (2026-11-14, tried on the prototype first): the peddler sells riceMax sacks a visit; a spot can
+        -- be used dayExtra times more than its full stock in one day; a guest who gives up waiting costs leaveRep rating,
+        -- and a dish served with less than lateAt of the patience left costs lateRep
+        riceMax = 6, dayExtra = 2, leaveRep = 10, lateRep = 2, lateAt = .2,
         shift = 60, wait = 45, closingWait = 22, spawnGap = 6.5, spawnGapTent = 4, eat = 2.2, guestSpeed = .5, comeTimeout = 20,
         guestTypes = { "penguin", "otter", "rabbit" },
         -- spots on the map (picture coordinates 0..1): game = gathering panel, sheet = menu
@@ -69,11 +73,30 @@ function this.Create(random)
     -- lose patience, so there is time to gather wood and stone and mend the workshop. The client holds the wording.
     local tutSteps = {
         function(S) return S.did.clam end, function(S) return S.did.open end, function(S) return S.did.cook end,
-        function(S) return S.did.serve end, function(S) return S.did.clean end, function(S) return S.had.spear end,
+        function(S) return S.did.serve end, function(S) return S.did.clean end, function(S) return S.did.close end,
+        function(S) return S.had.spear end,
         function(S) return S.did.fish end,
         function(S) return S.builds.workshop or (S.inv.wood >= C.fix.wood and S.inv.stone >= C.fix.stone) end,
         function(S) return S.builds.workshop end, function(S) return #S.tables > 1 end }
     C.tutSteps = #tutSteps
+    -- While the guide runs only its own step can be done (2026-11-14). tutAllow lists, per step, what is let through as
+    -- "kind" or "kind:id"; the client greys out the rest with the same list. Each spot is gathered once in the guide
+    -- (S.gdone) and that one try gives at least guideMin (the workshop's repair), so no step can run short. The dish
+    -- served in the guide pays guidePay whatever its mark: exactly what the guide then asks to be bought.
+    C.tutAllow = { { "gather:clam" }, { "open" }, { "cook" }, { "serve" }, { "clean" }, { "close" }, { "gather:fish", "tool:spear" },
+        { "gather:fish", "tool:spear" }, { "gather:wood", "gather:stone", "tool:axe", "tool:pick" }, { "workshop" }, { "workshop" } }
+    C.guideMin = { wood = C.fix.wood, stone = C.fix.stone }
+    C.guidePay = C.tools.spear.cost + C.tools.axe.cost + C.tools.pick.cost + C.tableCost[2]
+    C.guideSay = "지금은 가이드를 먼저 따라 주세요 · 건너뛰기를 누르면 자유롭게 할 수 있어요"
+    C.dayUses = {}
+    for k, n in pairs(C.nodeMax) do C.dayUses[k] = n + C.dayExtra end
+    function api.UsesLeft(S, node) return C.dayUses[node] - (S.used[node] or 0) end
+    function api.GuidePass(S, kind, id)
+        if S.tut >= #tutSteps then return true end
+        if kind == "gather" and S.gdone[id] then return false end
+        for _, a in ipairs(C.tutAllow[S.tut + 1]) do if a == kind or a == kind .. ":" .. tostring(id) then return true end end
+        return false
+    end
     local function advanceTut(S)
         local moved = false
         while S.tut < #tutSteps and tutSteps[S.tut + 1](S) do S.tut = S.tut + 1; moved = true end
@@ -138,7 +161,8 @@ function this.Create(random)
         end
         return true
     end
-    function api.RepOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or 4)) end
+    -- what a served dish does to the rating: a good one raises it, a poor one lowers it
+    function api.RepOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or (q >= 40 and -2 or (q >= 25 and -5 or -8)))) end
     function api.TipRate(S, q) return (q >= 90 and .25 or (q >= 80 and .15 or (q >= 60 and .05 or 0))) + (S.builds.campfire and .1 or 0) end
     function api.GatherAmount(S, node, score, hits, duo)
         local g = C.gather[node]; local tool = C.toolOf[node]
@@ -150,7 +174,9 @@ function this.Create(random)
         local S = { v = 2, day = 1, coins = 0, open = false, closing = false, star = 1, rep = 0, served = {}, best = 0, shift = 0, guestsToday = 0, ended = false,
             inv = {}, regen = {}, builds = {}, tools = { spear = 0, axe = 0, pick = 0 }, tier = {}, had = {}, nodes = {}, plates = {}, guests = {},
             tables = { { x = C.tableStart[1].x, y = C.tableStart[1].y } }, did = {}, tut = 0,
-            left = 0, now = 0, lastSpawn = 0, serial = 0, rev = 0 }
+            left = 0, now = 0, lastSpawn = 0, serial = 0, rev = 0,
+            -- used: uses of each spot today; gdone: spots already gathered in the guide; gcoins: gold the guide gave
+            used = {}, gdone = {}, riceToday = 0, gcoins = 0 }
         for _, k in ipairs(C.items) do S.inv[k] = 0 end
         for k, n in pairs(C.nodeMax) do S.nodes[k] = n end
         return S
@@ -199,6 +225,7 @@ function this.Create(random)
         if S.cheat then
             dt = dt * (S.cheat.speed or 1)
             if S.cheat.nodes then
+                if next(S.used) then S.used = {}; changed = true end
                 for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) and S.nodes[k] < C.nodeMax[k] then S.nodes[k] = C.nodeMax[k]; changed = true end end
             end
             if S.cheat.tools then
@@ -216,11 +243,13 @@ function this.Create(random)
                 if S.regen[k] >= C.regen then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
             end
         end
-        if S.open and not S.closing and S.now - S.lastSpawn > (S.builds.tent and C.spawnGapTent or C.spawnGap) and api.FreeTables(S) > 0 then
+        local guide = api.TutOn(S)
+        -- in the guide no guest comes after its one dish is served
+        if S.open and not S.closing and S.now - S.lastSpawn > (S.builds.tent and C.spawnGapTent or C.spawnGap) and api.FreeTables(S) > 0
+            and not (guide and S.did.serve) then
             S.lastSpawn = S.now
             if spawnGuest(S) then changed = true end
         end
-        local guide = api.TutOn(S)
         for i = #S.guests, 1, -1 do
             local g = S.guests[i]
             if g.state == "walk" then
@@ -233,7 +262,10 @@ function this.Create(random)
                     if g.come > C.comeTimeout then S.plates[#S.plates + 1] = g.plate; g.plate = nil; g.coming = false; g.come = nil; changed = true end
                 elseif not guide and not flag(S, "patient") then
                     g.wait = g.wait - dt
-                    if g.wait <= 0 then g.state = "leave"; g.t = 0; S.say = "손님이 기다리다 돌아갔어요"; changed = true end
+                    if g.wait <= 0 then
+                        g.state = "leave"; g.t = 0; S.rep = math.max(0, S.rep - C.leaveRep)
+                        S.say = "손님이 기다리다 돌아갔어요 · 평점 -" .. C.leaveRep; changed = true
+                    end
                 end
             elseif g.state == "eat" then
                 g.t = g.t + dt
@@ -244,7 +276,8 @@ function this.Create(random)
                 if g.t > 1 then table.remove(S.guests, i); changed = true end
             end
         end
-        if S.open and not S.closing then
+        -- the closing clock stands still while the guide runs (it runs again once the guide is finished or skipped)
+        if S.open and not S.closing and not guide then
             S.left = S.left - dt
             if S.left <= 0 then
                 S.left = 0; S.closing = true; changed = true
@@ -254,7 +287,9 @@ function this.Create(random)
         end
         if S.open and S.closing and #S.guests == 0 and api.DirtyTables(S) == 0 then
             S.open = false; S.closing = false; changed = true
-            S.settle = { day = S.day, shift = S.shift, guests = S.guestsToday }
+            -- dishes do not keep until the next day: what is left on the counter is thrown away
+            S.settle = { day = S.day, shift = S.shift, guests = S.guestsToday, thrown = #S.plates }
+            S.plates = {}
         end
         if advanceTut(S) then changed = true end
         if changed then S.rev = S.rev + 1 end
@@ -266,24 +301,47 @@ function this.Create(random)
         if S.settle then return false, "먼저 정산을 마쳐요" end
         if S.open then return false, S.closing and "남은 손님이 가고 자리를 치우면 정산해요" or ("영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요") end
         S.open = true; S.closing = false; S.shift = 0; S.left = C.shift; S.lastSpawn = S.now - 4; S.did.open = true
-        return true, "영업 시작! " .. C.shift .. "초 동안 손님을 받아요"
+        return true, api.TutOn(S) and "영업 시작! 가이드 중에는 마감 시간이 흐르지 않아요" or ("영업 시작! " .. C.shift .. "초 동안 손님을 받아요")
     end
-    function handlers.Gather(S, c)
-        local node = c.node
+    -- Gathering is two commands since 2026-11-14: GatherStart spends the try (the spot's stock, today's count of uses, a
+    -- notch of the tool) when the panel opens, GatherDone gives what the panel earned. Quitting gives nothing back.
+    -- "Gather" does both at once (tests and one-shot callers). Starting again while a try is open forfeits the old one.
+    local function gatherStart(S, node)
         if not C.gather[node] or not api.NodeOpen(S, node) then return false, "아직 갈 수 없는 곳이에요" end
         local tool = C.toolOf[node]
         if tool and S.tools[tool] <= 0 then return false, C.tools[tool].name .. C.tools[tool].p .. " 없어요" end
+        if api.UsesLeft(S, node) <= 0 then return false, "오늘은 여기서 더 모을 수 없어요 · 내일 다시 와요" end
         if S.nodes[node] <= 0 then return false, "다 모았어요 · " .. math.ceil(C.regen - (S.regen[node] or 0)) .. "초 뒤에 다시 자라요" end
-        local score = clamp(tonumber(c.score) or 0, 0, 100); local duo = c.duo == true
-        local n = api.GatherAmount(S, node, score, math.floor(tonumber(c.hits) or 0), duo)
-        S.nodes[node] = S.nodes[node] - 1
+        local guide = api.TutOn(S)
+        S.nodes[node] = S.nodes[node] - 1; S.used[node] = (S.used[node] or 0) + 1
         local broke
         if tool then
             S.tools[tool] = S.tools[tool] - 1
             if S.tools[tool] <= 0 then broke = C.tools[tool].name .. C.tools[tool].p .. " 부서졌어요 · 새로 사야 해요" end
         end
+        if guide then S.gdone[node] = true end
+        S.gathering = { node = node, guide = guide }
+        return true, nil, { broke = broke }
+    end
+    local function gatherDone(S, c)
+        local g = S.gathering; if not g then return false, "채집 중이 아니에요" end
+        S.gathering = nil
+        local node = g.node
+        local score = clamp(tonumber(c.score) or 0, 0, 100); local duo = c.duo == true
+        local n = api.GatherAmount(S, node, score, math.floor(tonumber(c.hits) or 0), duo)
+        if g.guide then n = math.max(n, C.guideMin[node] or 1) end
         S.inv[node] = S.inv[node] + n; S.did[node] = true
-        return true, C.itemName[node] .. " +" .. n .. " · 솜씨 " .. round(score) .. (score >= C.gatherGood and " · 풍작!" or "") .. (duo and " · 동료 몫 +1" or ""), { broke = broke, gained = n }
+        return true, C.itemName[node] .. " +" .. n .. " · 솜씨 " .. round(score) .. (score >= C.gatherGood and " · 풍작!" or "") .. (duo and " · 동료 몫 +1" or ""), { gained = n }
+    end
+    function handlers.GatherStart(S, c) return gatherStart(S, c.node) end
+    function handlers.GatherDone(S, c) return gatherDone(S, c) end
+    function handlers.GatherQuit(S) S.gathering = nil; return true end
+    function handlers.Gather(S, c)
+        local ok, say, extra = gatherStart(S, c.node)
+        if not ok then return false, say end
+        local ok2, say2, extra2 = gatherDone(S, c)
+        extra2.broke = extra.broke
+        return ok2, say2, extra2
     end
     function handlers.Cook(S, c)
         local r = C.recipes[c.recipe]
@@ -322,19 +380,26 @@ function this.Create(random)
         local plate = g.plate; g.plate = nil; g.coming = false; g.come = nil
         if g.state ~= "sit" then S.plates[#S.plates + 1] = plate; return false, "손님이 먼저 떠났어요 · 음식은 조리대에 다시 뒀어요" end
         local r = C.recipes[plate.dish]
-        local pay = r.price + round(r.price * api.TipRate(S, plate.q))
-        local fast = g.wait / g.wait0 > .5
-        local rep = api.RepOf(plate.q) + (fast and 2 or 0)
-        S.rep = S.rep + rep; S.did.serve = true
+        -- in the guide the dish pays guidePay whatever its mark; "sale" is what counts as the day's sales
+        local sale = r.price + round(r.price * api.TipRate(S, plate.q))
+        local guide = api.TutOn(S)
+        local pay = guide and C.guidePay or sale
+        local left = g.wait / g.wait0
+        local fast, late = left > .5, left < C.lateAt
+        local rep = api.RepOf(plate.q) + (fast and 2 or 0) - (late and C.lateRep or 0)
+        S.rep = math.max(0, S.rep + rep); S.did.serve = true
         S.served[plate.dish] = (S.served[plate.dish] or 0) + 1
-        g.state = "eat"; g.t = 0; g.q = plate.q; g.due = { pay = pay, dish = plate.dish }
-        return true, r.name .. " 서빙 · 평점 +" .. rep .. (fast and " · 빠른 서빙 +2" or "") .. " · 다 먹으면 자리를 치워요"
+        g.state = "eat"; g.t = 0; g.q = plate.q; g.due = { pay = pay, dish = plate.dish, sale = sale, guide = guide or nil }
+        return true, r.name .. " 서빙 · 평점 " .. (rep >= 0 and "+" or "") .. rep .. (fast and " · 빠른 서빙 +2" or (late and (" · 늦은 서빙 -" .. C.lateRep) or ""))
+            .. (rep < 0 and " · 손님이 실망했어요" or "") .. (guide and (" · 가이드 보상 " .. C.guidePay .. " G") or "") .. " · 다 먹으면 자리를 치워요"
     end
     function handlers.Clean(S, c)
         local t = S.tables[tonumber(c.table) or 0]
         if not t or not t.dirty then return false end
-        local pay = t.dirty.pay; t.dirty = nil
-        S.coins = S.coins + pay; S.shift = S.shift + pay; S.best = math.max(S.best, S.shift); S.did.clean = true
+        local d = t.dirty; local pay = d.pay; t.dirty = nil
+        -- the guide's fixed pay is not a day's sales (the rating conditions use those): only the dish's own price counts
+        S.coins = S.coins + pay; S.shift = S.shift + (d.sale or pay); S.best = math.max(S.best, S.shift); S.did.clean = true
+        if d.guide then S.gcoins = (S.gcoins or 0) + pay end
         return true, "자리 정리 · +" .. pay .. " G"
     end
     function api.CanBuyTable(S)
@@ -373,8 +438,10 @@ function this.Create(random)
         return true, "튼튼한 " .. t.name .. " · " .. C.toolUsesUp .. "번 쓰고 수확 +1"
     end
     function handlers.BuyRice(S)
-        if not api.Peddler(S) or S.coins < C.rice then return false end
-        S.coins = S.coins - C.rice; S.inv.rice = S.inv.rice + 1
+        if not api.Peddler(S) then return false end
+        if (S.riceToday or 0) >= C.riceMax then return false, "오늘 팔 쌀은 다 팔렸어요" end
+        if S.coins < C.rice then return false end
+        S.coins = S.coins - C.rice; S.inv.rice = S.inv.rice + 1; S.riceToday = (S.riceToday or 0) + 1
         return true
     end
     function handlers.Fix(S)
@@ -386,13 +453,27 @@ function this.Create(random)
         local b = C.blueprints[id]
         return b ~= nil and S.builds.workshop == true and not S.builds[id] and b.star <= S.star and S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= b.cost
     end
-    -- Sent when the building panel is finished; the price is paid then (a sturdy job gets buildBack coins back).
-    function handlers.Build(S, c)
-        local id = c.id; local b = C.blueprints[id]
+    -- Building is two commands since 2026-11-14: BuildStart pays the wood, stone and coins when the panel opens, Build
+    -- finishes it when the panel ends (a sturdy job gets buildBack coins back). Quitting gives nothing back. A lone
+    -- "Build" with nothing started does both at once.
+    local function buildStart(S, id)
+        local b = C.blueprints[id]
         if not api.CanBuild(S, id) then return false, "지을 수 없어요" end
+        S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - b.cost
+        S.building = id
+        return true
+    end
+    function handlers.BuildStart(S, c) return buildStart(S, c.id) end
+    function handlers.BuildQuit(S) S.building = nil; return true end
+    function handlers.Build(S, c)
+        if not S.building then
+            local ok, say = buildStart(S, c.id)
+            if not ok then return false, say end
+        end
+        local id = S.building; local b = C.blueprints[id]; S.building = nil
         local score = clamp(tonumber(c.score) or 0, 0, 100)
         local back = score >= C.buildBackScore and C.buildBack or 0
-        S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - (b.cost - back); S.builds[id] = true
+        S.coins = S.coins + back; S.builds[id] = true
         if id == "garden" then S.nodes.carrot = C.nodeMax.carrot end
         if id == "mushlog" then S.nodes.mush = C.nodeMax.mush end
         return true, b.name .. " 완성! " .. b.effect .. (back > 0 and " · 튼튼하게 지어 " .. back .. " G 절약" or "")
@@ -408,8 +489,8 @@ function this.Create(random)
     end
     function handlers.NextDay(S)
         if not S.settle then return false end
-        S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0
-        for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) then S.nodes[k] = C.nodeMax[k] end end
+        -- the night keeps every spot's stock and regrowth; only the day's count of uses and the peddler's stock are new
+        S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
         return true, S.day .. "일차 아침이에요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
     end
 
@@ -472,10 +553,14 @@ function this.Create(random)
         return true, "전부 열었어요 · ★5, 시설, 도구, 재료, 1000 G"
     end
     function cheats.shift(S) if not S.open or S.closing then return false, "영업 중이 아니에요" end; S.left = S.left + 60; return true, "영업 시간 +60초" end
-    function cheats.close(S) if not S.open or S.closing then return false, "영업 중이 아니에요" end; S.left = 0; return true, "영업을 바로 마감해요" end
+    function cheats.close(S)
+        if not S.open or S.closing then return false, "영업 중이 아니에요" end
+        if api.TutOn(S) then return false, "가이드 중에는 마감 시간이 멈춰 있어요 · 가이드를 건너뛰면 흘러요" end
+        S.left = 0; return true, "영업을 바로 마감해요"
+    end
     function cheats.day(S)
         if S.open then return false, "영업을 마친 뒤에 넘길 수 있어요" end
-        S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; fillNodes(S)
+        S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
         return true, S.day .. "일차로 넘겼어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
     end
     function cheats.guest(S)
@@ -494,7 +579,7 @@ function this.Create(random)
         if n == 0 then return false, "기다리는 주문이 없거나 접시가 이미 있어요" end
         return true, "주문에 맞춰 95점 접시 " .. n .. "개를 조리대에 올렸어요"
     end
-    function cheats.refill(S) fillNodes(S); return true, "채집 지점을 모두 채웠어요" end
+    function cheats.refill(S) fillNodes(S); S.used = {}; return true, "채집 지점을 모두 채우고 오늘 횟수도 되돌렸어요" end
     local flagNames = { peddler = "행상 매일 오기", patient = "손님 무한 대기", nodes = "채집 무제한", tools = "도구 안 닳음" }
     function cheats.flag(S, c)
         local name = flagNames[c.key]; if not name then return false end
@@ -515,9 +600,41 @@ function this.Create(random)
     end
 
     -- Runs one client command. Returns ok, a line to show (or nil) and optional extra result fields.
+    -- In the guide the clock stands still, so the shift is closed by hand at the guide's own step. Guests still waiting
+    -- go home without a rating penalty; a guest who is eating finishes first.
+    function handlers.Close(S)
+        if not S.open or S.closing then return false, S.closing and "남은 손님이 가고 자리를 치우면 정산해요" or nil end
+        if not api.TutOn(S) then return false, "영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요" end
+        S.did.close = true; S.closing = true
+        for _, g in ipairs(S.guests) do if (g.state == "sit" or g.state == "walk") and not g.coming then g.state = "leave"; g.t = 0 end end
+        return true, "영업을 마감해요 · 식사가 끝난 자리를 치우면 정산해요"
+    end
+    -- Skipping the guide takes back the gold it gave (what was bought with it stays); a guide payment still waiting on a
+    -- table becomes the dish's plain price.
+    function handlers.SkipGuide(S)
+        if not api.TutOn(S) then return false end
+        local lost = math.min(S.coins, S.gcoins or 0)
+        S.coins = S.coins - lost; S.gcoins = 0
+        for _, t in ipairs(S.tables) do if t.dirty and t.dirty.guide then t.dirty.pay = t.dirty.sale; t.dirty.guide = nil end end
+        for _, g in ipairs(S.guests) do if g.due and g.due.guide then g.due.pay = g.due.sale; g.due.guide = nil end end
+        S.tut = #tutSteps
+        return true, "가이드를 건너뛰었어요" .. (lost > 0 and (" · 가이드에서 받은 " .. lost .. " G는 사라졌어요") or " · 이제 자유롭게 운영해요"), { lost = lost }
+    end
+
+    -- What the guide must allow for a command to run (nil = always: follow-ups of a panel, next day, cheats, skipping).
+    local needOf = { Open = "open", Close = "close", Cook = "cook", Serve = "serve", Clean = "clean", BuyRice = "peddler", Claim = "star",
+        UpTool = "workshop", Fix = "workshop", BuyTable = "workshop", MoveTable = "workshop", BuildStart = "workshop", Build = "workshop" }
+    function api.Need(c)
+        local a = c.action
+        if a == "Gather" or a == "GatherStart" then return "gather", c.node end
+        if a == "BuyTool" then return "tool", c.tool end
+        return needOf[a]
+    end
     function api.Command(S, c)
         local h = type(c) == "table" and handlers[c.action] or nil
         if not h then return false, nil end
+        local kind, id = api.Need(c)
+        if kind and not (c.action == "Build" and S.building) and not api.GuidePass(S, kind, id) then return false, C.guideSay end
         local ok, say, extra = h(S, c)
         if ok then S.rev = S.rev + 1; advanceTut(S) end
         return ok, say, extra

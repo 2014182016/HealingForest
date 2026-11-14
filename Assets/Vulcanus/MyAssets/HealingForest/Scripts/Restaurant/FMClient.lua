@@ -241,6 +241,17 @@ function A.peddler() return (S.cheat ~= nil and S.cheat.peddler == true) or S.da
 function A.tableCount() return #S.tables end
 function A.tableCap() return min(C.tableMax, S.star + 1) end
 function A.guideOn() return S.tut < C.tutSteps end
+-- The same guide lock as FMRules GuidePass (the server decides; this greys out what the current step does not allow):
+-- C.tutAllow lists, per step, what is let through as "kind" or "kind:id", and a spot is gathered once in the guide.
+function A.pass(kind, id)
+    if not A.guideOn() then return true end
+    if kind == "gather" and S.gdone and S.gdone[id] then return false end
+    for _, a in ipairs(C.tutAllow[S.tut + 1] or {}) do if a == kind or a == kind .. ":" .. tostring(id) then return true end end
+    return false
+end
+function A.passOr(kind, id) if A.pass(kind, id) then return true end; A.say(C.guideSay); A.tone(200, .12, "square", .04); return false end
+-- uses of a spot still left today (FMRules UsesLeft)
+function A.usesLeft(node) return C.dayUses[node] - ((S.used and S.used[node]) or 0) end
 -- the same grid and spacing rules as FMRules (Snap / PlaceOk): the server decides, these only colour the ghost table
 function A.snap(x, y)
     local g = C.grid
@@ -265,12 +276,15 @@ function A.canCook()
 end
 function A.canMake(id) for k, n in pairs(C.recipes[id].needs) do if (S.inv[k] or 0) < n then return false end end; return true end
 function A.spotOn(s) return not s.need or S.builds[s.need] end
-function A.repOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or 4)) end
+function A.repOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or (q >= 40 and -2 or (q >= 25 and -5 or -8)))) end
 function A.hasPlate(dish) for _, p in ipairs(S.plates) do if p.dish == dish then return true end end; return false end
-function A.amount(node, score, hits)
+function A.amount(node, score, hits, guide)
     local g = C.gather[node]; local tool = C.toolOf[node]
     local n = g.per == "hit" and max(1, min(3, hits)) or (g.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0)))
-    return n + (A.coop() and 1 or 0) + ((tool and S.tier[tool]) and 1 or 0)
+    n = n + (A.coop() and 1 or 0) + ((tool and S.tier[tool]) and 1 or 0)
+    -- in the guide one try always gives what the next step needs (FMRules guideMin)
+    if guide then n = max(n, C.guideMin[node] or 1) end
+    return n
 end
 function A.send(action, fields, cb)
     if not this.Server then return end
@@ -387,7 +401,7 @@ end
 function P.close()
     local p = V.panel; V.panel = nil
     if p and p.quit then p.quit() end
-    A.say("그만뒀어요")
+    A.say((p and p.quit) and "그만뒀어요 · 쓴 기회와 재료는 돌아오지 않아요" or "그만뒀어요")
 end
 function P.pop(p, x, y, txt, c, big) p.pops[#p.pops + 1] = { t = p.t, x = clamp(x, 150, W - 150), y = clamp(y, 150, H - 90), txt = txt, c = c or "#ffffff", big = big } end
 function P.burst(p, x, y, c, n, sp)
@@ -1411,7 +1425,8 @@ function P.draw()
             end
         end
     end
-    if p.phase == "play" then G.button(20, 22, 96, 44, "닫기", P.close, true, "ghost") end
+    -- a panel that costs something (it has a quit handler) cannot be quit while the guide runs: its one try must count
+    if p.phase == "play" and not (p.quit and A.guideOn()) then G.button(20, 22, 96, 44, "닫기", P.close, true, "ghost") end
     if C.cheats and p.phase ~= "result" then G.button(124, 22, 76, 44, "치트", A.cheatSheet, true, "dark", 0, 16) end
 end
 
@@ -1430,8 +1445,8 @@ function A.again(r) A.sayResult(r); if V.sheet and V.reopen then V.reopen() end 
 function A.toolRows(items)
     for _, t in ipairs(C.toolOrder) do
         local o = C.tools[t]; local n = S.tools[t]; local mx = A.toolMax(t); local btns = {}
-        if n < mx then btns[#btns + 1] = { (n > 0 and "충전 " or "사기 ") .. o.cost .. " G", function() A.send("BuyTool", { tool = t }, A.again) end, S.coins >= o.cost } end
-        if not S.tier[t] then btns[#btns + 1] = { "강화 " .. C.upCost .. " G", function() A.send("UpTool", { tool = t }, A.again) end, S.builds.workshop == true and S.coins >= C.upCost, "ghost" } end
+        if n < mx then btns[#btns + 1] = { (n > 0 and "충전 " or "사기 ") .. o.cost .. " G", function() A.send("BuyTool", { tool = t }, A.again) end, S.coins >= o.cost and A.pass("tool", t) } end
+        if not S.tier[t] then btns[#btns + 1] = { "강화 " .. C.upCost .. " G", function() A.send("UpTool", { tool = t }, A.again) end, S.builds.workshop == true and S.coins >= C.upCost and A.pass("workshop"), "ghost" } end
         items[#items + 1] = { row = (S.tier[t] and "튼튼한 " or "") .. o.name .. " · " .. C.itemName[o.node] .. " 채집",
             small = (n > 0 and ("남은 횟수 " .. n .. " / " .. mx) or ("없어요 · 사면 " .. mx .. "번 쓸 수 있어요")) .. (S.tier[t] and " · 수확 +1" or ""), btns = btns }
     end
@@ -1443,8 +1458,10 @@ function A.toolSheet(t)
     A.openSheet(S.tools[t] > 0 and (o.name .. " 준비 완료") or (o.name .. o.p .. " 없어요"), items, function() A.toolSheet(t) end)
 end
 function A.peddlerSheet()
-    A.openSheet("행상", { { p = "이틀에 한 번 들러요. 가진 돈 " .. S.coins .. " G" },
-        { row = "쌀 한 자루 · " .. C.rice .. " G", small = "가진 쌀 " .. S.inv.rice .. " · 버섯 솥밥에 들어가요", btns = { { "사기", function() A.send("BuyRice", {}, A.again) end, S.coins >= C.rice } } },
+    local left = C.riceMax - (S.riceToday or 0)
+    A.openSheet("행상", { { p = "이틀에 한 번 들르고, 올 때마다 쌀을 " .. C.riceMax .. "자루까지만 팔아요. 가진 돈 " .. S.coins .. " G" },
+        { row = "쌀 한 자루 · " .. C.rice .. " G", small = "가진 쌀 " .. S.inv.rice .. " · 오늘 남은 수량 " .. left .. " · 버섯 솥밥에 들어가요",
+            btns = { { left > 0 and "사기" or "다 팔렸어요", function() A.send("BuyRice", {}, A.again) end, S.coins >= C.rice and left > 0 } } },
         { btn = "닫기", fn = A.closeSheet, ghost = true } }, A.peddlerSheet)
 end
 function A.cook(id)
@@ -1459,7 +1476,7 @@ function A.cook(id)
             A.send("CookDone", { score = score, duo = duo }, A.sayResult); A.home()
         end, function(score)
             return { icon = r.icon, text = "품질 " .. floor(score + .5) .. (duo and " · 2접시" or ""),
-                note = "팁 " .. (score >= 90 and "+25%" or (score >= 80 and "+15%" or (score >= 60 and "+5%" or "없음"))) .. " · 평점 +" .. A.repOf(score) .. " (90점 이상이면 팁 +25%)" }
+                note = "팁 " .. (score >= 90 and "+25%" or (score >= 80 and "+15%" or (score >= 60 and "+5%" or "없음"))) .. " · 평점 " .. (A.repOf(score) >= 0 and "+" or "") .. A.repOf(score) .. " (55점 아래면 평점이 깎여요)" }
         end, function() A.send("CookQuit", {}) end)
     end)
 end
@@ -1470,7 +1487,7 @@ function A.cookSheet()
         if r.star <= S.star then
             local need = {}
             for _, k in ipairs(C.items) do if r.needs[k] then need[#need + 1] = C.itemName[k] .. " " .. S.inv[k] .. "/" .. r.needs[k] end end
-            items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), btns = { { "조리", function() A.cook(id) end, A.canMake(id) } } }
+            items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), btns = { { "조리", function() A.cook(id) end, A.canMake(id) and A.pass("cook") } } }
         end
     end
     if S.star >= 4 then items[#items + 1] = { p = "쌀은 행상에게서 사요 · 가진 쌀 " .. S.inv.rice .. " · " .. (A.peddler() and "오늘 행상이 와 있어요" or "행상은 이틀에 한 번 와요") } end
@@ -1478,12 +1495,19 @@ function A.cookSheet()
     A.openSheet("조리대 · 무엇을 만들까요?", items, A.cookSheet)
 end
 function A.build(id)
-    local b = C.blueprints[id]; A.closeSheet()
-    P.start(pick(GAMES.build), function(score)
-        A.send("Build", { id = id, score = score }, function(r)
-            A.sayResult(r)
-            if r.ok then local pl = C.plots[id]; A.walkTo(pl.x + .09, pl.y, A.home) end
-        end)
+    if V.lock then return end
+    V.lock = true
+    -- the wood, stone and coins are paid when the panel opens (BuildStart); quitting does not give them back
+    A.send("BuildStart", { id = id }, function(res)
+        V.lock = false
+        if not res.ok then A.sayResult(res); if V.sheet then A.shopSheet() end; return end
+        A.closeSheet()
+        P.start(pick(GAMES.build), function(score)
+            A.send("Build", { id = id, score = score }, function(r)
+                A.sayResult(r)
+                if r.ok then local pl = C.plots[id]; A.walkTo(pl.x + .09, pl.y, A.home) end
+            end)
+        end, nil, function() A.send("BuildQuit", {}) end)
     end)
 end
 function A.shopSheet()
@@ -1491,13 +1515,13 @@ function A.shopSheet()
     if not S.builds.workshop then
         title = "무너진 목공소"
         items[1] = { p = "나무 " .. C.fix.wood .. "개와 돌 " .. C.fix.stone .. "개로 고치면 캠핑장 시설을 지을 수 있어요. (가진 나무 " .. S.inv.wood .. " · 돌 " .. S.inv.stone .. ")" }
-        items[2] = { btn = "고치기", fn = function() A.send("Fix", {}, function(r) A.sayResult(r); if r.ok then A.closeSheet() end end) end, enabled = S.inv.wood >= C.fix.wood and S.inv.stone >= C.fix.stone }
+        items[2] = { btn = "고치기", fn = function() A.send("Fix", {}, function(r) A.sayResult(r); if r.ok then A.closeSheet() end end) end, enabled = S.inv.wood >= C.fix.wood and S.inv.stone >= C.fix.stone and A.pass("workshop") }
     else
         title = "목공소 · 설계도"
-        items[1] = { p = "가진 나무 " .. S.inv.wood .. " · 돌 " .. S.inv.stone .. " · " .. S.coins .. " G · 솜씨 85 이상이면 10 G를 돌려받아요" }
+        items[1] = { p = "가진 나무 " .. S.inv.wood .. " · 돌 " .. S.inv.stone .. " · " .. S.coins .. " G · 짓기 시작하면 재료와 돈이 나가고, 솜씨 85 이상이면 10 G를 돌려받아요" }
         for _, id in ipairs(C.blueprintOrder) do
             local b = C.blueprints[id]; local built = S.builds[id]; local lock = b.star > S.star
-            local ok = not built and not lock and S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= b.cost
+            local ok = not built and not lock and S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= b.cost and A.pass("workshop")
             items[#items + 1] = { row = b.name, small = built and "지었어요" or (lock and ("★" .. b.star .. "에 열려요") or ("나무 " .. b.wood .. " · 돌 " .. b.stone .. " · " .. b.cost .. " G · " .. b.effect)),
                 btns = { { built and "완성" or "짓기", function() A.build(id) end, ok } } }
         end
@@ -1506,8 +1530,8 @@ function A.shopSheet()
         local n, cap = #S.tables, A.tableCap(); local cost = C.tableCost[n + 1]
         items[#items + 1] = { row = "테이블 " .. n .. " / " .. cap,
             small = S.open and "영업 중에는 사거나 옮길 수 없어요" or (n >= C.tableMax and "더 놓을 수 없어요" or (n >= cap and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or (cost .. " G · 사서 원하는 자리에 놓아요"))),
-            btns = { { "사기" .. (n < cap and (" " .. cost .. " G") or ""), function() A.closeSheet(); A.startPlace(0) end, not S.open and n < cap and S.coins >= (cost or 0) },
-                { "옮기기", function() A.closeSheet(); V.place = { pick = true }; A.say("옮길 테이블을 눌러요") end, not S.open, "ghost" } } }
+            btns = { { "사기" .. (n < cap and (" " .. cost .. " G") or ""), function() A.closeSheet(); A.startPlace(0) end, not S.open and n < cap and S.coins >= (cost or 0) and A.pass("workshop") },
+                { "옮기기", function() A.closeSheet(); V.place = { pick = true }; A.say("옮길 테이블을 눌러요") end, not S.open and A.pass("workshop"), "ghost" } } }
     end
     items[#items + 1] = { p = "도구 · 쓸 때마다 닳아요. 강화는 목공소를 고친 뒤에 할 수 있어요." }
     A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
@@ -1532,7 +1556,7 @@ function A.starSheet()
         items[1] = { row = "평점 " .. S.rep .. " / " .. g.rep, check = a }
         items[2] = { row = C.recipes[g.dish].name .. " 서빙 " .. (S.served[g.dish] or 0) .. " / " .. g.serve, check = b }
         items[3] = { row = "하루 매출 " .. S.best .. " / " .. g.shift .. " G", check = c }
-        items[4] = { btn = "★" .. g.star .. " 받기", fn = A.claim, enabled = a and b and c and not S.open }
+        items[4] = { btn = "★" .. g.star .. " 받기", fn = A.claim, enabled = a and b and c and not S.open and A.pass("star") }
         if S.open then items[5] = { p = "평점은 영업을 마감한 뒤에 올릴 수 있어요." } end
     end
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
@@ -1543,12 +1567,14 @@ function A.settleSheet()
     items[1] = { row = "오늘 매출 " .. st.shift .. " G · 손님 " .. st.guests .. "명" }
     items[2] = { row = "식당 금고 " .. S.coins .. " G · 평점 " .. S.rep }
     if A.canClaim() then items[#items + 1] = { row = "★" .. (S.star + 1) .. " 조건을 모두 채웠어요!", small = "왼쪽 위 별을 누르면 평점이 올라요", star = true } end
-    items[#items + 1] = { p = "채집 지점은 시간이 지나면 한 번씩 다시 차고, 다음 날 아침에는 모두 차요." }
+    if (st.thrown or 0) > 0 then items[#items + 1] = { row = "남은 요리 " .. st.thrown .. "접시는 버렸어요", small = "요리는 다음 날까지 둘 수 없어요" } end
+    items[#items + 1] = { p = "채집 지점은 " .. C.regen .. "초마다 한 번씩 다시 차요. 하루에 모을 수 있는 횟수는 다음 날 아침에 새로 받아요." }
     items[#items + 1] = { btn = "다음 날", fn = function() A.send("NextDay", {}, function(r) A.closeSheet(); V.settleShown = nil; A.sayResult(r) end) end }
     A.openSheet(st.day .. "일차 정산", items); V.settleShown = true
 end
 function A.useSpot(s)
     if V.panel or V.sheet or V.lock then return end
+    if not A.passOr(s.sheet or "gather", s.node) then return end
     local tl = C.toolOf[s.node or ""]
     if tl and S.tools[tl] <= 0 then A.toolSheet(tl); return end
     A.walkTo(s.x, s.y + .07, function()
@@ -1557,17 +1583,24 @@ function A.useSpot(s)
             return
         end
         if s.sheet == "workshop" then A.shopSheet(); return end
+        if A.usesLeft(s.node) <= 0 then A.say("오늘은 여기서 더 모을 수 없어요 · 내일 다시 와요"); return end
         if S.nodes[s.node] <= 0 then A.say("다 모았어요 · " .. ceil(C.regen - (S.regen[s.node] or 0)) .. "초 뒤에 다시 자라요"); return end
-        local g = C.gather[s.node]; local duo = A.coop(); local node = s.node
-        P.start(pick(GAMES[s.game]), function(score, hits)
-            A.send("Gather", { node = node, score = score, hits = hits, duo = duo }, function(r)
-                A.sayResult(r)
-                if r.broke then V.later = { t = now + 1.8, say = r.broke } end
-            end)
-            A.home()
-        end, function(score, hits)
-            return { icon = node, text = C.itemName[node] .. " +" .. A.amount(node, score, hits),
-                note = (g.per == "hit" and "맞힌 만큼 받아요 · 최대 3개" or ("85점 이상 " .. (g.n + 1) .. "개 · 보통 " .. g.n .. "개 · 40점 미만 " .. (g.n - 1) .. "개")) .. (duo and " · 동료 몫 +1 포함" or "") }
+        if V.lock then return end
+        V.lock = true
+        local g = C.gather[s.node]; local duo = A.coop(); local node = s.node; local guide = A.guideOn()
+        -- The try is spent when the panel opens (GatherStart): the spot's stock, today's count of uses and a notch of the
+        -- tool. GatherDone gives what the panel earned; quitting gives nothing back.
+        A.send("GatherStart", { node = node }, function(res)
+            V.lock = false
+            if not res.ok then A.sayResult(res); return end
+            if res.broke then V.later = { t = now + 1.8, say = res.broke } end
+            P.start(pick(GAMES[s.game]), function(score, hits)
+                A.send("GatherDone", { score = score, hits = hits, duo = duo }, A.sayResult)
+                A.home()
+            end, function(score, hits)
+                return { icon = node, text = C.itemName[node] .. " +" .. A.amount(node, score, hits, guide),
+                    note = (g.per == "hit" and "맞힌 만큼 받아요 · 최대 3개" or ("85점 이상 " .. (g.n + 1) .. "개 · 보통 " .. g.n .. "개 · 40점 미만 " .. (g.n - 1) .. "개")) .. (duo and " · 동료 몫 +1 포함" or "") }
+            end, function() A.send("GatherQuit", {}); A.home() end)
         end)
     end)
 end
@@ -1590,6 +1623,12 @@ function A.serveGuest(g)
 end
 function A.toggleOpen()
     if V.panel then return end
+    -- in the guide the closing clock stands still, so the open shift is closed by hand at the guide's own step
+    if S.open and not S.closing and A.guideOn() then
+        if A.passOr("close") then A.send("Close", {}, A.sayResult) end
+        return
+    end
+    if not S.open and not A.passOr("open") then return end
     A.send("Open", {}, A.sayResult)
 end
 function A.cycleMode()
@@ -1600,7 +1639,7 @@ end
 
 -- between snapshots the running timers are moved on locally so rings and bars do not jump
 function A.tickLocal(dt)
-    if S.open and not S.closing then S.left = max(0, (S.left or 0) - dt) end
+    if S.open and not S.closing and not A.guideOn() then S.left = max(0, (S.left or 0) - dt) end
     for _, k in ipairs(C.nodeOrder) do
         if A.spotOn({ need = C.nodeNeed[k] }) and S.nodes[k] < C.nodeMax[k] then S.regen[k] = min(C.regen, (S.regen[k] or 0) + dt) end
     end
@@ -1666,7 +1705,7 @@ function A.drawMap()
                 if d then
                     local x, y, bob = t.x * W, t.y * H, sin(now * 6) * 3
                     G.alpha = .8; G.dish(d.dish, x, y - 20, 46); G.alpha = 1
-                    G.pill(x - 62, y - 80 + bob, 124, 30, "#e8873a"); G.text("치우기 +" .. d.pay .. " G", x, y - 64 + bob, 17, "#ffffff", "center", 124)
+                    G.pill(x - 62, y - 80 + bob, 124, 30, A.pass("clean") and "#e8873a" or "#958c78"); G.text("치우기 +" .. d.pay .. " G", x, y - 64 + bob, 17, "#ffffff", "center", 124)
                 end
                 if V.place and V.place.pick then G.ringE(t.x * W, t.y * H + 20, 84, 40, "#ffd84a") end
             end }
@@ -1687,20 +1726,26 @@ function A.drawMap()
             local c = f > .5 and "#5fae3f" or (f > .25 and "#f2b21c" or "#e0452a")
             G.circ(bx, by, 37, c); G.circ(bx, by, 30, "#ffffff"); G.dish(g.dish, bx, by, 50)
             G.pill(bx - 38, by + 40, 76, 14, "#22382c"); G.pill(bx - 35, by + 43, max(8, 70 * f), 8, c)
-            if not g.coming and A.hasPlate(g.dish) then G.ring(bx, by, 45 + 3 * sin(now * 8), "#ffd84a", true); G.text("톡!", bx + 50, by - 30, 20, "#ffd84a", "left", 80) end
+            if not g.coming and A.hasPlate(g.dish) and A.pass("serve") then G.ring(bx, by, 45 + 3 * sin(now * 8), "#ffd84a", true); G.text("톡!", bx + 50, by - 30, 20, "#ffd84a", "left", 80) end
         elseif v and g.state == "eat" then
-            G.text((g.q or 0) >= 90 and "최고예요!" or ((g.q or 0) >= 65 and "냠냠" or "음…"), v.x * W + 40, v.y * H - 58, 22, "#ffffff", "left", 200)
+            G.text((g.q or 0) >= 90 and "최고예요!" or ((g.q or 0) >= 65 and "냠냠" or ((g.q or 0) >= 55 and "음…" or "별로예요…")), v.x * W + 40, v.y * H - 58, 22, "#ffffff", "left", 200)
+        end
+    end
+    -- spots the guide's current step does not allow: greyed out, still, without badges
+    for _, s in ipairs(C.spots) do
+        if A.spotOn(s) and not A.pass(s.sheet or "gather", s.node) then
+            G.alpha = .3; G.circ(s.x * W, s.y * H, 36, "#b9b09a"); G.icon(s.icon, s.x * W, s.y * H, 60); G.alpha = 1
         end
     end
     for _, s in ipairs(C.spots) do
-        if A.spotOn(s) then
+        if A.spotOn(s) and A.pass(s.sheet or "gather", s.node) then
             local x, y = s.x * W, s.y * H; local pulse = 1 + .04 * sin(now * 3 + s.x * 9)
             local tl = s.node and C.toolOf[s.node] or nil
-            local empty = (s.id == "cook" and not A.canCook()) or (s.node ~= nil and (S.nodes[s.node] <= 0 or (tl ~= nil and S.tools[tl] <= 0)))
+            local empty = (s.id == "cook" and not A.canCook()) or (s.node ~= nil and (S.nodes[s.node] <= 0 or (tl ~= nil and S.tools[tl] <= 0) or A.usesLeft(s.node) <= 0))
             G.alpha = empty and .45 or 1
             G.circ(x, y, 36 * pulse, "#ffffff"); G.icon(s.icon, x, y, 60 * pulse); G.alpha = 1
             if s.node then
-                G.pill(x + 16, y + 16, 30, 24, "#5a3a22"); G.text(tostring(S.nodes[s.node]), x + 31, y + 29, 17, "#fff3d6", "center", 40)
+                G.pill(x + 16, y + 16, 30, 24, "#5a3a22"); G.text(A.usesLeft(s.node) <= 0 and "끝" or tostring(S.nodes[s.node]), x + 31, y + 29, 17, "#fff3d6", "center", 40)
                 if S.nodes[s.node] < C.nodeMax[s.node] then
                     local f = clamp((S.regen[s.node] or 0) / C.regen, 0, 1)
                     G.pill(x - 30, y - 50, 60, 10, "#22382c"); G.pill(x - 28, y - 48, max(6, 56 * f), 6, "#7be06a")
@@ -1735,7 +1780,7 @@ function A.drawMap()
         G.circ(x, y, 29, "#e8873a"); G.circ(x, y, 26, "#ffffff"); G.dish(pl.dish, x, y, 44)
     end
     G.pill(336, 14, 270, 44, "#fff3d6")
-    local phase = S.open and (S.closing and "마감 중" or ("영업 " .. floor(S.left / 60) .. ":" .. string.format("%02d", floor(S.left % 60)))) or "준비"
+    local phase = S.open and (S.closing and "마감 중" or (A.guideOn() and "영업 중" or ("영업 " .. floor(S.left / 60) .. ":" .. string.format("%02d", floor(S.left % 60))))) or "준비"
     G.text(S.day .. "일차 · " .. phase .. (A.coop() and " · 협동" or ""), 471, 33, 20, "#5a3a22", "center", 270)
     if S.open and not S.closing then G.rect(471 - 110, 48, 220 * clamp(S.left / C.shift, 0, 1), 5, "#e8873a") end
     local keys = {}
@@ -1748,7 +1793,12 @@ function A.drawMap()
         local sp = S.cheat and S.cheat.speed or 1
         G.button(764, 16, 76, 40, sp == 1 and "치트" or (sp == 0 and "치트 정지" or ("치트 " .. sp .. "x")), A.cheatSheet, true, sp == 1 and "dark" or "ember", 0, 15)
     else G.button(764, 16, 76, 40, V.sound and "소리 켬" or "소리 끔", function() V.sound = not V.sound end, true, "dark", 0, 15) end
-    if not V.sheet and not V.place then G.button(W - 196, H - 78, 170, 52, S.open and (S.closing and "마감 중" or "영업 중") or "영업 시작", A.toggleOpen, true, "ember", 0, 22) end
+    if not V.sheet and not V.place then
+        -- in the guide the button is off unless opening is the step, and reads "close" at the step that closes the shift
+        local canClose = S.open and not S.closing and A.guideOn() and A.pass("close")
+        local label = S.open and (S.closing and "마감 중" or (canClose and "영업 마감" or "영업 중")) or "영업 시작"
+        G.button(W - 196, H - 78, 170, 52, label, A.toggleOpen, S.open or A.pass("open"), "ember", 0, 22)
+    end
 end
 function A.drawSheet()
     local sh = V.sheet; local w, pad = 680, 18
@@ -1842,20 +1892,44 @@ function A.drawPlace()
 end
 -- ---- first-run guide: the server keeps the step (FMRules tutSteps); here are its wording and where the arrow points ----
 local TUT = { "조개 아이콘을 눌러 조개를 모아요", "영업 시작을 눌러 손님을 받아요", "조리대를 눌러 조개 수프를 만들어요", "기다리는 손님의 말풍선을 눌러 갖다줘요",
-    "손님이 떠난 자리를 눌러 치우면 돈을 받아요", "생선 아이콘을 눌러 작살을 사요 · 20 G", "작살로 물고기를 잡아요", "도끼와 곡괭이를 사서 나무 3개, 돌 2개를 모아요",
-    "목공소를 눌러 고쳐요", "목공소에서 테이블을 사서 놓아요 · 30 G" }
+    "손님이 떠난 자리를 눌러 치우면 돈을 받아요", "영업 마감을 눌러 오늘 영업을 끝내요", "생선 아이콘을 눌러 작살을 사요 · 20 G", "작살로 물고기를 잡아요",
+    "도끼와 곡괭이를 사서 나무 3개, 돌 2개를 모아요", "목공소를 눌러 고쳐요", "목공소에서 테이블을 사서 놓아요 · 30 G" }
 function A.guideAt(step)
-    if step == 1 then return .875, .64 elseif step == 2 then return .915, .9 elseif step == 3 then return .5, .25
+    if step == 1 then return .875, .64 elseif step == 2 or step == 6 then return .915, .9 elseif step == 3 then return .5, .25
     elseif step == 4 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
     elseif step == 5 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end
-    elseif step == 6 or step == 7 then return .86, .42
-    elseif step == 8 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
-    elseif step == 9 or step == 10 then return .198, .2 end
+    elseif step == 7 or step == 8 then return .86, .42
+    elseif step == 9 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
+    elseif step == 10 or step == 11 then return .198, .2 end
+end
+-- Skipping the guide is confirmed first: the server then takes back the gold the guide gave (FMRules SkipGuide).
+function A.skipSheet()
+    local lost = min(S.coins, S.gcoins or 0)
+    A.openSheet("가이드를 건너뛸까요?", {
+        { p = "지금 " .. (S.tut + 1) .. " / " .. C.tutSteps .. "단계예요. 건너뛰면 가이드는 다시 나오지 않고, 모든 행동을 바로 할 수 있어요." },
+        { p = "가이드에서 받은 골드는 모두 사라져요" .. (lost > 0 and (" (지금 " .. lost .. " G)") or "") .. ". 가이드가 주던 고정 골드와 넉넉한 채집량도 더는 받을 수 없어서, 건너뛴 뒤에는 아무것도 받지 못할 수 있어요." },
+        { btn = "건너뛰기", fn = function() A.send("SkipGuide", {}, function(r) A.closeSheet(); A.sayResult(r) end) end },
+        { btn = "계속 따라 하기", fn = A.closeSheet, ghost = true } })
 end
 function A.drawGuide()
     if not A.guideOn() or V.place or V.sheet then return end
     local step = S.tut + 1; local bob = sin(now * 7) * 8
-    G.pill(W / 2 - 300, 72, 600, 40, "#e8873af2"); G.text("가이드 " .. step .. " / " .. C.tutSteps .. " · " .. (TUT[step] or ""), W / 2, 93, 20, "#ffffff", "center", 600)
+    -- The guide is a rounded cream card under the purse, in the look of the other HUD pills (user request 2026-11-14,
+    -- approved on the prototype first): a step badge, then the goal wrapped by words.
+    -- A Korean letter counts as one width, an ASCII one as about half; 12 widths fit a line at this size.
+    local bx, by, bw = W - 340, 70, 230
+    local lines, cur, curW = {}, "", 0
+    for word in (TUT[step] or ""):gmatch("%S+") do
+        local _, ascii = word:gsub("[\1-\127]", ""); local w = ulen(word) - ascii * .45
+        if cur ~= "" and curW + .5 + w > 12 then lines[#lines + 1] = cur; cur = word; curW = w
+        else cur = cur == "" and word or (cur .. " " .. word); curW = curW + (curW > 0 and .5 or 0) + w end
+    end
+    if cur ~= "" then lines[#lines + 1] = cur end
+    local bh = 50 + #lines * 22
+    G.rr(bx, by, bw, bh, "#fff3d6")
+    G.pill(bx + 12, by + 10, 112, 26, "#e8873a"); G.text("가이드 " .. step .. " / " .. C.tutSteps, bx + 68, by + 23, 15, "#ffffff", "center", 112)
+    G.button(bx + 134, by + 9, 84, 24, "건너뛰기", A.skipSheet, true, "ghost", 0, 14)
+    for i, l in ipairs(lines) do G.text(l, bx + 16, by + 30 + i * 22, 16, "#5a3a22", "left", bw - 32) end
     local ax, ay = A.guideAt(step)
     if ax then G.arrow(3, ax * W, ay * H - 66 + bob, 62, "#5a3a22"); G.arrow(3, ax * W, ay * H - 68 + bob, 50, "#ffd84a") end
 end
@@ -1966,7 +2040,7 @@ function A.drawDebug()
     L[4] = "재료: " .. kv(C.items, function(k) return S.inv[k] end)
     L[5] = "지점: " .. kv(C.nodeOrder, function(k)
         if not A.spotOn({ need = C.nodeNeed[k] }) then return "잠김" end
-        return S.nodes[k] .. "/" .. C.nodeMax[k] .. (S.nodes[k] < C.nodeMax[k] and ("(" .. ceil(C.regen - (S.regen[k] or 0)) .. "초)") or "")
+        return S.nodes[k] .. "/" .. C.nodeMax[k] .. (S.nodes[k] < C.nodeMax[k] and ("(" .. ceil(C.regen - (S.regen[k] or 0)) .. "초)") or "") .. " 오늘 " .. ((S.used and S.used[k]) or 0) .. "/" .. C.dayUses[k]
     end)
     local tools, builds, plates, guests, dirty = {}, {}, {}, {}, 0
     for _, t in ipairs(C.toolOrder) do tools[#tools + 1] = C.tools[t].name .. " " .. S.tools[t] .. "/" .. A.toolMax(t) end
@@ -2002,16 +2076,16 @@ function A.pointer(kind, x, y, id)
     if V.panel then P.pointer(kind, x, y, id); return end
     if V.place then A.placePointer(kind, x, y); return end
     if kind ~= "down" then return end
-    if x < 320 and y < (A.canClaim() and 126 or 66) then A.starSheet(); return end
-    for i, t in ipairs(S.tables) do if t.dirty and hypot(x - t.x * W, y - (t.y * H - 10)) < 72 then A.cleanTable(i); return end end
+    if x < 320 and y < (A.canClaim() and 126 or 66) then if A.passOr("star") then A.starSheet() end; return end
+    for i, t in ipairs(S.tables) do if t.dirty and hypot(x - t.x * W, y - (t.y * H - 10)) < 72 then if A.passOr("clean") then A.cleanTable(i) end; return end end
     for _, g in ipairs(S.guests) do
         local v = V.gv[g.id]
-        if v and g.state == "sit" and (hypot(x - (v.x * W + 52), y - (v.y * H - 62)) < 50 or hypot(x - v.x * W, y - v.y * H) < 50) then A.serveGuest(g); return end
+        if v and g.state == "sit" and (hypot(x - (v.x * W + 52), y - (v.y * H - 62)) < 50 or hypot(x - v.x * W, y - v.y * H) < 50) then if A.passOr("serve") then A.serveGuest(g) end; return end
     end
     local best, bd = nil, 60
     for _, s in ipairs(C.spots) do if A.spotOn(s) then local d = hypot(x - s.x * W, y - s.y * H); if d < bd then bd = d; best = s end end end
     local PED = C.peddler
-    if A.peddler() and hypot(x - PED.x * W, y - PED.y * H) < 85 and not V.lock then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet); return end
+    if A.peddler() and hypot(x - PED.x * W, y - PED.y * H) < 85 and not V.lock then if A.passOr("peddler") then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet) end; return end
     if best then A.useSpot(best); return end
     for id2, pl in pairs(C.plots) do
         if id2 ~= "workshop" and not S.builds[id2] and hypot(x - pl.x * W, y - pl.y * H) < 90 then A.say("빈 터예요 · 목공소에서 " .. C.blueprints[id2].name .. "을(를) 지을 수 있어요"); return end
@@ -2160,6 +2234,8 @@ function B.script()
         { function() A.startPlace(0) end, function() return now - B.at > 6 end, "the table placement view shows" },
         { function() A.placePointer("down", .615 * W, .64 * H + 10); A.placePointer("up", 0, 0) end, function() return V.place ~= nil and abs(V.place.x - .615) < .001 and now - B.at > 3 end, "the ghost table follows a tap" },
         { function() A.endPlace(false) end, function() return V.place == nil end, "placement cancelled" },
+        -- the guide lets only its own step through, so the rest of the tour skips it first
+        { function() A.send("SkipGuide", {}) end, function() return not A.guideOn() end, "the guide is skipped" },
         { function() A.pointer("down", .198 * W, .2 * H, 97) end, function() return V.sheet ~= nil end, "the workshop sheet opens" },
         { nil, function() return now - B.at > 7 end, "the workshop sheet stays up" },
         { function() A.closeSheet(); A.pointer("down", 100, 40, 97) end, function() return V.sheet ~= nil end, "the star sheet opens" },
