@@ -83,7 +83,9 @@ function this.Create(random)
     function api.TutOn(S) return S.tut < #tutSteps end
 
     function api.ToolMax(S, tool) return S.tier[tool] and C.toolUsesUp or C.toolUses end
-    function api.Peddler(S) return S.day % 2 == 0 end
+    -- Cheat flags (test tools, see handlers.Cheat below) live in S.cheat; a camp nobody cheated in has none.
+    local function flag(S, key) return S.cheat ~= nil and S.cheat[key] == true end
+    function api.Peddler(S) return flag(S, "peddler") or S.day % 2 == 0 end
     function api.TableCount(S) return #S.tables end
     function api.TableCap(S) return math.min(C.tableMax, S.star + 1) end
     function api.TableBusy(S, i) for _, g in ipairs(S.guests) do if g.table == i then return true end end; return false end
@@ -193,6 +195,19 @@ function this.Create(random)
     -- snapshot at once); timers alone are sent on the server's regular beat.
     function api.Tick(S, dt)
         local changed = false
+        -- cheats: the clock runs at S.cheat.speed (0 pauses); endless spots and unbreakable tools are topped up here
+        if S.cheat then
+            dt = dt * (S.cheat.speed or 1)
+            if S.cheat.nodes then
+                for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) and S.nodes[k] < C.nodeMax[k] then S.nodes[k] = C.nodeMax[k]; changed = true end end
+            end
+            if S.cheat.tools then
+                for _, t in ipairs(C.toolOrder) do
+                    local m = api.ToolMax(S, t)
+                    if S.tools[t] < m then S.tools[t] = m; S.had[t] = true; changed = true end
+                end
+            end
+        end
         S.now = S.now + dt
         for _, k in ipairs(C.nodeOrder) do
             if not api.NodeOpen(S, k) or S.nodes[k] >= C.nodeMax[k] then S.regen[k] = 0
@@ -216,7 +231,7 @@ function this.Create(random)
                     g.come = (g.come or 0) + dt
                     -- the waiter never arrived (client gone): the plate goes back on the counter
                     if g.come > C.comeTimeout then S.plates[#S.plates + 1] = g.plate; g.plate = nil; g.coming = false; g.come = nil; changed = true end
-                elseif not guide then
+                elseif not guide and not flag(S, "patient") then
                     g.wait = g.wait - dt
                     if g.wait <= 0 then g.state = "leave"; g.t = 0; S.say = "손님이 기다리다 돌아갔어요"; changed = true end
                 end
@@ -396,6 +411,107 @@ function this.Create(random)
         S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0
         for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) then S.nodes[k] = C.nodeMax[k] end end
         return true, S.day .. "일차 아침이에요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
+    end
+
+    -- ---- cheats: test tools (user request 2026-11-14, a port of the prototype's cheat drawer). Each one only edits the
+    -- state the rules above already use. C.cheats = false switches all of them off (the client then hides its cheat
+    -- button). The mini-game tools, fast walk and the state read-out are client-only and are not here. ----
+    C.cheats = true
+    C.cheatSpeeds = { 0, .5, 1, 2, 4, 8 }
+    local function cheatState(S) S.cheat = S.cheat or { speed = 1 }; return S.cheat end
+    local function fillNodes(S) for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) then S.nodes[k] = C.nodeMax[k] end end end
+    local function buildNow(S, id)
+        S.builds[id] = true
+        for node, need in pairs(C.nodeNeed) do if need == id then S.nodes[node] = C.nodeMax[node] end end
+    end
+    local function fillTools(S) for _, t in ipairs(C.toolOrder) do S.tier[t] = true; S.had[t] = true; S.tools[t] = api.ToolMax(S, t) end end
+    local function hallIdle(S) return not S.open and #S.guests == 0 and api.DirtyTables(S) == 0 end
+    local function allTables(S) S.tables = {}; for i, t in ipairs(C.tableStart) do S.tables[i] = { x = t.x, y = t.y } end end
+    local cheats = {}
+    function cheats.coins(S, c)
+        local n = clamp(math.floor(tonumber(c.n) or 0), 0, 100000)
+        if n == 0 then S.coins = 0; return true, "돈을 비웠어요" end
+        S.coins = S.coins + n; return true, "+" .. n .. " G"
+    end
+    function cheats.rep(S) S.rep = S.rep + 20; return true, "평점 +20" end
+    function cheats.mats(S) for _, k in ipairs({ "fish", "clam", "herb", "carrot", "mush", "rice" }) do S.inv[k] = S.inv[k] + 5 end; return true, "요리 재료 전부 +5" end
+    function cheats.lumber(S) S.inv.wood = S.inv.wood + 10; S.inv.stone = S.inv.stone + 10; return true, "나무·돌 +10" end
+    function cheats.invMax(S) for _, k in ipairs(C.items) do S.inv[k] = 99 end; return true, "재료를 전부 99개로 맞췄어요" end
+    function cheats.invClear(S) for _, k in ipairs(C.items) do S.inv[k] = 0 end; return true, "재료를 비웠어요" end
+    function cheats.star(S, c)
+        S.star = clamp(math.floor(tonumber(c.n) or 1), 1, 5)
+        local names = {}
+        for _, id in ipairs(C.recipeOrder) do if C.recipes[id].star <= S.star then names[#names + 1] = C.recipes[id].name end end
+        return true, "★" .. S.star .. "로 맞췄어요 · 요리: " .. table.concat(names, ", ")
+    end
+    -- fills the three conditions of the next rating; the rating itself is still claimed the normal way
+    function cheats.goal(S)
+        local g = api.Goal(S); if not g then return false, "이미 ★5예요" end
+        S.rep = math.max(S.rep, g.rep); S.served[g.dish] = math.max(S.served[g.dish] or 0, g.serve); S.best = math.max(S.best, g.shift)
+        return true, "★" .. g.star .. " 조건을 채웠어요 · " .. (S.open and "마감한 뒤에 받을 수 있어요" or "왼쪽 위 별을 눌러요")
+    end
+    function cheats.build(S, c)
+        local id = c.id
+        if id ~= "workshop" and not C.blueprints[id] then return false end
+        if S.builds[id] then return false, "이미 지었어요" end
+        buildNow(S, id)
+        return true, (id == "workshop" and "목공소" or C.blueprints[id].name) .. " 완성"
+    end
+    -- all five tables on their first cells, whatever the rating allows; not while anyone sits or a table is dirty
+    function cheats.tables(S)
+        if not hallIdle(S) then return false, "영업 중이거나 손님·치울 자리가 있으면 바꿀 수 없어요" end
+        allTables(S); return true, "테이블 " .. #S.tables .. "개를 놓았어요"
+    end
+    function cheats.tools(S) fillTools(S); return true, "도구를 모두 강화해서 채웠어요" end
+    function cheats.tut(S) S.tut = #tutSteps; return true, "가이드를 건너뛰었어요" end
+    function cheats.all(S)
+        S.star = 5; buildNow(S, "workshop")
+        for _, id in ipairs(C.blueprintOrder) do buildNow(S, id) end
+        fillTools(S); cheats.mats(S); cheats.lumber(S); S.coins = S.coins + 1000; S.tut = #tutSteps
+        if hallIdle(S) then allTables(S) end
+        return true, "전부 열었어요 · ★5, 시설, 도구, 재료, 1000 G"
+    end
+    function cheats.shift(S) if not S.open or S.closing then return false, "영업 중이 아니에요" end; S.left = S.left + 60; return true, "영업 시간 +60초" end
+    function cheats.close(S) if not S.open or S.closing then return false, "영업 중이 아니에요" end; S.left = 0; return true, "영업을 바로 마감해요" end
+    function cheats.day(S)
+        if S.open then return false, "영업을 마친 뒤에 넘길 수 있어요" end
+        S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; fillNodes(S)
+        return true, S.day .. "일차로 넘겼어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
+    end
+    function cheats.guest(S)
+        if not S.open or S.closing then return false, "영업 중에만 부를 수 있어요" end
+        if not spawnGuest(S) then return false, "빈 테이블이 없어요" end
+        S.lastSpawn = S.now; return true, "손님을 불렀어요"
+    end
+    -- one 95-mark plate for every waiting order that has no plate on the counter yet
+    function cheats.plates(S)
+        local want, n = {}, 0
+        for _, g in ipairs(S.guests) do if (g.state == "walk" or g.state == "sit") and not g.coming then want[g.dish] = (want[g.dish] or 0) + 1 end end
+        for _, p in ipairs(S.plates) do if want[p.dish] then want[p.dish] = want[p.dish] - 1 end end
+        for _, dish in ipairs(C.recipeOrder) do
+            for _ = 1, want[dish] or 0 do S.plates[#S.plates + 1] = { dish = dish, q = 95 }; n = n + 1 end
+        end
+        if n == 0 then return false, "기다리는 주문이 없거나 접시가 이미 있어요" end
+        return true, "주문에 맞춰 95점 접시 " .. n .. "개를 조리대에 올렸어요"
+    end
+    function cheats.refill(S) fillNodes(S); return true, "채집 지점을 모두 채웠어요" end
+    local flagNames = { peddler = "행상 매일 오기", patient = "손님 무한 대기", nodes = "채집 무제한", tools = "도구 안 닳음" }
+    function cheats.flag(S, c)
+        local name = flagNames[c.key]; if not name then return false end
+        local ch = cheatState(S); ch[c.key] = not ch[c.key]
+        return true, name .. (ch[c.key] and " 켬" or " 끔")
+    end
+    function cheats.speed(S, c)
+        local n = tonumber(c.n)
+        for _, v in ipairs(C.cheatSpeeds) do
+            if v == n then cheatState(S).speed = v; return true, "시간 속도 " .. (v == 0 and "정지" or (v .. "x")) end
+        end
+        return false
+    end
+    function handlers.Cheat(S, c)
+        if not C.cheats then return false, "치트가 꺼져 있어요" end
+        local f = cheats[c.op]; if not f then return false end
+        return f(S, c)
     end
 
     -- Runs one client command. Returns ok, a line to show (or nil) and optional extra result fields.

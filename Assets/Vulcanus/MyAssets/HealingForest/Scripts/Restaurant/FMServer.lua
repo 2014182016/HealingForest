@@ -14,6 +14,15 @@ local json, rules
 local games = {}
 local BEAT = 1
 
+-- cjson gives every number back as a float; whole values become integers again so a loaded camp prints "3", not "3.0"
+local function ints(t)
+    if not math.type then return t end
+    for k, v in pairs(t) do
+        if type(v) == "table" then ints(v) elseif math.type(v) == "float" and v == math.floor(v) then t[k] = math.tointeger(v) end
+    end
+    return t
+end
+
 local function ready()
     if rules then return true end
     local lua = this.Rules and this.Rules:GetLua()
@@ -62,6 +71,24 @@ function this.Command(payload)
     if c.action == "Reset" then
         game.S = rules.New()
         push(p.id, game, { id = c.id, ok = true, say = "새 캠핑장을 시작해요" })
+        return
+    end
+    -- Cheats (test tools, FMRules C.cheats): keep one copy of this player's camp and put it back. Guests and a dish
+    -- being cooked are not kept. The copy lives only as long as this server session.
+    if c.action == "CheatSave" or c.action == "CheatLoad" then
+        if not rules.Config.cheats then push(p.id, game, { id = c.id, ok = false }); return end
+        if c.action == "CheatSave" then
+            game.saved = json.encode(game.S)
+            push(p.id, game, { id = c.id, ok = true, say = "지금 상태를 저장했어요 · 손님과 진행 중인 일은 저장하지 않아요" })
+        elseif not game.saved then
+            push(p.id, game, { id = c.id, ok = false, say = "저장한 상태가 없어요" })
+        else
+            local okLoad, S = pcall(function() return ints(json.decode(game.saved)) end)
+            if not okLoad or type(S) ~= "table" then push(p.id, game, { id = c.id, ok = false, say = "저장한 상태를 읽지 못했어요" }); return end
+            S.guests = {}; S.cooking = nil; S.rev = (game.S.rev or 0) + 1
+            game.S = S
+            push(p.id, game, { id = c.id, ok = true, say = "저장한 상태를 불러왔어요" })
+        end
         return
     end
     local okRun, ok, say, extra = pcall(rules.Command, game.S, c)

@@ -39,18 +39,59 @@ button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
 #open{position:absolute;right:2%;bottom:3%;font-size:clamp(14px,2.6vw,22px);padding:10px 18px;background:var(--ember);border-bottom-color:#b55f1e}
 #close{position:absolute;left:1.5%;top:2.5%}
 #log{width:min(100%,1280px);font-size:13px;min-height:1.4em}
+/* cheat drawer: test tools only, docked to the right edge of the window so it works at any stage size */
+#cheats{position:fixed;top:0;right:0;bottom:0;width:min(92vw,372px);overflow:auto;z-index:5;background:var(--cream);color:var(--ink);
+  border-left:4px solid var(--bark);padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));font-family:var(--display);
+  display:flex;flex-direction:column;gap:14px;box-shadow:-8px 0 24px #0006}
+#cheats h2{margin:0;font-weight:400;font-size:20px}
+#cheats h3{margin:0 0 6px;font-weight:400;font-size:15px;color:var(--bark-soft)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:var(--cream);padding:10px 0 8px;z-index:1;
+  border-bottom:2px solid var(--cream-2)}
+.cg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cg+.cg{margin-top:6px}
+#cheats button{font-size:14px;padding:6px 10px;border-bottom-width:3px}
+#cheats button[aria-pressed=false]{background:var(--bark-soft);border-bottom-color:var(--bark)}
+#cheats button[aria-pressed=true]{background:var(--ember);border-bottom-color:#b55f1e}
+#cheats select{font:14px var(--body);padding:6px;border-radius:8px;border:2px solid var(--bark-soft);background:#fff;color:var(--ink);min-width:0;flex:1 1 150px}
+#cheats label{font-family:var(--body);font-size:13px}
+#dbg{margin:0;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--cream-2);border-radius:10px;padding:8px}
 </style>
 <header><h1>힐링포레스트 고정 맵 프로토타입</h1>
-<p>아이콘을 누르면 고양이가 걸어가 패널을 엽니다. 완성한 요리는 조리대에 놓이고, 기다리는 손님의 말풍선을 누르면 갖다줍니다.</p>
+<p>아이콘을 누르면 고양이가 걸어가 패널을 엽니다. 완성한 요리는 조리대에 놓이고, 기다리는 손님의 말풍선을 누르면 갖다줍니다. 치트 버튼에는 테스트 도구가 있습니다.</p>
 <div id="modes" role="group" aria-label="플레이 방식">
   <button data-mode="solo" aria-pressed="true">1인</button>
   <button data-mode="bot" aria-pressed="false">협동 · 가상 동료</button>
   <button data-mode="two" aria-pressed="false">협동 · 한 기기 2명</button>
-  <button id="snd" aria-pressed="true">소리 켬</button>
+  <button id="cheat" aria-pressed="false" aria-controls="cheats">치트</button>
 </div></header>
 <div id="stage"><canvas id="cv" width="1280" height="720"></canvas>
   <button id="close" class="ghost" hidden>닫기</button><button id="open">영업 시작</button><div id="sheet" hidden></div></div>
 <div id="log" aria-live="polite"></div>
+<aside id="cheats" hidden aria-label="치트 · 테스트 도구">
+  <div class="chead"><h2>치트 · 테스트 도구</h2><button id="cheatX" class="ghost">닫기</button></div>
+  <section><h3>시간</h3>
+    <div class="cg"><button data-speed="0">정지</button><button data-speed="0.5">0.5×</button><button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button></div>
+    <div class="cg"><button data-c="shift">영업 +60초</button><button data-c="closeNow">지금 마감</button><button data-c="day">다음 날로</button></div></section>
+  <section><h3>재화 · 재료</h3>
+    <div class="cg"><button data-c="coin100">+100 G</button><button data-c="coin1000">+1000 G</button><button data-c="coin0">돈 비우기</button><button data-c="rep20">평점 +20</button></div>
+    <div class="cg"><button data-c="mats">요리 재료 +5</button><button data-c="lumber">나무·돌 +10</button><button data-c="invMax">전부 99개</button><button data-c="inv0">재료 비우기</button></div></section>
+  <section><h3>콘텐츠 열기</h3>
+    <div class="cg"><button data-star="1">★1</button><button data-star="2">★2</button><button data-star="3">★3</button><button data-star="4">★4</button><button data-star="5">★5</button><button data-c="goal">다음 ★ 조건 채우기</button></div>
+    <div class="cg"><button data-build="workshop">목공소 수리</button><button data-build="garden">텃밭</button><button data-build="campfire">모닥불 광장</button><button data-build="tent">해변 텐트</button><button data-build="mushlog">버섯 원목</button></div>
+    <div class="cg"><button data-c="tables">테이블 5개</button><button data-c="tools">도구 지급·강화</button><button data-t="peddler" aria-pressed="false">행상 매일 오기</button><button data-c="tut">가이드 건너뛰기</button></div>
+    <div class="cg"><button data-c="all">전부 열기</button><button data-c="ending">엔딩 보기</button></div></section>
+  <section><h3>영업 · 채집</h3>
+    <div class="cg"><button data-c="guest">손님 부르기</button><button data-c="plates">주문 접시 채우기</button><button data-t="patient" aria-pressed="false">손님 무한 대기</button></div>
+    <div class="cg"><button data-c="refill">채집 지점 채우기</button><button data-t="nodes" aria-pressed="false">채집 무제한</button><button data-t="tools" aria-pressed="false">도구 안 닳음</button></div></section>
+  <section><h3>미니게임</h3>
+    <div class="cg"><select id="cStep" aria-label="열어 볼 미니게임"></select><button data-play="1">열기</button></div>
+    <div class="cg"><label for="cLevel">난이도</label><select id="cLevel"><option value="0">평점 따라 자동</option><option value="1">★1 고정</option><option value="2">★2 고정</option><option value="3">★3 고정</option><option value="4">★4 고정</option><option value="5">★5 고정</option></select></div>
+    <div class="cg"><button data-fin="100">지금 단계 100점</button><button data-fin="70">70점</button><button data-fin="20">20점</button></div></section>
+  <section><h3>기타</h3>
+    <div class="cg"><button data-t="dash" aria-pressed="false">빠른 걸음</button><button data-t="sound" aria-pressed="true">소리</button><button data-t="dbg" aria-pressed="false">상태 보기</button></div>
+    <div class="cg"><button data-c="save">상태 저장</button><button data-c="load">불러오기</button><button data-c="reset">처음부터</button></div></section>
+  <pre id="dbg" hidden></pre>
+</aside>
 <script>
 const W=1280,H=720,cv=document.getElementById('cv'),ctx=cv.getContext('2d'),sheet=document.getElementById('sheet'),
   btnOpen=document.getElementById('open'),btnClose=document.getElementById('close'),logEl=document.getElementById('log');
@@ -69,6 +110,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
 
 // ---- play mode: solo, co-op with a virtual partner (bot), co-op with two people on one screen ----
 let MODE='solo',soundOn=true,AC=null;
+// cheat flags (test tools, set from the cheat drawer). speed: game-time multiplier, 0 pauses. level: 0 = difficulty follows the rating, 1-5 = fixed.
+const CH={speed:1,level:0,peddler:false,patient:false,nodes:false,tools:false,dash:false,dbg:false};
 const coop=()=>MODE!=='solo';
 function tone(f,d,type,vol){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();
   o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
@@ -103,12 +146,14 @@ const HOME={x:.44,y:.31};
 const NODE_MAX={fish:3,clam:2,herb:3,wood:3,stone:2,carrot:2,mush:2};
 // a gathering spot gets one use back every REGEN seconds (and all of them the next morning)
 const REGEN=40;
-function tickNodes(dt){for(const k in NODE_MAX){if((k==='carrot'&&!S.builds.garden)||(k==='mush'&&!S.builds.mushlog)||S.nodes[k]>=NODE_MAX[k]){S.regen[k]=0;continue}
+const nodeOn=k=>(k!=='carrot'||S.builds.garden)&&(k!=='mush'||S.builds.mushlog);
+function nextDay(){S.day++;S.shift=0;S.guestsToday=0;for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k];say(S.day+'일차 아침이에요'+(peddler()?' · 행상이 왔어요':''))}
+function tickNodes(dt){for(const k in NODE_MAX){if(!nodeOn(k)||S.nodes[k]>=NODE_MAX[k]){S.regen[k]=0;continue}
     S.regen[k]=(S.regen[k]||0)+dt;if(S.regen[k]>=REGEN){S.regen[k]=0;S.nodes[k]++}}}
 // tools that must be bought before their spot can be used; every use wears one notch and a worn-out tool is gone until bought again
 const TOOLS={spear:{name:'작살',p:'이',spr:'spear',sh:40,rot:40,node:'fish',cost:20},axe:{name:'도끼',p:'가',spr:'axe',sh:30,rot:20,node:'wood',cost:25},pick:{name:'곡괭이',p:'가',spr:'p_pickaxe',sh:36,rot:0,node:'stone',cost:25}},
   TOOL_OF={fish:'spear',wood:'axe',stone:'pick'},UPCOST=40,RICE=8,PED={x:.735,y:.3};
-const toolMax=t=>S.tier[t]?5:3,peddler=()=>S.day%2===0;
+const toolMax=t=>S.tier[t]?5:3,peddler=()=>CH.peddler||S.day%2===0;
 let reopen=null;
 function buyTool(t){if(S.tools[t]>=toolMax(t)||S.coins<TOOLS[t].cost)return false;S.coins-=TOOLS[t].cost;S.had[t]=1;S.tools[t]=toolMax(t);say(TOOLS[t].name+' 구매 · '+toolMax(t)+'번 쓸 수 있어요');return true}
 function upTool(t){if(S.tier[t]||!S.builds.workshop||S.coins<UPCOST)return false;S.coins-=UPCOST;S.tier[t]=1;if(S.tools[t]>0)S.tools[t]+=2;say('튼튼한 '+TOOLS[t].name+' · 5번 쓰고 수확 +1');return true}
@@ -207,7 +252,7 @@ const GR=q=>q>=90?['완벽!','#ffd84a']:q>=65?['좋아요','#9be87f']:q>=35?['�
 function startPanel(steps,done,reward){panel={steps,i:0,scores:[],hits:0,done,reward,t:0,shake:0,freeze:0,red:-9,px:W/2,py:H/2};btnClose.hidden=false;btnOpen.hidden=true;nextStep()}
 // Every step gets harder as the camp's star rating rises: L runs from 0 at star 1 to 1 at star 5.
 // The step table keeps the star-1 numbers; tune() returns a copy with the numbers for the current rating.
-function tune(base){const L=(S.star-1)/4,d=Object.assign({},base),m=(k,f)=>{if(d[k]!=null)d[k]=d[k]*f};d.L=L;
+function tune(base){const L=((CH.level||S.star)-1)/4,d=Object.assign({},base),m=(k,f)=>{if(d[k]!=null)d[k]=d[k]*f};d.L=L;
   if(d.kind==='taps'){if(d.mode==='move'){m('speed',1+.55*L);m('size',1-.32*L)}else m('life',1-.22*L)}
   if(d.kind==='swipe'){d.tight=1+.7*L;d.pow=1+.3*L}
   if(d.kind==='tug')d.ez=1-.2*L;
@@ -683,23 +728,25 @@ function starSheet(){const g=STARS.find(s=>s.star===S.star+1);let h=`<h2>캠핑�
   openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
 function claim(){const g=STARS.find(s=>s.star===S.star+1);S.star=g.star;closeSheet();
   const opened=Object.values(RECIPES).filter(r=>r.star===S.star).map(r=>r.name).join(', ');say('★'+S.star+' 달성!'+(opened?' 새 요리: '+opened:''));
-  if(S.star===5&&!S.ended){S.ended=true;openSheet(`<h2>별 다섯 캠핑장의 밤</h2><p>${S.day}일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 ${Object.keys(S.builds).length}곳 · 누적 평점 ${S.rep}.</p><button data-end="1">마시멜로 굽기</button>`)}}
+  if(S.star===5&&!S.ended){S.ended=true;endingSheet()}}
+function endingSheet(){openSheet(`<h2>별 다섯 캠핑장의 밤</h2><p>${S.day}일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 ${Object.keys(S.builds).length}곳 · 누적 평점 ${S.rep}.</p><button data-end="1">마시멜로 굽기</button>`)}
 function settle(){S.open=false;S.closing=false;btnOpen.textContent='영업 시작';guests=[];
   openSheet(`<h2>${S.day}일차 정산</h2><div class="row"><div class="grow">오늘 매출 ${S.shift} G · 손님 ${S.guestsToday}명</div></div><div class="row"><div class="grow">식당 금고 ${S.coins} G · 평점 ${S.rep}</div></div>${canClaim()?'<div class="row"><div class="grow">★'+(S.star+1)+' 조건을 모두 채웠어요!<small>왼쪽 위 별을 누르면 평점이 올라요</small></div>★</div>':''}<p>채집 지점은 시간이 지나면 한 번씩 다시 차고, 다음 날 아침에는 모두 차요.</p><button data-next="1">다음 날</button>`)}
 sheet.addEventListener('click',e=>{const d=e.target.dataset;if(!e.target.matches('button'))return;
   if(d.x)closeSheet();else if(d.cook)cook(d.cook);else if(d.rice){buyRice();reopen()}else if(d.tool){buyTool(d.tool);reopen()}else if(d.up){upTool(d.up);reopen()}else if(d.fix){S.inv.wood-=3;S.inv.stone-=2;S.builds.workshop=true;closeSheet();say('목공소 수리 완료!')}
   else if(d.table){closeSheet();startPlace(-1)}else if(d.move){closeSheet();place={pick:true};btnOpen.hidden=true;say('옮길 테이블을 눌러요')}
-  else if(d.build)build(d.build);else if(d.star)claim();else if(d.next){S.day++;S.shift=0;S.guestsToday=0;for(const k in NODE_MAX)if((k!=='carrot'||S.builds.garden)&&(k!=='mush'||S.builds.mushlog))S.nodes[k]=NODE_MAX[k];closeSheet();say(S.day+'일차 아침이에요'+(peddler()?' · 행상이 왔어요':''))}
+  else if(d.build)build(d.build);else if(d.star)claim();else if(d.next){closeSheet();nextDay()}
   else if(d.end){closeSheet();startPanel(['mallow'],()=>say('노릇노릇! 이제 자유롭게 이어 가세요'))}});
 btnOpen.addEventListener('click',()=>{if(panel)return;
   if(!S.open){S.did.open=1;S.open=true;S.closing=false;S.shift=0;S.left=SHIFT;lastSpawn=now-4;btnOpen.textContent='영업 중';say('영업 시작! '+SHIFT+'초 동안 손님을 받아요')}
   else say(S.closing?'남은 손님이 가고 자리를 치우면 정산해요':'영업 중이에요 · '+Math.ceil(S.left)+'초 뒤에 자동으로 마감해요')});
 btnClose.addEventListener('click',closePanel);
 document.getElementById('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='snd'){soundOn=!soundOn;b.textContent=soundOn?'소리 켬':'소리 끔';b.setAttribute('aria-pressed',soundOn);return}
+  if(b.id==='cheat')return toggleCheats();
   if(panel)return say('미니게임이 끝난 뒤에 바꿀 수 있어요');
-  MODE=b.dataset.mode;for(const o of document.querySelectorAll('#modes [data-mode]'))o.setAttribute('aria-pressed',o===b);
-  say(MODE==='solo'?'1인 모드 · 혼자 하는 미니게임이에요':MODE==='bot'?'협동 모드 · 수달 동료가 오른쪽 역할을 맡아요':'협동 모드 · 왼쪽은 나, 오른쪽은 옆 사람이 눌러요')});
+  setMode(b.dataset.mode)});
+function setMode(m){MODE=m;for(const o of document.querySelectorAll('#modes [data-mode]'))o.setAttribute('aria-pressed',o.dataset.mode===m);
+  say(MODE==='solo'?'1인 모드 · 혼자 하는 미니게임이에요':MODE==='bot'?'협동 모드 · 수달 동료가 오른쪽 역할을 맡아요':'협동 모드 · 왼쪽은 나, 오른쪽은 옆 사람이 눌러요')}
 
 // ---- guests ----
 // guests only order dishes whose ingredients can be gathered yet: fish needs the spear bought once, carrots the garden, mushrooms the log
@@ -716,7 +763,7 @@ function tickGuests(dt){
   if(S.closing&&!guests.length&&!Object.keys(S.dirty).length&&!panel&&sheet.hidden&&!cat.path)settle();
   for(const g of guests){const t=S.tables[g.table];
     if(g.state==='walk'){if(step(g,t.x,t.y-.085,dt,.5))g.state='sit'}
-    else if(g.state==='sit'){if(!g.coming&&S.tut>=TUT.length)g.wait-=dt;if(g.wait<=0){g.state='leave';say('손님이 기다리다 돌아갔어요')}}
+    else if(g.state==='sit'){if(!g.coming&&S.tut>=TUT.length&&!CH.patient)g.wait-=dt;if(g.wait<=0){g.state='leave';say('손님이 기다리다 돌아갔어요')}}
     else if(g.state==='eat'){g.t+=dt;if(g.t>2.2){g.state='leave';S.dirty[g.table]=g.due}}
     else if(g.state==='leave'){if(step(g,g.x,1.1,dt,.5))g.gone=true}}
   guests=guests.filter(g=>!g.gone);
@@ -849,7 +896,7 @@ function drawPanel(){const p=panel,d=p.d,K=KIND[d.kind],duo=!!K.roles;
   if(duo){const r=K.roles(p,p.k,d);[['cat','나',r[0],150,'#fff3d6'],['otter',MODE==='bot'?'수달 동료':'옆 사람',r[1],W-150,'#cfeeff']].forEach(a=>{pill(a[3]-134,H-64,268,52,'#22382ce6');sprite(a[0],a[3]-104,H-40,50);text(a[1]+' · '+a[2],a[3]-72,H-37,19,a[4])})}
   if(p.phase==='intro'){ctx.fillStyle='#0008';ctx.fillRect(0,110,W,H-110);outlined(d.title,W/2,H*.4,64,'#fff3d6');outlined(d.hint,W/2,H*.52,28,'#ffffff');
     if(duo){const r=K.roles(p,p.k,d);outlined('나: '+r[0]+'   ·   동료: '+r[1]+(d.kind==='toss'||d.kind==='fire'?'   (중간에 역할 교대)':''),W/2,H*.62,26,'#ffd84a')}
-    outlined('화면을 누르면 시작',W/2,H*.76,22,'#ffffffcc');if(S.star>1)outlined('난이도 '+'★'.repeat(S.star)+' · 평점이 오를수록 빨라져요',W/2,H*.84,20,'#ffd84a')}
+    outlined('화면을 누르면 시작',W/2,H*.76,22,'#ffffffcc');if((CH.level||S.star)>1)outlined('난이도 '+'★'.repeat(CH.level||S.star)+(CH.level?' · 치트로 고정':' · 평점이 오를수록 빨라져요'),W/2,H*.84,20,'#ffd84a')}
   if(p.phase==='result'){const g=GR(p.score),a=Math.min(1,(now-p.pt)*6),st=p.score>=90?3:p.score>=65?2:p.score>=35?1:0,R=p.reward&&p.i===p.steps.length-1?p.reward(avg(p.scores),p.hits):null;ctx.fillStyle='#0009';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.roundRect(W/2-290*a,H/2-150,580*a,R?370:280,36*a);ctx.fill();if(a>=1){text(d.title,W/2,H/2-108,28,'#8a6540','center');text(Math.round(p.score)+'점 · '+g[0],W/2,H/2-50,56,'#3a2718','center');
       for(let i=0;i<3;i++)text('★',W/2+(i-1)*70,H/2+22,60,i<st?'#f2b21c':'#d9cdb0','center');
@@ -857,16 +904,96 @@ function drawPanel(){const p=panel,d=p.d,K=KIND[d.kind],duo=!!K.roles;
       else text(p.i+1<p.steps.length?'다음: '+STEPS[p.steps[p.i+1]].title:'완성!',W/2,H/2+80,22,'#8a6540','center');
       if(R){pill(W/2-250,H/2+108,500,62,'#f6e2b3');icon(R.icon,W/2-200,H/2+139,52);text(R.text,W/2-160,H/2+140,34,'#3a2718');text(R.note,W/2,H/2+194,17,'#8a6540','center')}}}}
 let last=performance.now();
-function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
+// one step of game time; the cheat speed runs it several times a frame (or with a shorter step) so nothing is skipped at high speed
+function update(dt){now+=dt;const run=CH.dash?5:1;
+  if(cat.path){if(step(cat,cat.path.x,cat.path.y,dt,.95*run)){cat.path=null;const f=cat.then;cat.then=null;if(f)f()}}
+  if(coop()&&Math.hypot(pal.x-cat.x,pal.y-cat.y)>.075)step(pal,cat.x-.055*cat.face,cat.y+.02,dt,.9*run);
+  tickGuests(dt);tickNodes(dt);cheatTick();
+  if(panel)tickPanel(dt)}
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   if(loaded<total){ctx.fillStyle='#1f3a2b';ctx.fillRect(0,0,W,H);text('그림을 불러오는 중… '+loaded+' / '+total,W/2,H/2,28,'#fff3d6','center');return requestAnimationFrame(frame)}
-  if(cat.path){if(step(cat,cat.path.x,cat.path.y,dt,.95)){cat.path=null;const f=cat.then;cat.then=null;if(f)f()}}
-  if(coop()&&Math.hypot(pal.x-cat.x,pal.y-cat.y)>.075)step(pal,cat.x-.055*cat.face,cat.y+.02,dt,.9);
-  tickGuests(dt);tickNodes(dt);
-  if(panel)tickPanel(dt);
+  if(CH.speed>=1)for(let i=0;i<CH.speed;i++)update(dt);else if(CH.speed>0)update(dt*CH.speed);
+  if(CH.dbg&&!cheatEl.hidden)drawDebug();
   if(panel)drawPanel();else{drawMap();drawPlace();drawGuide()}
   if(toast&&now<toast.until&&!(panel&&panel.phase!=='play')){ctx.font='22px Jua, sans-serif';const w=ctx.measureText(toast.t).width+44;pill(W/2-w/2,H-128,w,44,'#22382cee');text(toast.t,W/2,H-105,22,'#fff3d6','center')}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+
+// ---- cheats: test tools behind the 치트 button. None of this is game rules; every action only edits the state the rules already use. ----
+const cheatEl=document.getElementById('cheats'),btnCheat=document.getElementById('cheat'),dbgEl=document.getElementById('dbg'),selStep=document.getElementById('cStep');
+let SNAP=null;
+const idle=()=>!panel&&sheet.hidden&&!place&&!cat.path;
+for(const id in STEPS){const o=document.createElement('option');o.value=id;o.textContent=(KIND[STEPS[id].kind].roles?'협동 · ':'')+STEPS[id].title+' ('+id+')';selStep.append(o)}
+function toggleCheats(on){on=on==null?cheatEl.hidden:on;cheatEl.hidden=!on;syncCheats()}
+function syncCheats(){const q=s=>cheatEl.querySelectorAll(s);
+  for(const b of q('[data-speed]'))b.setAttribute('aria-pressed',+b.dataset.speed===CH.speed);
+  for(const b of q('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t==='sound'?soundOn:!!CH[b.dataset.t]);
+  for(const b of q('[data-star]'))b.setAttribute('aria-pressed',+b.dataset.star===S.star);
+  for(const b of q('[data-build]'))b.setAttribute('aria-pressed',!!S.builds[b.dataset.build]);
+  dbgEl.hidden=!CH.dbg;btnCheat.setAttribute('aria-pressed',!cheatEl.hidden);
+  btnCheat.textContent='치트'+(CH.speed!==1?' · '+(CH.speed?CH.speed+'×':'정지'):'')}
+// endless gathering and unbreakable tools simply top the counts back up every step
+function cheatTick(){if(CH.nodes)for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k];
+  if(CH.tools)for(const t in TOOLS){S.had[t]=1;S.tools[t]=toolMax(t)}}
+function buildNow(id){S.builds[id]=true;if(id==='garden')S.nodes.carrot=NODE_MAX.carrot;if(id==='mushlog')S.nodes.mush=NODE_MAX.mush}
+// put a whole saved state in place: guests, open windows and the cat's errand are dropped
+function applyState(s,mode){S=s;for(const i in S.dirty)delete S.dirty[i].busy;guests=[];place=null;placeDown=false;panel=null;btnClose.hidden=true;
+  Object.assign(cat,{x:HOME.x,y:HOME.y,path:null,then:null,carry:false});closeSheet();btnOpen.textContent=S.open?(S.closing?'마감 중':'영업 중'):'영업 시작';if(mode&&mode!==MODE)setMode(mode)}
+function playStep(id){if(!idle())return'열려 있는 창이나 미니게임을 먼저 끝내요';
+  if(KIND[STEPS[id].kind].roles&&!coop())setMode('bot');
+  toggleCheats(false);startPanel([id],score=>say(STEPS[id].title+' 연습 끝 · '+Math.round(score)+'점'));return STEPS[id].title+' 열기'}
+function finishStep(q){const p=panel;if(!p)return'열린 미니게임이 없어요';if(p.phase==='result')return'이미 끝난 단계예요';
+  p.phase='play';p.marks=[{q,who:'me'}];p.hits=Math.max(p.hits,q>=90?3:q>=65?2:1);endStep(p);return'지금 단계를 '+q+'점으로 끝냈어요'}
+const CHEAT={
+  coin100(){S.coins+=100;return'+100 G'},coin1000(){S.coins+=1000;return'+1000 G'},coin0(){S.coins=0;return'돈을 비웠어요'},rep20(){S.rep+=20;return'평점 +20'},
+  mats(){for(const k of['fish','clam','herb','carrot','mush','rice'])S.inv[k]+=5;return'요리 재료 전부 +5'},
+  lumber(){S.inv.wood+=10;S.inv.stone+=10;return'나무·돌 +10'},
+  invMax(){for(const k in S.inv)S.inv[k]=99;return'재료를 전부 99개로 맞췄어요'},inv0(){for(const k in S.inv)S.inv[k]=0;return'재료를 비웠어요'},
+  goal(){const g=STARS.find(s=>s.star===S.star+1);if(!g)return'이미 ★5예요';S.rep=Math.max(S.rep,g.rep);S.served[g.dish]=Math.max(S.served[g.dish]||0,g.serve);S.best=Math.max(S.best,g.shift);
+    return'★'+g.star+' 조건을 채웠어요 · '+(S.open?'마감한 뒤에 받을 수 있어요':'왼쪽 위 별을 눌러요')},
+  tables(){if(S.open||guests.length||Object.keys(S.dirty).length||place)return'영업 중이거나 손님·치울 자리가 있으면 바꿀 수 없어요';S.tables=TABLE_START.map(t=>({x:t.x,y:t.y}));return'테이블 5개를 놓았어요'},
+  tools(){for(const t in TOOLS){S.tier[t]=1;S.had[t]=1;S.tools[t]=toolMax(t)}return'도구를 모두 강화해서 채웠어요'},
+  tut(){S.tut=TUT.length;return'가이드를 건너뛰었어요'},
+  all(){S.star=5;S.builds.workshop=true;for(const id in BLUEPRINTS)buildNow(id);CHEAT.tools();CHEAT.mats();CHEAT.lumber();S.coins+=1000;S.tut=TUT.length;if(!S.open&&!guests.length&&!Object.keys(S.dirty).length&&!place)CHEAT.tables();
+    return'전부 열었어요 · ★5, 시설, 도구, 재료, 1000 G'},
+  ending(){if(!idle())return'열려 있는 창이나 미니게임을 먼저 끝내요';endingSheet();return'엔딩 장면'},
+  shift(){if(!S.open||S.closing)return'영업 중이 아니에요';S.left+=60;return'영업 시간 +60초'},
+  closeNow(){if(!S.open||S.closing)return'영업 중이 아니에요';S.left=0;return'영업을 바로 마감해요'},
+  day(){if(S.open||!idle())return'영업을 마치고 창을 닫은 뒤에 넘길 수 있어요';nextDay();return S.day+'일차로 넘겼어요'},
+  guest(){if(!S.open||S.closing)return'영업 중에만 부를 수 있어요';if(!freeTables())return'빈 테이블이 없어요';spawnGuest();lastSpawn=now;return'손님을 불렀어요'},
+  plates(){const w=guests.filter(g=>(g.state==='walk'||g.state==='sit')&&!g.coming);let n=0;
+    for(const g of w)if(S.plates.filter(p=>p.dish===g.dish).length<w.filter(o=>o.dish===g.dish).length){S.plates.push({dish:g.dish,q:95});n++}
+    return n?'주문에 맞춰 95점 접시 '+n+'개를 조리대에 올렸어요':'기다리는 주문이 없거나 접시가 이미 있어요'},
+  refill(){for(const k in NODE_MAX)if(nodeOn(k))S.nodes[k]=NODE_MAX[k];return'채집 지점을 모두 채웠어요'},
+  save(){SNAP=JSON.stringify({S,MODE});try{localStorage.setItem('hf_proto_save',SNAP)}catch(e){}return'지금 상태를 저장했어요 · 손님과 진행 중인 창은 저장하지 않아요'},
+  load(){let s=SNAP;try{s=s||localStorage.getItem('hf_proto_save')}catch(e){}if(!s)return'저장한 상태가 없어요';
+    try{const o=JSON.parse(s);applyState(o.S,o.MODE)}catch(e){return'저장한 상태를 읽지 못했어요'}return'저장한 상태를 불러왔어요'},
+  reset(){applyState(fresh());return'처음 상태로 되돌렸어요'}};
+cheatEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let m=null;
+  if(b.id==='cheatX')return toggleCheats(false);
+  if(d.speed!=null){CH.speed=+d.speed;m='시간 속도 '+(CH.speed?CH.speed+'×':'정지')}
+  else if(d.t){const on=d.t==='sound'?(soundOn=!soundOn):(CH[d.t]=!CH[d.t]);m=b.textContent+' '+(on?'켬':'끔')}
+  else if(d.star){S.star=+d.star;const dish=Object.values(RECIPES).filter(r=>r.star<=S.star).map(r=>r.name).join(', ');m='★'+S.star+'로 맞췄어요 · 요리: '+dish}
+  else if(d.build){if(S.builds[d.build])m='이미 지었어요';else{buildNow(d.build);m=(d.build==='workshop'?'목공소':BLUEPRINTS[d.build].name)+' 완성'}}
+  else if(d.play)m=playStep(selStep.value);
+  else if(d.fin)m=finishStep(+d.fin);
+  else if(d.c)m=CHEAT[d.c]();
+  if(m)say('치트 · '+m);syncCheats()});
+document.getElementById('cLevel').addEventListener('change',e=>{CH.level=+e.target.value;say('치트 · 미니게임 난이도 '+(CH.level?'★'+CH.level+' 고정':'평점 따라 자동')+' · 다음 단계부터 적용돼요')});
+let dbgAt=0;
+function drawDebug(){const t=performance.now();if(t-dbgAt<250)return;dbgAt=t;const g=STARS.find(s=>s.star===S.star+1),kv=(o,f)=>Object.keys(o).map(k=>(ITEM[k]||k)+' '+f(k)).join(' · ')||'없음';
+  dbgEl.textContent=[S.day+'일차 · ★'+S.star+' · 평점 '+S.rep+' · '+S.coins+' G · 모드 '+MODE,
+    '영업 '+(S.open?(S.closing?'마감 중':Math.ceil(S.left)+'초 남음'):'준비')+' · 오늘 '+S.shift+' G · 최고 '+S.best+' G · 손님 '+S.guestsToday+'명',
+    g?'다음 ★'+g.star+': 평점 '+S.rep+'/'+g.rep+' · '+RECIPES[g.dish].name+' '+(S.served[g.dish]||0)+'/'+g.serve+' · 매출 '+S.best+'/'+g.shift:'다음 ★ 없음',
+    '재료: '+kv(S.inv,k=>S.inv[k]),
+    '지점: '+kv(NODE_MAX,k=>nodeOn(k)?S.nodes[k]+'/'+NODE_MAX[k]+(S.nodes[k]<NODE_MAX[k]?'('+Math.ceil(REGEN-(S.regen[k]||0))+'초)':''):'잠김'),
+    '도구: '+Object.keys(TOOLS).map(t=>TOOLS[t].name+' '+S.tools[t]+'/'+toolMax(t)).join(' · '),
+    '시설: '+(Object.keys(S.builds).join(', ')||'없음')+' · 테이블 '+S.tables.length+'/'+tableCap()+' · 치울 자리 '+Object.keys(S.dirty).length,
+    '서빙: '+(Object.keys(S.served).map(k=>RECIPES[k].name+' '+S.served[k]).join(' · ')||'없음'),
+    '접시: '+(S.plates.map(p=>RECIPES[p.dish].name+' '+Math.round(p.q)).join(' · ')||'없음'),
+    '손님: '+(guests.map(o=>o.type+' '+RECIPES[o.dish].name+' '+o.state+(o.state==='sit'?' '+Math.ceil(o.wait)+'초':'')).join(' · ')||'없음'),
+    '가이드 '+Math.min(S.tut,TUT.length)+'/'+TUT.length+' · 속도 '+CH.speed+'× · 난이도 ★'+(CH.level||S.star)+(panel?' · 미니게임 '+panel.steps[panel.i]+' '+panel.phase:'')].join('\n')}
+syncCheats();
 
 // ---- input (every finger is tracked separately so two people can share the screen) ----
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}

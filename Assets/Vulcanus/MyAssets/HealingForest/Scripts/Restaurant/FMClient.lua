@@ -29,6 +29,9 @@ local A, G, P, KIND = {}, { cells = {}, n = 0, used = 0, k = 1, alpha = 1, tex =
 local V = { mode = "solo", sound = true, pending = {}, seq = 0, gv = {}, buttons = {}, hello = -9, sounds = {}, soundAt = 0 }
 local cat = { x = .44, y = .31, face = 1, carry = false }
 local pal = { x = .5, y = .33, face = 1 }
+-- cheat tools kept on this client only: fixed mini-game level (0 = follows the rating), fast walk, state read-out,
+-- and which page and mini-game step the cheat sheet shows. Everything else about cheats is in S.cheat (server).
+local CH = { level = 0, dash = false, dbg = false, page = 1, step = 1 }
 
 local function rnd(a, b) return a + math.random() * (b - a) end
 local function clamp(v, a, b) return max(a, min(b, v)) end
@@ -234,7 +237,7 @@ function A.say(t) V.toast = { t = t, untilAt = now + 2.6 } end
 -- ---- state helpers (same formulas as FMRules; the server decides, these only choose what to show) ----
 function A.coop() return V.mode ~= "solo" end
 function A.toolMax(t) return S.tier[t] and C.toolUsesUp or C.toolUses end
-function A.peddler() return S.day % 2 == 0 end
+function A.peddler() return (S.cheat ~= nil and S.cheat.peddler == true) or S.day % 2 == 0 end
 function A.tableCount() return #S.tables end
 function A.tableCap() return min(C.tableMax, S.star + 1) end
 function A.guideOn() return S.tut < C.tutSteps end
@@ -342,7 +345,7 @@ local function zoneX(who) return who == "me" and W * .25 or W * .75 end
 local function held(p) return next(p.ptrs) ~= nil end
 -- Every step gets harder as the camp's star rating rises: L runs from 0 at star 1 to 1 at star 5.
 function P.tune(base)
-    local L = (S.star - 1) / 4; local d = {}
+    local L = ((CH.level > 0 and CH.level or S.star) - 1) / 4; local d = {}
     for k, v in pairs(base) do d[k] = v end
     local function m(k, f) if d[k] ~= nil then d[k] = d[k] * f end end
     d.L = L
@@ -1386,7 +1389,8 @@ function P.draw()
             G.outlined("나: " .. r[1] .. "   ·   동료: " .. r[2] .. ((d.kind == "toss" or d.kind == "fire") and "   (중간에 역할 교대)" or ""), W / 2, H * .62, 26, "#ffd84a")
         end
         G.outlined("화면을 누르면 시작", W / 2, H * .76, 22, "#ffffffcc")
-        if S.star > 1 then G.outlined("난이도 " .. string.rep("★", S.star) .. " · 평점이 오를수록 빨라져요", W / 2, H * .84, 20, "#ffd84a") end
+        local lv = CH.level > 0 and CH.level or S.star
+        if lv > 1 then G.outlined("난이도 " .. string.rep("★", lv) .. (CH.level > 0 and " · 치트로 고정" or " · 평점이 오를수록 빨라져요"), W / 2, H * .84, 20, "#ffd84a") end
     end
     if p.phase == "result" then
         local word = GR(p.score); local a = min(1, (now - p.pt) * 6); local st = p.score >= 90 and 3 or (p.score >= 65 and 2 or (p.score >= 35 and 1 or 0))
@@ -1408,6 +1412,7 @@ function P.draw()
         end
     end
     if p.phase == "play" then G.button(20, 22, 96, 44, "닫기", P.close, true, "ghost") end
+    if C.cheats and p.phase ~= "result" then G.button(124, 22, 76, 44, "치트", A.cheatSheet, true, "dark", 0, 16) end
 end
 
 -- ---- actions on the map ----
@@ -1508,14 +1513,15 @@ function A.shopSheet()
     A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     A.openSheet(title, items, A.shopSheet)
 end
+function A.endingSheet()
+    A.openSheet("별 다섯 캠핑장의 밤", { { p = S.day .. "일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 " .. count(S.builds) .. "곳 · 누적 평점 " .. S.rep .. "." },
+        { btn = "마시멜로 굽기", fn = function() A.closeSheet(); P.start({ "mallow" }, function() A.say("노릇노릇! 이제 자유롭게 이어 가세요") end) end } })
+end
 function A.claim()
     A.send("Claim", {}, function(r)
         if not r.ok then return end
         A.closeSheet(); A.sayResult(r)
-        if r.ending then
-            A.openSheet("별 다섯 캠핑장의 밤", { { p = S.day .. "일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 " .. count(S.builds) .. "곳 · 누적 평점 " .. S.rep .. "." },
-                { btn = "마시멜로 굽기", fn = function() A.closeSheet(); P.start({ "mallow" }, function() A.say("노릇노릇! 이제 자유롭게 이어 가세요") end) end } })
-        end
+        if r.ending then A.endingSheet() end
     end)
 end
 function A.starSheet()
@@ -1607,7 +1613,7 @@ function A.tickLocal(dt)
         if g.state == "walk" then A.step(v, t.x, t.y - .085, dt, C.guestSpeed)
         elseif g.state == "sit" or g.state == "eat" then
             A.step(v, t.x, t.y - .085, dt, 1.5)
-            if g.state == "sit" and not g.coming and not A.guideOn() then g.wait = max(0, g.wait - dt) end
+            if g.state == "sit" and not g.coming and not A.guideOn() and not (S.cheat and S.cheat.patient) then g.wait = max(0, g.wait - dt) end
         else A.step(v, v.x, 1.1, dt, C.guestSpeed) end
     end
     for id in pairs(V.gv) do if not seen[id] then V.gv[id] = nil end end
@@ -1737,7 +1743,11 @@ function A.drawMap()
     G.pill(14, H - 58, #keys * 74 + 12, 46, "#fff3d6e6")
     for i, k in ipairs(keys) do G.icon(k, 44 + (i - 1) * 74, H - 35, 40); G.text(tostring(S.inv[k]), 66 + (i - 1) * 74, H - 33, 20, "#5a3a22", "left", 50) end
     G.button(616, 16, 140, 40, V.mode == "solo" and "모드 · 1인" or (V.mode == "bot" and "모드 · 가상 동료" or "모드 · 2명"), A.cycleMode, true, V.mode == "solo" and "dark" or "ember", 0, 15)
-    G.button(764, 16, 76, 40, V.sound and "소리 켬" or "소리 끔", function() V.sound = not V.sound end, true, "dark", 0, 15)
+    -- the cheat button took the sound button's place (user request 2026-11-14); sound is now a switch inside the cheat sheet
+    if C.cheats then
+        local sp = S.cheat and S.cheat.speed or 1
+        G.button(764, 16, 76, 40, sp == 1 and "치트" or (sp == 0 and "치트 정지" or ("치트 " .. sp .. "x")), A.cheatSheet, true, sp == 1 and "dark" or "ember", 0, 15)
+    else G.button(764, 16, 76, 40, V.sound and "소리 켬" or "소리 끔", function() V.sound = not V.sound end, true, "dark", 0, 15) end
     if not V.sheet and not V.place then G.button(W - 196, H - 78, 170, 52, S.open and (S.closing and "마감 중" or "영업 중") or "영업 시작", A.toggleOpen, true, "ember", 0, 22) end
 end
 function A.drawSheet()
@@ -1849,6 +1859,133 @@ function A.drawGuide()
     local ax, ay = A.guideAt(step)
     if ax then G.arrow(3, ax * W, ay * H - 66 + bob, 62, "#5a3a22"); G.arrow(3, ax * W, ay * H - 68 + bob, 50, "#ffd84a") end
 end
+-- ---- cheats: test tools behind the 치트 button (user request 2026-11-14, a port of the prototype's cheat drawer).
+-- Whatever changes the camp goes to the server as a "Cheat" command (FMRules handlers.Cheat) or CheatSave / CheatLoad /
+-- Reset (FMServer). The mini-game tools, fast walk, sound and the state read-out stay on this client.
+-- FMRules C.cheats = false hides all of it and brings the sound button back. ----
+local CHEAT_PAGES = { "시간·재화", "콘텐츠", "영업·채집", "미니게임", "기타" }
+function A.cheatRefresh() if V.sheet and V.sheet.cheat then A.cheatSheet() end end
+function A.cheatSay(r) if r and r.say then A.say("치트 · " .. r.say) end; A.cheatRefresh() end
+function A.cheatLocal(text) A.say("치트 · " .. text); A.cheatRefresh() end
+function A.cheat(op, fields) local c = fields or {}; c.op = op; A.send("Cheat", c, A.cheatSay) end
+-- the camp was replaced (start over / load): drop the cat's errand, an open panel and a table being placed
+function A.cheatClean()
+    V.panel = nil; V.place = nil; V.lock = false; V.settleShown = nil; V.gv = {}
+    cat.path = nil; cat.after = nil; cat.carry = false; cat.x = C.home.x; cat.y = C.home.y
+end
+function A.cheatBusy() return V.panel ~= nil or V.place ~= nil or cat.path ~= nil or V.lock == true end
+function A.cheatSteps()
+    if not CH.steps then
+        CH.steps = {}
+        for id in pairs(STEPS) do CH.steps[#CH.steps + 1] = id end
+        table.sort(CH.steps)
+    end
+    return CH.steps
+end
+-- opens one mini-game step by itself for practice; a co-op step brings the virtual partner in
+function A.cheatPlay()
+    if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
+    local id = A.cheatSteps()[CH.step]; local st = STEPS[id]
+    if KIND[st.kind].roles and not A.coop() then V.mode = "bot" end
+    A.closeSheet()
+    P.start({ id }, function(score) A.say(st.title .. " 연습 끝 · " .. floor(score + .5) .. "점") end)
+end
+-- ends the step being played with the given mark (the panel then goes on as if it had been played)
+function A.cheatFinish(q)
+    local p = V.panel
+    if not p then A.cheatLocal("열린 미니게임이 없어요"); return end
+    if p.phase == "result" then A.cheatLocal("이미 끝난 단계예요"); return end
+    p.phase = "play"; p.marks = { { q = q, who = "me" } }; p.hits = max(p.hits, q >= 90 and 3 or (q >= 65 and 2 or 1))
+    P.endStep(p); A.closeSheet(); A.say("치트 · 지금 단계를 " .. q .. "점으로 끝냈어요")
+end
+function A.cheatEnding()
+    if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
+    A.endingSheet()
+end
+function A.cheatSheet()
+    local ch = S.cheat or {}; local sp = ch.speed or 1; local items = {}
+    local function srv(op, fields) return function() A.cheat(op, fields) end end
+    local function switch(label, value, fn) return { row = label, btns = { { value and "켬" or "끔", fn, true, value and "ember" or "ghost" } } } end
+    local function flag(label, key) return switch(label, ch[key] == true, srv("flag", { key = key })) end
+    local function add(it) items[#items + 1] = it end
+    local tabs = {}
+    for i, name in ipairs(CHEAT_PAGES) do tabs[i] = { name, function() CH.page = i; A.cheatSheet() end, true, i == CH.page and "ember" or "ghost" } end
+    add({ row = "", btns = tabs })
+    if CH.page == 1 then
+        local sb = {}
+        for i, v in ipairs(C.cheatSpeeds) do sb[i] = { v == 0 and "정지" or (v .. "x"), srv("speed", { n = v }), true, v == sp and "ember" or nil } end
+        add({ row = "속도", btns = sb })
+        add({ row = "영업", btns = { { "+60초", srv("shift") }, { "지금 마감", srv("close") }, { "다음 날로", srv("day") } } })
+        add({ row = "돈 " .. S.coins .. " G", btns = { { "+100 G", srv("coins", { n = 100 }) }, { "+1000 G", srv("coins", { n = 1000 }) }, { "비우기", srv("coins", { n = 0 }) } } })
+        add({ row = "평점 " .. S.rep, btns = { { "+20", srv("rep") }, { "다음 ★ 조건 채우기", srv("goal") } } })
+        add({ row = "재료", btns = { { "요리 재료 +5", srv("mats") }, { "나무·돌 +10", srv("lumber") }, { "전부 99개", srv("invMax") }, { "비우기", srv("invClear") } } })
+    elseif CH.page == 2 then
+        local st = {}
+        for n = 1, 5 do st[n] = { "★" .. n, srv("star", { n = n }), true, n == S.star and "ember" or nil } end
+        add({ row = "등급", btns = st })
+        local bd = { { "목공소", srv("build", { id = "workshop" }), not S.builds.workshop } }
+        for _, id in ipairs(C.blueprintOrder) do bd[#bd + 1] = { C.blueprints[id].name, srv("build", { id = id }), not S.builds[id] } end
+        add({ row = "시설", btns = bd })
+        add({ row = "설비", btns = { { "테이블 5개", srv("tables") }, { "도구 지급·강화", srv("tools") } } })
+        add(flag("행상 매일 오기", "peddler"))
+        add({ row = "진행", btns = { { "가이드 건너뛰기", srv("tut") }, { "전부 열기", srv("all") }, { "엔딩 보기", A.cheatEnding } } })
+    elseif CH.page == 3 then
+        add({ row = "손님", btns = { { "부르기", srv("guest") }, { "주문 접시 채우기", srv("plates") } } })
+        add(flag("손님 무한 대기", "patient"))
+        add({ row = "채집 지점", btns = { { "모두 채우기", srv("refill") } } })
+        add(flag("채집 무제한", "nodes"))
+        add(flag("도구 안 닳음", "tools"))
+    elseif CH.page == 4 then
+        local list = A.cheatSteps(); local id = list[CH.step]; local st = STEPS[id]
+        local function move(n) return function() CH.step = (CH.step - 1 + n) % #list + 1; A.cheatSheet() end end
+        add({ row = CH.step .. " / " .. #list .. " · " .. (KIND[st.kind].roles and "협동 · " or "") .. st.title, small = id,
+            btns = { { "이전", move(-1) }, { "다음", move(1) }, { "열기", A.cheatPlay } } })
+        local lv = { { "자동", function() CH.level = 0; A.cheatLocal("미니게임 난이도 · 평점 따라 자동") end, true, CH.level == 0 and "ember" or nil } }
+        for n = 1, 5 do lv[#lv + 1] = { "★" .. n, function() CH.level = n; A.cheatLocal("미니게임 난이도 ★" .. n .. " 고정 · 다음 단계부터") end, true, CH.level == n and "ember" or nil } end
+        add({ row = "난이도", btns = lv })
+        add({ row = "지금 단계 끝내기", btns = { { "100점", function() A.cheatFinish(100) end }, { "70점", function() A.cheatFinish(70) end }, { "20점", function() A.cheatFinish(20) end } } })
+    else
+        local function replaced(r) if r.ok then A.cheatClean() end; A.cheatSay(r) end
+        add(switch("빠른 걸음", CH.dash, function() CH.dash = not CH.dash; A.cheatLocal("빠른 걸음 " .. (CH.dash and "켬" or "끔")) end))
+        add(switch("소리", V.sound, function() V.sound = not V.sound; A.cheatLocal("소리 " .. (V.sound and "켬" or "끔")) end))
+        add(switch("상태 보기", CH.dbg, function() CH.dbg = not CH.dbg; A.cheatLocal("상태 보기 " .. (CH.dbg and "켬" or "끔")) end))
+        add({ row = "상태", btns = { { "저장", function() A.send("CheatSave", {}, A.cheatSay) end }, { "불러오기", function() A.send("CheatLoad", {}, replaced) end },
+            { "처음부터", function() A.send("Reset", {}, replaced) end } } })
+    end
+    add({ btn = "닫기", fn = A.closeSheet, ghost = true })
+    A.openSheet("치트 · 테스트 도구", items, A.cheatSheet); V.sheet.cheat = true
+end
+-- the state read-out: the numbers behind the picture, as text over the left of the stage
+function A.drawDebug()
+    local g = A.goal(); local ch = S.cheat or {}; local L = {}
+    local function kv(order, f) local t = {}; for _, k in ipairs(order) do t[#t + 1] = (C.itemName[k] or k) .. " " .. f(k) end; return table.concat(t, " · ") end
+    local function join(t) return #t > 0 and table.concat(t, " · ") or "없음" end
+    L[1] = S.day .. "일차 · ★" .. S.star .. " · 평점 " .. S.rep .. " · " .. S.coins .. " G · 모드 " .. V.mode
+    L[2] = "영업 " .. (S.open and (S.closing and "마감 중" or (ceil(S.left) .. "초 남음")) or "준비") .. " · 오늘 " .. S.shift .. " G · 최고 " .. S.best .. " G · 손님 " .. S.guestsToday .. "명"
+    L[3] = g and ("다음 ★" .. g.star .. ": 평점 " .. S.rep .. "/" .. g.rep .. " · " .. C.recipes[g.dish].name .. " " .. (S.served[g.dish] or 0) .. "/" .. g.serve .. " · 매출 " .. S.best .. "/" .. g.shift) or "다음 ★ 없음"
+    L[4] = "재료: " .. kv(C.items, function(k) return S.inv[k] end)
+    L[5] = "지점: " .. kv(C.nodeOrder, function(k)
+        if not A.spotOn({ need = C.nodeNeed[k] }) then return "잠김" end
+        return S.nodes[k] .. "/" .. C.nodeMax[k] .. (S.nodes[k] < C.nodeMax[k] and ("(" .. ceil(C.regen - (S.regen[k] or 0)) .. "초)") or "")
+    end)
+    local tools, builds, plates, guests, dirty = {}, {}, {}, {}, 0
+    for _, t in ipairs(C.toolOrder) do tools[#tools + 1] = C.tools[t].name .. " " .. S.tools[t] .. "/" .. A.toolMax(t) end
+    for k in pairs(S.builds) do builds[#builds + 1] = k end
+    table.sort(builds)
+    for _, t in ipairs(S.tables) do if t.dirty then dirty = dirty + 1 end end
+    for _, pl in ipairs(S.plates) do plates[#plates + 1] = C.recipes[pl.dish].name .. " " .. floor(pl.q + .5) end
+    for _, o in ipairs(S.guests) do guests[#guests + 1] = o.type .. " " .. C.recipes[o.dish].name .. " " .. o.state .. (o.state == "sit" and (" " .. ceil(o.wait) .. "초") or "") end
+    L[6] = "도구: " .. join(tools)
+    L[7] = "시설: " .. join(builds) .. " · 테이블 " .. #S.tables .. "/" .. A.tableCap() .. " · 치울 자리 " .. dirty
+    L[8] = "접시: " .. join(plates)
+    L[9] = "손님: " .. join(guests)
+    L[10] = "가이드 " .. min(S.tut, C.tutSteps) .. "/" .. C.tutSteps .. " · 속도 " .. (ch.speed or 1) .. "x · 난이도 ★" .. (CH.level > 0 and CH.level or S.star)
+        .. (V.panel and (" · 미니게임 " .. tostring(V.panel.steps[V.panel.i]) .. " " .. V.panel.phase) or "")
+    local x, y, w = 14, 132, 660
+    G.rr(x, y, w, #L * 21 + 14, "#22382cdd")
+    for i, t in ipairs(L) do G.text(t, x + 10, y + 18 + (i - 1) * 21, 13, "#fff3d6", "left", w - 20) end
+end
+
 function A.pointer(kind, x, y, id)
     if not S or not C then return end
     if kind == "down" then
@@ -2096,19 +2233,30 @@ function A.frame(dt)
     if V.demo and S and C then B.tick(dt) end
     G.begin()
     if not S or not C then
+        now = now + dt
         if now - V.hello > 1 and this.Server then V.hello = now; this.scriptObject:CallServer(this.Server, "Hello") end
         G.rect(0, 0, W, H, "#1f3a2b"); G.text("캠핑장을 불러오는 중…", W / 2, H / 2, 28, "#fff3d6", "center")
         G.finish(); return
     end
-    if cat.path and A.step(cat, cat.path.x, cat.path.y, dt, .95) then
-        cat.path = nil; local f = cat.after; cat.after = nil
-        if f then f() end
+    -- Game time (the clock "now") moves here. The cheat speed runs several steps a frame, or one shorter step, so
+    -- nothing is skipped at high speed; 0 pauses. The server runs its own clock at the same speed (FMRules Tick).
+    local sp = S.cheat and S.cheat.speed or 1
+    local reps, stepDt = 1, dt * sp
+    if sp > 1 then reps = floor(sp); stepDt = dt end
+    local run = CH.dash and 5 or 1
+    for _ = 1, reps do
+        now = now + stepDt
+        if cat.path and A.step(cat, cat.path.x, cat.path.y, stepDt, .95 * run) then
+            cat.path = nil; local f = cat.after; cat.after = nil
+            if f then f() end
+        end
+        if A.coop() and hypot(pal.x - cat.x, pal.y - cat.y) > .075 then A.step(pal, cat.x - .055 * cat.face, cat.y + .02, stepDt, .9 * run) end
+        A.tickLocal(stepDt)
+        if V.panel then P.tick(stepDt) end
     end
-    if A.coop() and hypot(pal.x - cat.x, pal.y - cat.y) > .075 then A.step(pal, cat.x - .055 * cat.face, cat.y + .02, dt, .9) end
-    A.tickLocal(dt)
-    if V.panel then P.tick(dt) end
     if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawGuide() end
-    if V.sheet and not V.panel then A.drawSheet() end
+    if CH.dbg and C.cheats then A.drawDebug() end
+    if V.sheet and (not V.panel or V.sheet.cheat) then A.drawSheet() end
     local toast = V.toast
     if toast and now < toast.untilAt and not (V.panel and V.panel.phase ~= "play") then
         local w = ulen(toast.t) * 19 + 50
@@ -2125,7 +2273,7 @@ end
 
 ---@param deltaTime number
 function this.OnUpdate(deltaTime)
-    local dt = min(.05, deltaTime or 0); now = now + dt
+    local dt = min(.05, deltaTime or 0)
     if not this.Root or not ui then return end
     local ok, why = pcall(A.frame, dt)
     if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] FRAME_ERROR " .. tostring(why)) end
