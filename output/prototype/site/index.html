@@ -150,6 +150,7 @@ const SFX={
   steam(k,v){nz(.3,'highpass',6500*k,3500*k,.12*v)},                                                        // steam let out
   puff(k,v){nz(.14,'bandpass',900*k,2200*k,.2*v);gl(420*k,620*k,.1,'sine',.08*v,.05)},                      // a soft flip
   whoosh(k,v){nz(.22,'bandpass',600*k,2600*k,.22*v,0,1.5)},                                                 // a throw
+  fan(k,v){nz(.28,'bandpass',380*k,900*k,.2*v,0,.7);nz(.28,'lowpass',260*k,420*k,.1*v)},                                    // a hand fan: a soft gust of wind
   plop(k,v){gl(420*k,160*k,.1,'sine',.24*v);nz(.16,'bandpass',1500*k,700*k,.14*v,.05)},                     // into rinsing water
   brush(k,v){nz(.13,'bandpass',3000*k,2000*k,.18*v,0,1.5);nz(.1,'highpass',6000*k,0,.06*v,.05)},            // sauce brushed on
   stirfry(k,v){nz(.25,'highpass',4200*k,0,.13*v);gl(1700*k,1500*k,.04,'triangle',.07*v)},                   // pan sizzle and a spatula tick
@@ -715,7 +716,7 @@ KIND.toss={
 KIND.fire={
   start(p,k,d){k.round=0;k.f=.6;k.h=0;k.inb=0;k.tot=0;k.flip=-9;k.botFan=0;k.lazy=0;k.botFlip=null;k.puff=-9},
   flipper(k){return k.round?'pal':'me'},
-  fan(p,k){k.f=Math.min(1.25,k.f+.13);k.puff=p.t;tone(190,.06,'triangle',.05)},
+  fan(p,k){k.f=Math.min(1.25,k.f+.13);k.puff=p.t;sfx('fan',rnd(.9,1.12),.8)},
   doFlip(p,k,d,auto,x,y){if(p.t-k.flip<.6)return;if(!auto&&k.h<.4){pop(p,x,y,'아직!');return}
     const fl=this.flipper(k),fa=fl==='me'?'pal':'me',j=heat(k.h),ok=k.f>=.55&&k.f<=.8,fr=k.inb/Math.max(.3,k.tot);
     mark(p,j[0]*(ok?1:.75),W/2,H*.3,fl,ok?j[1]:k.f<.55?'불이 약했어요':'불이 셌어요');mark(p,20+80*fr,zoneX(fa),H*.5,fa,'불 조절 '+Math.round(fr*100)+'%');
@@ -1421,6 +1422,8 @@ let SNAP=null;
 const idle=()=>!panel&&sheet.hidden&&!place&&!cat.path;
 for(const id in STEPS){const o=document.createElement('option');o.value=id;o.textContent=(KIND[STEPS[id].kind].roles?'협동 · ':'')+STEPS[id].title+' ('+id+')';selStep.append(o)}
 function toggleCheats(on){on=on==null?cheatEl.hidden:on;cheatEl.hidden=!on;syncCheats()}
+// PC only: the G key opens and closes the cheat window (by key position, so it also works with the Korean keyboard on); not while typing in a field
+addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;e.preventDefault();toggleCheats()});
 function syncCheats(){const q=s=>cheatEl.querySelectorAll(s);
   for(const b of q('[data-speed]'))b.setAttribute('aria-pressed',+b.dataset.speed===CH.speed);
   for(const b of q('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t==='sound'?soundOn:!!CH[b.dataset.t]);

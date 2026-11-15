@@ -239,7 +239,7 @@ function A.say(t) V.toast = { t = t, untilAt = now + 2.6 } end
 -- share a sound play it at different pitches, so no two steps sound the same.
 local SOUND = {}
 for _, n in ipairs({ "splash", "sand", "clack", "rustle", "chop", "crack", "drip", "pluck", "snap", "saw", "chip", "slice", "sizzle", "bubble", "cut",
-    "poke", "thud", "steam", "puff", "whoosh", "plop", "brush", "stirfry", "clink" }) do SOUND[n] = { "CR_Mini_" .. n, 1, .7 } end
+    "poke", "thud", "steam", "puff", "whoosh", "plop", "brush", "stirfry", "clink", "fan" }) do SOUND[n] = { "CR_Mini_" .. n, 1, .7 } end
 local SND = { spear = { "splash", 1 }, clamRub = { "sand", 1 }, clamTap = { "clack", 1 }, herb = { "rustle", 1 }, chop = { "chop", 1 }, pry = { "crack", 1 },
     water = { "drip", 1 }, pull = { "pluck", 1 }, twist = { "snap", 1 }, saw = { "saw", 1 }, chisel = { "chip", 1 }, cutFish = { "slice", 1 },
     shakePan = { "sizzle", 1 }, boilSoup = { "bubble", 1 }, cutCarrot = { "cut", 1 }, rollCarrot = { "sizzle", 1.3 }, skewer = { "poke", 1 },
@@ -1326,7 +1326,8 @@ end
 KIND.fire = {}
 function KIND.fire.start(p, k, d) k.round = 0; k.f = .6; k.h = 0; k.inb = 0; k.tot = 0; k.flip = -9; k.botFan = 0; k.lazy = 0; k.botFlip = nil; k.puff = -9 end
 function KIND.fire.flipper(k) return k.round > 0 and "pal" or "me" end
-function KIND.fire.fan(p, k) k.f = min(1.25, k.f + .13); k.puff = p.t; A.tone(190, .06, "triangle", .05) end
+-- the fan is a short gust of wind ("fan" is not a step's sound: it plays only here), the old beep if the Scene has no source for it
+function KIND.fire.fan(p, k) k.f = min(1.25, k.f + .13); k.puff = p.t; if A.source("CR_Mini_fan") then A.sfx("fan", rnd(.9, 1.12), .8) else A.tone(190, .06, "triangle", .05) end end
 function KIND.fire.doFlip(p, k, d, auto, x, y)
     if p.t - k.flip < .6 then return end
     if not auto and k.h < .4 then P.pop(p, x, y, "아직!"); return end
@@ -2951,6 +2952,16 @@ function this.OnPointer(action, edge, position, pid)
     if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] POINTER_ERROR " .. tostring(why)) end
 end
 
+-- PC only: the G key opens and closes the cheat window. G is the keyboard key of the Input Setting action
+-- "AdditionalAction4" (it was already there; nothing was added to the settings). Does nothing when cheats are off.
+function this.OnKey(action, edge)
+    if action ~= "AdditionalAction4" or edge ~= sg.ButtonState.Press or not C.cheats or V.off then return end
+    local ok, why = pcall(function()
+        if V.sheet and V.sheet.cheat then A.closeSheet() elseif not (V.panel and V.panel.phase == "result") then A.cheatSheet() end
+    end)
+    if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] KEY_ERROR " .. tostring(why)) end
+end
+
 __CLIENT_CALL__(this, sg.Type.string, sg.Type.string)
 function this.Snapshot(payload, resultPayload)
     local ok, m = pcall(json.decode, payload)
@@ -3243,6 +3254,7 @@ end
 function this.OnStart()
     json = require("cjson"); input = this.serviceApi.inputService; ui = this.serviceApi.uiService
     input.OnActionPosition:AddListener(this.OnPointer)
+    input.OnButtonAction:AddListener(this.OnKey)
     this.scriptObject:Log("[FM] client start root=" .. tostring(this.Root ~= nil) .. " server=" .. tostring(this.Server ~= nil))
 end
 
@@ -3255,5 +3267,5 @@ function this.OnUpdate(deltaTime)
 end
 
 function this.OnDestroy()
-    if input then input.OnActionPosition:RemoveListener(this.OnPointer) end
+    if input then input.OnActionPosition:RemoveListener(this.OnPointer); input.OnButtonAction:RemoveListener(this.OnKey) end
 end

@@ -106,6 +106,10 @@ my %SFX = (
   # something thrown: air rushing past, rising then falling away
   whoosh => [ { t => 'nz', dur => .32, type => 'bandpass', f0 => 450, f1 => 3000, q => 1.6, vol => 1, atk => .13, tau => .07 },
               { t => 'nz', dur => .3, type => 'highpass', f0 => 5000, vol => .15, atk => .14, tau => .06 } ],
+  # a hand fan waved at the embers: a short soft gust of wind, no tone in it
+  fan => [ { t => 'nz', dur => .3, type => 'bandpass', f0 => 380, f1 => 900, q => .7, vol => 1, atk => .1, tau => .08 },
+           { t => 'nz', dur => .3, type => 'lowpass', f0 => 260, f1 => 420, vol => .45, atk => .11, tau => .09 },
+           { t => 'nz', dur => .26, type => 'highpass', f0 => 4200, vol => .06, atk => .1, tau => .06 } ],
   # a clam dropped in rinsing water: the plop going under, one bubble back up, a little splash
   plop => [ { t => 'md', f => 520, f1 => 170, tau => .018, dur => .055, vol => 1 },
             { t => 'md', f => 240, f1 => 720, tau => .025, dur => .09, vol => .8, at => .055 },
