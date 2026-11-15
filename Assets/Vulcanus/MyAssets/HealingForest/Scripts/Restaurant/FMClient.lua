@@ -296,7 +296,9 @@ end
 function A.sayResult(r) if r and r.say then A.say(r.say) end end
 
 -- ---- mini-game steps (prototype STEPS). Solo kinds: taps, swipe, tug, shake, follow, rub, seq, juggle, place, hover,
--- stir, timing. Co-op kinds (the partner is a bot or a second person on the right half): flush, sync, alt, toss, fire.
+-- stir, timing, charge, sweep, align, trace. Co-op kinds (the partner is a bot or a second person on the right half):
+-- flush, sync, alt, toss, fire, coCharge, coSweep, lift, rain, drop, level, echo, rally, beat, pick, spit, relay, whirl.
+-- Since 2026-11-15 no two steps share a kind, apart from kinds that play differently by their mode (taps, rub, swipe).
 local STEPS = {
     spear = { bg = "bg_fish", title = "작살 낚시", hint = "물속 그림자 한가운데를 톡! 잡아야 정체가 보여요", shadow = true, kind = "taps", mode = "move", n = 3, obj = "fish", size = 190, tool = "spear", area = { .2, .32, .8, .78 }, speed = 330 },
     clamRub = { bg = "bg_clam", title = "모래 쓸어 내기", hint = "모래를 길게 쓱쓱 쓸어 넘겨요", kind = "rub", mode = "sweep", need = 1500, par = 1.5, area = { .2, .34, .8, .8 }, cols = 6, rows = 3 },
@@ -304,9 +306,9 @@ local STEPS = {
         spots = { { .32, .52 }, { .5, .64 }, { .68, .52 }, { .42, .4 }, { .6, .42 } } },
     herb = { bg = "bg_herb", title = "허브 따기", hint = "노랗게 빛날 때를 골라 잎 다섯 장을 모두 따요", kind = "taps", mode = "ripe", n = 5, life = .9, obj = "leaf", size = 150,
         spots = { { .3, .44 }, { .5, .38 }, { .7, .46 }, { .4, .68 }, { .62, .7 } } },
-    chop = { bg = "bg_tree", title = "도끼질", hint = "위에서 아래로 빠르고 힘껏 내려쳐요", kind = "swipe", judge = "power", dir = "down", per = .36, obj = "trunk", size = 300, pos = { .45, .52 }, tool = "axe" },
-    pryShake = { bg = "bg_rock", title = "바위 흔들기", hint = "바위를 잡고 좌우로 빠르게 흔들어요", kind = "shake", judge = "fast", fast = .23, min = 60, n = 6, stall = 1, stallMsg = "멈추면 다시 박혀요", obj = "rock", size = 330, pos = { .5, .55 } },
-    pryUp = { bg = "bg_rock", title = "바위 빼기", hint = "아래에서 위로 한 번에 튕겨요", kind = "swipe", judge = "power", dir = "up", per = 1, obj = "rock", size = 330, pos = { .5, .55 } },
+    -- wood and stone were remade on 2026-11-15 (prototype first): see KIND.charge and KIND.sweep
+    chop = { bg = "bg_tree", title = "도끼질", hint = "꾹 눌러 힘을 모으고, 초록에서 손을 떼요", kind = "charge", n = 3, dur = 1, zone = .1, obj = "trunk", size = 300 },
+    pry = { bg = "bg_rock", title = "바위 깨기", hint = "곡괭이가 금 위를 지날 때 톡!", kind = "sweep", n = 3, passes = 2, speed = .42, obj = "rock", size = 330 },
     water = { bg = "bg_garden", title = "당근 물주기", hint = "새싹마다 초록 눈금까지만 물을 줘요", kind = "rub", mode = "fill", fillT = .7, obj = "sprout", size = 120, pos = { .5, .56 }, tool = "can" },
     pull = { bg = "bg_garden", title = "당근 줄다리기", hint = "초록일 때 위로 쭉 · 빨강일 땐 멈춰요", kind = "tug", n = 2, need = 300, obj = "carrot", size = 230, pos = { .5, .56 } },
     twist = { bg = "bg_mush", title = "버섯 꺾어 따기", hint = "화살표 순서대로 재빨리 꺾어요", kind = "seq", n = 2, len = 4, obj = "mushroom", size = 240, pos = { .5, .56 } },
@@ -316,37 +318,34 @@ local STEPS = {
         lines = { { .42, .4, .4, .64 }, { .5, .38, .48, .66 }, { .58, .4, .56, .64 } } },
     shakePan = { bg = "bg_grate", title = "생선 굽기", hint = "흔들리는 불길 위로 팬을 끌어 옮겨요", kind = "follow", smooth = true, n = 9, amp = 250, w = 1.7, tol = 40, obj = "cookfish", size = 120 },
     boilSoup = { bg = "bg_pot", title = "조개 수프 끓이기", hint = "떠오른 조개 위에서 국자를 쓱쓱 저어 익혀요", kind = "stir", n = 6, life = 1.7, need = 460 },
-    cutCarrot = { bg = "bg_board", title = "당근 어슷썰기", hint = "비스듬한 점선을 따라 세 번 그어요", kind = "swipe", judge = "line", obj = "carrot", size = 330, pos = { .5, .52 }, rot = 90, tool = "knife",
-        lines = { { .41, .43, .47, .61 }, { .47, .43, .53, .61 }, { .53, .43, .59, .61 } } },
+    cutCarrot = { bg = "bg_board", title = "당근 밀어 썰기", hint = "당근을 끌어 점선을 칼 밑에 맞추고 손을 떼요", kind = "align", marks = { -110, -40, 30, 100 }, par = 1.8, obj = "carrot", size = 330 },
     rollCarrot = { bg = "bg_grate", title = "당근 석쇠구이", hint = "바늘이 진한 초록에 올 때 톡 굴려요", kind = "timing", n = 3, dur = 1.7, obj = "carrot", size = 300, pos = { .5, .5 }, rot = 90 },
-    skewer = { bg = "bg_board", title = "꼬치 꿰기", hint = "왼쪽에서 오른쪽으로 점선을 따라 한 번에", kind = "swipe", judge = "line", oneWay = true, obj = "mushroom", size = 170, pos = { .5, .52 }, pair = true, tool = "skewer",
-        lines = { { .27, .52, .73, .52 } } },
+    skewer = { bg = "bg_board", title = "구불구불 꼬치 꿰기", hint = "점선을 따라 손을 떼지 않고 끝까지 그어요", kind = "trace", n = 2, obj = "mushroom", size = 130 },
     grillSkewers = { bg = "bg_grate", title = "꼬치 여러 개 굽기", hint = "익은 꼬치부터 톡 · 한 번 뒤집고, 또 익으면 꺼내요", kind = "juggle", dur = 1.8, rows = { .36, .53, .7 }, obj = "mushroom", size = 110 },
     layer = { bg = "bg_rice", title = "솥에 재료 올리기", hint = "재료를 끌어 제 그림자 자리에 올려요", kind = "place", items = { { "fish", 96 }, { "clam", 92 }, { "mushroom", 112 } } },
     pot = { bg = "bg_rice", title = "솥밥 뜸 들이기", hint = "누르고 있으면 김이 빠져요 · 바늘을 초록 띠 안에 둬요", kind = "hover", smooth = true, n = 10, band = .075, obj = "lid", size = 330 },
     mallow = { bg = "bg_camp", title = "마시멜로 굽기", hint = "위로 빠르게 튕겨 뒤집어요", kind = "swipe", judge = "power", dir = "up", per = 1, obj = "mallow", size = 260, pos = { .5, .42 } },
     coSpear = { bg = "bg_fish", title = "몰이 낚시", hint = "동료가 그림자를 몰면 얕은 물에서 잡아요", shadow = true, kind = "flush", n = 3, life = 1.05, obj = "fish", src = "fish", size = 170, tool = "spear", roles = { "잡기", "몰기" } },
-    coClam = { bg = "bg_clam", title = "숨구멍 조개잡이", hint = "동료가 숨구멍을 누르면 튀어나온 조개를 잡아요", kind = "flush", n = 3, life = 1.05, obj = "clam", src = "bubble", size = 150, roles = { "잡기", "숨구멍 누르기" },
-        spots = { { .62, .42 }, { .82, .56 }, { .66, .74 } } },
-    coHerb = { bg = "bg_herb", title = "덤불 털기", hint = "동료가 덤불을 털면 날리는 잎을 잡아요", kind = "flush", n = 3, life = 1.05, obj = "leaf", src = "bush", size = 140, roles = { "받기", "털기" },
-        spots = { { .64, .4 }, { .84, .5 }, { .7, .72 } } },
-    coChop = { bg = "bg_tree", title = "맞도끼질", hint = "번갈아 내려쳐요 · 동료 도끼가 빠지면 바로!", kind = "alt", dir = "down", n = 6, obj = "trunk", size = 300, tool = "axe", roles = { "번갈아 치기", "번갈아 치기" } },
-    coPry = { bg = "bg_rock", title = "바위 함께 들기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "rock", size = 330, roles = { "셋에 들기", "셋에 들기" } },
+    coClam = { bg = "bg_clam", title = "모래 들춰 조개 줍기", hint = "동료가 모래를 들고 있는 동안 조개를 톡!", kind = "lift", n = 4, life = 4, obj = "clam", roles = { "조개 줍기", "모래 들기" },
+        spots = { { .14, .5 }, { .28, .68 }, { .4, .46 } } },
+    coHerb = { bg = "bg_herb", title = "털어 주면 받기", hint = "동료가 덤불을 털면 바구니를 끌어 잎을 받아요", kind = "rain", n = 3, life = 1.3, obj = "leaf", roles = { "바구니로 받기", "덤불 털기" } },
+    coChop = { bg = "bg_tree", title = "맞도끼질", hint = "번갈아 찍어요 · 꾹 눌렀다가 초록에서 떼요", kind = "coCharge", duo = true, n = 4, dur = 1, zone = .1, obj = "trunk", size = 300, roles = { "번갈아 찍기", "번갈아 찍기" } },
+    coPry = { bg = "bg_rock", title = "바위 함께 깨기", hint = "왼쪽 금은 내가, 오른쪽 금은 동료가 톡!", kind = "coSweep", duo = true, n = 2, passes = 2, speed = .42, obj = "rock", size = 330, roles = { "왼쪽 금", "오른쪽 금" } },
     coCarrot = { bg = "bg_garden", title = "왕당근 함께 뽑기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "carrot", size = 300, roles = { "셋에 당기기", "셋에 당기기" } },
-    coMush = { bg = "bg_mush", title = "번갈아 비틀기", hint = "내 차례에 내 쪽으로 당겨요", kind = "alt", dir = "pull", n = 6, obj = "mushroom", size = 260, roles = { "왼쪽으로 당기기", "오른쪽으로 당기기" } },
+    coMush = { bg = "bg_mush", title = "보고 따라 꺾기", hint = "동료가 꺾은 방향을 기억했다가 그대로 꺾어요", kind = "echo", n = 2, len = 3, show = .7, obj = "mushroom", size = 240, roles = { "따라 꺾기", "먼저 꺾기" } },
     coSaw = { bg = "bg_bench", title = "둘이 켜는 톱", hint = "내 차례에 내 쪽으로 당겨요 · 밀면 걸려요", kind = "alt", dir = "pull", n = 8, obj = "log", size = 620, tool = "saw", roles = { "왼쪽으로 당기기", "오른쪽으로 당기기" } },
-    coPost = { bg = "bg_bench", title = "주춧돌 함께 놓기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "block", size = 300, roles = { "셋에 놓기", "셋에 놓기" } },
+    coPost = { bg = "bg_bench", title = "주춧돌 내려놓기", hint = "동료가 돌을 옮기면, 표시 위에서 톡 내려놓아요", kind = "drop", n = 3, obj = "block", roles = { "내려놓기", "돌 옮기기" } },
     coTossFish = { bg = "bg_board", title = "손질해서 넘기기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 팬을 밑에", kind = "toss", n = 2, obj = "fish", size = 120, catcher = "pan" },
-    coTossClam = { bg = "bg_pot", title = "조개 던져 넣기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 냄비를 밑에", kind = "toss", n = 2, obj = "clam", size = 100, catcher = "pan" },
-    coTossCarrot = { bg = "bg_board", title = "썰어서 넘기기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 팬을 밑에", kind = "toss", n = 2, obj = "carrot", size = 120, catcher = "pan" },
-    coTossMush = { bg = "bg_board", title = "꼬치로 받기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 꼬치를 밑에", kind = "toss", n = 2, obj = "mushroom", size = 110, catcher = "skewer" },
+    coTossClam = { bg = "bg_pot", title = "조개 헹궈 주고받기", hint = "조개가 내 그릇에 닿는 순간 톡 쳐서 넘겨요", kind = "rally", n = 6, dur = 1.05, obj = "clam", size = 100, roles = { "받아치기", "받아치기" } },
+    coTossCarrot = { bg = "bg_board", title = "박자 맞춰 썰고 담기", hint = "내 줄의 당근이 고리에 닿을 때 톡!", kind = "beat", n = 8, gap = .6, travel = 1.4, obj = "carrot", roles = { "박자에 썰기", "박자에 담기" } },
+    coTossMush = { bg = "bg_board", title = "꼬치 높이에 맞춰 꿰기", hint = "동료의 꼬치와 높이가 같은 버섯을 톡!", kind = "pick", n = 2, rows = { .34, .54, .74 }, obj = "mushroom", size = 110, roles = { "버섯 고르기", "꼬치 들기" } },
     coGrillFish = { bg = "bg_pan", title = "불 맞춰 굽기", hint = "부채질로 불을 초록에 두고, 다 익으면 뒤집어요", kind = "fire", dur = 2.4, obj = "cookfish", size = 460 },
-    coGrillCarrot = { bg = "bg_grate", title = "불 맞춰 굽기", hint = "부채질로 불을 초록에 두고, 다 익으면 굴려요", kind = "fire", dur = 2.2, obj = "carrot", size = 300, rot = 90 },
-    coGrillSkewer = { bg = "bg_grate", title = "불 맞춰 굽기", hint = "부채질로 불을 초록에 두고, 다 익으면 뒤집어요", kind = "fire", dur = 2, obj = "mushroom", size = 170, pair = true },
-    coFry = { bg = "bg_grate", title = "불 맞춰 볶기", hint = "부채질로 불을 초록에 두고, 다 익으면 뒤적여요", kind = "fire", dur = 2.2, obj = "pan", size = 440 },
-    coLid = { bg = "bg_pot", title = "솥뚜껑 함께 열기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "lid", size = 330, roles = { "셋에 들기", "셋에 들기" } } }
+    coGrillCarrot = { bg = "bg_grate", title = "돌려 가며 굽기", hint = "덜 익은 밝은 부분이 위로 올 때 톡!", kind = "spit", n = 5, w = 2.1, obj = "carrot", size = 230, roles = { "양념 바르기", "돌리기" } },
+    coGrillSkewer = { bg = "bg_grate", title = "양념 바르고 뒤집기", hint = "세 꼬치에 재빨리 양념을 바르면 동료가 뒤집어요", kind = "relay", n = 3, rows = { .36, .53, .7 }, obj = "mushroom", size = 100, roles = { "양념 바르기", "뒤집기" } },
+    coFry = { bg = "bg_grate", title = "둘이 저어 볶기", hint = "노란 점의 빠르기에 맞춰 둥글게 저어요", kind = "whirl", n = 8, lo = 2, hi = 4.2, obj = "pan", size = 440, roles = { "왼쪽 젓기", "오른쪽 젓기" } },
+    coLid = { bg = "bg_pot", title = "솥뚜껑 수평으로 들기", hint = "둘이 꾹 눌러 올리되, 기울지 않게 높이를 맞춰요", kind = "level", n = 14, band = .1, obj = "lid", size = 330, roles = { "왼쪽 들기", "오른쪽 들기" } } }
 local GAMES = { spear = { steps = { "spear" }, co = { "coSpear" } }, clam = { steps = { "clamRub", "clamTap" }, co = { "coClam" } }, herb = { steps = { "herb" }, co = { "coHerb" } },
-    chop = { steps = { "chop" }, co = { "coChop" } }, pry = { steps = { "pryShake", "pryUp" }, co = { "coPry" } }, carrot = { steps = { "water", "pull" }, co = { "coCarrot" } },
+    chop = { steps = { "chop" }, co = { "coChop" } }, pry = { steps = { "pry" }, co = { "coPry" } }, carrot = { steps = { "water", "pull" }, co = { "coCarrot" } },
     mushroom = { steps = { "twist" }, co = { "coMush" } }, build = { steps = { "saw", "chisel" }, co = { "coSaw", "coPost" } } }
 local function pick(o) return A.coop() and o.co or o.steps end
 
@@ -375,6 +374,8 @@ function P.tune(base)
     if d.kind == "hover" then m("band", 1 - .3 * L) end
     if d.kind == "stir" then m("life", 1 - .1 * L); m("need", 1 + .12 * L) end
     if d.kind == "flush" then m("life", 1 - .25 * L) end
+    if d.kind == "charge" or d.kind == "coCharge" then m("dur", 1 - .25 * L); m("zone", 1 - .3 * L) end
+    if d.kind == "sweep" or d.kind == "coSweep" then m("speed", 1 + .45 * L) end
     return d
 end
 function P.start(steps, done, reward, quit)
@@ -1303,6 +1304,763 @@ function KIND.fire.draw(p, k, d)
     if k.round > 0 and t - k.flip < 1.1 then G.pill(W / 2 - 250, H * .3 - 34, 500, 68, "#22382cee"); G.text("역할 교대! 이번엔 내가 부채질", W / 2, H * .3, 28, "#ffd84a", "center") end
 end
 
+-- charge (wood, 2026-11-15): hold to raise the axe, let go inside the green band. The band sits somewhere new for every
+-- chop and the axe rises quicker each time; held too long, the axe slips. Solo: three chops fell the tree. Co-op
+-- (d.duo): the two take turns from either side, four chops; in bot mode the partner chops by itself.
+KIND.charge = {}
+function KIND.charge.next(p, k, d) k.c = 0; k.hold = nil; k.z = rnd(.55, .88); k.dur = d.dur * (.9 ^ k.i); k.botAt = nil end
+function KIND.charge.start(p, k, d) k.i = 0; k.hit = -9; k.hitBy = "me"; k.fall = nil; k.turn = "me"; KIND.charge.next(p, k, d) end
+function KIND.charge.swing(p, k, d, who)
+    local slip = k.c > 1.12; local e = abs(k.c - k.z)
+    local q = slip and 15 or (e <= d.zone * .3 and 100 or (e <= d.zone * .65 and 85 or (e <= d.zone and 65 or (e <= d.zone * 1.9 and 40 or 20))))
+    local label = nil
+    if slip then label = "도끼가 미끄러졌어요" elseif q == 100 then label = "쩍!" elseif q < 65 then label = k.c < k.z and "약해요" or "너무 셨어요" end
+    P.mark(p, q, W / 2, H * .3, d.duo and who or "me", label)
+    chips(p, W / 2, H * .56, 5, 380, -520, -200, .6, 1.1)
+    k.hit = p.t; k.hitBy = who; k.i = k.i + 1
+    if k.i >= d.n then
+        k.fall = p.t; k.hold = nil; p.shake = 16; A.tone(110, .4, "sawtooth", .09); P.burst(p, W / 2, H * .3, "#7bc86c", 10, 360)
+    else
+        k.turn = d.duo and (who == "me" and "pal" or "me") or "me"; KIND.charge.next(p, k, d)
+    end
+end
+function KIND.charge.down(p, k, d, s, x, y)
+    if k.fall ~= nil or k.hold or p.t - k.hit < .3 then return end
+    local who = (d.duo and V.mode == "two") and s.who or "me"
+    if d.duo and who ~= k.turn then P.pop(p, x, y, "동료 차례예요"); return end
+    k.hold = who; k.c = 0; s.ch = true
+end
+function KIND.charge.up(p, k, d, s, x, y)
+    if not s.ch or not k.hold or k.fall ~= nil then return end
+    if k.c < .25 then P.pop(p, x, y, "더 높이 들어요"); k.c = 0; k.hold = nil; return end
+    KIND.charge.swing(p, k, d, k.hold)
+end
+function KIND.charge.tick(p, k, d, dt)
+    if k.fall ~= nil then if p.t - k.fall > .95 then P.endStep(p) end; return end
+    if d.duo and V.mode == "bot" and k.turn == "pal" and not k.hold and p.t - k.hit > .5 then
+        k.hold = "pal"; k.c = 0
+        k.botAt = k.z + (math.random() < .12 and rnd(.13, .22) * (math.random() < .5 and -1 or 1) or gs() * .035)
+    end
+    if not k.hold then return end
+    k.c = k.c + dt / k.dur
+    if k.hold == "pal" and k.botAt ~= nil and k.c >= k.botAt then KIND.charge.swing(p, k, d, "pal"); return end
+    if k.c >= 1.2 then KIND.charge.swing(p, k, d, k.hold) end
+end
+function KIND.charge.prog(p, k, d) return k.i .. " / " .. d.n end
+function KIND.charge.draw(p, k, d)
+    local t = p.t; local cx, cy = W / 2, H * .54; local n = k.i / d.n; local kick = max(0, 1 - (t - k.hit) * 5)
+    local fall = k.fall ~= nil and min(1, (t - k.fall) / .75) or 0
+    -- the trunk shudders on a hit, then tips over to the left from its foot (150 below its middle)
+    local a = fall * fall * 1.4
+    G.spr(d.obj, cx - 150 * sin(a) + (fall == 0 and kick * rnd(-5, 5) or 0), cy + 150 - 150 * cos(a), d.size, false, -a * 180 / pi)
+    if fall == 0 and n > 0 then
+        if d.duo then
+            G.shape("tri", cx - 80 + 40 * n, cy + 15 * n + 4, 80 * n, 30 * n + 8, "#3a2414"); G.shape("tri", cx + 80 - 40 * n, cy + 15 * n + 4, 80 * n, 30 * n + 8, "#3a2414", 90)
+        else G.shape("tri", cx + 80 - 75 * n, cy + 15 * n + 4, 150 * n, 30 * n + 8, "#3a2414", 90) end
+    end
+    for _, who in ipairs(d.duo and { "me", "pal" } or { "me" }) do
+        local left = d.duo and who == "me"; local sg = left and -1 or 1; local held = k.hold == who
+        local rot = 20 - (held and min(1.2, k.c) * 75 or 0) + (k.hitBy == who and kick * 50 or 0)
+        G.spr("axe", cx + sg * 215, cy - 56, 230, not left, left and rot or -rot)
+        local mine = not d.duo or k.turn == who; local on = mine and fall == 0
+        local bx, by, bh = left and 70 or W - 106, H * .24, 320
+        local function m(v) return by + bh - clamp(v / 1.2, 0, 1) * bh end
+        G.alpha = on and 1 or .35
+        G.rr(bx - 5, by - 5, 46, bh + 10, "#0007"); G.rect(bx, by, 36, bh, "#d9cdb0"); G.rect(bx, by, 36, m(1.05) - by, "#ff8a78")
+        if mine then
+            G.rect(bx, m(k.z + d.zone), 36, m(k.z - d.zone) - m(k.z + d.zone), "#7be06a")
+            G.rect(bx, m(k.z + d.zone * .3), 36, m(k.z - d.zone * .3) - m(k.z + d.zone * .3), "#ffd84a")
+        end
+        G.rect(bx - 8, m(held and k.c or 0) - 4, 52, 8, "#ffffff"); G.alpha = 1
+        G.text("힘", bx + 18, by - 24, 22, "#ffffff", "center")
+        if d.duo then
+            local x = zoneX(who)
+            G.circ(x, H * .8, on and 54 + 4 * sin(t * 9) or 44, on and "#ffd84a" or "#0005")
+            G.text(held and "떼요!" or "꾹", x, H * .8, on and 34 or 26, on and "#3a2718" or "#ffffff88", "center")
+        end
+    end
+    if fall > 0 then G.outlined("쿵!", cx, H * .3, 70, "#ffd84a")
+    elseif not d.duo then G.text(k.hold and "초록에서 손을 떼요!" or "꾹 눌러 도끼를 들어요", cx, H - 62, 24, "#ffffff", "center") end
+end
+KIND.coCharge = { roles = function(p, k, d) return d.roles end }
+for name, f in pairs(KIND.charge) do KIND.coCharge[name] = f end
+
+-- sweep (stone, 2026-11-15): the pickaxe glides across the rock and back; tap as it passes over each crack. The cracks sit
+-- somewhere new on every pass, so the taps have a different beat each time. Co-op (d.duo): the cracks on the left are
+-- mine, those on the right the partner's. o.st: 0 waiting, 1 grazed, 2 split, 3 missed.
+KIND.sweep = {}
+function KIND.sweep.x(u) return W / 2 - 250 + u * 500 end
+function KIND.sweep.lay(p, k, d)
+    k.dir = (k.pass % 2 == 1) and -1 or 1; k.u = k.dir > 0 and -.1 or 1.1; k.ts = {}
+    local function mk(a, b, side)
+        local u; local tries = 0
+        repeat
+            u = rnd(a, b); tries = tries + 1
+            local clash = false
+            for _, o in ipairs(k.ts) do if abs(o.u - u) < .13 then clash = true end end
+        until not clash or tries >= 40
+        k.ts[#k.ts + 1] = { u = u, side = side, y = rnd(-40, 46), st = 0, bot = math.random() < .12 and .1 or abs(gs()) * .02 }
+    end
+    for _ = 1, d.n do if d.duo then mk(.08, .45, "me"); mk(.55, .92, "pal") else mk(.1, .9, "me") end end
+end
+function KIND.sweep.start(p, k, d) k.pass = 0; k.res = 0; k.hit = -9; k.hitU = .5; k.endAt = nil; KIND.sweep.lay(p, k, d) end
+function KIND.sweep.judge(p, k, d, o, du, who)
+    local q = du <= .018 and 100 or (du <= .04 and 85 or (du <= .07 and 62 or 35))
+    o.st = q >= 62 and 2 or 1; k.res = k.res + 1; k.hit = p.t; k.hitU = o.u
+    if q >= 62 then p.hits = p.hits + 1 end
+    local label = nil
+    if q == 100 then label = "쩍!" elseif q < 62 then label = "스쳤어요" end
+    P.mark(p, q, KIND.sweep.x(o.u), H * .3, who, label)
+    P.burst(p, KIND.sweep.x(o.u), H * .56 + o.y, "#cfd3d6", 4, 300)
+end
+function KIND.sweep.down(p, k, d, s, x, y)
+    if k.endAt ~= nil then return end
+    local who = (d.duo and V.mode == "two") and s.who or "me"
+    if d.duo and (who == "me") ~= (k.u < .5) then P.pop(p, x, y, who == "me" and "오른쪽 금은 동료 몫이에요" or "왼쪽 금은 동료 몫이에요"); return end
+    local best, bd = nil, .11
+    for _, o in ipairs(k.ts) do
+        local du = abs(o.u - k.u)
+        if o.st == 0 and o.side == who and du < bd then bd = du; best = o end
+    end
+    if not best then k.hit = p.t; k.hitU = clamp(k.u, 0, 1); P.mark(p, 20, KIND.sweep.x(k.hitU), H * .3, who, "헛손질"); return end
+    KIND.sweep.judge(p, k, d, best, bd, who)
+end
+function KIND.sweep.tick(p, k, d, dt)
+    if k.endAt ~= nil then if p.t - k.endAt > .85 then P.endStep(p) end; return end
+    k.u = k.u + k.dir * d.speed * dt
+    for _, o in ipairs(k.ts) do
+        if o.st == 0 then
+            local past = (k.u - o.u) * k.dir
+            if d.duo and V.mode == "bot" and o.side == "pal" then
+                if past >= o.bot then KIND.sweep.judge(p, k, d, o, o.bot, "pal") end
+            elseif past > .11 then
+                o.st = 3; k.res = k.res + 1; P.mark(p, 0, KIND.sweep.x(o.u), H * .3, d.duo and o.side or "me", "놓쳤어요")
+            end
+        end
+    end
+    if (k.u - .5) * k.dir > .62 then
+        k.pass = k.pass + 1
+        if k.pass >= d.passes then k.endAt = p.t; p.shake = 14; A.tone(120, .35, "sawtooth", .09); P.burst(p, W / 2, H * .56, "#cfd3d6", 10, 360)
+        else KIND.sweep.lay(p, k, d) end
+    end
+end
+function KIND.sweep.prog(p, k, d) return k.res .. " / " .. d.passes * d.n * (d.duo and 2 or 1) end
+function KIND.sweep.draw(p, k, d)
+    local t = p.t; local cy = H * .56; local kick = max(0, 1 - (t - k.hit) * 6)
+    if k.endAt ~= nil then
+        -- the rock comes apart: this drawing kit cannot clip a picture, so two smaller rocks slide away from each other
+        local e = min(1, (t - k.endAt) / .6)
+        G.spr(d.obj, W / 2 - 70 - e * 90, cy + 20 + e * e * 26, d.size * .62, false, -e * 10)
+        G.spr(d.obj, W / 2 + 70 + e * 90, cy + 20 + e * e * 26, d.size * .62, true, e * 10)
+        G.outlined("쩌억!", W / 2, H * .3, 64, "#ffd84a")
+        return
+    end
+    G.spr(d.obj, W / 2 + kick * rnd(-4, 4), cy, d.size)
+    for _, o in ipairs(k.ts) do
+        local x, y = KIND.sweep.x(o.u), cy + o.y; local near = abs(k.u - o.u) < .04; local pal = d.duo and o.side == "pal"
+        local c = o.st == 2 and "#1c1410" or (o.st == 3 and "#2e241c55" or "#2e241c"); local w = o.st == 2 and 11 or (o.st == 1 and 6 or 5)
+        G.line(x - 7, y - 36, x + 8, y - 13, c, w); G.line(x + 8, y - 13, x - 6, y + 10, c, w); G.line(x - 6, y + 10, x + 7, y + 36, c, w)
+        if o.st == 0 then G.ring(x, y, 30 + 3 * sin(t * 9 + o.u * 20), near and "#ffd84a" or (pal and "#9fd8ff" or "#fff3d6"), not near) end
+    end
+    local mx = KIND.sweep.x(clamp(k.u, -.1, 1.1)); local hit = abs(k.hitU - k.u) < .2 and kick or 0
+    G.dash(mx, cy - 120, mx, cy + 120, "#ffffffaa", 4)
+    G.spr("p_pickaxe", mx + 34, cy - 196 + hit * 70, 170, false, -28 + hit * 48)
+    if not d.duo then G.text("곡괭이가 금 위를 지날 때 톡!", W / 2, H - 62, 24, "#ffffff", "center") end
+end
+KIND.coSweep = { roles = function(p, k, d) return d.roles end }
+for name, f in pairs(KIND.sweep) do KIND.coSweep[name] = f end
+
+-- ---- Kinds added 2026-11-15 so that no two steps play the same way (prototype first, then here). In the co-op ones "me"
+-- is the left half and "pal" the right; pal is the bot in bot mode (every finger is then mine) and the second person in
+-- two mode. This drawing kit has no arcs, clipping or dashed outlines, so those are built from circles and short lines.
+local function palHeld(p) for _, s in pairs(p.ptrs) do if s.who == "pal" then return true end end; return false end
+local function meHeld(p) for _, s in pairs(p.ptrs) do if s.who == "me" then return true end end; return false end
+local function duoRoles(p, k, d) return d.roles end
+
+-- align (solo, carrot): drag the carrot so the next dotted mark sits under the knife, then let go to chop
+KIND.align = {}
+function KIND.align.start(p, k, d) k.i = 1; k.off = -rnd(200, 260); k.hit = -9; k.t0 = p.t end
+function KIND.align.move(p, k, d, s, x, y) k.off = clamp(k.off + (x - s.lx), -420, 420) end
+function KIND.align.up(p, k, d, s, x, y)
+    if abs(x - s.x0) < 20 then P.pop(p, x, y, "당근을 끌어서 맞춰요"); return end
+    local e = abs(k.off + d.marks[k.i]); local slow = p.t - k.t0 > d.par
+    local q0 = e <= 6 and 100 or (e <= 16 and 85 or (e <= 34 and 60 or 30)); local q = slow and min(q0, 80) or q0
+    local label = nil
+    if q0 == 30 then label = "빗나갔어요" elseif q0 == 100 then label = slow and "좀 더 빨리" or "탁!" end
+    k.hit = p.t; P.mark(p, q, W / 2, H * .3, "me", label); k.i = k.i + 1; k.t0 = p.t
+    if k.i > #d.marks then P.endStep(p) end
+end
+function KIND.align.prog(p, k, d) return (k.i - 1) .. " / " .. #d.marks end
+function KIND.align.draw(p, k, d)
+    local t = p.t; local cy = H * .54; local cx = W / 2 + k.off; local c = max(0, 1 - (t - k.hit) * 7)
+    G.spr(d.obj, cx, cy, d.size, false, 90)
+    for i, m in ipairs(d.marks) do
+        local x = cx + m
+        if i < k.i then G.line(x, cy - 70, x, cy + 70, "#3a1f10cc", 6)
+        else G.dash(x, cy - 70, x, cy + 70, i == k.i and "#fffffff0" or "#ffffff66", i == k.i and 7 or 4) end
+    end
+    G.line(W / 2, cy - 130, W / 2, cy + 110, "#ffd84a", 4)
+    G.spr("knife", W / 2 + 96, cy - 150 + c * 70, 260, false, -c * 20)
+    G.text("당근을 끌어 점선을 칼 밑에 두고 손을 떼요", W / 2, H - 62, 24, "#ffffff", "center")
+end
+
+-- trace (solo, skewer): follow the wavy dotted line in one stroke, from the ring on the left through the three mushrooms
+KIND.trace = {}
+function KIND.trace.lay(p, k, d)
+    k.A = rnd(55, 90) * (math.random() < .5 and -1 or 1); k.ph = rnd(0, 6); k.f = rnd(1.1, 1.7); k.path = {}; k.live = false; k.dev = 0; k.cnt = 0; k.x = 0
+end
+function KIND.trace.y(k, x) return H * .54 + k.A * sin(k.ph + (x - W * .24) / (W * .52) * pi * 2 * k.f) end
+function KIND.trace.start(p, k, d) k.r = 0; k.fail = 0; KIND.trace.lay(p, k, d) end
+function KIND.trace.next(p, k, d) k.r = k.r + 1; k.fail = 0; if k.r >= d.n then P.endStep(p) else KIND.trace.lay(p, k, d) end end
+function KIND.trace.down(p, k, d, s, x, y)
+    if hypot(x - W * .24, y - KIND.trace.y(k, W * .24)) > 70 then P.pop(p, x, y, "왼쪽 동그라미에서 시작해요"); return end
+    k.live = true; k.path = { { x, y } }; k.dev = 0; k.cnt = 0; k.x = x; s.tr = true
+end
+function KIND.trace.move(p, k, d, s, x, y)
+    if not k.live or not s.tr or x < k.x - 20 then return end
+    k.x = max(k.x, x); k.dev = k.dev + abs(y - KIND.trace.y(k, clamp(x, W * .24, W * .76))); k.cnt = k.cnt + 1
+    local l = k.path[#k.path]
+    if hypot(x - l[1], y - l[2]) >= 14 then k.path[#k.path + 1] = { x, y } end
+    if x >= W * .76 then
+        k.live = false; s.tr = false
+        local a = k.dev / max(1, k.cnt); local q = a <= 14 and 100 or (a <= 26 and 85 or (a <= 42 and 65 or 40))
+        local label = nil
+        if q == 100 then label = "쏙!" elseif q == 40 then label = "많이 벗어났어요" end
+        P.mark(p, q, W / 2, H * .3, "me", label); p.hits = p.hits + 1; KIND.trace.next(p, k, d)
+    end
+end
+function KIND.trace.up(p, k, d, s, x, y)
+    if not k.live or not s.tr then return end
+    k.live = false; k.path = {}; k.fail = k.fail + 1
+    if k.fail >= 2 then P.mark(p, 20, W / 2, H * .3, "me", "끝까지 못 꿰었어요"); KIND.trace.next(p, k, d) else P.pop(p, x, y, "손을 떼지 말고 끝까지!") end
+end
+function KIND.trace.prog(p, k, d) return k.r .. " / " .. d.n end
+function KIND.trace.draw(p, k, d)
+    local x0, x1 = W * .24, W * .76
+    for x = x0, x1 - 12, 24 do G.line(x, KIND.trace.y(k, x), x + 12, KIND.trace.y(k, x + 12), "#fffffff0", 6) end
+    for _, u in ipairs({ .25, .5, .75 }) do local x = x0 + (x1 - x0) * u; G.spr(d.obj, x, KIND.trace.y(k, x), d.size) end
+    G.ring(x0, KIND.trace.y(k, x0), 30, "#ffd84a"); G.ring(x1, KIND.trace.y(k, x1), 22, "#ffd84a")
+    for i = 2, #k.path do G.line(k.path[i - 1][1], k.path[i - 1][2], k.path[i][1], k.path[i][2], "#c9a36a", 9) end
+    G.text("왼쪽 동그라미부터 점선을 따라 한 번에 꿰어요", W / 2, H - 62, 24, "#ffffff", "center")
+end
+
+-- lift (co-op, clam): the partner holds the sand up (the strength runs out, so it is held in bursts); the clam under it
+-- can be picked only while the sand is up
+KIND.lift = { roles = duoRoles }
+function KIND.lift.start(p, k, d) k.up = 0; k.st = 1; k.tired = false; k.res = 0; k.made = 0; k.c = nil; k.next = .6; k.botHold = false; k.botAt = 0 end
+function KIND.lift.tick(p, k, d, dt)
+    local t = p.t
+    if not k.c and k.made < d.n and t >= k.next then
+        local s = d.spots[math.random(#d.spots)]
+        k.c = { x = s[1] * W, y = s[2] * H, born = t, seen = nil, tired = false }; k.made = k.made + 1; A.tone(240, .05, "triangle", .05)
+    end
+    if V.mode == "bot" and t >= k.botAt then
+        local want = false
+        if k.c and not k.tired then if k.botHold then want = k.st > .08 else want = k.st > .4 end end
+        if want ~= k.botHold then k.botHold = want; k.botAt = t + rnd(.2, .4) end
+    end
+    local hold = k.botHold
+    if V.mode == "two" then hold = palHeld(p) end
+    if k.tired then hold = false; if k.st > .45 then k.tired = false end end
+    k.st = clamp(k.st + (hold and -.42 or .36) * dt, 0, 1)
+    if hold and k.st <= 0 then k.tired = true; if k.c then k.c.tired = true end; P.pop(p, zoneX("pal"), H * .4, "힘이 빠졌어요", "#ff8a78") end
+    k.up = clamp(k.up + (hold and 4 or -5) * dt, 0, 1)
+    if k.c then
+        if k.up > .6 and k.c.seen == nil then k.c.seen = t end
+        if t - k.c.born > d.life * (1 - .2 * d.L) then P.mark(p, 0, k.c.x, k.c.y, "me", "놓쳤어요"); k.c = nil; k.res = k.res + 1; k.next = t + .5 end
+    end
+    if k.res >= d.n then P.endStep(p) end
+end
+function KIND.lift.down(p, k, d, s, x, y)
+    if s.who == "pal" then return end
+    local c = k.c
+    if V.mode ~= "two" and x > W / 2 then P.pop(p, x, y, "모래는 동료가 들어요"); return end
+    if not c or hypot(x - c.x, y - c.y) > 90 then return end
+    if k.up <= .6 then P.pop(p, x, y, "모래에 덮여 있어요"); return end
+    local rt = p.t - (c.seen or p.t)
+    P.mark(p, rt <= .6 and 100 or (rt <= 1.2 and 82 or 65), c.x, c.y)
+    P.mark(p, c.tired and 60 or 100, zoneX("pal"), H * .45, "pal", c.tired and "힘 조절이 아쉬워요" or "잘 들었어요")
+    p.hits = p.hits + 1; k.c = nil; k.res = k.res + 1; k.next = p.t + .5
+end
+function KIND.lift.prog(p, k, d) return k.res .. " / " .. d.n end
+function KIND.lift.draw(p, k, d)
+    local t = p.t
+    for _, s in ipairs(d.spots) do
+        local x, y = s[1] * W, s[2] * H
+        G.ell(x, y + 34, 66, 22, "#5b432c88")
+        if k.c and k.c.x == x and k.c.y == y then G.spr("clam", x, y - 6, 130 * (1 + .05 * sin(t * 14))) end
+        G.spr("p_sand", x, y + 4 - k.up * 50, 170, false, 0, 1 - k.up * .9)
+    end
+    local px, py = zoneX("pal"), H * .56; local hold = k.up > .3
+    G.circ(px, py, hold and 74 or (66 + 4 * sin(t * 6)), k.tired and "#ff8a78" or (hold and "#7be06a" or "#ffffff55"))
+    G.text(k.tired and "쉬는 중" or (hold and "들고 있어요" or "꾹 들기"), px, py, 26, "#3a2718", "center")
+    G.pill(px - 110, py + 96, 220, 22, "#0007"); G.rect(px - 106, py + 100, 212 * k.st, 14, k.st > .3 and "#7be06a" or "#ff8a78")
+    G.text("힘", px - 132, py + 107, 18, "#ffffff", "center")
+end
+
+-- rain (co-op, herb): the partner shakes the bush, two leaves drift down over my half each time; I drag the basket under them
+KIND.rain = { roles = duoRoles }
+function KIND.rain.start(p, k, d) k.bx = W * .25; k.ls = {}; k.sh = 0; k.res = 0; k.cool = 0; k.shakeT = -9; k.botAt = .8 end
+function KIND.rain.shake(p, k, d)
+    if k.sh >= d.n or p.t < k.cool then return end
+    local busy = #k.ls > 0; k.sh = k.sh + 1; k.cool = p.t + .7; k.shakeT = p.t; A.tone(300, .08, "triangle", .06)
+    P.mark(p, busy and 60 or 100, zoneX("pal"), H * .3, "pal", busy and "너무 서둠렀어요" or "털었어요")
+    for i = 0, 1 do k.ls[#k.ls + 1] = { x = rnd(110, W / 2 - 110), t0 = p.t + i * .4, sx = W * .72 + rnd(-60, 60) } end
+end
+function KIND.rain.down(p, k, d, s, x, y)
+    if s.who == "pal" then KIND.rain.shake(p, k, d); return end
+    if V.mode ~= "two" and x > W / 2 then P.pop(p, x, y, "덤불은 동료가 털어요"); return end
+    k.bx = clamp(x, 90, W / 2 - 90)
+end
+function KIND.rain.move(p, k, d, s, x, y) if s.who == "me" then k.bx = clamp(x, 90, W / 2 - 90) end end
+function KIND.rain.tick(p, k, d, dt)
+    local t = p.t; local life = d.life * (1 - .2 * d.L); local had = #k.ls > 0
+    if V.mode == "bot" and k.sh < d.n and not had and t >= k.botAt then KIND.rain.shake(p, k, d) end
+    for _, o in ipairs(k.ls) do
+        if t - o.t0 >= life then
+            o.dead = true; k.res = k.res + 1; local dx = abs(o.x - k.bx)
+            if dx <= 78 then p.hits = p.hits + 1; P.mark(p, dx <= 38 and 100 or 80, o.x, H * .66) else P.mark(p, 0, o.x, H * .7, "me", "놓쳤어요") end
+        end
+    end
+    k.ls = sweepDead(k.ls)
+    if had and #k.ls == 0 then k.botAt = t + rnd(.5, .9) end
+    if k.sh >= d.n and #k.ls == 0 then P.endStep(p) end
+end
+function KIND.rain.prog(p, k, d) return k.res .. " / " .. d.n * 2 end
+function KIND.rain.draw(p, k, d)
+    local t = p.t; local life = d.life * (1 - .2 * d.L); local w = max(0, 1 - (t - k.shakeT) * 3)
+    for i = -1, 1 do G.spr("leaf", W * .72 + i * 70 + sin(t * 40) * 10 * w, H * .42 + abs(i) * 30, 150, false, i * 24 + sin(t * 30 + i) * 14 * w) end
+    G.text(k.sh < d.n and ("톡 털기 · 남은 " .. (d.n - k.sh) .. "번") or "다 털었어요", W * .75, H * .68, 22, "#ffffff", "center")
+    for _, o in ipairs(k.ls) do
+        local u = (t - o.t0) / life
+        if u >= 0 then
+            G.ringE(o.x, H * .78, 40 * (1.5 - u * .5), 12, "#ffffff88")
+            G.spr("leaf", o.sx + (o.x - o.sx) * min(1, u * 1.6), H * .3 + H * .42 * u * u, 110, false, u * 300)
+        end
+    end
+    G.spr("pan", k.bx + 30, H * .76, 150)
+end
+
+-- drop (co-op, footing stone): the partner carries the stone left and right (the bot swings it), I let it down over the mark
+KIND.drop = { roles = duoRoles }
+function KIND.drop.start(p, k, d) k.i = 0; k.x = W / 2; k.ph = rnd(0, 6); k.fallAt = nil; k.done = {}; k.tx = W / 2 + rnd(-200, 200) end
+function KIND.drop.move(p, k, d, s, x, y)
+    if V.mode == "two" and s.who == "pal" and k.fallAt == nil then k.x = clamp(W / 2 + (x - W * .75) * 1.6, W / 2 - 260, W / 2 + 260) end
+end
+function KIND.drop.down(p, k, d, s, x, y)
+    if s.who == "pal" then KIND.drop.move(p, k, d, s, x, y); return end
+    if k.fallAt ~= nil then return end
+    local dx = abs(k.x - k.tx); local q = dx <= 12 and 100 or (dx <= 30 and 85 or (dx <= 60 and 60 or 25))
+    local label = nil
+    if q == 100 then label = "딱 맞아요" elseif q == 25 then label = "빗나갔어요" end
+    k.fallAt = p.t; k.fx = k.x
+    P.mark(p, q, k.x, H * .4, "me", label); P.mark(p, q, zoneX("pal"), H * .26, "pal")
+end
+function KIND.drop.tick(p, k, d, dt)
+    local t = p.t
+    if k.fallAt ~= nil then
+        if t - k.fallAt > .5 then
+            k.done[#k.done + 1] = k.fx; k.fallAt = nil; k.i = k.i + 1
+            if k.i >= d.n then P.endStep(p); return end
+            k.tx = W / 2 + rnd(-200, 200)
+        end
+        return
+    end
+    if V.mode == "bot" then k.x = W / 2 + 250 * sin(t * (1.5 + .5 * d.L) + k.ph) end
+end
+function KIND.drop.prog(p, k, d) return k.i .. " / " .. d.n end
+function KIND.drop.draw(p, k, d)
+    local t = p.t; local gy = H * .74
+    for _, x in ipairs(k.done) do G.spr(d.obj, x, gy - 40, 110) end
+    local l, r, top, bot = k.tx - 56, k.tx + 56, gy - 92, gy + 8
+    G.dash(l, top, r, top, "#ffd84a", 5); G.dash(l, bot, r, bot, "#ffd84a", 5); G.dash(l, top, l, bot, "#ffd84a", 5); G.dash(r, top, r, bot, "#ffd84a", 5)
+    local f = k.fallAt ~= nil and min(1, (t - k.fallAt) / .3) or 0
+    local bx = k.fallAt ~= nil and k.fx or k.x; local by = H * .32 + (gy - 40 - H * .32) * f * f
+    if f == 0 then G.line(bx, 112, bx, by - 50, "#5a3a22", 5) end
+    G.spr(d.obj, bx, by, 110)
+    G.text(V.mode == "two" and "동료가 옮기고, 나는 표시 위에서 톡!" or "돌이 표시 위에 올 때 톡!", W / 2, H * .9, 22, "#ffffff", "center")
+end
+
+-- level (co-op, pot lid): both hold to raise their own side; the lid must stay level on the way up, or the soup spills
+KIND.level = { roles = duoRoles }
+function KIND.level.start(p, k, d) k.l = 0; k.r = 0; k.inb = 0; k.win = 0; k.n = 0; k.spill = -9; k.bh = false; k.bt = .6; k.go = false end
+function KIND.level.pal(p, k) if V.mode == "two" then return palHeld(p) end; return k.bh end
+function KIND.level.tick(p, k, d, dt)
+    local t = p.t; local me = meHeld(p)
+    if V.mode == "bot" and t >= k.bt then k.bh = not k.bh; k.bt = t + (k.bh and rnd(.5, 1) or rnd(.2, .5)) end
+    local pal = KIND.level.pal(p, k)
+    if not k.go then if me or t > 1.2 then k.go = true else return end end
+    k.l = clamp(k.l + (me and .42 or -.22) * dt, 0, 1.05); k.r = clamp(k.r + (pal and .42 or -.22) * dt, 0, 1.05)
+    local tilt = abs(k.l - k.r); k.win = k.win + dt
+    if tilt <= d.band * (1 - .3 * d.L) then k.inb = k.inb + dt end
+    if tilt > .3 and t - k.spill > 1 then
+        k.spill = t; k.l = max(0, k.l - .25); k.r = max(0, k.r - .25); P.mark(p, 10, W / 2, H * .3, "team", "기울어서 쏟아졌어요"); k.win = 0; k.inb = 0
+    elseif k.win >= .6 then
+        local f = k.inb / k.win; local label = nil
+        if f >= .85 then label = "수평!" end
+        P.mark(p, f >= .85 and 100 or (f >= .6 and 75 or (f >= .3 and 45 or 15)), W / 2, H * .3, "team", label); k.win = 0; k.inb = 0; k.n = k.n + 1
+    end
+    if (k.l + k.r) / 2 >= 1 or k.n >= d.n then P.endStep(p) end
+end
+function KIND.level.prog(p, k, d) return floor(min(1, (k.l + k.r) / 2) * 100 + .5) .. "%" end
+function KIND.level.draw(p, k, d)
+    local tilt = k.l - k.r; local av = (k.l + k.r) / 2
+    G.spr(d.obj, W / 2, H * .62 - av * 170, d.size * .34, false, -tilt * 70)
+    for _, a in ipairs({ { "me", k.l, meHeld(p), 90 }, { "pal", k.r, KIND.level.pal(p, k), W - 90 } }) do
+        local x = a[4]; local f = min(1, a[2])
+        G.pill(x - 13, H * .26, 26, 252, "#0007"); G.rect(x - 9, H * .26 + 4 + 244 * (1 - f), 18, 244 * f, "#ffb347")
+        G.circ(zoneX(a[1]), H * .76, a[3] and 52 or 46, a[3] and "#7be06a" or "#ffffff55")
+        G.text(a[3] and "올리는 중" or "꾹", zoneX(a[1]), H * .76, 22, "#3a2718", "center")
+    end
+    local b = d.band * (1 - .3 * d.L) / .3 * 140
+    G.pill(W / 2 - 150, H * .87, 300, 22, "#0007"); G.rect(W / 2 - b, H * .87 + 4, b * 2, 14, "#7be06a")
+    G.circ(W / 2 + clamp(tilt / .3, -1, 1) * 140, H * .87 + 11, 11, "#ffffff"); G.text("수평", W / 2, H * .87 - 16, 18, "#ffffff", "center")
+end
+
+-- echo (co-op, mushroom): the partner snaps the stem three ways; the arrows are hidden, then I snap it the same ways from memory.
+-- Directions: 0 left, 1 right, 2 up, 3 down (as in seq).
+KIND.echo = { roles = duoRoles }
+function KIND.echo.round(p, k, d) k.pat = {}; k.j = 0; k.phase = "pal"; k.shownAt = nil; k.bot = p.t + .6; k.t0 = p.t; k.res = {} end
+function KIND.echo.start(p, k, d) k.r = 0; k.hit = -9; k.dir = 0; KIND.echo.round(p, k, d) end
+function KIND.echo.add(p, k, d, dir, who)
+    if k.phase == "pal" then
+        if who ~= "pal" then return end
+        k.dir = dir; k.hit = p.t; local rt = p.t - k.t0; k.pat[#k.pat + 1] = dir; k.t0 = p.t; A.tone(500, .06)
+        P.mark(p, rt <= 1 and 100 or 75, zoneX("pal"), H * .44, "pal", rt <= 1 and "꺾었어요" or "천천히 했어요")
+        if #k.pat >= d.len then k.phase = "show"; k.shownAt = p.t end
+        return
+    end
+    if k.phase ~= "me" or who ~= "me" then return end
+    k.dir = dir; k.hit = p.t
+    local ok = dir == k.pat[k.j + 1]; local rt = p.t - k.t0; k.res[#k.res + 1] = ok
+    local q, label = 15, "방향이 달라요"
+    if ok then q = rt <= .8 and 100 or (rt <= 1.5 and 82 or 62); label = nil end
+    P.mark(p, q, zoneX("me"), H * .44, "me", label); k.j = k.j + 1; k.t0 = p.t
+    if k.j >= d.len then
+        p.shows[#p.shows + 1] = { n = d.obj, x = W / 2, y = H * .5, t = p.t, h = d.size }; p.hits = p.hits + 1; k.r = k.r + 1
+        if k.r >= d.n then P.endStep(p) else KIND.echo.round(p, k, d) end
+    end
+end
+function KIND.echo.move(p, k, d, s, x, y)
+    if s.used then return end
+    local dx, dy = x - s.x0, y - s.y0
+    if hypot(dx, dy) < 70 then return end
+    s.used = true
+    local dir = 2
+    if abs(dx) > abs(dy) then dir = dx > 0 and 1 or 0 elseif dy > 0 then dir = 3 end
+    KIND.echo.add(p, k, d, dir, V.mode == "two" and s.who or "me")
+end
+function KIND.echo.tick(p, k, d, dt)
+    local t = p.t
+    if k.phase == "pal" and V.mode == "bot" and t >= k.bot then
+        local dd
+        repeat dd = math.random(0, 3) until #k.pat == 0 or dd ~= k.pat[#k.pat]
+        KIND.echo.add(p, k, d, dd, "pal"); k.bot = t + .5
+    end
+    if k.phase == "show" and t - k.shownAt > d.show then k.phase = "me"; k.t0 = t end
+end
+function KIND.echo.prog(p, k, d) return k.r .. " / " .. d.n end
+function KIND.echo.draw(p, k, d)
+    local t = p.t; local a = max(0, 1 - (t - k.hit) * 4); local v = ({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } })[k.dir + 1]; local hide = k.phase == "me"
+    G.spr(d.obj, W / 2 + v[1] * 40 * a, H * .6 + v[2] * 30 * a, d.size, false, v[1] * 26 * a)
+    for i = 1, d.len do
+        local y = H * .28; local off = (i - 1 - (d.len - 1) / 2) * 96; local xp, xm = zoneX("pal") + off, zoneX("me") + off
+        local has = i <= #k.pat; local done = i <= k.j
+        G.circ(xp, y, 38, has and (hide and "#9fd8ff88" or "#9fd8ff") or "#0005")
+        if has then if hide then G.text("?", xp, y + 2, 40, "#3a2718", "center") else G.arrow(k.pat[i], xp, y, 44, "#3a2718") end end
+        local c = "#0005"
+        if done then c = k.res[i] and "#7be06a" or "#ff8a78" elseif hide and i == k.j + 1 then c = "#ffd84a" end
+        G.circ(xm, y, 38, c)
+        if done then G.arrow(k.pat[i], xm, y, 44, "#3a2718") end
+    end
+    local say = "본 순서대로 꺾어요!"
+    if k.phase == "pal" then say = V.mode == "two" and "동료가 세 번 꺾어요" or "동료가 꺾는 방향을 잘 봐요" elseif k.phase == "show" then say = "기억해요!" end
+    G.text(say, W / 2, H * .9, 24, "#ffd84a", "center")
+end
+
+-- rally (co-op, clam rinse): the clam hops between the two bowls; each bats it back the moment it lands, and it gets quicker
+KIND.rally = { roles = duoRoles }
+function KIND.rally.fly(p, k, to, wait) k.to = to; k.t0 = p.t + (wait or 0); k.tapped = false; k.bot = gs() * .05 + (math.random() < .1 and .2 or 0) end
+function KIND.rally.start(p, k, d) k.c = 0; k.T = d.dur * (1 - .2 * d.L); KIND.rally.fly(p, k, "me", .4) end
+function KIND.rally.hit(p, k, d, who)
+    local e = p.t - (k.t0 + k.T)
+    if who ~= k.to or k.tapped then return end
+    if e < -.3 then P.pop(p, zoneX(who), H * .46, "아직!"); return end
+    k.tapped = true
+    local a = abs(e); local q = a <= .07 and 100 or (a <= .14 and 85 or (a <= .24 and 60 or 35)); local label = nil
+    if q == 100 then label = "찰랑!" end
+    P.mark(p, q, zoneX(who), H * .46, who, label)
+    k.c = k.c + 1; if who == "me" then p.hits = p.hits + 1 end
+    if k.c >= d.n then P.endStep(p); return end
+    k.T = k.T * .94; KIND.rally.fly(p, k, who == "me" and "pal" or "me")
+end
+function KIND.rally.down(p, k, d, s, x, y)
+    if V.mode ~= "two" and x > W / 2 then P.pop(p, x, y, "여긴 동료 그릇이에요"); return end
+    KIND.rally.hit(p, k, d, V.mode == "two" and s.who or "me")
+end
+function KIND.rally.tick(p, k, d, dt)
+    local e = p.t - (k.t0 + k.T)
+    if V.mode == "bot" and k.to == "pal" and not k.tapped and e >= k.bot then KIND.rally.hit(p, k, d, "pal"); return end
+    if not k.tapped and e > .3 then
+        P.mark(p, 0, zoneX(k.to), H * .6, k.to, "떨어뜨렸어요"); k.c = k.c + 1
+        if k.c >= d.n then P.endStep(p); return end
+        KIND.rally.fly(p, k, k.to == "me" and "pal" or "me", .3)
+    end
+end
+function KIND.rally.prog(p, k, d) return k.c .. " / " .. d.n end
+function KIND.rally.draw(p, k, d)
+    local t = p.t; local from = k.to == "me" and "pal" or "me"; local u = clamp((t - k.t0) / k.T, 0, 1.2); local by = H * .62
+    local x = zoneX(from) + (zoneX(k.to) - zoneX(from)) * min(1, u)
+    local y = by - 40 - sin(min(1, u) * pi) * 230 + (u > 1 and (u - 1) * 500 or 0); local near = abs(t - (k.t0 + k.T)) < .14
+    G.spr("pan", zoneX("me") + 30, by + 20, 170); G.spr("pan", zoneX("pal") + 30, by + 20, 170)
+    G.ring(zoneX(k.to), by, 60, "#ffd84a"); G.ring(zoneX(k.to), by, 60 * (2.2 - 1.2 * min(1, u)), near and "#7be06a" or "#ffffffaa", true)
+    G.spr(d.obj, x, y, d.size, false, u * 540)
+end
+
+-- beat (co-op, carrot): carrots slide down two lanes to a ring; each taps on their own lane's beat
+KIND.beat = { roles = duoRoles }
+function KIND.beat.start(p, k, d)
+    k.ns = {}; local t = 1.2; local gap = d.gap * (1 - .2 * d.L)
+    for i = 1, d.n do
+        local r = math.random(); local lane = "both"
+        if i == 1 or r < .42 then lane = "me" elseif r < .84 then lane = "pal" end
+        if lane ~= "pal" then k.ns[#k.ns + 1] = { who = "me", at = t, st = 0 } end
+        if lane ~= "me" then k.ns[#k.ns + 1] = { who = "pal", at = t, st = 0, bot = gs() * .045 + (math.random() < .1 and .16 or 0) } end
+        t = t + gap
+    end
+    k.total = #k.ns; k.res = 0; k.chop = -9
+end
+function KIND.beat.grade(e) return e <= .06 and 100 or (e <= .12 and 85 or 60) end
+function KIND.beat.tap(p, k, d, who)
+    local best, bd = nil, .22
+    for _, o in ipairs(k.ns) do local e = abs(p.t - o.at); if o.st == 0 and o.who == who and e < bd then bd = e; best = o end end
+    if not best then P.mark(p, 20, zoneX(who), H * .56, who, "헛손질"); return end
+    best.st = 1; k.res = k.res + 1
+    if who == "me" then k.chop = p.t; p.hits = p.hits + 1 end
+    P.mark(p, KIND.beat.grade(bd), zoneX(who), H * .56, who)
+end
+function KIND.beat.down(p, k, d, s, x, y)
+    if V.mode ~= "two" and x > W / 2 then P.pop(p, x, y, "여긴 동료 박자예요"); return end
+    KIND.beat.tap(p, k, d, V.mode == "two" and s.who or "me")
+end
+function KIND.beat.tick(p, k, d, dt)
+    local t = p.t
+    for _, o in ipairs(k.ns) do
+        if o.st == 0 then
+            if V.mode == "bot" and o.who == "pal" then
+                if t >= o.at + o.bot then o.st = 1; k.res = k.res + 1; P.mark(p, KIND.beat.grade(abs(o.bot)), zoneX("pal"), H * .56, "pal") end
+            elseif t - o.at > .22 then o.st = 2; k.res = k.res + 1; P.mark(p, 0, zoneX(o.who), H * .56, o.who, "놓쳤어요") end
+        end
+    end
+    if k.res >= k.total then P.endStep(p) end
+end
+function KIND.beat.prog(p, k, d) return k.res .. " / " .. k.total end
+function KIND.beat.draw(p, k, d)
+    local t = p.t; local ly = H * .7
+    for _, who in ipairs({ "me", "pal" }) do local x = zoneX(who); G.line(x, 130, x, ly, "#ffffff55", 6); G.ring(x, ly, 46, "#ffd84a") end
+    for _, o in ipairs(k.ns) do
+        if o.st == 0 then
+            local u = 1 - (o.at - t) / d.travel
+            if u >= 0 and u <= 1.2 then G.spr(d.obj, zoneX(o.who), 130 + (ly - 130) * u, 90, false, o.who == "me" and 90 or 0) end
+        end
+    end
+    local c = max(0, 1 - (t - k.chop) * 7); G.spr("knife", zoneX("me") + 100, ly - 80 + c * 50, 200, false, -c * 25)
+end
+
+-- pick (co-op, skewer): the partner holds the skewer at a height; I tap the mushroom that is level with it
+KIND.pick = { roles = duoRoles }
+function KIND.pick.round(p, k, d)
+    k.ms = {}
+    for i, y in ipairs(d.rows) do k.ms[i] = { y = y * H, on = true } end
+    k.goal = nil; k.bot = p.t + .5; k.moved = p.t
+end
+function KIND.pick.start(p, k, d) k.r = 0; k.ty = H * .54; k.res = 0; KIND.pick.round(p, k, d) end
+function KIND.pick.left(k) local t = {}; for _, o in ipairs(k.ms) do if o.on then t[#t + 1] = o end end; return t end
+function KIND.pick.move(p, k, d, s, x, y)
+    if V.mode == "two" and s.who == "pal" then if abs(y - k.ty) > 6 then k.moved = p.t end; k.ty = clamp(y, H * .26, H * .82) end
+end
+function KIND.pick.down(p, k, d, s, x, y)
+    if s.who == "pal" then KIND.pick.move(p, k, d, s, x, y); return end
+    if x > W / 2 then if V.mode ~= "two" then P.pop(p, x, y, "꼬치는 동료가 들어요") end; return end
+    local m = nil
+    for _, o in ipairs(k.ms) do if o.on and abs(y - o.y) < 70 then m = o; break end end
+    if not m then return end
+    local dy = abs(m.y - k.ty); local q = dy <= 26 and 100 or (dy <= 54 and 70 or 15); local still = p.t - k.moved > .3
+    local l1, l2 = nil, nil
+    if q == 15 then l1 = "높이가 달라요" end
+    if not still then l2 = "흔들렸어요" end
+    P.mark(p, q, W * .3, m.y, "me", l1); P.mark(p, still and 100 or 70, zoneX("pal"), k.ty - 60, "pal", l2)
+    if q > 15 then
+        m.on = false; p.hits = p.hits + 1; k.res = k.res + 1; k.goal = nil; k.bot = p.t + .4
+        if #KIND.pick.left(k) == 0 then
+            k.r = k.r + 1
+            if k.r >= d.n then P.endStep(p); return end
+            KIND.pick.round(p, k, d)
+        end
+    end
+end
+function KIND.pick.tick(p, k, d, dt)
+    if V.mode ~= "bot" then return end
+    local t = p.t
+    if not k.goal and t >= k.bot then
+        local left = KIND.pick.left(k)
+        if #left > 0 then k.goal = left[math.random(#left)]; k.untilAt = t + 2.2 * (1 - .25 * d.L) end
+    end
+    if k.goal then
+        local dy = k.goal.y - k.ty; k.ty = k.ty + clamp(dy, -520 * dt, 520 * dt)
+        if abs(dy) > 4 then k.moved = t end
+        if t > k.untilAt then P.mark(p, 25, W * .3, k.goal.y, "me", "늦었어요"); k.goal = nil; k.bot = t + .3 end
+    end
+end
+function KIND.pick.prog(p, k, d) return k.res .. " / " .. d.n * #d.rows end
+function KIND.pick.draw(p, k, d)
+    local got = 0
+    for _, o in ipairs(k.ms) do
+        if o.on then
+            if abs(o.y - k.ty) <= 26 then G.circ(W * .3, o.y, 74, "#ffe37a66") end
+            G.spr(d.obj, W * .3, o.y, d.size)
+        else got = got + 1 end
+    end
+    G.dash(W * .37, k.ty, W * .6, k.ty, "#ffffff66", 4); G.line(W * .6, k.ty, W * .93, k.ty, "#c9a36a", 8)
+    for i = 0, got - 1 do G.spr(d.obj, W * .68 + i * 74, k.ty, d.size * .7) end
+end
+
+-- spit (co-op, carrot): the partner keeps the grill turning; I baste when the pale, uncooked patch comes round to the top
+KIND.spit = { roles = duoRoles }
+function KIND.spit.start(p, k, d) k.a = 0; k.sp = 1; k.i = 0; k.hit = -9; k.botAt = 0; k.raw = rnd(0, 6.28) end
+-- how far the pale patch is from the top, in radians (-pi .. pi)
+function KIND.spit.off(k) local a = (k.a + k.raw + pi / 2) % (2 * pi); if a > pi then a = a - 2 * pi end; return a end
+function KIND.spit.down(p, k, d, s, x, y)
+    if V.mode == "two" and s.who == "pal" then k.sp = min(2, k.sp + .28); return end
+    if p.t - k.hit < .3 then return end
+    local e = abs(KIND.spit.off(k)) * 180 / pi; local q = e <= 9 and 100 or (e <= 20 and 85 or (e <= 34 and 60 or 20)); local fine = k.sp >= .6 and k.sp <= 1.4
+    local l1, l2 = nil, nil
+    if q == 100 then l1 = "노릇!" elseif q == 20 then l1 = "거긴 벌써 익었어요" end
+    if not fine then l2 = k.sp < .6 and "너무 느려요" or "너무 빨라요" end
+    k.hit = p.t; P.mark(p, q, W / 2, H * .24, "me", l1); P.mark(p, fine and 100 or 60, zoneX("pal"), H * .5, "pal", l2)
+    if q > 20 then
+        k.i = k.i + 1; p.hits = p.hits + 1
+        if k.i >= d.n then P.endStep(p); return end
+        k.raw = rnd(0, 6.28)
+    end
+end
+function KIND.spit.tick(p, k, d, dt)
+    if V.mode == "two" then k.sp = max(0, k.sp - .35 * dt) elseif p.t >= k.botAt then k.sp = rnd(.75, 1.3); k.botAt = p.t + rnd(.8, 1.6) end
+    k.a = k.a + k.sp * d.w * (1 + .3 * d.L) * dt
+end
+function KIND.spit.prog(p, k, d) return k.i .. " / " .. d.n end
+function KIND.spit.draw(p, k, d)
+    local cx, cy, R = W / 2, H * .57, 150; local a = k.a + k.raw; local gx, gy = zoneX("pal") + 150, H * .3
+    G.spr(d.obj, cx, cy, d.size, false, math.deg(k.a))
+    G.ring(cx, cy, R, "#b5482a")
+    for i = -2, 2 do G.circ(cx + cos(a + i * .13) * R, cy + sin(a + i * .13) * R, 13, "#ffe9a0") end
+    G.arrow(3, cx, cy - R - 42, 44, "#ffd84a")
+    G.pill(gx - 13, gy, 26, 220, "#0007"); G.rect(gx - 9, gy + 4 + 212 * (1 - 1.4 / 2), 18, 212 * .4, "#7be06a")
+    G.rect(gx - 17, gy + 4 + 212 * (1 - min(2, k.sp) / 2) - 3, 34, 6, "#ffffff")
+    G.text(V.mode == "two" and "톡톡 돌리기" or "돌리는 빠르기", gx, gy - 22, 18, "#ffffff", "center")
+end
+
+-- relay (co-op, skewers): I brush sauce on the three skewers as fast as I can, then the partner flips them; three rounds
+KIND.relay = { roles = duoRoles }
+function KIND.relay.round(p, k, d)
+    k.on = {}
+    for i = 1, #d.rows do k.on[i] = false end
+    k.t0 = p.t; k.phase = "me"; k.at = nil; k.bot = nil
+end
+function KIND.relay.start(p, k, d) k.r = 0; k.flip = -9; KIND.relay.round(p, k, d) end
+function KIND.relay.down(p, k, d, s, x, y)
+    if k.phase ~= "me" or s.who == "pal" or x > W * .62 then return end
+    local b, bd = nil, 70
+    for i, ry in ipairs(d.rows) do local dd = abs(y - ry * H); if not k.on[i] and dd < bd then bd = dd; b = i end end
+    if not b then return end
+    k.on[b] = true; A.tone(420 + b * 60, .05); P.burst(p, W * .36, d.rows[b] * H, "#ffe37a", 4, 200)
+    for i = 1, #d.rows do if not k.on[i] then return end end
+    local tt = p.t - k.t0; local label = nil
+    if tt <= 1.1 then label = "착착!" end
+    P.mark(p, tt <= 1.1 and 100 or (tt <= 1.7 and 85 or (tt <= 2.6 and 65 or 40)), W * .36, H * .26, "me", label)
+    k.phase = "pal"; k.at = p.t; k.bot = p.t + rnd(.3, .75)
+end
+function KIND.relay.flipIt(p, k, d)
+    if k.phase ~= "pal" then return end
+    local rt = p.t - k.at; local label = nil
+    if rt <= .5 then label = "휩!" end
+    P.mark(p, rt <= .5 and 100 or (rt <= .9 and 80 or 60), zoneX("pal"), H * .36, "pal", label); k.flip = p.t; k.r = k.r + 1; p.hits = p.hits + 1
+    if k.r >= d.n then k.phase = "end" else KIND.relay.round(p, k, d) end
+end
+function KIND.relay.move(p, k, d, s, x, y)
+    if V.mode == "two" and s.who == "pal" and not s.used and s.y0 - y > 90 then s.used = true; KIND.relay.flipIt(p, k, d) end
+end
+function KIND.relay.tick(p, k, d, dt)
+    if k.phase == "end" then if p.t - k.flip > .5 then P.endStep(p) end; return end
+    if V.mode == "bot" and k.phase == "pal" and p.t >= k.bot then KIND.relay.flipIt(p, k, d) end
+end
+function KIND.relay.prog(p, k, d) return k.r .. " / " .. d.n end
+function KIND.relay.draw(p, k, d)
+    -- the flip squashes the skewers flat and back (no scaling in this kit: a shorter picture, stretched back to its width)
+    local t = p.t; local a = t - k.flip; local sy = a < .3 and max(.06, abs(cos(a / .3 * pi))) or 1
+    local cx = W * .36; local px = zoneX("pal") + 60; local on = k.phase == "pal"
+    for i, ry in ipairs(d.rows) do
+        local y = ry * H
+        G.spr("skewer", cx, y, 40 * sy, false, 0, 1, nil, 1 / sy)
+        for _, dx in ipairs({ -110, 0, 110 }) do G.spr(d.obj, cx + dx, y, d.size * sy, false, 0, 1, nil, 1 / sy) end
+        if k.on[i] then G.ell(cx, y, 190, 40, "#ffe37a55") elseif k.phase == "me" then G.ringE(cx, y, 196, 46, "#ffffff") end
+    end
+    G.circ(px, H * .55, on and (70 + 5 * sin(t * 10)) or 56, on and "#ffd84a" or "#0005"); G.arrow(2, px, H * .55, on and 64 or 46, on and "#3a2718" or "#ffffff88")
+    local say = "세 꼬치에 양념을 톡톡톡"
+    if on then say = V.mode == "two" and "동료: 위로 튕겨 뒤집어요" or "동료가 뒤집어요" end
+    G.text(say, W / 2, H * .9, 22, "#ffffff", "center")
+end
+
+-- whirl (co-op, stir-fry): each stirs round and round on their own side at the pace of the yellow dot; steadiness is what counts
+KIND.whirl = { roles = duoRoles }
+function KIND.whirl.start(p, k, d) k.w = { me = 0, pal = 0 }; k.acc = { me = 0, pal = 0 }; k.win = 0; k.n = 0; k.rot = 0; k.go = false; k.botW = 3; k.botAt = 0; k.last = {} end
+function KIND.whirl.cen(who) return who == "me" and W * .3 or W * .7, H * .54 end
+function KIND.whirl.down(p, k, d, s, x, y)
+    local cx, cy = KIND.whirl.cen(V.mode == "two" and s.who or "me"); s.a = math.atan(y - cy, x - cx); s.at = p.t; k.go = true
+end
+function KIND.whirl.move(p, k, d, s, x, y)
+    if not s.a then return end
+    local who = V.mode == "two" and s.who or "me"; local cx, cy = KIND.whirl.cen(who); local a = math.atan(y - cy, x - cx); local da = a - s.a
+    if da > pi then da = da - 2 * pi elseif da < -pi then da = da + 2 * pi end
+    k.w[who] = k.w[who] + (da / max(.008, p.t - s.at) - k.w[who]) * .35; s.a = a; s.at = p.t; k.last[who] = p.t
+end
+function KIND.whirl.tick(p, k, d, dt)
+    local t = p.t
+    if not k.go then if t > 1.2 then k.go = true else return end end
+    -- a finger that stopped slows down (the bot partner's speed is set below instead)
+    for _, who in ipairs({ "me", "pal" }) do if (who == "me" or V.mode == "two") and t - (k.last[who] or -9) > .12 then k.w[who] = k.w[who] * (.02 ^ dt) end end
+    if V.mode == "bot" then
+        if t >= k.botAt then k.botW = math.random() < .15 and rnd(.6, 1.4) or rnd(d.lo + .3, d.hi - .3); k.botAt = t + rnd(.6, 1.2) end
+        k.w.pal = k.w.pal + (k.botW - k.w.pal) * min(1, dt * 6)
+    end
+    k.win = k.win + dt
+    for _, who in ipairs({ "me", "pal" }) do local a = abs(k.w[who]); if a >= d.lo and a <= d.hi then k.acc[who] = k.acc[who] + dt end end
+    k.rot = k.rot + (abs(k.w.me) + abs(k.w.pal)) * .5 * dt
+    if k.win >= .6 then
+        for _, who in ipairs({ "me", "pal" }) do
+            local f = k.acc[who] / k.win; local a = abs(k.w[who]); local cx = KIND.whirl.cen(who); local label = nil
+            if f < .5 then label = a < d.lo and "더 빨리 저어요" or "너무 빨라요" end
+            P.mark(p, f >= .8 and 100 or (f >= .5 and 75 or (f >= .25 and 45 or 15)), cx, H * .26, who, label); k.acc[who] = 0
+        end
+        k.win = 0; k.n = k.n + 1
+        if k.n >= d.n then P.endStep(p) end
+    end
+end
+function KIND.whirl.prog(p, k, d) return "볶기 " .. floor(k.n / d.n * 100 + .5) .. "%" end
+function KIND.whirl.draw(p, k, d)
+    local t = p.t; local ga = t * (d.lo + d.hi) / 2
+    G.spr(d.obj, W / 2 + 46, H * .54, d.size)
+    for i = 0, 3 do G.spr("mushroom", W / 2 + cos(k.rot + i * 1.57) * 80, H * .54 + sin(k.rot + i * 1.57) * 44, 70, false, k.rot * 40) end
+    for _, who in ipairs({ "me", "pal" }) do
+        local cx, cy = KIND.whirl.cen(who); local a = abs(k.w[who]); local good = a >= d.lo and a <= d.hi
+        G.ring(cx, cy, 110, good and "#7be06a" or "#ffffffaa", true)
+        G.circ(cx + cos(ga) * 110, cy + sin(ga) * 110, 14, "#ffd84a")
+        G.pill(cx - 90, cy + 136, 180, 18, "#0007"); G.rect(cx - 86 + 172 * d.lo / 6, cy + 139, 172 * (d.hi - d.lo) / 6, 12, "#7be06a")
+        G.rect(cx - 86 + 172 * min(1, a / 6) - 3, cy + 134, 6, 22, "#ffffff")
+    end
+    G.text("노란 점을 따라 둥글게 저어요", W / 2, H * .9, 22, "#ffffff", "center")
+end
+
 function P.pointer(kind, x, y, id)
     local p = V.panel; local d = p.d; local K = KIND[d.kind]
     if p.phase == "intro" then if kind == "down" and now - p.pt > .25 then p.phase = "play"; p.pt = now end; return end
@@ -1956,13 +2714,16 @@ function A.cheatSteps()
     end
     return CH.steps
 end
--- opens one mini-game step by itself for practice; a co-op step brings the virtual partner in
+-- starts one mini-game step by itself for practice, at once: no title card, and a practice game already on the screen is
+-- swapped for the new one (2026-11-15). A co-op step brings the virtual partner in.
 function A.cheatPlay()
+    if V.panel and V.panel.free then V.panel = nil end
     if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
     local id = A.cheatSteps()[CH.step]; local st = STEPS[id]
     if KIND[st.kind].roles and not A.coop() then V.mode = "bot" end
     A.closeSheet()
     P.start({ id }, function(score) A.say(st.title .. " 연습 끝 · " .. floor(score + .5) .. "점") end)
+    V.panel.free = true; V.panel.phase = "play"; V.panel.pt = now
 end
 -- ends the step being played with the given mark (the panel then goes on as if it had been played)
 function A.cheatFinish(q)
@@ -2011,9 +2772,10 @@ function A.cheatSheet()
         add(flag("도구 안 닳음", "tools"))
     elseif CH.page == 4 then
         local list = A.cheatSteps(); local id = list[CH.step]; local st = STEPS[id]
-        local function move(n) return function() CH.step = (CH.step - 1 + n) % #list + 1; A.cheatSheet() end end
+        -- every button here starts a game at once: the one before, the one after, or the same one again
+        local function move(n) return function() CH.step = (CH.step - 1 + n) % #list + 1; A.cheatPlay() end end
         add({ row = CH.step .. " / " .. #list .. " · " .. (KIND[st.kind].roles and "협동 · " or "") .. st.title, small = id,
-            btns = { { "이전", move(-1) }, { "다음", move(1) }, { "열기", A.cheatPlay } } })
+            btns = { { "이전 게임", move(-1) }, { "다음 게임", move(1) }, { "이 게임", A.cheatPlay } } })
         local lv = { { "자동", function() CH.level = 0; A.cheatLocal("미니게임 난이도 · 평점 따라 자동") end, true, CH.level == 0 and "ember" or nil } }
         for n = 1, 5 do lv[#lv + 1] = { "★" .. n, function() CH.level = n; A.cheatLocal("미니게임 난이도 ★" .. n .. " 고정 · 다음 단계부터") end, true, CH.level == n and "ember" or nil } end
         add({ row = "난이도", btns = lv })
@@ -2119,7 +2881,7 @@ end
 -- ---- self-test (only in a Scene with the marker FM_Demo): a bot plays every step through the same pointer path a
 -- finger uses, then gathers, opens, cooks and serves once. It logs each step's mark. Nothing here runs in a normal game.
 local B = { i = 0, j = 0, wait = 0, stage = "play", at = 0,
-    list = { "spear", "clamRub", "clamTap", "herb", "chop", "pryShake", "pryUp", "water", "pull", "twist", "saw", "chisel", "cutFish", "shakePan", "boilSoup", "cutCarrot",
+    list = { "spear", "clamRub", "clamTap", "herb", "chop", "pry", "water", "pull", "twist", "saw", "chisel", "cutFish", "shakePan", "boilSoup", "cutCarrot",
         "rollCarrot", "skewer", "grillSkewers", "layer", "pot", "mallow", "coSpear", "coClam", "coHerb", "coChop", "coPry", "coCarrot", "coMush", "coSaw", "coPost",
         "coTossFish", "coTossClam", "coTossCarrot", "coTossMush", "coGrillFish", "coGrillCarrot", "coGrillSkewer", "coFry", "coLid" } }
 function B.log(s) this.scriptObject:Log("[FM_DEMO] " .. s) end
@@ -2212,6 +2974,49 @@ function B.play(p)
             local hx, hy = KIND.toss.home("me")
             B.drag(hx, hy, hx + (k.pan.pal - hx) / 2.4, hy, 3); B.next = t + .5
         end
+    elseif kind == "charge" or kind == "coCharge" then
+        if k.fall == nil and (not d.duo or k.turn == "me") then
+            if not k.hold then if t - k.hit >= .32 then B.down(W * .25, H / 2) end
+            elseif k.hold == "me" and k.c >= k.z then B.up(W * .25, H / 2) end
+        end
+    elseif kind == "sweep" or kind == "coSweep" then
+        if k.endAt == nil then
+            for _, o in ipairs(k.ts) do if o.st == 0 and o.side == "me" and abs(k.u - o.u) < .012 then B.tap(W * .25, H / 2); break end end
+        end
+    elseif kind == "align" then
+        local m = d.marks[k.i]
+        if m then B.drag(W / 2, H * .54, W / 2 - (k.off + m), H * .54, 4); B.next = t + .3 end
+    elseif kind == "trace" then
+        local x0 = W * .24
+        if not k.live then B.up(); B.down(x0, KIND.trace.y(k, x0)); B.tx = x0
+        else B.tx = B.tx + 40; B.move(B.tx, KIND.trace.y(k, min(B.tx, W * .76))) end
+    elseif kind == "lift" then
+        if k.c and k.up > .6 then B.tap(k.c.x, k.c.y) end
+    elseif kind == "rain" then
+        local o = k.ls[1]
+        if o then if not B.held then B.down(o.x, H * .7) else B.move(o.x, H * .7) end end
+    elseif kind == "drop" then
+        if k.fallAt == nil and abs(k.x - k.tx) < 10 then B.tap(W * .25, H / 2) end
+    elseif kind == "level" then
+        if k.l <= k.r + .01 then if not B.held then B.down(W * .25, H * .7) end else B.up() end
+    elseif kind == "echo" then
+        if k.phase == "me" then
+            local v = ({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } })[k.pat[k.j + 1] + 1]
+            B.drag(W * .25, H / 2, W * .25 + v[1] * 120, H / 2 + v[2] * 120, 2); B.next = t + .25
+        end
+    elseif kind == "rally" then
+        if k.to == "me" and not k.tapped and t >= k.t0 + k.T then B.tap(W * .25, H * .6) end
+    elseif kind == "beat" then
+        for _, o in ipairs(k.ns) do if o.st == 0 and o.who == "me" and t >= o.at then B.tap(W * .25, H * .6); break end end
+    elseif kind == "pick" then
+        if k.goal and abs(k.goal.y - k.ty) <= 10 then B.tap(W * .3, k.goal.y); B.next = t + .2 end
+    elseif kind == "spit" then
+        if abs(KIND.spit.off(k)) < .12 then B.tap(W * .25, H / 2); B.next = t + .35 end
+    elseif kind == "relay" then
+        if k.phase == "me" then for i, ry in ipairs(d.rows) do if not k.on[i] then B.tap(W * .36, ry * H); break end end end
+    elseif kind == "whirl" then
+        local cx, cy = KIND.whirl.cen("me")
+        if not B.held then B.down(cx + 110, cy) else B.move(cx + cos(t * 3.1) * 110, cy + sin(t * 3.1) * 110) end
     elseif kind == "fire" then
         if KIND.fire.flipper(k) == "me" then
             if k.h >= .72 and k.h < .84 then B.tap(W / 2, H / 2); B.next = t + .3 end
