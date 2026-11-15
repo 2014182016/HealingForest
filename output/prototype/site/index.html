@@ -262,7 +262,7 @@ const STEPS={
   water:{bg:'bg_garden',title:'당근 물주기',hint:'새싹마다 초록 눈금까지만 물을 줘요',kind:'rub',mode:'fill',fillT:.7,obj:'sprout',size:120,pos:[.5,.56],tool:'can'},
   pull:{bg:'bg_garden',title:'당근 줄다리기',hint:'초록일 때 위로 쭉 · 빨강일 땐 멈춰요',kind:'tug',n:2,need:300,obj:'carrot',size:230,pos:[.5,.56]},
   twist:{bg:'bg_mush',title:'버섯 꺾어 따기',hint:'화살표 순서대로 재빨리 꺾어요',kind:'seq',n:2,len:4,obj:'mushroom',size:240,pos:[.5,.56]},
-  saw:{bg:'bg_bench',title:'판자 켜기',hint:'톱을 한 번에 끝까지 길게 밀고 당겨요',kind:'shake',judge:'len',len:300,min:90,n:8,stall:1.3,stallMsg:'톱이 멈췄어요',obj:'log',size:620,pos:[.5,.5],tool:'saw'},
+  saw:{bg:'bg_bench',title:'판자 켜기',hint:'톱을 밀다가 초록 칸에서 방향을 바꿔요 · 넘기면 톱이 걸려요',kind:'shake',judge:'len',len:300,min:90,n:8,stall:1.3,stallMsg:'톱이 멈췄어요',obj:'log',size:620,pos:[.5,.5],tool:'saw'},
   chisel:{bg:'bg_bench',title:'돌 다듬기',hint:'줄어드는 고리가 노란 점에 겹칠 때 톡!',kind:'taps',mode:'ring',n:3,life:1.1,size:90,area:[.4,.38,.6,.62],base:'block',tool:'chisel'},
   cutFish:{bg:'bg_board',title:'생선 손질',hint:'점선을 따라 곧게 세 번 그어요',kind:'swipe',judge:'line',obj:'cookfish',size:520,pos:[.5,.52],tool:'knife',
     lines:[[.42,.4,.4,.64],[.5,.38,.48,.66],[.58,.4,.56,.64]]},
@@ -292,7 +292,7 @@ const STEPS={
   coTossMush:{bg:'bg_board',title:'꼬치 높이에 맞춰 꿰기',hint:'동료의 꼬치와 높이가 같은 버섯을 톡!',kind:'pick',n:2,rows:[.34,.54,.74],obj:'mushroom',size:110,roles:['버섯 고르기','꼬치 들기']},
   coGrillFish:{bg:'bg_pan',title:'불 맞춰 굽기',hint:'부채질로 불을 초록에 두고, 다 익으면 뒤집어요',kind:'fire',dur:2.4,obj:'cookfish',size:460},
   coGrillCarrot:{bg:'bg_grate',title:'돌려 가며 굽기',hint:'덜 익은 밝은 부분이 위로 올 때 톡!',kind:'spit',n:5,w:2.1,obj:'carrot',size:230,roles:['양념 바르기','돌리기']},
-  coGrillSkewer:{bg:'bg_grate',title:'양념 바르고 뒤집기',hint:'세 꼬치에 재빨리 양념을 바르면 동료가 뒤집어요',kind:'relay',n:3,rows:[.36,.53,.7],obj:'mushroom',size:100,roles:['양념 바르기','뒤집기']},
+  coGrillSkewer:{bg:'bg_grate',title:'양념 바르고 뒤집기',hint:'번호 순서대로 재빨리 양념을 바르면 동료가 뒤집어요',kind:'relay',n:3,rows:[.36,.53,.7],obj:'mushroom',size:100,roles:['양념 바르기','뒤집기']},
   coFry:{bg:'bg_grate',title:'둘이 저어 볶기',hint:'노란 점의 빠르기에 맞춰 둥글게 저어요',kind:'whirl',n:8,lo:2,hi:4.2,obj:'pan',size:440,roles:['왼쪽 젓기','오른쪽 젓기']},
   coLid:{bg:'bg_pot',title:'솥뚜껑 수평으로 들기',hint:'둘이 꾹 눌러 올리되, 기울지 않게 높이를 맞춰요',kind:'level',n:14,band:.1,obj:'lid',size:330,roles:['왼쪽 들기','오른쪽 들기']}};
 const GAMES={spear:{steps:['spear'],co:['coSpear'],give:'fish',per:'hit'},clam:{steps:['clamRub','clamTap'],co:['coClam'],give:'clam',per:'hit'},
@@ -323,7 +323,15 @@ function tune(base){const L=((CH.level||S.star)-1)/4,d=Object.assign({},base),m=
   if(d.kind==='charge'||d.kind==='coCharge'){m('dur',1-.25*L);m('zone',1-.3*L)}
   if(d.kind==='sweep'||d.kind==='coSweep')m('speed',1+.45*L);
   return d}
-function nextStep(){const p=panel,d=tune(STEPS[p.steps[p.i]]);Object.assign(p,{d,t:0,red:-9,marks:[],combo:0,phase:'intro',pt:now,k:{},ptrs:{},fx:[],pops:[],stab:null,shows:[]});KIND[d.kind].start(p,p.k,d)}
+// Every play is laid out afresh (2026-11-15): the steps whose places were fixed get them shifted a little each time, the cuts
+// of a fish lean differently and the marks on a carrot are spaced differently. (Timings and orders are varied in the kinds.)
+function vary(d){const j=(v,a)=>v+rnd(-a,a);
+  if(d.spots)d.spots=d.spots.map(s=>[j(s[0],.035),j(s[1],.035)]);
+  if(d.kind==='swipe'&&d.judge==='line'&&d.lines.length>1){const n=d.lines.length,gap=.2/n;let x=d.pos[0]-.1+gap/2;
+    d.lines=d.lines.map(()=>{const cx=j(x,gap*.28),lean=rnd(-.03,.03),g=[cx+lean,j(.39,.015),cx-lean,j(.65,.015)];x+=gap;return g})}
+  if(d.kind==='align'){const n=d.marks.length,a=-120,gap=230/(n-1);d.marks=d.marks.map((m,i)=>j(a+gap*i,gap*.3))}
+  return d}
+function nextStep(){const p=panel,d=vary(tune(STEPS[p.steps[p.i]]));Object.assign(p,{d,t:0,red:-9,marks:[],combo:0,phase:'intro',pt:now,k:{},ptrs:{},fx:[],pops:[],stab:null,shows:[]});KIND[d.kind].start(p,p.k,d)}
 function endStep(p){if(p.phase!=='play')return;const own=p.marks.filter(a=>MODE!=='bot'||a.who!=='pal'),m=own.length?own:[{q:50}];p.score=avg(m.map(a=>a.q));p.scores.push(p.score);p.phase='result';p.pt=now;
   tone(p.score>=65?784:300,.25,'triangle');if(p.score>=90)setTimeout(()=>tone(1046,.3,'triangle'),120)}
 function advance(){const p=panel;p.i++;if(p.i>=p.steps.length){panel=null;btnClose.hidden=true;btnOpen.hidden=false;p.done(avg(p.scores),p.hits)}else nextStep()}
@@ -433,17 +441,17 @@ KIND.tug={
     pill(ox-170,oy-250,340,56,c);text(k.st==='tight'?'꽉! 멈춰요':k.st==='warn'?'곧 꽉 잡아요…':'느슨해요 · 위로 쭉!',ox,oy-221,26,'#3a2718','center');
     pill(ox+220,oy-170,26,240,'#0007');ctx.fillStyle='#ffb347';ctx.fillRect(ox+224,oy+66-232*Math.min(1,k.prog),18,232*Math.min(1,k.prog))}};
 
-// shake: back-and-forth strokes, no beat to match. judge 'len' = every stroke must run long enough (saw), 'fast' = every stroke must be quick (rock)
+// shake: back-and-forth strokes, no beat to match. judge 'len' = turn the stroke around while its length is inside the green band, neither short nor past it (saw), 'fast' = every stroke must be quick (rock)
 KIND.shake={
-  start(p,k,d){k.c=0;k.dir=0;k.ext=0;k.from=0;k.last=null;k.cur=0},
+  start(p,k,d){k.c=0;k.dir=0;k.ext=0;k.from=0;k.last=null;k.cur=0;k.need=d.len?d.len*rnd(.6,1.1):0}, // k.need: middle of the green band, the stroke length to turn around at (new for every stroke)
   down(p,k,d,s,x){k.ext=x;k.from=x;k.dir=0;k.cur=0},
   move(p,k,d,s,x){if(!k.dir){if(Math.abs(x-k.ext)>24){k.dir=Math.sign(x-k.ext);k.ext=x;if(k.last==null)k.last=p.t}return}
     if((x-k.ext)*k.dir>0){k.ext=x;k.cur=Math.abs(k.ext-k.from);return}
     if(Math.abs(x-k.ext)<40)return;
     const st=p.t-k.last,len=Math.abs(k.ext-k.from);k.last=p.t;k.dir=-k.dir;k.from=k.ext;k.ext=x;k.cur=0;
     if(len<d.min)return;
-    k.c++;const q=d.judge==='len'?(len>=d.len?100:len>=d.len*.75?72:40):(st<=d.fast?100:st<=d.fast*1.5?72:40);
-    mark(p,q,p.px,H*.3,'me',q===100?null:d.judge==='len'?'짧아요 · 끝까지 밀어요':'더 빠르게!');
+    k.c++;const hw=d.len*.13,over=len>k.need,e=Math.abs(len-k.need),q=d.judge==='len'?(e<=hw?100:e<=hw*2.2?72:40):(st<=d.fast?100:st<=d.fast*1.5?72:40);if(d.len)k.need=d.len*rnd(.6,1.1);
+    mark(p,q,p.px,H*.3,'me',q===100?null:d.judge==='len'?(over?'너무 밀었어요 · 초록에서 돌려요':'짧아요 · 초록까지 밀어요'):'더 빠르게!');
     if(d.tool==='saw')for(let i=0;i<3;i++)p.fx.push({x:W/2+40,y:H*.42,vx:rnd(-300,300),vy:rnd(-380,-140),t:p.t,chip:1,r:rnd(.4,.8)});
     if(k.c>=d.n)endStep(p)},
   tick(p,k,d){if(k.last!=null&&p.t-k.last>d.stall){k.last=p.t;mark(p,0,W/2,H*.4,'me',d.stallMsg)}},
@@ -451,8 +459,8 @@ KIND.shake={
   draw(p,k,d){const ox=d.pos[0]*W,oy=d.pos[1]*H,held=Object.keys(p.ptrs).length,wob=held?(p.px-W/2)*.25:0;
     if(d.tool==='saw'){sprite(d.obj,ox,oy,190);sprite('saw',ox+wob*1.6+40,oy-70,210);ctx.fillStyle='#3a2414';ctx.fillRect(ox+38,oy-95,5,Math.min(1,k.c/d.n)*190)}
     else sprite(d.obj,ox+wob,oy,d.size,false,(d.rot||0)+(d.obj==='rock'?wob*.08:0));
-    if(d.judge==='len'){const bx=W/2-200,by=H-74,full=d.len*1.4,g=bx+400*d.len/full;pill(bx-6,by-6,412,34,'#0007');ctx.fillStyle='#7be06a';ctx.fillRect(g,by,bx+400-g,22);
-      ctx.fillStyle=k.cur>=d.len?'#fff':'#ffd08a';ctx.fillRect(bx,by+4,clamp(k.cur/full,0,1)*400,14);text('한 번에 초록까지 길게',W/2,by-26,20,'#fff','center')}
+    if(d.judge==='len'){const bx=W/2-200,by=H-74,full=d.len*1.4,hw=d.len*.13,g=bx+400*(k.need-hw)/full,c=k.cur;pill(bx-6,by-6,412,34,'#0007');ctx.fillStyle='#7be06a';ctx.fillRect(g,by,800*hw/full,22);
+      ctx.fillStyle=c>k.need+hw?'#ff6b5a':c>=k.need-hw?'#fff':'#ffd08a';ctx.fillRect(bx,by+4,clamp(c/full,0,1)*400,14);text(c>k.need+hw?'너무 밀었어요!':c>=k.need-hw?'지금! 방향을 바꿔요':'초록 칸에서 방향을 바꿔요',W/2,by-26,20,'#fff','center')}
     else text('멈추지 말고 빠르게 좌우로!',W/2,H-62,24,'#fff','center')}};
 
 
@@ -513,9 +521,10 @@ KIND.seq={
 
 // juggle: several skewers cook at their own pace; tap each one when it is done (turn it once, then take it off)
 KIND.juggle={
-  start(p,k,d){k.s=d.rows.map((y,i)=>({y:y*H,h:-i*.3,dur:d.dur*[1,1.25,.85][i%3],side:0,flip:-9,off:0}));k.done=0},
+  start(p,k,d){const mul=[1,1.25,.85].sort(()=>Math.random()-.5); // which skewer cooks fastest, and how far along each starts, differs every time
+    k.s=d.rows.map((y,i)=>({y:y*H,h:-rnd(0,.55),dur:d.dur*mul[i%3]*rnd(.9,1.12),side:0,flip:-9,off:0}));k.done=0},
   act(p,k,d,o,auto,x,y){if(p.phase!=='play'||p.t-o.flip<.35)return;if(!auto&&o.h<.4){pop(p,x,y,'아직!');return}
-    const j=heat(o.h);mark(p,j[0],W/2,o.y-20,'me',j[1]);o.flip=p.t;o.h=-.15;o.side++;o.dur*=.9;if(o.side>=2){o.off=1;k.done++;if(k.done>=k.s.length)endStep(p)}},
+    const j=heat(o.h);mark(p,j[0],W/2,o.y-20,'me',j[1]);o.flip=p.t;o.h=-.15;o.side++;o.dur*=rnd(.75,1.05);if(o.side>=2){o.off=1;k.done++;if(k.done>=k.s.length)endStep(p)}},
   down(p,k,d,s,x,y){let b=null,bd=78;for(const o of k.s){const dd=Math.abs(y-o.y);if(!o.off&&dd<bd){bd=dd;b=o}}if(b)this.act(p,k,d,b,false,x,y)},
   tick(p,k,d,dt){for(const o of k.s){if(o.off)continue;o.h+=dt/o.dur;if(o.h>=1.1)this.act(p,k,d,o,true)}},
   prog(p,k,d){return k.done+' / '+k.s.length},
@@ -528,7 +537,8 @@ KIND.juggle={
 
 // place: drag each ingredient onto its own outline in the pot
 KIND.place={
-  start(p,k,d){const sl=[[.44,.4],[.57,.47],[.48,.61]].sort(()=>Math.random()-.5);k.it=d.items.map((n,i)=>({n:n[0],h:n[1],hx:W*.13,hy:H*(.36+i*.2),x:W*.13,y:H*(.36+i*.2),sx:sl[i][0]*W,sy:sl[i][1]*H,ok:0}));k.done=0},
+  start(p,k,d){const sl=[[.44,.4],[.57,.47],[.48,.61]].map(s=>[s[0]+rnd(-.02,.02),s[1]+rnd(-.02,.02)]).sort(()=>Math.random()-.5); // the places shift, and the tray is in a new order
+    k.it=d.items.slice().sort(()=>Math.random()-.5).map((n,i)=>({n:n[0],h:n[1],hx:W*.13,hy:H*(.36+i*.2),x:W*.13,y:H*(.36+i*.2),sx:sl[i][0]*W,sy:sl[i][1]*H,ok:0}));k.done=0},
   down(p,k,d,s,x,y){s.it=k.it.find(o=>!o.ok&&Math.hypot(x-o.x,y-o.y)<95)||null},
   move(p,k,d,s,x,y){if(s.it){s.it.x=x;s.it.y=y-50}},
   up(p,k,d,s){const o=s.it;if(!o)return;const dd=Math.hypot(o.x-o.sx,o.y-o.sy);
@@ -584,9 +594,10 @@ function food(d,h,flipT){const ox=W/2,oy=H*(d.pos?d.pos[1]:.48),sy=flipT<.35?Mat
   ctx.save();ctx.translate(ox,oy-lift);ctx.scale(1,sy||.01);if(d.pair){sprite('skewer',0,0,46);sprite(d.obj,-110,0,d.size);sprite(d.obj,110,0,d.size)}else sprite(d.obj,0,0,d.size,false,d.rot||0);ctx.restore();
   if(h>.94){ctx.fillStyle='#55555588';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(ox-90+i*60+Math.sin(now*3+i)*12,oy-120-((now*90+i*40)%120),22,0,7);ctx.fill()}}}
 KIND.timing={
-  start(p,k,d){k.c=0;k.t0=0;k.dur=d.dur;k.flip=-9},
+  start(p,k,d){k.c=0;k.t0=0;k.dur=d.dur*rnd(.75,1.15);k.flip=-9},
   h(p,k){return(p.t-k.t0)/k.dur},
-  judge(p,k,d){const j=heat(this.h(p,k));mark(p,j[0],W/2,H*.3,'me',j[1]);k.c++;k.flip=p.t;k.t0=p.t+.4;k.dur*=.85;if(k.c>=d.n)endStep(p)},
+  // each side cooks at its own pace (quicker on the whole as it goes on), after a pause of its own
+  judge(p,k,d){const j=heat(this.h(p,k));mark(p,j[0],W/2,H*.3,'me',j[1]);k.c++;k.flip=p.t;k.t0=p.t+rnd(.4,.75);k.dur=d.dur*Math.pow(.85,k.c)*rnd(.75,1.2);if(k.c>=d.n)endStep(p)},
   down(p,k,d,s,x,y){if(p.t-k.flip<.4)return;if(this.h(p,k)<.4){pop(p,x,y,'아직!');return}this.judge(p,k,d)},
   tick(p,k,d){if(this.h(p,k)>=1.1)this.judge(p,k,d)},
   prog(p,k,d){return k.c+' / '+d.n},
@@ -653,7 +664,7 @@ KIND.alt={
     if(k.turn!==who){k.jam=p.t+.5;mark(p,0,x,H*.45,who,'걸렸어요! 차례를 기다려요');return}
     const gap=p.t-k.ready,q=gap<0?60:gap<=.3?100:gap<=.6?80:gap<=1.1?55:35;
     if(k.first)tone(440,.07);else mark(p,q,x,H*.42,who,q<=35?'늦었어요':gap<0?'성급해요':null);
-    k.first=0;k.c++;k.turn=who==='me'?'pal':'me';k.ready=p.t+.2;k.tgt=who==='me'?-1:1;k.hit=p.t;k.bot=null;
+    k.first=0;k.c++;k.turn=who==='me'?'pal':'me';k.ready=p.t+rnd(.12,.5);k.tgt=who==='me'?-1:1;k.hit=p.t;k.bot=null;
     for(let i=0;i<3;i++)p.fx.push({x:W/2,y:H*.5,vx:rnd(-300,300),vy:rnd(-420,-160),t:p.t,chip:1,r:rnd(.5,.9)});if(k.c>=d.n)endStep(p)},
   move(p,k,d,s,x,y){if(s.used)return;const dx=x-s.x0,dy=y-s.y0,ok=d.dir==='down'?dy>110&&dy>Math.abs(dx):(s.who==='me'?dx<-110:dx>110)&&Math.abs(dx)>Math.abs(dy);
     if(ok){s.used=1;this.stroke(p,k,d,s.who)}},
@@ -666,7 +677,7 @@ KIND.alt={
       sprite('axe',cx-210,cy-60,230,false,k.tgt===-1?70-kick*40:20);sprite('axe',cx+210,cy-60,230,true,k.tgt===1?-70+kick*40:-20)}
     else if(d.tool==='saw'){sprite(d.obj,cx,cy,190);sprite('saw',cx+k.pos*130+30,cy-70,210);ctx.fillStyle='#3a2414';ctx.fillRect(cx-3,cy-95,6,k.c/d.n*190)}
     else sprite(d.obj,cx+k.pos*26,cy,d.size,false,k.pos*28);
-    const jam=t<k.jam;for(const who of['me','pal']){const x=zoneX(who),mine=k.turn===who&&!jam,a=d.dir==='down'?'↓':who==='me'?'←':'→';
+    const jam=t<k.jam;for(const who of['me','pal']){const x=zoneX(who),mine=k.turn===who&&!jam&&t>=k.ready,a=d.dir==='down'?'↓':who==='me'?'←':'→'; // lights up when the saw is ready: the wait differs every stroke
       ctx.fillStyle=mine?'#ffd84a':'#0005';ctx.beginPath();ctx.arc(x,H*.74,mine?58+5*Math.sin(t*10):46,0,7);ctx.fill();text(a,x,H*.74,mine?56:40,mine?'#3a2718':'#ffffff88','center')}
     if(jam)text('톱이 걸렸어요',cx,H*.3,30,'#ff8a78','center')}};
 
@@ -971,19 +982,20 @@ KIND.echo={
 // rally (co-op, clam rinse): the clam hops between the two bowls; each bats it back the moment it lands, and it gets quicker
 KIND.rally={
   roles(p,k,d){return d.roles},
-  start(p,k,d){k.c=0;k.T=d.dur*(1-.2*d.L);this.fly(p,k,'me',.4)},
-  fly(p,k,to,wait){k.to=to;k.t0=p.t+(wait||0);k.tapped=false;k.bot=gs()*.05+(Math.random()<.1?.2:0)},
+  start(p,k,d){k.c=0;k.base=d.dur*(1-.2*d.L);this.fly(p,k,'me',.4)},
+  // every throw hangs in the air for its own time: a high slow lob or a low quick one (k.base is the pace, which quickens)
+  fly(p,k,to,wait){k.T=k.base*rnd(.8,1.25);k.to=to;k.t0=p.t+(wait||0);k.tapped=false;k.bot=gs()*.05+(Math.random()<.1?.2:0)},
   hit(p,k,d,who){const e=p.t-(k.t0+k.T);if(who!==k.to||k.tapped)return;
     if(e<-.3){pop(p,zoneX(who),H*.46,'아직!');return}
     k.tapped=true;const a=Math.abs(e),q=a<=.07?100:a<=.14?85:a<=.24?60:35;mark(p,q,zoneX(who),H*.46,who,q===100?'찰랑!':null);
-    k.c++;if(who==='me')p.hits++;if(k.c>=d.n)return endStep(p);k.T*=.94;this.fly(p,k,who==='me'?'pal':'me')},
+    k.c++;if(who==='me')p.hits++;if(k.c>=d.n)return endStep(p);k.base*=.94;this.fly(p,k,who==='me'?'pal':'me')},
   down(p,k,d,s,x,y){if(MODE!=='two'&&x>W/2){pop(p,x,y,'여긴 동료 그릇이에요');return}this.hit(p,k,d,MODE==='two'?s.who:'me')},
   tick(p,k,d,dt){const e=p.t-(k.t0+k.T);
     if(MODE==='bot'&&k.to==='pal'&&!k.tapped&&e>=k.bot)return this.hit(p,k,d,'pal');
     if(!k.tapped&&e>.3){mark(p,0,zoneX(k.to),H*.6,k.to,'떨어뜨렸어요');k.c++;if(k.c>=d.n)return endStep(p);this.fly(p,k,k.to==='me'?'pal':'me',.3)}},
   prog(p,k,d){return k.c+' / '+d.n},
   draw(p,k,d){const t=p.t,from=k.to==='me'?'pal':'me',u=clamp((t-k.t0)/k.T,0,1.2),by=H*.62,x=zoneX(from)+(zoneX(k.to)-zoneX(from))*Math.min(1,u),
-      y=by-40-Math.sin(Math.min(1,u)*Math.PI)*230+(u>1?(u-1)*500:0),near=Math.abs(t-(k.t0+k.T))<.14;
+      y=by-40-Math.sin(Math.min(1,u)*Math.PI)*230*clamp(k.T/k.base,.75,1.3)+(u>1?(u-1)*500:0),near=Math.abs(t-(k.t0+k.T))<.14;
     for(const who of['me','pal'])sprite('pan',zoneX(who)+30,by+20,170);
     ctx.strokeStyle='#ffd84a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(zoneX(k.to),by,60,0,7);ctx.stroke();
     ctx.strokeStyle=near?'#7be06a':'#ffffffaa';ctx.lineWidth=6;ctx.beginPath();ctx.arc(zoneX(k.to),by,60*(2.2-1.2*Math.min(1,u)),0,7);ctx.stroke();
@@ -1016,7 +1028,7 @@ KIND.beat={
 KIND.pick={
   roles(p,k,d){return d.roles},
   start(p,k,d){k.r=0;k.ty=H*.54;k.res=0;this.round(p,k,d)},
-  round(p,k,d){k.ms=d.rows.map(y=>({y:y*H,on:true}));k.goal=null;k.bot=p.t+.5;k.moved=p.t},
+  round(p,k,d){k.ms=d.rows.map(y=>({y:(y+rnd(-.025,.025))*H,on:true}));k.goal=null;k.bot=p.t+.5;k.moved=p.t}, // the mushrooms sit at slightly different heights every round
   move(p,k,d,s,x,y){if(MODE==='two'&&s.who==='pal'){if(Math.abs(y-k.ty)>6)k.moved=p.t;k.ty=clamp(y,H*.26,H*.82)}},
   down(p,k,d,s,x,y){if(s.who==='pal')return this.move(p,k,d,s,x,y);if(x>W/2){if(MODE!=='two')pop(p,x,y,'꼬치는 동료가 들어요');return}
     const m=k.ms.find(o=>o.on&&Math.abs(y-o.y)<70);if(!m)return;
@@ -1059,11 +1071,13 @@ KIND.spit={
 KIND.relay={
   roles(p,k,d){return d.roles},
   start(p,k,d){k.r=0;k.flip=-9;this.round(p,k,d)},
-  round(p,k,d){k.on=d.rows.map(()=>false);k.t0=p.t;k.phase='me';k.pt=null;k.bot=null},
+  // k.ord: the order the skewers are to be brushed in this round (numbered on the screen, shuffled every round); k.bad: wrong taps
+  round(p,k,d){k.on=d.rows.map(()=>false);k.ord=d.rows.map((r,i)=>i).sort(()=>Math.random()-.5);k.oi=0;k.bad=0;k.t0=p.t;k.phase='me';k.pt=null;k.bot=null},
   down(p,k,d,s,x,y){if(k.phase!=='me'||s.who==='pal'||x>W*.62)return;
     let b=-1,bd=70;d.rows.forEach((ry,i)=>{const dd=Math.abs(y-ry*H);if(!k.on[i]&&dd<bd){bd=dd;b=i}});if(b<0)return;
-    k.on[b]=true;tone(420+b*60,.05);burst(p,W*.36,d.rows[b]*H,'#ffe37a',4,200);
-    if(k.on.every(Boolean)){const tt=p.t-k.t0;mark(p,tt<=1.1?100:tt<=1.7?85:tt<=2.6?65:40,W*.36,H*.26,'me',tt<=1.1?'착착!':null);k.phase='pal';k.pt=p.t;k.bot=p.t+rnd(.3,.75)}},
+    if(b!==k.ord[k.oi]){k.bad++;pop(p,x,y,'번호 순서대로!','#ff8a78');tone(180,.1,'square',.05);return}
+    k.on[b]=true;k.oi++;tone(420+b*60,.05);burst(p,W*.36,d.rows[b]*H,'#ffe37a',4,200);
+    if(k.on.every(Boolean)){const tt=p.t-k.t0,q=Math.max(20,(tt<=1.3?100:tt<=1.9?85:tt<=2.8?65:40)-15*k.bad);mark(p,q,W*.36,H*.26,'me',k.bad?'순서를 헷갈렸어요':tt<=1.3?'착착!':null);k.phase='pal';k.pt=p.t;k.bot=p.t+rnd(.3,.75)}},
   flipIt(p,k,d){if(k.phase!=='pal')return;const rt=p.t-k.pt;mark(p,rt<=.5?100:rt<=.9?80:60,zoneX('pal'),H*.36,'pal',rt<=.5?'휙!':null);k.flip=p.t;k.r++;p.hits++;
     if(k.r>=d.n)k.phase='end';else this.round(p,k,d)},
   move(p,k,d,s,x,y){if(MODE==='two'&&s.who==='pal'&&!s.used&&s.y0-y>90){s.used=1;this.flipIt(p,k,d)}},
@@ -1073,33 +1087,36 @@ KIND.relay={
   draw(p,k,d){const t=p.t,a=t-k.flip,sy=a<.3?Math.cos(a/.3*Math.PI):1,cx=W*.36,px=zoneX('pal')+60,on=k.phase==='pal';
     d.rows.forEach((ry,i)=>{const y=ry*H;ctx.save();ctx.translate(cx,y);ctx.scale(1,sy||.01);sprite('skewer',0,0,40);for(const dx of[-110,0,110])sprite(d.obj,dx,0,d.size);ctx.restore();
       if(k.on[i]){ctx.fillStyle='#ffe37a55';ctx.beginPath();ctx.ellipse(cx,y,190,40,0,0,7);ctx.fill()}
-      else if(k.phase==='me'){ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.setLineDash([10,10]);ctx.beginPath();ctx.ellipse(cx,y,196,46,0,0,7);ctx.stroke();ctx.setLineDash([])}});
+      else if(k.phase==='me'){const nx=k.ord[k.oi]===i;ctx.strokeStyle=nx?'#ffd84a':'#fff';ctx.lineWidth=nx?7:5;ctx.setLineDash([10,10]);ctx.beginPath();ctx.ellipse(cx,y,196,46,0,0,7);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle=nx?'#ffd84a':'#fff3d6';ctx.beginPath();ctx.arc(cx-236,y,nx?30:24,0,7);ctx.fill();text(String(k.ord.indexOf(i)+1),cx-236,y+2,nx?34:26,'#3a2718','center')}});
     ctx.fillStyle=on?'#ffd84a':'#0005';ctx.beginPath();ctx.arc(px,H*.55,on?70+5*Math.sin(t*10):56,0,7);ctx.fill();text('↑',px,H*.55,on?64:46,on?'#3a2718':'#ffffff88','center');
-    text(on?(MODE==='two'?'동료: 위로 튕겨 뒤집어요':'동료가 뒤집어요'):'세 꼬치에 양념을 톡톡톡',W/2,H*.9,22,'#fff','center')}};
+    text(on?(MODE==='two'?'동료: 위로 튕겨 뒤집어요':'동료가 뒤집어요'):'번호 순서대로 양념을 톡톡톡',W/2,H*.9,22,'#fff','center')}};
 
 // whirl (co-op, stir-fry): each stirs round and round on their own side at the pace of the yellow dot; steadiness is what counts
 KIND.whirl={
   roles(p,k,d){return d.roles},
-  start(p,k,d){k.w={me:0,pal:0};k.acc={me:0,pal:0};k.win=0;k.n=0;k.rot=0;k.go=false;k.botW=3;k.botAt=0;k.last={}},
+  start(p,k,d){k.w={me:0,pal:0};k.acc={me:0,pal:0};k.win=0;k.n=0;k.rot=0;k.go=false;k.botW=3;k.botAt=0;k.last={};
+    k.c0=k.ct=(d.lo+d.hi)/2;k.lo=d.lo;k.hi=d.hi;k.ga=0}, // k.c0: the pace asked for right now; it drifts to a new pace (k.ct) every so often
   cen(who){return[who==='me'?W*.3:W*.7,H*.54]},
   down(p,k,d,s,x,y){const c=this.cen(MODE==='two'?s.who:'me');s.a=Math.atan2(y-c[1],x-c[0]);s.at=p.t;k.go=true},
   move(p,k,d,s,x,y){const who=MODE==='two'?s.who:'me',c=this.cen(who),a=Math.atan2(y-c[1],x-c[0]);let da=a-s.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
     k.w[who]+=(da/Math.max(.008,p.t-s.at)-k.w[who])*.35;s.a=a;s.at=p.t;k.last[who]=p.t},
   tick(p,k,d,dt){const t=p.t;if(!k.go){if(t>1.2)k.go=true;else return}
     for(const who of['me','pal'])if((who==='me'||MODE==='two')&&t-(k.last[who]||-9)>.12)k.w[who]*=Math.pow(.02,dt); // a finger that stopped slows down
-    if(MODE==='bot'){if(t>=k.botAt){k.botW=Math.random()<.15?rnd(.6,1.4):rnd(d.lo+.3,d.hi-.3);k.botAt=t+rnd(.6,1.2)}k.w.pal+=(k.botW-k.w.pal)*Math.min(1,dt*6)}
-    k.win+=dt;for(const who of['me','pal']){const a=Math.abs(k.w[who]);if(a>=d.lo&&a<=d.hi)k.acc[who]+=dt}
+    k.c0+=(k.ct-k.c0)*Math.min(1,dt*2.5);k.lo=k.c0-(d.hi-d.lo)/2;k.hi=k.c0+(d.hi-d.lo)/2;k.ga+=k.c0*dt;
+    if(MODE==='bot'){if(t>=k.botAt){k.botW=Math.random()<.15?rnd(.6,1.4):rnd(k.lo+.3,k.hi-.3);k.botAt=t+rnd(.6,1.2)}k.w.pal+=(k.botW-k.w.pal)*Math.min(1,dt*6)}
+    k.win+=dt;for(const who of['me','pal']){const a=Math.abs(k.w[who]);if(a>=k.lo&&a<=k.hi)k.acc[who]+=dt}
     k.rot+=(Math.abs(k.w.me)+Math.abs(k.w.pal))*.5*dt;
     if(k.win>=.6){for(const who of['me','pal']){const f=k.acc[who]/k.win,a=Math.abs(k.w[who]);
-        mark(p,f>=.8?100:f>=.5?75:f>=.25?45:15,this.cen(who)[0],H*.26,who,f>=.5?null:a<d.lo?'더 빨리 저어요':'너무 빨라요');k.acc[who]=0}
-      k.win=0;k.n++;if(k.n>=d.n)endStep(p)}},
+        mark(p,f>=.8?100:f>=.5?75:f>=.25?45:15,this.cen(who)[0],H*.26,who,f>=.5?null:a<k.lo?'더 빨리 저어요':'너무 빨라요');k.acc[who]=0}
+      k.win=0;k.n++;if(k.n%2===0)k.ct=rnd(2.5,4.1);if(k.n>=d.n)endStep(p)}}, // a new pace every other mark: now a slow stir, now a quick one
   prog(p,k,d){return'볶기 '+Math.round(k.n/d.n*100)+'%'},
-  draw(p,k,d){const t=p.t,ga=t*(d.lo+d.hi)/2;sprite(d.obj,W/2+46,H*.54,d.size);
+  draw(p,k,d){const t=p.t,ga=k.ga;sprite(d.obj,W/2+46,H*.54,d.size);
     for(let i=0;i<4;i++)sprite('mushroom',W/2+Math.cos(k.rot+i*1.57)*80,H*.54+Math.sin(k.rot+i*1.57)*44,70,false,k.rot*40);
-    for(const who of['me','pal']){const[cx,cy]=this.cen(who),a=Math.abs(k.w[who]),good=a>=d.lo&&a<=d.hi;
+    for(const who of['me','pal']){const[cx,cy]=this.cen(who),a=Math.abs(k.w[who]),good=a>=k.lo&&a<=k.hi;
       ctx.setLineDash([12,14]);ctx.strokeStyle=good?'#7be06a':'#ffffffaa';ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,110,0,7);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(cx+Math.cos(ga)*110,cy+Math.sin(ga)*110,14,0,7);ctx.fill();
-      pill(cx-90,cy+136,180,18,'#0007');ctx.fillStyle='#7be06a';ctx.fillRect(cx-86+172*d.lo/6,cy+139,172*(d.hi-d.lo)/6,12);ctx.fillStyle='#fff';ctx.fillRect(cx-86+172*Math.min(1,a/6)-3,cy+134,6,22)}
+      pill(cx-90,cy+136,180,18,'#0007');ctx.fillStyle='#7be06a';ctx.fillRect(cx-86+172*k.lo/6,cy+139,172*(k.hi-k.lo)/6,12);ctx.fillStyle='#fff';ctx.fillRect(cx-86+172*Math.min(1,a/6)-3,cy+134,6,22)}
     text('노란 점을 따라 둥글게 저어요',W/2,H*.9,22,'#fff','center')}};
 
 function panelPointer(type,x,y,id){const p=panel,d=p.d,K=KIND[d.kind];id=id||0;
