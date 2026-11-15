@@ -233,6 +233,46 @@ function A.tone(f, d, kind, vol)
     if src then pcall(function() src.pitch = clamp(f / 520, .5, 2.2); src.volume = clamp((vol or .1) * 6, .15, .8); src:Play() end) end
 end
 function A.say(t) V.toast = { t = t, untilAt = now + 2.6 } end
+-- ---- a sound of its own for every mini-game (2026-11-15, prototype SFX / SND). The 24 sounds are files made for this
+-- game (output/tools/sfx/make_sfx.pl renders them; Audio/SFX/HF_Mini_<name>.wav), each on a Scene effect source of its
+-- own named CR_Mini_<name>. SOUND: name -> { Scene source, pitch, loudness }. SND: step -> { sound, pitch } - steps that
+-- share a sound play it at different pitches, so no two steps sound the same.
+local SOUND = {}
+for _, n in ipairs({ "splash", "sand", "clack", "rustle", "chop", "crack", "drip", "pluck", "snap", "saw", "chip", "slice", "sizzle", "bubble", "cut",
+    "poke", "thud", "steam", "puff", "whoosh", "plop", "brush", "stirfry", "clink" }) do SOUND[n] = { "CR_Mini_" .. n, 1, .7 } end
+local SND = { spear = { "splash", 1 }, clamRub = { "sand", 1 }, clamTap = { "clack", 1 }, herb = { "rustle", 1 }, chop = { "chop", 1 }, pry = { "crack", 1 },
+    water = { "drip", 1 }, pull = { "pluck", 1 }, twist = { "snap", 1 }, saw = { "saw", 1 }, chisel = { "chip", 1 }, cutFish = { "slice", 1 },
+    shakePan = { "sizzle", 1 }, boilSoup = { "bubble", 1 }, cutCarrot = { "cut", 1 }, rollCarrot = { "sizzle", 1.3 }, skewer = { "poke", 1 },
+    grillSkewers = { "sizzle", .8 }, layer = { "thud", 1.25 }, pot = { "steam", 1 }, mallow = { "puff", 1 }, coSpear = { "splash", .8 },
+    coClam = { "clack", 1.25 }, coHerb = { "rustle", 1.3 }, coChop = { "chop", .85 }, coPry = { "crack", .8 }, coCarrot = { "pluck", .75 },
+    coMush = { "snap", 1.3 }, coSaw = { "saw", .8 }, coPost = { "thud", .8 }, coTossFish = { "whoosh", 1 }, coTossClam = { "plop", 1 },
+    coTossCarrot = { "cut", 1.25 }, coTossMush = { "poke", 1.3 }, coGrillFish = { "sizzle", 1.12 }, coGrillCarrot = { "brush", 1 },
+    coGrillSkewer = { "brush", 1.3 }, coFry = { "stirfry", 1 }, coLid = { "clink", 1 } }
+-- the AudioSource of a Scene effect entity, looked up once (false when the Scene has none)
+function A.source(name)
+    local src = V.sounds[name]
+    if src == nil then
+        src = false
+        pcall(function()
+            local e = this.serviceApi.world:Find(name, typeof(sg.WorldObject))
+            if e then local found, a = e:GetComponentByType(typeof(sg.AudioSource)); if found and a then src = a end end
+        end)
+        V.sounds[name] = src
+    end
+    return src
+end
+-- plays a named sound; k shifts the pitch, v the loudness. False when nothing was played (the plain tone is used then).
+function A.sfx(name, k, v)
+    local s = SOUND[name]
+    if not s or not V.sound or now - V.soundAt < .04 then return false end
+    local src = A.source(s[1])
+    if not src then return false end
+    V.soundAt = now
+    pcall(function() src.pitch = clamp(s[2] * (k or 1), .4, 2.6); src.volume = clamp(s[3] * (v or 1), .1, 1); src:Play() end)
+    return true
+end
+-- the sound of a judged action in the step being played
+function A.hitSound(p, v, k) local s = SND[p.steps[p.i]]; if not s then return false end; return A.sfx(s[1], s[2] * (k or 1), v) end
 
 -- ---- state helpers (same formulas as FMRules; the server decides, these only choose what to show) ----
 function A.coop() return V.mode ~= "solo" end
@@ -416,9 +456,10 @@ function P.mark(p, q, x, y, who, label)
     local word, color = GR(q)
     p.combo = q >= 65 and p.combo + 1 or 0
     P.pop(p, x, y, (who == "pal" and "동료 · " or "") .. (label or word) .. ((p.combo >= 3 and q >= 65) and ("  x" .. p.combo) or ""), color, q >= 90)
-    if q >= 90 then P.burst(p, x, y, "#ffe37a", 8); if not p.d.smooth then p.freeze = .06 end; p.shake = 10; A.tone(660 + min(p.combo, 7) * 60, .1)
-    elseif q >= 65 then P.burst(p, x, y, "#ffffff", 4); p.shake = 5; A.tone(520, .08)
-    elseif q >= 35 then p.shake = 4; A.tone(330, .09, "triangle")
+    -- the step's own sound, softer and lower for a weaker mark; the plain tone only when the step or the Scene has none
+    if q >= 90 then P.burst(p, x, y, "#ffe37a", 8); if not p.d.smooth then p.freeze = .06 end; p.shake = 10; if not A.hitSound(p, 1) then A.tone(660 + min(p.combo, 7) * 60, .1) end
+    elseif q >= 65 then P.burst(p, x, y, "#ffffff", 4); p.shake = 5; if not A.hitSound(p, .8) then A.tone(520, .08) end
+    elseif q >= 35 then p.shake = 4; if not A.hitSound(p, .5, .8) then A.tone(330, .09, "triangle") end
     else p.shake = 14; p.red = p.t; A.tone(140, .2, "sawtooth", .08) end
 end
 local function chips(p, x, y, n, vx, vy1, vy2, r1, r2)

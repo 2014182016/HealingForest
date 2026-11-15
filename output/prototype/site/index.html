@@ -87,7 +87,8 @@ button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
   <section><h3>미니게임</h3>
     <div class="cg"><select id="cStep" aria-label="열어 볼 미니게임"></select><button data-play="1">다시</button></div>
     <div class="cg"><label for="cLevel">난이도</label><select id="cLevel"><option value="0">평점 따라 자동</option><option value="1">★1 고정</option><option value="2">★2 고정</option><option value="3">★3 고정</option><option value="4">★4 고정</option><option value="5">★5 고정</option></select></div>
-    <div class="cg"><button data-fin="100">지금 단계 100점</button><button data-fin="70">70점</button><button data-fin="20">20점</button></div></section>
+    <div class="cg"><button data-fin="100">지금 단계 100점</button><button data-fin="70">70점</button><button data-fin="20">20점</button></div>
+    <div class="cg"><label for="cSfx">효과음 듣기</label><select id="cSfx" aria-label="들어 볼 효과음"></select><button data-hear="1">듣기</button></div></section>
   <section><h3>기타</h3>
     <div class="cg"><button data-t="dash" aria-pressed="false">빠른 걸음</button><button data-t="sound" aria-pressed="true">소리</button><button data-t="dbg" aria-pressed="false">상태 보기</button></div>
     <div class="cg"><button data-c="save">상태 저장</button><button data-c="load">불러오기</button><button data-c="reset">처음부터</button></div></section>
@@ -114,9 +115,62 @@ let MODE='solo',soundOn=true,AC=null;
 // cheat flags (test tools, set from the cheat drawer). speed: game-time multiplier, 0 pauses. level: 0 = difficulty follows the rating, 1-5 = fixed.
 const CH={speed:1,level:0,peddler:false,patient:false,nodes:false,tools:false,dash:false,dbg:false};
 const coop=()=>MODE!=='solo';
-function tone(f,d,type,vol){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();
+function tone(f,d,type,vol){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();loadWavs();const o=AC.createOscillator(),g=AC.createGain();
   o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
   o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+// ---- a sound of its own for every mini-game (2026-11-15). Each one is built from filtered noise (nz) and gliding tones (gl);
+// k shifts the pitch so steps that share a material still sound apart, v is the loudness (softer for a weaker mark). ----
+let NB=null;
+function nz(dur,type,f0,f1,vol,at,q){const a=AC,t=a.currentTime+(at||0);
+  if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const b=NB.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;s.loop=true;f.type=type;f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);
+  if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start(t,Math.random()*.5);s.stop(t+dur)}
+function gl(f0,f1,dur,type,vol,at){const a=AC,t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);
+  if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur)}
+const SFX={
+  splash(k,v){nz(.28,'bandpass',1100*k,320*k,.3*v);gl(520*k,150*k,.2,'sine',.1*v)},                        // spear into water
+  sand(k,v){nz(.22,'highpass',2500*k,5000*k,.16*v)},                                                        // sand swept aside
+  clack(k,v){gl(1900*k,1500*k,.035,'square',.07*v);gl(2500*k,2000*k,.04,'square',.06*v,.045)},              // two shells knocking
+  rustle(k,v){nz(.09,'bandpass',5200*k,3800*k,.22*v,0,2);nz(.12,'bandpass',4200*k,6000*k,.18*v,.07,2)},     // leaves
+  chop(k,v){nz(.07,'lowpass',1400*k,400*k,.4*v);gl(190*k,70*k,.14,'triangle',.3*v)},                        // axe into wood
+  crack(k,v){nz(.05,'highpass',2200*k,0,.3*v);gl(1300*k,280*k,.07,'square',.09*v);nz(.12,'bandpass',700*k,300*k,.15*v,.04)}, // rock splitting
+  drip(k,v){gl(650*k,1400*k,.08,'sine',.16*v);gl(900*k,1700*k,.06,'sine',.08*v,.09)},                       // watering
+  pluck(k,v){gl(180*k,560*k,.13,'sine',.22*v);nz(.05,'bandpass',900*k,0,.12*v,.1)},                         // a root popping out
+  snap(k,v){nz(.03,'bandpass',2600*k,0,.3*v,0,3);gl(950*k,380*k,.06,'triangle',.14*v)},                     // a stem snapping
+  saw(k,v){nz(.17,'bandpass',1500*k,1900*k,.22*v,0,4);gl(140*k,120*k,.17,'sawtooth',.07*v)},                // one saw stroke
+  chip(k,v){gl(2300*k,2100*k,.05,'triangle',.14*v);nz(.04,'highpass',4000*k,0,.15*v)},                      // chisel on stone
+  slice(k,v){nz(.09,'highpass',3500*k,7000*k,.18*v);gl(300*k,140*k,.06,'sine',.12*v,.07)},                  // a long knife cut
+  sizzle(k,v){nz(.32,'highpass',5200*k,0,.14*v);nz(.08,'bandpass',2600*k,0,.12*v,0,2)},                     // food on the fire
+  bubble(k,v){gl(300*k,720*k,.08,'sine',.16*v);gl(420*k,950*k,.07,'sine',.12*v,.09);gl(360*k,800*k,.06,'sine',.08*v,.17)}, // soup boiling
+  cut(k,v){nz(.04,'highpass',3000*k,0,.18*v);gl(260*k,150*k,.07,'triangle',.26*v,.02)},                     // knife knocking the board
+  poke(k,v){gl(700*k,1150*k,.05,'triangle',.14*v);nz(.03,'bandpass',1800*k,0,.1*v,.04)},                    // skewer going through
+  thud(k,v){gl(150*k,55*k,.2,'sine',.4*v);nz(.08,'lowpass',500*k,0,.3*v)},                                  // something heavy set down
+  steam(k,v){nz(.3,'highpass',6500*k,3500*k,.12*v)},                                                        // steam let out
+  puff(k,v){nz(.14,'bandpass',900*k,2200*k,.2*v);gl(420*k,620*k,.1,'sine',.08*v,.05)},                      // a soft flip
+  whoosh(k,v){nz(.22,'bandpass',600*k,2600*k,.22*v,0,1.5)},                                                 // a throw
+  plop(k,v){gl(420*k,160*k,.1,'sine',.24*v);nz(.16,'bandpass',1500*k,700*k,.14*v,.05)},                     // into rinsing water
+  brush(k,v){nz(.13,'bandpass',3000*k,2000*k,.18*v,0,1.5);nz(.1,'highpass',6000*k,0,.06*v,.05)},            // sauce brushed on
+  stirfry(k,v){nz(.25,'highpass',4200*k,0,.13*v);gl(1700*k,1500*k,.04,'triangle',.07*v)},                   // pan sizzle and a spatula tick
+  clink(k,v){gl(1500*k,1480*k,.2,'triangle',.12*v);gl(2260*k,2240*k,.16,'sine',.08*v)}};                    // an iron lid
+// step -> [sound, pitch]: no two steps share both
+const SND={spear:['splash',1],clamRub:['sand',1],clamTap:['clack',1],herb:['rustle',1],chop:['chop',1],pry:['crack',1],water:['drip',1],pull:['pluck',1],twist:['snap',1],
+  saw:['saw',1],chisel:['chip',1],cutFish:['slice',1],shakePan:['sizzle',1],boilSoup:['bubble',1],cutCarrot:['cut',1],rollCarrot:['sizzle',1.3],skewer:['poke',1],
+  grillSkewers:['sizzle',.8],layer:['thud',1.25],pot:['steam',1],mallow:['puff',1],coSpear:['splash',.8],coClam:['clack',1.25],coHerb:['rustle',1.3],coChop:['chop',.85],
+  coPry:['crack',.8],coCarrot:['pluck',.75],coMush:['snap',1.3],coSaw:['saw',.8],coPost:['thud',.8],coTossFish:['whoosh',1],coTossClam:['plop',1],coTossCarrot:['cut',1.25],
+  coTossMush:['poke',1.3],coGrillFish:['sizzle',1.12],coGrillCarrot:['brush',1],coGrillSkewer:['brush',1.3],coFry:['stirfry',1],coLid:['clink',1]};
+// The same 24 sounds also exist as files (sfx/<name>.wav, rendered by output/tools/sfx/make_sfx.pl from the recipes above): the
+// files are what a game engine can play, so the prototype plays them too, pitch-shifted by speed as an engine does. Until a file
+// has loaded (or where it cannot be fetched) the sound is synthesised live instead.
+const WAV={};let wavAsked=false;
+function loadWavs(){if(wavAsked||!AC)return;wavAsked=true;
+  for(const n in SFX)fetch('sfx/'+n+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(buf=>{WAV[n]=buf}).catch(()=>{})}
+function sfx(name,k,v){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();loadWavs();const b=WAV[name];
+  if(b){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=k||1;g.gain.value=.55*(v||1);s.connect(g);g.connect(AC.destination);s.start()}
+  else SFX[name](k||1,v||1)}catch(e){}}
+// the sound of a judged action in the step being played; false when the step has none (the plain tone is used then)
+function hitSnd(p,v,k){const s=SND[p.steps[p.i]];if(!s)return false;sfx(s[0],s[1]*(k||1),v);return true}
 function buzz(ms){try{if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate(ms)}catch(e){}}
 
 // ---- rules (same numbers as the game's 20-minute balance) ----
@@ -278,9 +332,9 @@ function pop(p,x,y,txt,c,big){p.pops.push({t:p.t,x:clamp(x,150,W-150),y:clamp(y,
 function burst(p,x,y,c,n,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(120,sp||420);p.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,t:p.t,c,r:rnd(4,9)})}}
 function mark(p,q,x,y,who,label){q=clamp(q,0,100);p.marks.push({q,who:who||'me'});const g=GR(q);p.combo=q>=65?p.combo+1:0;
   pop(p,x,y,(who==='pal'?'동료 · ':'')+(label||g[0])+(p.combo>=3&&q>=65?'  ×'+p.combo:''),g[1],q>=90);
-  if(q>=90){burst(p,x,y,'#ffe37a',12);if(!p.d.smooth)p.freeze=.06;p.shake=10;tone(660+Math.min(p.combo,7)*60,.1);buzz(15)}
-  else if(q>=65){burst(p,x,y,'#ffffff',6);p.shake=5;tone(520,.08)}
-  else if(q>=35){p.shake=4;tone(330,.09,'triangle')}
+  if(q>=90){burst(p,x,y,'#ffe37a',12);if(!p.d.smooth)p.freeze=.06;p.shake=10;tone(660+Math.min(p.combo,7)*60,.1,null,hitSnd(p,1)?.04:.1);buzz(15)} // the step's own sound, with a quiet chime that climbs with the combo
+  else if(q>=65){burst(p,x,y,'#ffffff',6);p.shake=5;hitSnd(p,.8)||tone(520,.08)}
+  else if(q>=35){p.shake=4;hitSnd(p,.5,.8)||tone(330,.09,'triangle')}
   else{p.shake=14;p.red=p.t;tone(140,.2,'sawtooth',.08);buzz(50)}}
 const KIND={};
 
@@ -1403,8 +1457,14 @@ cheatEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   else if(d.build){if(S.builds[d.build])m='이미 지었어요';else{buildNow(d.build);m=(d.build==='workshop'?'목공소':BLUEPRINTS[d.build].name)+' 완성'}}
   else if(d.play)m=playStep(selStep.value);
   else if(d.fin)m=finishStep(+d.fin);
+  else if(d.hear)hear();
   else if(d.c)m=CHEAT[d.c]();
   if(m)say('치트 · '+m);syncCheats()});
+// sound test: every step's own sound, by the step's name (picking one plays it; "듣기" plays it again)
+const selSfx=document.getElementById('cSfx');
+for(const id in SND){const o=document.createElement('option');o.value=id;o.textContent=STEPS[id].title+' · '+SND[id][0]+(SND[id][1]!==1?' ×'+SND[id][1]:'');selSfx.append(o)}
+function hear(){const s=SND[selSfx.value];sfx(s[0],s[1],1);say('치트 · 효과음 '+s[0]+(WAV[s[0]]?' (파일)':' (합성)'))}
+selSfx.addEventListener('change',hear);
 selStep.addEventListener('change',()=>{say('치트 · '+playStep(selStep.value));syncCheats()}); // picking a game starts it
 document.getElementById('cLevel').addEventListener('change',e=>{CH.level=+e.target.value;say('치트 · 미니게임 난이도 '+(CH.level?'★'+CH.level+' 고정':'평점 따라 자동')+' · 다음 단계부터 적용돼요')});
 let dbgAt=0;
