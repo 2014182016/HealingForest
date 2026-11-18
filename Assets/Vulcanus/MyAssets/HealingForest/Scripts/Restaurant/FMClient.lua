@@ -25,10 +25,27 @@ local W, H = 1280, 720
 local sin, cos, floor, ceil, max, min, abs, sqrt, pi = math.sin, math.cos, math.floor, math.ceil, math.max, math.min, math.abs, math.sqrt, math.pi
 local json, input, ui
 local now, S, C = 0, nil, nil
+-- Shared (online) panels need the same random numbers on both screens: while NETRNG.s is set, the game logic of this
+-- file draws from a seeded generator; drawing and effects (NETRNG.vis > 0) keep using the engine's own.
+local NETRNG = { s = nil, vis = 0 }
+local engineRandom = math.random
+local math = setmetatable({ random = function(a, b)
+    if NETRNG.s == nil or NETRNG.vis > 0 then
+        if a == nil then return engineRandom() elseif b == nil then return engineRandom(a) end
+        return engineRandom(a, b)
+    end
+    NETRNG.s = (NETRNG.s * 16807) % 2147483647
+    local r = (NETRNG.s - 1) / 2147483646
+    if a == nil then return r end
+    if b == nil then a, b = 1, a end
+    return a + floor(r * (b - a + 1))
+end }, { __index = math })
 local A, G, P, KIND = {}, { cells = {}, n = 0, used = 0, k = 1, alpha = 1, tex = {} }, {}, {}
 local V = { mode = "solo", sound = true, pending = {}, seq = 0, gv = {}, buttons = {}, hello = -9, sounds = {}, soundAt = 0 }
 local cat = { x = .44, y = .31, face = 1, carry = false }
 local pal = { x = .5, y = .33, face = 1 }
+-- other players in the same shared camp (2026-11-18), by player id: { x, y, tx, ty (where they walk to), face, carry }
+local peers = {}
 -- cheat tools kept on this client only: fixed mini-game level (0 = follows the rating), fast walk, state read-out,
 -- and which page and mini-game step the cheat sheet shows. Everything else about cheats is in S.cheat (server).
 local CH = { level = 0, dash = false, dbg = false, page = 1, step = 1 }
@@ -434,44 +451,167 @@ function P.vary(d)
     end
     return d
 end
-function P.start(steps, done, reward, quit)
+-- ---- online co-op (user request 2026-11-18): with a friend in the camp the game is in two-player mode by itself, and a
+-- co-op mini-game is played by both. Whoever opens the panel is the host (left role "me"); the friend is pulled in as
+-- the guest (right role "pal"). Both screens run the same steps from the same seed (NETRNG) and each sends its own
+-- touches to the other, so both halves move on both screens. The host's panel judges the marks, reports the result to
+-- the server and decides when a step starts, ends and what comes next. A friend who is busy, leaves or quits is
+-- replaced by the otter bot. Messages go Client -> FMServer.Co -> the other Client (this.Co). ----
+local NET = { mv = {}, pend = {} }
+function A.online() return next(peers) ~= nil end
+function A.co(to, ev, fields)
+    if not this.Server or not to then return end
+    local m = fields or {}; m.to = to; m.ev = ev
+    this.scriptObject:CallServer(this.Server, "Co", json.encode(m))
+end
+function A.myRole() return NET.panel and NET.panel.role or "me" end
+function A.isGuest() return NET.panel ~= nil and NET.panel.role == "pal" end
+-- true while this side must not move the panel on by itself (the guest follows the host; the host waits for a yes)
+function A.netHold() local np = NET.panel; return np ~= nil and (np.role == "pal" or np.state == "wait") end
+function A.netSay(ev, f) local np = NET.panel; if np and np.role == "me" and np.state == "on" then A.co(np.peer, ev, f) end end
+function A.netEnd() NET.panel = nil; NETRNG.s = nil; NET.mv = {}; NET.pend = {} end
+-- the friend dropped out of a shared panel: the host goes on with the otter bot, the guest's panel closes
+function A.netAlone(why)
+    local np = NET.panel; if not np then return end
+    A.netEnd()
+    local p = V.panel
+    if np.role == "me" then
+        A.co(np.peer, "quit")
+        if not p then return end
+        V.mode = "bot"
+        for pid, s in pairs(p.ptrs) do if s.who == "pal" then p.ptrs[pid] = nil end end
+        A.say(why or "친구가 빠져서 수달 동료가 이어서 해요")
+    elseif p then
+        V.panel = nil; A.say(why or "함께 하던 미니게임이 끝났어요")
+    end
+end
+-- my own touches in a shared panel also go to the friend (a finger's moves at most ~30 times a second)
+function A.netInput(kind, x, y, id)
+    local np = NET.panel; if not np or np.state ~= "on" then return end
+    local key = tostring(id); local t = V.real or 0
+    if kind == "move" then
+        if NET.mv[key] and t - NET.mv[key] < .033 then NET.pend[key] = { x, y }; return end
+    elseif NET.pend[key] then
+        local q = NET.pend[key]; A.co(np.peer, "in", { k = "move", x = q[1], y = q[2], p = key })
+    end
+    NET.pend[key] = nil; NET.mv[key] = kind ~= "up" and t or nil
+    A.co(np.peer, "in", { k = kind, x = x, y = y, p = key })
+end
+-- every frame: a held finger's last move goes out, and a host whose friend never answered plays with the otter
+function A.netFlush()
+    local np = NET.panel; if not np then return end
+    local t = V.real or 0
+    if np.state == "wait" then
+        if t - np.at > 2.5 then A.netAlone("친구가 바빠서 수달 동료와 함께 해요") end
+        return
+    end
+    for key, q in pairs(NET.pend) do
+        if t - (NET.mv[key] or 0) >= .033 then NET.pend[key] = nil; NET.mv[key] = t; A.co(np.peer, "in", { k = "move", x = q[1], y = q[2], p = key }) end
+    end
+end
+-- with a friend in the camp the mode is two-player by itself; alone again, it goes back to what it was
+function A.netMode()
+    if V.panel then return end
+    if A.online() then
+        if not V.netAuto then V.netAuto = true; V.prevMode = V.mode; A.say("친구가 들어왔어요 · 2인 모드로 함께 해요") end
+        V.mode = "two"
+    elseif V.netAuto then V.netAuto = nil; V.mode = V.prevMode or "solo"; A.say("친구가 나갔어요 · 원래 모드로 돌아가요") end
+end
+function A.netInvite(m)
+    local okSteps = type(m.steps) == "table" and #m.steps > 0
+    if okSteps then for _, id in ipairs(m.steps) do if not STEPS[id] then okSteps = false end end end
+    if not okSteps or not S or not C or V.panel or V.place or V.lock or V.demo then A.co(m.from, "busy"); return end
+    A.closeSheet(); cat.path = nil; cat.after = nil; V.mode = "two"
+    P.start(m.steps, function() end, nil, nil, { from = m.from, seed = tonumber(m.seed) or 1 })
+    A.co(m.from, "ok")
+    A.say("친구가 협동 미니게임에 불렀어요 · 오른쪽을 맡아요")
+end
+function A.netEvent(m)
+    local ev = m.ev
+    if ev == "invite" then A.netInvite(m); return end
+    local np = NET.panel
+    if not np or m.from ~= np.peer then return end
+    local p = V.panel
+    if ev == "ok" then
+        if np.role == "me" and np.state == "wait" then np.state = "on"; if p then p.pt = now end end
+        return
+    end
+    if ev == "busy" or ev == "leave" then A.netAlone(ev == "busy" and "친구가 바빠서 수달 동료와 함께 해요" or nil); return end
+    if not p then return end
+    if ev == "in" then
+        if p.phase == "play" then P.pointer(m.k, tonumber(m.x) or 0, tonumber(m.y) or 0, "r" .. tostring(m.p), np.role == "me" and "pal" or "me", true) end
+    elseif np.role ~= "pal" then return
+    elseif ev == "play" then if p.phase == "intro" then p.phase = "play"; p.pt = now end
+    elseif ev == "end" then
+        if p.phase ~= "result" then p.phase = "play"; NET.force = true; P.endStep(p); NET.force = nil end
+        p.score = tonumber(m.score) or p.score; p.scores[#p.scores] = p.score
+    elseif ev == "next" then p.i = floor(tonumber(m.i) or p.i); P.next()
+    elseif ev == "done" then A.netEnd(); V.panel = nil; A.say("함께 한 미니게임 · " .. floor((tonumber(m.score) or 0) + .5) .. "점 · 결과는 같이 쓰는 캠핑장에 들어가요")
+    elseif ev == "quit" then A.netEnd(); V.panel = nil; A.say("친구가 미니게임을 그만뒀어요")
+    end
+end
+
+function P.start(steps, done, reward, quit, guest)
+    A.netEnd()
     V.panel = { steps = steps, i = 1, scores = {}, hits = 0, done = done, reward = reward, quit = quit, t = 0, shake = 0, freeze = 0, red = -9, px = W / 2, py = H / 2 }
+    if guest then
+        NET.panel = { role = "pal", peer = guest.from, state = "on", seed = guest.seed }
+    elseif V.mode == "two" and A.online() and not V.demo then
+        local peer = next(peers)
+        NET.panel = { role = "me", peer = peer, state = "wait", at = V.real or 0, seed = math.random(1, 2147483000) }
+        A.co(peer, "invite", { seed = NET.panel.seed, steps = steps })
+    end
     P.next()
 end
 function P.next()
-    local p = V.panel; local d = P.vary(P.tune(STEPS[p.steps[p.i]]))
+    local p = V.panel
+    -- a shared panel: both screens start every step from the same seed
+    if NET.panel then NETRNG.s = (floor(tonumber(NET.panel.seed) or 1) + p.i * 7919) % 2147483646 + 1 end
+    local d = P.vary(P.tune(STEPS[p.steps[p.i]]))
     p.d = d; p.t = 0; p.red = -9; p.marks = {}; p.combo = 0; p.phase = "intro"; p.pt = now; p.k = {}; p.ptrs = {}; p.fx = {}; p.pops = {}; p.stab = nil; p.shows = {}
     KIND[d.kind].start(p, p.k, d)
 end
 function P.endStep(p)
     if p.phase ~= "play" then return end
+    -- in a shared panel the guest's step ends when the host's does (the host's mark is the one that counts)
+    if A.isGuest() and not NET.force then return end
     local own = {}
     for _, a in ipairs(p.marks) do if V.mode ~= "bot" or a.who ~= "pal" then own[#own + 1] = a.q end end
     if #own == 0 then own = { 50 } end
     p.score = avg(own); p.scores[#p.scores + 1] = p.score; p.phase = "result"; p.pt = now
     A.tone(p.score >= 65 and 784 or 300, .25, "triangle")
+    A.netSay("end", { score = p.score })
 end
 function P.advance()
     local p = V.panel; p.i = p.i + 1
-    if p.i > #p.steps then V.panel = nil; p.done(avg(p.scores), p.hits) else P.next() end
+    if p.i > #p.steps then
+        local score = avg(p.scores)
+        A.netSay("done", { score = score }); A.netEnd()
+        V.panel = nil; p.done(score, p.hits)
+    else P.next(); A.netSay("next", { i = p.i }) end
 end
 function P.close()
     local p = V.panel; V.panel = nil
+    local np = NET.panel
+    if np then A.co(np.peer, np.role == "me" and "quit" or "leave"); A.netEnd() end
     if p and p.quit then p.quit() end
     A.say((p and p.quit) and "그만뒀어요 · 쓴 기회와 재료는 돌아오지 않아요" or "그만뒀어요")
 end
 function P.pop(p, x, y, txt, c, big) p.pops[#p.pops + 1] = { t = p.t, x = clamp(x, 150, W - 150), y = clamp(y, 150, H - 90), txt = txt, c = c or "#ffffff", big = big } end
 function P.burst(p, x, y, c, n, sp)
+    NETRNG.vis = NETRNG.vis + 1
     for _ = 1, n do
         local a, v = rnd(0, 6.28), rnd(120, sp or 420)
         p.fx[#p.fx + 1] = { x = x, y = y, vx = cos(a) * v, vy = sin(a) * v - 160, t = p.t, c = c, r = rnd(4, 9) }
     end
+    NETRNG.vis = NETRNG.vis - 1
 end
 function P.mark(p, q, x, y, who, label)
     q = clamp(q, 0, 100); p.marks[#p.marks + 1] = { q = q, who = who or "me" }
     local word, color = GR(q)
     p.combo = q >= 65 and p.combo + 1 or 0
-    P.pop(p, x, y, (who == "pal" and "동료 · " or "") .. (label or word) .. ((p.combo >= 3 and q >= 65) and ("  x" .. p.combo) or ""), color, q >= 90)
+    local other = NET.panel and (who or "me") ~= A.myRole() and who ~= "team" or (not NET.panel and who == "pal")
+    P.pop(p, x, y, (other and (NET.panel and "친구 · " or "동료 · ") or "") .. (label or word) .. ((p.combo >= 3 and q >= 65) and ("  x" .. p.combo) or ""), color, q >= 90)
     -- the step's own sound, softer and lower for a weaker mark; the plain tone only when the step or the Scene has none
     if q >= 90 then P.burst(p, x, y, "#ffe37a", 8); if not p.d.smooth then p.freeze = .06 end; p.shake = 10; if not A.hitSound(p, 1) then A.tone(660 + min(p.combo, 7) * 60, .1) end
     elseif q >= 65 then P.burst(p, x, y, "#ffffff", 4); p.shake = 5; if not A.hitSound(p, .8) then A.tone(520, .08) end
@@ -479,7 +619,9 @@ function P.mark(p, q, x, y, who, label)
     else p.shake = 14; p.red = p.t; A.tone(140, .2, "sawtooth", .08) end
 end
 local function chips(p, x, y, n, vx, vy1, vy2, r1, r2)
+    NETRNG.vis = NETRNG.vis + 1
     for _ = 1, n do p.fx[#p.fx + 1] = { x = x, y = y, vx = rnd(-vx, vx), vy = rnd(vy1, vy2), t = p.t, chip = true, r = rnd(r1, r2) } end
+    NETRNG.vis = NETRNG.vis - 1
 end
 
 KIND.taps = {}
@@ -2150,14 +2292,16 @@ function KIND.whirl.draw(p, k, d)
     G.text("노란 점을 따라 둥글게 저어요", W / 2, H * .9, 22, "#ffffff", "center")
 end
 
-function P.pointer(kind, x, y, id)
+-- who/remote: a touch of the friend in a shared panel (it plays the friend's role and never moves the panel on)
+function P.pointer(kind, x, y, id, who, remote)
     local p = V.panel; local d = p.d; local K = KIND[d.kind]
-    if p.phase == "intro" then if kind == "down" and now - p.pt > .25 then p.phase = "play"; p.pt = now end; return end
-    if p.phase == "result" then if kind == "down" and now - p.pt > .35 then P.advance() end; return end
+    if p.phase == "intro" then if kind == "down" and now - p.pt > .25 and not remote and not A.netHold() then p.phase = "play"; p.pt = now; A.netSay("play") end; return end
+    if p.phase == "result" then if kind == "down" and now - p.pt > .35 and not remote and not A.netHold() then P.advance() end; return end
     if kind == "down" and now - p.pt < .25 then return end -- a tap meant for the start screen is not a play input
+    if not remote then A.netInput(kind, x, y, id) end
     local s = p.ptrs[id]
     if kind == "down" then
-        s = { who = (V.mode == "two" and x > W / 2) and "pal" or "me", x0 = x, y0 = y, x = x, y = y, lx = x, ly = y, t0 = p.t, path = { { x, y } } }
+        s = { who = who or (NET.panel and NET.panel.role) or ((V.mode == "two" and x > W / 2) and "pal" or "me"), x0 = x, y0 = y, x = x, y = y, lx = x, ly = y, t0 = p.t, path = { { x, y } } }
         p.ptrs[id] = s
         if s.who == "me" then p.px = x; p.py = y end
         if K.down then K.down(p, p.k, d, s, x, y) end
@@ -2177,9 +2321,9 @@ function P.pointer(kind, x, y, id)
     end
 end
 function P.tick(dt)
-    local p = V.panel; p.shake = p.shake * (.002 ^ dt)
-    if p.phase == "intro" then if now - p.pt > 1.5 then p.phase = "play"; p.pt = now end; return end
-    if p.phase == "result" then if now - p.pt > 1.5 then P.advance() end; return end
+    local p = V.panel; p.shake = p.shake * (.002 ^ dt); NETRNG.vis = 0
+    if p.phase == "intro" then if now - p.pt > 1.5 and not A.netHold() then p.phase = "play"; p.pt = now; A.netSay("play") end; return end
+    if p.phase == "result" then if now - p.pt > 1.5 and not A.netHold() then P.advance() end; return end
     if p.freeze > 0 then p.freeze = p.freeze - dt; return end
     p.t = p.t + dt
     local K = KIND[p.d.kind]; if K.tick then K.tick(p, p.k, p.d, dt) end
@@ -2239,7 +2383,7 @@ function P.draw()
     end
     if duo then
         local r = K.roles(p, p.k, d)
-        for i, a in ipairs({ { "cat", "나", r[1], 150, "#fff3d6" }, { "otter", V.mode == "bot" and "수달 동료" or "옆 사람", r[2], W - 150, "#cfeeff" } }) do
+        for i, a in ipairs({ { "cat", A.isGuest() and "친구" or "나", r[1], 150, "#fff3d6" }, { "otter", A.isGuest() and "나" or (NET.panel and "친구" or (V.mode == "bot" and "수달 동료" or "옆 사람")), r[2], W - 150, "#cfeeff" } }) do
             G.pill(a[4] - 134, H - 64, 268, 52, "#22382ce6"); G.spr(a[1], a[4] - 104, H - 40, 50); G.text(a[2] .. " · " .. a[3], a[4] - 72, H - 37, 19, a[5], "left", 200)
         end
     end
@@ -2247,7 +2391,9 @@ function P.draw()
         G.rect(0, 110, W, H - 110, "#0008"); G.outlined(d.title, W / 2, H * .4, 64, "#fff3d6"); G.outlined(d.hint, W / 2, H * .52, 28, "#ffffff")
         if duo then
             local r = K.roles(p, p.k, d)
-            G.outlined("나: " .. r[1] .. "   ·   동료: " .. r[2] .. ((d.kind == "toss" or d.kind == "fire") and "   (중간에 역할 교대)" or ""), W / 2, H * .62, 26, "#ffd84a")
+            G.outlined((A.isGuest() and "친구: " or "나: ") .. r[1] .. "   ·   " .. (A.isGuest() and "나: " or (NET.panel and "친구: " or "동료: ")) .. r[2] .. ((d.kind == "toss" or d.kind == "fire") and "   (중간에 역할 교대)" or ""), W / 2, H * .62, 26, "#ffd84a")
+            if NET.panel and NET.panel.state == "wait" then G.outlined("친구를 부르는 중…", W / 2, H * .7, 22, "#ffffff") end
+            if A.isGuest() then G.outlined("친구가 시작하면 함께 시작해요", W / 2, H * .7, 22, "#ffffff") end
         end
         G.outlined("화면을 누르면 시작", W / 2, H * .76, 22, "#ffffffcc")
         local lv = CH.level > 0 and CH.level or S.star
@@ -2264,7 +2410,7 @@ function P.draw()
             if duo then
                 local function f(w) local m = mine(w); return #m > 0 and tostring(floor(avg(m) + .5)) or "–" end
                 local team = mine("team")
-                G.text("나 " .. f("me") .. "  ·  동료 " .. f("pal") .. (#team > 0 and ("  ·  호흡 " .. f("team")) or ""), W / 2, H / 2 + 80, 22, "#8a6540", "center")
+                G.text((A.isGuest() and "친구 " or "나 ") .. f("me") .. "  ·  " .. (A.isGuest() and "나 " or (NET.panel and "친구 " or "동료 ")) .. f("pal") .. (#team > 0 and ("  ·  호흡 " .. f("team")) or ""), W / 2, H / 2 + 80, 22, "#8a6540", "center")
             else G.text(p.i < #p.steps and ("다음: " .. STEPS[p.steps[p.i + 1]].title) or "완성!", W / 2, H / 2 + 80, 22, "#8a6540", "center") end
             if Rw then
                 G.pill(W / 2 - 250, H / 2 + 108, 500, 62, "#f6e2b3"); G.icon(Rw.icon, W / 2 - 200, H / 2 + 139, 52)
@@ -2480,6 +2626,7 @@ function A.toggleOpen()
 end
 function A.cycleMode()
     if V.panel then A.say("미니게임이 끝난 뒤에 바꿀 수 있어요"); return end
+    if A.online() then A.say("친구와 함께 있어 2인 모드예요 · 협동 미니게임은 친구와 같이 해요"); return end
     V.mode = V.mode == "solo" and "bot" or (V.mode == "bot" and "two" or "solo")
     A.say(V.mode == "solo" and "1인 모드 · 혼자 하는 미니게임이에요" or (V.mode == "bot" and "협동 모드 · 수달 동료가 오른쪽 역할을 맡아요" or "협동 모드 · 왼쪽은 나, 오른쪽은 옆 사람이 눌러요"))
 end
@@ -2542,6 +2689,14 @@ function A.drawMap()
         actors[#actors + 1] = { y = pal.y, fn = function()
             G.spr("otter", pal.x * W, pal.y * H + (cat.path and sin(now * 16 + 1) * 3 or 0), 96, pal.face < 0)
             G.pill(pal.x * W - 30, pal.y * H - 74, 60, 24, "#2f6d8fe6"); G.text("동료", pal.x * W, pal.y * H - 61, 16, "#ffffff", "center")
+        end }
+    end
+    for _, o in pairs(peers) do
+        actors[#actors + 1] = { y = o.y, fn = function()
+            local hop = o.walking and abs(sin(now * pi * 5)) or 0; local gx, gy = o.x * W, o.y * H
+            G.ell(gx, gy + 44, 34 * (1 - hop * .3), 9 * (1 - hop * .3), "#0000002e")
+            G.spr(o.carry and "cat_carry" or ((o.walking and floor(now * 5) % 2 == 1) and "cat_walk" or "cat"), gx, gy - hop * 10, 104, (o.face or 1) < 0, nil, nil, "#ffd2a8")
+            G.pill(gx - 30, gy - 80, 60, 24, "#b0562ee6"); G.text("친구", gx, gy - 67, 16, "#ffffff", "center")
         end }
     end
     for i, t in ipairs(S.tables) do
@@ -2791,7 +2946,7 @@ function A.cheatLocal(text) A.say("치트 · " .. text); A.cheatRefresh() end
 function A.cheat(op, fields) local c = fields or {}; c.op = op; A.send("Cheat", c, A.cheatSay) end
 -- the camp was replaced (start over / load): drop the cat's errand, an open panel and a table being placed
 function A.cheatClean()
-    V.panel = nil; V.place = nil; V.lock = false; V.settleShown = nil; V.gv = {}
+    A.netEnd(); V.panel = nil; V.place = nil; V.lock = false; V.settleShown = nil; V.gv = {}
     cat.path = nil; cat.after = nil; cat.carry = false; cat.x = C.home.x; cat.y = C.home.y
 end
 function A.cheatBusy() return V.panel ~= nil or V.place ~= nil or cat.path ~= nil or V.lock == true end
@@ -2962,12 +3117,63 @@ function this.OnKey(action, edge)
     if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] KEY_ERROR " .. tostring(why)) end
 end
 
+-- ---- shared camp (2026-11-18): every player of the session plays the same camp on the server. The server sends each
+-- player's walking target; other players' cats walk there here. This client reports its own target when it changes
+-- and at least every 2 seconds (the server drops a player it has not heard from for 10 seconds). ----
+function A.netPeers(list, me)
+    if type(list) ~= "table" then return end
+    if me then V.me = me end
+    local seen = {}
+    for _, q in ipairs(list) do
+        if q.id ~= V.me then
+            seen[q.id] = true
+            local o = peers[q.id]
+            if not o then o = { x = q.x or .44, y = q.y or .31, face = q.face or 1 }; peers[q.id] = o end
+            o.tx = q.x or o.x; o.ty = q.y or o.y; o.carry = q.carry == true
+        end
+    end
+    for id in pairs(peers) do if not seen[id] then peers[id] = nil end end
+    if NET.panel and not peers[NET.panel.peer] then A.netAlone() end
+end
+
+-- messages of a shared mini-game panel from the friend (relayed by FMServer.Co; see A.netEvent)
+__CLIENT_CALL__(this, sg.Type.string)
+function this.Co(payload)
+    local ok, m = pcall(json.decode, payload)
+    if not ok or type(m) ~= "table" then return end
+    local ok2, why = pcall(A.netEvent, m)
+    if not ok2 then this.scriptObject:Log("[FM] CO_ERROR " .. tostring(why)) end
+end
+function A.report(dt)
+    if not this.Server then return end
+    V.real = (V.real or 0) + dt
+    A.netMode(); A.netFlush()
+    local tx, ty = cat.x, cat.y
+    if cat.path then tx, ty = cat.path.x, cat.path.y end
+    local last = V.sent
+    if last and last.x == tx and last.y == ty and last.carry == cat.carry and V.real - last.at < 2 then return end
+    V.sent = { x = tx, y = ty, carry = cat.carry, at = V.real }
+    this.scriptObject:CallServer(this.Server, "Move", json.encode({ x = tx, y = ty, face = cat.face, carry = cat.carry }))
+end
+
+__CLIENT_CALL__(this, sg.Type.string)
+function this.Peers(payload)
+    local ok, m = pcall(json.decode, payload)
+    if ok and type(m) == "table" then A.netPeers(m.pl) end
+end
+
 __CLIENT_CALL__(this, sg.Type.string, sg.Type.string)
 function this.Snapshot(payload, resultPayload)
     local ok, m = pcall(json.decode, payload)
     if not ok or type(m) ~= "table" then return end
     if m.cfg then C = ints(m.cfg) end
     if m.s then S = ints(m.s) end
+    if m.pl then A.netPeers(m.pl, m.me) end
+    -- someone replaced the camp (start over / load): drop this player's errand and open panel too
+    if m.epoch then
+        if V.epoch and V.epoch ~= m.epoch and C then A.cheatClean() end
+        V.epoch = m.epoch
+    end
     local ok2, r = pcall(json.decode, resultPayload or "{}")
     if not ok2 or type(r) ~= "table" then return end
     local pnd = r.id and V.pending[r.id] or nil
@@ -3237,10 +3443,14 @@ function A.frame(dt)
             if f then f() end
         end
         if A.coop() and hypot(pal.x - cat.x, pal.y - cat.y) > .075 then A.step(pal, cat.x - .055 * cat.face, cat.y + .02, stepDt, .9 * run) end
+        for _, o in pairs(peers) do o.walking = o.tx ~= nil and not A.step(o, o.tx, o.ty, stepDt, .95) end
         A.tickLocal(stepDt)
         if V.panel then P.tick(stepDt) end
     end
+    A.report(dt)
+    NETRNG.vis = 1
     if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawGuide() end
+    NETRNG.vis = 0
     if CH.dbg and C.cheats then A.drawDebug() end
     if V.sheet and (not V.panel or V.sheet.cheat) then A.drawSheet() end
     local toast = V.toast

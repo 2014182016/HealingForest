@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건설·경영 컨셉 스케치</title>
+<style>
+  :root { --bg:#f4efe2; --ink:#3b2f22; --card:#fffaf0; --line:#d9cdb3; --sub:#7a6a55; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:1200px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:36px 0 6px; }
+  p { margin:0 0 12px; color:var(--sub); font-size:14px; line-height:1.6; }
+  .frame { border:3px solid #6b4a2a; border-radius:14px; overflow:hidden; background:#000; }
+  .frame svg { display:block; width:100%; height:auto; }
+  .cat { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 8px 10px; text-align:center; }
+  .card svg { width:96px; height:96px; }
+  .card b { display:block; font-size:14px; }
+  .card span { display:block; font-size:12px; color:var(--sub); line-height:1.45; }
+  .tag { display:inline-block; font-size:11px; background:#e8dcc0; border-radius:8px; padding:1px 7px; margin-top:3px; color:#5c4a33; }
+  .zone { font-size:13px; font-weight:bold; margin:18px 0 8px; color:#5c4a33; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <!-- ===== 채집 건물 ===== -->
+  <symbol id="garden" viewBox="0 0 100 100">
+    <rect x="10" y="28" width="80" height="58" rx="6" fill="#7a5230"/>
+    <g stroke="#5f3f22" stroke-width="2"><line x1="10" y1="48" x2="90" y2="48"/><line x1="10" y1="67" x2="90" y2="67"/></g>
+    <g id="crt"><path d="M22 40 l5 9 l5 -9z" fill="#f08a2c"/><path d="M27 40 q-6 -9 -2 -12 q2 6 2 12 q0 -6 3 -12 q4 4 -3 12" fill="#4fa53c"/></g>
+    <use href="#crt" x="22"/><use href="#crt" x="44"/><use href="#crt" y="19"/><use href="#crt" x="22" y="19"/><use href="#crt" x="44" y="19"/><use href="#crt" x="11" y="38"/><use href="#crt" x="33" y="38"/>
+    <g fill="#b98448" stroke="#7a4e25" stroke-width="1.5"><rect x="6" y="22" width="6" height="68" rx="2"/><rect x="88" y="22" width="6" height="68" rx="2"/><rect x="6" y="82" width="88" height="6" rx="2"/><rect x="6" y="24" width="88" height="5" rx="2"/></g>
+  </symbol>
+  <symbol id="herbbed" viewBox="0 0 100 100">
+    <rect x="10" y="34" width="80" height="50" rx="8" fill="#8a5a2e" stroke="#6b4320" stroke-width="3"/>
+    <rect x="16" y="40" width="68" height="38" rx="5" fill="#6a4526"/>
+    <g fill="#58b04a"><circle cx="30" cy="52" r="10"/><circle cx="50" cy="48" r="11"/><circle cx="70" cy="53" r="10"/><circle cx="40" cy="66" r="10"/><circle cx="62" cy="67" r="10"/></g>
+    <g fill="#9be07f"><circle cx="27" cy="49" r="3"/><circle cx="52" cy="44" r="3"/><circle cx="72" cy="50" r="3"/><circle cx="42" cy="63" r="3"/><circle cx="64" cy="64" r="3"/></g>
+    <g fill="#f4e36b"><circle cx="34" cy="55" r="2"/><circle cx="58" cy="52" r="2"/><circle cx="66" cy="70" r="2"/></g>
+  </symbol>
+  <symbol id="mushlog" viewBox="0 0 100 100">
+    <rect x="8" y="46" width="84" height="32" rx="16" fill="#8a5a2e" stroke="#633f1e" stroke-width="2.5"/>
+    <ellipse cx="82" cy="62" rx="9" ry="14" fill="#b98448" stroke="#633f1e" stroke-width="2"/><ellipse cx="82" cy="62" rx="4" ry="8" fill="#5a391c"/>
+    <path d="M14 50 q14 -8 30 -2 q10 6 24 0 q-6 10 -24 8 q-18 -2 -30 -6z" fill="#6fb24a"/>
+    <g id="ms"><rect x="27" y="36" width="5" height="12" rx="2" fill="#f3ead6"/><ellipse cx="29.5" cy="36" rx="9" ry="6" fill="#c9793a"/><circle cx="26" cy="34" r="1.6" fill="#f3d9b0"/></g>
+    <use href="#ms" x="18" y="-6"/><use href="#ms" x="36" y="2"/><use href="#ms" x="-10" y="32" />
+  </symbol>
+  <symbol id="woodshed" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="16" y="40" width="6" height="46"/><rect x="78" y="40" width="6" height="46"/></g>
+    <g fill="#c79a5e" stroke="#7a4e25" stroke-width="1.5">
+      <circle cx="32" cy="78" r="8"/><circle cx="48" cy="78" r="8"/><circle cx="64" cy="78" r="8"/><circle cx="40" cy="64" r="8"/><circle cx="56" cy="64" r="8"/><circle cx="48" cy="50" r="8"/></g>
+    <g fill="#9a6d38"><circle cx="32" cy="78" r="3"/><circle cx="48" cy="78" r="3"/><circle cx="64" cy="78" r="3"/><circle cx="40" cy="64" r="3"/><circle cx="56" cy="64" r="3"/><circle cx="48" cy="50" r="3"/></g>
+    <path d="M6 44 L50 16 L94 44 L88 50 L50 26 L12 50z" fill="#4f8a3c" stroke="#35652a" stroke-width="2"/>
+    <path d="M74 82 l12 -22" stroke="#7a4e25" stroke-width="4" stroke-linecap="round"/><path d="M82 56 l10 4 l-4 8 l-9 -5z" fill="#9aa3ad"/>
+  </symbol>
+  <symbol id="quarry" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="80" rx="42" ry="10" fill="#00000022"/>
+    <path d="M12 78 L20 50 L40 44 L52 60 L48 80z" fill="#9aa3ad" stroke="#6c757f" stroke-width="2"/>
+    <path d="M44 80 L50 40 L72 30 L88 52 L84 80z" fill="#b3bbc4" stroke="#6c757f" stroke-width="2"/>
+    <path d="M30 82 L36 66 L56 64 L62 82z" fill="#c8cfd6" stroke="#6c757f" stroke-width="2"/>
+    <path d="M56 42 l10 8 M24 58 l8 4" stroke="#7d8690" stroke-width="2"/>
+    <path d="M14 34 l26 30" stroke="#7a4e25" stroke-width="4" stroke-linecap="round"/><path d="M6 36 q8 -12 22 -8 l-4 5 q-8 -2 -14 6z" fill="#7d8690"/>
+  </symbol>
+  <symbol id="clambed" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="62" rx="42" ry="26" fill="#e9d29a" stroke="#cdb277" stroke-width="2"/>
+    <ellipse cx="50" cy="60" rx="30" ry="16" fill="#dcc283"/>
+    <g id="cl"><path d="M28 60 a8 8 0 0 1 16 0z" fill="#fff4e2" stroke="#c9a98a" stroke-width="1.5"/><path d="M32 60 l2 -6 M36 60 v-7 M40 60 l-2 -6" stroke="#c9a98a" stroke-width="1"/></g>
+    <use href="#cl" x="20" y="6"/><use href="#cl" x="10" y="-10"/><use href="#cl" x="-6" y="12"/>
+    <g stroke="#8a5a2e" stroke-width="3" stroke-linecap="round"><line x1="14" y1="48" x2="14" y2="30"/><line x1="86" y1="50" x2="86" y2="32"/></g>
+    <path d="M14 32 l12 3 l-12 4z" fill="#e2574c"/><path d="M86 34 l-12 3 l12 4z" fill="#e2574c"/>
+    <path d="M64 70 h20 l-3 14 h-14z" fill="#c79a5e" stroke="#7a4e25" stroke-width="1.5"/><path d="M66 70 q8 -12 16 0" fill="none" stroke="#7a4e25" stroke-width="2"/>
+  </symbol>
+  <symbol id="pier" viewBox="0 0 100 100">
+    <rect x="0" y="52" width="100" height="44" fill="#4cc0e6" opacity=".55"/>
+    <g fill="#7a4e25"><rect x="14" y="40" width="6" height="50"/><rect x="46" y="40" width="6" height="50"/><rect x="80" y="40" width="6" height="50"/></g>
+    <rect x="6" y="36" width="88" height="22" rx="3" fill="#c79a5e" stroke="#7a4e25" stroke-width="2"/>
+    <g stroke="#9a6d38" stroke-width="1.5"><line x1="24" y1="36" x2="24" y2="58"/><line x1="42" y1="36" x2="42" y2="58"/><line x1="60" y1="36" x2="60" y2="58"/><line x1="78" y1="36" x2="78" y2="58"/></g>
+    <path d="M70 34 v-22" stroke="#7a4e25" stroke-width="3"/><path d="M70 12 q14 8 16 30" fill="none" stroke="#e8e2d0" stroke-width="1.5"/>
+    <path d="M22 76 q8 -6 16 0 q-8 6 -16 0z M38 76 l6 -4 v8z" fill="#f2a04a"/>
+    <path d="M58 84 q8 -6 16 0 q-8 6 -16 0z M74 84 l6 -4 v8z" fill="#7fd0e8"/>
+  </symbol>
+  <!-- ===== 시설 ===== -->
+  <symbol id="well" viewBox="0 0 100 100">
+    <rect x="26" y="52" width="48" height="32" fill="#aab2bb" stroke="#6c757f" stroke-width="2"/>
+    <ellipse cx="50" cy="84" rx="24" ry="7" fill="#9aa3ad" stroke="#6c757f" stroke-width="2"/>
+    <ellipse cx="50" cy="52" rx="24" ry="8" fill="#c8cfd6" stroke="#6c757f" stroke-width="2"/><ellipse cx="50" cy="52" rx="16" ry="5" fill="#3a8fc0"/>
+    <g fill="#8a5a2e"><rect x="24" y="22" width="5" height="32"/><rect x="71" y="22" width="5" height="32"/></g>
+    <path d="M16 26 L50 8 L84 26 L80 31 L50 16 L20 31z" fill="#a8703a" stroke="#7a4e25" stroke-width="2"/>
+    <line x1="50" y1="18" x2="50" y2="38" stroke="#5a391c" stroke-width="1.5"/><path d="M44 38 h12 l-2 10 h-8z" fill="#c79a5e" stroke="#7a4e25" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="smithy" viewBox="0 0 100 100">
+    <rect x="16" y="42" width="60" height="44" fill="#a8703a" stroke="#7a4e25" stroke-width="2"/>
+    <rect x="26" y="56" width="26" height="30" fill="#3a2a1c"/><rect x="30" y="68" width="18" height="18" fill="#ff9a3c"/><path d="M34 86 q5 -16 10 0z" fill="#ffe27a"/>
+    <path d="M8 46 L46 16 L84 46 L78 52 L46 26 L14 52z" fill="#5b6470" stroke="#3d444d" stroke-width="2"/>
+    <rect x="62" y="12" width="9" height="20" fill="#7d8690"/>
+    <path d="M64 74 h28 v6 h-8 v6 h-12 v-6 h-8z" fill="#4a5058"/><rect x="72" y="86" width="12" height="6" fill="#7a4e25"/>
+  </symbol>
+  <symbol id="campfire" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="70" rx="26" ry="14" fill="#9aa3ad" stroke="#6c757f" stroke-width="2"/><ellipse cx="50" cy="70" rx="17" ry="8" fill="#4a3320"/>
+    <path d="M50 38 q14 16 6 30 q-6 6 -12 0 q-8 -12 6 -30z" fill="#ff8a2a"/><path d="M50 50 q7 9 3 17 q-3 3 -6 0 q-4 -7 3 -17z" fill="#ffe27a"/>
+    <rect x="2" y="60" width="18" height="26" rx="8" fill="#b98448" stroke="#7a4e25" stroke-width="2"/><rect x="80" y="60" width="18" height="26" rx="8" fill="#b98448" stroke="#7a4e25" stroke-width="2"/>
+    <g stroke="#7a4e25" stroke-width="2.5"><line x1="14" y1="58" x2="14" y2="18"/><line x1="86" y1="58" x2="86" y2="18"/></g>
+    <path d="M14 20 q36 16 72 0" fill="none" stroke="#5a391c" stroke-width="1.2"/>
+    <g fill="#ffe27a" stroke="#e0b030" stroke-width="1"><circle cx="30" cy="29" r="3.5"/><circle cx="50" cy="32" r="3.5"/><circle cx="70" cy="29" r="3.5"/></g>
+  </symbol>
+  <symbol id="bench" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="14" y="30" width="5" height="56"/><rect x="81" y="30" width="5" height="56"/></g>
+    <path d="M6 34 L50 14 L94 34 L90 40 L50 23 L10 40z" fill="#e2a24a" stroke="#a86a24" stroke-width="2"/>
+    <rect x="18" y="62" width="64" height="9" rx="3" fill="#c79a5e" stroke="#7a4e25" stroke-width="2"/>
+    <rect x="18" y="48" width="64" height="7" rx="3" fill="#c79a5e" stroke="#7a4e25" stroke-width="2"/>
+    <g fill="#7a4e25"><rect x="24" y="71" width="5" height="15"/><rect x="71" y="71" width="5" height="15"/></g>
+  </symbol>
+  <symbol id="sign" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="26" y="20" width="6" height="68"/><rect x="68" y="20" width="6" height="68"/></g>
+    <rect x="14" y="18" width="72" height="48" rx="5" fill="#f3e3bd" stroke="#7a4e25" stroke-width="3"/>
+    <circle cx="32" cy="36" r="8" fill="#f08a2c"/><circle cx="52" cy="36" r="8" fill="#e9d29a"/><circle cx="72" cy="36" r="8" fill="#c9793a"/>
+    <g stroke="#b79d6c" stroke-width="3" stroke-linecap="round"><line x1="24" y1="52" x2="42" y2="52"/><line x1="48" y1="52" x2="76" y2="52"/><line x1="24" y1="59" x2="60" y2="59"/></g>
+    <path d="M44 8 l6 -6 l6 6 l-6 6z" fill="#ffd94a" stroke="#c99a1c" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="oven" viewBox="0 0 100 100">
+    <rect x="62" y="10" width="12" height="34" fill="#8d959e" stroke="#6c757f" stroke-width="2"/>
+    <path d="M12 86 v-28 a38 34 0 0 1 76 0 v28z" fill="#b3bbc4" stroke="#6c757f" stroke-width="2.5"/>
+    <path d="M32 86 v-20 a18 16 0 0 1 36 0 v20z" fill="#3a2a1c"/><path d="M38 86 q12 -22 24 0z" fill="#ff8a2a"/><path d="M44 86 q6 -12 12 0z" fill="#ffe27a"/>
+    <g stroke="#7d8690" stroke-width="2"><path d="M20 56 h12 M68 52 h12 M26 42 h10 M62 38 h10"/></g>
+    <rect x="6" y="84" width="88" height="8" rx="2" fill="#8d959e"/>
+  </symbol>
+  <symbol id="stage" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="12" y="20" width="5" height="50"/><rect x="83" y="20" width="5" height="50"/></g>
+    <path d="M12 22 q38 22 76 0 v10 q-38 20 -76 0z" fill="#e2574c" stroke="#a83a32" stroke-width="1.5"/>
+    <path d="M6 66 h88 l-6 22 h-76z" fill="#c79a5e" stroke="#7a4e25" stroke-width="2.5"/>
+    <g stroke="#9a6d38" stroke-width="1.5"><line x1="30" y1="66" x2="28" y2="88"/><line x1="50" y1="66" x2="50" y2="88"/><line x1="70" y1="66" x2="72" y2="88"/></g>
+    <path d="M44 62 q-4 -12 6 -14 q10 2 6 14z" fill="#a8703a"/><rect x="48" y="38" width="3" height="12" fill="#5a391c"/><circle cx="50" cy="56" r="3" fill="#3a2a1c"/>
+    <path d="M62 44 v-8 l10 -3 v8" fill="none" stroke="#3b2f22" stroke-width="2"/><circle cx="60" cy="45" r="3" fill="#3b2f22"/><circle cx="70" cy="42" r="3" fill="#3b2f22"/>
+  </symbol>
+  <symbol id="bigfire" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="66" rx="46" ry="26" fill="#d9c79a" stroke="#b79d6c" stroke-width="2"/>
+    <ellipse cx="50" cy="66" rx="20" ry="10" fill="#9aa3ad" stroke="#6c757f" stroke-width="2"/>
+    <path d="M50 14 q22 26 9 48 q-9 8 -18 0 q-13 -20 9 -48z" fill="#ff8a2a"/><path d="M50 32 q11 15 5 28 q-5 5 -10 0 q-6 -12 5 -28z" fill="#ffe27a"/>
+    <g fill="#b98448" stroke="#7a4e25" stroke-width="1.5"><rect x="6" y="56" width="12" height="20" rx="6"/><rect x="82" y="56" width="12" height="20" rx="6"/><rect x="26" y="82" width="20" height="10" rx="5"/><rect x="54" y="82" width="20" height="10" rx="5"/><rect x="24" y="40" width="16" height="9" rx="4"/><rect x="60" y="40" width="16" height="9" rx="4"/></g>
+  </symbol>
+  <symbol id="tent" viewBox="0 0 100 100">
+    <path d="M6 74 h88 l-8 16 h-72z" fill="#c79a5e" stroke="#7a4e25" stroke-width="2"/>
+    <path d="M14 76 L50 20 L86 76z" fill="#f09a3e" stroke="#b96a1e" stroke-width="2.5"/>
+    <path d="M50 20 L40 76 h20z" fill="#7a4418"/><path d="M50 20 L58 76 h-8z" fill="#ffc36b" opacity=".5"/>
+    <g stroke="#e8e2d0" stroke-width="1.2"><line x1="14" y1="76" x2="4" y2="66"/><line x1="86" y1="76" x2="96" y2="66"/></g>
+  </symbol>
+  <symbol id="deck" viewBox="0 0 100 100">
+    <path d="M6 60 h88 v26 h-88z" fill="#c79a5e" stroke="#7a4e25" stroke-width="2"/>
+    <g stroke="#9a6d38" stroke-width="1.5"><line x1="6" y1="69" x2="94" y2="69"/><line x1="6" y1="78" x2="94" y2="78"/></g>
+    <g fill="#8a5a2e"><rect x="6" y="46" width="4" height="16"/><rect x="90" y="46" width="4" height="16"/></g><rect x="6" y="46" width="88" height="4" fill="#a8703a"/>
+    <rect x="48" y="26" width="4" height="40" fill="#7a4e25"/>
+    <path d="M18 30 a32 20 0 0 1 64 0z" fill="#f3ead6" stroke="#b7ad92" stroke-width="2"/>
+    <path d="M34 30 a16 20 0 0 1 16 -20 v20z M66 30 a16 20 0 0 0 -16 -20 v20z" fill="#7fb86a" opacity=".85"/>
+    <ellipse cx="50" cy="66" rx="14" ry="5" fill="#e0bd84" stroke="#7a4e25" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="dock" viewBox="0 0 100 100">
+    <rect x="0" y="48" width="100" height="50" fill="#4cc0e6" opacity=".55"/>
+    <rect x="8" y="30" width="46" height="46" rx="3" fill="#c79a5e" stroke="#7a4e25" stroke-width="2"/>
+    <g stroke="#9a6d38" stroke-width="1.5"><line x1="8" y1="42" x2="54" y2="42"/><line x1="8" y1="54" x2="54" y2="54"/><line x1="8" y1="66" x2="54" y2="66"/></g>
+    <rect x="14" y="18" width="16" height="16" fill="#b98448" stroke="#7a4e25" stroke-width="1.5"/><path d="M14 18 l16 16 M30 18 l-16 16" stroke="#7a4e25" stroke-width="1"/>
+    <path d="M58 70 q18 -12 36 0 q-4 14 -18 14 q-14 0 -18 -14z" fill="#a8703a" stroke="#7a4e25" stroke-width="2"/><path d="M64 72 q12 -6 24 0" fill="none" stroke="#e0bd84" stroke-width="2"/>
+    <rect x="52" y="60" width="4" height="22" fill="#7a4e25"/>
+  </symbol>
+  <symbol id="lighthouse" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="88" rx="30" ry="7" fill="#9aa3ad"/>
+    <path d="M34 88 L40 36 h20 L66 88z" fill="#fbf6ea" stroke="#b7ad92" stroke-width="2"/>
+    <path d="M38.6 48 h22.8 l1.4 12 h-25.6z M36 72 h28 l1.4 12 h-30.8z" fill="#e2574c"/>
+    <rect x="36" y="30" width="28" height="7" fill="#5b6470"/><rect x="42" y="16" width="16" height="15" fill="#ffe27a" stroke="#5b6470" stroke-width="2"/>
+    <path d="M38 17 L50 6 L62 17z" fill="#e2574c" stroke="#a83a32" stroke-width="1.5"/>
+    <path d="M58 20 L98 8 V34 L58 28z" fill="#ffe27a" opacity=".35"/>
+  </symbol>
+  <symbol id="dryrack" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="12" y="18" width="6" height="70"/><rect x="82" y="18" width="6" height="70"/></g>
+    <rect x="8" y="20" width="84" height="5" rx="2" fill="#a8703a"/><rect x="8" y="48" width="84" height="4" rx="2" fill="#a8703a"/>
+    <g id="df"><line x1="28" y1="25" x2="28" y2="30" stroke="#5a391c"/><path d="M22 30 h12 l-2 14 l-4 -3 l-4 3z" fill="#f2a04a" stroke="#b96a1e" stroke-width="1"/></g>
+    <use href="#df" x="18"/><use href="#df" x="36"/>
+    <g id="dh"><line x1="30" y1="52" x2="30" y2="56" stroke="#5a391c"/><path d="M24 56 q6 -3 12 0 q-2 14 -6 16 q-4 -2 -6 -16z" fill="#58b04a"/></g>
+    <use href="#dh" x="20"/><use href="#dh" x="40"/>
+  </symbol>
+  <symbol id="table" viewBox="0 0 100 100">
+    <g fill="#b98448" stroke="#7a4e25" stroke-width="2"><ellipse cx="18" cy="62" rx="10" ry="7"/><ellipse cx="82" cy="62" rx="10" ry="7"/><ellipse cx="50" cy="88" rx="10" ry="7"/></g>
+    <rect x="28" y="46" width="44" height="26" fill="#a8703a" stroke="#7a4e25" stroke-width="2"/>
+    <ellipse cx="50" cy="46" rx="24" ry="13" fill="#e0bd84" stroke="#7a4e25" stroke-width="2"/><ellipse cx="50" cy="46" rx="14" ry="7" fill="none" stroke="#c79a5e" stroke-width="1.5"/>
+  </symbol>
+  <!-- ===== 꾸미기 ===== -->
+  <symbol id="lantern" viewBox="0 0 100 100">
+    <rect x="46" y="34" width="8" height="54" fill="#8a5a2e"/><rect x="36" y="86" width="28" height="6" rx="3" fill="#7a4e25"/>
+    <path d="M46 36 h28" stroke="#8a5a2e" stroke-width="5" stroke-linecap="round"/>
+    <rect x="62" y="40" width="18" height="24" rx="4" fill="#ffe27a" stroke="#3d444d" stroke-width="3"/><path d="M60 40 h22 l-4 -7 h-14z" fill="#3d444d"/>
+  </symbol>
+  <symbol id="pot" viewBox="0 0 100 100">
+    <path d="M30 56 h40 l-6 32 h-28z" fill="#d07a4a" stroke="#9a5330" stroke-width="2"/><rect x="26" y="50" width="48" height="9" rx="3" fill="#e08a58" stroke="#9a5330" stroke-width="2"/>
+    <path d="M50 50 v-22" stroke="#3f8a34" stroke-width="3"/><path d="M50 40 q-14 -4 -16 -14 q14 0 16 14z M50 36 q14 -4 16 -14 q-14 0 -16 14z" fill="#58b04a"/>
+    <g fill="#ff8fb0"><circle cx="50" cy="20" r="6"/><circle cx="43" cy="26" r="5"/><circle cx="57" cy="26" r="5"/></g><circle cx="50" cy="25" r="3" fill="#ffe27a"/>
+  </symbol>
+  <symbol id="flags" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="6" y="20" width="5" height="68"/><rect x="89" y="20" width="5" height="68"/></g>
+    <path d="M8 24 q42 22 84 0" fill="none" stroke="#5a391c" stroke-width="1.5"/>
+    <path d="M16 28 l10 3 l-7 12z" fill="#e2574c"/><path d="M30 33 l10 2 l-6 12z" fill="#ffd94a"/><path d="M45 35 l10 0 l-5 13z" fill="#58b04a"/><path d="M60 35 l10 -2 l-4 13z" fill="#4cc0e6"/><path d="M74 31 l10 -3 l-3 14z" fill="#f09a3e"/>
+  </symbol>
+  <symbol id="logbench" viewBox="0 0 100 100">
+    <rect x="8" y="48" width="84" height="24" rx="12" fill="#b98448" stroke="#7a4e25" stroke-width="2.5"/>
+    <ellipse cx="84" cy="60" rx="7" ry="11" fill="#e0bd84" stroke="#7a4e25" stroke-width="2"/><ellipse cx="84" cy="60" rx="3" ry="5" fill="none" stroke="#c79a5e"/>
+    <g fill="#7a4e25"><rect x="20" y="72" width="8" height="12"/><rect x="66" y="72" width="8" height="12"/></g>
+    <path d="M16 54 h56 M22 62 h40" stroke="#9a6d38" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="woodpile" viewBox="0 0 100 100">
+    <g fill="#c79a5e" stroke="#7a4e25" stroke-width="2"><circle cx="26" cy="76" r="11"/><circle cx="50" cy="76" r="11"/><circle cx="74" cy="76" r="11"/><circle cx="38" cy="56" r="11"/><circle cx="62" cy="56" r="11"/><circle cx="50" cy="36" r="11"/></g>
+    <g fill="none" stroke="#9a6d38" stroke-width="1.5"><circle cx="26" cy="76" r="5"/><circle cx="50" cy="76" r="5"/><circle cx="74" cy="76" r="5"/><circle cx="38" cy="56" r="5"/><circle cx="62" cy="56" r="5"/><circle cx="50" cy="36" r="5"/></g>
+  </symbol>
+  <symbol id="fence" viewBox="0 0 100 100">
+    <g fill="#c79a5e" stroke="#7a4e25" stroke-width="2"><rect x="10" y="34" width="9" height="52" rx="3"/><rect x="45" y="34" width="9" height="52" rx="3"/><rect x="81" y="34" width="9" height="52" rx="3"/><rect x="6" y="46" width="88" height="8" rx="3"/><rect x="6" y="66" width="88" height="8" rx="3"/></g>
+  </symbol>
+  <symbol id="glowmush" viewBox="0 0 100 100">
+    <circle cx="50" cy="56" r="40" fill="#6fe8ff" opacity=".18"/>
+    <g id="gm"><rect x="44" y="52" width="10" height="32" rx="4" fill="#e8fbff"/><path d="M26 54 a23 20 0 0 1 46 0z" fill="#49cfe8" stroke="#2a9ab4" stroke-width="2"/><circle cx="40" cy="44" r="3" fill="#d8faff"/><circle cx="56" cy="40" r="4" fill="#d8faff"/></g>
+    <use href="#gm" transform="translate(52 44) scale(.5)"/><use href="#gm" transform="translate(-6 50) scale(.45)"/>
+  </symbol>
+  <symbol id="hammock" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="8" y="24" width="6" height="64"/><rect x="86" y="24" width="6" height="64"/></g>
+    <path d="M12 34 q38 44 76 0 q-38 26 -76 0z" fill="#f3ead6" stroke="#b7ad92" stroke-width="2"/>
+    <path d="M24 46 q26 22 52 0" fill="none" stroke="#e2574c" stroke-width="3"/><path d="M34 54 q16 10 32 0" fill="none" stroke="#4cc0e6" stroke-width="3"/>
+  </symbol>
+  <symbol id="starlamp" viewBox="0 0 100 100">
+    <circle cx="50" cy="36" r="30" fill="#ffe27a" opacity=".22"/>
+    <rect x="47" y="56" width="6" height="32" fill="#8a5a2e"/><rect x="36" y="86" width="28" height="6" rx="3" fill="#7a4e25"/>
+    <path d="M50 10 l8 17 l19 2 l-14 13 l4 19 l-17 -10 l-17 10 l4 -19 l-14 -13 l19 -2z" fill="#ffe27a" stroke="#e0b030" stroke-width="2.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="swing" viewBox="0 0 100 100">
+    <g stroke="#8a5a2e" stroke-width="6" stroke-linecap="round"><line x1="18" y1="88" x2="30" y2="14"/><line x1="82" y1="88" x2="70" y2="14"/><line x1="24" y1="16" x2="76" y2="16"/></g>
+    <g stroke="#e8e2d0" stroke-width="2"><line x1="40" y1="18" x2="40" y2="64"/><line x1="60" y1="18" x2="60" y2="64"/></g>
+    <rect x="34" y="62" width="32" height="7" rx="3" fill="#c79a5e" stroke="#7a4e25" stroke-width="2"/>
+  </symbol>
+  <symbol id="stringlights" viewBox="0 0 100 100">
+    <g fill="#8a5a2e"><rect x="6" y="18" width="5" height="70"/><rect x="89" y="18" width="5" height="70"/></g>
+    <path d="M8 22 q42 28 84 0 M8 40 q42 24 84 0" fill="none" stroke="#5a391c" stroke-width="1.5"/>
+    <g fill="#ffe27a" stroke="#e0b030" stroke-width="1"><circle cx="22" cy="30" r="4.5"/><circle cx="38" cy="35" r="4.5"/><circle cx="54" cy="36" r="4.5"/><circle cx="70" cy="33" r="4.5"/><circle cx="82" cy="28" r="4.5"/><circle cx="26" cy="48" r="4.5"/><circle cx="46" cy="52" r="4.5"/><circle cx="66" cy="50" r="4.5"/></g>
+  </symbol>
+  <symbol id="fountain" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="76" rx="40" ry="14" fill="#b3bbc4" stroke="#6c757f" stroke-width="2"/><ellipse cx="50" cy="74" rx="32" ry="10" fill="#4cc0e6"/>
+    <rect x="45" y="44" width="10" height="30" fill="#c8cfd6" stroke="#6c757f" stroke-width="2"/><ellipse cx="50" cy="44" rx="16" ry="6" fill="#c8cfd6" stroke="#6c757f" stroke-width="2"/>
+    <path d="M50 40 v-18 M50 24 q-14 2 -16 18 M50 24 q14 2 16 18" fill="none" stroke="#9fe3f7" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <!-- ===== 고정 시설 ===== -->
+  <symbol id="workshop" viewBox="0 0 100 100">
+    <rect x="18" y="44" width="62" height="42" fill="#a8703a" stroke="#7a4e25" stroke-width="2"/><rect x="26" y="52" width="46" height="34" fill="#5a391c"/>
+    <rect x="22" y="66" width="54" height="8" fill="#c79a5e" stroke="#7a4e25" stroke-width="1.5"/><g fill="#7a4e25"><rect x="26" y="74" width="6" height="12"/><rect x="66" y="74" width="6" height="12"/></g>
+    <path d="M34 62 h18 v4 h-18z" fill="#aab2bb"/><path d="M58 60 h8 v6 h-8z" fill="#5b6470"/>
+    <path d="M8 48 L50 14 L92 48 L86 54 L50 25 L14 54z" fill="#4f8a3c" stroke="#35652a" stroke-width="2"/>
+  </symbol>
+  <symbol id="hometent" viewBox="0 0 100 100">
+    <path d="M8 86 L50 12 L92 86z" fill="#3f7f3a" stroke="#2a5a28" stroke-width="2.5"/>
+    <path d="M50 30 L32 86 h36z" fill="#163017"/>
+    <g stroke="#a8703a" stroke-width="5" stroke-linecap="round"><line x1="50" y1="10" x2="26" y2="88"/><line x1="50" y1="10" x2="74" y2="88"/></g>
+  </symbol>
+  <symbol id="counter" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="84" rx="20" ry="8" fill="#9aa3ad" stroke="#6c757f" stroke-width="2"/><path d="M42 84 q8 -18 16 0z" fill="#ff8a2a"/>
+    <g stroke="#a8703a" stroke-width="6" stroke-linecap="round"><line x1="20" y1="88" x2="26" y2="20"/><line x1="80" y1="88" x2="74" y2="20"/><line x1="18" y1="24" x2="82" y2="24"/></g>
+    <path d="M50 26 v10" stroke="#3d444d" stroke-width="2"/><path d="M30 44 q0 32 20 32 q20 0 20 -32z" fill="#2f353c" stroke="#1d2126" stroke-width="2"/><ellipse cx="50" cy="44" rx="20" ry="6" fill="#4a5058"/>
+  </symbol>
+  <symbol id="peddler" viewBox="0 0 100 100">
+    <rect x="16" y="54" width="68" height="32" fill="#a8703a" stroke="#7a4e25" stroke-width="2"/>
+    <g fill="#8a5a2e"><rect x="16" y="26" width="5" height="30"/><rect x="79" y="26" width="5" height="30"/></g>
+    <path d="M8 22 h84 l-4 20 h-76z" fill="#f3ead6" stroke="#7a4e25" stroke-width="2"/>
+    <path d="M22 22 h14 l-1 20 h-14z M50 22 h14 l1 20 h-14z M78 22 h14 l-4 20 h-9z" fill="#5f9a4a"/>
+    <path d="M26 54 q-2 -12 8 -12 q10 0 8 12z" fill="#e9d9b0" stroke="#b79d6c" stroke-width="1.5"/><path d="M48 54 q0 -8 9 -8 q9 0 9 8z" fill="#fff4e2" stroke="#b79d6c" stroke-width="1.5"/><rect x="68" y="46" width="10" height="8" fill="#e2574c"/>
+  </symbol>
+  <symbol id="tree" viewBox="0 0 100 100">
+    <rect x="44" y="60" width="12" height="30" fill="#7a4e25"/>
+    <g fill="#3f8a34"><circle cx="50" cy="38" r="28"/><circle cx="28" cy="52" r="18"/><circle cx="72" cy="52" r="18"/></g>
+    <g fill="#5fae4a"><circle cx="44" cy="30" r="14"/><circle cx="64" cy="44" r="9"/></g>
+  </symbol>
+  <symbol id="rock" viewBox="0 0 100 100"><path d="M12 80 q-4 -30 20 -44 q26 -12 44 8 q16 20 8 36z" fill="#9aa3ad" stroke="#6c757f" stroke-width="3"/><path d="M34 44 q14 -6 26 2" fill="none" stroke="#c8cfd6" stroke-width="4" stroke-linecap="round"/></symbol>
+  <!-- ===== 캐릭터 ===== -->
+  <symbol id="cat" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="72" rx="20" ry="20" fill="#f3b25a"/><path d="M28 30 l4 -18 l14 12z M72 30 l-4 -18 l-14 12z" fill="#f3b25a"/>
+    <circle cx="50" cy="40" r="24" fill="#f7c57a"/><circle cx="41" cy="38" r="3" fill="#3b2f22"/><circle cx="59" cy="38" r="3" fill="#3b2f22"/><path d="M46 46 q4 4 8 0" fill="none" stroke="#3b2f22" stroke-width="2"/>
+    <path d="M34 20 q16 -14 32 0 v6 h-32z" fill="#fff"/><ellipse cx="50" cy="16" rx="14" ry="9" fill="#fff"/>
+    <ellipse cx="76" cy="66" rx="14" ry="4" fill="#fff" stroke="#b7ad92"/><circle cx="76" cy="62" r="6" fill="#f08a2c"/>
+  </symbol>
+  <symbol id="penguin" viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="26" ry="34" fill="#39465a"/><ellipse cx="50" cy="62" rx="17" ry="25" fill="#fff"/><circle cx="42" cy="38" r="3" fill="#fff"/><circle cx="58" cy="38" r="3" fill="#fff"/><path d="M44 46 h12 l-6 7z" fill="#f2a04a"/></symbol>
+  <symbol id="otter" viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="24" ry="30" fill="#9a6a44"/><circle cx="50" cy="36" r="20" fill="#b07e55"/><circle cx="34" cy="22" r="6" fill="#9a6a44"/><circle cx="66" cy="22" r="6" fill="#9a6a44"/><ellipse cx="50" cy="42" rx="11" ry="8" fill="#f1dcc0"/><circle cx="43" cy="34" r="2.5" fill="#3b2f22"/><circle cx="57" cy="34" r="2.5" fill="#3b2f22"/><circle cx="50" cy="40" r="3" fill="#3b2f22"/></symbol>
+  <symbol id="rabbit" viewBox="0 0 100 100"><ellipse cx="40" cy="22" rx="6" ry="20" fill="#f6efe6"/><ellipse cx="60" cy="22" rx="6" ry="20" fill="#f6efe6"/><ellipse cx="40" cy="24" rx="3" ry="13" fill="#f6b8c4"/><ellipse cx="60" cy="24" rx="3" ry="13" fill="#f6b8c4"/><ellipse cx="50" cy="66" rx="22" ry="26" fill="#f6efe6"/><circle cx="50" cy="46" r="19" fill="#fffaf2"/><circle cx="43" cy="44" r="2.5" fill="#3b2f22"/><circle cx="57" cy="44" r="2.5" fill="#3b2f22"/><circle cx="50" cy="51" r="2.5" fill="#f08aa0"/></symbol>
+
+  <!-- ===== 숲·야자나무 (가려진 칸) ===== -->
+  <symbol id="ftree" viewBox="0 0 100 100">
+    <ellipse cx="52" cy="90" rx="30" ry="8" fill="#0d2a12" opacity=".35"/>
+    <rect x="44" y="62" width="12" height="28" rx="3" fill="#6b4320"/><rect x="44" y="62" width="5" height="28" fill="#8a5a2e"/>
+    <g fill="#2f7a2c"><circle cx="50" cy="40" r="30"/><circle cx="26" cy="54" r="19"/><circle cx="74" cy="54" r="19"/></g>
+    <g fill="#3f9636"><circle cx="48" cy="34" r="24"/><circle cx="28" cy="50" r="13"/><circle cx="70" cy="48" r="13"/></g>
+    <g fill="#63b84a"><circle cx="42" cy="26" r="13"/><circle cx="62" cy="38" r="8"/><circle cx="26" cy="46" r="6"/></g>
+    <g fill="#9bdc74" opacity=".8"><circle cx="38" cy="21" r="5"/><circle cx="60" cy="34" r="3"/></g>
+  </symbol>
+  <symbol id="palm" viewBox="0 0 100 100">
+    <ellipse cx="52" cy="92" rx="24" ry="6" fill="#5a4a20" opacity=".3"/>
+    <path d="M46 92 q-4 -30 6 -52 l8 2 q-8 22 -4 50z" fill="#9a6d38" stroke="#7a4e25" stroke-width="1.5"/>
+    <g stroke="#7a4e25" stroke-width="1.2"><path d="M47 80 h9 M47 68 h9 M49 56 h9"/></g>
+    <g fill="#3f9636" stroke="#2a6a28" stroke-width="1.5"><path d="M56 40 q-26 -22 -50 -4 q26 -6 50 4z"/><path d="M56 40 q26 -22 42 0 q-22 -8 -42 0z"/><path d="M56 40 q-12 -30 -34 -30 q20 8 34 30z"/><path d="M56 40 q10 -30 32 -28 q-20 8 -32 28z"/><path d="M56 40 q-24 2 -34 24 q14 -16 34 -24z"/><path d="M56 40 q22 4 30 24 q-12 -16 -30 -24z"/></g>
+    <circle cx="54" cy="44" r="5" fill="#7a4e25"/><circle cx="61" cy="46" r="4.5" fill="#8a5a2e"/>
+  </symbol>
+  <symbol id="stump" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="68" rx="26" ry="15" fill="#8a5a2e" stroke="#633f1e" stroke-width="2.5"/><rect x="24" y="54" width="52" height="14" fill="#8a5a2e"/>
+    <ellipse cx="50" cy="54" rx="26" ry="14" fill="#e0bd84" stroke="#633f1e" stroke-width="2.5"/><ellipse cx="50" cy="54" rx="15" ry="8" fill="none" stroke="#c79a5e" stroke-width="2"/><ellipse cx="50" cy="54" rx="6" ry="3" fill="none" stroke="#c79a5e" stroke-width="2"/>
+    <path d="M10 84 l14 -5 l3 8z M74 86 l12 -8 l5 8z M30 90 l10 -3 l1 6z" fill="#e0bd84" stroke="#9a6d38" stroke-width="1"/>
+  </symbol>
+  <symbol id="axe" viewBox="0 0 100 100"><rect x="46" y="20" width="9" height="72" rx="3" fill="#8a5a2e" stroke="#633f1e" stroke-width="2"/><path d="M24 22 q26 -18 46 0 l-10 20 h-22z" fill="#aab2bb" stroke="#5b6470" stroke-width="2.5"/><path d="M28 24 q22 -12 38 0" fill="none" stroke="#e8edf2" stroke-width="3"/></symbol>
+
+  <radialGradient id="warm"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset=".5" stop-color="#ff9a3c" stop-opacity=".3"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cool"><stop offset="0" stop-color="#8ff0ff" stop-opacity=".8"/><stop offset="1" stop-color="#49cfe8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sun" cx=".12" cy=".05" r=".9"><stop offset="0" stop-color="#fff6c8" stop-opacity=".45"/><stop offset=".5" stop-color="#fff6c8" stop-opacity=".06"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#0a2a12" stop-opacity="0"/><stop offset="1" stop-color="#0a2a12" stop-opacity=".5"/></radialGradient>
+  <linearGradient id="seag" x1="0" x2="1"><stop offset="0" stop-color="#63d2ee"/><stop offset=".4" stop-color="#3fb8e0"/><stop offset="1" stop-color="#2390c2"/></linearGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#10301a" flood-opacity=".38"/></filter>
+  <pattern id="g76" x="60" y="250" width="76" height="76" patternUnits="userSpaceOnUse"><path d="M76 0H0V76" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="6 5"/></pattern>
+  <pattern id="g70" x="520" y="440" width="70" height="70" patternUnits="userSpaceOnUse"><path d="M70 0H0V70" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="6 5"/></pattern>
+  <pattern id="g62" x="1110" y="250" width="62" height="62" patternUnits="userSpaceOnUse"><path d="M62 0H0V62" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="6 5"/></pattern>
+  <pattern id="canopy" width="92" height="84" patternUnits="userSpaceOnUse">
+    <rect width="92" height="84" fill="#2a6e2a"/>
+    <g fill="#235f25"><circle cx="20" cy="26" r="26"/><circle cx="68" cy="66" r="26"/></g>
+    <g fill="#34862f"><circle cx="18" cy="20" r="20"/><circle cx="66" cy="60" r="20"/><circle cx="72" cy="12" r="14"/><circle cx="14" cy="70" r="13"/></g>
+    <g fill="#4ea63e"><circle cx="13" cy="14" r="10"/><circle cx="61" cy="54" r="10"/><circle cx="70" cy="8" r="6"/></g>
+    <g fill="#7cc95c" opacity=".7"><circle cx="10" cy="10" r="4"/><circle cx="58" cy="50" r="4"/></g>
+  </pattern>
+  <pattern id="tuft" width="140" height="120" patternUnits="userSpaceOnUse">
+    <g stroke="#5fa53e" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M20 30 l-4 -9 M20 30 v-11 M20 30 l4 -9"/><path d="M96 84 l-4 -9 M96 84 v-11 M96 84 l4 -9"/><path d="M118 22 l-3 -7 M118 22 l3 -7"/></g>
+    <g fill="#fff8d8"><circle cx="58" cy="60" r="3"/><circle cx="64" cy="56" r="3"/><circle cx="64" cy="63" r="3"/></g><circle cx="62" cy="60" r="2" fill="#f4c33a"/>
+    <circle cx="30" cy="96" r="3" fill="#ff9fc0"/><circle cx="110" cy="52" r="2.5" fill="#bfe8ff"/>
+  </pattern>
+  <pattern id="speck" width="60" height="60" patternUnits="userSpaceOnUse"><g fill="#d9c58c"><circle cx="10" cy="14" r="2"/><circle cx="40" cy="36" r="2.5"/><circle cx="22" cy="48" r="1.5"/><circle cx="52" cy="10" r="1.5"/></g></pattern>
+
+  <!-- ===== 캠핑장 전경 (낮·밤 공용) ===== -->
+  <g id="scene">
+    <!-- 숲 바탕 -->
+    <rect width="1600" height="900" fill="url(#canopy)"/>
+    <!-- 모래와 바다 -->
+    <path d="M1096 0 Q1064 240 1102 460 Q1132 700 1092 900 H1600 V0z" fill="#f3e3b3"/>
+    <path d="M1096 0 Q1064 240 1102 460 Q1132 700 1092 900 H1600 V0z" fill="url(#speck)"/>
+    <path d="M1096 0 Q1064 240 1102 460 Q1132 700 1092 900" fill="none" stroke="#cfe6a0" stroke-width="14" opacity=".7"/>
+    <path d="M1452 0 Q1420 150 1456 300 Q1490 460 1450 620 Q1420 760 1460 900 H1600 V0z" fill="url(#seag)"/>
+    <path d="M1452 0 Q1420 150 1456 300 Q1490 460 1450 620 Q1420 760 1460 900" fill="none" stroke="#e6fbff" stroke-width="12" opacity=".85"/>
+    <path d="M1474 0 Q1444 150 1478 300 Q1512 460 1472 620 Q1444 760 1482 900" fill="none" stroke="#bdefff" stroke-width="5" opacity=".6"/>
+    <g fill="none" stroke="#9fe6f8" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M1510 120 q16 -8 32 0 q16 8 32 0"/><path d="M1520 440 q16 -8 32 0 q16 8 32 0"/><path d="M1500 700 q16 -8 32 0 q16 8 32 0"/><path d="M1540 250 q12 -6 24 0"/><path d="M1530 820 q12 -6 24 0"/></g>
+    <!-- 흙길 -->
+    <g fill="none" stroke="#c9a36b" stroke-linecap="round" opacity=".9"><path d="M200 200 Q330 230 420 232 Q500 236 560 300" stroke-width="30"/><path d="M190 190 V260" stroke-width="30"/><path d="M1010 330 Q1080 330 1130 300" stroke-width="30"/></g>
+    <!-- 개간된 빈 터 -->
+    <g fill="#8fce5c" stroke="#74b548" stroke-width="8" stroke-linejoin="round">
+      <ellipse cx="184" cy="150" rx="128" ry="92"/>
+      <path d="M50 244 H370 Q378 400 370 560 H294 V636 H206 V560 H50 Q40 400 50 244z"/>
+      <path d="M524 60 Q500 26 640 22 H1040 Q1092 60 1082 250 Q1076 396 948 430 V726 Q740 750 512 726 Q490 560 506 430 Q482 240 524 60z"/>
+    </g>
+    <g fill="url(#tuft)"><ellipse cx="184" cy="150" rx="128" ry="92"/><path d="M50 244 H370 Q378 400 370 560 H50 Q40 400 50 244z"/><path d="M524 60 Q500 26 640 22 H1040 Q1092 60 1082 250 Q1076 396 948 430 V726 Q740 750 512 726 Q490 560 506 430 Q482 240 524 60z"/></g>
+    <!-- 격자: 전체는 흐리게, 열린 칸은 또렷하게 -->
+    <g opacity=".3"><rect x="60" y="250" width="380" height="456" fill="url(#g76)"/><rect x="520" y="440" width="560" height="280" fill="url(#g70)"/></g>
+    <rect x="60" y="250" width="304" height="304" fill="#fff" opacity=".1"/><rect x="60" y="250" width="304" height="304" fill="url(#g76)"/>
+    <rect x="520" y="440" width="420" height="280" fill="#fff" opacity=".1"/><rect x="520" y="440" width="420" height="280" fill="url(#g70)"/>
+    <rect x="1110" y="250" width="310" height="248" fill="#fff" opacity=".18"/><rect x="1110" y="250" width="310" height="372" fill="url(#g62)"/>
+    <!-- 기본 채집 지점 -->
+    <g fill="#58b04a" stroke="#3f8a34" stroke-width="2"><circle cx="560" cy="330" r="16"/><circle cx="582" cy="344" r="14"/><circle cx="544" cy="348" r="13"/></g>
+    <g fill="#12648a" opacity=".65"><path d="M1500 300 q16 -10 32 0 q-16 10 -32 0z M1532 300 l10 -7 v14z"/><path d="M1520 344 q14 -9 28 0 q-14 9 -28 0z M1548 344 l9 -6 v12z"/></g>
+    <use href="#rock" x="1130" y="700" width="62" height="62"/><use href="#rock" x="1182" y="722" width="46" height="46"/>
+    <g transform="translate(1350 690)"><path d="M0 20 a14 14 0 0 1 28 0z" fill="#fff4e2" stroke="#c9a98a" stroke-width="2"/><path d="M30 34 a12 12 0 0 1 24 0z" fill="#fff4e2" stroke="#c9a98a" stroke-width="2"/></g>
+    <!-- 건물과 소품 -->
+    <g filter="url(#sh)">
+      <use href="#workshop" x="96" y="56" width="176" height="176"/>
+      <use href="#hometent" x="690" y="34" width="200" height="200"/>
+      <use href="#counter" x="900" y="130" width="150" height="150"/>
+      <use href="#peddler" x="1180" y="60" width="170" height="170"/>
+      <use href="#garden" x="60" y="250" width="152" height="152"/>
+      <use href="#herbbed" x="60" y="402" width="152" height="152"/>
+      <use href="#mushlog" x="212" y="402" width="152" height="152"/>
+      <use href="#stump" x="212" y="554" width="76" height="76"/>
+      <use href="#flags" x="540" y="380" width="250" height="90" preserveAspectRatio="none"/><use href="#flags" x="800" y="380" width="140" height="90" preserveAspectRatio="none"/>
+      <use href="#table" x="518" y="436" width="74" height="74"/><use href="#table" x="658" y="436" width="74" height="74"/><use href="#table" x="798" y="436" width="74" height="74"/><use href="#table" x="868" y="506" width="74" height="74"/>
+      <use href="#lantern" x="590" y="510" width="70" height="70"/><use href="#pot" x="730" y="510" width="70" height="70"/><use href="#starlamp" x="870" y="440" width="70" height="70"/>
+      <use href="#sign" x="520" y="580" width="140" height="140"/>
+      <use href="#campfire" x="660" y="580" width="140" height="140"/>
+      <use href="#stage" x="800" y="580" width="140" height="140"/>
+      <use href="#tent" x="1110" y="250" width="124" height="124"/>
+      <use href="#deck" x="1234" y="250" width="124" height="124"/>
+      <use href="#lantern" x="1358" y="250" width="62" height="62"/><use href="#pot" x="1358" y="312" width="62" height="62"/>
+      <use href="#clambed" x="1110" y="374" width="124" height="124"/>
+      <use href="#logbench" x="1234" y="374" width="62" height="62"/><use href="#stringlights" x="1234" y="436" width="62" height="62"/>
+      <use href="#pier" x="1296" y="374" width="124" height="124"/>
+    </g>
+    <!-- 아직 나무로 가려진 칸: 뒤에서 앞으로 -->
+    <use href="#ftree" x="350" y="222" width="104" height="104"/><use href="#ftree" x="350" y="298" width="104" height="104"/><use href="#ftree" x="350" y="374" width="104" height="104"/><use href="#ftree" x="350" y="450" width="104" height="104"/>
+    <use href="#ftree" x="46" y="526" width="104" height="104"/><use href="#ftree" x="122" y="526" width="104" height="104"/><use href="#ftree" x="274" y="526" width="104" height="104"/><use href="#ftree" x="350" y="526" width="104" height="104"/>
+    <use href="#ftree" x="42" y="598" width="112" height="112"/><use href="#ftree" x="118" y="598" width="112" height="112"/><use href="#ftree" x="194" y="598" width="112" height="112"/><use href="#ftree" x="270" y="598" width="112" height="112"/><use href="#ftree" x="346" y="598" width="112" height="112"/>
+    <use href="#ftree" x="928" y="414" width="96" height="96"/><use href="#ftree" x="998" y="414" width="96" height="96"/>
+    <use href="#ftree" x="928" y="484" width="96" height="96"/><use href="#ftree" x="998" y="484" width="96" height="96"/>
+    <use href="#ftree" x="928" y="554" width="96" height="96"/><use href="#ftree" x="998" y="554" width="96" height="96"/>
+    <use href="#ftree" x="924" y="620" width="104" height="104"/><use href="#ftree" x="994" y="620" width="104" height="104"/>
+    <use href="#palm" x="1098" y="474" width="86" height="86"/><use href="#palm" x="1160" y="474" width="86" height="86"/><use href="#palm" x="1222" y="474" width="86" height="86"/><use href="#palm" x="1284" y="474" width="86" height="86"/><use href="#palm" x="1346" y="474" width="86" height="86"/>
+    <use href="#palm" x="1094" y="532" width="94" height="94"/><use href="#palm" x="1156" y="532" width="94" height="94"/><use href="#palm" x="1218" y="532" width="94" height="94"/><use href="#palm" x="1280" y="532" width="94" height="94"/><use href="#palm" x="1342" y="532" width="94" height="94"/>
+    <use href="#palm" x="1240" y="650" width="100" height="100"/><use href="#palm" x="1100" y="780" width="110" height="110"/><use href="#palm" x="1330" y="770" width="110" height="110"/><use href="#palm" x="1370" y="40" width="90" height="90"/>
+  </g>
+</defs>
+</svg>
+
+<main>
+<h1>건설·경영 전환 — 컨셉 스케치</h1>
+<p>기획서 <code>docs/superpowers/specs/2026-11-17-build-manage-design.md</code>의 배치와 건설 콘텐츠를 눈으로 보기 위한 벡터 스케치입니다. 채색 원화가 아니며, 형태·배치·분위기 방향만 보여 줍니다. 격자 크기와 위치는 기획서의 가설 수치를 따랐습니다.</p>
+
+<h2>1. 낮 — 숲을 걷어 내고 짓는 캠핑장</h2>
+<p>캠핑장은 숲에 둘러싸여 있고, 격자의 바깥쪽 칸은 아직 나무로 가려져 있습니다. 도끼로 나무를 치운 자리에만 건물을 지을 수 있습니다. 숲 구역에서는 나무를 치우는 중이고, 그 위 빈 칸에는 장작 헛간을 놓으려는 미리보기가 떠 있습니다. 목공소·집·조리대·행상은 고정입니다.</p>
+<div class="frame">
+<svg viewBox="0 0 1600 900" role="img" aria-label="낮의 캠핑장 전경">
+  <use href="#scene"/>
+  <rect width="1600" height="900" fill="url(#sun)"/><rect width="1600" height="900" fill="url(#vig)"/>
+  <!-- 배치 미리보기 -->
+  <rect x="212" y="250" width="152" height="152" fill="#7dff8a" opacity=".4" stroke="#2fbf4a" stroke-width="4" stroke-dasharray="10 6"/>
+  <use href="#woodshed" x="212" y="250" width="152" height="152" opacity=".65"/>
+  <g transform="translate(232 206)"><rect width="112" height="34" rx="17" fill="#fff" stroke="#2fbf4a" stroke-width="3"/><text x="56" y="23" text-anchor="middle" font-size="16" font-weight="bold" fill="#226b2c" font-family="Malgun Gothic,sans-serif">여기에 짓기</text></g>
+  <!-- 나무 치우기 -->
+  <rect x="288" y="554" width="76" height="76" fill="#ffd94a" opacity=".25" stroke="#ffd94a" stroke-width="4" stroke-dasharray="10 6"/>
+  <use href="#cat" x="206" y="548" width="84" height="84"/>
+  <use href="#axe" x="262" y="530" width="56" height="56" transform="rotate(38 290 558)"/>
+  <g font-family="Malgun Gothic,sans-serif" font-size="16" font-weight="bold">
+    <g transform="translate(300 500)"><rect width="74" height="30" rx="15" fill="#fff" stroke="#a8703a" stroke-width="2.5"/><text x="37" y="21" text-anchor="middle" fill="#7a4e25">+ 나무 1</text></g>
+    <g transform="translate(150 716)"><rect width="200" height="34" rx="17" fill="#fff" stroke="#e0b030" stroke-width="3"/><text x="100" y="23" text-anchor="middle" fill="#7a5a10">도끼로 나무 치우기</text></g>
+  </g>
+  <!-- 이름표 -->
+  <g font-family="Malgun Gothic,sans-serif" font-size="18" font-weight="bold" fill="#fff">
+    <g transform="translate(20 760)"><rect width="150" height="32" rx="16" fill="#1f5222" opacity=".92"/><text x="75" y="22" text-anchor="middle">숲 · 채집 건물</text></g>
+    <g transform="translate(520 736)"><rect width="150" height="32" rx="16" fill="#8a5a2e" opacity=".92"/><text x="75" y="22" text-anchor="middle">홀 · 영업 시설</text></g>
+    <g transform="translate(1110 632)"><rect width="126" height="32" rx="16" fill="#c08a3a" opacity=".92"/><text x="63" y="22" text-anchor="middle">해변 · 시설</text></g>
+    <g transform="translate(960 392)"><rect width="110" height="30" rx="15" fill="#000" opacity=".5"/><text x="55" y="21" text-anchor="middle" font-size="15">가려진 칸</text></g>
+    <g transform="translate(20 20)"><rect width="250" height="40" rx="20" fill="#fff" opacity=".94"/><text x="125" y="27" text-anchor="middle" fill="#3b2f22">☀ 낮 · 채집 + 건설</text></g>
+    <g transform="translate(1330 840)"><rect width="250" height="44" rx="22" fill="#f08a2c"/><text x="125" y="29" text-anchor="middle" font-size="20">영업 시작 → 밤</text></g>
+    <g transform="translate(400 20)"><rect width="150" height="40" rx="20" fill="#fff" opacity=".94"/><text x="75" y="27" text-anchor="middle" fill="#3b2f22">평점 32 · ★2</text></g>
+  </g>
+</svg>
+</div>
+
+<h2>2. 땅을 넓히는 세 단계</h2>
+<p>나무로 가려진 칸 → 도끼로 제거(나무 자재를 얻음) → 빈 자리에 건설. 열린 칸과 맞닿은 나무부터 치울 수 있습니다.</p>
+<div class="frame">
+<svg viewBox="0 0 1200 330" role="img" aria-label="개간 세 단계">
+  <rect width="1200" height="330" fill="url(#canopy)"/>
+  <g id="patch">
+    <rect x="30" y="60" width="320" height="220" rx="14" fill="#8fce5c" stroke="#74b548" stroke-width="6"/>
+    <g stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="6 5"><path d="M40 170 H340 M140 70 V270 M240 70 V270"/></g>
+  </g>
+  <use href="#patch" x="400"/><use href="#patch" x="800"/>
+  <!-- ① -->
+  <use href="#ftree" x="30" y="40" width="120" height="120"/><use href="#ftree" x="130" y="40" width="120" height="120"/><use href="#ftree" x="230" y="40" width="120" height="120"/>
+  <use href="#ftree" x="30" y="140" width="130" height="130"/><use href="#ftree" x="130" y="140" width="130" height="130"/><use href="#ftree" x="225" y="140" width="130" height="130"/>
+  <!-- ② -->
+  <use href="#ftree" x="630" y="40" width="120" height="120"/><use href="#ftree" x="625" y="140" width="130" height="130"/>
+  <use href="#stump" x="450" y="80" width="80" height="80"/><use href="#stump" x="550" y="180" width="80" height="80"/>
+  <rect x="540" y="70" width="100" height="100" fill="#ffd94a" opacity=".25" stroke="#ffd94a" stroke-width="4" stroke-dasharray="10 6"/>
+  <use href="#ftree" x="530" y="40" width="120" height="120"/>
+  <use href="#cat" x="446" y="168" width="96" height="96"/><use href="#axe" x="520" y="130" width="62" height="62" transform="rotate(35 551 161)"/>
+  <!-- ③ -->
+  <use href="#garden" x="840" y="70" width="200" height="200" filter="url(#sh)"/>
+  <use href="#ftree" x="1030" y="40" width="120" height="120"/><use href="#ftree" x="1025" y="140" width="130" height="130"/>
+  <g font-family="Malgun Gothic,sans-serif" font-weight="bold" fill="#fff" font-size="19">
+    <g transform="translate(30 14)"><rect width="320" height="36" rx="18" fill="#1f5222"/><text x="160" y="25" text-anchor="middle">① 나무로 가려진 땅</text></g>
+    <g transform="translate(430 14)"><rect width="320" height="36" rx="18" fill="#a8703a"/><text x="160" y="25" text-anchor="middle">② 도끼로 나무 제거</text></g>
+    <g transform="translate(830 14)"><rect width="320" height="36" rx="18" fill="#2f8f3a"/><text x="160" y="25" text-anchor="middle">③ 빈 자리에 건설</text></g>
+    <text x="375" y="190" font-size="44">▶</text><text x="775" y="190" font-size="44">▶</text>
+    <g transform="translate(560 286)"><rect width="150" height="30" rx="15" fill="#fff"/><text x="75" y="21" text-anchor="middle" fill="#7a4e25" font-size="16">+ 나무 자재 1~2</text></g>
+    <g transform="translate(870 286)"><rect width="230" height="30" rx="15" fill="#fff"/><text x="115" y="21" text-anchor="middle" fill="#226b2c" font-size="16">건설 게임을 통과해야 완성</text></g>
+  </g>
+</svg>
+</div>
+
+<h2>3. 밤 — 요리와 서빙만</h2>
+<p>같은 캠핑장의 밤입니다. 모닥불·랜턴·별 등·줄전구만 빛나고, 숲과 채집 건물은 어둠 속에서 쉽니다. 손님은 테이블에 앉아 주문합니다.</p>
+<div class="frame">
+<svg viewBox="0 0 1600 900" role="img" aria-label="밤의 캠핑장 전경">
+  <use href="#scene"/>
+  <rect width="1600" height="900" fill="#0b1238" opacity=".72"/>
+  <rect x="0" y="0" width="500" height="900" fill="#050a20" opacity=".3"/><rect x="1090" y="0" width="510" height="900" fill="#050a20" opacity=".2"/>
+  <g style="mix-blend-mode:screen">
+    <circle cx="730" cy="655" r="230" fill="url(#warm)"/><circle cx="975" cy="215" r="160" fill="url(#warm)"/><circle cx="790" cy="150" r="120" fill="url(#warm)" opacity=".6"/>
+    <circle cx="625" cy="545" r="85" fill="url(#warm)"/><circle cx="905" cy="475" r="100" fill="url(#warm)"/><circle cx="870" cy="640" r="90" fill="url(#warm)" opacity=".7"/>
+    <circle cx="555" cy="473" r="62" fill="url(#warm)" opacity=".75"/><circle cx="695" cy="473" r="62" fill="url(#warm)" opacity=".75"/><circle cx="835" cy="473" r="62" fill="url(#warm)" opacity=".75"/><circle cx="905" cy="543" r="62" fill="url(#warm)" opacity=".75"/>
+    <circle cx="665" cy="425" r="120" fill="url(#warm)" opacity=".45"/><circle cx="870" cy="425" r="90" fill="url(#warm)" opacity=".45"/>
+    <circle cx="1402" cy="282" r="64" fill="url(#warm)"/><circle cx="1265" cy="467" r="74" fill="url(#warm)" opacity=".85"/><circle cx="1172" cy="320" r="74" fill="url(#warm)" opacity=".55"/>
+    <circle cx="184" cy="170" r="70" fill="url(#warm)" opacity=".35"/>
+    <g fill="#fff" opacity=".8"><circle cx="1520" cy="60" r="2"/><circle cx="1570" cy="180" r="1.6"/><circle cx="1500" cy="520" r="1.6"/><circle cx="1560" cy="640" r="2"/></g>
+    <path d="M1470 0 Q1500 300 1480 900" stroke="#bcd0ff" stroke-width="30" opacity=".12" fill="none"/>
+  </g>
+  <use href="#penguin" x="530" y="408" width="50" height="50"/><use href="#otter" x="670" y="408" width="50" height="50"/><use href="#rabbit" x="810" y="406" width="50" height="50"/><use href="#penguin" x="880" y="478" width="50" height="50"/>
+  <use href="#cat" x="800" y="290" width="88" height="88"/>
+  <g transform="translate(700 372)"><rect width="46" height="36" rx="12" fill="#fff"/><circle cx="23" cy="18" r="10" fill="#f08a2c"/></g>
+  <g transform="translate(560 372)"><rect width="46" height="36" rx="12" fill="#fff"/><circle cx="23" cy="18" r="10" fill="#e9d29a"/></g>
+  <g font-family="Malgun Gothic,sans-serif" font-size="18" font-weight="bold" fill="#fff">
+    <g transform="translate(20 20)"><rect width="250" height="40" rx="20" fill="#1c2452" stroke="#8fa0ff" stroke-width="2"/><text x="125" y="27" text-anchor="middle">☾ 밤 · 요리 + 서빙</text></g>
+    <g transform="translate(80 470)"><rect width="270" height="36" rx="18" fill="#000" opacity=".55"/><text x="135" y="24" text-anchor="middle" fill="#c9d2ff" font-size="16">밤에는 채집도 건설도 쉬어요</text></g>
+    <g transform="translate(1330 840)"><rect width="250" height="44" rx="22" fill="#1c2452" stroke="#8fa0ff" stroke-width="2"/><text x="125" y="29" text-anchor="middle" font-size="20">마감까지 42초</text></g>
+  </g>
+</svg>
+</div>
+
+<h2>4. 상황별 장면</h2>
+<p>플레이 중에 만나는 열두 가지 상황입니다. 낮(채집·개간·건설·배치·해제·행상), 밤(서빙·재료 부족), 그리고 협동과 엔딩입니다.</p>
+<style>
+  .sit { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:14px; }
+  .sit figure { margin:0; }
+  .sit figcaption { font-size:13px; color:var(--sub); padding:6px 4px 0; line-height:1.5; }
+  .sit figcaption b { color:var(--ink); }
+  .sit text { font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; font-weight:bold; }
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <g id="bgday"><rect width="800" height="450" fill="#8fce5c"/><rect width="800" height="450" fill="url(#tuft)"/><rect width="800" height="450" fill="url(#sun)"/></g>
+  <g id="bgnight"><rect width="800" height="450" fill="#8fce5c"/><rect width="800" height="450" fill="url(#tuft)"/><rect width="800" height="450" fill="#0b1238" opacity=".74"/></g>
+  <g id="bgbench"><rect width="800" height="450" fill="#b98448"/><g stroke="#9a6d38" stroke-width="3"><path d="M0 90 H800 M0 180 H800 M0 270 H800 M0 360 H800"/></g><g fill="#8a5a2e" opacity=".5"><ellipse cx="120" cy="135" rx="18" ry="8"/><ellipse cx="640" cy="320" rx="22" ry="9"/><ellipse cx="420" cy="405" rx="16" ry="7"/></g></g>
+  <g id="saw"><path d="M0 0 H230 L224 26 H6z" fill="#c8cfd6" stroke="#6c757f" stroke-width="3"/><path d="M6 26 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10" fill="none" stroke="#6c757f" stroke-width="3"/><rect x="226" y="-18" width="70" height="60" rx="14" fill="#a8703a" stroke="#633f1e" stroke-width="3"/><rect x="244" y="-2" width="34" height="28" rx="8" fill="#b98448" stroke="#633f1e" stroke-width="2"/></g>
+  <g id="dish"><ellipse cx="0" cy="8" rx="34" ry="11" fill="#fff" stroke="#b7ad92" stroke-width="2"/><path d="M-20 4 q20 -22 40 0z" fill="#f08a2c"/><path d="M-6 -6 q6 -8 12 0" fill="none" stroke="#58b04a" stroke-width="4" stroke-linecap="round"/></g>
+</defs></svg>
+
+<div class="sit">
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgday"/>
+  <use href="#garden" x="170" y="80" width="330" height="330" filter="url(#sh)"/>
+  <use href="#cat" x="470" y="200" width="190" height="190"/>
+  <g transform="translate(560 150) rotate(-20)"><path d="M0 0 l14 40 l14 -40z" fill="#f08a2c" stroke="#b96a1e" stroke-width="2"/><path d="M14 0 q-16 -22 -6 -32 q6 14 6 32 q0 -18 10 -30 q10 12 -10 30" fill="#4fa53c"/></g>
+  <path d="M520 190 q30 -50 80 -40" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 8"/>
+  <g transform="translate(560 40)"><rect width="210" height="74" rx="16" fill="#fff" opacity=".95"/><text x="105" y="28" text-anchor="middle" font-size="17" fill="#3b2f22">채집 점수 88</text><rect x="20" y="42" width="170" height="14" rx="7" fill="#e8dcc0"/><rect x="20" y="42" width="150" height="14" rx="7" fill="#58b04a"/></g>
+  <g transform="translate(20 20)"><rect width="250" height="38" rx="19" fill="#fff" opacity=".95"/><text x="125" y="26" text-anchor="middle" font-size="17" fill="#3b2f22">☀ 낮 · 채집 미니게임</text></g>
+  <g transform="translate(540 390)"><rect width="240" height="38" rx="19" fill="#f08a2c"/><text x="120" y="26" text-anchor="middle" font-size="17" fill="#fff">85점 이상 · 당근 +1</text></g>
+</svg></div><figcaption><b>낮 채집.</b> 지은 텃밭에서 당근을 뽑습니다. 채집은 점수형이라 잘할수록 더 얻습니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgbench"/>
+  <rect x="110" y="190" width="580" height="110" rx="8" fill="#ecd3a0" stroke="#9a6d38" stroke-width="4" filter="url(#sh)"/>
+  <path d="M130 245 H670" stroke="#e2574c" stroke-width="4" stroke-dasharray="14 10"/>
+  <path d="M130 245 H400" stroke="#7a4e25" stroke-width="6"/>
+  <use href="#saw" x="330" y="200"/>
+  <g fill="#f3e3bd"><circle cx="390" cy="300" r="5"/><circle cx="410" cy="318" r="4"/><circle cx="372" cy="322" r="4"/><circle cx="430" cy="296" r="3"/><circle cx="356" cy="304" r="3"/></g>
+  <g transform="translate(270 36)"><g fill="#fff" stroke="#7a4e25" stroke-width="3"><rect width="70" height="70" rx="12"/><rect x="95" width="70" height="70" rx="12"/><rect x="190" width="70" height="70" rx="12" fill="#e8dcc0" stroke-dasharray="8 6"/></g>
+    <g fill="#ecd3a0" stroke="#9a6d38" stroke-width="2"><rect x="12" y="26" width="46" height="18" rx="3"/><rect x="107" y="26" width="46" height="18" rx="3"/></g>
+    <g fill="none" stroke="#2fbf4a" stroke-width="6" stroke-linecap="round"><path d="M44 12 l8 8 l14 -16"/><path d="M139 12 l8 8 l14 -16"/></g></g>
+  <g transform="translate(570 40)"><rect width="200" height="20" rx="10" fill="#fff"/><rect width="130" height="20" rx="10" fill="#ffb03a"/><text x="100" y="46" text-anchor="middle" font-size="15" fill="#fff">남은 시간 18초</text></g>
+  <g transform="translate(20 20)"><rect width="220" height="38" rx="19" fill="#fff" opacity=".95"/><text x="110" y="26" text-anchor="middle" font-size="17" fill="#3b2f22">건설 게임 · 판자 켜기</text></g>
+  <g transform="translate(200 390)"><rect width="400" height="38" rx="19" fill="#3b2f22" opacity=".85"/><text x="200" y="26" text-anchor="middle" font-size="16" fill="#fff">선을 벗어나면 그 판자는 처음부터</text></g>
+</svg></div><figcaption><b>건설 게임(통과형).</b> 점수가 없습니다. 정해진 판자를 시간 안에 다 켜야 통과합니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgbench"/>
+  <g opacity=".75"><path d="M110 190 H420 L400 240 L430 300 H110z" fill="#ecd3a0" stroke="#9a6d38" stroke-width="4"/><path d="M450 190 H690 V300 H460 L430 250z" fill="#ecd3a0" stroke="#9a6d38" stroke-width="4" transform="rotate(6 570 245)"/></g>
+  <rect width="800" height="450" fill="#000" opacity=".35"/>
+  <g transform="translate(200 110)" filter="url(#sh)"><rect width="400" height="230" rx="24" fill="#fffaf0" stroke="#7a4e25" stroke-width="4"/>
+    <text x="200" y="58" text-anchor="middle" font-size="30" fill="#b9472a">아쉬워요!</text>
+    <text x="200" y="100" text-anchor="middle" font-size="18" fill="#3b2f22">판자가 비뚤어졌어요</text>
+    <text x="200" y="130" text-anchor="middle" font-size="16" fill="#7a6a55">자재와 돈은 그대로예요</text>
+    <rect x="30" y="158" width="160" height="50" rx="25" fill="#f08a2c"/><text x="110" y="190" text-anchor="middle" font-size="19" fill="#fff">다시 하기</text>
+    <rect x="210" y="158" width="160" height="50" rx="25" fill="#e8dcc0"/><text x="290" y="190" text-anchor="middle" font-size="19" fill="#5c4a33">그만두기</text></g>
+</svg></div><figcaption><b>건설 실패.</b> 통과하지 못하면 지어지지 않습니다. 잃는 것 없이 다시 도전하거나 그만둡니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgday"/>
+  <circle cx="400" cy="250" r="210" fill="url(#warm)" opacity=".7"/>
+  <use href="#pier" x="250" y="110" width="300" height="300" filter="url(#sh)"/>
+  <g fill="#ffe27a" stroke="#e0b030" stroke-width="2"><path d="M210 150 l8 18 l18 8 l-18 8 l-8 18 l-8 -18 l-18 -8 l18 -8z"/><path d="M590 120 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 l14 -6z"/><path d="M620 300 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5z"/><path d="M180 330 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5z"/></g>
+  <g transform="translate(250 30)"><path d="M0 0 H300 L280 30 L300 60 H0 L20 30z" fill="#2f8f3a"/><text x="150" y="40" text-anchor="middle" font-size="26" fill="#fff">어장 완성!</text></g>
+  <g transform="translate(20 392)"><rect width="330" height="38" rx="19" fill="#fff" opacity=".95"/><text x="165" y="26" text-anchor="middle" font-size="16" fill="#7a4e25">나무 −4 · 돌 −1 · 50 G</text></g>
+  <g transform="translate(450 392)"><rect width="330" height="38" rx="19" fill="#2390c2"/><text x="165" y="26" text-anchor="middle" font-size="16" fill="#fff">생선 채집 지점이 하나 늘었어요</text></g>
+</svg></div><figcaption><b>건설 완성.</b> 통과한 뒤에야 자재와 돈을 내고 건물이 놓입니다. 채집 건물은 그날 바로 쓸 수 있습니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgday"/>
+  <g transform="translate(100 60)">
+    <g fill="#7dff8a" opacity=".4"><rect x="300" width="200" height="200"/><rect x="0" y="200" width="300" height="100"/></g>
+    <g stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-dasharray="8 6" fill="none"><path d="M0 0 H600 V300 H0z M100 0 V300 M200 0 V300 M300 0 V300 M400 0 V300 M500 0 V300 M0 100 H600 M0 200 H600"/></g>
+    <rect x="0" y="0" width="200" height="200" fill="none" stroke="#3b2f22" stroke-width="3" stroke-dasharray="4 8" opacity=".6"/>
+    <rect x="500" y="0" width="100" height="300" fill="#e2574c" opacity=".3"/>
+    <use href="#ftree" x="490" y="-30" width="130" height="130"/><use href="#ftree" x="490" y="70" width="130" height="130"/><use href="#ftree" x="486" y="170" width="140" height="140"/>
+    <use href="#table" x="310" y="210" width="90" height="90"/>
+    <ellipse cx="400" cy="190" rx="80" ry="16" fill="#10301a" opacity=".3"/>
+    <rect x="300" y="-24" width="200" height="200" rx="10" fill="none" stroke="#ffd94a" stroke-width="5"/>
+    <use href="#herbbed" x="300" y="-24" width="200" height="200"/>
+    <path d="M130 100 Q260 20 330 60" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 8"/><path d="M330 60 l-18 -2 l8 16z" fill="#fff"/>
+  </g>
+  <g transform="translate(20 20)"><rect width="200" height="38" rx="19" fill="#fff" opacity=".95"/><text x="100" y="26" text-anchor="middle" font-size="17" fill="#3b2f22">배치 · 옮기기</text></g>
+  <g transform="translate(470 392)"><rect width="310" height="38" rx="19" fill="#b9472a"/><text x="155" y="26" text-anchor="middle" font-size="16" fill="#fff">나무가 있는 칸에는 놓을 수 없어요</text></g>
+</svg></div><figcaption><b>배치와 이동.</b> 집어 든 건물은 빈 칸(초록)에만 내려놓을 수 있습니다. 옮기기는 무료이고 게임이 없습니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgday"/>
+  <use href="#mushlog" x="60" y="110" width="280" height="280" filter="url(#sh)"/>
+  <g fill="#e0bd84" stroke="#9a6d38" stroke-width="2"><rect x="300" y="150" width="50" height="16" rx="3" transform="rotate(-24 325 158)"/><rect x="40" y="130" width="50" height="16" rx="3" transform="rotate(18 65 138)"/></g>
+  <g transform="translate(380 90)" filter="url(#sh)"><rect width="390" height="270" rx="24" fill="#fffaf0" stroke="#7a4e25" stroke-width="4"/>
+    <text x="195" y="52" text-anchor="middle" font-size="24" fill="#3b2f22">버섯 원목을 해제할까요?</text>
+    <rect x="30" y="74" width="330" height="86" rx="14" fill="#f3e9d2"/>
+    <text x="195" y="104" text-anchor="middle" font-size="16" fill="#7a6a55">돌려받는 것</text>
+    <text x="195" y="136" text-anchor="middle" font-size="22" fill="#7a4e25">나무 1 · 돌 0</text>
+    <text x="195" y="186" text-anchor="middle" font-size="15" fill="#b9472a">돈은 돌려받지 않아요 · 버섯 채집이 닫혀요</text>
+    <rect x="30" y="202" width="160" height="50" rx="25" fill="#b9472a"/><text x="110" y="234" text-anchor="middle" font-size="19" fill="#fff">해제하기</text>
+    <rect x="200" y="202" width="160" height="50" rx="25" fill="#e8dcc0"/><text x="280" y="234" text-anchor="middle" font-size="19" fill="#5c4a33">취소</text></g>
+  <g transform="translate(20 20)"><rect width="140" height="38" rx="19" fill="#fff" opacity=".95"/><text x="70" y="26" text-anchor="middle" font-size="17" fill="#3b2f22">건물 해제</text></g>
+</svg></div><figcaption><b>해제.</b> 자재의 절반만 돌려받고 효과는 바로 사라집니다. 다시 지으려면 건설 게임을 또 통과해야 합니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#f3e3b3"/><rect width="800" height="450" fill="url(#speck)"/><rect width="800" height="450" fill="url(#sun)"/>
+  <use href="#peddler" x="10" y="70" width="330" height="330" filter="url(#sh)"/>
+  <use href="#otter" x="250" y="250" width="130" height="130"/>
+  <g transform="translate(400 70)">
+    <g id="pcard"><rect width="118" height="150" rx="14" fill="#fffaf0" stroke="#7a4e25" stroke-width="3"/><rect x="14" y="112" width="90" height="28" rx="14" fill="#f08a2c"/></g>
+    <use href="#pcard" x="130"/><use href="#pcard" x="260"/><use href="#pcard" y="165"/><use href="#pcard" x="130" y="165"/><use href="#pcard" x="260" y="165"/>
+    <g font-size="15" fill="#fff" text-anchor="middle"><text x="59" y="131">8 G</text><text x="189" y="131">15 G</text><text x="319" y="131">25 G</text><text x="59" y="296">20 G</text><text x="189" y="296">30 G</text><text x="319" y="296">45 G</text></g>
+    <g font-size="14" fill="#3b2f22" text-anchor="middle"><text x="59" y="24">쌀</text><text x="189" y="24">숫돌</text><text x="319" y="24">향신료</text><text x="59" y="189">나무 묶음</text><text x="189" y="189">풍경</text><text x="319" y="189">튼튼한 도끼</text></g>
+    <path d="M36 96 q-8 -44 23 -46 q31 2 23 46z" fill="#e9d9b0" stroke="#b79d6c" stroke-width="2"/><path d="M48 54 h22" stroke="#7a4e25" stroke-width="3"/>
+    <path d="M160 92 l10 -34 h38 l10 34z" fill="#9aa3ad" stroke="#6c757f" stroke-width="2"/>
+    <rect x="300" y="52" width="38" height="44" rx="8" fill="#e2574c" stroke="#a83a32" stroke-width="2"/><rect x="306" y="42" width="26" height="12" rx="4" fill="#7a4e25"/>
+    <g fill="#c79a5e" stroke="#7a4e25" stroke-width="2"><circle cx="46" cy="246" r="13"/><circle cx="72" cy="246" r="13"/><circle cx="59" cy="226" r="13"/></g>
+    <path d="M189 204 v14" stroke="#7a4e25" stroke-width="2"/><path d="M170 218 h38 l-6 14 h-26z" fill="#7fb86a" stroke="#3f8a34" stroke-width="2"/><g stroke="#b7ad92" stroke-width="2"><path d="M178 232 v26 M189 232 v32 M200 232 v26"/></g><circle cx="189" cy="266" r="4" fill="#ffd94a"/>
+    <use href="#axe" x="290" y="198" width="60" height="60"/>
+  </g>
+  <g transform="translate(20 20)"><rect width="220" height="38" rx="19" fill="#fff" opacity=".95"/><text x="110" y="26" text-anchor="middle" font-size="17" fill="#3b2f22">행상 · 오늘의 품목</text></g>
+  <g transform="translate(620 20)"><rect width="160" height="38" rx="19" fill="#ffd94a"/><text x="80" y="26" text-anchor="middle" font-size="17" fill="#3b2f22">금고 132 G</text></g>
+</svg></div><figcaption><b>행상.</b> 쌀은 항상 있고 나머지는 올 때마다 바뀝니다. 재료·도구·오늘 밤 한정 아이템·전용 꾸미기를 팝니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgday"/><rect width="800" height="450" fill="#2a1f10" opacity=".45"/>
+  <circle cx="400" cy="250" r="260" fill="url(#warm)" opacity=".8"/>
+  <g transform="translate(180 26)"><path d="M0 0 H440 L416 36 L440 72 H0 L24 36z" fill="#f08a2c" stroke="#b96a1e" stroke-width="3"/><text x="220" y="47" text-anchor="middle" font-size="28" fill="#fff">평점 25 달성!</text></g>
+  <g filter="url(#sh)"><rect x="110" y="130" width="180" height="220" rx="18" fill="#fffaf0" stroke="#e0b030" stroke-width="5"/><rect x="310" y="130" width="180" height="220" rx="18" fill="#fffaf0" stroke="#e0b030" stroke-width="5"/><rect x="510" y="130" width="180" height="220" rx="18" fill="#d9d2c2" stroke="#9a9384" stroke-width="4"/></g>
+  <use href="#pier" x="130" y="140" width="140" height="140"/><use href="#smithy" x="330" y="140" width="140" height="140"/><use href="#sign" x="530" y="140" width="140" height="140" opacity=".35"/>
+  <g font-size="19" text-anchor="middle"><text x="200" y="316" fill="#3b2f22">어장</text><text x="400" y="316" fill="#3b2f22">대장간</text><text x="600" y="306" fill="#7a7466">메뉴 간판</text><text x="600" y="332" font-size="15" fill="#7a7466">평점 30에 열려요</text></g>
+  <g font-size="14" fill="#fff" text-anchor="middle"><g transform="translate(240 120)"><rect width="60" height="26" rx="13" fill="#e2574c"/><text x="30" y="19">NEW</text></g><g transform="translate(440 120)"><rect width="60" height="26" rx="13" fill="#e2574c"/><text x="30" y="19">NEW</text></g></g>
+  <path d="M590 190 h20 v-14 a10 10 0 0 0 -20 0z M584 190 h32 v26 h-32z" fill="#7a7466"/>
+  <text x="400" y="408" text-anchor="middle" font-size="20" fill="#fff">새로 지을 수 있어요</text>
+</svg></div><figcaption><b>평점으로 열림.</b> 건물·도구·행상 품목은 항목마다 정해진 평점에서 하나씩 열립니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgnight"/>
+  <g style="mix-blend-mode:screen"><circle cx="600" cy="250" r="230" fill="url(#warm)"/><circle cx="160" cy="330" r="180" fill="url(#warm)" opacity=".7"/></g>
+  <use href="#campfire" x="40" y="220" width="220" height="220"/>
+  <use href="#table" x="480" y="190" width="230" height="230"/>
+  <use href="#rabbit" x="540" y="110" width="120" height="120"/>
+  <g transform="translate(660 60)"><rect width="110" height="84" rx="20" fill="#fff"/><path d="M20 84 l-14 22 l34 -22z" fill="#fff"/><use href="#dish" x="55" y="42"/></g>
+  <g transform="translate(540 86)"><rect width="110" height="14" rx="7" fill="#00000066"/><rect width="74" height="14" rx="7" fill="#7dff8a"/></g>
+  <use href="#cat" x="270" y="200" width="170" height="170"/>
+  <path d="M440 300 q30 -20 60 0" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 8"/>
+  <g transform="translate(20 20)"><rect width="200" height="38" rx="19" fill="#1c2452" stroke="#8fa0ff" stroke-width="2"/><text x="100" y="26" text-anchor="middle" font-size="17" fill="#fff">☾ 밤 · 서빙</text></g>
+  <g transform="translate(560 392)"><rect width="220" height="38" rx="19" fill="#1c2452" stroke="#8fa0ff" stroke-width="2"/><text x="110" y="26" text-anchor="middle" font-size="17" fill="#fff">마감까지 31초</text></g>
+</svg></div><figcaption><b>밤 영업.</b> 낮에 모은 재료로 요리해 손님에게 나릅니다. 밤에는 채집도 건설도 할 수 없습니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgnight"/>
+  <g style="mix-blend-mode:screen"><circle cx="190" cy="270" r="200" fill="url(#warm)" opacity=".8"/></g>
+  <use href="#counter" x="60" y="110" width="270" height="270"/>
+  <use href="#cat" x="270" y="250" width="140" height="140"/>
+  <g transform="translate(300 190)"><circle r="22" fill="#fff"/><text y="9" text-anchor="middle" font-size="28" fill="#b9472a">?</text></g>
+  <g transform="translate(440 80)" filter="url(#sh)"><rect width="330" height="290" rx="24" fill="#fffaf0" stroke="#7a4e25" stroke-width="4"/>
+    <text x="165" y="50" text-anchor="middle" font-size="24" fill="#3b2f22">재료가 떨어졌어요</text>
+    <g transform="translate(34 76)"><g fill="#f3e9d2"><rect width="76" height="76" rx="12"/><rect x="93" width="76" height="76" rx="12"/><rect x="186" width="76" height="76" rx="12"/></g>
+      <path d="M16 38 q22 -16 44 0 q-22 16 -44 0z" fill="#b7ad92"/><path d="M111 52 a20 20 0 0 1 40 0z" fill="#b7ad92"/><circle cx="224" cy="38" r="18" fill="#b7ad92"/>
+      <g font-size="20" fill="#b9472a" text-anchor="middle"><text x="60" y="70">0</text><text x="153" y="70">0</text><text x="246" y="70">0</text></g></g>
+    <text x="165" y="192" text-anchor="middle" font-size="15" fill="#7a6a55">만들 수 있는 요리가 없어 손님이 오지 않아요</text>
+    <rect x="65" y="212" width="200" height="54" rx="27" fill="#f08a2c"/><text x="165" y="246" text-anchor="middle" font-size="21" fill="#fff">일찍 마감</text></g>
+  <g transform="translate(20 20)"><rect width="220" height="38" rx="19" fill="#1c2452" stroke="#8fa0ff" stroke-width="2"/><text x="110" y="26" text-anchor="middle" font-size="17" fill="#fff">☾ 밤 · 재료 부족</text></g>
+</svg></div><figcaption><b>재료 부족.</b> 낮에 덜 모으면 밤에 팔 것이 없습니다. 낮의 채집과 건설이 밤 매출을 정합니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <use href="#bgbench"/>
+  <rect x="250" y="130" width="300" height="230" rx="110" fill="#b98448" stroke="#633f1e" stroke-width="5" filter="url(#sh)"/><ellipse cx="400" cy="150" rx="150" ry="34" fill="#e0bd84" stroke="#633f1e" stroke-width="4"/><ellipse cx="400" cy="150" rx="90" ry="20" fill="none" stroke="#c79a5e" stroke-width="3"/>
+  <path d="M400 150 V230" stroke="#3b2f22" stroke-width="5"/>
+  <g transform="translate(170 196)"><path d="M0 0 H460 L454 26 H6z" fill="#c8cfd6" stroke="#6c757f" stroke-width="3"/><rect x="-66" y="-18" width="68" height="60" rx="14" fill="#a8703a" stroke="#633f1e" stroke-width="3"/><rect x="458" y="-18" width="68" height="60" rx="14" fill="#a8703a" stroke="#633f1e" stroke-width="3"/></g>
+  <use href="#cat" x="-10" y="150" width="170" height="170"/>
+  <use href="#cat" x="640" y="150" width="170" height="170" style="filter:hue-rotate(170deg)"/>
+  <g fill="#fff" font-size="40" text-anchor="middle"><text x="200" y="300">◀</text><text x="600" y="300">▶</text></g>
+  <g transform="translate(270 380)"><rect width="260" height="22" rx="11" fill="#fff"/><rect width="170" height="22" rx="11" fill="#58b04a"/></g>
+  <g transform="translate(20 20)"><rect width="280" height="38" rx="19" fill="#fff" opacity=".95"/><text x="140" y="26" text-anchor="middle" font-size="17" fill="#3b2f22">협동 건설 · 둘이 켜는 톱</text></g>
+  <g transform="translate(520 20)"><rect width="260" height="38" rx="19" fill="#3b2f22" opacity=".85"/><text x="130" y="26" text-anchor="middle" font-size="16" fill="#fff">박자를 맞춰야 통과해요</text></g>
+</svg></div><figcaption><b>2인 협동 건설.</b> 방문자는 건설 게임에 함께 참여합니다. 건설·해제·배치 결정은 주인이 합니다.</figcaption></figure>
+
+<figure><div class="frame"><svg viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#101a44"/>
+  <g fill="#fff"><circle cx="60" cy="50" r="2"/><circle cx="180" cy="90" r="1.6"/><circle cx="300" cy="40" r="2"/><circle cx="520" cy="60" r="1.6"/><circle cx="660" cy="36" r="2"/><circle cx="740" cy="110" r="1.6"/><circle cx="430" cy="100" r="1.4"/><circle cx="110" cy="140" r="1.4"/></g>
+  <circle cx="690" cy="80" r="34" fill="#fff3c0"/><circle cx="704" cy="72" r="30" fill="#101a44"/>
+  <path d="M0 250 Q400 190 800 250 V450 H0z" fill="#1d3a2a"/>
+  <use href="#ftree" x="-30" y="130" width="170" height="170" opacity=".55"/><use href="#ftree" x="680" y="130" width="170" height="170" opacity=".55"/><use href="#ftree" x="90" y="150" width="120" height="120" opacity=".45"/><use href="#ftree" x="590" y="150" width="120" height="120" opacity=".45"/>
+  <g style="mix-blend-mode:screen"><circle cx="400" cy="300" r="330" fill="url(#warm)"/><circle cx="400" cy="280" r="160" fill="url(#warm)"/></g>
+  <use href="#stringlights" x="150" y="130" width="500" height="150" preserveAspectRatio="none"/>
+  <use href="#bigfire" x="270" y="170" width="260" height="260"/>
+  <use href="#penguin" x="150" y="290" width="100" height="100"/><use href="#otter" x="550" y="290" width="100" height="100"/><use href="#rabbit" x="60" y="320" width="96" height="96"/>
+  <use href="#cat" x="640" y="310" width="110" height="110"/><use href="#cat" x="250" y="350" width="96" height="96" style="filter:hue-rotate(170deg)"/><use href="#penguin" x="470" y="356" width="84" height="84"/>
+  <g transform="translate(250 24)"><rect width="300" height="44" rx="22" fill="#00000066" stroke="#ffd94a" stroke-width="2"/><text x="150" y="30" text-anchor="middle" font-size="21" fill="#ffe9a0">캠프파이어의 밤</text></g>
+</svg></div><figcaption><b>엔딩.</b> 캠프파이어 큰 광장을 지으면 손님들이 모두 모여 마지막 밤을 보냅니다.</figcaption></figure>
+
+</div>
+
+<h2>5. 건설 콘텐츠 목록</h2>
+<p>숫자는 그 항목이 열리는 평점입니다(가설).</p>
+
+<div class="zone">채집 건물 — 지으면 채집 지점이 하나 더 생깁니다</div>
+<div class="cat">
+  <div class="card"><svg><use href="#herbbed"/></svg><b>허브 화단</b><span>숲 · 허브</span><span class="tag">평점 0</span></div>
+  <div class="card"><svg><use href="#garden"/></svg><b>텃밭</b><span>숲 · 당근</span><span class="tag">평점 5</span></div>
+  <div class="card"><svg><use href="#clambed"/></svg><b>조개밭</b><span>해변 · 조개</span><span class="tag">평점 15</span></div>
+  <div class="card"><svg><use href="#pier"/></svg><b>어장(잔교)</b><span>해변 · 생선</span><span class="tag">평점 25</span></div>
+  <div class="card"><svg><use href="#mushlog"/></svg><b>버섯 원목</b><span>숲 · 버섯</span><span class="tag">평점 40</span></div>
+  <div class="card"><svg><use href="#woodshed"/></svg><b>장작 헛간</b><span>숲 · 나무</span><span class="tag">평점 45</span></div>
+  <div class="card"><svg><use href="#quarry"/></svg><b>돌무더기 터</b><span>해변 · 돌</span><span class="tag">평점 50</span></div>
+</div>
+
+<div class="zone">시설 — 영업과 채집에 효과를 줍니다</div>
+<div class="cat">
+  <div class="card"><svg><use href="#table"/></svg><b>테이블</b><span>홀 · 손님 자리 +1</span><span class="tag">목공소 수리 뒤</span></div>
+  <div class="card"><svg><use href="#campfire"/></svg><b>모닥불 광장</b><span>홀 · 팁 +10%p</span><span class="tag">평점 0</span></div>
+  <div class="card"><svg><use href="#bench"/></svg><b>대기 벤치</b><span>홀 · 대기 +8초</span><span class="tag">평점 20</span></div>
+  <div class="card"><svg><use href="#tent"/></svg><b>해변 텐트</b><span>해변 · 손님이 자주 옴</span><span class="tag">평점 20</span></div>
+  <div class="card"><svg><use href="#smithy"/></svg><b>대장간</b><span>숲 · 도구 내구도 5회</span><span class="tag">평점 25</span></div>
+  <div class="card"><svg><use href="#sign"/></svg><b>메뉴 간판</b><span>홀 · 고급 요리 주문↑</span><span class="tag">평점 30</span></div>
+  <div class="card"><svg><use href="#well"/></svg><b>우물</b><span>숲 · 재생 빨라짐</span><span class="tag">평점 35</span></div>
+  <div class="card"><svg><use href="#dryrack"/></svg><b>건조대</b><span>숲 · 남은 접시 5 G</span><span class="tag">평점 50</span></div>
+  <div class="card"><svg><use href="#oven"/></svg><b>야외 화덕</b><span>홀 · 한 번에 2접시</span><span class="tag">평점 55</span></div>
+  <div class="card"><svg><use href="#deck"/></svg><b>전망 데크</b><span>해변 · 테이블 한도 +1</span><span class="tag">평점 60</span></div>
+  <div class="card"><svg><use href="#dock"/></svg><b>선착장</b><span>해변 · 행상이 매일 옴</span><span class="tag">평점 70</span></div>
+  <div class="card"><svg><use href="#stage"/></svg><b>작은 무대</b><span>홀 · 서빙마다 평점 +1</span><span class="tag">평점 75</span></div>
+  <div class="card"><svg><use href="#bigfire"/></svg><b>캠프파이어 큰 광장</b><span>홀 · 영업 +15초, 엔딩</span><span class="tag">평점 100</span></div>
+  <div class="card"><svg><use href="#lighthouse"/></svg><b>등대</b><span>해변 · 늦은 서빙 감점 없음</span><span class="tag">평점 110</span></div>
+</div>
+
+<div class="zone">꾸미기 — 1칸, 돈으로 사서 바로 놓습니다</div>
+<div class="cat">
+  <div class="card"><svg><use href="#lantern"/></svg><b>랜턴</b><span class="tag">평점 0</span></div>
+  <div class="card"><svg><use href="#pot"/></svg><b>화분</b><span class="tag">평점 0</span></div>
+  <div class="card"><svg><use href="#fence"/></svg><b>울타리</b><span class="tag">평점 0</span></div>
+  <div class="card"><svg><use href="#flags"/></svg><b>깃발 줄</b><span class="tag">평점 5</span></div>
+  <div class="card"><svg><use href="#logbench"/></svg><b>통나무 벤치</b><span class="tag">평점 10</span></div>
+  <div class="card"><svg><use href="#woodpile"/></svg><b>장작더미</b><span class="tag">평점 10</span></div>
+  <div class="card"><svg><use href="#glowmush"/></svg><b>빛나는 버섯</b><span class="tag">평점 15</span></div>
+  <div class="card"><svg><use href="#hammock"/></svg><b>해먹</b><span class="tag">평점 30</span></div>
+  <div class="card"><svg><use href="#starlamp"/></svg><b>별 등</b><span class="tag">평점 45</span></div>
+  <div class="card"><svg><use href="#swing"/></svg><b>나무 그네</b><span class="tag">평점 60</span></div>
+  <div class="card"><svg><use href="#stringlights"/></svg><b>줄전구</b><span class="tag">평점 80</span></div>
+  <div class="card"><svg><use href="#fountain"/></svg><b>작은 분수</b><span class="tag">평점 120</span></div>
+</div>
+
+<div class="zone">고정 시설 — 옮기거나 해제할 수 없습니다</div>
+<div class="cat">
+  <div class="card"><svg><use href="#workshop"/></svg><b>목공소</b><span>건설·도구</span></div>
+  <div class="card"><svg><use href="#hometent"/></svg><b>집</b></div>
+  <div class="card"><svg><use href="#counter"/></svg><b>조리대</b><span>밤에 요리</span></div>
+  <div class="card"><svg><use href="#peddler"/></svg><b>행상</b><span>짝수 날</span></div>
+</div>
+</main>
+</body>
+</html>

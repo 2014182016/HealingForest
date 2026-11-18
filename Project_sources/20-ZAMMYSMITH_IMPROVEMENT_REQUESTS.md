@@ -24,6 +24,7 @@
 | A-03 | **UI `Image` 컴포넌트를 Lua에서 찾아 색을 바꾸기.** 기존 버튼형 UI(Image + Button)를 칸 타일로 재사용하려 했다 | [문서에서 못 찾음] 색 속성 검색에서 `RawImage.color`만 나왔다. `GetComponentByType(typeof(sg.UI.Image))` 근거는 찾지 못했다. Inspector 노출 변수 `component.image()`로 받은 참조의 `color`는 기존 코드에서 쓰고 있다 | 이름으로 찾은 UI의 Image는 색을 바꿀 근거가 없다 | 타일 원본을 `Raw Image`로 새로 만들었다(13번 USE-053) | 2026-11-05 |
 | A-04 | **UI를 원하는 부모 아래에 바로 복제.** | [문서 명시] `UIService:Instantiate(source)`는 인자가 원본 하나뿐이고 Main Canvas 아래에 만든다 | 복제 뒤 `SetParent`를 한 번 더 호출해야 한다. 그 사이 한 프레임 동안 다른 캔버스에 보일 수 있다(실행 미확인) | `Instantiate` 직후 `SetParent(원본의 parent, 0,0,0)` | 2026-11-05, 11-06(재료 상자 아이콘 배지 3개도 같은 방식) |
 | A-05 | **이동을 막은 채로 이동 키(WASD) 값을 읽기.** 배치 편집 화면에서 캐릭터는 세워 두고 WASD로 커서를 옮기고 싶었다 | [문서 명시] `InputService:GetActionVector2`는 해당 Action이 차단되면 0 벡터를 반환한다. 패널이 열리면 `D-padMove`를 차단해 캐릭터를 세운다 | 같은 키를 "캐릭터 이동"과 "UI 커서 이동"에 번갈아 쓸 수 없다 | 방향키를 별도 Button Action에 묶어 `OnButtonAction`으로 받는다(13번 USE-058). WASD는 편집 중 쓰지 않는다 | 2026-11-06 |
+| A-06 | **점광원(등불·모닥불 주변만 밝히는 빛) 쓰기.** 밤 캠핑장에서 등불마다 주변 땅과 캐릭터를 따뜻하게 비추려 했다(설계 `docs/superpowers/specs/2026-11-16-night-3d-camp-design.md`) | [문서 명시] `Light` API 문서: "메뉴로 추가한 Light는 Directional로 설정됩니다. Inspector의 General Type과 Mode는 읽기만 가능", "Lua에는 color와 intensity만 고유 속성으로 공개", "type·range·spotAngle은 공개 속성이 아니므로 대입하지 않습니다". 제공 프리팹 안에 점광원이 들어 있는지는 확인하지 않았다 | 밤 장면에서 등불 주변의 물체·캐릭터가 실제로 밝아지지 않는다. 원경 흐림(피사계 심도) 항목도 환경 설정에 없다 | 방향광 1개 + 환경광 + 안개 + 빛 번짐(Bloom) + 발광 재질 + 바닥에 깐 반투명 빛 판으로 표현한다(프로토타입 `output/prototype/site/night3d.html`, 재미스미스 실행 미검증). 요청: 점광원·스폿광 종류 선택과 range 공개 | 2026-11-16 |
 
 ## B. 런타임 동작
 

@@ -6,6 +6,12 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8765"],
       "port": 8765
+    },
+    {
+      "name": "HealingForestV2",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8766", "-Root", "output/prototype/HealingForestV2"],
+      "port": 8766
     }
   ]
 }
