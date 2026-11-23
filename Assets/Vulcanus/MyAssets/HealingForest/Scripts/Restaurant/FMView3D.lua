@@ -22,8 +22,8 @@ local this = __CREATOR__.new()
 this.AutoStart = __EX_VARIABLE__.bool(true)
 
 local MAPW, MAPD, ELEV = 32, 23.5, 50
-local TILT = { 38, 64 }  -- how low and how high the camera may look from (prototype TILT)
-local M = { on = false, cam = nil, zoom = 1, fx = .5, fy = .5, yaw = 0, elev = ELEV, made = 0, live = 0, lamp = 0, wheelK = .15, wheelDir = 1 }
+local TILT = { 44, 64 }  -- how low and how high the camera may look from (the prototype: 38 to 64; no lower than 44 here, the far forest is only a belt)
+local M = { on = false, cam = nil, zoom = 1, fx = .5, fy = .5, yaw = 0, elev = ELEV, made = 0, live = 0, lamp = 0, wheelK = .15, wheelDir = 1, clock = 0 }
 local U = 1             -- the size of HF3D_World (read from the Scene)
 local O = nil           -- world position of HF3D_World
 local rig = nil         -- the FreeCameraController
@@ -116,6 +116,40 @@ function M.Show(name, on)
     if shown[name] == on then return end
     shown[name] = on
     local e = find(name); if e then pcall(function() e:SetActive(on) end) end
+end
+
+-- ---- moving water (the prototype's stepWater, by other means: a Material cannot be reached from Lua on a model inside a
+-- prefab, so nothing slides by its picture). The sea's two sheets of ripple lines drift in small circles against each
+-- other; down the waterfall and over the pool's lip short sheets of streaks run from top to bottom, again and again.
+-- FALLS: from (X, height, Z) to (X, height, Z) on the prototype's ground, how many, width, length, seconds for the way. ----
+local water, waterT = nil, 0
+local FALLS = { { 25.6, 5.2, 0, 24.5, .9, 0, 6, .55, 1.5, 1 }, { 23, .8, 0, 22.5, .05, 0, 3, .9, .5, .7 } }
+function M.Water(dt)
+    local function at(X, h, Zp) return sg.Vector3.New(O.x + X * U, O.y + h * U, O.z - Zp * U) end
+    if not water then
+        water = { a = find("HF3D_sea"), b = find("HF3D_sea_b"), drops = {} }
+        local src = find("HF3D_fall")
+        if src then
+            for _, f in ipairs(FALLS) do
+                for i = 1, f[7] do
+                    local ok, e = pcall(function() return this.serviceApi.world:Instantiate(src, at(f[1], f[2], f[3]), sg.Quaternion.New(0, 0, 0, 1)) end)
+                    if ok and e then
+                        pcall(function() e:SetActive(true); e.eulerAngles = sg.Vector3.New(0, 90, 0) end)
+                        water.drops[#water.drops + 1] = { e = e, f = f, ph = (i - 1) / f[7] }
+                    end
+                end
+            end
+        end
+        log("water sea=" .. tostring(water.a ~= nil) .. "," .. tostring(water.b ~= nil) .. " streaks=" .. #water.drops)
+    end
+    waterT = waterT + dt; local t = waterT
+    if water.a then water.a.position = at(math.cos(t * .45) * .9, .018, math.sin(t * .45) * .9) end
+    if water.b then water.b.position = at(math.cos(1 - t * .7) * .7, .024, math.sin(1 - t * .7) * .7) end
+    for _, d in ipairs(water.drops) do
+        local f = d.f; local p = (d.ph + t / f[10]) % 1; local k = math.sin(math.pi * p); local len = f[9] * k
+        d.e.position = at(f[1] + (f[4] - f[1]) * p, f[2] + (f[5] - f[2]) * p - len / 2, f[3] + (f[6] - f[3]) * p)
+        d.e.localScale = sg.Vector3.New(f[8] * U, math.max(len, .001) * U, U)
+    end
 end
 
 local function place(p, it)
@@ -253,10 +287,13 @@ function this.OnUpdate(deltaTime)
     local half = MAPD * math.sin(math.rad(ELEV)) / 2
     local d = half / math.tan(math.rad(fov) / 2) / M.zoom * U
     camD = d
+    M.clock = (M.clock or 0) + deltaTime
     if wheel.moved ~= 0 then
-        -- a finger dragging over the screen moves the Scroll View too: only what moved with no finger down is the wheel
+        -- a finger dragging over the screen moves the Scroll View too: only what moved while no pointer was pressed, moved
+        -- or let go just now (M.touchAt, set by the game on every such event) is the wheel. Not a count of fingers
+        -- down: one missed release would switch the wheel off for good.
         local steps = wheel.moved / NOTCH; wheel.moved = 0
-        if (M.fingers or 0) == 0 and not M.noWheel then
+        if M.clock - (M.touchAt or -9) > .25 and not M.noWheel then
             if steps > 4 then steps = 4 elseif steps < -4 then steps = -4 end
             M.ZoomBy(math.exp(steps * M.wheelK * M.wheelDir))
             if not M.wheelSeen then M.wheelSeen = true; log("wheel steps " .. tostring(steps)) end
@@ -279,6 +316,7 @@ function this.OnUpdate(deltaTime)
     rig.position = sg.Vector3.New(f.x - math.sin(yw) * back, f.y + d * math.sin(e), f.z - math.cos(yw) * back)
     rig.eulerAngles = sg.Vector3.New(M.elev, M.yaw, 0)
     if nightAt < 0 then M.Night(0) end
+    M.Water(deltaTime)
 end
 
 function this.OnStart()

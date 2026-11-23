@@ -5,7 +5,7 @@
 #   one flat colour per face), the ruined workshop, and flat helpers (shadow blob, lamp glow, placing disc, ring, grid).
 # Coordinates: the prototype's ground (X right, Z toward the camera) is written as OBJ (-X, Y, -Z); Unity mirrors X on
 # import, which gives the game's world (X right, Z away from the camera) under HF3D_World.
-# Usage: bake_scene.ps1 [-Only ground,far,flowers,wires,lite,forest,flat,ruin]   (forest: after LandDump.lua wrote land.txt)
+# Usage: bake_scene.ps1 [-Only ground,far,flowers,wires,lite,forest,water,flat,ruin]   (forest: after LandDump.lua wrote land.txt)
 param([string[]]$Only)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -181,7 +181,7 @@ public static class Bake {
     for (double x = WX(-.95); x < WX(.86); x += 3) { double px = x + rng.Next() * 1, pz = Z0 + .2 + rng.Next() * .8, s = 3.9 + rng.Next() * 1.8, rot = rng.Next() * 6.28; rng.Next(); near.Append(Ring(px, pz, s, rot, rng)); nn++; }
     var m = new Mesh(); int trunk = m.Col(0x5a, 0x3e, 0x24), nf = 0;
     for (double x = -110; x < 70; x += 4.6) for (double z = -60; z < 80; z += 4.6) { double px = x + rng.Next() * 3.2, pz = z + rng.Next() * 3.2;
-      if (InLand(px, pz, 4.6) || Math.Sqrt((px - WX(0)) * (px - WX(0)) + (pz - WZ(.9)) * (pz - WZ(.9))) >= 90) continue; double s = 1.8 + rng.Next() * .8; nf++;
+      if (InLand(px, pz, 4.6) || !InLand(px, pz, 32)) continue; /* a belt 32 units deep: further out the camera never looks (tilt 44 degrees or more) */ double s = 1.8 + rng.Next() * .8; nf++;
       m.Tube(px, 0, pz, px, 1.3 * s, pz, .28 * s, .2 * s, 5, trunk);
       double h = .28 + rng.Next() * .06, l = .2 + rng.Next() * .08, r, g, b; M.Hsl(h, .5, l, out r, out g, out b); m.Ball(px, 1.9 * s, pz, 1.15 * s, 1.15 * s * .9, 1.15 * s, rng.Next() * 6, m.Col(r * 255, g * 255, b * 255));
       M.Hsl(h, .5, l + .04, out r, out g, out b); m.Ball(px + .2 * s, 2.9 * s, pz - .1, 1.15 * s * .68, 1.15 * s * .64, 1.15 * s * .68, rng.Next() * 6, m.Col(r * 255, g * 255, b * 255)); }
@@ -259,6 +259,32 @@ public static class Bake {
     for (int i = 0; i < nc; i++) { double l = Math.Sqrt(nor[i * 3] * nor[i * 3] + nor[i * 3 + 1] * nor[i * 3 + 1] + nor[i * 3 + 2] * nor[i * 3 + 2]); if (l < 1e-12) m.V(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], 0, 1, 0); else m.V(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], nor[i * 3] / l, nor[i * 3 + 1] / l, nor[i * 3 + 2] / l); }
     m.f = faces; return m; }
 
+  // ---- moving water (2026-11-23): a sheet over the sea whose picture of ripple lines repeats, so the game can slide it
+  // (Material mainTextureOffset), and a 1 x 1 upright sheet of falling streaks for the waterfall (the game sizes it) ----
+  public static string Water(string dir) { Directory.CreateDirectory(dir); int S = 256; var im = Img.New(S, S); var rng = new Rng(5);
+    int[][] k = new int[7][]; double[] ph = new double[7];
+    for (int i = 0; i < 7; i++) { k[i] = new[] { (int)(rng.Next() * 7) - 3, (int)(rng.Next() * 7) - 3 }; if (k[i][0] == 0 && k[i][1] == 0) k[i][0] = 1; ph[i] = rng.Next() * 6.28; }
+    for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { double u = x / (double)S, v = y / (double)S, fv = 0;
+      for (int i = 0; i < 7; i++) fv += Math.Sin(6.2832 * (k[i][0] * u + k[i][1] * v) + ph[i]) / (1 + .25 * i);
+      double a = M.Ss(.13, 0, Math.Abs(fv)) * .5; im.Set(x, y, 217 * a, 250 * a, 255 * a, 255 * a); }
+    im.Save(Path.Combine(dir, "HF3D_sea.png"), false);
+    var sb = new StringBuilder("mtllib HF3D_sea.mtl\no HF3D_sea\nusemtl HF3D_sea\n"); int n = 0; double T = 7;
+    for (double z = COVEZ0; z <= COVEZ1 + .01; z += 2) { foreach (double x in new[] { SandX(z) + 1.1, COVEX1 + .6 }) sb.Append("v " + M.N(-x) + " 0 " + M.N(-z) + "\nvt " + M.N(x / T) + " " + M.N(z / T) + "\n"); n++; }
+    sb.Append("vn 0 1 0\n");
+    for (int i = 0; i < n - 1; i++) { int a = i * 2 + 1; sb.Append("f " + a + "/" + a + "/1 " + (a + 1) + "/" + (a + 1) + "/1 " + (a + 3) + "/" + (a + 3) + "/1\nf " + a + "/" + a + "/1 " + (a + 3) + "/" + (a + 3) + "/1 " + (a + 2) + "/" + (a + 2) + "/1\n"); }
+    File.WriteAllText(Path.Combine(dir, "HF3D_sea.obj"), sb.ToString(), new UTF8Encoding(false));
+    File.WriteAllText(Path.Combine(dir, "HF3D_sea.mtl"), "newmtl HF3D_sea\nKd 1 1 1\nKa 0 0 0\nKs 0 0 0\nmap_Kd HF3D_sea.png\n", new UTF8Encoding(false));
+    // the waterfall's streaks (the prototype's canvas: a pale blue band, soft at its sides, with white streaks)
+    int W = 64, H = 128; var st = Img.New(W, H); var rs = new Rng(9); var white = new double[W * H];
+    for (int i = 0; i < 40; i++) { int x0 = 6 + (int)(rs.Next() * 50), y0 = (int)(rs.Next() * H), w = 1 + (int)(rs.Next() * 3), h = 10 + (int)(rs.Next() * 40); double a = .25 + rs.Next() * .5;
+      for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int X = x0 + x, Y = (y0 + y) % H; if (X < W) white[Y * W + X] = Math.Max(white[Y * W + X], a); } }
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { double u = x / (W - 1.0), a = .85 * M.Ss(0, .2, u) * M.Ss(1, .8, u), wv = white[y * W + x] * M.Ss(0, .12, u) * M.Ss(1, .88, u);
+      double r = 120 + (255 - 120) * wv, g = 215 + (255 - 215) * wv, b = 235 + (255 - 235) * wv, al = a + (1 - a) * wv * .6; st.Set(x, y, r * al, g * al, b * al, 255 * al); }
+    st.Save(Path.Combine(dir, "HF3D_fall.png"), false);
+    File.WriteAllText(Path.Combine(dir, "HF3D_fall.obj"), "mtllib HF3D_fall.mtl\no HF3D_fall\nusemtl HF3D_fall\nv -0.5 0 0\nv 0.5 0 0\nv 0.5 1 0\nv -0.5 1 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nvn 0 0 1\nf 1/1/1 2/2/1 3/3/1\nf 1/1/1 3/3/1 4/4/1\n", new UTF8Encoding(false));
+    File.WriteAllText(Path.Combine(dir, "HF3D_fall.mtl"), "newmtl HF3D_fall\nKd 1 1 1\nKa 0 0 0\nKs 0 0 0\nmap_Kd HF3D_fall.png\n", new UTF8Encoding(false));
+    return "sea sheet rows " + n; }
+
   // ---- flat helpers: a 1 x 1 square lying on the ground with a picture (round shadow, lamp glow, placing disc, ring, grid) ----
   public static void Flat(string dir, string name, int size, Func<double, double, double[]> pix) { Directory.CreateDirectory(dir); var im = Img.New(size, size);
     for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) { var p = pix((x + .5) / size * 2 - 1, (y + .5) / size * 2 - 1); double pa = Math.Min(1, p[3]); im.Set(x, y, p[0] * pa, p[1] * pa, p[2] * pa, p[3] * 255); }   /* colour times alpha: the engine adds the colour and keeps (1 - alpha) of what lies under */ im.Save(Path.Combine(dir, name + ".png"), false); Quad(dir, name, 1, 1, ".png"); }
@@ -307,7 +333,7 @@ function Asset([string]$id, [string]$name, [string]$ext, [string]$kind, [hashtab
     $md = Join-Path $dir 'Materials'; [void](New-Item -ItemType Directory -Force $md)
     [void](Meta-Guid $md "folderAsset: yes`nDefaultImporter:`n  externalObjects: {}`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n")
     $m = $matTpl -replace 'm_Name: HF3D_workshop', "m_Name: $name" -replace 'guid: 83236a4e179fb3e49a734ccce5c0c91b', "guid: $tg"
-    if ($kind -eq 'alpha') {
+    if ($kind -eq 'alpha' -or $kind -eq 'wave') {
         $m = $m -replace '(?m)^    - _Surface: .*$', '    - _Surface: 1' -replace '(?m)^    - _SrcBlend: .*$', '    - _SrcBlend: 5' -replace '(?m)^    - _DstBlend: .*$', '    - _DstBlend: 10' -replace '(?m)^    - _ZWrite: .*$', '    - _ZWrite: 0' -replace '(?m)^    - _ReceiveShadows: .*$', '    - _ReceiveShadows: 0'
         $m = $m -replace 'RenderType: Opaque', 'RenderType: Transparent' -replace 'm_CustomRenderQueue: -1', "m_CustomRenderQueue: $(if ($mat.queue) { $mat.queue } else { 3000 })" -replace 'disabledShaderPasses: \[\]', "disabledShaderPasses:`n  - DepthOnly`n  - SHADOWCASTER"
         $m = $m -replace '  - _SPECULARHIGHLIGHTS_OFF', "  - _SPECULARHIGHLIGHTS_OFF`n  - _SURFACE_TYPE_TRANSPARENT"
@@ -355,6 +381,16 @@ if (Want 'forest') {
     if (Test-Path $fd) { Get-ChildItem $fd -File | Where-Object { $_.Name -notlike '*.meta' } | Remove-Item }
     $out = [Bake]::Chunks((Join-Path $here 'land.txt'), $fd, (Join-Path $here 'forest.lua'), .4, .45); $out
     foreach ($m in [regex]::Matches($out, '(?m)^(ring|fc) (\d+) ')) { Asset 'forest' ("HF3D_" + $m.Groups[1].Value + "_" + $m.Groups[2].Value) '.png' 'flat' @{} }
+}
+if (Want 'water') {
+    [Bake]::Water((Join-Path $root 'water'))
+    # a second copy of each sheet under its own name (the game slides each by itself)
+    foreach ($n in 'HF3D_sea', 'HF3D_fall') { $wd = Join-Path $root 'water'
+        Copy-Item (Join-Path $wd "$n.png") (Join-Path $wd "${n}_b.png") -Force
+        foreach ($x in '.obj', '.mtl') { [IO.File]::WriteAllText((Join-Path $wd "${n}_b$x"), ([IO.File]::ReadAllText((Join-Path $wd "$n$x")) -replace $n, "${n}_b"), $utf8) } }
+    Asset 'water' 'HF3D_sea_b' '.png' 'wave' @{ queue = 2461 }; Asset 'water' 'HF3D_fall_b' '.png' 'wave' @{ queue = 3006 }
+    # 'wave': a see-through picture that repeats (the game slides it)
+    Asset 'water' 'HF3D_sea' '.png' 'wave' @{ queue = 2460 }; Asset 'water' 'HF3D_fall' '.png' 'wave' @{ queue = 3005 }
 }
 if (Want 'flat') {
     [Bake]::Flats($root)

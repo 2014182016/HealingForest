@@ -139,6 +139,7 @@ MonoBehaviour:
     - {fileID: 7100000000000000001, guid: 2f4bebc451d94d5fa76f88c39e6bb696, type: 3}
     - {fileID: 7100000000000000001, guid: 08a11bb7f7324e4597c6f0516d13fcda, type: 3}
     - {fileID: 7100000000000000001, guid: b45a1251d7ff44369f10bc15a244a959, type: 3}
+    - {fileID: 7100000000000000001, guid: b9a3c7d9621c41c2bcc6ca2a451fc86a, type: 3}
     - {fileID: 7100000000000000001, guid: 1fb83c5c8252440085c073d000ff8a55, type: 3}
     - {fileID: 3539778382053223992, guid: 9f39c4021c824e728917b71748f03e86, type: 3}
     - {fileID: 7100000000000000001, guid: 204860ec83a2403a8a472d9b0bb69391, type: 3}
@@ -161,6 +162,7 @@ MonoBehaviour:
     - {fileID: 7100000000000000001, guid: 9417777a20484c8dacb20bb127099ddc, type: 3}
     - {fileID: 7100000000000000001, guid: 6aff869da0cf40358881bb4bd5164463, type: 3}
     - {fileID: 7100000000000000001, guid: 8b0f25a457754bbdad6b6cecbfcbb31f, type: 3}
+    - {fileID: 7100000000000000001, guid: bdf8cb389d8e4ecfbe51d3898be0087d, type: 3}
     - {fileID: 7100000000000000001, guid: 98651a49ed544635b4e24c3b3605e760, type: 3}
     - {fileID: 7100000000000000001, guid: 63b63e6f65204625b84d026b038e692d, type: 3}
     - {fileID: 7100000000000000001, guid: bb706459846147e6a185d303fa736422, type: 3}
@@ -176,6 +178,7 @@ MonoBehaviour:
     - {fileID: 7100000000000000001, guid: adbdf54063e44f7eb754b21f6d48c6a6, type: 3}
     - {fileID: 7100000000000000001, guid: 8afc413227914c91887feb5c2347e906, type: 3}
     - {fileID: 7100000000000000001, guid: a9b0537933094c5b8dd51e7ad5efe076, type: 3}
+    - {fileID: 7100000000000000001, guid: 4616f3031ee440ee8696aff3942253e2, type: 3}
     - {fileID: 6210643463170462087, guid: c6bac87a8984f6cbb47b04db9df7fc1e, type: 3}
     - {fileID: 7100000000000000001, guid: 2bf059d570c142e18b726a88de8ec885, type: 3}
     - {fileID: 7100000000000000001, guid: fdad4159cadb43c19fbc29e9293fecdd, type: 3}
@@ -258,6 +261,10 @@ MonoBehaviour:
   - guid: 01bf5429166fd4849a3dbb9bfaa7dc22
     asset: {fileID: 8457602722922684249, guid: 01bf5429166fd4849a3dbb9bfaa7dc22, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Character/Prefap/PenguinFigure.prefab
+    localId: -1
+  - guid: 01ca9beb70694f61a5486fb9b04aa955
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_fall.obj
     localId: -1
   - guid: 01efe0163c6b9af458b96b9243b5ab63
     asset: {fileID: 2800000, guid: 01efe0163c6b9af458b96b9243b5ab63, type: 3}
@@ -651,6 +658,10 @@ MonoBehaviour:
   - guid: 10d2be5d5bfa469a9a3900ef092082c7
     asset: {fileID: 7100000000000000003, guid: 10d2be5d5bfa469a9a3900ef092082c7, type: 3}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/clambed/HF3D_clambed.prefab
+    localId: -1
+  - guid: 111c0e3854844f4b82beaf68c32985b4
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_sea.obj
     localId: -1
   - guid: 111e287f1b264e7285f7f1addcac654b
     asset: {fileID: 2100000, guid: 111e287f1b264e7285f7f1addcac654b, type: 2}
@@ -1064,6 +1075,10 @@ MonoBehaviour:
     asset: {fileID: -6750239444755058063, guid: 237e5c131dd6cd94f92ee052295e8353, type: 3}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/StateStore.lua
     localId: -1
+  - guid: 23a2e2f8333f406ca2a7fed45ee1e8a0
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_sea_b.obj
+    localId: -1
   - guid: 23afbc0bc9f841d4f98f59493f65215f
     asset: {fileID: 7400000, guid: 23afbc0bc9f841d4f98f59493f65215f, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -1389,6 +1404,10 @@ MonoBehaviour:
   - guid: 315e2deafa4f40c5931371a48ea38842
     asset: {fileID: -927199367670048503, guid: 315e2deafa4f40c5931371a48ea38842, type: 3}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/counter/HF3D_counter.obj
+    localId: -1
+  - guid: 317335b724de4a2797983dc801b066fd
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/Materials/HF3D_sea.mat
     localId: -1
   - guid: 318918a786074473a78d925f626b1880
     asset: {fileID: -927199367670048503, guid: 318918a786074473a78d925f626b1880, type: 3}
@@ -2046,6 +2065,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 45f9b07fc8d415845a0992b85a18c548, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Fishing_Jump_Landing.anim
+    localId: -1
+  - guid: 4616f3031ee440ee8696aff3942253e2
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_sea_b.prefab
     localId: -1
   - guid: 4696cd3032dd550418186fafbec24122
     asset: {fileID: 7400000, guid: 4696cd3032dd550418186fafbec24122, type: 2}
@@ -3852,6 +3875,10 @@ MonoBehaviour:
     asset: {fileID: 7890315933309836890, guid: 81d6cd4910497a448aa7b48974767706, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Prefab/InteractPromptPanelUI.prefab
     localId: -1
+  - guid: 81fd2866f0164b36acd06cb75ab4be3c
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_fall.png
+    localId: -1
   - guid: 82094fe8495ff31478033c2826ad600e
     asset: {fileID: 7400000, guid: 82094fe8495ff31478033c2826ad600e, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4125,6 +4152,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: 8cde73a7955868d4caf7410ee5bd7be9, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_NPC_Coral01_Wait.anim
+    localId: -1
+  - guid: 8cf252ac784a4884b533fa8a1bc6e32a
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_sea_b.png
     localId: -1
   - guid: 8d02642b948aa8e4ba6c09a5ea67b096
     asset: {fileID: 2800000, guid: 8d02642b948aa8e4ba6c09a5ea67b096, type: 3}
@@ -4445,6 +4476,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_DashAttack_Start.anim
     localId: -1
+  - guid: 991e12b87a0a45ada48f1eaeb05d40e8
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/Materials/HF3D_fall.mat
+    localId: -1
   - guid: 99abfdbc89e58c041a75c3b5218edabb
     asset: {fileID: 9100000, guid: 99abfdbc89e58c041a75c3b5218edabb, type: 2}
     path: Assets/Vulcanus/MyAssets/HealingForest/Characters/Player/SuriyunCat/Generic_Avatar_Body.controller
@@ -4674,6 +4709,10 @@ MonoBehaviour:
   - guid: a405dd07f0f230340987d8ab6be3dbe1
     asset: {fileID: -6750239444755058063, guid: a405dd07f0f230340987d8ab6be3dbe1, type: 3}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Data/PerformanceProfile.lua
+    localId: -1
+  - guid: a4542d4eac9843abade80f5da9b1f88b
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_sea.png
     localId: -1
   - guid: a476096c7c892174593cc82b7e1bcbb5
     asset: {fileID: 2800000, guid: a476096c7c892174593cc82b7e1bcbb5, type: 3}
@@ -5276,6 +5315,10 @@ MonoBehaviour:
     asset: {fileID: -6465566751694194690, guid: b9a09c3cb4268cf40bd0b6d53c8ffd75, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/FX_SHADER_Graph_Dissolve&Offset.ShaderGraph
     localId: -1
+  - guid: b9a3c7d9621c41c2bcc6ca2a451fc86a
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_fall.prefab
+    localId: -1
   - guid: ba19c837c2245ed4a92d8ff6b0fb9273
     asset: {fileID: -6750239444755058063, guid: ba19c837c2245ed4a92d8ff6b0fb9273, type: 3}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Restaurant/CRClientBootstrap.lua
@@ -5368,6 +5411,10 @@ MonoBehaviour:
     asset: {fileID: 7400000, guid: bdd3fb8e7ed7ffb49ace0fa377b0ab55, type: 2}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Male_Attack_Sword_1.anim
+    localId: -1
+  - guid: bdf8cb389d8e4ecfbe51d3898be0087d
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_sea.prefab
     localId: -1
   - guid: be10b9e0bd3b26843bb6883446a1dd93
     asset: {fileID: 7400000, guid: be10b9e0bd3b26843bb6883446a1dd93, type: 2}
@@ -7030,6 +7077,10 @@ MonoBehaviour:
     asset: {fileID: 21300000, guid: f559c26b42aa40160d18ad268f5f4d89, type: 3}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/UIResource/Sprite/Btn_Template_Type_06.png
     localId: 21300000
+  - guid: f5608ef2c5334cd6b391b3fe1c20c9e5
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/Materials/HF3D_sea_b.mat
+    localId: -1
   - guid: f575edca89fe4e6c9f54169d841958e5
     asset: {fileID: -927199367670048503, guid: f575edca89fe4e6c9f54169d841958e5, type: 3}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_fc_14.obj

@@ -1130,6 +1130,19 @@ MonoBehaviour:
         ignoreLock: 0
         bindingList:
         - rid: 7416964061813277507
+        - rid: 7416964061813279001
+    - rid: 7416964061813279001
+      type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
+      data:
+        name: TurnMouse
+        _pressed: 1
+        _released: 0
+        _kindData:
+          rid: 7416964061813279002
+    - rid: 7416964061813279002
+      type: {class: InputMouseKindData, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
+      data:
+        _button: Mouse Button 2
     - rid: 7416964061813277507
       type: {class: ButtonBinding, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
