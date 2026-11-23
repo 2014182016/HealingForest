@@ -3,7 +3,9 @@
 # (w x d) or height (tall) of the table, centred on X/Z, its base at -sink.
 # Usage: make_model_prefabs.ps1 [-Only id1,id2] [-Force]     (-Force converts again even when the OBJ exists)
 # An existing .meta is never rewritten, so GUIDs (and Scene references) stay the same.
-param([string[]]$Only, [switch]$Force)
+# -MaxTexture: the longest side a model's picture may keep (2026-11-23: 4096, the originals' own size, so the game looks
+# as sharp as the prototype; it was 1024)
+param([string[]]$Only, [switch]$Force, [int]$MaxTexture = 4096)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repo = (Resolve-Path "$here\..\..\..").Path
@@ -38,7 +40,7 @@ foreach ($row in Import-Csv (Join-Path $here 'models.csv')) {
     $sink = if ($row.sink) { [double]::Parse($row.sink, $inv) } else { 0 }
     # The scale and the move are baked into the vertices (overrides on the nested model were not applied by the Editor,
     # 2026-11-22): the model comes out centred on X/Z with its base at -sink, at its game size.
-    $bake = & powershell -NoProfile -File $conv -Glb $glb -OutDir $dir -Name $name -K $k -Tx ($mnx + $sx / 2) -Ty ($mny + $sink / $k) -Tz ($mnz + $sz / 2) | Select-Object -Last 1
+    $bake = & powershell -NoProfile -File $conv -Glb $glb -OutDir $dir -Name $name -MaxTexture $MaxTexture -K $k -Tx ($mnx + $sx / 2) -Ty ($mny + $sink / $k) -Tz ($mnz + $sz / 2) | Select-Object -Last 1
     if ($LASTEXITCODE -ne 0) { "FAILED $id : $bake"; $missing += $id; continue }
     $px = 0; $py = 0; $pz = 0; $kk = $k; $k = 1
     $g = Meta-Guid (Join-Path $dir "$name.obj") ''

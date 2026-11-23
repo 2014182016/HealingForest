@@ -119,7 +119,7 @@ public static class GlbToObj {
             int w = bmp.Width, h = bmp.Height; double k = Math.Min(1.0, (double)maxTex / Math.Max(w, h)); int nw = Math.Max(1, (int)Math.Round(w * k)), nh = Math.Max(1, (int)Math.Round(h * k));
             using (var dst = new Bitmap(nw, nh, PixelFormat.Format24bppRgb)) { using (var g = Graphics.FromImage(dst)) { g.Clear(Color.White); g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; g.DrawImage(bmp, 0, 0, nw, nh); }
               ImageCodecInfo enc = null; foreach (var c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") enc = c;
-              var ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 88L); dst.Save(Path.Combine(outDir, name + ".jpg"), enc, ep); tex = true; }
+              var ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 96L); dst.Save(Path.Combine(outDir, name + ".jpg"), enc, ep); tex = true; }
           }
         }
       }

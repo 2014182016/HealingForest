@@ -1414,7 +1414,7 @@ function cook(id){const r=RECIPES[id];for(const k in r.needs)S.inv[k]-=r.needs[k
 function shopSheetV2(){let h;
   if(!S.builds.workshop){const ok=S.inv.wood>=3&&S.inv.stone>=2;
     h=`<h2>무너진 목공소</h2><p>나무 3개와 돌 2개로 고치면 캠핑장에 건물을 지을 수 있어요. 고치기 게임을 통과해야 고쳐져요. (가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone})</p><button data-fix="1" ${ok?'':'disabled'}>고치기</button>`}
-  else h=`<h2>목공소</h2><p>건물은 화면의 건설 버튼으로 지어요. 여기서는 도구를 사요. 가진 돈 ${S.coins} G</p><button data-bld="gather">건설 목록 열기</button>`;
+  else h=`<h2>목공소</h2><p>건물은 화면의 건설 버튼으로 지어요. 여기서는 도구를 사요. 지은 것을 옮기거나 해제하려면 옮기기 · 해제를 눌러요. 가진 돈 ${S.coins} G</p><button data-bld="gather">건설 목록 열기</button><button class="ghost" data-pick="1">옮기기 · 해제</button>`;
   const sn=S.saw||0;h+=rowH(CLR.name+" · 숲의 나무 치우기",sn>0?"남은 횟수 "+sn+" / "+Math.max(sn,clrMax())+" · 나무 베기 버튼으로 끌어서 치워요":"없어요 · 사면 "+clrMax()+"번 쓸 수 있어요",sn>=clrMax()?"":`<button data-saw="1" ${S.coins>=CLR.cost?"":"disabled"}>${sn>0?"충전":"사기"} ${CLR.cost} G</button>`);
   reopen=shopSheet;openSheet(h+toolRows()+'<button class="ghost" data-x="1">닫기</button>')}
 // The build list: gathering buildings, facilities, decorations. A thing whose rating has not been reached is listed greyed out.
@@ -2134,8 +2134,9 @@ function showcase(){if(!idle()||S.open)return'낮에 창과 미니게임이 없�
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
 function tapLand(sx,sy){const it=itemAt(sx,sy);if(!it)return;if(Q())return qTap(it);
   if(it.tree)return startClear();
-  const b=BLD[it.type];if(S.open)return say(defOf(it.type||'table').name+(b&&b.effect?' · '+b.effect:'')+' · 옮기기와 해제는 낮에 해요');
-  if(cat.path)return;return guideOk('build')&&itemSheet(it)}
+  // what was put down (buildings, decorations, tables) does nothing when tapped (2026-11-23 user request): it is moved or
+  // taken down only through the workshop's 옮기기 · 해제 button (place.mode 'pick')
+  }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const[sx,sy]=pt(e);let x=sx,y=sy;if(!sheet.hidden)return;
   if(panel)return panelPointer('down',x,y,e.pointerId);

@@ -2516,6 +2516,9 @@ local BULBS = {{0.2884,0.4711,2.34},{0.3149,0.4672,2.22},{0.3413,0.4633,2.14},{0
 -- how strongly a thing glows in the evening (prototype GLOW3, as one pool of light on the ground)
 local GLOWS = { lantern = 1, starlamp = 1, stonelamp = .8, lights = .7, glowmush = .8, campfire = 1.4, bigfire = 1.7, oven = 1, lighthouse = 1.4, smithy = .9, stage = .8, dock = .6, bench = .5 }
 local FOOT0 = { dec = { .032, .04 }, table = { .06, .05 }, bld = { .085, .1 } }
+-- how high each kind of ground tile lies (the prototype's ORDER: plot, sand, path, stonepath, grass, flowers, each kind a
+-- layer above the one before; .006 apart, above the ground at 0). Glows, rings and placing marks stand above them all.
+local GROUNDH = { plot = .006, sand = .012, path = .018, stonepath = .024, grass = .03, flowers = .036 }
 function A.footOf(t) local F = C.foot or FOOT0; if t == nil or t == "table" then return F.table end; if C.dec and C.dec[t] then return F.dec end; return F.bld end
 function A.wide() return V.gm == "single" or V.gm == "multi" end
 -- Which pieces of the forest stand whole: a piece one of whose trees or bushes was cut is hidden, and what is left of it
@@ -2571,7 +2574,7 @@ function A.view3d()
         if lamp <= .02 or k <= .02 or not near(x, y, .1) then return end
         glowN = glowN + 1
         local d = 2 * (.8 + 1.1 * k) * (.55 + .45 * lamp)
-        local o = add("gl" .. glowN, "fx_glow", x, y, .03 + glowN * .0004, 0, 1); o.sx, o.sz, o.raw = d, d, true
+        local o = add("gl" .. glowN, "fx_glow", x, y, .06 + glowN * .0004, 0, 1); o.sx, o.sz, o.raw = d, d, true
     end
     if V.land then
         for _, o in ipairs(V.land) do
@@ -2631,7 +2634,7 @@ function A.view3d()
             if S.builds.workshop then glow(pl.x, pl.y + .07, .8) else w.tilt = 4 end
         elseif S.builds[id] then
             add("b_" .. id, id == "campfire" and "bigfire" or id, pl.x, pl.y, 0, 0, id == "campfire" and .74 or 1)
-            local e = add("bp_" .. id, "tile_plot", pl.x, pl.y - 34 / H, .012); e.raw = true
+            local e = add("bp_" .. id, "tile_plot", pl.x, pl.y - 34 / H, GROUNDH.plot); e.raw = true
             glow(pl.x, pl.y, GLOWS[id] or .4)
         end
     end
@@ -2642,9 +2645,21 @@ function A.view3d()
     end
     for _, q in ipairs(S.placed or {}) do
         if not (V.place and V.place.id == q.id) then
-            local pm = A.modelOf(q.type); add("q" .. q.id, pm[1], q.x, q.y, 0, 0, pm[2])
+            -- a ground tile lies on a layer of its kind, a little above the ground and the kinds below it, and each tile a
+            -- hair apart from its neighbours: tiles at one height with the ground or with each other flickered ("바닥 깨짐")
+            local lift = (q.id % 3) * .002
+            local pm = A.modelOf(q.type); local model, yaw = pm[1], 0
+            if GROUNDH[q.type] then
+                -- the prototype's tile pictures (make_ground_tiles.ps1): a variant chosen by the tile's place among four
+                -- (흙길 has one), every other tile turned round, so a path never repeats one picture (camp3d_game.html tileOf)
+                local gx, gy = floor(q.x * W / 32 + .5), floor(q.y * H / 32 + .5)
+                local v = q.type == "path" and 0 or abs(gx * 7 + gy * 13) % 4
+                if v > 0 then model = model .. "_" .. (v + 1) end
+                if (gx + gy) % 2 == 1 then yaw = 180 end
+            end
+            add("q" .. q.id, model, q.x, q.y, (GROUNDH[q.type] or 0) + (GROUNDH[q.type] and lift or 0), yaw, pm[2])
             local b = C.bld and C.bld[q.type]
-            if b and not b.own then local e = add("qp" .. q.id, "tile_plot", q.x, q.y - 34 / H, .012); e.raw = true end
+            if b and not b.own then local e = add("qp" .. q.id, "tile_plot", q.x, q.y - 34 / H, GROUNDH.plot + lift); e.raw = true end
             if GLOWS[q.type] then glow(q.x, q.y, GLOWS[q.type]) elseif b then glow(q.x, q.y + .04, .4) end
         end
     end
@@ -2654,18 +2669,18 @@ function A.view3d()
     if P and not P.pick and P.x then
         local ty = P.type or "table"; local pm = A.modelOf(ty); add("place", pm[1], P.x, P.y, .15, 0, pm[2])
         local f = A.footOf(ty)
-        local d = add("pdisc", P.ok == false and "fx_no" or "fx_ok", P.x, P.y + 4 / H, .05); d.sx, d.sz, d.raw = 2 * (f[1] * W + 12) * 32 / W, 2 * (f[2] * H * .6 + 10) * 23.5 / H, true
-        local g = add("pgrid", "fx_grid", P.x, P.y, .04); g.sx, g.sz, g.raw = 12 * 32 * 32 / W, 8 * 32 * 23.5 / H, true
+        local d = add("pdisc", P.ok == false and "fx_no" or "fx_ok", P.x, P.y + 4 / H, .08); d.sx, d.sz, d.raw = 2 * (f[1] * W + 12) * 32 / W, 2 * (f[2] * H * .6 + 10) * 23.5 / H, true
+        local g = add("pgrid", "fx_grid", P.x, P.y, .074); g.sx, g.sz, g.raw = 12 * 32 * 32 / W, 8 * 32 * 23.5 / H, true
         local def = ty == "table" and C.tableDef or (C.bld and C.bld[ty])
         local zn = def and def.zone
         local r = zn == "beach" and { .68, .16, .87, 1.66 } or (zn == "hall" and { .22, .42, .68, .88 } or nil)
-        if r then local z = add("pzone", "fx_zone", (r[1] + r[3]) / 2, (r[2] + r[4]) / 2, .035); z.sx, z.sz, z.raw = (r[3] - r[1]) * 32, (r[4] - r[2]) * 23.5, true end
+        if r then local z = add("pzone", "fx_zone", (r[1] + r[3]) / 2, (r[2] + r[4]) / 2, .068); z.sx, z.sz, z.raw = (r[3] - r[1]) * 32, (r[4] - r[2]) * 23.5, true end
     elseif P and P.pick then
         local n = 0
         local function ring(x, y, ty)
             if not near(x, y) then return end
             n = n + 1; local f = A.footOf(ty)
-            local o = add("rg" .. n, "fx_ring", x, y + 4 / H, .05); o.sx, o.sz, o.raw = 2 * (f[1] * W + 10) * 32 / W, 2 * (f[2] * H * .6 + 8) * 23.5 / H, true
+            local o = add("rg" .. n, "fx_ring", x, y + 4 / H, .08); o.sx, o.sz, o.raw = 2 * (f[1] * W + 10) * 32 / W, 2 * (f[2] * H * .6 + 8) * 23.5 / H, true
         end
         for _, q in ipairs(S.placed or {}) do ring(q.x, q.y, q.type) end
         for _, t in ipairs(S.tables) do ring(t.x, t.y, "table") end
@@ -3064,6 +3079,8 @@ function A.shopSheetV2()
         title = "목공소"
         items[1] = { p = "건물은 화면의 건설 버튼으로 지어요. 여기서는 도구를 사요. 가진 돈 " .. S.coins .. " G" }
         items[2] = { btn = "건설 목록 열기", fn = function() A.closeSheet(); A.buildSheet(1) end, enabled = not A.guideOn() }
+        -- what was put down is moved or taken down only from here (2026-11-23 user request; tapping it does nothing)
+        items[3] = { btn = "옮기기 · 해제", fn = function() A.closeSheet(); V.place = { v2 = true, pick = true }; A.say("옮기거나 해제할 것을 눌러요") end, enabled = not A.guideOn(), ghost = true }
     end
     -- the clearing saw is sold here, mended or not (the prototype's shopSheetV2)
     local sw = C.saw; local n = S.saw or 0; local mx = (S.ui and S.ui.sawMax) or sw.uses
@@ -3945,7 +3962,8 @@ function A.pointer(kind, x, y, id)
         local ox, oy = A.plotAt(pl)
         if id2 ~= "workshop" and not S.builds[id2] and hypot(x - ox, y - oy) < 90 then A.say("빈 터예요 · 목공소에서 " .. C.blueprints[id2].name .. "을(를) 지을 수 있어요"); return end
     end
-    if A.v2() and A.pressV2(x, y) then return end
+    -- a building, decoration or table that was put down does nothing when tapped (2026-11-23 user request): it is moved or
+    -- taken down through the workshop's 옮기기 · 해제 (V.place.pick, A.pressV2 in A.pointer)
     -- nothing was pressed: the finger takes hold of the ground
     if R3 and V.raw then V.pan = { id = id, x = x, y = y, tree = A.treeAt(x, y) ~= nil }; R3.PanStart(V.raw.x, V.raw.y) end
 end
