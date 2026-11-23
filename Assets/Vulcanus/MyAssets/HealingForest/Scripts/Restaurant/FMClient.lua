@@ -2559,7 +2559,7 @@ function A.view3d()
             glow(pl.x, pl.y, GLOWS[id] or .4)
         end
     end
-    add("counter", "counter", .5, .365)
+    add("counter", "counter", .5, .365, 0, 0, .7)   -- smaller than the prototype's: it hid the cook standing behind it
     if A.peddler() then add("market", "market", C.peddler.x, C.peddler.y); glow(C.peddler.x, C.peddler.y, .8) end
     for i, t in ipairs(S.tables) do
         if not (V.place and (V.place.i == i or V.place.table == i)) then add("t" .. i, "table", t.x, t.y); if V.openT > 0 then glow(t.x, t.y, .5 * lit(i * 4)) end end
@@ -3614,14 +3614,31 @@ function A.pointer(kind, x, y, id)
     if R3 and V.raw then V.pan = { id = id, x = x, y = y }; R3.PanStart(V.raw.x, V.raw.y) end
 end
 
+-- a drag that turns the view: across = round the camp, up and down = the tilt (prototype R3.rotate)
+function A.turnDrag(edge, position)
+    if edge == sg.ButtonState.Press then
+        V.turn = (R3 and R3.Turn and S and not V.off and not V.menu and not V.panel) and { x = position.x, y = position.y } or nil
+    elseif edge == sg.ButtonState.Drag and V.turn and R3 then
+        local k = (G.k and G.k > 0) and G.k or 1
+        R3.Turn((position.x - V.turn.x) / k * .344, (V.turn.y - position.y) / k * .143)
+        V.turn.x, V.turn.y = position.x, position.y
+    elseif edge == sg.ButtonState.Release then V.turn = nil end
+end
 function this.OnPointer(action, edge, position, pid)
+    -- The right mouse button, dragged, turns the view (prototype R3.rotate: across = round the camp, up and down = the
+    -- tilt). It is the second binding ("Mouse Button 2") of the Input Setting action "AdditionalAction1".
+    if action == "AdditionalAction1" then A.turnDrag(edge, position); return end
     if action ~= "Touch" or V.off or not this.Root or not this.Root.rectTransform then return end
+    -- when a pointer was last pressed, moved or let go: the 3D view tells the wheel from a drag by it
+    if R3 then R3.touchAt = R3.clock end
+    -- the same with the left button while Left Shift is held
+    if V.turnKey or (V.turn and V.turn.left) then
+        A.turnDrag(edge, position); if V.turn then V.turn.left = true end
+        return
+    end
     local kind = edge == sg.ButtonState.Press and "down" or (edge == sg.ButtonState.Release and "up" or (edge == sg.ButtonState.Drag and "move" or nil))
     if not kind then return end
     V.raw = position
-    -- how many fingers (or the mouse button) are down: the 3D view tells the wheel from a drag by it
-    if kind == "down" then V.downN = (V.downN or 0) + 1 elseif kind == "up" then V.downN = max(0, (V.downN or 0) - 1) end
-    if R3 then R3.fingers = V.downN or 0 end
     local point = this.Root.rectTransform:ScreenToLocalPoint(position)
     local ok, why = pcall(A.pointer, kind, point.x / G.k + W / 2, H / 2 - point.y / G.k, pid or 0)
     if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] POINTER_ERROR " .. tostring(why)) end
@@ -3632,6 +3649,8 @@ end
 function this.OnKey(action, edge)
     -- Q and E turn the view (prototype). They are the keyboard keys of the Input Setting actions "StarExchange5" and
     -- "Action 2" (both were already there; nothing was added to the settings).
+    -- Left Shift (the Input Setting action "Action 1") held: a left drag turns the view instead of moving it
+    if action == "Action 1" then V.turnKey = edge == sg.ButtonState.Press or (edge ~= sg.ButtonState.Release and V.turnKey) or false; return end
     if edge == sg.ButtonState.Press and (action == "StarExchange5" or action == "Action 2") then
         if R3 and R3.Turn and S and not V.off and not V.menu then R3.Turn(action == "Action 2" and 20.6 or -20.6, 0, true) end
         return
@@ -3932,7 +3951,7 @@ function B.scriptLook()
     return {
         { function() A.cheat("tut"); A.cheat("mats"); A.cheat("coins", { n = 1000 }) end, function() return not A.guideOn() and S.coins >= 1000 end, "the guide is skipped" },
         { nil, wait(7), "look 1: the camp by day, the workshop in ruins" },
-        { function() R3.Look(.72, .45, .7); R3.Clamp() end, wait(7), "look 2: the cove" },
+        { function() R3.Look(1.02, .5, 1.6) end, wait(7), "look 2: the waterfall, close" },
         { function() R3.Look(-.2, 1.1, .6); R3.Clamp() end, wait(7), "look 3: the forest" },
         { function() B.log("forest view: things " .. tostring(R3.live) .. " clones " .. tostring(R3.made)); R3.Look(.5, .5, 1); R3.Turn(61.8, 0, true) end, wait(7), "look 3b: turned to the right" },
         { function() R3.Turn(118.2, -12, true) end, wait(7), "look 3c: from behind, low" },
@@ -4101,7 +4120,7 @@ function A.drawMenu()
     if R3 then
         R3.Look(.5 + sin(now * .12) * .03, .5, 1); if R3.Face then R3.Face(0) end
         R3.noWheel = true; A.forestWhole()
-        pcall(R3.Sync, { { key = "workshop", model = "workshop", x = .198, y = .2 }, { key = "counter", model = "counter", x = .5, y = .365 },
+        pcall(R3.Sync, { { key = "workshop", model = "workshop", x = .198, y = .2 }, { key = "counter", model = "counter", x = .5, y = .365, s = .7 },
             { key = "t1", model = "table", x = .485, y = .64 }, { key = "cat", model = "cat", x = .44, y = .47, h = abs(sin(now * 2)) * .05 } })
         G.rect(0, 0, W, H, "#16261c99")
     else G.rect(0, 0, W, H, "#1f3a2b") end
