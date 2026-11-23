@@ -90,13 +90,13 @@ function this.Create()
         end)
         test("a waiter who never arrives gives the plate back, and after the guide a guest who waits 45 seconds leaves", function()
             local r, S = played()
-            assert(r.Command(S, { action = "Open" })); run(r, S, 6); local g = S.guests[1]
+            S.inv.clam = 2; assert(r.Command(S, { action = "Open" })); run(r, S, 6); local g = S.guests[1]
             S.plates[1] = { dish = g.dish, q = 50 }
             assert(r.Command(S, { action = "Serve", guest = g.id })); run(r, S, 21); eq(g.coming, false); eq(#S.plates, 1)
             run(r, S, 46); assert(S.guests[1] == nil or S.guests[1].id ~= g.id); eq(r.DirtyTables(S), 0)
         end)
         test("while the first-run guide is running a seated guest keeps all of its patience", function()
-            local r, S = new(); S.tut = 1 -- the guide's "open" step
+            local r, S = new(); S.tut = 1; S.inv.clam = 1 -- the guide's "open" step
             assert(r.Command(S, { action = "Open" })); run(r, S, 6); local g = S.guests[1]; eq(g.state, "sit")
             run(r, S, 50); eq(g.wait, 45); eq(g.state, "sit")
             S.tut = r.Config.tutSteps; run(r, S, 5); assert(g.wait < 41)
@@ -139,7 +139,7 @@ function this.Create()
             assert(cmd("BuyTable", { x = .615, y = .64 })); eq(S.tut, 11); eq(r.TutOn(S), false); eq(S.coins, 0)
             eq(S.say, "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요")
             -- after the guide everything is free again and the clock runs
-            assert(cmd("Gather", { node = "herb", score = 60 })); assert(cmd("Open")); run(r, S, 10); assert(S.left < 51)
+            S.inv.clam = 5; assert(cmd("Open")); run(r, S, 10); assert(S.left < 51)
         end)
         test("skipping the guide takes back its gold, turns a waiting guide payment into the plain price and starts the clock", function()
             local r, S = new()
@@ -150,7 +150,7 @@ function this.Create()
             run(r, S, 4); eq(S.tables[1].dirty.pay, 100)
             local ok, say, extra = cmd("SkipGuide"); assert(ok); eq(extra.lost, 0); eq(S.tables[1].dirty.pay, 35); eq(r.TutOn(S), false)
             assert(cmd("Clean", { table = 1 })); eq(S.coins, 35); eq(S.gcoins, 0)
-            local left = S.left; run(r, S, 5); assert(S.left < left - 4)
+            S.inv.clam = 3; local left = S.left; run(r, S, 5); assert(S.left < left - 4)
             eq(cmd("SkipGuide"), false)
             -- gold already collected is taken back; what it bought stays
             r, S = new()
@@ -192,7 +192,7 @@ function this.Create()
             local r, S = played()
             local function cmd(a, t) t = t or {}; t.action = a; return r.Command(S, t) end
             eq(r.RepOf(95), 12); eq(r.RepOf(60), 7); eq(r.RepOf(45), -2); eq(r.RepOf(30), -5); eq(r.RepOf(10), -8)
-            S.rep = 30; assert(cmd("Open")); run(r, S, 6); local g = S.guests[1]
+            S.rep = 30; S.inv.clam = 5; assert(cmd("Open")); run(r, S, 6); local g = S.guests[1]
             S.plates[1] = { dish = g.dish, q = 30 }
             assert(cmd("Serve", { guest = g.id })); local ok, say = cmd("Deliver", { guest = g.id }); assert(ok); eq(S.rep, 27)
             eq(say, "조개 수프 서빙 · 평점 -3 · 빠른 서빙 +2 · 손님이 실망했어요 · 다 먹으면 자리를 치워요")
@@ -205,7 +205,7 @@ function this.Create()
         end)
         test("the shift closes itself after 60 seconds and settles only when the guests are gone and every table is cleared", function()
             local r, S = played()
-            S.nodes.herb = 0; S.plates[1] = { dish = "soup", q = 70 }
+            S.nodes.herb = 0; S.plates[1] = { dish = "soup", q = 70 }; S.inv.clam = 1
             assert(r.Command(S, { action = "Open" })); eq(r.Command(S, { action = "Open" }), false)
             run(r, S, 6); local g = S.guests[1]
             assert(r.Command(S, { action = "Serve", guest = g.id })); assert(r.Command(S, { action = "Deliver", guest = g.id }))
@@ -221,14 +221,38 @@ function this.Create()
             S.coins = 2; eq(r.Command(S, { action = "BuyRice" }), false); S.coins = 10
             assert(r.Command(S, { action = "BuyRice" })); eq(S.inv.rice, 1); eq(S.coins, 2)
         end)
-        test("guests order only what can be gathered: soup at first, fish after the first spear, carrots after the garden", function()
+        test("guests order only what the ingredients (or a spare plate) can make, up to the rating, mostly the newest dish", function()
             local r, S = new(3)
             local function orders(n) local c = {}; for _ = 1, n do S.guests = {}; S.lastSpawn = -99; S.open = true; S.closing = false; S.left = 60; r.Tick(S, .01); local d = S.guests[1].dish; c[d] = (c[d] or 0) + 1 end; return c end
-            local c = orders(200); eq(c.soup, 200)
-            S.had.spear = true; c = orders(300); assert(c.fish > 100 and c.soup > 100)
+            S.inv.clam = 1; local c = orders(200); eq(c.soup, 200)
+            S.inv.fish = 1; S.inv.herb = 1; c = orders(300); assert(c.fish > 100 and c.soup > 100)
             S.day = 2; c = orders(300); assert(c.fish > 200 and c.soup < 100 and c.soup > 20)
-            S.star = 3; c = orders(300); eq(c.carrot, nil); eq(c.skewer, nil)
-            S.builds.garden = true; c = orders(300); assert(c.carrot > 150); eq(c.skewer, nil)
+            S.inv.clam = 0; c = orders(100); eq(c.fish, 100)
+            S.star = 3; S.inv.carrot = 1; c = orders(300); assert(c.carrot > 150 and c.fish > 20); eq(c.skewer, nil)
+            S.inv.herb = 0; S.inv.fish = 0; S.inv.carrot = 0; S.plates[1] = { dish = "soup", q = 80 }; c = orders(50); eq(c.soup, 50)
+            S.plates = {}; eq(#r.Menu(S), 0)
+            S.inv.mush = 4; S.inv.herb = 1; eq(r.Menu(S)[1], "skewer"); S.star = 2; eq(#r.Menu(S), 0)
+        end)
+        test("a waiting order sets its ingredients aside; with nothing left no guest comes and the shift closes itself", function()
+            local r, S = played()
+            local function cmd(a, t) t = t or {}; t.action = a; return r.Command(S, t) end
+            S.tables[2] = { x = .615, y = .64 }; S.inv.clam = 1
+            assert(cmd("Open")); run(r, S, 3); eq(#S.guests, 1); eq(S.guests[1].dish, "soup")
+            -- the one clam belongs to that order: the menu is empty, the second table stays free, the shift is closing
+            eq(#r.Menu(S), 0); eq(S.closing, true); eq(S.say, "재료가 다 떨어져 손님이 오지 않아요 · 영업을 마감해요")
+            run(r, S, 10); eq(#S.guests, 1); eq(S.guestsToday, 1); local g = S.guests[1]; assert(g.wait > 30) -- patience is not cut to 22
+            assert(cmd("Cook", { recipe = "soup" })); assert(cmd("CookDone", { score = 80 }))
+            assert(cmd("Serve", { guest = g.id })); assert(cmd("Deliver", { guest = g.id })); run(r, S, 4)
+            assert(cmd("Clean", { table = g.table })); r.Tick(S, .1); assert(S.settle); eq(S.open, false); eq(S.settle.guests, 1)
+            assert(cmd("NextDay"))
+            -- opening with nothing to cook settles the day at once, so the next morning still comes
+            local ok, say = cmd("Open"); assert(ok); eq(say, "재료가 없어 손님이 오지 않아요 · 영업을 바로 마감해요")
+            r.Tick(S, .1); assert(S.settle); eq(S.settle.guests, 0); eq(S.open, false); assert(cmd("NextDay")); eq(S.day, 3)
+            -- an open gathering panel holds the closing back until it ends
+            assert(cmd("GatherStart", { node = "clam" })); S.open = true; S.left = 60; S.lastSpawn = S.now
+            run(r, S, 2); eq(S.closing, false)
+            assert(cmd("GatherDone", { score = 60, hits = 1 })); run(r, S, 1); eq(S.closing, false); eq(#S.guests, 0)
+            run(r, S, 7); eq(#S.guests, 1); eq(S.closing, true)
         end)
         test("tables are bought at the mended workshop, capped by the rating, snapped to the grid and kept apart", function()
             local r, S = played()
@@ -352,7 +376,7 @@ function this.Create()
         test("cheat speed scales the clock and 0 stops it; the flags hold guests, spots, tools and the peddler", function()
             local r, S = played()
             eq(S.cheat, nil)
-            assert(r.Command(S, { action = "Open" }))
+            S.inv.clam = 5; assert(r.Command(S, { action = "Open" }))
             assert(cheat(r, S, "speed", { n = 4 })); eq(S.cheat.speed, 4)
             local left = S.left; r.Tick(S, 1); assert(math.abs(left - S.left - 4) < 1e-6, "4x")
             assert(cheat(r, S, "speed", { n = 0 })); local at = S.now; r.Tick(S, 1); eq(S.now, at)
@@ -378,6 +402,11 @@ function this.Create()
             eq(cheat(r, S, "day"), false)
             assert(cheat(r, S, "close")); r.Tick(S, .1); eq(S.closing, true)
             eq(cheat(r, S, "close"), false)
+        end)
+        test("a camp remembers its mode: quick by default, and a shared village (multi) starts without the guide", function()
+            local r = f.FMRules.Create(seeded(7))
+            eq(r.New().gm, "quick"); eq(r.New("duo").gm, "duo"); eq(r.New("single").gm, "single"); eq(r.New("nonsense").gm, "quick")
+            local S = r.New("multi"); eq(S.gm, "multi"); eq(r.TutOn(S), false); eq(r.TutOn(r.New("single")), true)
         end)
         return report
     end

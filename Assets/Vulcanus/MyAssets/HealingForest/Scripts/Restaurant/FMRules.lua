@@ -2,6 +2,24 @@
 -- one-screen game. No engine API here, so the same file runs in the isolated Lua tests (Tests/Gameplay/FMRulesTests.lua).
 -- ServerScriptObject FM_Rules holds this script as a factory; FMServer calls Create() once and keeps one state per player.
 -- The numbers are the prototype's (the "20-minute" balance). Mini-game marks (0..100) come from the client.
+--
+-- HealingForestV2 (2026-11-22, port of output/prototype/camp3d_game.html): camps of mode "single" and "multi" play the
+-- wide-land rules (day: gathering, clearing, building; night: cooking and serving); "quick" and "duo" are unchanged.
+-- Tests: Tests/Gameplay/FMRulesV2Tests.lua. Static V2 data is C.v2. State fields only a V2 camp has:
+--   placed   { { id, type, x, y, stock?, regen? } }  buildings and decorations (stock, regen: a gathering building's spot)
+--   seq      the last id given in placed
+--   repBest  the best rating ever reached (what is unlocked)
+--   seed     what api.Land(S) draws the forest and the camp's props from (they are not kept in the state)
+--   cut      { ["<land id>"] = true }  trees and bushes cleared;  hit { ["<land id>"] = S.now of the first hit on a big tree }
+--   saw      uses left on the clearing saw
+--   gone     { [building type] = day a gathering building of it was taken down }
+--   ped      { day, rb, b = { [key] = bought today }, keys = today's goods ("rice" first), food, veg, tool }
+--   boost    { tip | wait | gap | shift | rep = day bought }  the peddler's "tonight only" goods;  basket = day bought
+--   topq     { [dish] = best mark served }  (the stars);  ordered { [dish] = orders tonight }
+--   openedAt S.now when the night began;  dry = true once "out of ingredients" was said tonight
+--   cooking  { dish, n }  (a table here, a name in quick): n plates when done;  building { type, x, y, n } or { fix = true, n }
+--   gathering { node, guide, spot (placed id of a gathering building), big (the basket's +1) }
+--   settle.dry  coins the drying rack paid for the plates left over
 ---@class FMRules: MetaTables
 ---@type FMRules: MetaTables
 local this = __CREATOR__.new()
@@ -69,6 +87,345 @@ function this.Create(random)
     api.Config = C
     local ASPECT = 720 / 1280
 
+    -- ===== HealingForestV2 (port of output/prototype/camp3d_game.html, the mode where Q() is false; 2026-11-22) =====
+    -- Camps of mode "single" and "multi" play by these rules; "quick" and "duo" keep the fixed-map rules above and below.
+    -- The land is wide (x -1..1, y 0..1.75 in the units of the camp picture): the old camp is open ground and forest
+    -- stands around it. Day: gathering, clearing and building. Night (S.open): cooking and serving only. A building
+    -- stands in one of three zones and only on free ground; what can be built opens by the best rating ever reached.
+    -- All of C.v2 is static and goes to the client once with the rest of Config.
+    local V = {
+        -- a building game is passed when every step has a mark of pass or more; the client ends a step after passTime seconds
+        pass = 60, passTime = 30,
+        bounds = { x0 = -.92, x1 = .87, y0 = .16, y1 = 1.66 },
+        -- beach: x >= beachX; hall: strictly inside the hall box; everything else is forest
+        zones = { names = { forest = "숲", hall = "홀", beach = "해변" }, beachX = .68, hall = { x0 = .22, x1 = .68, y0 = .42, y1 = .88 } },
+        -- places snap to 32 pixels of the 1280 x 720 picture
+        snap = { dx = 32 / 1280, dy = 32 / 720 },
+        -- half width and half depth of the ground a thing takes
+        foot = { dec = { .032, .04 }, table = { .06, .05 }, bld = { .085, .1 } },
+        -- ground nothing but a decoration may stand on: centre and half size, added to the thing's own foot (road: x within
+        -- w of its middle and y below y0; spot: around every gathering spot of spots)
+        block = { counter = { x = .5, y = .33, w = .12, h = .1 }, workshop = { x = .198, y = .2, w = .1, h = .1 }, road = { x = .5, w = .04, y0 = .9 },
+            peddler = { x = .735, y = .3, w = .08, h = .08 }, spot = { w = .05, h = .06 } },
+        tableDef = { name = "테이블", zone = "hall" },
+        tableCost = { 0, 30, 60, 100, 150, 200 }, tableMax = 5,
+        -- gathering buildings (node = what the spot gives, game = its panel) and facilities (effect = what it does while it stands)
+        bldOrder = { "herbbed", "garden", "clambed", "pier", "mushlog", "woodshed", "quarry", "campfire", "bench", "sign", "oven", "stage", "bigfire",
+            "tent", "deck", "dock", "lighthouse", "smithy", "well", "dryrack" },
+        bld = {
+            herbbed = { name = "허브 화단", zone = "forest", node = "herb", game = "herb", rep = 0, wood = 2, stone = 1, cost = 25, max = 3 },
+            garden = { name = "텃밭", zone = "forest", node = "carrot", game = "carrot", rep = 5, wood = 2, stone = 2, cost = 30, max = 3 },
+            clambed = { name = "조개밭", zone = "beach", node = "clam", game = "clam", rep = 15, wood = 1, stone = 3, cost = 40, max = 3 },
+            pier = { name = "어장", zone = "beach", node = "fish", game = "spear", rep = 25, wood = 4, stone = 1, cost = 50, max = 3 },
+            mushlog = { name = "버섯 원목", zone = "forest", node = "mush", game = "mushroom", rep = 40, wood = 3, stone = 1, cost = 40, max = 3 },
+            woodshed = { name = "장작 헛간", zone = "forest", node = "wood", game = "chop", rep = 45, wood = 3, stone = 2, cost = 45, max = 2 },
+            quarry = { name = "돌무더기 터", zone = "beach", node = "stone", game = "pry", rep = 50, wood = 2, stone = 3, cost = 45, max = 2 },
+            campfire = { name = "모닥불 광장", zone = "hall", rep = 0, wood = 2, stone = 2, cost = 20, max = 1, effect = "팁 +10%p" },
+            bench = { name = "대기 벤치", zone = "hall", rep = 20, wood = 3, stone = 0, cost = 30, max = 2, effect = "손님 대기 시간 +8초" },
+            sign = { name = "메뉴 간판", zone = "hall", rep = 30, wood = 2, stone = 1, cost = 35, max = 1, effect = "가장 높은 등급 요리 주문이 늘어요" },
+            oven = { name = "야외 화덕", zone = "hall", rep = 55, wood = 2, stone = 4, cost = 90, max = 1, effect = "한 번 조리에 2접시 (재료도 2인분)" },
+            stage = { name = "작은 무대", zone = "hall", rep = 75, wood = 5, stone = 2, cost = 120, max = 1, effect = "서빙할 때마다 평점 +1" },
+            bigfire = { name = "캠프파이어 큰 광장", zone = "hall", rep = 100, wood = 6, stone = 6, cost = 200, max = 1, effect = "영업 시간 +15초 · 엔딩 장소" },
+            tent = { name = "해변 텐트", zone = "beach", rep = 20, wood = 2, stone = 2, cost = 50, max = 2, effect = "손님이 더 자주 와요" },
+            deck = { name = "전망 데크", zone = "beach", rep = 60, wood = 5, stone = 1, cost = 80, max = 1, effect = "테이블 한도 +1" },
+            dock = { name = "선착장", zone = "beach", rep = 70, wood = 4, stone = 3, cost = 100, max = 1, effect = "행상이 매일 와요" },
+            lighthouse = { name = "등대", zone = "beach", rep = 110, wood = 3, stone = 6, cost = 150, max = 1, effect = "늦은 서빙의 평점 감점이 없어요" },
+            smithy = { name = "대장간", zone = "forest", rep = 25, wood = 2, stone = 4, cost = 60, max = 1, effect = "새로 사는 도구 내구도 3 → 5회" },
+            well = { name = "우물", zone = "forest", rep = 35, wood = 1, stone = 4, cost = 40, max = 1, effect = "허브·당근·버섯이 더 빨리 다시 자라요" },
+            dryrack = { name = "건조대", zone = "forest", rep = 50, wood = 3, stone = 1, cost = 50, max = 1, effect = "마감 때 남은 접시를 하나당 5 G에 넘겨요" } },
+        -- decorations: bought and put down at once (no building game). mood counts toward the tip (three of a kind at
+        -- most); ground = a tile painted by dragging; ped = sold by the peddler only
+        decOrder = { "path", "stonepath", "grass", "flowers", "sand", "lantern", "pot", "fence", "flags", "logbench", "woodpile", "glowmush", "hammock", "starlamp",
+            "swing", "lights", "fountain", "chime", "stonelamp", "mobile", "rug", "rainbow" },
+        dec = {
+            path = { name = "흙길", cost = 2, rep = 0, mood = 0, ground = true }, stonepath = { name = "돌길", cost = 4, rep = 0, mood = 0, ground = true },
+            grass = { name = "풀숲", cost = 2, rep = 0, mood = 0, ground = true }, flowers = { name = "꽃밭", cost = 3, rep = 0, mood = 1, ground = true },
+            sand = { name = "모래길", cost = 2, rep = 0, mood = 0, ground = true }, lantern = { name = "등불", cost = 15, rep = 0, mood = 1 },
+            pot = { name = "화분", cost = 10, rep = 0, mood = 1 }, fence = { name = "울타리", cost = 10, rep = 0, mood = 1 },
+            flags = { name = "깃발 줄", cost = 20, rep = 5, mood = 2 }, logbench = { name = "통나무 벤치", cost = 25, rep = 10, mood = 2 },
+            woodpile = { name = "장작더미", cost = 15, rep = 10, mood = 1 }, glowmush = { name = "빛나는 버섯", cost = 20, rep = 15, mood = 2 },
+            hammock = { name = "해먹", cost = 30, rep = 30, mood = 2 }, starlamp = { name = "별 등", cost = 30, rep = 45, mood = 3 },
+            swing = { name = "나무 그네", cost = 35, rep = 60, mood = 3 }, lights = { name = "줄전구", cost = 40, rep = 80, mood = 3 },
+            fountain = { name = "작은 분수", cost = 60, rep = 120, mood = 3 },
+            chime = { name = "풍경", cost = 30, rep = 10, mood = 2, ped = true }, stonelamp = { name = "석등", cost = 40, rep = 30, mood = 3, ped = true },
+            mobile = { name = "조개 모빌", cost = 35, rep = 40, mood = 2, ped = true }, rug = { name = "이국 양탄자", cost = 45, rep = 50, mood = 3, ped = true },
+            rainbow = { name = "무지개 깃발", cost = 50, rep = 80, mood = 3, ped = true } },
+        -- mood: moodSame of one kind count; every moodStep of mood adds moodTip to the tip, up to moodMax. paintGap: a
+        -- ground tile is not put down within this many pixels (of 1280 x 720) of another tile of its kind
+        moodSame = 3, moodStep = 10, moodTip = .02, moodMax = .1, paintGap = 28,
+        -- the clearing saw: uses when bought (up with the smithy); a tree of scale over big takes two hits, gap seconds apart
+        saw = { name = "개간 톱", cost = 30, uses = 12, up = 20, big = 1.55, gap = .35 },
+        -- steps of the building game. solo: saw when the building takes wood (n = min(max, base + per * wood)) and chisel
+        -- when it takes stone (same with stone); the workshop's repair uses fix. co: both steps, with their own lengths
+        buildSteps = { solo = { "saw", "chisel" }, co = { "coSaw", "coPost" },
+            sawN = { base = 4, per = 2, max = 12, fix = 6 }, chiselN = { base = 2, per = 1, max = 6, fix = 3 } },
+        fix = { wood = 3, stone = 2 },
+        -- the first-run guide of a single camp (a shared village has none): day first, then one night
+        tutSteps = 8,
+        tutAllow = { { "gather:clam" }, { "gather:wood", "gather:stone" }, { "workshop" }, { "open" }, { "cook" }, { "serve" }, { "clean" }, { "close" } },
+        tutText = { "낮에는 재료를 모아요 · 조개 아이콘을 눌러요", "나무와 돌 아이콘을 눌러 나무 3개, 돌 2개를 모아요", "목공소를 눌러 고쳐요 · 고치기 게임을 통과해야 해요",
+            "영업 시작을 눌러 밤으로 넘어가요", "밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요", "기다리는 손님의 말풍선을 눌러 갖다줘요",
+            "손님이 떠난 자리를 눌러 치우면 돈을 받아요", "영업 마감을 눌러 오늘 영업을 끝내요" },
+        tutEnd = "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 내일 건설 버튼으로 테이블을 놓아 보세요",
+        -- the guide's one dish pays guidePay (the second table); a guide gathering gives at least guideMin (otherwise 1)
+        guidePay = 30, guideMin = { wood = 3, stone = 2, clam = 2 },
+        -- dishes take more of what a day brings in plenty; a star asks for its dish served once with a mark of q or more
+        recipes = {
+            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 2 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coTossFish", "coGrillFish" } },
+            soup = { name = "조개 수프", needs = { clam = 2 }, price = 28, star = 1, icon = "soup", steps = { "boilSoup" }, co = { "coTossClam" } },
+            carrot = { name = "허브 당근구이", needs = { carrot = 2, herb = 1 }, price = 36, star = 2, icon = "carrot", steps = { "cutCarrot", "rollCarrot" }, co = { "coTossCarrot", "coGrillCarrot" } },
+            skewer = { name = "버섯꼬치", needs = { mush = 2, herb = 2 }, price = 50, star = 3, icon = "mush", steps = { "skewer", "grillSkewers" }, co = { "coTossMush", "coGrillSkewer" } },
+            rice = { name = "버섯 솥밥", needs = { fish = 1, clam = 2, mush = 1, rice = 1 }, price = 95, star = 4, icon = "rice", steps = { "layer", "pot" }, co = { "coFry", "coLid" } } },
+        stars = { { star = 2, rep = 15, dish = "fish", q = 80, shift = 60 }, { star = 3, rep = 40, dish = "carrot", q = 80, shift = 80 },
+            { star = 4, rep = 70, dish = "skewer", q = 80, shift = 100 }, { star = 5, rep = 100, dish = "rice", q = 80, shift = 120 } },
+        -- the five spots that are always there (carrots and mushrooms come from buildings only); bmax: stock of a building's spot
+        nodeOrder = { "fish", "clam", "herb", "wood", "stone" }, nodeMax = { fish = 3, clam = 2, herb = 3, wood = 3, stone = 2 },
+        bmax = { carrot = 2, herb = 3, clam = 2, fish = 3, mush = 2, wood = 3, stone = 2 },
+        spots = { { id = "fish", x = .86, y = .42, icon = "fish", label = "작살", game = "spear", node = "fish" },
+            { id = "clam", x = .875, y = .64, icon = "clam", label = "조개", game = "clam", node = "clam" },
+            { id = "herb", x = .3, y = .34, icon = "herb", label = "허브", game = "herb", node = "herb" },
+            { id = "wood", x = .06, y = .3, icon = "wood", label = "나무", game = "chop", node = "wood" },
+            { id = "stone", x = .845, y = .76, icon = "stone", label = "돌", game = "pry", node = "stone" },
+            { id = "cook", x = .5, y = .25, icon = "board", label = "조리대", sheet = "cook" },
+            { id = "workshop", x = .198, y = .2, icon = "hammer", label = "목공소", sheet = "workshop" } },
+        -- a spot gets one use back every regen seconds by day (regenWell for wellNodes with the well); a day's tries of one
+        -- ingredient: the stock of all its spots plus dayExtra
+        regen = 40, regenWell = 28, wellNodes = { herb = true, carrot = true, mush = true }, dayExtra = 2,
+        toolUses = 3, toolUsesUp = 5,
+        -- the night: shift seconds (+ bigfire, + the festival lantern), patience (+ bench each, + tea), seconds between
+        -- guests (one tent, two tents, - flyer); guests walk in from (guestX + .015 per table, guestY)
+        shift = 60, shiftBigfire = 15, shiftBoost = 10, wait = 45, waitBench = 8, waitBoost = 10, gap = 6.5, gapTent = 4, gapTent2 = 3.3, gapBoost = 1,
+        guestIn = .25, guestX = .47, guestY = 1.8, closeAfter = 1, signWeight = 3.5, dryPay = 5, tipBoost = .05,
+        -- the peddler: rice always, then show of the goods below that the best rating has opened, picked by the day.
+        -- name of food / veg is put before the ingredient of the day (S.ped.food / S.ped.veg), name of sturdy before the
+        -- tool (S.ped.tool); veg opens at vegRep of what it is. qty: how many a day. The five peddler-only decorations
+        -- (dec with ped) come after order, each qty 9, at their own cost and rep, and are put down with Place.
+        ped = { show = 4, food = { "fish", "clam", "herb" }, vegRep = { carrot = 15, mush = 40 }, sturdyUses = 8, decQty = 9,
+            rice = { name = "쌀 한 자루", cost = 8, qty = 6, rep = 0, note = "버섯 솥밥에 들어가요" },
+            order = { "food", "veg", "woodp", "stonep", "whet", "sturdy", "fert", "basket", "spice", "tea", "flyer", "flantern", "invite" },
+            items = {
+                food = { name = "오늘의 ", cost = 14, qty = 2, rep = 0, note = "못 캔 재료를 채워요" },
+                veg = { name = "오늘의 ", cost = 16, qty = 2, rep = 15, note = "텃밭·원목이 없어도 살 수 있어요" },
+                woodp = { name = "나무 묶음 (2개)", cost = 20, qty = 1, rep = 0, note = "건설 자재" },
+                stonep = { name = "돌 묶음 (2개)", cost = 20, qty = 1, rep = 0, note = "건설 자재" },
+                whet = { name = "숫돌", cost = 15, qty = 2, rep = 10, note = "가장 닳은 도구를 가득 채워요" },
+                sturdy = { name = "튼튼한 ", cost = 45, qty = 1, rep = 30, note = "8번 쓸 수 있어요" },
+                fert = { name = "비료", cost = 15, qty = 2, rep = 20, note = "텃밭·허브 화단·버섯 원목 한 곳을 바로 채워요" },
+                basket = { name = "큰 바구니", cost = 30, qty = 1, rep = 50, note = "오늘 하루 채집 한 번에 +1개" },
+                spice = { name = "향신료", cost = 25, qty = 1, rep = 5, note = "오늘 밤 팁 +5%p" },
+                tea = { name = "따뜻한 차", cost = 20, qty = 1, rep = 10, note = "오늘 밤 손님 대기 시간 +10초" },
+                flyer = { name = "홍보 전단", cost = 20, qty = 1, rep = 25, note = "오늘 밤 손님이 1초 더 자주 와요" },
+                flantern = { name = "축제 등불", cost = 35, qty = 1, rep = 45, note = "오늘 밤 영업 시간 +10초" },
+                invite = { name = "미식가 초대장", cost = 40, qty = 1, rep = 75, note = "오늘 밤 서빙마다 평점 +1" } } },
+        -- half width of the room a thing of the land takes (times its scale); 0 = in nobody's way
+        landR = { tent = .075, supplies = .05, pot = .055, logA = .05, logB = .05, rock1 = .025, rock2 = .025, rock3 = .035, sign = 0,
+            treeB = .03, treeC = .03, sakuraB = .03, sakuraC = .03, bush = .03, bushL = .045, bushD = .04 },
+        landSeed = 20261121,
+        -- the forest is thinner than the prototype's and its trees bigger (2026-11-23: hundreds of trees were too heavy):
+        -- dx, dy = the grid's steps (the prototype: .06, .068), tree / bush = how much bigger a forest thing is drawn
+        forest = { dx = .09, dy = .1, tree = 1.5, bush = 1.3 } }
+    for _, id in ipairs(V.ped.order) do V.ped.items[id].key = id end
+    for _, id in ipairs(V.decOrder) do
+        local d = V.dec[id]
+        if d.ped then V.ped.items[id] = { key = id, name = d.name, cost = d.cost, qty = V.ped.decQty, rep = d.rep, dec = true, note = "행상 전용 꾸미기 · 분위기 +" .. d.mood .. " · 사서 바로 놓아요" } end
+    end
+    C.v2 = V
+    local function v2(S) return S.gm == "single" or S.gm == "multi" end
+    local function RC(S) return v2(S) and V.recipes or C.recipes end
+    local function has(S, t) for _, p in ipairs(S.placed or {}) do if p.type == t then return true end end; return false end
+    local function count(S, t) local n = 0; for _, p in ipairs(S.placed or {}) do if p.type == t then n = n + 1 end end; return n end
+    local function spotsOf(S, node) local n = 0; for _, p in ipairs(S.placed or {}) do local b = V.bld[p.type]; if b and b.node == node then n = n + 1 end end; return n end
+    -- a "tonight only" thing bought from the peddler today
+    local function bo(S, k) return S.boost ~= nil and S.boost[k] == S.day end
+    local function key(id) return string.format("%d", math.floor(tonumber(id) or 0)) end
+    local function num(v) return tonumber(v) or 0 end
+    function api.IsV2(S) return v2(S) end
+    function api.Has(S, t) return has(S, t) end
+    function api.Count(S, t) return count(S, t) end
+    function api.ZoneAt(x, y)
+        local h = V.zones.hall
+        return x >= V.zones.beachX and "beach" or ((x > h.x0 and x < h.x1 and y > h.y0 and y < h.y1) and "hall" or "forest")
+    end
+    function api.SnapLand(x, y) return math.floor(x / V.snap.dx + .5) * V.snap.dx, math.floor(y / V.snap.dy + .5) * V.snap.dy end
+    function api.Mood(S)
+        local n, m = {}, 0
+        for _, p in ipairs(S.placed or {}) do
+            local d = V.dec[p.type]
+            if d then n[p.type] = (n[p.type] or 0) + 1; if n[p.type] <= V.moodSame then m = m + d.mood end end
+        end
+        return m
+    end
+    -- what the camp adds to every tip: the campfire, the mood of its decorations, tonight's spice
+    function api.TipBonus(S) return (has(S, "campfire") and .1 or 0) + math.min(V.moodMax, math.floor(api.Mood(S) / V.moodStep) * V.moodTip) + (bo(S, "tip") and V.tipBoost or 0) end
+    function api.ShiftNow(S) return V.shift + (has(S, "bigfire") and V.shiftBigfire or 0) + (bo(S, "shift") and V.shiftBoost or 0) end
+    function api.WaitNow(S) return V.wait + V.waitBench * count(S, "bench") + (bo(S, "wait") and V.waitBoost or 0) end
+    function api.GapNow(S) local n = count(S, "tent"); return (n >= 2 and V.gapTent2 or (n == 1 and V.gapTent or V.gap)) - (bo(S, "gap") and V.gapBoost or 0) end
+    function api.RegenTime(S, node) return (V.wellNodes[node] and has(S, "well")) and V.regenWell or V.regen end
+    -- What can be gathered of one ingredient in a day: the stock of every spot of it, plus two. Counted by the ingredient,
+    -- not by the spot, so taking a building down and putting it up again gives nothing more.
+    function api.DayCap(S, node) return (V.nodeMax[node] or 0) + spotsOf(S, node) * (V.bmax[node] or 0) + V.dayExtra end
+    function api.Unlocked(S, t) if t == "table" then return true end; local d = V.bld[t] or V.dec[t]; return d ~= nil and d.rep <= (S.repBest or 0) end
+    -- what the next one costs in coins: a building 1.5 times more for every one of its kind already standing
+    function api.CostOf(S, t)
+        if t == "table" then return V.tableCost[#S.tables + 1] end
+        if V.dec[t] then return V.dec[t].cost end
+        local b = V.bld[t]; if not b then return nil end
+        return math.floor(b.cost * 1.5 ^ count(S, t) + .5)
+    end
+
+    -- ---- the land: the camp's props and the forest. It is not kept in S (the state goes to every client each second):
+    -- it is drawn again from the seed whenever asked, always the same. The generator and the order of its draws are the
+    -- prototype's (genObjsRaw with its fixed-seed generator), so a shared village has the prototype's forest. ----
+    local function lehmer(seed) local s = math.floor(seed); return function() s = s * 16807 % 2147483647; return s / 2147483647 end end
+    local BASE_SET = { "supplies", "pot", "logA", "logB", "rock1", "rock2", "rock3", "rock1", "rock2", "rock3", "bush", "bushD", "bushL", "treeB", "treeC", "treeB" }
+    local function genLand(seed, wide)
+        local r = lehmer(seed)
+        local function rr(a, b) return a + r() * (b - a) end
+        local out = { { id = 1, k = "tent", x = .499, y = .212, s = 1, f = false, w = false } }
+        local W, P = V.block.workshop, V.block.peddler
+        local function free(x, y, k)
+            if x > .25 and x < .79 and y > .47 and y < .8 then return false end
+            if math.abs(x - .5) < .17 and math.abs(y - .34) < .14 then return false end
+            if math.abs(x - .5) < .12 and y < .27 then return false end
+            if math.abs(x - .5) < .06 and y > .88 then return false end
+            if not (x < (k:sub(1, 1) == "r" and .8 or .72) + .07 * y) then return false end
+            if math.abs(W.x - x) < .13 and math.abs(W.y + .02 - y) < .14 then return false end
+            if math.abs(P.x - x) < .1 and math.abs(P.y - y) < .1 then return false end
+            if not wide then for _, pl in pairs(C.plots) do if math.abs(pl.x - x) < .12 and math.abs(pl.y - y) < .13 then return false end end end
+            for _, s in ipairs(V.spots) do if math.abs(s.x - x) < .07 and math.abs(s.y - y) < .1 then return false end end
+            for _, o in ipairs(out) do if math.abs(o.x - x) < .06 and math.abs(o.y - y) < .065 then return false end end
+            return true
+        end
+        -- the camp's own things, scattered on its free ground
+        for _, k in ipairs(BASE_SET) do
+            for _ = 1, 400 do
+                local x = rr(.03, .86); local y = rr(.17, 1)
+                if free(x, y, k) then
+                    local c = k:sub(1, 1)
+                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = 1, f = r() < .5, w = c == "t" or c == "b" }
+                    break
+                end
+            end
+        end
+        -- the forest: rows of trees and bushes everywhere outside the camp, but for the road from the hall to the edge
+        local row, gy = 0, .17
+        while wide and gy < 1.75 do
+            local gx = -.9 + (row % 2) * V.forest.dx / 2
+            while gx < .8 do
+                local x = gx + rr(-.018, .018); local y = gy + rr(-.02, .02)
+                if not ((x > -.04 and y < 1.04) or (math.abs(x - .5) < .085 and y > .95)) then
+                    local p = r()
+                    local k = p < .36 and "treeB" or (p < .72 and "treeC" or (p < .87 and "bushD" or "bushL"))
+                    local f = r() < .5
+                    local tree = k:sub(1, 1) == "t"
+                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = tree and rr(1.25, 1.75) or rr(.9, 1.2), f = f, w = true, g = tree and V.forest.tree or V.forest.bush }
+                end
+                gx = gx + V.forest.dx
+            end
+            gy = gy + V.forest.dy; row = row + 1
+        end
+        return out
+    end
+    local lands = {}
+    -- Everything that starts on the land of a single or shared camp, cleared or not (S.cut says which are gone): an array
+    -- of { id (its place in the array), k (kind), x, y, s (scale), f (flipped), w (a wild tree or bush that can be cleared),
+    -- g (forest things only: how much bigger it is drawn than its kind) }.
+    function api.Land(S)
+        if not v2(S) then return {} end
+        local seed = math.floor(tonumber(S.seed) or V.landSeed)
+        if not lands[seed] then lands[seed] = genLand(seed, true) end
+        return lands[seed]
+    end
+    -- What stands in the camp to look at: the land of a wide camp; on the one-screen camp (quick, duo) only the camp's
+    -- own props (tent, supplies, fire, logs, rocks, a few bushes and trees), kept off the building plots. Nothing of the
+    -- one-screen camp's props takes part in the rules.
+    local props = nil
+    function api.Props(S)
+        if v2(S) then return api.Land(S) end
+        if not props then props = genLand(V.landSeed + 2, false) end
+        return props
+    end
+
+    -- Can a thing of this type stand at x, y? nil when it can, otherwise the line that says why not. On the land, in its
+    -- zone, off the kitchen, the workshop, the road and the peddler's place, clear of trees and the camp's props, of what
+    -- is built, of tables and of the gathering spots. A decoration may stand anywhere on the land. skipId: the thing
+    -- being moved (the index of the table when type is "table", otherwise the id of the placed thing).
+    function api.WhyNot(S, t, x, y, skipId)
+        local B = V.bounds
+        if x < B.x0 or y < B.y0 or y > B.y1 or x > B.x1 then return "땅 밖이에요" end
+        if V.dec[t] then return nil end
+        local tab = t == "table"
+        local def = tab and V.tableDef or V.bld[t]
+        if not def then return "지을 수 없어요" end
+        local f = tab and V.foot.table or V.foot.bld
+        if api.ZoneAt(x, y) ~= def.zone then return def.name .. "은(는) " .. V.zones.names[def.zone] .. "에만 지을 수 있어요" end
+        local K = V.block
+        if math.abs(x - K.counter.x) < K.counter.w + f[1] and math.abs(y - K.counter.y) < K.counter.h + f[2] then return "조리대 자리예요" end
+        if math.abs(x - K.workshop.x) < K.workshop.w + f[1] and math.abs(y - K.workshop.y) < K.workshop.h + f[2] then return "목공소 자리예요" end
+        if math.abs(x - K.road.x) < K.road.w + f[1] and y > K.road.y0 then return "손님이 오는 길이에요" end
+        if api.Peddler(S) and math.abs(x - K.peddler.x) < K.peddler.w + f[1] and math.abs(y - K.peddler.y) < K.peddler.h + f[2] then return "행상 자리예요" end
+        local cut = S.cut or {}
+        for _, o in ipairs(api.Land(S)) do
+            local r = (V.landR[o.k] or .03) * o.s * (1 + ((o.g or 1) - 1) * .6)
+            if r > 0 and math.abs(o.x - x) < r + f[1] * .8 and math.abs(o.y - .02 - y) < f[2] + .03 and not cut[key(o.id)] then
+                return o.w and "나무가 있어요 · 도끼로 먼저 치워요" or "다른 물건이 있어요"
+            end
+        end
+        for _, p in ipairs(S.placed or {}) do
+            if tab or p.id ~= skipId then
+                local g = V.dec[p.type] and V.foot.dec or V.foot.bld
+                if math.abs(p.x - x) < f[1] + g[1] and math.abs(p.y - y) < f[2] + g[2] then return "다른 것과 겹쳐요" end
+            end
+        end
+        local g = V.foot.table
+        for i, tb in ipairs(S.tables) do
+            if not (tab and i == skipId) and math.abs(tb.x - x) < f[1] + g[1] + .01 and math.abs(tb.y - y) < f[2] + g[2] + .01 then return "테이블과 겹쳐요" end
+        end
+        for _, s in ipairs(V.spots) do
+            if s.node and math.abs(s.x - x) < K.spot.w + f[1] and math.abs(s.y - y) < K.spot.h + f[2] then return "채집 지점이에요" end
+        end
+        return nil
+    end
+
+    -- The peddler's goods of today: rice, then four of what the best rating has opened, shuffled by the day (the same day
+    -- shows the same four). Each row is { key, name, cost, qty, rep, note, left (what is still for sale today), dec }.
+    local function pedToday(S)
+        local d, I = S.day, V.ped.items
+        local food = V.ped.food[d % 3 + 1]
+        local veg = ((S.repBest or 0) >= 40 and d % 4 < 2) and "mush" or "carrot"
+        local tool = C.toolOrder[d % 3 + 1]
+        local open = {}
+        local function add(id, rep) if (rep or I[id].rep) <= (S.repBest or 0) then open[#open + 1] = id end end
+        for _, id in ipairs(V.ped.order) do add(id, id == "veg" and V.ped.vegRep[veg] or nil) end
+        for _, id in ipairs(V.decOrder) do if V.dec[id].ped then add(id) end end
+        local rn = lehmer(d * 9301 + 49297)
+        for i = #open, 2, -1 do local j = math.floor(rn() * i) + 1; open[i], open[j] = open[j], open[i] end
+        local keys = { "rice" }
+        for i = 1, math.min(V.ped.show, #open) do keys[#keys + 1] = open[i] end
+        return keys, food, veg, tool
+    end
+    -- S.ped holds today's goods for the client (keys, food, veg, tool) and what was bought of each (b); it is drawn again
+    -- when the day or the best rating changes
+    local function pedSync(S)
+        local p = S.ped
+        if p.day ~= S.day then p.b = {}; p.keys = nil end
+        if p.keys and p.day == S.day and p.rb == S.repBest then return false end
+        p.day = S.day; p.rb = S.repBest; p.keys, p.food, p.veg, p.tool = pedToday(S)
+        return true
+    end
+    function api.PedList(S)
+        if not v2(S) then return {} end
+        pedSync(S)
+        local list = {}
+        for _, id in ipairs(S.ped.keys) do
+            local o = id == "rice" and V.ped.rice or V.ped.items[id]
+            local name = o.name
+            if id == "food" then name = name .. C.itemName[S.ped.food] elseif id == "veg" then name = name .. C.itemName[S.ped.veg] elseif id == "sturdy" then name = name .. C.tools[S.ped.tool].name end
+            list[#list + 1] = { key = id, name = name, cost = o.cost, qty = o.qty, rep = id == "veg" and V.ped.vegRep[S.ped.veg] or o.rep, note = o.note, dec = o.dec, left = o.qty - (S.ped.b[id] or 0) }
+        end
+        return list
+    end
+
     -- First-run guide (prototype 2026-11-13): one goal at a time, in this order. While it runs, seated guests do not
     -- lose patience, so there is time to gather wood and stone and mend the workshop. The client holds the wording.
     local tutSteps = {
@@ -90,27 +447,42 @@ function this.Create(random)
     C.guideSay = "지금은 가이드를 먼저 따라 주세요 · 건너뛰기를 누르면 자유롭게 할 수 있어요"
     C.dayUses = {}
     for k, n in pairs(C.nodeMax) do C.dayUses[k] = n + C.dayExtra end
-    function api.UsesLeft(S, node) return C.dayUses[node] - (S.used[node] or 0) end
+    -- The V2 guide (2026-11-22): the day first (clams, wood and stone, mending the workshop by its game), then one night.
+    -- The three tools are there from the start. Its wording and what each step lets through are in C.v2.
+    local tutV2 = {
+        function(S) return S.did.clam end,
+        function(S) return S.builds.workshop or (S.inv.wood >= V.fix.wood and S.inv.stone >= V.fix.stone) end,
+        function(S) return S.builds.workshop end, function(S) return S.did.open end, function(S) return S.did.cook end,
+        function(S) return S.did.serve end, function(S) return S.did.clean end, function(S) return S.did.close end }
+    local function tutOf(S) return v2(S) and tutV2 or tutSteps end
+    function api.TutSteps(S) return #tutOf(S) end
+    function api.UsesLeft(S, node)
+        if v2(S) then return api.DayCap(S, node) - (S.used[node] or 0) end
+        return C.dayUses[node] - (S.used[node] or 0)
+    end
     function api.GuidePass(S, kind, id)
-        if S.tut >= #tutSteps then return true end
+        if S.tut >= #tutOf(S) then return true end
         if kind == "gather" and S.gdone[id] then return false end
-        for _, a in ipairs(C.tutAllow[S.tut + 1]) do if a == kind or a == kind .. ":" .. tostring(id) then return true end end
+        for _, a in ipairs((v2(S) and V.tutAllow or C.tutAllow)[S.tut + 1]) do if a == kind or a == kind .. ":" .. tostring(id) then return true end end
         return false
     end
     local function advanceTut(S)
-        local moved = false
-        while S.tut < #tutSteps and tutSteps[S.tut + 1](S) do S.tut = S.tut + 1; moved = true end
-        if moved and S.tut >= #tutSteps then S.say = "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요" end
+        local moved, steps = false, tutOf(S)
+        while S.tut < #steps and steps[S.tut + 1](S) do S.tut = S.tut + 1; moved = true end
+        if moved and S.tut >= #steps then S.say = v2(S) and V.tutEnd or "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요" end
         return moved
     end
-    function api.TutOn(S) return S.tut < #tutSteps end
+    function api.TutOn(S) return S.tut < #tutOf(S) end
 
-    function api.ToolMax(S, tool) return S.tier[tool] and C.toolUsesUp or C.toolUses end
+    function api.ToolMax(S, tool)
+        if v2(S) then return has(S, "smithy") and V.toolUsesUp or V.toolUses end
+        return S.tier[tool] and C.toolUsesUp or C.toolUses
+    end
     -- Cheat flags (test tools, see handlers.Cheat below) live in S.cheat; a camp nobody cheated in has none.
     local function flag(S, key) return S.cheat ~= nil and S.cheat[key] == true end
-    function api.Peddler(S) return flag(S, "peddler") or S.day % 2 == 0 end
+    function api.Peddler(S) return flag(S, "peddler") or (v2(S) and has(S, "dock")) or S.day % 2 == 0 end
     function api.TableCount(S) return #S.tables end
-    function api.TableCap(S) return math.min(C.tableMax, S.star + 1) end
+    function api.TableCap(S) return math.min(C.tableMax, S.star + 1) + ((v2(S) and has(S, "deck")) and 1 or 0) end
     function api.TableBusy(S, i) for _, g in ipairs(S.guests) do if g.table == i then return true end end; return false end
     function api.FreeTables(S)
         local n = 0
@@ -134,11 +506,17 @@ function this.Create(random)
         end
         return true
     end
-    function api.NodeOpen(S, node) local need = C.nodeNeed[node]; return need == nil or S.builds[need] == true end
-    function api.Goal(S) for _, g in ipairs(C.stars) do if g.star == S.star + 1 then return g end end end
+    function api.NodeOpen(S, node)
+        if v2(S) then return V.nodeMax[node] ~= nil end
+        local need = C.nodeNeed[node]; return need == nil or S.builds[need] == true
+    end
+    function api.Goal(S) for _, g in ipairs(v2(S) and V.stars or C.stars) do if g.star == S.star + 1 then return g end end end
+    -- V2: the star's dish must have been served once with a mark of g.q or more (S.topq), not twice whatever the mark
     function api.CanClaim(S)
         local g = api.Goal(S)
-        return g ~= nil and S.rep >= g.rep and (S.served[g.dish] or 0) >= g.serve and S.best >= g.shift and not S.open
+        if g == nil or S.rep < g.rep or S.best < g.shift or S.open then return false end
+        if g.q then return ((S.topq or {})[g.dish] or 0) >= g.q end
+        return (S.served[g.dish] or 0) >= g.serve
     end
     function api.CanCook(S)
         if not S.open then return false end
@@ -147,7 +525,7 @@ function this.Create(random)
         return false
     end
     function api.CanMake(S, recipe)
-        local r = C.recipes[recipe]; if not r then return false end
+        local r = RC(S)[recipe]; if not r then return false end
         for k, n in pairs(r.needs) do if (S.inv[k] or 0) < n then return false end end
         return true
     end
@@ -161,37 +539,90 @@ function this.Create(random)
         end
         return true
     end
+    -- What guests may order now (user request 2026-11-22): only dishes the camp can still serve. A dish counts when a
+    -- plate of it (on the counter or in the pan) is not yet claimed by a waiting order, or when the ingredients left over
+    -- after every waiting order without a plate is set aside still make one. An empty menu means no guest comes and
+    -- the shift closes itself (Tick).
+    function api.Menu(S)
+        local want, ready, free, rc = {}, {}, {}, RC(S)
+        for _, g in ipairs(S.guests) do if (g.state == "walk" or g.state == "sit") and not g.coming then want[g.dish] = (want[g.dish] or 0) + 1 end end
+        for _, p in ipairs(S.plates) do ready[p.dish] = (ready[p.dish] or 0) + 1 end
+        -- the dish in the pan: a name in quick, { dish, n } in V2 (n = 2 with the oven)
+        if type(S.cooking) == "table" then ready[S.cooking.dish] = (ready[S.cooking.dish] or 0) + S.cooking.n
+        elseif S.cooking then ready[S.cooking] = (ready[S.cooking] or 0) + 1 end
+        for _, k in ipairs(C.items) do free[k] = S.inv[k] or 0 end
+        for id, n in pairs(want) do
+            local short = n - (ready[id] or 0)
+            if short > 0 then for k, m in pairs(rc[id].needs) do free[k] = free[k] - m * short end end
+        end
+        local menu = {}
+        for _, id in ipairs(C.recipeOrder) do
+            local r = rc[id]
+            if r.star <= S.star then
+                local ok = (ready[id] or 0) > (want[id] or 0)
+                if not ok then
+                    ok = true
+                    for k, m in pairs(r.needs) do if free[k] < m then ok = false; break end end
+                end
+                if ok then menu[#menu + 1] = id end
+            end
+        end
+        return menu
+    end
     -- what a served dish does to the rating: a good one raises it, a poor one lowers it
     function api.RepOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or (q >= 40 and -2 or (q >= 25 and -5 or -8)))) end
-    function api.TipRate(S, q) return (q >= 90 and .25 or (q >= 80 and .15 or (q >= 60 and .05 or 0))) + (S.builds.campfire and .1 or 0) end
+    function api.TipRate(S, q) return (q >= 90 and .25 or (q >= 80 and .15 or (q >= 60 and .05 or 0))) + (v2(S) and api.TipBonus(S) or (S.builds.campfire and .1 or 0)) end
     function api.GatherAmount(S, node, score, hits, duo)
         local g = C.gather[node]; local tool = C.toolOf[node]
         local n = g.per == "hit" and math.max(1, math.min(3, hits or 0)) or (g.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0)))
+        -- V2: no sturdier tools; today's big basket adds one, and a guide try gives at least what the guide needs next
+        if v2(S) then return math.max(api.TutOn(S) and (V.guideMin[node] or 1) or 0, n + (duo and 1 or 0) + (S.basket == S.day and 1 or 0)) end
         return n + (duo and 1 or 0) + ((tool and S.tier[tool]) and 1 or 0)
     end
 
-    function api.New()
+    -- gm: the mode of the camp (2026-11-22). quick and duo play the fixed-map rules; single and multi will add the wide
+    -- land, clearing and free building; a shared village (multi) has no first-run guide.
+    function api.New(gm)
         local S = { v = 2, day = 1, coins = 0, open = false, closing = false, star = 1, rep = 0, served = {}, best = 0, shift = 0, guestsToday = 0, ended = false,
             inv = {}, regen = {}, builds = {}, tools = { spear = 0, axe = 0, pick = 0 }, tier = {}, had = {}, nodes = {}, plates = {}, guests = {},
             tables = { { x = C.tableStart[1].x, y = C.tableStart[1].y } }, did = {}, tut = 0,
             left = 0, now = 0, lastSpawn = 0, serial = 0, rev = 0,
             -- used: uses of each spot today; gdone: spots already gathered in the guide; gcoins: gold the guide gave
             used = {}, gdone = {}, riceToday = 0, gcoins = 0 }
+        S.gm = (gm == "single" or gm == "duo" or gm == "multi") and gm or "quick"
+        if S.gm == "multi" then S.tut = #tutV2 end
         for _, k in ipairs(C.items) do S.inv[k] = 0 end
         for k, n in pairs(C.nodeMax) do S.nodes[k] = n end
+        if v2(S) then
+            -- V2 state (see the header): the three tools are handed out on day 1, carrots and mushrooms have no spot of
+            -- their own, and the forest is drawn from seed (a shared village: always the prototype's seed)
+            S.tools = { spear = V.toolUses, axe = V.toolUses, pick = V.toolUses }; S.had = { spear = true, axe = true, pick = true }
+            S.nodes = {}; for k, n in pairs(V.nodeMax) do S.nodes[k] = n end
+            S.placed = {}; S.seq = 0; S.repBest = 0; S.saw = 0; S.cut = {}; S.hit = {}; S.gone = {}; S.boost = {}; S.basket = 0
+            S.ped = { day = 0, b = {} }; S.topq = {}; S.ordered = {}
+            S.seed = V.landSeed   -- every camp has the same forest (2026-11-23): its trees are drawn as a few ready-made pieces of forest, not one by one
+        end
         return S
     end
 
+    -- nil when nothing can be ordered (see api.Menu)
     local function pickDish(S)
-        local open, top = {}, 0
-        for _, id in ipairs(C.recipeOrder) do
-            local r = C.recipes[id]
-            if r.star <= S.star and api.CanOrder(S, id) then open[#open + 1] = id; top = math.max(top, r.star) end
+        local open, top = api.Menu(S), 0
+        if #open == 0 then return nil end
+        local rc, topW = RC(S), 2.2
+        if v2(S) then
+            -- V2: the orders of a night are spread evenly. The next one is drawn only from the dishes ordered least so far
+            -- tonight (S.ordered); among those the weights decide (the menu sign makes the newest dish count for more).
+            local cnt, least, few = S.ordered, nil, {}
+            for _, id in ipairs(open) do least = math.min(least or (cnt[id] or 0), cnt[id] or 0) end
+            for _, id in ipairs(open) do if (cnt[id] or 0) == least then few[#few + 1] = id end end
+            open = few
+            if has(S, "sign") then topW = V.signWeight end
         end
-        if #open == 0 then return "soup" end
+        for _, id in ipairs(open) do top = math.max(top, rc[id].star) end
         local total, weights = 0, {}
         for i, id in ipairs(open) do
-            local w = (C.recipes[id].star == top and 2.2 or 1) * ((id == "soup" and #open > 1 and (S.day > 1 or S.star > 1)) and .25 or 1)
+            local w = (rc[id].star == top and topW or 1) * ((id == "soup" and #open > 1 and (S.day > 1 or S.star > 1)) and .25 or 1)
             weights[i] = w; total = total + w
         end
         local roll = rnd() * total
@@ -204,15 +635,33 @@ function this.Create(random)
             if not t.dirty and not api.TableBusy(S, i) then free = i; break end
         end
         if not free then return false end
+        local dish = pickDish(S)
+        if not dish then return false end
         local kinds = math.min(3, S.star)
         local kind = C.guestTypes[math.floor(rnd() * kinds) + 1] or C.guestTypes[1]
-        local t = S.tables[free]; local sx, sy = .36 + (free - 1) * .07, 1.06
+        local t = S.tables[free]; local sx, sy, wait, speed = .36 + (free - 1) * .07, 1.06, C.wait, C.guestSpeed
+        -- V2: guests stroll in from the far end of the road, and wait longer with benches and tea
+        if v2(S) then sx, sy, wait, speed = V.guestX + (free - 1) * .015, V.guestY, api.WaitNow(S), V.guestIn; S.ordered[dish] = (S.ordered[dish] or 0) + 1 end
         local dx, dy = t.x - sx, (t.y - .085 - sy) * ASPECT
         S.serial = S.serial + 1
-        S.guests[#S.guests + 1] = { id = S.serial, type = kind, table = free, dish = pickDish(S), state = "walk", wait = C.wait, wait0 = C.wait, t = 0,
-            walk = math.sqrt(dx * dx + dy * dy) / C.guestSpeed, sx = sx, sy = sy }
+        S.guests[#S.guests + 1] = { id = S.serial, type = kind, table = free, dish = dish, state = "walk", wait = wait, wait0 = wait, t = 0,
+            walk = math.sqrt(dx * dx + dy * dy) / speed, sx = sx, sy = sy }
         S.guestsToday = S.guestsToday + 1
         return true
+    end
+    -- V2: what can be built opens by the best rating reached, one thing at a time; a rating lost later closes nothing
+    -- again. Also keeps today's peddler goods in step. True when something changed.
+    local function syncV2(S)
+        local changed = false
+        if S.rep > S.repBest then
+            local was, names = S.repBest, {}
+            S.repBest = S.rep; changed = true
+            for _, id in ipairs(V.bldOrder) do local d = V.bld[id]; if d.rep > was and d.rep <= S.repBest then names[#names + 1] = d.name end end
+            for _, id in ipairs(V.decOrder) do local d = V.dec[id]; if d.rep > was and d.rep <= S.repBest then names[#names + 1] = d.name end end
+            if #names > 0 then S.say = "평점 " .. S.repBest .. " · 새로 열렸어요: " .. table.concat(names, ", ") end
+        end
+        if pedSync(S) then changed = true end
+        return changed
     end
     local function findGuest(S, id) for _, g in ipairs(S.guests) do if g.id == id then return g end end end
     local function plateIndex(S, dish) for i, p in ipairs(S.plates) do if p.dish == dish then return i end end end
@@ -236,16 +685,41 @@ function this.Create(random)
             end
         end
         S.now = S.now + dt
-        for _, k in ipairs(C.nodeOrder) do
-            if not api.NodeOpen(S, k) or S.nodes[k] >= C.nodeMax[k] then S.regen[k] = 0
-            else
-                S.regen[k] = (S.regen[k] or 0) + dt
-                if S.regen[k] >= C.regen then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
+        local two = v2(S)
+        if two then
+            -- V2: nothing grows back at night; a building's spot keeps its own stock and regrowth
+            if not S.open then
+                for _, k in ipairs(V.nodeOrder) do
+                    if S.nodes[k] >= V.nodeMax[k] then S.regen[k] = 0
+                    else
+                        S.regen[k] = (S.regen[k] or 0) + dt
+                        if S.regen[k] >= api.RegenTime(S, k) then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
+                    end
+                end
+                for _, p in ipairs(S.placed) do
+                    local b = V.bld[p.type]
+                    if b and b.node then
+                        if p.stock >= V.bmax[b.node] then p.regen = 0
+                        else
+                            p.regen = (p.regen or 0) + dt
+                            if p.regen >= api.RegenTime(S, b.node) then p.regen = 0; p.stock = p.stock + 1; changed = true end
+                        end
+                    end
+                end
+            end
+        else
+            for _, k in ipairs(C.nodeOrder) do
+                if not api.NodeOpen(S, k) or S.nodes[k] >= C.nodeMax[k] then S.regen[k] = 0
+                else
+                    S.regen[k] = (S.regen[k] or 0) + dt
+                    if S.regen[k] >= C.regen then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
+                end
             end
         end
         local guide = api.TutOn(S)
+        local gap = two and api.GapNow(S) or (S.builds.tent and C.spawnGapTent or C.spawnGap)
         -- in the guide no guest comes after its one dish is served
-        if S.open and not S.closing and S.now - S.lastSpawn > (S.builds.tent and C.spawnGapTent or C.spawnGap) and api.FreeTables(S) > 0
+        if S.open and not S.closing and S.now - S.lastSpawn > gap and api.FreeTables(S) > 0
             and not (guide and S.did.serve) then
             S.lastSpawn = S.now
             if spawnGuest(S) then changed = true end
@@ -276,6 +750,20 @@ function this.Create(random)
                 if g.t > 1 then table.remove(S.guests, i); changed = true end
             end
         end
+        -- out of ingredients (2026-11-22): nothing can be ordered, so no guest comes and the shift closes itself. Guests
+        -- already waiting keep their patience (their ingredients are set aside). Not in the guide (it closes by hand),
+        -- and not while a gathering panel is open (it may bring ingredients back).
+        if two then
+            -- V2: the night is not closed for the player; it is said once (S.dry) and Close ends the night
+            if S.open and not S.closing and not guide then
+                local dry = #api.Menu(S) == 0
+                if dry and not S.dry then S.say = "재료가 다 떨어져 손님이 더 오지 않아요 · 영업 마감을 눌러 끝낼 수 있어요"; changed = true end
+                S.dry = dry or nil
+            end
+        elseif S.open and not S.closing and not guide and not S.gathering and #api.Menu(S) == 0 then
+            S.closing = true; changed = true
+            S.say = "재료가 다 떨어져 손님이 오지 않아요 · 영업을 마감해요"
+        end
         -- the closing clock stands still while the guide runs (it runs again once the guide is finished or skipped)
         if S.open and not S.closing and not guide then
             S.left = S.left - dt
@@ -289,8 +777,11 @@ function this.Create(random)
             S.open = false; S.closing = false; changed = true
             -- dishes do not keep until the next day: what is left on the counter is thrown away
             S.settle = { day = S.day, shift = S.shift, guests = S.guestsToday, thrown = #S.plates }
-            S.plates = {}
+            -- V2: the drying rack takes the plates left over for dryPay coins each
+            if two and has(S, "dryrack") then S.settle.dry = #S.plates * V.dryPay; S.coins = S.coins + S.settle.dry end
+            S.plates = {}; S.dry = nil
         end
+        if two and syncV2(S) then changed = true end
         if advanceTut(S) then changed = true end
         if changed then S.rev = S.rev + 1 end
         return changed
@@ -299,14 +790,65 @@ function this.Create(random)
     local handlers = {}
     function handlers.Open(S)
         if S.settle then return false, "먼저 정산을 마쳐요" end
-        if S.open then return false, S.closing and "남은 손님이 가고 자리를 치우면 정산해요" or ("영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요") end
+        if S.open then return false, S.closing and "남은 손님이 가고 자리를 치우면 정산해요" or (not v2(S) and ("영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요") or nil) end
+        if v2(S) then
+            -- V2: opening is the start of the night. It lasts longer with the big fire and the festival lantern, the count
+            -- of tonight's orders starts again, and with nothing to cook it stays open until it is closed by hand.
+            S.open = true; S.closing = false; S.shift = 0; S.left = api.ShiftNow(S); S.lastSpawn = S.now - 4; S.openedAt = S.now; S.ordered = {}; S.did.open = true
+            local dry = not api.TutOn(S) and #api.Menu(S) == 0
+            S.dry = dry or nil
+            return true, api.TutOn(S) and "밤이 됐어요! 가이드 중에는 마감 시간이 흐르지 않아요"
+                or (dry and "밤이 됐어요 · 재료가 없어 손님이 오지 않아요 · 영업 마감을 눌러 끝낼 수 있어요"
+                or ("밤이 됐어요 · " .. round(S.left) .. "초 동안 요리하고 서빙해요 · 영업 마감으로 언제든 끝낼 수 있어요"))
+        end
         S.open = true; S.closing = false; S.shift = 0; S.left = C.shift; S.lastSpawn = S.now - 4; S.did.open = true
+        -- with nothing to cook the next Tick closes and settles the day at once (so a new day can still come)
+        if not api.TutOn(S) and #api.Menu(S) == 0 then return true, "재료가 없어 손님이 오지 않아요 · 영업을 바로 마감해요" end
         return true, api.TutOn(S) and "영업 시작! 가이드 중에는 마감 시간이 흐르지 않아요" or ("영업 시작! " .. C.shift .. "초 동안 손님을 받아요")
     end
     -- Gathering is two commands since 2026-11-14: GatherStart spends the try (the spot's stock, today's count of uses, a
     -- notch of the tool) when the panel opens, GatherDone gives what the panel earned. Quitting gives nothing back.
     -- "Gather" does both at once (tests and one-shot callers). Starting again while a try is open forfeits the old one.
-    local function gatherStart(S, node)
+    local function placedOf(S, id) id = tonumber(id); for i, p in ipairs(S.placed or {}) do if p.id == id then return p, i end end end
+    -- V2 gathering: by day only. A try is of a base spot (c.node) or of a gathering building (c.spot = its placed id);
+    -- the day's cap is counted by the ingredient. No sturdier tools: the big basket of the peddler adds one instead.
+    local function gatherStartV2(S, c)
+        local p, node = nil, c.node
+        if c.spot ~= nil then
+            p = placedOf(S, c.spot); local b = p and V.bld[p.type]
+            if not b or not b.node then return false, "아직 갈 수 없는 곳이에요" end
+            node = b.node
+        elseif not V.nodeMax[node] then return false, "아직 갈 수 없는 곳이에요" end
+        if S.open then return false, "밤에는 채집할 수 없어요 · 낮에 모아 둔 재료로 영업해요" end
+        local tool = C.toolOf[node]
+        if tool and S.tools[tool] <= 0 then return false, C.tools[tool].name .. C.tools[tool].p .. " 없어요" end
+        if api.UsesLeft(S, node) <= 0 then return false, "오늘은 " .. C.itemName[node] .. "을(를) 더 모을 수 없어요 · 내일 다시 와요" end
+        local stock = p and p.stock or S.nodes[node]
+        if stock <= 0 then return false, "다 모았어요 · " .. math.ceil(api.RegenTime(S, node) - ((p and p.regen or S.regen[node]) or 0)) .. "초 뒤에 다시 자라요" end
+        local guide = api.TutOn(S)
+        if p then p.stock = p.stock - 1 else S.nodes[node] = S.nodes[node] - 1 end
+        S.used[node] = (S.used[node] or 0) + 1
+        local broke
+        if tool then
+            S.tools[tool] = S.tools[tool] - 1
+            if S.tools[tool] <= 0 then broke = C.tools[tool].name .. C.tools[tool].p .. " 부서졌어요 · 새로 사야 해요" end
+        end
+        if guide then S.gdone[node] = true end
+        S.gathering = { node = node, guide = guide, spot = p and p.id or nil, big = S.basket == S.day or nil }
+        return true, nil, { broke = broke }
+    end
+    local function gatherDoneV2(S, c)
+        local g = S.gathering; S.gathering = nil
+        local node, def = g.node, C.gather[g.node]
+        local score = clamp(tonumber(c.score) or 0, 0, 100); local duo = c.duo == true
+        local n = (def.per == "hit" and math.max(1, math.min(3, math.floor(tonumber(c.hits) or 0))) or (def.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0))))
+            + (duo and 1 or 0) + (g.big and 1 or 0)
+        n = math.max(g.guide and (V.guideMin[node] or 1) or 0, n)
+        S.inv[node] = S.inv[node] + n; S.did[node] = true
+        return true, C.itemName[node] .. " +" .. n .. " · 솜씨 " .. round(score) .. (score >= C.gatherGood and " · 풍작!" or "") .. (duo and " · 동료 몫 +1" or "") .. (g.big and " · 큰 바구니 +1" or ""), { gained = n }
+    end
+    local function gatherStart(S, node, c)
+        if v2(S) then return gatherStartV2(S, c or { node = node }) end
         if not C.gather[node] or not api.NodeOpen(S, node) then return false, "아직 갈 수 없는 곳이에요" end
         local tool = C.toolOf[node]
         if tool and S.tools[tool] <= 0 then return false, C.tools[tool].name .. C.tools[tool].p .. " 없어요" end
@@ -325,6 +867,7 @@ function this.Create(random)
     end
     local function gatherDone(S, c)
         local g = S.gathering; if not g then return false, "채집 중이 아니에요" end
+        if v2(S) then return gatherDoneV2(S, c) end
         S.gathering = nil
         local node = g.node
         local score = clamp(tonumber(c.score) or 0, 0, 100); local duo = c.duo == true
@@ -333,23 +876,31 @@ function this.Create(random)
         S.inv[node] = S.inv[node] + n; S.did[node] = true
         return true, C.itemName[node] .. " +" .. n .. " · 솜씨 " .. round(score) .. (score >= C.gatherGood and " · 풍작!" or "") .. (duo and " · 동료 몫 +1" or ""), { gained = n }
     end
-    function handlers.GatherStart(S, c) return gatherStart(S, c.node) end
+    function handlers.GatherStart(S, c) return gatherStart(S, c.node, c) end
     function handlers.GatherDone(S, c) return gatherDone(S, c) end
     function handlers.GatherQuit(S) S.gathering = nil; return true end
     function handlers.Gather(S, c)
-        local ok, say, extra = gatherStart(S, c.node)
+        local ok, say, extra = gatherStart(S, c.node, c)
         if not ok then return false, say end
         local ok2, say2, extra2 = gatherDone(S, c)
         extra2.broke = extra.broke
         return ok2, say2, extra2
     end
     function handlers.Cook(S, c)
-        local r = C.recipes[c.recipe]
+        local r = RC(S)[c.recipe]
         if not r or r.star > S.star then return false, "아직 만들 수 없는 요리예요" end
         if not api.CanCook(S) then return false, S.open and "손님이 모두 떠나 조리할 수 없어요" or "영업을 시작해야 조리할 수 있어요" end
         if S.cooking then return false, "이미 조리 중이에요" end
         if not api.CanMake(S, c.recipe) then return false, "재료가 모자라요" end
         for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n end
+        if v2(S) then
+            -- V2: the oven cooks a second portion at once, out of a second set of ingredients (not with a partner, who
+            -- already brings a second plate). The pan is { dish, n }: n plates when it is done.
+            local two = c.duo ~= true and has(S, "oven") and api.CanMake(S, c.recipe)
+            if two then for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n end end
+            S.cooking = { dish = c.recipe, n = (two or c.duo == true) and 2 or 1 }
+            return true, nil, { portions = S.cooking.n }
+        end
         S.cooking = c.recipe
         return true
     end
@@ -357,9 +908,10 @@ function this.Create(random)
         local id = S.cooking; if not id then return false, "조리 중인 요리가 없어요" end
         S.cooking = nil; S.did.cook = true
         local score = clamp(tonumber(c.score) or 0, 0, 100)
-        S.plates[#S.plates + 1] = { dish = id, q = score }
-        if c.duo == true then S.plates[#S.plates + 1] = { dish = id, q = score } end
-        return true, C.recipes[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
+        local n = c.duo == true and 2 or 1
+        if type(id) == "table" then n = math.max(n, id.n); id = id.dish end
+        for _ = 1, n do S.plates[#S.plates + 1] = { dish = id, q = score } end
+        return true, RC(S)[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
     end
     -- The cook quit the panel: the ingredients are gone (as in the prototype), nothing is plated.
     function handlers.CookQuit(S) S.cooking = nil; return true end
@@ -367,7 +919,7 @@ function this.Create(random)
         local g = findGuest(S, c.guest)
         if not g or g.state ~= "sit" or g.coming then return false end
         local i = plateIndex(S, g.dish)
-        if not i then return false, C.recipes[g.dish].name .. " 접시가 없어요 · 조리대에서 만들어요" end
+        if not i then return false, RC(S)[g.dish].name .. " 접시가 없어요 · 조리대에서 만들어요" end
         g.plate = table.remove(S.plates, i); g.coming = true; g.come = 0
         return true
     end
@@ -379,19 +931,30 @@ function this.Create(random)
         end
         local plate = g.plate; g.plate = nil; g.coming = false; g.come = nil
         if g.state ~= "sit" then S.plates[#S.plates + 1] = plate; return false, "손님이 먼저 떠났어요 · 음식은 조리대에 다시 뒀어요" end
-        local r = C.recipes[plate.dish]
+        local two = v2(S)
+        local r = RC(S)[plate.dish]
         -- in the guide the dish pays guidePay whatever its mark; "sale" is what counts as the day's sales
         local sale = r.price + round(r.price * api.TipRate(S, plate.q))
         local guide = api.TutOn(S)
-        local pay = guide and C.guidePay or sale
+        local guidePay = two and V.guidePay or C.guidePay
+        local pay = guide and guidePay or sale
         local left = g.wait / g.wait0
         local fast, late = left > .5, left < C.lateAt
-        local rep = api.RepOf(plate.q) + (fast and 2 or 0) - (late and C.lateRep or 0)
+        -- V2: the lighthouse takes the late penalty away; the stage and tonight's invitation add one each; the best mark
+        -- of each dish is kept for the stars
+        local more = 0
+        if two then
+            if has(S, "lighthouse") then late = false end
+            more = (has(S, "stage") and 1 or 0) + (bo(S, "rep") and 1 or 0)
+            S.topq[plate.dish] = math.max(S.topq[plate.dish] or 0, plate.q)
+        end
+        local rep = api.RepOf(plate.q) + (fast and 2 or 0) - (late and C.lateRep or 0) + more
         S.rep = math.max(0, S.rep + rep); S.did.serve = true
         S.served[plate.dish] = (S.served[plate.dish] or 0) + 1
         g.state = "eat"; g.t = 0; g.q = plate.q; g.due = { pay = pay, dish = plate.dish, sale = sale, guide = guide or nil }
         return true, r.name .. " 서빙 · 평점 " .. (rep >= 0 and "+" or "") .. rep .. (fast and " · 빠른 서빙 +2" or (late and (" · 늦은 서빙 -" .. C.lateRep) or ""))
-            .. (rep < 0 and " · 손님이 실망했어요" or "") .. (guide and (" · 가이드 보상 " .. C.guidePay .. " G") or "") .. " · 다 먹으면 자리를 치워요"
+            .. (more > 0 and (" · 무대·초대장 +" .. more) or "")
+            .. (rep < 0 and " · 손님이 실망했어요" or "") .. (guide and (" · 가이드 보상 " .. guidePay .. " G") or "") .. " · 다 먹으면 자리를 치워요"
     end
     function handlers.Clean(S, c)
         local t = S.tables[tonumber(c.table) or 0]
@@ -402,11 +965,241 @@ function this.Create(random)
         if d.guide then S.gcoins = (S.gcoins or 0) + pay end
         return true, "자리 정리 · +" .. pay .. " G"
     end
+
+    -- ---- V2 commands: free building, decorations, tables, moving and taking down, clearing, the peddler ----
+    local NIGHT = "밤에는 지을 수 없어요 · 건설은 낮에 해요"
+    -- Place: a table or a decoration is paid and put down at once (no building game). c = { type, x, y }; the place
+    -- snaps to the grid. A ground tile (painted by dragging: one Place a tile) is refused without a line where a tile
+    -- of its kind already lies. A peddler-only decoration needs the peddler here with it among today's goods.
+    function handlers.Place(S, c)
+        if not v2(S) then return false end
+        local t = c.type; local d = V.dec[t]
+        if t ~= "table" and not d then return false end
+        if S.open then return false, NIGHT end
+        if d and d.ped then
+            if not api.Peddler(S) then return false end
+            pedSync(S)
+            local here = false
+            for _, k in ipairs(S.ped.keys) do if k == t then here = true end end
+            if not here then return false end
+        elseif not S.builds.workshop then return false, "먼저 목공소를 고쳐요" end
+        if d and not api.Unlocked(S, t) then return false, "평점 " .. d.rep .. "에 열려요" end
+        local x, y = api.SnapLand(num(c.x), num(c.y))
+        if t == "table" then
+            local n = #S.tables
+            if n >= api.TableCap(S) then return false, S.star < 5 and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or "더 놓을 수 없어요" end
+            local why = api.WhyNot(S, t, x, y)
+            if why then return false, "여기에는 놓을 수 없어요 · " .. why end
+            local cost = V.tableCost[n + 1]
+            if S.coins < cost then return false, "돈이 모자라요" end
+            S.coins = S.coins - cost; S.tables[n + 1] = { x = x, y = y }
+            return true, "테이블을 놓았어요 · -" .. cost .. " G", { table = n + 1 }
+        end
+        local why = api.WhyNot(S, t, x, y)
+        if why then return false, "여기에는 놓을 수 없어요 · " .. why end
+        if d.ground then
+            for _, p in ipairs(S.placed) do
+                local dx, dy = (p.x - x) * 1280, (p.y - y) * 720
+                if p.type == t and math.sqrt(dx * dx + dy * dy) < V.paintGap then return false end
+            end
+        end
+        if S.coins < d.cost then return false, "돈이 모자라요" end
+        S.coins = S.coins - d.cost; S.seq = S.seq + 1
+        S.placed[#S.placed + 1] = { id = S.seq, type = t, x = x, y = y }
+        return true, d.name .. " 놓았어요 · -" .. d.cost .. " G · 분위기 " .. api.Mood(S), { placed = S.seq }
+    end
+    -- The building game: the steps a builder plays (with a partner: the two co-op steps) and how long the solo ones are.
+    local function stepsOf(b, fix, duo)
+        local B = V.buildSteps
+        if duo then return { B.co[1], B.co[2] }, {} end
+        local steps, over = {}, {}
+        if fix or b.wood > 0 then steps[#steps + 1] = "saw"; over.saw = fix and B.sawN.fix or math.min(B.sawN.max, B.sawN.base + B.sawN.per * b.wood) end
+        if fix or b.stone > 0 then steps[#steps + 1] = "chisel"; over.chisel = fix and B.chiselN.fix or math.min(B.chiselN.max, B.chiselN.base + B.chiselN.per * b.stone) end
+        return steps, over
+    end
+    -- nil when a building of this type can be put up at x, y now, otherwise the line that says why not
+    local function cannotBuild(S, t, x, y)
+        local b = V.bld[t]
+        if S.open then return NIGHT end
+        if not S.builds.workshop then return "먼저 목공소를 고쳐요" end
+        if not api.Unlocked(S, t) then return "평점 " .. b.rep .. "에 열려요" end
+        if count(S, t) >= b.max or S.inv.wood < b.wood or S.inv.stone < b.stone or S.coins < api.CostOf(S, t) then return "지을 수 없게 됐어요" end
+        local why = api.WhyNot(S, t, x, y)
+        if why then return "여기에는 놓을 수 없어요 · " .. why end
+        return nil
+    end
+    -- ConstructStart opens the building game of a building at a place: nothing is paid yet. c = { type, x, y, duo }.
+    -- The open try is S.building = { type, x, y, n (steps to pass) }. extra: steps and over (the length of each solo step).
+    function handlers.ConstructStart(S, c)
+        if not v2(S) or not V.bld[c.type] then return false end
+        local x, y = api.SnapLand(num(c.x), num(c.y))
+        local why = cannotBuild(S, c.type, x, y)
+        if why then return false, why end
+        local steps, over = stepsOf(V.bld[c.type], false, c.duo == true)
+        S.building = { type = c.type, x = x, y = y, n = #steps }
+        return true, nil, { steps = steps, over = over }
+    end
+    -- FixStart opens the same game for the ruined workshop: S.building = { fix = true, n }.
+    function handlers.FixStart(S, c)
+        if not v2(S) or S.builds.workshop then return false end
+        if S.open then return false, "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" end
+        if S.inv.wood < V.fix.wood or S.inv.stone < V.fix.stone then return false, "자재가 모자라요" end
+        local steps, over = stepsOf(nil, true, c.duo == true)
+        S.building = { fix = true, n = #steps }
+        return true, nil, { steps = steps, over = over }
+    end
+    -- ConstructDone ends the game: c.scores holds the mark of every step. It is passed when each is pass or more; only
+    -- then the wood, stone and coins are paid and the thing stands. A failed try costs nothing (extra.failed).
+    function handlers.ConstructDone(S, c)
+        local o = S.building
+        if not v2(S) or type(o) ~= "table" then return false end
+        S.building = nil
+        local scores, passed = type(c.scores) == "table" and c.scores or {}, true
+        for i = 1, o.n do if (tonumber(scores[i]) or 0) < V.pass then passed = false end end
+        if not passed then
+            S.rev = S.rev + 1
+            return false, "통과하지 못해 " .. (o.fix and "고치지" or "짓지") .. " 못했어요 · 자재와 돈은 그대로예요", { failed = true }
+        end
+        if o.fix then
+            if S.builds.workshop then return false end
+            if S.inv.wood < V.fix.wood or S.inv.stone < V.fix.stone then return false, "자재가 모자라요" end
+            S.inv.wood = S.inv.wood - V.fix.wood; S.inv.stone = S.inv.stone - V.fix.stone; S.builds.workshop = true
+            return true, "목공소 수리 완료! 이제 건설 버튼으로 캠핑장을 지어요"
+        end
+        local b = V.bld[o.type]
+        if cannotBuild(S, o.type, o.x, o.y) then S.rev = S.rev + 1; return false, "지을 수 없게 됐어요" end
+        S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - api.CostOf(S, o.type)
+        S.seq = S.seq + 1
+        local p = { id = S.seq, type = o.type, x = o.x, y = o.y }
+        -- a gathering building put up again on the day one of its kind was taken down starts empty
+        if b.node then p.stock = S.gone[o.type] == S.day and 0 or V.bmax[b.node]; p.regen = 0 end
+        S.placed[#S.placed + 1] = p
+        return true, b.name .. " 완성! " .. (b.node and (C.itemName[b.node] .. " 채집 지점이 생겼어요") or b.effect), { placed = p.id }
+    end
+    -- Construct does both at once (tests and one-shot callers), like Gather.
+    function handlers.Construct(S, c)
+        local ok, say = handlers.ConstructStart(S, c)
+        if not ok then return false, say end
+        return handlers.ConstructDone(S, c)
+    end
+    -- the thing a Move or Remove names: c.table (the index of a table) or c.id (a placed thing)
+    local function itemOf(S, c)
+        if c.table ~= nil then local i = math.floor(num(c.table)); local t = S.tables[i]; if t then return t, "table", i end; return nil end
+        local p, i = placedOf(S, c.id)
+        if p then return p, p.type, i end
+    end
+    local function nameOf(t) return t == "table" and V.tableDef.name or (V.bld[t] or V.dec[t]).name end
+    local function dayOnly(S, t)
+        local b = V.bld[t]
+        if S.open then return nameOf(t) .. ((b and b.effect) and (" · " .. b.effect) or "") .. " · 옮기기와 해제는 낮에 해요" end
+    end
+    -- Move: by day, to any place the thing could be put (itself not counted). Costs nothing.
+    function handlers.Move(S, c)
+        if not v2(S) then return false end
+        local it, t, i = itemOf(S, c); if not it then return false end
+        local night = dayOnly(S, t); if night then return false, night end
+        local x, y = api.SnapLand(num(c.x), num(c.y))
+        local why = api.WhyNot(S, t, x, y, t == "table" and i or it.id)
+        if why then return false, "여기에는 놓을 수 없어요 · " .. why end
+        it.x = x; it.y = y
+        return true, nameOf(t) .. " 옮겼어요"
+    end
+    -- Remove: by day. A building gives half its wood and stone back and no money, a decoration half its price, a table
+    -- nothing. A gathering building's kind is noted for the day (S.gone), so putting it up again brings no new stock.
+    function handlers.Remove(S, c)
+        if not v2(S) then return false end
+        local it, t, i = itemOf(S, c); if not it then return false end
+        local night = dayOnly(S, t); if night then return false, night end
+        if t == "table" then
+            if #S.tables <= 1 then return false, "마지막 테이블은 해제할 수 없어요" end
+            if api.DirtyTables(S) > 0 then return false, "먼저 자리를 모두 치워요" end
+            table.remove(S.tables, i)
+            return true, "테이블을 해제했어요"
+        end
+        if t == "deck" and #S.tables > api.TableCap(S) - 1 then return false, "테이블이 한도보다 많아져요 · 먼저 테이블을 하나 해제해요" end
+        table.remove(S.placed, i)
+        local d = V.dec[t]
+        if d then
+            local g = math.floor(d.cost / 2); S.coins = S.coins + g
+            return true, d.name .. " 해제 · +" .. g .. " G"
+        end
+        local b = V.bld[t]; local w, st = math.floor(b.wood / 2), math.floor(b.stone / 2)
+        S.inv.wood = S.inv.wood + w; S.inv.stone = S.inv.stone + st
+        if b.node then S.gone[t] = S.day end
+        return true, b.name .. " 해제 · 나무 +" .. w .. " · 돌 +" .. st
+    end
+    -- Clearing the forest is not gathering: it gives no wood. It needs the clearing saw, one use a tree; a big tree
+    -- falls on its second hit, and a tree is hit at most once every saw.gap seconds (the client drags over the trees and
+    -- sends one Clear for each one under the finger). c = { id } of api.Land. extra.felled; left: hits still to go.
+    function api.SawMax(S) return has(S, "smithy") and V.saw.up or V.saw.uses end
+    function handlers.BuySaw(S)
+        if not v2(S) then return false end
+        if S.open then return false, "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" end
+        if S.coins < V.saw.cost or S.saw >= api.SawMax(S) then return false end
+        S.coins = S.coins - V.saw.cost; S.saw = api.SawMax(S)
+        return true, V.saw.name .. " 준비 · " .. S.saw .. "번 쓸 수 있어요"
+    end
+    function handlers.Clear(S, c)
+        if not v2(S) then return false end
+        if S.open then return false, "밤에는 나무를 치울 수 없어요 · 낮에 해요" end
+        local k = key(c.id); local o = api.Land(S)[tonumber(k)]
+        if not o or not o.w or S.cut[k] then return false end
+        if S.hit[k] and S.now - S.hit[k] < V.saw.gap then return false end
+        local worn = V.saw.name .. "이(가) 다 닳았어요 · 목공소에서 다시 사요"
+        if S.saw <= 0 then return false, worn end
+        S.saw = S.saw - 1
+        if o.s > V.saw.big and not S.hit[k] then S.hit[k] = S.now; return true, nil, { felled = false, left = 1 } end
+        S.hit[k] = nil; S.cut[k] = true; S.did.clear = true
+        return true, S.saw <= 0 and worn or nil, { felled = true, left = 0 }
+    end
+    -- BuyPed: one of today's goods of the peddler, by day. c = { key }. A decoration is not bought here: extra.place
+    -- names it and the client puts it down with Place (which takes the money).
+    function handlers.BuyPed(S, c)
+        if not v2(S) then return false end
+        if S.open then return false, "밤에는 행상에게서 살 수 없어요" end
+        if not api.Peddler(S) then return false end
+        local o
+        for _, row in ipairs(api.PedList(S)) do if row.key == c.key then o = row end end
+        if not o or S.coins < o.cost or o.left <= 0 then return false end
+        local id, none = o.key, "지금은 쓸 곳이 없어요"
+        if o.dec then return true, nil, { place = id } end
+        if id == "rice" then S.inv.rice = S.inv.rice + 1
+        elseif id == "food" then S.inv[S.ped.food] = S.inv[S.ped.food] + 1
+        elseif id == "veg" then S.inv[S.ped.veg] = S.inv[S.ped.veg] + 1
+        elseif id == "woodp" then S.inv.wood = S.inv.wood + 2
+        elseif id == "stonep" then S.inv.stone = S.inv.stone + 2
+        elseif id == "whet" then
+            -- the most worn tool that is not broken is filled up
+            local best
+            for _, t in ipairs(C.toolOrder) do if S.tools[t] > 0 and S.tools[t] < api.ToolMax(S, t) and (not best or S.tools[t] < S.tools[best]) then best = t end end
+            if not best then return false, none end
+            S.tools[best] = api.ToolMax(S, best)
+        elseif id == "sturdy" then S.tools[S.ped.tool] = V.ped.sturdyUses; S.had[S.ped.tool] = true
+        elseif id == "fert" then
+            -- the emptiest garden, herb bed or mushroom log is filled up
+            local best
+            for _, p in ipairs(S.placed) do
+                if (p.type == "garden" or p.type == "herbbed" or p.type == "mushlog") and p.stock < V.bmax[V.bld[p.type].node] and (not best or p.stock < best.stock) then best = p end
+            end
+            if not best then return false, none end
+            best.stock = V.bmax[V.bld[best.type].node]
+        elseif id == "basket" then S.basket = S.day
+        elseif id == "spice" then S.boost.tip = S.day
+        elseif id == "tea" then S.boost.wait = S.day
+        elseif id == "flyer" then S.boost.gap = S.day
+        elseif id == "flantern" then S.boost.shift = S.day
+        elseif id == "invite" then S.boost.rep = S.day
+        else return false end
+        S.coins = S.coins - o.cost; S.ped.b[id] = (S.ped.b[id] or 0) + 1
+        return true, nil, { bought = id }
+    end
+
     function api.CanBuyTable(S)
         local n = #S.tables
         return S.builds.workshop == true and not S.open and n < api.TableCap(S) and S.coins >= C.tableCost[n + 1]
     end
     function handlers.BuyTable(S, c)
+        if v2(S) then return handlers.Place(S, { type = "table", x = c.x, y = c.y }) end
         if not api.CanBuyTable(S) then return false, S.open and "영업 중에는 살 수 없어요" or "지금은 살 수 없어요" end
         local x, y = api.Snap(tonumber(c.x) or 0, tonumber(c.y) or 0)
         if not api.PlaceOk(S, x, y) then return false, "다른 테이블과 너무 가까워요" end
@@ -415,6 +1208,7 @@ function this.Create(random)
         return true, "테이블을 놓았어요 · -" .. cost .. " G"
     end
     function handlers.MoveTable(S, c)
+        if v2(S) then return handlers.Move(S, { table = c.table, x = c.x, y = c.y }) end
         local i = tonumber(c.table) or 0; local t = S.tables[i]
         if not t or S.open then return false, S.open and "영업 중에는 옮길 수 없어요" or nil end
         if t.dirty then return false, "먼저 자리를 치워요" end
@@ -425,6 +1219,7 @@ function this.Create(random)
     end
     function handlers.BuyTool(S, c)
         local t = C.tools[c.tool]; if not t then return false end
+        if v2(S) and S.open then return false, "밤에는 도구를 살 수 없어요" end
         local max = api.ToolMax(S, c.tool)
         if S.tools[c.tool] >= max or S.coins < t.cost then return false end
         S.coins = S.coins - t.cost; S.had[c.tool] = true; S.tools[c.tool] = max
@@ -432,25 +1227,36 @@ function this.Create(random)
     end
     function handlers.UpTool(S, c)
         local t = C.tools[c.tool]; if not t then return false end
+        -- V2 has no sturdier tools from the workshop: the smithy makes every new tool last longer
+        if v2(S) then return false end
         if S.tier[c.tool] or not S.builds.workshop or S.coins < C.upCost then return false end
         S.coins = S.coins - C.upCost; S.tier[c.tool] = true
         if S.tools[c.tool] > 0 then S.tools[c.tool] = S.tools[c.tool] + 2 end
         return true, "튼튼한 " .. t.name .. " · " .. C.toolUsesUp .. "번 쓰고 수확 +1"
     end
     function handlers.BuyRice(S)
+        if v2(S) then return handlers.BuyPed(S, { key = "rice" }) end
         if not api.Peddler(S) then return false end
         if (S.riceToday or 0) >= C.riceMax then return false, "오늘 팔 쌀은 다 팔렸어요" end
         if S.coins < C.rice then return false end
         S.coins = S.coins - C.rice; S.inv.rice = S.inv.rice + 1; S.riceToday = (S.riceToday or 0) + 1
         return true
     end
-    function handlers.Fix(S)
+    function handlers.Fix(S, c)
+        -- V2: the repair game must be passed (FixStart, then ConstructDone); Fix with c.scores does both at once
+        if v2(S) then
+            local ok, say = handlers.FixStart(S, c)
+            if not ok then return false, say end
+            return handlers.ConstructDone(S, c)
+        end
         if S.builds.workshop or S.inv.wood < C.fix.wood or S.inv.stone < C.fix.stone then return false end
         S.inv.wood = S.inv.wood - C.fix.wood; S.inv.stone = S.inv.stone - C.fix.stone; S.builds.workshop = true
         return true, "목공소 수리 완료!"
     end
     function api.CanBuild(S, id)
         local b = C.blueprints[id]
+        -- the four blueprints on their fixed plots are quick's; V2 builds with ConstructStart
+        if v2(S) then return false end
         return b ~= nil and S.builds.workshop == true and not S.builds[id] and b.star <= S.star and S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= b.cost
     end
     -- Building is two commands since 2026-11-14: BuildStart pays the wood, stone and coins when the panel opens, Build
@@ -466,6 +1272,7 @@ function this.Create(random)
     function handlers.BuildStart(S, c) return buildStart(S, c.id) end
     function handlers.BuildQuit(S) S.building = nil; return true end
     function handlers.Build(S, c)
+        if v2(S) then return false, "지을 수 없어요" end
         if not S.building then
             local ok, say = buildStart(S, c.id)
             if not ok then return false, say end
@@ -485,12 +1292,15 @@ function this.Create(random)
         for _, id in ipairs(C.recipeOrder) do if C.recipes[id].star == S.star then opened[#opened + 1] = C.recipes[id].name end end
         local extra
         if S.star == 5 and not S.ended then S.ended = true; extra = { ending = true } end
+        -- V2: the ending is held at the big campfire when it stands (otherwise by the small fire)
+        if extra and v2(S) then extra.bigfire = has(S, "bigfire") end
         return true, "★" .. S.star .. " 달성!" .. (#opened > 0 and " 새 요리: " .. table.concat(opened, ", ") or ""), extra
     end
     function handlers.NextDay(S)
         if not S.settle then return false end
         -- the night keeps every spot's stock and regrowth; only the day's count of uses and the peddler's stock are new
         S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
+        if v2(S) then pedSync(S); return true, S.day .. "일차 낮이에요 · 채집하고 지어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "") end
         return true, S.day .. "일차 아침이에요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
     end
 
@@ -528,7 +1338,8 @@ function this.Create(random)
     -- fills the three conditions of the next rating; the rating itself is still claimed the normal way
     function cheats.goal(S)
         local g = api.Goal(S); if not g then return false, "이미 ★5예요" end
-        S.rep = math.max(S.rep, g.rep); S.served[g.dish] = math.max(S.served[g.dish] or 0, g.serve); S.best = math.max(S.best, g.shift)
+        S.rep = math.max(S.rep, g.rep); S.best = math.max(S.best, g.shift)
+        if g.q then S.topq[g.dish] = math.max(S.topq[g.dish] or 0, g.q) else S.served[g.dish] = math.max(S.served[g.dish] or 0, g.serve) end
         return true, "★" .. g.star .. " 조건을 채웠어요 · " .. (S.open and "마감한 뒤에 받을 수 있어요" or "왼쪽 위 별을 눌러요")
     end
     function cheats.build(S, c)
@@ -544,11 +1355,11 @@ function this.Create(random)
         allTables(S); return true, "테이블 " .. #S.tables .. "개를 놓았어요"
     end
     function cheats.tools(S) fillTools(S); return true, "도구를 모두 강화해서 채웠어요" end
-    function cheats.tut(S) S.tut = #tutSteps; return true, "가이드를 건너뛰었어요" end
+    function cheats.tut(S) S.tut = #tutOf(S); return true, "가이드를 건너뛰었어요" end
     function cheats.all(S)
         S.star = 5; buildNow(S, "workshop")
         for _, id in ipairs(C.blueprintOrder) do buildNow(S, id) end
-        fillTools(S); cheats.mats(S); cheats.lumber(S); S.coins = S.coins + 1000; S.tut = #tutSteps
+        fillTools(S); cheats.mats(S); cheats.lumber(S); S.coins = S.coins + 1000; S.tut = #tutOf(S)
         if hallIdle(S) then allTables(S) end
         return true, "전부 열었어요 · ★5, 시설, 도구, 재료, 1000 G"
     end
@@ -565,7 +1376,8 @@ function this.Create(random)
     end
     function cheats.guest(S)
         if not S.open or S.closing then return false, "영업 중에만 부를 수 있어요" end
-        if not spawnGuest(S) then return false, "빈 테이블이 없어요" end
+        if api.FreeTables(S) == 0 then return false, "빈 테이블이 없어요" end
+        if not spawnGuest(S) then return false, "재료가 없어 주문할 요리가 없어요" end
         S.lastSpawn = S.now; return true, "손님을 불렀어요"
     end
     -- one 95-mark plate for every waiting order that has no plate on the counter yet
@@ -604,10 +1416,16 @@ function this.Create(random)
     -- go home without a rating penalty; a guest who is eating finishes first.
     function handlers.Close(S)
         if not S.open or S.closing then return false, S.closing and "남은 손님이 가고 자리를 치우면 정산해요" or nil end
-        if not api.TutOn(S) then return false, "영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요" end
-        S.did.close = true; S.closing = true
+        -- V2: past the guide the night can always be closed by hand (not in its first second, against a double press)
+        local early = false
+        if not api.TutOn(S) then
+            if not v2(S) then return false, "영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요" end
+            if S.now - (S.openedAt or 0) <= V.closeAfter then return false end
+            early = true
+        else S.did.close = true end
+        S.closing = true
         for _, g in ipairs(S.guests) do if (g.state == "sit" or g.state == "walk") and not g.coming then g.state = "leave"; g.t = 0 end end
-        return true, "영업을 마감해요 · 식사가 끝난 자리를 치우면 정산해요"
+        return true, (early and "일찍 마감해요" or "영업을 마감해요") .. " · 식사가 끝난 자리를 치우면 정산해요"
     end
     -- Skipping the guide takes back the gold it gave (what was bought with it stays); a guide payment still waiting on a
     -- table becomes the dish's plain price.
@@ -617,26 +1435,53 @@ function this.Create(random)
         S.coins = S.coins - lost; S.gcoins = 0
         for _, t in ipairs(S.tables) do if t.dirty and t.dirty.guide then t.dirty.pay = t.dirty.sale; t.dirty.guide = nil end end
         for _, g in ipairs(S.guests) do if g.due and g.due.guide then g.due.pay = g.due.sale; g.due.guide = nil end end
-        S.tut = #tutSteps
+        S.tut = #tutOf(S)
         return true, "가이드를 건너뛰었어요" .. (lost > 0 and (" · 가이드에서 받은 " .. lost .. " G는 사라졌어요") or " · 이제 자유롭게 운영해요"), { lost = lost }
     end
 
     -- What the guide must allow for a command to run (nil = always: follow-ups of a panel, next day, cheats, skipping).
     local needOf = { Open = "open", Close = "close", Cook = "cook", Serve = "serve", Clean = "clean", BuyRice = "peddler", Claim = "star",
-        UpTool = "workshop", Fix = "workshop", BuyTable = "workshop", MoveTable = "workshop", BuildStart = "workshop", Build = "workshop" }
+        UpTool = "workshop", Fix = "workshop", BuyTable = "workshop", MoveTable = "workshop", BuildStart = "workshop", Build = "workshop",
+        -- V2 (the guide lets none of "build", "clear" and "peddler" through: they open when it ends)
+        FixStart = "workshop", ConstructStart = "build", Construct = "build", Place = "build", Move = "build", Remove = "build",
+        BuySaw = "clear", Clear = "clear", BuyPed = "peddler" }
     function api.Need(c)
         local a = c.action
         if a == "Gather" or a == "GatherStart" then return "gather", c.node end
         if a == "BuyTool" then return "tool", c.tool end
         return needOf[a]
     end
+    -- What the client needs to draw a V2 camp and cannot work out from the state alone (2026-11-22): the server puts it
+    -- into S.ui before every snapshot, so the client mirrors none of the V2 formulas.
+    function api.View(S)
+        if not v2(S) then return nil end
+        local u = { tableCap = api.TableCap(S), peddler = api.Peddler(S), canClaim = api.CanClaim(S), canCook = api.CanCook(S), sawMax = api.SawMax(S),
+            shift = api.ShiftNow(S), mood = api.Mood(S), uses = {}, regen = {}, toolMax = {}, make = {}, cost = {}, open = {}, count = {}, ped = {} }
+        for _, k in ipairs(C.nodeOrder) do u.uses[k] = api.UsesLeft(S, k); u.regen[k] = api.RegenTime(S, k) end
+        for _, t in ipairs(C.toolOrder) do u.toolMax[t] = api.ToolMax(S, t) end
+        for _, id in ipairs(C.recipeOrder) do u.make[id] = api.CanMake(S, id) end
+        for _, t in ipairs(V.bldOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t); u.count[t] = count(S, t) end
+        for _, t in ipairs(V.decOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t) end
+        u.cost.table = api.CostOf(S, "table") or 0
+        if u.peddler then u.ped = api.PedList(S) end
+        return u
+    end
+
     function api.Command(S, c)
         local h = type(c) == "table" and handlers[c.action] or nil
         if not h then return false, nil end
         local kind, id = api.Need(c)
-        if kind and not (c.action == "Build" and S.building) and not api.GuidePass(S, kind, id) then return false, C.guideSay end
+        if kind and not (c.action == "Build" and S.building) and not api.GuidePass(S, kind, id) then
+            -- V2: the open button says its own line while the guide's night cannot be closed yet
+            if c.action == "Close" and v2(S) and S.open and not S.closing then return false, "가이드 중에는 마감 시간이 흐르지 않아요" end
+            return false, C.guideSay
+        end
         local ok, say, extra = h(S, c)
-        if ok then S.rev = S.rev + 1; advanceTut(S) end
+        if ok then
+            S.rev = S.rev + 1
+            if v2(S) then syncV2(S) end
+            advanceTut(S)
+        end
         return ok, say, extra
     end
     return api

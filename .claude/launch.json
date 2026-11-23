@@ -10,7 +10,13 @@
     {
       "name": "HealingForestV2",
       "runtimeExecutable": "powershell",
-      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8766", "-Root", "output/prototype/HealingForestV2"],
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8767", "-Root", "output/prototype/HealingForestV2"],
+      "port": 8767
+    },
+    {
+      "name": "camp3d-test",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8766", "-Root", "output/prototype"],
       "port": 8766
     }
   ]

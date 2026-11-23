@@ -1,0 +1,292 @@
+-- 3D camp view (ClientScriptObject FM_View3D), a port of the "R3" module of output/prototype/camp3d_game.html
+-- (design: docs/superpowers/specs/2026-11-22-healingforest3d-design.md). The game (FMClient) keeps its rules, HUD,
+-- windows and mini-games on the 2D stage; this script only stands the camp up in 3D. Each frame FMClient hands over a
+-- list of things ({ key, model, x, y, h, yaw, s, sx, sz, tilt }) and this script clones, moves and hides model Entities to match.
+-- A place of the game (x, y: fractions of the old one-screen picture) is a point of the ground under HF3D_World:
+-- X = -16 + 32 x (right), Z = 11.75 - 23.5 y (the top of the picture is far from the camera), ground at local y 0,
+-- all times U (the size of HF3D_World in the Scene: the camp is built small so the whole view lies inside the engine's
+-- shadow distance).
+-- Models: one source Entity per model, HF3D_<id>, under HF3D_World/HF3D_Sources (made by
+-- output/tools/models/make_model_prefabs.ps1 and bake_scene.ps1); clones are local to this client (World:Instantiate).
+-- Camera: the FreeCameraController HF3D_Cam, raised above the player camera, circling a focus point from 50 degrees.
+-- Light: the Scene's directional Light, the ambient light and the fog follow the time of day (M.Night, the prototype's
+-- applyTime: day, an orange dusk, night).
+-- APIs (docs-confirmed 2026-11-22/23): World:Find / Instantiate, WorldObject position / eulerAngles / localScale /
+-- SetActive, CameraService:FindCameraController / GetGameCamera, CameraController priority,
+-- GameCamera:ScreenPointToRay, Camera:WorldToScreenPoint, sg.Light color / intensity,
+-- EnvironmentService.renderSetting ambientLight / fog / fogColor / fogStartDistance / fogEndDistance.
+-- FMClient reaches this script through the global HF3D_VIEW (set in OnStart).
+---@class FMView3D: MetaTables
+local this = __CREATOR__.new()
+
+this.AutoStart = __EX_VARIABLE__.bool(true)
+
+local MAPW, MAPD, ELEV = 32, 23.5, 50
+local TILT = { 38, 64 }  -- how low and how high the camera may look from (prototype TILT)
+local M = { on = false, cam = nil, zoom = 1, fx = .5, fy = .5, yaw = 0, elev = ELEV, made = 0, live = 0, lamp = 0, wheelK = .15, wheelDir = 1 }
+local U = 1             -- the size of HF3D_World (read from the Scene)
+local O = nil           -- world position of HF3D_World
+local rig = nil         -- the FreeCameraController
+local sources = {}      -- model id -> source Entity (false when the Scene has none)
+local pool = {}         -- key -> { e, model, x, y, h, yaw, s, seen }
+local spare = {}        -- model id -> hidden clones ready to be used again
+local frame = 0
+local fov = 60
+local YAW0 = 180        -- glTF models look along +Z; turned round they face the camera
+local sunE, sun, env = nil, nil, nil
+local wheel = { y = nil, moved = 0, event = nil, fn = nil }   -- the mouse wheel, heard through an unseen Scroll View (see setup)
+local NOTCH = 20 / 3390 -- how far one step of the wheel moves the Scroll View (its Scroll Sensitivity over what its Content can travel)
+local camD = 28         -- camera distance this frame (world units)
+
+local function log(s) this.scriptObject:Log("[FM3D] " .. s) end
+
+-- land point (x, y) at height h -> world position
+function M.World(x, y, h)
+    return sg.Vector3.New(O.x + (-MAPW / 2 + MAPW * x) * U, O.y + (h or 0) * U, O.z + (MAPD / 2 - MAPD * y) * U)
+end
+-- world position -> screen pixels (x, y) and depth (z; behind the camera when below 0)
+function M.Screen(w) return M.cam:WorldToScreenPoint(w) end
+-- screen pixels -> land point under them, or nil when the ray misses the ground
+function M.Ground(sx, sy)
+    local ray = M.gameCam:ScreenPointToRay(sg.Vector3.New(sx, sy, 0))
+    local o, d = ray.origin, ray.direction
+    if d.y > -1e-4 then return nil end
+    local t = (O.y - o.y) / d.y
+    return ((o.x + d.x * t - O.x) / U + MAPW / 2) / MAPW, (MAPD / 2 - (o.z + d.z * t - O.z) / U) / MAPD
+end
+function M.Look(x, y, zoom) M.fx, M.fy = x, y; if zoom then M.zoom = zoom end end
+-- turning (prototype R3.rotate): the camera goes round the focus by dyaw degrees (to the right when above 0) and
+-- higher by delev degrees; ease: a step from a button or a key is taken smoothly
+function M.Turn(dyaw, delev, ease)
+    if ease then M.yawTo = (M.yawTo or M.yaw) + (dyaw or 0) else M.yaw = M.yaw + (dyaw or 0); M.yawTo = nil end
+    local e = M.elev + (delev or 0)
+    M.elev = e < TILT[1] and TILT[1] or (e > TILT[2] and TILT[2] or e)
+end
+-- the view from a given side (0 = from the front, as the camp is painted) and height
+function M.Face(yaw, elev) M.yaw = yaw or 0; M.elev = elev or ELEV; M.yawTo = nil end
+function M.Turned() return math.abs(((M.yawTo or M.yaw) + 180) % 360 - 180) > .5 or math.abs(M.elev - ELEV) > .5 end
+
+-- ---- looking around (prototype camera): the focus stays over the land, the zoom between its limits. On the one-screen
+-- camp (quick, duo) the view only moves as far as zooming in leaves room; on the wide land (M.wide: single, multi)
+-- the limits are the prototype's. ----
+local function clamp(v, a, b) if v < a then return a elseif v > b then return b end; return v end
+function M.Clamp()
+    if not M.wide then
+        M.zoom = clamp(M.zoom, 1, 1.6)
+        local m = (1 - 1 / M.zoom) * .5
+        M.fx = clamp(M.fx, .5 - m, .5 + m); M.fy = clamp(M.fy, .5 - m, .5 + m)
+        return
+    end
+    M.zoom = clamp(M.zoom, .6, 1.6)
+    local m = .42 / M.zoom
+    M.fx = clamp(M.fx, -1 + m, .78)
+    M.fy = clamp(M.fy, math.min(.5, .8 * m), math.max(.9, 1.75 - .8 * m))
+end
+-- drag: the ground point taken hold of stays under the finger (sx, sy: real screen pixels)
+function M.PanStart(sx, sy) local gx, gy = M.Ground(sx, sy); M.grab = gx and { gx, gy } or nil end
+function M.PanMove(sx, sy)
+    if not M.grab then return end
+    local gx, gy = M.Ground(sx, sy)
+    if gx then M.fx = M.fx + (M.grab[1] - gx) * .9; M.fy = M.fy + (M.grab[2] - gy) * .9; M.Clamp() end
+end
+function M.ZoomBy(f) M.zoom = M.zoom * f; M.Clamp() end
+-- the view eases to a land point (the cat walking out of sight)
+function M.Follow(x, y, dt)
+    local k = 1 - math.exp(-2.2 * dt)
+    M.fx = M.fx + (x - M.fx) * k; M.fy = M.fy + (y - M.fy) * k; M.Clamp()
+end
+
+local function find(name)
+    local ok, e = pcall(function() return this.serviceApi.world:Find(name, typeof(sg.WorldObject)) end)
+    return ok and e or nil
+end
+local function source(model)
+    local s = sources[model]
+    if s == nil then
+        -- our own models are HF3D_<id>; a provided prop (Tree_Oak, Bush_Round_L ...) is found by its own name
+        s = find("HF3D_" .. model) or find(model) or false
+        if not s then log("no source for " .. model) end
+        sources[model] = s
+    end
+    return s or nil
+end
+-- a thing of the Scene shown or hidden by name (the lit bulbs of the string lights)
+local shown = {}
+function M.Show(name, on)
+    if shown[name] == on then return end
+    shown[name] = on
+    local e = find(name); if e then pcall(function() e:SetActive(on) end) end
+end
+
+local function place(p, it)
+    local x, y, h, yaw, s = it.x, it.y, it.h or 0, it.yaw or 0, it.s or 1
+    local sx, sz, tilt = it.sx or s, it.sz or s, it.tilt or 0
+    if p.x ~= x or p.y ~= y or p.h ~= h then p.e.position = M.World(x, y, h); p.x, p.y, p.h = x, y, h end
+    if p.yaw ~= yaw or p.tilt ~= tilt then p.e.eulerAngles = sg.Vector3.New(0, (it.raw and 0 or YAW0) + yaw, tilt); p.yaw = yaw; p.tilt = tilt end
+    if p.s ~= s or p.sx ~= sx or p.sz ~= sz then p.e.localScale = sg.Vector3.New(sx * U, s * U, sz * U); p.s, p.sx, p.sz = s, sx, sz end
+end
+
+-- The things that should stand in the camp this frame. At most a few new clones are made per frame.
+function M.Sync(items)
+    if not M.on then return end
+    frame = frame + 1
+    local budget = 16
+    for _, it in ipairs(items) do
+        local p = pool[it.key]
+        if p and p.model ~= it.model then
+            p.e:SetActive(false); spare[p.model] = spare[p.model] or {}; table.insert(spare[p.model], p.e); pool[it.key] = nil; p = nil
+        end
+        if not p then
+            local list = spare[it.model]; local e = list and table.remove(list) or nil
+            if e then e:SetActive(true)
+            elseif budget > 0 then
+                local src = source(it.model)
+                if src then
+                    budget = budget - 1
+                    local ok, made = pcall(function() return this.serviceApi.world:Instantiate(src, M.World(it.x, it.y, it.h or 0), sg.Quaternion.New(0, 0, 0, 1)) end)
+                    if ok and made then e = made; M.made = M.made + 1; pcall(function() made:SetActive(true) end)
+                    else sources[it.model] = false; log("clone failed " .. it.model .. " " .. tostring(made)) end
+                end
+            end
+            if e then p = { e = e, model = it.model }; pool[it.key] = p end
+        end
+        if p then p.seen = frame; place(p, it) end
+    end
+    local n = 0
+    for key, p in pairs(pool) do
+        if p.seen ~= frame then
+            p.e:SetActive(false); spare[p.model] = spare[p.model] or {}; table.insert(spare[p.model], p.e); pool[key] = nil
+        else n = n + 1 end
+    end
+    M.live = n
+end
+
+-- ---- the time of day (the prototype's TIMES: day, dusk, night). k = 0 day .. 1 night. Sun colour and strength, where it
+-- stands (sx, sy, sz from the focus, prototype axes), the sky's light, the far colour (fog), how far the lamps are on. ----
+local TIMES = {
+    { sun = { 1, .957, .863 }, sunI = .45, pos = { -16, 30, 14 }, sky = { 1, 1, 1 }, skyI = .62, far = { .208, .341, .227 }, lamp = 0 },
+    { sun = { 1, .604, .361 }, sunI = .36, pos = { -26, 10, 4 }, sky = { 1, .769, .643 }, skyI = .5, far = { .29, .247, .188 }, lamp = .55 },
+    { sun = { .561, .659, 1 }, sunI = .12, pos = { -10, 30, 10 }, sky = { .353, .471, .69 }, skyI = .24, far = { .043, .094, .078 }, lamp = 1 } }
+local SUNK, SKYK = 1, 1   -- the engine's light against the prototype's (set by eye against the prototype's picture)
+local atan2 = math.atan2 or math.atan
+local nightAt = -1
+function M.Night(k)
+    if not M.on or (math.abs(k - nightAt) < .004 and M.fogD == camD) then return end
+    nightAt = k; M.fogD = camD
+    local K = k * k * (3 - 2 * k); local tod = 2 * K; local i = math.min(1, math.floor(tod)); local a, b, f = TIMES[i + 1], TIMES[i + 2], tod - i
+    local function mix(p, q) return p + (q - p) * f end
+    local function col(p, q, m) return sg.Color.New(mix(p[1], q[1]) * m, mix(p[2], q[2]) * m, mix(p[3], q[3]) * m, 1) end
+    M.lamp = mix(a.lamp, b.lamp)
+    if sun then
+        pcall(function() sun.color = col(a.sun, b.sun, 1); sun.intensity = mix(a.sunI, b.sunI) * SUNK end)
+        -- the light travels from where the sun stands to the focus; prototype Z runs toward the camera, ours away
+        local px, py, pz = mix(a.pos[1], b.pos[1]), mix(a.pos[2], b.pos[2]), -mix(a.pos[3], b.pos[3])
+        pcall(function() sunE.eulerAngles = sg.Vector3.New(math.deg(atan2(py, math.sqrt(px * px + pz * pz))), math.deg(atan2(-px, -pz)), 0) end)
+    end
+    if env then
+        pcall(function()
+            env.ambientLight = col(a.sky, b.sky, mix(a.skyI, b.skyI) * SKYK)
+            env.fog = true; env.fogColor = col(a.far, b.far, 1)
+            env.fogStartDistance = camD + 14 * U; env.fogEndDistance = camD + 62 * U
+        end)
+    end
+end
+
+local function setup()
+    local world = this.serviceApi.world
+    local root = world:Find("HF3D_World", typeof(sg.WorldObject))
+    if not root then return false end
+    O = root.position
+    pcall(function() local s = root.localScale.x; if s and s > .01 then U = s end end)
+    local cams = this.serviceApi.cameraService
+    rig = cams:FindCameraController("HF3D_Cam")
+    M.gameCam = cams:GetGameCamera() or cams:GetMainCamera()
+    if not rig or not M.gameCam then return false end
+    -- world -> screen: the GameCamera's own method when it has one, its Camera component otherwise
+    local okDirect = pcall(function() return M.gameCam:WorldToScreenPoint(O) end)
+    if okDirect then M.cam = M.gameCam
+    else
+        local okC, found, comp = pcall(function() return M.gameCam:GetComponentByType(typeof(sg.Camera)) end)
+        if okC and found and comp then M.cam = comp end
+    end
+    if not M.cam then log("no WorldToScreenPoint on the camera"); return false end
+    pcall(function() fov = M.gameCam.fieldOfView or fov end)
+    rig.priority = 1000
+    -- the sun, the sky's light and the fog
+    -- The mouse wheel: no input API hands it to Lua (the PlayerCameraController hears it only while it is the camera on
+    -- screen: runtime-observed). A provided Scroll View does scroll on the wheel and tells its position
+    -- (ScrollRect.onValueChanged), so an unseen one, HF3D_Wheel, lies over the screen: unrestricted, without inertia,
+    -- its Content much taller than the screen. How far it moved while no finger is down is the wheel.
+    if not wheel.event then
+        local okW, why = pcall(function()
+            local pad = this.serviceApi.uiService:Find("HF3D_Wheel")
+            local found, sr = pad:GetComponentByType(typeof(sg.UI.ScrollRect))
+            if not found or not sr then error("no ScrollRect") end
+            wheel.fn = function(pos) if wheel.y then wheel.moved = wheel.moved + (pos.y - wheel.y) end; wheel.y = pos.y end
+            wheel.event = sr.onValueChanged; wheel.event:AddListener(wheel.fn)
+        end)
+        if not okW then log("wheel off: " .. tostring(why)) end
+    end
+    sunE = find("Light")
+    if sunE then local okL, found, comp = pcall(function() return sunE:GetComponentByType(typeof(sg.Light)) end); if okL and found and comp then sun = comp end end
+    pcall(function() env = this.serviceApi.environmentService.renderSetting end)
+    M.lit = sun ~= nil and env ~= nil
+    M.on = true
+    log("ready origin=" .. tostring(O) .. " size=" .. U .. " fov=" .. tostring(fov) .. " direct=" .. tostring(okDirect) .. " sun=" .. tostring(sun ~= nil) .. " env=" .. tostring(env ~= nil))
+    return true
+end
+
+local tries = 0
+---@param deltaTime number
+function this.OnUpdate(deltaTime)
+    if not M.on then
+        tries = tries + deltaTime
+        if tries > .5 then
+            tries = 0
+            local ok, why = pcall(setup)
+            if not ok and M.err ~= why then M.err = why; log("setup error " .. tostring(why)) end
+        end
+        return
+    end
+    -- The one-screen camp (32 x 23.5) fills the view at zoom 1: the distance follows the camera's real field of view.
+    pcall(function() local f2 = M.gameCam.fieldOfView; if f2 and f2 > 5 and f2 < 150 then fov = f2 end end)
+    local half = MAPD * math.sin(math.rad(ELEV)) / 2
+    local d = half / math.tan(math.rad(fov) / 2) / M.zoom * U
+    camD = d
+    if wheel.moved ~= 0 then
+        -- a finger dragging over the screen moves the Scroll View too: only what moved with no finger down is the wheel
+        local steps = wheel.moved / NOTCH; wheel.moved = 0
+        if (M.fingers or 0) == 0 and not M.noWheel then
+            if steps > 4 then steps = 4 elseif steps < -4 then steps = -4 end
+            M.ZoomBy(math.exp(steps * M.wheelK * M.wheelDir))
+            if not M.wheelSeen then M.wheelSeen = true; log("wheel steps " .. tostring(steps)) end
+        end
+    end
+    if M.yawTo then
+        M.yaw = M.yaw + (M.yawTo - M.yaw) * (1 - math.exp(-10 * deltaTime))
+        if math.abs(M.yawTo - M.yaw) < .05 then M.yaw = (M.yawTo + 180) % 360 - 180; M.yawTo = nil end
+    end
+    local e, yw = math.rad(M.elev), math.rad(M.yaw)
+    -- what of the ground is in sight, in the land's units, for the game to leave out what stands outside: vb / va = how
+    -- far behind and ahead of the focus (along the view), vk, vc = half the width at a point: vc + vk * (how far ahead)
+    local dU, hf = d / U, math.rad(fov) / 2
+    local hgt, bk, wide = dU * math.sin(e), dU * math.cos(e), math.tan(hf) * 2.1
+    M.vb = bk - hgt / math.tan(math.min(e + hf, math.rad(89)))
+    M.va = math.min(hgt / math.tan(math.max(e - hf, math.rad(7))) - bk, 44 / M.zoom)
+    M.vk, M.vc = wide * math.cos(e), wide * dU
+    local f = M.World(M.fx, M.fy, 0)
+    local back = d * math.cos(e)
+    rig.position = sg.Vector3.New(f.x - math.sin(yw) * back, f.y + d * math.sin(e), f.z - math.cos(yw) * back)
+    rig.eulerAngles = sg.Vector3.New(M.elev, M.yaw, 0)
+    if nightAt < 0 then M.Night(0) end
+end
+
+function this.OnStart()
+    rawset(_G, "HF3D_VIEW", M)
+    log("start")
+end
+
+function this.OnDestroy()
+    if rawget(_G, "HF3D_VIEW") == M then rawset(_G, "HF3D_VIEW", nil) end
+    if wheel.event and wheel.fn then pcall(function() wheel.event:RemoveListener(wheel.fn) end) end
+end

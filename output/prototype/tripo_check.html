@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tripo 모델 확인</title>
+<style>
+/* Every Tripo model in ai3d_test/tripo, each in its own cell from the same three-quarter camera, with its name underneath. */
+:root{--bg:#2b3a30;--cell:#3b4d40;--ink:#fff3d6}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px "Malgun Gothic",sans-serif}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;padding:8px}
+.c{background:var(--cell);border-radius:8px;overflow:hidden;text-align:center}
+.c canvas{display:block;width:100%;aspect-ratio:1}
+.c div{padding:3px 0 5px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="grid"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const NAMES = 'smithy,bench,sign,stage,dryrack,woodshed,hammock,mobile,pier,well,cliff_waterfall,oven,dock,post_lantern,chime,herbbed,clambed,quarry,bigfire,lighthouse,tree_round,tree_pine,tree_cherry,bush_round,bush_flower,rock_big,rock_group,stump,cliff_wall,sea_rocks,cliff_block,post_star,post_string,pot,fence,flags,logbench,woodpile,glowmush,swing,fountain,stonelamp,rug,rainbow'.split(',');
+// one shared renderer draws each model and copies the picture into that model's cell
+const S = 320, renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(S, S); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-3, 5, 4); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100), loader = new GLTFLoader(), info = {};
+window.modelInfo = info;
+for (const n of NAMES) {
+  const cell = document.createElement('div'); cell.className = 'c'; const cv = document.createElement('canvas'); cv.width = cv.height = S; const label = document.createElement('div'); label.textContent = n + ' …';
+  cell.append(cv, label); document.getElementById('grid').append(cell);
+  loader.load('ai3d_test/tripo/' + n + '.glb', g => {
+    const m = g.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()); let tris = 0;
+    m.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 });
+    m.position.sub(c); scene.add(m); const r = size.length() / 2, d = r / Math.sin(cam.fov * Math.PI / 360);
+    cam.position.set(d * 0.62, d * 0.45, d * 0.64); cam.lookAt(0, 0, 0); renderer.render(scene, cam); cv.getContext('2d').drawImage(renderer.domElement, 0, 0); scene.remove(m);
+    info[n] = Math.round(tris); label.textContent = n + ' · ' + Math.round(tris / 1000) + 'k';
+  }, undefined, () => { label.textContent = n + ' · 실패'; info[n] = -1 });
+}
+</script>
+</body>
+</html>

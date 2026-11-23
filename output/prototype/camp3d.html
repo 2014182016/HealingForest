@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>캠핑장 3D 시험</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* One full-window 3D camp seen from the 2D game's own viewpoint, with the game's cream pills on top:
+   status and view switches at the top, build tools and the catalog at the bottom. */
+:root{--cream:#fff3d6;--cream2:#f6e2b3;--bark:#5a3a22;--bark2:#8a6540;--leaf:#5fae3f;--ember:#e8873a;--ink:#3a2718;--gold:#ffd27a;
+  --display:"Jua","Malgun Gothic",sans-serif;--body:"Gowun Dodum","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#162a1f;overflow:hidden;font-family:var(--body);color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:0;right:0;display:flex;gap:6px;align-items:center;padding:8px max(10px,env(safe-area-inset-left,0px));pointer-events:none;flex-wrap:wrap}
+.bar>*{pointer-events:auto}
+#top{top:env(safe-area-inset-top,0px)}
+#bottom{bottom:env(safe-area-inset-bottom,0px);flex-direction:column;align-items:stretch}
+.pill{background:var(--cream);border-radius:999px;padding:7px 13px;font-family:var(--display);font-size:15px;box-shadow:0 3px 0 #0004}
+.grow{flex:1}
+button{font-family:var(--display);font-size:15px;color:var(--cream);background:var(--leaf);border:0;border-bottom:4px solid #3d7f28;border-radius:12px;padding:7px 12px;cursor:pointer}
+button.ghost{background:var(--bark2);border-bottom-color:var(--bark)}
+button.warm{background:var(--ember);border-bottom-color:#b55f1e}
+button[aria-pressed=true]{background:var(--ember);border-bottom-color:#b55f1e}
+button:disabled{background:#8d8676;border-bottom-color:#6d675a;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#catalog button{display:flex;flex-direction:column;align-items:center;min-width:76px;line-height:1.25}
+#catalog small{font-family:var(--body);font-size:11px;opacity:.9}
+#catalog button.missing{background:#7d7566;border-bottom-color:#5c564b}
+#hint{background:#22382ce6;color:var(--cream);border-radius:12px;padding:7px 12px;font-size:14px;max-width:min(92vw,620px);align-self:center;text-align:center}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#162a1f;color:var(--cream);font-family:var(--display);font-size:20px;text-align:center;padding:24px}
+#stats{font-family:var(--body);font-size:12px}
+/* a phone held sideways: one compact strip at the bottom so the camp stays in view */
+@media (max-height:480px){
+  .bar{padding:5px max(8px,env(safe-area-inset-left,0px));gap:4px}
+  button,.pill{font-size:12px;padding:4px 8px;border-radius:9px}
+  button{border-bottom-width:3px}
+  #catalog button{min-width:0;flex-direction:row}
+  #catalog small{display:none}
+  #bottom{flex-direction:row;flex-wrap:wrap;align-items:center}
+  #hint{position:fixed;top:calc(40px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:12px;padding:4px 10px;white-space:nowrap}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top" class="bar">
+  <div class="pill">캠핑장 3D 시험</div>
+  <button id="view" class="ghost">시점 · 기존 2D</button>
+  <button id="flat" class="ghost">조명 · 입체</button>
+  <button id="night" class="warm">시간 · 낮</button>
+  <span class="grow"></span>
+  <div class="pill" id="stats">불러오는 중</div>
+</div>
+<div id="bottom" class="bar">
+  <div id="hint"></div>
+  <div class="row" id="act" hidden>
+    <button id="ok">놓기</button><button id="rot" class="ghost">돌리기</button><button id="del" class="ghost">철거</button><button id="cancel" class="ghost">취소</button>
+  </div>
+  <div class="row" id="catalog"></div>
+  <div class="row">
+    <label class="pill"><input type="checkbox" id="roadRule"> 테이블은 길 옆에만</label>
+    <button id="reset" class="ghost">처음 배치로</button>
+  </div>
+</div>
+<div id="load">3D 모델을 불러오는 중…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { SimplifyModifier } from 'three/addons/modifiers/SimplifyModifier.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---- the camp: the 2D game's painted ground (16:9) laid flat, 32 units wide. The game's view looks down at ELEV degrees,
+// so the ground is made 1/sin(ELEV) deeper: seen from that angle it fills the screen exactly as the painting does in 2D. ----
+const ELEV = 50 * Math.PI / 180, MAPW = 32, MAPD = 18 / Math.sin(ELEV), GW = 32, GD = Math.floor(MAPD), X0 = -GW / 2, Z0 = -GD / 2;
+// cells that can be built on: not the forest strip (left, top) and not the beach and sea (right, slanting like the painting)
+const buildable = (x, z) => x >= 3 && z >= 2 && x < GW && z < GD && (x + 1) / GW < .775 + .1 * (z + .5) / GD;
+const $ = id => document.getElementById(id), hint = t => { $('hint').textContent = t };
+const cv = $('cv'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NoToneMapping;   // the painted colours are shown as they are
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2f5a3c);
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 300), persp = new THREE.PerspectiveCamera(35, 1, .5, 400); let cam = ortho;
+// The main view ('캠핑장') is a perspective camera circling a focus point on the camp from high up, the way a town builder
+// frames its village in the woods. Turning is mostly left and right (yaw is free); the look-down angle stays between TILT[0]
+// and TILT[1], so the horizon never shows and the forest always fills the background. The ground stays flat.
+// The '기존 2D' view keeps the old 2D game's fixed picture with no perspective.
+const TILT = [38 * Math.PI / 180, 64 * Math.PI / 180], CAMD = 26, HOMEF = [0, 0];   // camera distance at zoom 1, start focus
+const VIEWS = [{ yaw: 0, elev: 50 * Math.PI / 180, name: '캠핑장', walk: true }, { yaw: 0, elev: ELEV, name: '기존 2D' }];
+let view = 0, zoom = 1, yaw = VIEWS[0].yaw, elev = VIEWS[0].elev;
+const focus = new THREE.Vector3(HOMEF[0], 0, HOMEF[1]);
+function placeCam() { if (cam === persp) { const d = CAMD / zoom, c = Math.cos(elev); cam.position.set(focus.x + Math.sin(yaw) * c * d, Math.sin(elev) * d, focus.z + Math.cos(yaw) * c * d); cam.lookAt(focus.x, 0, focus.z);
+    fog.near = d + 12; fog.far = d + 58; return }   // the camp stays clear and the forest fades into its own colour further out
+  const d = 80, c = Math.cos(elev); cam.position.set(Math.sin(yaw) * c * d, Math.sin(elev) * d, Math.cos(yaw) * c * d); cam.lookAt(0, 0, 0) }
+function walk(dx, dz) { const s = Math.sin(yaw), c = Math.cos(yaw);   // dx = to the right on screen, dz = into the screen, in ground units
+  focus.x = Math.min(13, Math.max(-13, focus.x + c * dx - s * dz)); focus.z = Math.min(10, Math.max(-10, focus.z - s * dx - c * dz)); placeCam() }
+function resize() { const w = innerWidth, h = innerHeight, as = w / h; renderer.setSize(w, h, false); composer.setSize(w, h);
+  if (cam === persp) { cam.aspect = as; cam.fov = as < 1 ? 55 : 35; cam.updateProjectionMatrix(); placeCam(); return }
+  // 9 units of half height shows the whole painting at 16:9 from the 2D game's view; a narrower window shows all of its width
+  // instead. A turned or lower camera sees the map cornerwise, so it stands back a little.
+  const wide = 1 + .45 * Math.abs(Math.sin(2 * yaw)) + .25 * Math.abs(Math.sin(yaw)), half = Math.max(9, 16 / as) * wide / zoom; cam.left = -half * as; cam.right = half * as; cam.top = half; cam.bottom = -half; cam.updateProjectionMatrix() }
+
+// ---- lights. Sky fill + sun add up to about 1 on the ground, so the lit painting keeps its own colours and only shadows darken it. ----
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb8c8a0, 1), sun = new THREE.DirectionalLight(0xfff4dc, 1);   // set every frame by applyNight
+sun.position.set(-16, 30, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 90 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.shadow.radius = 5;
+scene.add(hemi, sun);
+const composer = new EffectComposer(renderer), bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.0, 0.6, 0.9);
+const rp = new RenderPass(scene, cam); composer.addPass(rp); composer.addPass(bloom); composer.addPass(new OutputPass());
+// far-away fade: the forest melts into its own deep green (set by the time of day), which is also the background colour, so a
+// view never ends in an empty edge
+const fog = new THREE.Fog(0x35573a, 38, 84);
+
+// ---- ground painting, the land around it, build grid, and the forest. The painting's beach and sea on the right open onto a
+// small cove: sea out to COVE.x1 with a sand rim, and a far shore of forest beyond it, so the camp is closed in by trees on
+// every side the way a clearing in the woods is. Everything else around the painting is forest floor. ----
+const lam = c => new THREE.MeshLambertMaterial({ color: c });
+const COVE = { x0: 8, x1: 28, z: MAPD / 2 + 7.5, sea0: 12, sea1: 26 };   // sand rim from x0 to x1 and z out to +-z; sea from sea0 to sea1, 2 less in z
+const under = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), lam(0x2c4f26)); under.rotation.x = -Math.PI / 2; under.position.y = -.03; under.receiveShadow = true; scene.add(under);
+// The shore: one see-through surface laid over the painting's right edge and the whole cove, so the painted beach and the 3D
+// beach are one place. Its shader draws, by world position:
+//  - the sea: everywhere past the waterline, covering the painting's own sea too, so there is only one sea. Pale shallows
+//    deepen to blue further out, light lines drift over it like the painting's, a foam wash breathes in and out at the
+//    waterline with waves rolling in behind it, and foam rings and ripples go round whatever stands in the water (uBox);
+//  - the sand: outside the painting only, in the painted sand's colours, fading in across the painting's edge, so the
+//    painted sand runs on into it without a seam; damp darker sand just above the waterline, inside the painting too.
+// The waterline and the sand's inner edge follow the painting's (measured off ground.jpg: SHORE.wet, SHORE.dry, x = a + k * z)
+// and carry on past it with the same slant; at the cove's two ends the water turns and meets a sand rim (rounded corners).
+const SHORE = { wet: [13.2, .128], dry: [11.45, .14], end: COVE.z - 2 };
+const sandX = z => SHORE.dry[0] + SHORE.dry[1] * z;
+const NOISE = `float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { return .5 * vn(p) + .3 * vn(p * 2.1 + 3.1) + .2 * vn(p * 4.3 + 7.7); }
+vec3 srgb(vec3 c) { return pow(c / 255., vec3(2.2)); }
+`;
+// uniforms shared by every water shader: time, daylight (sparkles), the boxes standing in the water [x, z, half x, half z]
+// (half x < 0 = unused), and where the waterfall's pool is
+const waterU = { uTime: { value: 0 }, uDay: { value: 1 }, uBox: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, -1, -1)) }, uFall: { value: new THREE.Vector2() },
+  uShore: { value: new THREE.Vector3(SHORE.wet[0], SHORE.wet[1], SHORE.end) }, uSand: { value: new THREE.Vector3(SHORE.dry[0], SHORE.dry[1], COVE.z) }, uPaint: { value: new THREE.Vector2(MAPW / 2, MAPD / 2) } };
+// Adds world position and normal to a lit material and runs body right after its texture colour is read (diffuseColor).
+function patch(mat, key, body) { mat.customProgramCacheKey = () => key; mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, waterU);
+    sh.vertexShader = 'varying vec3 vWp, vWn;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * normal);');
+    sh.fragmentShader = 'varying vec3 vWp, vWn; uniform float uTime, uDay; uniform vec4 uBox[24]; uniform vec2 uFall, uPaint; uniform vec3 uShore, uSand;\n' + NOISE + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + body) }; return mat }
+const shore = new THREE.Mesh(new THREE.PlaneGeometry(COVE.x1 + 1 - COVE.x0, COVE.z * 2), patch(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'shore', `
+  vec2 p = vWp.xz; float t = uTime, wob = (fbm(vec2(p.y * .45, 1.7)) - .5) * .6;
+  float dx = p.x - (uShore.x + uShore.y * p.y + wob), dz = uShore.z - abs(p.y) + (fbm(vec2(p.x * .45, 5.3)) - .5) * .9;
+  float df = ${(COVE.x1 - .6).toFixed(1)} - p.x + (fbm(vec2(p.y * .5, 8.1)) - .5) * .6;   // the far shore, under the cliffs
+  float d = -1.2 * log(exp(-dx / 1.2) + exp(-dz / 1.2) + exp(-df / 1.2));   // how far into the water, rounded where the waterline turns at the cove's ends
+  float wv = .12 + .14 * sin(t * 1.1 + p.y * .35) + .06 * sin(t * 2.3 - p.y * .7), dw = d + wv;   // the waterline washing up and back
+  // sand: outside the painting, fading in across its edge; damp sand where the wash reaches
+  float ds = min(min(p.x - (uSand.x + uSand.y * p.y + wob * .7), uSand.z - abs(p.y)), ${(COVE.x1 + .6).toFixed(1)} - p.x), outside = max(p.x - uPaint.x, abs(p.y) - uPaint.y);
+  float sandA = smoothstep(-.25, .35, ds + (fbm(p * 2.) - .5) * .5) * smoothstep(.2, 2.8, outside + (fbm(p * .9 + 9.) - .5) * 1.4);   // past the painting's ends, after its skirt has carried the painted sand a little way
+  vec3 sand = mix(srgb(vec3(204, 178, 134)), srgb(vec3(232, 212, 172)), fbm(p * 2.3)) * (.94 + .1 * vn(p * 11.));
+  float damp = smoothstep(-.9, -.1, d + .3); sand *= 1. - .2 * damp;
+  // sea
+  vec3 w = mix(srgb(vec3(100, 206, 222)), srgb(vec3(44, 180, 224)), smoothstep(0., 1.1, d)); w = mix(w, srgb(vec3(24, 138, 204)), smoothstep(2.5, 11., d));
+  vec2 q = p * .9 + vec2(t * .06, -t * .04); float r1 = abs(fbm(q) - .5), r2 = abs(fbm(q * 1.6 + vec2(4.1, -t * .05)) - .5);
+  w = mix(w, vec3(.85, .98, 1.), smoothstep(.014, .0, min(r1, r2)) * (.3 - .18 * smoothstep(1., 9., d)));
+  float foam = smoothstep(.3 * (.5 + fbm(p * 2.5 + t * .25)), .0, dw);
+  float ph = fract(t * .16 + fbm(vec2(p.y * .2, 0.)) * .4), L = mix(2., .25, ph);
+  foam = max(foam, smoothstep(.1, .0, abs(dw - L)) * sin(ph * 3.1416) * smoothstep(.3, .6, fbm(p * 3. + 2.)) * .8);
+  for (int i = 0; i < 24; i++) { vec4 b = uBox[i]; if (b.z < 0.) continue; float rr = min(b.z, b.w) * .95; vec2 e = abs(p - b.xy) - b.zw + rr; float sd = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - rr;   // rounded box
+    foam = max(foam, smoothstep(.09, .0, abs(sd) - .03 - .12 * fbm(p * 4. + t * .5)) * smoothstep(.25, .5, fbm(p * 2.2 - t * .2)) * .8);   // a broken ring of foam along its foot
+    foam = max(foam, pow(.5 + .5 * sin(sd * 6. - t * 2.5), 14.) * smoothstep(1.4, .2, sd) * .18); }
+  w = mix(w, vec3(.96, 1., 1.), foam) + uDay * .35 * step(.985, vn(p * 6. + vec2(t * .8, t * .3)) * vn(p * 3.3 - t * .4) * 1.6);
+  float wa = smoothstep(-.03, .03, dw);
+  diffuseColor = vec4(mix(sand, w, wa), max(max(sandA, damp * .4), wa));`));
+shore.rotation.x = -Math.PI / 2; shore.position.set((COVE.x0 + COVE.x1 + 1) / 2, .004, 0); shore.receiveShadow = true; shore.renderOrder = 1; scene.add(shore);
+const groundTex = new THREE.TextureLoader().load('ai3d_test/ground.jpg'); groundTex.colorSpace = THREE.SRGBColorSpace; groundTex.anisotropy = 8;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(MAPW, MAPD), new THREE.MeshLambertMaterial({ map: groundTex })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// The painting's border: a skirt SKIRT units wide just under the ground, all round it. It carries the painting on outward
+// (the painting mirrored across its edge, so the brush texture goes on instead of being stretched), darkens toward the forest floor and
+// fades out with a ragged edge, so the painted grass and sand never stop on a straight line. Past the beach the cove's sand
+// (the shore surface) takes over from it.
+const SKIRT = 4.5, skirt = new THREE.Mesh(new THREE.PlaneGeometry(MAPW + SKIRT * 2, MAPD + SKIRT * 2), patch(new THREE.MeshLambertMaterial({ map: groundTex, transparent: true, depthWrite: false }), 'skirt', `
+  vec2 p = vWp.xz, uv = vec2(.5 + p.x / uPaint.x * .5, .5 - p.y / uPaint.y * .5);
+  float o = max(abs(p.x) - uPaint.x, abs(p.y) - uPaint.y), far = smoothstep(0., 3., o);   // how far outside the painting
+  vec2 j = (vec2(fbm(p * .7), fbm(p * .7 + 5.)) - .5) * .012 * far, m = 1. - abs(1. - abs(uv + j));   // mirrored back into the painting
+  vec3 c = texture2D(map, m, .5 * far).rgb;
+  if (c.b > c.r + .1 && c.b > c.g - .05) c = srgb(vec3(216, 192, 150));   // the mirrored painted sea would land on the beach: sand there
+  c = mix(c, srgb(vec3(44, 79, 38)), smoothstep(.3, ${SKIRT.toFixed(1)}, o) * .75);
+  diffuseColor = vec4(c, smoothstep(${SKIRT.toFixed(1)} * (.35 + .65 * fbm(p * .5 + 3.)), .0, o));`));
+skirt.rotation.x = -Math.PI / 2; skirt.position.y = -.008; skirt.receiveShadow = true; scene.add(skirt);
+{ const p = []; for (let x = 0; x < GW; x++) for (let z = 0; z < GD; z++) if (buildable(x, z)) { const a = X0 + x, b = Z0 + z; p.push(a, .03, b, a + 1, .03, b, a, .03, b, a, .03, b + 1); if (!buildable(x + 1, z)) p.push(a + 1, .03, b, a + 1, .03, b + 1); if (!buildable(x, z + 1)) p.push(a, .03, b + 1, a + 1, .03, b + 1) }
+  var grid = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .22 })); grid.visible = false; scene.add(grid) }
+// The forest, in three layers, each drawn in one batch:
+//  - the strip painted inside the map (left and top edges) and a ring just outside the painting and the cove: the tree
+//    model (ai3d_test/models/tree.glb), turned, sized and tinted a little differently each time;
+//  - the deep forest beyond that ring, out to where the fog closes in: cheap stand-in trees (two leaf balls on a trunk) in
+//    darker greens, which the fog mostly hides anyway.
+// Without the model file, the near layers use stand-ins too.
+const forestParts = [];   // instanced meshes of the tree model, so the lighting switch can reach them
+// the open ground with no trees: the painting itself, and the cove's sand and sea to its right (from the sand's inner edge,
+// so past the painting's ends the forest comes right down to the beach), each widened by m
+const open = (x, z, m) => (x >= -MAPW / 2 - m && x <= MAPW / 2 + m && Math.abs(z) <= MAPD / 2 + m) || (x >= sandX(z) - .6 - m && x <= COVE.x1 + .6 + m && Math.abs(z) <= COVE.z + m);
+// A lighter copy of a tree for the forest: the mesh with about a sixth of its faces (edge collapse), made once per tree.
+// Seen from the camp at forest distance the difference does not show. The trees placed on the grid keep the full mesh.
+const liteCache = new Map();
+function lite(geo) { if (liteCache.has(geo)) return liteCache.get(geo); let out = geo;
+  try { const g = mergeVertices(geo.clone().deleteAttribute('normal')), n = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+    out = new SimplifyModifier().modify(g, Math.floor(g.attributes.position.count * .82)); out.computeVertexNormals() } catch (e) { out = geo }
+  liteCache.set(geo, out); return out }
+function forest() { const rng = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647 })(), near = [], far = [];
+  for (let z = -MAPD / 2 + .6; z < MAPD / 2; z += 1.7) for (let k = 0; k < 2; k++) near.push([-MAPW / 2 + .1 + k * 1.15 + rng() * .4, z + rng() * .8, .8 + rng() * .45]);
+  for (let x = -MAPW / 2 + 3.4; x < 9; x += 1.9) near.push([x + rng() * .7, -MAPD / 2 + .1 + rng() * .7, .8 + rng() * .45]);
+  for (let x = -MAPW / 2 - 7; x < 36; x += 2.7) for (let z = -30; z < 30; z += 2.7) { const px = x + rng() * 1.7, pz = z + rng() * 1.7;
+    if (!open(px, pz, .4) && open(px, pz, 3.6)) near.push([px, pz, 1.05 + rng() * .6, 1]) }
+  for (let x = -70; x < 72; x += 3.3) for (let z = -62; z < 62; z += 3.3) { const px = x + rng() * 2.4, pz = z + rng() * 2.4;
+    if (!open(px, pz, 3.6) && Math.hypot(px, pz) < 75) far.push([px, pz, 1.4 + rng() * .8]) }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
+  // The near trees are a mix of the three Tripo trees: mostly round leafy trees, some pines, a few cherry trees. Each Tripo tree has
+  // about 20,000 faces, so only the strip inside the painting casts shadows; the ring just outside it (one row deep) does not,
+  // and the deep forest beyond is the cheap stand-in trees.
+  const MIX = [['tree_round', .5], ['tree_pine', .38], ['tree_cherry', .12]].filter(t => models[t[0]]), all = MIX.reduce((a, t) => a + t[1], 0);
+  const pick = () => { let r = rng() * all; for (const t of MIX) if ((r -= t[1]) <= 0) return t[0]; return MIX[0][0] };
+  if (MIX.length) { const groups = {}; for (const s of near) (groups[pick() + (s[3] ? '|ring' : '')] ||= []).push(s);
+    for (const key in groups) { const [id, ring] = key.split('|'), root = models[id].scene; root.updateMatrixWorld(true);
+      const place = groups[key].map(([x, z, s]) => { q.setFromAxisAngle(up, rng() * 6.283); return { m: new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q.clone(), new THREE.Vector3(s, s * (.92 + rng() * .16), s)), tint: .86 + rng() * .14 } });
+      root.traverse(o => { if (!o.isMesh) return; const L = looks.get(o.geometry), im = new THREE.InstancedMesh(lite(o.geometry), flat ? L.flat : L.lit, place.length);
+        place.forEach((p, i) => { im.setMatrixAt(i, m.multiplyMatrices(p.m, o.matrixWorld)); im.setColorAt(i, c.setScalar(p.tint)) }); im.castShadow = !ring; im.receiveShadow = true; im.userData.looks = L; forestParts.push(im); scene.add(im) }) }
+    standIns(far, rng, .2) } else standIns(near.concat(far), rng, .34) }
+// The cove beyond the beach (see COVE): a waterfall headland on its far shore, a rocky cliff wall either side of it, terraced
+// cliff blocks at its two ends and a few sea rocks in the water. Scenery only: these are not on the grid and cannot be moved.
+function scenery() { const put = (id, x, z, rot, s) => { if (!models[id]) return; const g = new THREE.Group(), o = models[id].scene.clone(); g.add(o); shade(g); setFlat(g); g.position.set(x, 0, z); g.rotation.y = rot || 0; g.scale.setScalar(s || 1); scene.add(g); sceneryParts.push(g) };
+  const fx = COVE.x1 - 1.2;   // the far shore, facing back across the water to the camp (west)
+  put('cliff_waterfall', fx, 0, -Math.PI / 2, 1);
+  for (const z of [-7.5, 7.5]) put('cliff_wall', fx + .4, z, -Math.PI / 2, 1.1);
+  for (const z of [-14.5, 14.5]) put('cliff_block', fx - 1, z, -Math.PI / 2, 1.2);
+  put('sea_rocks', COVE.sea0 + 5.5, -9, .6, 1); put('sea_rocks', COVE.sea0 + 7.5, 10, 2.2, .8); put('sea_rocks', COVE.sea0 + 9, 3.5, 4, .65);
+  // every piece stands in the sea: foam rings round its foot (its box, a little smaller than its outline)
+  const b = new THREE.Box3(), c = new THREE.Vector3(), s = new THREE.Vector3();
+  for (const g of sceneryParts) { b.setFromObject(g); b.getCenter(c); b.getSize(s); seaBoxes.push([c.x, c.z, s.x * .33, s.z * .33]) }
+  // The waterfall: the model's pool sits in a rock basin in front of the cliff. Its own water flows (see WET below); spray
+  // jumps at the foot of the fall, a little mist hangs there, and the basin spills over its front lip into the sea.
+  const foot = new THREE.Vector3(fx - 1.75, .6, 0); waterU.uFall.value.set(fx - 2.4, 0); spray.userData.foot = foot;
+  mist.position.set(foot.x + .1, 1.1, 0); scene.add(spray, mist);
+  spill.position.set(fx - 4.12, .33, 0); spill.rotation.y = -Math.PI / 2; scene.add(spill); spray.userData.lip = new THREE.Vector3(fx - 4.2, .05, 0) }
+const sceneryParts = [], seaBoxes = [];
+// water that flows: a strip of falling streaks (canvas texture, scrolled down every frame) for the basin's spill into the sea,
+// white spray drops (one batch, thrown up and falling back), and a soft mist puff
+const streaks = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 64, 0);
+  g.addColorStop(0, 'rgba(120,215,235,0)'); g.addColorStop(.2, 'rgba(120,215,235,.85)'); g.addColorStop(.8, 'rgba(120,215,235,.85)'); g.addColorStop(1, 'rgba(120,215,235,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 128);
+  for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(255,255,255,' + (.25 + Math.random() * .5) + ')'; x.fillRect(6 + Math.random() * 50, Math.random() * 128, 1 + Math.random() * 3, 10 + Math.random() * 40) }
+  const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t })();
+const spill = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .7), new THREE.MeshLambertMaterial({ map: streaks, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+const SPRAY = 46, spray = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.07, 0), new THREE.MeshLambertMaterial({ color: 0xf2feff, transparent: true, opacity: .9 }), SPRAY), drops = [];
+const mist = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: .45 })); s.scale.set(3, 1.6, 1); return s })();
+function stepWater(t, dt) { waterU.uTime.value = t; waterU.uDay.value = 1 - lampLevel; streaks.offset.y = (t * 1.6) % 1;
+  // foam boxes: the scenery in the sea, then the beach buildings, rocks and anything else standing past the waterline
+  const B = waterU.uBox.value; let n = 0; for (const s of seaBoxes) if (n < B.length) B[n++].set(...s);
+  for (const it of items) { if (n >= B.length || !KINDS[it.kind].beach && !/^rock/.test(it.kind)) continue; const [w, d] = size(it), x = X0 + it.x + w / 2, z = Z0 + it.z + d / 2; if (x + w / 2 > SHORE.wet[0] + SHORE.wet[1] * z - .3) B[n++].set(x, z, w * .4, d * .4) }
+  for (; n < B.length; n++) B[n].z = -1;
+  const f = spray.userData.foot; if (!f) return; mist.material.opacity = (.32 + .12 * Math.sin(t * 2.1)) * (.35 + .65 * (1 - lampLevel));   // the mist is unlit, so it fades at night
+  for (let i = 0; i < SPRAY; i++) { const s = drops[i] ||= { age: 9, life: 1 }; if ((s.age += dt) > s.life) { const lip = i % 4 === 3, o = lip ? spray.userData.lip : f;   // one drop in four splashes where the spill meets the sea
+      s.p = new THREE.Vector3(o.x + rnd(-.25, .25), o.y, o.z + rnd(-.7, .7)); s.v = new THREE.Vector3(-rnd(.2, lip ? .6 : 1.1), rnd(.8, lip ? 1.3 : 2.4), rnd(-.5, .5)); s.age = 0; s.life = rnd(.45, .85) }
+    s.v.y -= 6 * dt; s.p.addScaledVector(s.v, dt); lm.compose(s.p, lq.identity(), ls.setScalar(Math.max(0, 1 - s.age / s.life) * (.6 + (i % 3) * .3))); spray.setMatrixAt(i, lm) }
+  ls.setScalar(1); spray.instanceMatrix.needsUpdate = true }
+function standIns(spots, rng, light) { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  const top = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.15, 0), new THREE.MeshLambertMaterial({ flatShading: true }), spots.length * 2), trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .28, 1.3, 6), lam(0x5a3e24), spots.length); let i = 0, k = 0;
+  for (const [x, z, s] of spots) { q.setFromEuler(new THREE.Euler(rng(), rng() * 6, rng()));
+    m.compose(new THREE.Vector3(x, .65 * s, z), new THREE.Quaternion(), new THREE.Vector3(s, s, s)); trunk.setMatrixAt(i++, m);
+    c.setHSL(.28 + rng() * .06, .5, light + rng() * .08); m.compose(new THREE.Vector3(x, 1.9 * s, z), q, new THREE.Vector3(s, s * .9, s)); top.setMatrixAt(k, m); top.setColorAt(k++, c);
+    c.offsetHSL(0, 0, .04); m.compose(new THREE.Vector3(x + .2 * s, 2.9 * s, z - .1), q, new THREE.Vector3(s * .68, s * .64, s * .68)); top.setMatrixAt(k, m); top.setColorAt(k++, c) }
+  top.castShadow = trunk.castShadow = true; scene.add(top, trunk) }
+
+// ---- things to build. w x d = footprint in cells. A kind with file:true shows ai3d_test/models/<id>.glb when that file is there,
+// and a plain block with its name when it is not. tall = the model is fitted by height (characters) instead of by footprint. ----
+const cyl = (r1, r2, h, mat, seg = 12) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat);
+function shade(o) { o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true } }); return o }
+function lamp(g, x, y, z, color, base, dist, flick) { const l = new THREE.PointLight(color, 0, dist, 1.6); l.position.set(x, y, z); g.add(l); (g.userData.glow ||= []).push({ light: l, base, flick: !!flick, seed: Math.random() * 9 }) }
+function nameTag(text) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#22382cdd'; x.beginPath(); x.roundRect(0, 0, 256, 64, 24); x.fill();
+  x.font = '34px Jua, "Malgun Gothic", sans-serif'; x.fillStyle = '#fff3d6'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(2.6, .65, 1); s.renderOrder = 5; return s }
+// Kinds with src 'tripo' come from ai3d_test/tripo/<file>.glb (Tripo models redrawn in the Higgsfield style, 2026-11-19); the rest
+// from ai3d_test/models/<id>.glb (the first Meshy models). file: true = the file is named like the kind, a string = that file.
+// cat = catalog group. lamps = point lights that come on in the evening, [x, y, z, colour, strength, reach, flicker].
+const T = (name, w, d, cat, more) => Object.assign({ name, w, d, cat, src: 'tripo', file: true }, more);
+const KINDS = {
+  // the first models (Meshy)
+  table: { name: '테이블', w: 3, d: 3, cat: '식당', file: true, needRoad: true },
+  counter: { name: '조리대', w: 4, d: 2, cat: '식당', file: true },
+  tent: { name: '텐트', w: 4, d: 4, cat: '건물', file: true, lamps: [[0, 1, 1.4, 0xffb45a, 5, 8]] },
+  campfire: { name: '모닥불', w: 4, d: 3, cat: '식당', file: true, lamps: [[0, 1, .6, 0xff9a3c, 10, 14, true], [0, 1.9, -.4, 0xffd9a0, 3, 8]] },
+  workshop: { name: '목공소', w: 4, d: 4, cat: '건물', file: true },
+  garden: { name: '텃밭', w: 4, d: 4, cat: '채집', file: true },
+  mushlog: { name: '버섯 원목', w: 4, d: 2, cat: '채집', file: true },
+  market: { name: '행상 가판', w: 3, d: 3, cat: '식당', file: true },
+  cat: { name: '고양이', w: 1, d: 1, cat: '캐릭터', file: true, tall: 2.3 },
+  penguin: { name: '펭귄 손님', w: 1, d: 1, cat: '캐릭터', file: true, tall: 2 },
+  // buildings (Tripo)
+  smithy: T('대장간', 4, 4, '건물', { lamps: [[-.4, .9, 1.2, 0xff8a3c, 6, 7, true]] }),
+  woodshed: T('장작 헛간', 3, 3, '채집'), well: T('우물', 2, 2, '건물'), herbbed: T('허브 화단', 3, 3, '채집'),
+  clambed: T('조개밭', 3, 3, '채집', { beach: true }), pier: T('어장', 3, 3, '채집', { beach: true }), quarry: T('돌무더기 터', 3, 3, '채집'),
+  shelter: T('대기 벤치', 3, 2, '식당', { file: 'bench', lamps: [[1.1, 1.6, .4, 0xffc070, 3, 6]] }), sign: T('메뉴 간판', 2, 1, '식당'),
+  oven: T('야외 화덕', 3, 2, '식당', { lamps: [[0, .7, .6, 0xff9a3c, 6, 7, true]] }), stage: T('작은 무대', 4, 3, '식당', { lamps: [[-1.6, 1.8, 0, 0xffc070, 3, 6], [1.6, 1.8, 0, 0xffc070, 3, 6]] }),
+  bigfire: T('캠프파이어 광장', 4, 4, '식당', { lamps: [[0, 1, 0, 0xff9a3c, 12, 16, true]] }), dock: T('선착장', 3, 3, '건물', { beach: true, lamps: [[-1, 2, -1, 0xffc070, 3, 6]] }),
+  lighthouse: T('등대', 2, 2, '건물', { beach: true, lamps: [[0, 2.6, 0, 0xfff0b0, 8, 14]] }), dryrack: T('건조대', 3, 1, '채집'),
+  // lights
+  lantern: T('등불', 1, 1, '조명', { file: 'post_lantern', tall: 1.6, lamps: [[.2, 1.1, 0, 0xffa050, 5, 8]] }),
+  starlamp: T('별 등', 1, 1, '조명', { file: 'post_star', tall: 1.9, lamps: [[0, 1.7, 0, 0xffd878, 5, 9]] }),
+  stonelamp: T('석등', 1, 1, '조명', { tall: 1.3, lamps: [[0, .85, 0, 0xffc070, 3, 6]] }), pole: T('줄전구 기둥', 1, 1, '조명', { file: 'post_string', tall: 2.4 }),
+  // decorations
+  bench: T('통나무 벤치', 2, 1, '꾸미기', { file: 'logbench' }), pot: T('화분', 1, 1, '꾸미기'), fence: T('울타리', 2, 1, '꾸미기'),
+  flags: T('깃발 줄', 3, 1, '꾸미기'), woodpile: T('장작더미', 2, 1, '꾸미기'), glowmush: T('빛나는 버섯', 1, 1, '꾸미기', { tall: 1.2, lamps: [[0, .6, 0, 0x7ff0e0, 2, 4]] }),
+  hammock: T('해먹', 3, 1, '꾸미기'), swing: T('나무 그네', 2, 2, '꾸미기'), fountain: T('작은 분수', 2, 2, '꾸미기'),
+  chime: T('풍경', 1, 1, '꾸미기', { tall: 1.7 }), mobile: T('조개 모빌', 1, 1, '꾸미기', { tall: 1.7 }), rug: T('이국 양탄자', 2, 2, '꾸미기'), rainbow: T('무지개 깃발', 1, 1, '꾸미기', { tall: 2.6 }),
+  // nature
+  tree_round: T('둥근 나무', 2, 2, '자연', { tall: 3.4 }), tree_pine: T('소나무', 2, 2, '자연', { tall: 3.6 }), tree_cherry: T('벚나무', 2, 2, '자연', { tall: 3.4 }),
+  bush_round: T('덤불', 1, 1, '자연'), bush_flower: T('꽃 덤불', 1, 1, '자연'), rock_big: T('큰 바위', 2, 2, '자연'), rock_group: T('바위 무리', 2, 2, '자연'), stump: T('그루터기', 1, 1, '자연'),
+  path: { name: '돌길', w: 1, d: 1, cat: '자연', floor: true, make() { const g = new THREE.Group(), t = new THREE.Mesh(new THREE.BoxGeometry(.94, .06, .94), lam(0xc9bfa6)); t.position.y = .04; g.add(t); return shade(g) } } };
+// scenery models that are not placed on the grid: the cove's cliffs and rocks
+const EXTRA = { cliff_waterfall: { name: '폭포 곶', src: 'tripo', tall: 7 }, cliff_wall: { name: '절벽 벽', src: 'tripo', w: 7, d: 2 }, sea_rocks: { name: '바다 바위', src: 'tripo', w: 3, d: 3 },
+  cliff_block: { name: '절벽 블록', src: 'tripo', w: 4, d: 4 } };
+// Models with water painted into them (blue texels). The pier, dock and sea rocks each came with their own patch of sea under
+// them: those low blue texels are cut away, so the models stand in the real sea (or on the sand) instead. The waterfall's
+// stream and pool are kept and set flowing: on the falling sheet, streaks of white run down it; in the pool, rings ripple out.
+// The cliff wall has a strip of sea along its foot the same way. Their patches are slabs (pier .15, dock .3, sea rocks .4, cliff wall .3 high), so those models are also sunk by SINK: the rocks and posts
+// then rise straight out of the water instead of standing on a lifted disc. The patch's painted foam rim (low white texels)
+// goes too: the sea draws its own foam round them.
+const CUT = 'vec3 dc = diffuseColor.rgb; if (vWp.y < .14 && (dc.b > dc.r + .1 && dc.b > dc.g - .08 || min(dc.r, min(dc.g, dc.b)) > .55)) discard;', SINK = { pier: .08, dock: .24, sea_rocks: .34, cliff_wall: .26 };
+const WET = { pier: CUT, dock: CUT, sea_rocks: CUT, cliff_wall: CUT, cliff_waterfall: `vec3 dc = diffuseColor.rgb; if (dc.b > dc.r + .1 && dc.b > dc.g - .08) { float t = uTime;
+    float fall = smoothstep(.75, 1.05, vWp.y) * (1. - smoothstep(.55, .8, abs(vWn.y))), a = vWp.x * vWn.z - vWp.z * vWn.x;   // a = across the sheet
+    float s = smoothstep(.4, .8, vn(vec2(a * 5., vWp.y * .7 + t * 2.4))) + smoothstep(.55, .85, vn(vec2(a * 12. + 3., vWp.y * 1.4 + t * 3.8))) * .7;
+    float r = length(vWp.xz - uFall), sw = smoothstep(.55, 1., .5 + .5 * sin(r * 8. - t * 3.5 + vn(vWp.xz * 2.5) * 4.));
+    diffuseColor.rgb = mix(dc * (1. + .15 * fall), vec3(.92, 1., 1.), clamp(mix(sw * .5, s, fall), 0., 1.)); }` };
+const models = {};   // id -> {scene, tris}
+let flat = false;
+const looks = new Map();   // geometry -> {lit, flat}; kept here because cloning an object turns anything in its userData into plain data
+// Every model mesh keeps two looks: lit (shaded by the sun, catches lamp light at night) and flat (its painted texture exactly as made).
+function prepare(root) { let tris = 0; root.traverse(o => { if (!o.isMesh) return; const src = o.material, map = src.map || null; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    const L = { lit: new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : src.color, side: THREE.DoubleSide }), flat: new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : src.color, side: THREE.DoubleSide }) }; looks.set(o.geometry, L); o.material = L.lit });
+  return Math.round(tris) }
+function setFlat(root) { root.traverse(o => { const L = o.isMesh && looks.get(o.geometry); if (L) o.material = flat ? L.flat : L.lit }) }
+function build(id) { const K = KINDS[id]; let g;
+  if (K.make) g = K.make();
+  else if (models[id]) { g = new THREE.Group(); const m = models[id].scene.clone(); g.add(m); shade(g); setFlat(g) }
+  else { g = new THREE.Group(); const h = K.tall || 1.2, b = new THREE.Mesh(new THREE.BoxGeometry(K.w - .2, h, K.d - .2), new THREE.MeshLambertMaterial({ color: 0xd9c9a3, transparent: true, opacity: .8 })); b.position.y = h / 2; g.add(b); shade(g); const t = nameTag(K.name); t.position.y = h + .6; g.add(t) }
+  for (const l of K.lamps || []) lamp(g, ...l); return g }
+
+// ---- layout state: items = [{kind,x,z,rot,obj}], x/z = the footprint's lowest cell, rot = quarter turns ----
+// a page opened with a query keeps its own layout (used for checks); v5: the beach buildings moved into the water (2026-11-19)
+const KEY = 'hf_camp3d_v5' + location.search;   // a page opened with a query keeps its own layout (used for checks)
+let items = [], sel = null, ghost = null, roadRule = false;
+const size = it => it.rot % 2 ? [KINDS[it.kind].d, KINDS[it.kind].w] : [KINDS[it.kind].w, KINDS[it.kind].d];
+const cells = it => { const [w, d] = size(it), a = []; for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) a.push([it.x + i, it.z + j]); return a };
+const at = (x, z, floor, skip) => items.find(o => o !== skip && !!KINDS[o.kind].floor === floor && cells(o).some(c => c[0] === x && c[1] === z));
+function fits(it, skip) { const [w, d] = size(it), fl = !!KINDS[it.kind].floor;
+  const beach = KINDS[it.kind].beach;   // a beach building may also stand on the sand, and out in the shallow sea past the painting's edge
+  for (const [x, z] of cells(it)) { if (beach ? !(x >= 3 && z >= 2 && x < GW + 6 && z < GD) : !buildable(x, z)) return x < 3 || z < 2 ? '숲에는 놓을 수 없어요' : x >= GW || z >= GD || x < 0 || z < 0 ? '캠핑장 밖이에요' : '모래밭과 바다에는 놓을 수 없어요';
+    if (at(x, z, fl, skip)) return '다른 것과 겹쳐요'; if (at(x, z, !fl, skip)) return fl ? '물건 아래에는 길을 깔 수 없어요' : '길 위에는 놓을 수 없어요' }
+  if (roadRule && KINDS[it.kind].needRoad) { let near = false;
+    for (let i = -1; i <= w && !near; i++) for (let j = -1; j <= d && !near; j++) { const edge = (i === -1 || i === w) !== (j === -1 || j === d); if (edge && at(it.x + i, it.z + j, true)) near = true }
+    if (!near) return '테이블은 길 옆에 놓아야 해요' }
+  return '' }
+function sit(it) { const [w, d] = size(it); it.obj.position.set(X0 + it.x + w / 2, 0, Z0 + it.z + d / 2); it.obj.rotation.y = -it.rot * Math.PI / 2 }
+function spawn(kind, x, z, rot) { const it = { kind, x, z, rot: rot || 0, obj: build(kind) }; sit(it); scene.add(it.obj); return it }
+function drop(it) { scene.remove(it.obj); items = items.filter(o => o !== it) }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items.map(({ kind, x, z, rot }) => ({ kind, x, z, rot })))) } catch (e) { } }
+// The first layout, after the finished 2D camp (HealingForestV2 showcase): farm plots and the workshop, smithy and well on the
+// forest side (left); the kitchen (counter, oven) and the tables at the top; the plaza with the big campfire, stage, market
+// and tent in the middle and bottom; the pier, dock, clam bed and lighthouse on the beach (right). A stone road crosses the
+// camp from the farm down to the dock and a lane runs from the kitchen down to the fire; lanterns line the road.
+const road = [];
+for (let x = 3; x <= 28; x++) road.push(['path', x, 10]);
+for (const z of [5, 6, 7, 8, 9, 11, 12, 13]) road.push(['path', 16, z]);
+const START = [
+  // forest side: buildings and farm
+  ['workshop', 3, 2], ['smithy', 8, 2], ['woodshed', 3, 7], ['well', 7, 7], ['herbbed', 9, 7],
+  ['garden', 3, 11], ['mushlog', 8, 11], ['herbbed', 8, 14], ['fence', 3, 15], ['quarry', 3, 17], ['dryrack', 3, 21], ['woodpile', 7, 21],
+  ['bush_flower', 6, 16], ['tree_cherry', 6, 19], ['stump', 10, 21], ['glowmush', 12, 18], ['tree_cherry', 9, 18],
+  // kitchen and tables
+  ['counter', 14, 2], ['oven', 19, 2], ['pot', 12, 2], ['pot', 22, 2], ['table', 13, 6], ['table', 17, 6], ['table', 21, 6],
+  ['chime', 12, 6], ['mobile', 24, 6],
+  // plaza
+  ['fountain', 12, 11], ['sign', 17, 11], ['shelter', 20, 11], ['rainbow', 24, 12], ['stonelamp', 12, 13], ['stonelamp', 19, 13],
+  ['bigfire', 14, 14], ['bench', 12, 15, 1], ['bench', 19, 15, 1], ['swing', 22, 13], ['tent', 22, 15],
+  ['market', 13, 19], ['stage', 18, 19], ['hammock', 22, 20], ['rug', 16, 21], ['flags', 9, 22], ['bush_round', 12, 21],
+  // beach
+  // along the waterline, top to bottom: the clam bed on the damp sand, the pier and the dock standing in the shallows off the
+  // end of the road, rocks at the water's edge, and the lighthouse out on the point
+  ['clambed', 26, 3], ['pier', 29, 6], ['dock', 29, 10], ['rock_group', 30, 15], ['lighthouse', 30, 18], ['rock_big', 28, 20],
+  // road, lights and people
+  ...road, ['lantern', 7, 9], ['lantern', 12, 9], ['lantern', 20, 9], ['lantern', 24, 9], ['lantern', 27, 9], ['starlamp', 15, 11], ['starlamp', 17, 13],
+  ['cat', 15, 4], ['penguin', 12, 8], ['penguin', 20, 7], ['penguin', 24, 8]];
+function load(fresh) { for (const it of items.slice()) drop(it); let list = null; if (!fresh) try { list = JSON.parse(localStorage.getItem(KEY)) } catch (e) { }
+  for (const o of list || START.map(([kind, x, z, rot]) => ({ kind, x, z, rot }))) if (KINDS[o.kind]) items.push(spawn(o.kind, o.x, o.z, o.rot)) }
+
+// ---- the gold box and the floor tint that show where the held thing will stand ----
+const boxLine = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0xffd27a })); boxLine.visible = false; scene.add(boxLine);
+const tint = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x5fe07a, transparent: true, opacity: .4, depthWrite: false })); tint.rotation.x = -Math.PI / 2; tint.visible = false; scene.add(tint);
+function mark(it, bad) { if (!it) { boxLine.visible = tint.visible = false; return } const [w, d] = size(it), h = KINDS[it.kind].floor ? .3 : KINDS[it.kind].tall || 2.2;
+  boxLine.visible = tint.visible = true; boxLine.scale.set(w, h, d); boxLine.position.set(X0 + it.x + w / 2, h / 2, Z0 + it.z + d / 2);
+  tint.scale.set(w, d, 1); tint.position.set(X0 + it.x + w / 2, .05, Z0 + it.z + d / 2); tint.material.color.set(bad ? 0xff5a4a : 0x5fe07a); boxLine.material.color.set(bad ? 0xff8a78 : 0xffd27a) }
+// held = the thing being placed: a new one (ghost.fresh) or a placed one picked up to move
+function hold(it, fresh) { ghost = { it, fresh, from: fresh ? null : { x: it.x, z: it.z, rot: it.rot } }; sel = null; refresh() }
+function refresh() { const g = ghost, s = g ? g.it : sel; grid.visible = !!g; $('act').hidden = !s;
+  $('ok').hidden = !g; $('rot').hidden = !s; $('del').hidden = !s || (g && g.fresh); $('cancel').hidden = !s;
+  if (g) { const why = fits(g.it, g.it); mark(g.it, !!why); $('ok').disabled = !!why; hint(why || KINDS[g.it.kind].name + ' · 땅을 눌러 자리를 정하고 "놓기"') }
+  else if (sel) { mark(sel, false); hint(KINDS[sel.kind].name + ' · 한 번 더 누르면 집어서 옮겨요 · 돌리기와 철거도 할 수 있어요') }
+  else { mark(null); hint(cam === persp ? '끌면 좌우로 돌아요 · 오른쪽 버튼·두 손가락·WASD로 옮겨 다녀요 · 휠로 가까이 · 놓인 것을 눌러 옮겨요' : '아래에서 놓을 것을 고르거나, 놓인 것을 눌러 옮겨요 · 땅을 끌면 시점이 돌아요') }
+  for (const b of $('catalog').children) if (b.dataset.kind) b.setAttribute('aria-pressed', !!(g && g.fresh && g.it.kind === b.dataset.kind)) }
+function commit() { const g = ghost; if (!g || fits(g.it, g.it)) return; if (g.fresh) { items.push(g.it); ghost = null; save();
+    if (KINDS[g.it.kind].floor) return hold(spawn(g.it.kind, g.it.x, g.it.z, g.it.rot), true) } else ghost = null;
+  save(); refresh() }
+function cancel() { const g = ghost; if (g) { if (g.fresh) scene.remove(g.it.obj); else { Object.assign(g.it, g.from); sit(g.it) } ghost = null } sel = null; refresh() }
+function moveTo(cx, cz) { const g = ghost; if (!g) return; const [w, d] = size(g.it); g.it.x = Math.round(cx - w / 2); g.it.z = Math.round(cz - d / 2); sit(g.it); refresh() }
+
+// ---- pointer. Holding a thing: a tap or drag on the ground moves it there. Holding nothing: a tap picks a placed thing, and a
+// drag turns the view (left or right mouse button, or one finger). The right and middle buttons always turn the view.
+// The wheel or two fingers zoom. ----
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ptrs = new Map(); let pinch = 0, mid = null, drag = null;
+function cellAt(e) { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
+  return ray.ray.intersectPlane(plane, hit) ? [hit.x - X0, hit.z - Z0] : null }
+// Dragging turns the view. In the main view a sideways drag turns it all the way round and an up-down drag only tilts it a
+// little, between TILT[0] and TILT[1].
+function turn(dx, dy) { yaw -= dx * .006; if (cam === persp) { elev = Math.min(TILT[1], Math.max(TILT[0], elev + dy * .0025)); return placeCam() }
+  elev = Math.min(88 * Math.PI / 180, Math.max(14 * Math.PI / 180, elev + dy * .005)); view = -1; $('view').textContent = '시점 · 자유'; placeCam(); resize() }
+// moving around the main view: the right or middle mouse button, two fingers, or WASD; the ground follows the pointer
+function pan(dx, dy) { const s = 2 * Math.tan(cam.fov * Math.PI / 360) * (CAMD / zoom) / innerHeight; walk(-dx * s, dy * s / Math.max(.35, Math.sin(elev))) }
+const ZOOM = () => cam === persp ? [.7, 2.2] : [.6, 3];   // main view: from about the whole camp to a few tables
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId) } catch (_) { } ptrs.set(e.pointerId, e); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / zoom; mid = [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]; drag = null; return }
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, orbit: e.button !== 0 || !ghost, pan: cam === persp && e.button !== 0 };
+  if (!drag.orbit) { const c = cellAt(e); if (c) moveTo(c[0], c[1]) } });
+cv.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, e);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], [lo, hi] = ZOOM(), m = [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]; zoom = Math.min(hi, Math.max(lo, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch));
+    if (cam === persp && mid) pan(m[0] - mid[0], m[1] - mid[1]); mid = m; return resize() }
+  if (drag && drag.id === e.pointerId) { if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
+    if (drag.orbit) { if (drag.moved) (drag.pan ? pan : turn)(e.clientX - drag.lx, e.clientY - drag.ly); drag.lx = e.clientX; drag.ly = e.clientY; return } }
+  if (ghost && (drag ? drag.id === e.pointerId : e.pointerType === 'mouse')) { const c = cellAt(e); if (c) moveTo(c[0], c[1]) } });
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { ptrs.delete(e.pointerId); const d = drag; if (!d || d.id !== e.pointerId) return; drag = null;
+  // a plain tap (left button, no drag) with nothing held: pick what stands there, or pick it up on the second tap
+  if (ev !== 'pointerup' || d.moved || ghost || e.button !== 0) return; const c = cellAt(e); if (!c) return;
+  const x = Math.floor(c[0]), z = Math.floor(c[1]), o = at(x, z, false) || at(x, z, true);
+  if (o) { if (sel === o) hold(o, false); else { sel = o; refresh() } } else if (sel) { sel = null; refresh() } });
+cv.addEventListener('wheel', e => { const [lo, hi] = ZOOM(); zoom = Math.min(hi, Math.max(lo, zoom * (e.deltaY < 0 ? 1.1 : .9))); resize() }, { passive: true });
+const keys = new Set(), WALK = { ArrowUp: [0, 1], w: [0, 1], ArrowDown: [0, -1], s: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
+addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); addEventListener('blur', () => keys.clear());
+addEventListener('keydown', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (WALK[k] && cam === persp) { keys.add(k); e.preventDefault(); return }
+  if (e.key === 'r' || e.key === 'R') $('rot').click(); if (e.key === 'Enter') commit(); if (e.key === 'Escape') cancel(); if (e.key === 'Delete') $('del').click() });
+
+// ---- buttons ----
+// The catalog is grouped (식당, 건물, 채집, 조명, 꾸미기, 자연, 캐릭터): a row of group tabs, and the items of the open group under it.
+// With no group open only the tabs show, so the camp stays in view.
+let catOpen = null;
+function catalog() { const box = $('catalog'); box.textContent = ''; const cats = [...new Set(Object.values(KINDS).map(K => K.cat))];
+  for (const c of cats) { const t = document.createElement('button'); t.className = 'ghost'; t.textContent = c + ' ' + Object.values(KINDS).filter(K => K.cat === c).length; t.setAttribute('aria-pressed', catOpen === c);
+    t.onclick = () => { catOpen = catOpen === c ? null : c; catalog(); refresh() }; box.append(t) }
+  if (!catOpen) return; const br = document.createElement('div'); br.style.flexBasis = '100%'; box.append(br);
+  for (const k in KINDS) { const K = KINDS[k]; if (K.cat !== catOpen) continue; const b = document.createElement('button'), m = models[k]; b.className = 'ghost' + (K.file && !m ? ' missing' : ''); b.dataset.kind = k;
+    b.innerHTML = K.name + '<small>' + (K.file ? m ? (K.src === 'tripo' ? 'Tripo · ' : 'Meshy · ') + (m.tris >= 10000 ? Math.round(m.tris / 10000) + '만 면' : Math.round(m.tris / 100) / 10 + '천 면') : '모델 없음' : '임시 모델') + '</small>';
+    b.onclick = () => { if (ghost && ghost.fresh && ghost.it.kind === k) return cancel(); cancel(); hold(spawn(k, Math.floor(GW / 2 - K.w / 2), Math.floor(GD / 2 - K.d / 2), 0), true) }; box.append(b) } }
+$('ok').onclick = commit; $('cancel').onclick = cancel;
+$('rot').onclick = () => { const it = ghost ? ghost.it : sel; if (!it) return; if (!ghost) hold(it, false); const g = ghost.it, [w0, d0] = size(g), cx = g.x + w0 / 2, cz = g.z + d0 / 2; g.rot = (g.rot + 1) % 4; const [w, d] = size(g); g.x = Math.round(cx - w / 2); g.z = Math.round(cz - d / 2); sit(g); refresh() };
+$('del').onclick = () => { const it = ghost ? ghost.it : sel; if (!it) return; ghost = null; sel = null; drop(it); save(); refresh() };
+$('roadRule').onchange = e => { roadRule = e.target.checked; refresh() };
+$('reset').onclick = () => { cancel(); load(true); save() };
+function setView(i) { view = i; const V = VIEWS[view]; yaw = V.yaw; elev = V.elev; zoom = 1; $('view').textContent = '시점 · ' + V.name;
+  cam = V.walk ? persp : ortho; rp.camera = cam; scene.fog = V.walk ? fog : null; if (V.walk) focus.set(HOMEF[0], 0, HOMEF[1]); placeCam(); resize(); refresh() }
+$('view').onclick = () => setView((Math.max(0, view) + 1) % VIEWS.length);
+$('flat').onclick = () => { flat = !flat; $('flat').textContent = flat ? '조명 · 그림 그대로' : '조명 · 입체'; for (const it of ghost ? items.concat([ghost.it]) : items) setFlat(it.obj); for (const p of forestParts) p.material = flat ? p.userData.looks.flat : p.userData.looks.lit; for (const g of sceneryParts) setFlat(g) };
+$('night').onclick = () => { todGoal = Math.min(todGoal + 1, Math.floor(tod) + 2); $('night').textContent = '시간 · ' + TIMES[todGoal % 4].name };
+
+// ---- time of day: morning, day, evening, night. Each sets the sun (colour, strength, where it stands, so shadows swing),
+// the sky fill, the far forest colour (fog and background in the main view), the plain background (2D view), bloom, and how bright the lamps are.
+// The button eases to the next one over 1.6 s; after night comes morning again. Light strengths are x PI: PI shows a colour
+// at full strength. ----
+const C = c => new THREE.Color(c), TIMES = [
+  { name: '아침', sun: C(0xffd2a6), sunI: .40, sunP: [24, 14, 12], sky: C(0xfff0e2), skyI: .58, far: C(0x4c6a46), bg: C(0x3d6243), lamp: 0, glow: .06 },
+  { name: '낮', sun: C(0xfff4dc), sunI: .45, sunP: [-16, 30, 14], sky: C(0xffffff), skyI: .62, far: C(0x35573a), bg: C(0x2f5a3c), lamp: 0, glow: .04 },
+  { name: '저녁', sun: C(0xff9a5c), sunI: .36, sunP: [-26, 10, 4], sky: C(0xffc4a4), skyI: .5, far: C(0x4a3f30), bg: C(0x3b3a2c), lamp: .55, glow: .2 },
+  { name: '밤', sun: C(0x8fa8ff), sunI: .12, sunP: [-10, 30, 10], sky: C(0x5a78b0), skyI: .24, far: C(0x0b1814), bg: C(0x0a1612), lamp: 1, glow: .44 }];
+let tod = 1, todGoal = 1, lampLevel = 0;
+function applyTime(t) { const i = Math.floor(tod) % 4, a = TIMES[i], b = TIMES[(i + 1) % 4], f = tod - Math.floor(tod), mix = (p, q) => p + (q - p) * f;
+  sun.color.lerpColors(a.sun, b.sun, f); sun.intensity = Math.PI * mix(a.sunI, b.sunI); sun.position.set(mix(a.sunP[0], b.sunP[0]), mix(a.sunP[1], b.sunP[1]), mix(a.sunP[2], b.sunP[2]));
+  hemi.color.lerpColors(a.sky, b.sky, f); hemi.intensity = Math.PI * mix(a.skyI, b.skyI);
+  fog.color.lerpColors(a.far, b.far, f);
+  if (cam === persp) scene.background.copy(fog.color); else scene.background.lerpColors(a.bg, b.bg, f); bloom.strength = mix(a.glow, b.glow); const n = lampLevel = mix(a.lamp, b.lamp);
+  for (const it of ghost ? items.concat([ghost.it]) : items) for (const g of it.obj.userData.glow || []) {
+    if (g.light) g.light.intensity = g.base * n * (g.flick ? .82 + .18 * Math.sin(t * 9 + g.seed) * Math.sin(t * 5.3 + g.seed * 2) + .06 * Math.sin(t * 23 + g.seed) : 1);
+    else g.mat.emissiveIntensity = g.base * n } }
+
+// ---- little life: fireflies after dark, and leaves drifting down from the trees all the time ----
+const rnd = (a, b) => a + Math.random() * (b - a);
+const fireflies = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 6, 4), new THREE.MeshBasicMaterial({ color: 0xfff09a, transparent: true, opacity: 0, depthWrite: false }), 40);
+fireflies.userData.home = Array.from({ length: 40 }, () => [X0 + rnd(2, GW - 4), Z0 + rnd(1, GD - 1), rnd(0, 9)]); scene.add(fireflies);
+const LEAVES = 36, leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(.22, .14), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), LEAVES), leafState = [];
+{ const LC = [0x7cc04a, 0x9ad05a, 0xe8c050, 0xe8904a, 0x5fa83a], c = new THREE.Color();
+  for (let i = 0; i < LEAVES; i++) { leaves.setColorAt(i, c.set(LC[i % LC.length])); leafState.push(newLeaf({}, true)) } leaves.castShadow = true; scene.add(leaves) }
+// a leaf starts high up, mostly over the forest strip at the left and top, and some anywhere over the camp
+function newLeaf(s, any) { const edge = Math.random() < .6; s.x = edge ? X0 + rnd(0, 4) : X0 + rnd(3, GW - 6); s.z = edge && Math.random() < .5 ? Z0 + rnd(0, 3) : Z0 + rnd(0, GD);
+  s.y = any ? rnd(.2, 7) : rnd(4.5, 7.5); s.v = rnd(.35, .7); s.ph = rnd(0, 9); s.rest = 0; s.r = [rnd(1, 3), rnd(1, 3), rnd(1, 3)]; return s }
+const lm = new THREE.Matrix4(), lq = new THREE.Quaternion(), le = new THREE.Euler(), lp = new THREE.Vector3(), ls = new THREE.Vector3(1, 1, 1);
+function stepLife(t, dt) {
+  fireflies.material.opacity = Math.max(0, lampLevel - .3) / .7; fireflies.visible = fireflies.material.opacity > 0;
+  if (fireflies.visible) fireflies.userData.home.forEach(([x, z, p], i) => { const k = .6 + .4 * Math.sin(t * 3 + p * 3); lm.compose(lp.set(x + Math.sin(t * .4 + p) * 1.2, .5 + .5 * Math.sin(t * .7 + p * 2) + .4, z + Math.cos(t * .33 + p) * 1.2), lq.identity(), ls.setScalar(k)); fireflies.setMatrixAt(i, lm) });
+  ls.setScalar(1); fireflies.instanceMatrix.needsUpdate = true;
+  leafState.forEach((s, i) => { if (s.y > .03) { s.y = Math.max(.03, s.y - s.v * dt); s.x += (.25 + .5 * Math.sin(t * 1.3 + s.ph)) * dt; s.z += .3 * Math.cos(t * 1.1 + s.ph) * dt; le.set(t * s.r[0] + s.ph, t * s.r[1], t * s.r[2]) }
+    else { le.set(-Math.PI / 2, s.ph, 0); if ((s.rest += dt) > 3) newLeaf(s) }
+    lm.compose(lp.set(s.x, s.y, s.z), lq.setFromEuler(le), ls); leaves.setMatrixAt(i, lm) }); leaves.instanceMatrix.needsUpdate = true }
+
+// ---- start: try every model file, fit what loads to its footprint (or height), then run ----
+let frames = 0, fpsAt = performance.now(), fps = 0, last = performance.now(); renderer.info.autoReset = false;
+function tick(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; tod += Math.min(todGoal - tod, dt / 1.6); if (tod >= 4) { tod -= 4; todGoal -= 4 }
+  if (keys.size && cam === persp) { let x = 0, z = 0; for (const k of keys) { x += WALK[k][0]; z += WALK[k][1] } walk(x * 7 * dt, z * 7 * dt) }
+  applyTime(now / 1000); stepLife(now / 1000, dt); stepWater(now / 1000, dt); renderer.info.reset(); composer.render();
+  if (++frames, now - fpsAt > 1000) { fps = frames; frames = 0; fpsAt = now; const t = renderer.info.render.triangles; $('stats').textContent = fps + ' fps · 그린 면 ' + (t >= 10000 ? Math.round(t / 10000) + '만' : t) + ' · 놓인 것 ' + items.length }
+  requestAnimationFrame(tick) }
+const ids = Object.keys(KINDS).filter(k => KINDS[k].file).concat(Object.keys(EXTRA)), loader = new GLTFLoader(); let left = ids.length;
+const fileOf = id => { const K = KINDS[id] || EXTRA[id]; return (K.src === 'tripo' ? 'ai3d_test/tripo/' : 'ai3d_test/models/') + (typeof K.file === 'string' ? K.file : id) + '.glb' };
+function done() { if (--left) return void ($('load').textContent = '3D 모델을 불러오는 중… ' + (ids.length - left) + ' / ' + ids.length);
+  forest(); scenery(); catalog(); load(false); setView(0); $('load').remove(); const miss = ids.filter(k => !models[k]).map(k => (KINDS[k] || EXTRA[k]).name);
+  if (miss.length) hint('모델 파일이 없는 것은 이름표 상자로 보여요: ' + miss.join(', ')); requestAnimationFrame(tick) }
+addEventListener('resize', resize);
+if (location.search) window.camp = { get items() { return items }, models, scene, get cam() { return cam }, focus, KINDS, THREE, get tod() { return tod },
+  look(y, e, x, z, zm) { yaw = y; elev = e * Math.PI / 180; focus.set(x, 0, z); zoom = zm || 1; placeCam(); resize() }, setTime(t) { tod = todGoal = t } };   // for checks from the console
+// Opened straight from disk (file://), the browser refuses to read the model and ground files, so everything would show as
+// labelled boxes on black. Say how to open it instead of starting.
+if (location.protocol === 'file:') $('load').innerHTML = '파일을 직접 열면 3D 모델과 땅 그림을 불러올 수 없어요.<br>테스트 서버(camp3d-test)를 켠 뒤 <b>http://localhost:8766/camp3d.html</b> 로 열어 주세요.';
+else for (const id of ids) loader.load(fileOf(id), g => { const K = KINDS[id] || EXTRA[id], m = g.scene, tris = prepare(m), wet = WET[id] && m.traverse(o => { const L = o.isMesh && looks.get(o.geometry); if (L) { patch(L.lit, id + 'L', WET[id]); patch(L.flat, id + 'F', WET[id]) } }), box = new THREE.Box3().setFromObject(m), s = new THREE.Vector3(), c = new THREE.Vector3(); box.getSize(s); box.getCenter(c);
+    const k = K.tall ? K.tall / s.y : Math.min((K.w - .15) / s.x, (K.d - .15) / s.z); m.scale.setScalar(k); m.position.set(-c.x * k, -box.min.y * k - (SINK[id] || 0), -c.z * k);
+    const root = new THREE.Group(); root.add(m); models[id] = { scene: root, tris }; done() }, undefined, () => done());
+</script>
+</body>
+</html>
