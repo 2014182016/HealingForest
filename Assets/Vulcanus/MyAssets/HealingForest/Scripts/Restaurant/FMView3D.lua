@@ -195,13 +195,13 @@ end
 local function setup()
     local world = this.serviceApi.world
     local root = world:Find("HF3D_World", typeof(sg.WorldObject))
-    if not root then return false end
+    if not root then error("no HF3D_World") end
     O = root.position
     pcall(function() local s = root.localScale.x; if s and s > .01 then U = s end end)
     local cams = this.serviceApi.cameraService
     rig = cams:FindCameraController("HF3D_Cam")
     M.gameCam = cams:GetGameCamera() or cams:GetMainCamera()
-    if not rig or not M.gameCam then return false end
+    if not rig or not M.gameCam then error("no " .. (rig and "game camera" or "HF3D_Cam")) end
     -- world -> screen: the GameCamera's own method when it has one, its Camera component otherwise
     local okDirect = pcall(function() return M.gameCam:WorldToScreenPoint(O) end)
     if okDirect then M.cam = M.gameCam

@@ -101,7 +101,7 @@ button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
     <div class="cg"><label for="cLevel">난이도</label><select id="cLevel"><option value="0">평점 따라 자동</option><option value="1">★1 고정</option><option value="2">★2 고정</option><option value="3">★3 고정</option><option value="4">★4 고정</option><option value="5">★5 고정</option></select></div>
     <div class="cg"><button data-fin="100">지금 단계 100점</button><button data-fin="70">70점</button><button data-fin="20">20점</button></div></section>
   <section><h3>기타</h3>
-    <div class="cg"><button data-t="dash" aria-pressed="false">빠른 걸음</button><button data-t="sound" aria-pressed="true">소리</button><button data-t="dbg" aria-pressed="false">상태 보기</button></div>
+    <div class="cg"><button data-t="dash" aria-pressed="false">빠른 걸음</button><button data-t="sound" aria-pressed="true">소리</button><button data-t="bgm" aria-pressed="true">배경음</button><button data-t="dbg" aria-pressed="false">상태 보기</button></div>
     <div class="cg"><button data-c="save">상태 저장</button><button data-c="load">불러오기</button><button data-c="reset">처음부터</button></div></section>
   <pre id="dbg" hidden></pre>
 </aside>
@@ -176,6 +176,95 @@ const SND={spear:['splash',1],clamRub:['sand',1],clamTap:['clack',1],herb:['rust
 // files are what a game engine can play, so the prototype plays them too, pitch-shifted by speed as an engine does. Until a file
 // has loaded (or where it cannot be fetched) the sound is synthesised live instead.
 const WAV={};let wavAsked=false;
+// ---- background music: one tune for the day and one for the night, made live from the sound card (no music files) ----
+// The two cross-fade over two seconds when the day turns to night and back. Quiet under a mini-game.
+// the browser lets sound start only after the first press: the sound card is opened then, so the music can begin at once
+addEventListener("pointerdown",()=>{try{if(!AC&&soundOn){AC=new(window.AudioContext||window.webkitAudioContext)();loadWavs()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}},{capture:true});
+const BGM={on:true,bus:null,day:null,night:null,rev:null,next:0,step:0,mode:null,seed:1,vol:.26};
+const midi=n=>440*Math.pow(2,(n-69)/12);
+function bgmInit(){if(BGM.bus||!AC)return;const a=AC;BGM.bus=a.createGain();BGM.bus.gain.value=0;BGM.bus.connect(a.destination);
+  // a little room echo, shared by both tunes
+  const d=a.createDelay(1),fb=a.createGain(),lp=a.createBiquadFilter();d.delayTime.value=.27;fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2400;
+  d.connect(lp);lp.connect(fb);fb.connect(d);const wet=a.createGain();wet.gain.value=.35;lp.connect(wet);wet.connect(BGM.bus);BGM.rev=d;
+  for(const k of['day','night']){const g=a.createGain();g.gain.value=0;g.connect(BGM.bus);g.connect(d);BGM[k]=g}
+  windInit(BGM.day,700,.012);windInit(BGM.night,420,.016); // the wind never stops
+  BGM.next=a.currentTime+.1}
+// one note through a bus: wave, pitch, start, length, volume, attack, filter cutoff, and a pitch drop for plucks
+function note(bus,o){const a=AC,t=o.t,os=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();os.type=o.w||'sine';os.frequency.setValueAtTime(o.f,t);
+  if(o.drop)os.frequency.exponentialRampToValueAtTime(o.f*o.drop,t+Math.min(.2,o.d));
+  if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.2;lg.gain.value=o.f*.006;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+o.d+.1)}
+  f.type='lowpass';f.frequency.value=o.lp||6000;f.Q.value=.7;const at=o.a||.005;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.v,t+at);
+  if(o.hold){g.gain.setValueAtTime(o.v,t+o.d-o.rel);g.gain.linearRampToValueAtTime(.0001,t+o.d)}else g.gain.exponentialRampToValueAtTime(.0001,t+o.d);
+  os.connect(f);f.connect(g);g.connect(bus);os.start(t);os.stop(t+o.d+.05)}
+function hiss(bus,t,d,f0,v,type){const a=AC;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const b=NB.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;s.loop=true;f.type=type||'highpass';f.frequency.value=f0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+const brnd=()=>(BGM.seed=BGM.seed*16807%2147483647)/2147483647;
+// ---- the two tunes, in the mood of a calm Japanese-inspired spirit market: no rush, the wind, the slow drift of spirits ----
+// Day "바람 부는 시장": a koto and a breathy bamboo flute in a bright Japanese pentatonic (D E G A B), soft felt-piano chords,
+// a wooden block now and then, wind in the grass and a bird or two. Lots of rests: it should feel like a slow afternoon.
+// Night "으스름 달밤": slower and hazier, in the old Japanese in-scale (D Eb G A Bb) softened by a warm pad; long flute
+// phrases that bend into their notes, a few koto plucks, a temple bell far away, little shrine bells, wind and crickets.
+// Melodies are phrases of [step in the 8-bar loop, scale degree, length in steps]; each time round one of the phrases
+// for that bar is picked and sometimes moved up or down a degree, so the tune keeps drifting.
+function windInit(bus,f0,v){const a=AC;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const b=NB.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain(),l2=a.createOscillator(),l2g=a.createGain();
+  s.buffer=NB;s.loop=true;f.type='bandpass';f.Q.value=.8;f.frequency.value=f0;l.frequency.value=.07;lg.gain.value=f0*.5;l.connect(lg);lg.connect(f.frequency);
+  g.gain.value=v;l2.frequency.value=.11;l2g.gain.value=v*.8;l2.connect(l2g);l2g.connect(g.gain);s.connect(f);f.connect(g);g.connect(bus);s.start();l.start();l2.start()}
+// koto: a bright pluck that darkens as it rings
+function koto(bus,t,f,v,d){const a=AC,o=a.createOscillator(),o2=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o2.type='triangle';o.frequency.setValueAtTime(f*1.004,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);o2.frequency.value=f*2;
+  fl.type='lowpass';fl.Q.value=2;fl.frequency.setValueAtTime(3800,t);fl.frequency.exponentialRampToValueAtTime(600,t+d*.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  const g2=a.createGain();g2.gain.value=.25;o.connect(fl);o2.connect(g2);g2.connect(fl);fl.connect(g);g.connect(bus);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+// bamboo flute: a soft tone with breath noise, sliding up into the note, the vibrato coming in late
+function flute(bus,t,f,v,d,bend){const a=AC,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter(),vib=a.createOscillator(),vg=a.createGain();
+  o.type='sine';o2.type='triangle';const b=bend||.95;o.frequency.setValueAtTime(f*b,t);o.frequency.exponentialRampToValueAtTime(f,t+.18);o2.frequency.setValueAtTime(f*b,t);o2.frequency.exponentialRampToValueAtTime(f,t+.18);
+  vib.frequency.value=4.6;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.012,t+Math.min(d*.6,.9));vib.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
+  lp.type='lowpass';lp.frequency.value=f*3;const mix=a.createGain();mix.gain.value=.35;o.connect(lp);o2.connect(mix);mix.connect(lp);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.setValueAtTime(v*.85,t+d*.7);g.gain.linearRampToValueAtTime(.0001,t+d);lp.connect(g);g.connect(bus);
+  const s=a.createBufferSource(),bf=a.createBiquadFilter(),bg=a.createGain();s.buffer=NB;s.loop=true;bf.type='bandpass';bf.frequency.value=f*2;bf.Q.value=6;
+  bg.gain.setValueAtTime(.0001,t);bg.gain.linearRampToValueAtTime(v*.5,t+.06);bg.gain.exponentialRampToValueAtTime(v*.12,t+.35);bg.gain.linearRampToValueAtTime(.0001,t+d);s.connect(bf);bf.connect(bg);bg.connect(bus);
+  for(const x of[o,o2,vib])x.start(t),x.stop(t+d+.05);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+// felt piano: a soft round chord tone
+function felt(bus,t,f,v,d){note(bus,{t,f,d,v,w:'triangle',a:.01,lp:1100});note(bus,{t,f:f*2,d:d*.6,v:v*.25,w:'sine',a:.01,lp:2000})}
+// temple bell: a low struck bell with inharmonic partials and a long hum
+function templeBell(bus,t,f,v){[[1,1,7],[2.01,.5,5],[2.76,.35,4],[5.4,.18,2.5],[8.93,.08,1.6]].forEach(p=>note(bus,{t,f:f*p[0],d:p[2],v:v*p[1],w:'sine',a:.004}))}
+// shrine bells: a quick cluster of tiny high bells
+function suzu(bus,t,v){for(let k=0;k<5;k++)note(bus,{t:t+k*.035+brnd()*.02,f:2600+brnd()*900,d:.45,v:v*(1-k*.12),w:'sine'})}
+function woodblock(bus,t,v,hi){note(bus,{t,f:hi?1250:820,d:.12,v,w:'sine',drop:.8,lp:3000});hiss(bus,t,.02,2500,v*.3,'bandpass')}
+const pickPhrase=(set,bar)=>{const c=set.filter(p=>p.bar===bar);return c.length?c[Math.floor(brnd()*c.length)]:null};
+// ---- day: 76 beats a minute, 8 bars, D - Bm - G - A ----
+const DAY={bpm:76,scale:[50,52,55,57,59,62,64,67,69,71,74,76,79],root:[50,47,43,45,50,47,43,45],
+  chord:[[62,66,69,76],[59,62,66,69],[55,59,62,66],[57,62,64,69]],
+  flute:[{bar:0,n:[[0,7,6],[6,8,2],[8,9,8]]},{bar:0,n:[[2,9,4],[6,8,4],[10,7,6]]},{bar:2,n:[[0,10,4],[4,9,4],[8,7,8]]},{bar:2,n:[[4,8,4],[8,7,2],[10,5,6]]},
+    {bar:4,n:[[0,9,3],[3,10,3],[6,11,10]]},{bar:4,n:[[2,7,4],[6,9,6],[12,8,4]]},{bar:6,n:[[0,9,4],[4,8,4],[8,7,4],[12,5,8]]},{bar:6,n:[[4,7,12]]}],
+  koto:[[0,0],[3,2],[6,4],[10,3]]};
+function dayStep(s,t,sp){const bus=BGM.day,i=s%16,bar=Math.floor(s/16)%8,loop=Math.floor(s/128),ch=DAY.chord[bar%4];
+  if(i===0){note(bus,{t,f:midi(DAY.root[bar]-12),d:sp*14,v:.12,w:'sine',a:.03,lp:400});for(const n of ch)felt(bus,t+brnd()*.03,midi(n-12),.035,sp*15)}
+  for(const k of DAY.koto)if(k[0]===i&&(bar%2===0||i<6)){const deg=[0,2,4,7][(k[1]+bar)%4];koto(bus,t,midi(DAY.scale[deg+3]),.06,1.4)}
+  if(i===0&&bar%2===0){BGM.ph=pickPhrase(DAY.flute,bar);BGM.shift=brnd()<.3?(brnd()<.5?1:-1):0}
+  const ph=bar%2===0||bar%2===1?BGM.ph:null;if(ph&&(loop%2===0||bar>=4)){const off=(bar%2)*16+i;for(const n of ph.n)if(n[0]===off){const deg=Math.max(0,Math.min(12,n[1]+BGM.shift));flute(bus,t,midi(DAY.scale[deg]),.07,sp*n[2]+.2,.94)}}
+  if(i===8&&bar%2===1)woodblock(bus,t,.05,bar%4===1);if(i===12&&bar===7)woodblock(bus,t,.04,1);
+  if(i===6&&brnd()<.18){const f=3000+brnd()*1300;for(let k=0;k<2+Math.floor(brnd()*3);k++)note(bus,{t:t+k*.1,f:f*(1+k*.04),d:.08,v:.016,w:'sine',drop:1.3})}}
+// ---- night: 54 beats a minute, 8 bars, the in-scale over D ----
+const NIGHT={bpm:54,scale:[50,51,55,57,58,62,63,67,69,70,74,75,79],pad:[[38,50,57],[34,46,53],[31,43,50],[33,45,52]],
+  flute:[{bar:0,n:[[0,7,10],[10,8,6],[16,7,4],[20,5,12]]},{bar:0,n:[[4,9,8],[12,8,4],[16,7,14]]},{bar:2,n:[[0,5,6],[6,7,6],[12,8,16]]},{bar:2,n:[[2,10,10],[12,9,6],[18,7,12]]},
+    {bar:4,n:[[0,8,8],[8,7,4],[12,5,6],[18,4,12]]},{bar:4,n:[[0,9,16],[16,8,6],[22,7,8]]},{bar:6,n:[[0,7,6],[6,5,6],[12,3,4],[16,2,14]]},{bar:6,n:[[4,5,12],[16,7,14]]}]};
+function nightStep(s,t,sp){const bus=BGM.night,i=s%16,bar=Math.floor(s/16)%8,loop=Math.floor(s/128);
+  if(i===0&&bar%2===0)for(const n of NIGHT.pad[(bar/2)%4])note(bus,{t,f:midi(n),d:sp*32+.6,v:.045,w:'triangle',a:1.6,hold:1,rel:1.4,lp:700});
+  if(i===0&&bar===0&&loop%2===0)templeBell(bus,t+.05,midi(38),.05);
+  if(i===0&&(bar===3||bar===7))note(bus,{t,f:62,d:1.2,v:.1,w:'sine',drop:.6,lp:220});
+  if(i===0&&bar%2===0){BGM.ph=pickPhrase(NIGHT.flute,bar);BGM.shift=brnd()<.25?-1:0}
+  if(BGM.ph&&(loop%3!==2||bar<4)){const off=(bar%2)*16+i;for(const n of BGM.ph.n)if(n[0]===off){const deg=Math.max(0,Math.min(12,n[1]+BGM.shift));flute(bus,t,midi(NIGHT.scale[deg]),.06,sp*n[2]+.4,.92)}}
+  if((i===4||i===11)&&brnd()<.4){const deg=[0,2,3,5,7][Math.floor(brnd()*5)];koto(bus,t,midi(NIGHT.scale[deg]+12),.045,2.2)}
+  if(i===8&&brnd()<.16)suzu(bus,t,.022);
+  if(i%4===2&&brnd()<.5){const f=4200+brnd()*600;for(let k=0;k<5;k++)note(bus,{t:t+k*.04,f,d:.028,v:.008,w:'sine'})}}
+function musicTick(){if(!AC||!soundOn||!BGM.on){if(BGM.bus)BGM.bus.gain.setTargetAtTime(0,AC.currentTime,.3);return}bgmInit();
+  const a=AC,now0=a.currentTime,want=(S.open||CH.night)?'night':'day',T=want==='day'?DAY:NIGHT,sp=60/T.bpm/4;
+  BGM.bus.gain.setTargetAtTime(BGM.vol*(panel?.55:1),now0,.4);
+  if(want!==BGM.mode){BGM.mode=want;BGM.step=0;BGM.next=Math.max(BGM.next,now0+.05);BGM.day.gain.setTargetAtTime(want==='day'?1:0,now0,.7);BGM.night.gain.setTargetAtTime(want==='night'?1.6:0,now0,.7)}
+  if(BGM.next<now0)BGM.next=now0+.05; // the tab was asleep: start again from now
+  while(BGM.next<now0+.25){(want==='day'?dayStep:nightStep)(BGM.step,BGM.next,sp);BGM.step++;BGM.next+=sp}}
 function loadWavs(){if(wavAsked||!AC)return;wavAsked=true;
   for(const n in SFX)fetch('sfx/'+n+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(buf=>{WAV[n]=buf}).catch(()=>{})}
 function sfx(name,k,v){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();loadWavs();const b=WAV[name];
@@ -1919,7 +2008,7 @@ function update(dt){now+=dt;const run=CH.dash?5:1;
   if(nu.length){nu.forEach(k=>S.seen[k]=1);say('평점 '+S.repBest+' · 새로 열렸어요: '+nu.map(k=>UNL[k].name).join(', '));tone(784,.15,'triangle');setTimeout(()=>tone(1046,.25,'triangle'),140)}
   if(panel)tickPanel(dt);
   if(panel&&panel.pass&&panel.phase==='play'&&panel.t>PASS_TIME){panel.marks=[{q:0,who:'me'}];endStep(panel);say('시간이 다 됐어요')}} // a building game has a time limit
-function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{musicTick()}catch(e){}
   if(loaded<total){ctx.fillStyle='#1f3a2b';ctx.fillRect(0,0,W,H);text('그림을 불러오는 중… '+loaded+' / '+total,W/2,H/2,28,'#fff3d6','center');return requestAnimationFrame(frame)}
   if(CH.speed>=1)for(let i=0;i<CH.speed;i++)update(dt);else if(CH.speed>0)update(dt*CH.speed);
   if(CH.dbg&&!cheatEl.hidden)drawDebug();
@@ -1939,7 +2028,7 @@ function toggleCheats(on){on=on==null?cheatEl.hidden:on;cheatEl.hidden=!on;syncC
 addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;e.preventDefault();toggleCheats()});
 function syncCheats(){const q=s=>cheatEl.querySelectorAll(s);
   for(const b of q('[data-speed]'))b.setAttribute('aria-pressed',+b.dataset.speed===CH.speed);
-  for(const b of q('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t==='sound'?soundOn:!!CH[b.dataset.t]);
+  for(const b of q('[data-t]'))b.setAttribute("aria-pressed",b.dataset.t==="sound"?soundOn:b.dataset.t==="bgm"?BGM.on:!!CH[b.dataset.t]);
   for(const b of q('[data-star]'))b.setAttribute('aria-pressed',+b.dataset.star===S.star);
   for(const b of q('[data-build]'))b.setAttribute('aria-pressed',!!S.builds[b.dataset.build]);
   dbgEl.hidden=!CH.dbg;btnCheat.setAttribute('aria-pressed',!cheatEl.hidden);
@@ -1999,7 +2088,7 @@ const CHEAT={
 cheatEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let m=null;
   if(b.id==='cheatX')return toggleCheats(false);
   if(d.speed!=null){CH.speed=+d.speed;m='시간 속도 '+(CH.speed?CH.speed+'×':'정지')}
-  else if(d.t){const on=d.t==='sound'?(soundOn=!soundOn):(CH[d.t]=!CH[d.t]);m=b.textContent+' '+(on?'켬':'끔')}
+  else if(d.t){const on=d.t==="sound"?(soundOn=!soundOn):d.t==="bgm"?(BGM.on=!BGM.on):(CH[d.t]=!CH[d.t]);m=b.textContent+' '+(on?'켬':'끔')}
   else if(d.star){S.star=+d.star;const dish=Object.values(RECIPES).filter(r=>r.star<=S.star).map(r=>r.name).join(', ');m='★'+S.star+'로 맞췄어요 · 요리: '+dish}
   else if(d.build){if(S.builds[d.build])m="이미 고쳤어요";else{buildNow(d.build);m="목공소 수리 완료"}}
   else if(d.play)m=playStep(selStep.value);

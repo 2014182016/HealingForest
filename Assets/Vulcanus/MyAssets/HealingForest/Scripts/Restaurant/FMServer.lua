@@ -189,6 +189,12 @@ end
 function this.OnStart()
     json = require("cjson")
     this.scriptObject:Log("[FM] server start rules=" .. tostring(ready()) .. " rooms")
+    -- The camp is drawn by the client only (FMView3D). In the editor's Test Play the server's own copy of HF3D_World stood
+    -- under the client's and was drawn too, so a forest piece the client hid for a cut tree still showed (2026-11-23:
+    -- "개간 톱을 사용해도 나무가 제거되지 않아"). The rules never read it, so the server's copy is switched off.
+    local okW, w = pcall(function() return this.serviceApi.world:Find("HF3D_World", typeof(sg.WorldObject)) end)
+    if okW and w then pcall(function() w:SetActive(false) end) end
+    this.scriptObject:Log("[FM] server world copy off=" .. tostring(okW and w ~= nil))
 end
 
 __SERVER_CALL__(this)
@@ -313,6 +319,8 @@ function this.Command(payload)
         return
     end
     if c.action == "Reset" then
+        -- starting the camp over is a test tool of the cheat window only: refused where cheats are off
+        if not rules.Config.cheats then pushRoom(room, { id = c.id, ok = false }, id); return end
         epochs = epochs + 1
         room.S = rules.New(room.gm); room.epoch = epochs; clearSlots(room.key)
         room.land = nil; room.landAll = true
@@ -346,6 +354,27 @@ function this.Command(payload)
         local why = nil
         if rules.WhyNot then local okW, w = pcall(rules.WhyNot, S, c.type, tonumber(c.x) or 0, tonumber(c.y) or 0, c.skip); if okW then why = w else why = "" end end
         callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. '}', json.encode({ id = c.id, ok = why == nil, say = why }))
+        return
+    end
+    -- where can a new thing of this type stand? The free place nearest to x, y on the grid (dx, dy), else the first free
+    -- place on the whole land, else none (the prototype's freeNear; nothing changes)
+    if c.action == "Free" then
+        local x0, y0, dx, dy = tonumber(c.x) or .5, tonumber(c.y) or .6, tonumber(c.dx) or .025, tonumber(c.dy) or .044
+        local function free(x, y) if not rules.WhyNot then return false end; local okW, w = pcall(rules.WhyNot, S, c.type, x, y, nil); return okW and w == nil end
+        local bx, by, bd = nil, nil, 9
+        for i = -14, 14 do for j = -10, 10 do
+            local x, y, d = x0 + i * dx, y0 + j * dy, math.sqrt(i * i + (j * 1.3) ^ 2)
+            if d < bd and free(x, y) then bx, by, bd = x, y, d end
+        end end
+        if not bx then
+            local x = -.9
+            while x < .87 and not bx do
+                local y = .2
+                while y < 1.6 and not bx do if free(x, y) then bx, by = x, y end; y = y + dy end
+                x = x + dx
+            end
+        end
+        callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. '}', json.encode({ id = c.id, ok = bx ~= nil, none = bx == nil, x = bx, y = by }))
         return
     end
     -- c.id is the client's request number (the reply carries it back). What the command itself names by "id" (a

@@ -990,7 +990,7 @@ function this.Create(random)
             if n >= api.TableCap(S) then return false, S.star < 5 and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or "더 놓을 수 없어요" end
             local why = api.WhyNot(S, t, x, y)
             if why then return false, "여기에는 놓을 수 없어요 · " .. why end
-            local cost = V.tableCost[n + 1]
+            local cost = api.Free(S) and 0 or V.tableCost[n + 1]
             if S.coins < cost then return false, "돈이 모자라요" end
             S.coins = S.coins - cost; S.tables[n + 1] = { x = x, y = y }
             return true, "테이블을 놓았어요 · -" .. cost .. " G", { table = n + 1 }
@@ -1003,10 +1003,11 @@ function this.Create(random)
                 if p.type == t and math.sqrt(dx * dx + dy * dy) < V.paintGap then return false end
             end
         end
-        if S.coins < d.cost then return false, "돈이 모자라요" end
-        S.coins = S.coins - d.cost; S.seq = S.seq + 1
+        local cost = api.Free(S) and 0 or d.cost
+        if S.coins < cost then return false, "돈이 모자라요" end
+        S.coins = S.coins - cost; S.seq = S.seq + 1
         S.placed[#S.placed + 1] = { id = S.seq, type = t, x = x, y = y }
-        return true, d.name .. " 놓았어요 · -" .. d.cost .. " G · 분위기 " .. api.Mood(S), { placed = S.seq }
+        return true, d.name .. " 놓았어요 · -" .. cost .. " G · 분위기 " .. api.Mood(S), { placed = S.seq }
     end
     -- The building game: the steps a builder plays (with a partner: the two co-op steps) and how long the solo ones are.
     local function stepsOf(b, fix, duo)
@@ -1023,7 +1024,7 @@ function this.Create(random)
         if S.open then return NIGHT end
         if not S.builds.workshop then return "먼저 목공소를 고쳐요" end
         if not api.Unlocked(S, t) then return "평점 " .. b.rep .. "에 열려요" end
-        if count(S, t) >= b.max or S.inv.wood < b.wood or S.inv.stone < b.stone or S.coins < api.CostOf(S, t) then return "지을 수 없게 됐어요" end
+        if count(S, t) >= b.max or (not api.Free(S) and (S.inv.wood < b.wood or S.inv.stone < b.stone or S.coins < api.CostOf(S, t))) then return "지을 수 없게 됐어요" end
         local why = api.WhyNot(S, t, x, y)
         if why then return "여기에는 놓을 수 없어요 · " .. why end
         return nil
@@ -1043,7 +1044,7 @@ function this.Create(random)
     function handlers.FixStart(S, c)
         if not v2(S) or S.builds.workshop then return false end
         if S.open then return false, "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" end
-        if S.inv.wood < V.fix.wood or S.inv.stone < V.fix.stone then return false, "자재가 모자라요" end
+        if not api.Free(S) and (S.inv.wood < V.fix.wood or S.inv.stone < V.fix.stone) then return false, "자재가 모자라요" end
         local steps, over = stepsOf(nil, true, c.duo == true)
         S.building = { fix = true, n = #steps }
         return true, nil, { steps = steps, over = over }
@@ -1062,13 +1063,16 @@ function this.Create(random)
         end
         if o.fix then
             if S.builds.workshop then return false end
-            if S.inv.wood < V.fix.wood or S.inv.stone < V.fix.stone then return false, "자재가 모자라요" end
-            S.inv.wood = S.inv.wood - V.fix.wood; S.inv.stone = S.inv.stone - V.fix.stone; S.builds.workshop = true
+            if not api.Free(S) then
+                if S.inv.wood < V.fix.wood or S.inv.stone < V.fix.stone then return false, "자재가 모자라요" end
+                S.inv.wood = S.inv.wood - V.fix.wood; S.inv.stone = S.inv.stone - V.fix.stone
+            end
+            S.builds.workshop = true
             return true, "목공소 수리 완료! 이제 건설 버튼으로 캠핑장을 지어요"
         end
         local b = V.bld[o.type]
         if cannotBuild(S, o.type, o.x, o.y) then S.rev = S.rev + 1; return false, "지을 수 없게 됐어요" end
-        S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - api.CostOf(S, o.type)
+        if not api.Free(S) then S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - api.CostOf(S, o.type) end
         S.seq = S.seq + 1
         local p = { id = S.seq, type = o.type, x = o.x, y = o.y }
         -- a gathering building put up again on the day one of its kind was taken down starts empty
@@ -1357,6 +1361,8 @@ function this.Create(random)
     function cheats.tools(S) fillTools(S); return true, "도구를 모두 강화해서 채웠어요" end
     function cheats.tut(S) S.tut = #tutOf(S); return true, "가이드를 건너뛰었어요" end
     function cheats.all(S)
+        -- Single / Multi: "전부 열기" lays out the prototype's finished camp (다 지은 캠핑장, cheats.pretty below)
+        if v2(S) then return cheats.pretty(S) end
         S.star = 5; buildNow(S, "workshop")
         for _, id in ipairs(C.blueprintOrder) do buildNow(S, id) end
         fillTools(S); cheats.mats(S); cheats.lumber(S); S.coins = S.coins + 1000; S.tut = #tutOf(S)
@@ -1392,7 +1398,112 @@ function this.Create(random)
         return true, "주문에 맞춰 95점 접시 " .. n .. "개를 조리대에 올렸어요"
     end
     function cheats.refill(S) fillNodes(S); S.used = {}; return true, "채집 지점을 모두 채우고 오늘 횟수도 되돌렸어요" end
-    local flagNames = { peddler = "행상 매일 오기", patient = "손님 무한 대기", nodes = "채집 무제한", tools = "도구 안 닳음" }
+    -- V2 (the prototype's cheats): every tree and bush of the forest cleared, the clearing saw full, decorations taken
+    -- away (ground tiles stay). bfree: building, mending and decorating cost nothing (api.Free).
+    function api.Free(S) return S.cheat ~= nil and S.cheat.bfree == true end
+    function cheats.trees(S)
+        if not v2(S) then return false end
+        local n = 0
+        for _, o in ipairs(api.Land(S)) do local k = key(o.id); if o.w and not S.cut[k] then S.cut[k] = true; n = n + 1 end end
+        S.hit = {}
+        return true, "숲의 나무 " .. n .. "그루를 치웠어요"
+    end
+    function cheats.sawFill(S) if not v2(S) then return false end; S.saw = api.SawMax(S); return true, V.saw.name .. " " .. S.saw .. "번으로 채웠어요" end
+    function cheats.clearDecor(S)
+        if not v2(S) then return false end
+        local keep, n = {}, 0
+        for _, p in ipairs(S.placed) do local d = V.dec[p.type]; if d and not d.ground then n = n + 1 else keep[#keep + 1] = p end end
+        S.placed = keep
+        return true, "꾸미기 " .. n .. "개를 지웠어요"
+    end
+    -- "다 지은 캠핑장" (the prototype's showcase, camp3d_game.html SHOW): everything open and laid out by hand in the mood of
+    -- a lantern-lit night market. Farms in a clearing on the left, a ring of stalls round the big campfire south of the hall,
+    -- seaside buildings down to the lighthouse, paths, lanterns, star lanterns, grass and flowers. S.extra = { props (gate,
+    -- stall, blossom tree), wires (string lights) } is dressing the client draws; trees and props in the way are cut.
+    local SHOW = {
+        clear = { { -.84, .17, -.02, 1.3 }, { .02, .92, .92, 1.72 }, { -.84, 1.18, .02, 1.72 } },
+        build = { { "garden", -.66, .36 }, { "garden", -.44, .36 }, { "herbbed", -.22, .36 }, { "herbbed", -.66, .62 }, { "mushlog", -.44, .62 }, { "mushlog", -.22, .62 },
+            { "woodshed", -.66, .9 }, { "well", -.44, .9 }, { "smithy", -.22, .9 }, { "dryrack", -.66, 1.26 }, { "quarry", -.44, 1.26 }, { "garden", -.22, 1.26 },
+            { "stage", .15, .66 }, { "bench", .14, .92 }, { "sign", .02, .74 }, { "oven", .63, .94 }, { "bigfire", .25, 1.24 }, { "campfire", .25, 1.6 },
+            { "clambed", .74, .56 }, { "tent", .73, 1.03 }, { "deck", .72, 1.24 }, { "pier", .79, 1.42 }, { "dock", .72, 1.62 }, { "lighthouse", .85, 1.7 } },
+        tables = { { .33, .58 }, { .48, .56 }, { .63, .6 }, { .36, .74 }, { .52, .75 } },
+        deco = { { "pot", .22, .8 }, { "pot", .71, .82 }, { "woodpile", .2, .36 }, { "chime", .63, .25 }, { "logbench", .13, 1.24 }, { "logbench", .37, 1.24 }, { "chime", .09, 1.2 },
+            { "chime", .41, 1.2 }, { "pot", .04, 1.62 }, { "pot", .46, 1.62 }, { "glowmush", -.33, .62 }, { "glowmush", -.11, .64 }, { "glowmush", -.55, .36 },
+            { "woodpile", -.55, 1.38 }, { "pot", -.11, 1.14 }, { "glowmush", .86, 1.32 } },
+        paths = { { { .22, .98 }, { .04, .99 }, { -.16, 1.06 }, { -.4, 1.07 }, { -.78, 1.08 } }, { { .46, 1.1 }, { .38, 1.14 }, { .25, 1.38 }, { .12, 1.44 } }, { { .25, 1.38 }, { .38, 1.44 }, { .47, 1.46 } },
+            { { .54, 1.16 }, { .62, 1.15 }, { .68, 1.13 } }, { { .54, 1.5 }, { .62, 1.52 }, { .66, 1.56 } },
+            { { -.78, .49 }, { -.06, .49 } }, { { -.78, .77 }, { -.06, .77 } }, { { -.06, .24 }, { -.06, 1.4 } }, { { -.78, .24 }, { -.78, 1.4 } }, { { -.55, .24 }, { -.55, 1.4 } }, { { -.33, .24 }, { -.33, 1.4 } }, { { -.78, 1.4 }, { -.06, 1.4 } },
+            { { .66, .4 }, { .66, 1.12 } }, { { .66, 1.56 }, { .66, 1.68 } }, { { .14, 1.06 }, { .14, .5 }, { .24, .44 } }, { { .04, .99 }, { .04, .4 }, { .14, .36 } },
+            { { .08, 1.24 }, { .25, 1.32 }, { .42, 1.24 } }, { { .08, 1.24 }, { .25, 1.13 }, { .42, 1.24 } } },
+        pathKind = { "stonepath", "stonepath", "stonepath", "stonepath", "stonepath", "path", "path", "path", "path", "path", "path", "path", "sand", "sand", "stonepath", "stonepath", "stonepath", "stonepath" },
+        lamps = { { -.12, 1.0 }, { -.3, 1.03 }, { -.5, 1.03 }, { -.7, 1.04 }, { .12, .98 }, { .18, 1.44 }, { .33, 1.48 }, { .66, 1.4 }, { .66, 1.12 },
+            { -.71, .5 }, { -.49, .5 }, { -.27, .5 }, { -.12, .5 }, { -.71, .78 }, { -.49, .78 }, { -.27, .78 }, { -.12, .78 }, { -.71, 1.41 }, { -.49, 1.41 }, { -.27, 1.41 }, { -.12, 1.41 },
+            { .71, .45 }, { .6, .7 }, { .6, .95 }, { .2, .5 }, { .2, .78 }, { .09, .56 }, { .09, .86 }, { .6, 1.62 }, { .22, 1.02 }, { .3, 1.02 } },
+        grass = { { -.84, .3 }, { -.84, .62 }, { -.84, .98 }, { -.84, 1.3 }, { -.62, 1.5 }, { -.3, 1.5 }, { -.02, 1.52 }, { -.12, .3 }, { .06, 1.3 }, { .48, 1.66 }, { .88, 1.0 }, { .6, 1.42 }, { .2, 1.66 }, { .08, .6 }, { .24, .3 } },
+        flowers = { { -.06, .6 }, { -.06, 1.32 }, { .13, 1.64 }, { .38, 1.66 }, { .37, .26 }, { .63, .24 }, { .6, 1.36 }, { -.8, .46 }, { -.8, .98 }, { -.8, 1.46 }, { .22, .86 }, { .72, .84 }, { .25, 1.04 }, { .25, 1.48 }, { -.44, 1.0 }, { -.22, 1.0 }, { -.66, 1.0 } },
+        stars = { { -.78, .49 }, { -.55, .49 }, { -.33, .49 }, { -.06, .49 }, { -.78, .77 }, { -.55, .77 }, { -.33, .77 }, { -.06, .77 }, { -.78, 1.08 }, { -.55, 1.08 }, { -.33, 1.08 }, { -.06, 1.08 },
+            { -.78, 1.4 }, { -.55, 1.4 }, { -.33, 1.4 }, { -.06, 1.4 }, { .04, .4 }, { .14, .5 }, { .04, .99 }, { .25, 1.13 }, { .25, 1.38 }, { .47, 1.46 }, { .68, 1.13 }, { .66, 1.56 },
+            { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .42, .86 }, { .6, .86 }, { .12, 1.62 }, { .38, 1.62 } },
+        props = { { k = "gate", x = .5, y = 1.2 }, { k = "gate", x = .06, y = 1.0, s = .8 }, { k = "gate", x = .61, y = 1.17, s = .7 },
+            { k = "stall", x = .09, y = 1.08 }, { k = "stall", x = .41, y = 1.08, f = true }, { k = "stall", x = .09, y = 1.44 }, { k = "stall", x = .41, y = 1.44, f = true },
+            { k = "sakuraC", x = -.06, y = .52, s = 1.5 }, { k = "sakuraB", x = -.06, y = 1.26, s = 1.55, f = true }, { k = "sakuraC", x = .13, y = 1.7, s = 1.4 }, { k = "sakuraB", x = .4, y = 1.72, s = 1.35, f = true },
+            { k = "sakuraB", x = .37, y = .2, s = 1.2 }, { k = "sakuraC", x = .63, y = .18, s = 1.15, f = true }, { k = "sakuraC", x = -.8, y = .4, s = 1.5 }, { k = "sakuraB", x = -.8, y = .9, s = 1.6, f = true },
+            { k = "sakuraC", x = -.8, y = 1.4, s = 1.5 }, { k = "sakuraB", x = .6, y = 1.3, s = 1.2, f = true } },
+        wires = { { { .03, 1.02 }, { .47, 1.02 } }, { { .03, 1.5 }, { .47, 1.5 } }, { { .03, 1.02 }, { .03, 1.5 } }, { { .47, 1.02 }, { .47, 1.5 } } } }
+    function cheats.pretty(S)
+        if not v2(S) then return false end
+        if not hallIdle(S) then return false, "낮에 손님과 치울 자리가 없을 때 할 수 있어요" end
+        S.tut = #tutOf(S); S.star = 5; S.rep = math.max(S.rep, 150); S.repBest = math.max(S.repBest or 0, 150); S.builds.workshop = true; S.ended = true
+        fillTools(S); S.saw = api.SawMax(S); S.coins = math.max(S.coins, 1000)
+        for _, k in ipairs({ "fish", "clam", "herb", "carrot", "mush", "rice" }) do S.inv[k] = math.max(S.inv[k] or 0, 8) end
+        S.inv.wood = math.max(S.inv.wood, 30); S.inv.stone = math.max(S.inv.stone, 30)
+        S.placed = {}; S.tables = {}
+        for i, t in ipairs(SHOW.tables) do S.tables[i] = { x = t[1], y = t[2] } end
+        local function put(t, x, y) S.seq = S.seq + 1; local p = { id = S.seq, type = t, x = x, y = y }; S.placed[#S.placed + 1] = p; return p end
+        for _, b in ipairs(SHOW.build) do local p = put(b[1], b[2], b[3]); local d = V.bld[b[1]]; if d and d.node then p.stock = V.bmax[d.node]; p.regen = 0 end end
+        for _, d in ipairs(SHOW.deco) do put(d[1], d[2], d[3]) end
+        -- the paths as tiles every 28 px (of 1280 x 720): main ways stone, the farm rows earth, the beach way sand
+        for pi, pa in ipairs(SHOW.paths) do
+            local k = SHOW.pathKind[pi] or "path"
+            for i = 2, #pa do
+                local a, b = pa[i - 1], pa[i]
+                local n = math.max(1, math.floor(math.sqrt(((b[1] - a[1]) * 1280) ^ 2 + ((b[2] - a[2]) * 720) ^ 2) / 28 + .5))
+                for j = (i > 2 and 1 or 0), n do put(k, a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n) end
+            end
+        end
+        -- grass clumps and flower beds round the edges, always the same (the prototype's rngOf(7))
+        local s = 7 * 9301 + 49297
+        local function rr() s = s * 16807 % 2147483647; return s / 2147483647 end
+        local function patch(k, c, n, sp) for _ = 1, n do local a, d = rr() * 6.28, math.sqrt(rr()) * sp; put(k, c[1] + math.cos(a) * d, c[2] + math.sin(a) * d * 1.3) end end
+        for _, c in ipairs(SHOW.grass) do patch("grass", c, 6, .045) end
+        for _, c in ipairs(SHOW.flowers) do patch("flowers", c, 5, .035) end
+        for _, p in ipairs(SHOW.lamps) do put("lantern", p[1] + .012, p[2] + .035) end
+        for _, p in ipairs(SHOW.stars) do put("starlamp", p[1] + .028, p[2] + .03) end
+        S.extra = { props = SHOW.props, wires = SHOW.wires }
+        -- open the clearings and take away any tree, rock or prop (not the tent) standing in front of something placed
+        local spots = {}
+        for _, p in ipairs(SHOW.props) do spots[#spots + 1] = { p.x, p.y, .07 } end
+        for _, list in ipairs({ SHOW.lamps, SHOW.stars }) do for _, p in ipairs(list) do spots[#spots + 1] = { p[1], p[2], .03 } end end
+        for _, w in ipairs(SHOW.wires) do for _, p in ipairs(w) do spots[#spots + 1] = { p[1], p[2], .03 } end end
+        local n = 0
+        for _, o in ipairs(api.Land(S)) do
+            local gone = false
+            if o.k ~= "tent" then
+                if o.w then for _, r in ipairs(SHOW.clear) do if o.x > r[1] and o.x < r[3] and o.y > r[2] and o.y < r[4] then gone = true end end end
+                if not gone then for _, p in ipairs(S.placed) do
+                    local f = V.dec[p.type] and V.foot.dec or V.foot.bld
+                    if math.abs(o.x - p.x) < f[1] + .03 and o.y > p.y - f[2] * 2.2 and o.y < p.y + f[2] + .02 then gone = true; break end
+                end end
+                if not gone then for _, t in ipairs(S.tables) do if math.abs(o.x - t.x) < .09 and math.abs(o.y - t.y) < .09 then gone = true end end end
+                if not gone then for _, q in ipairs(spots) do if math.abs(o.x - q[1]) < q[3] + .03 and math.abs(o.y - q[2]) < .08 then gone = true end end end
+            end
+            if gone then S.cut[key(o.id)] = true; n = n + 1 end
+        end
+        S.hit = {}
+        return true, "다 지은 캠핑장 · 건물 " .. #SHOW.build .. "채 · 꾸미기 " .. #SHOW.deco .. "개 · 테이블 " .. #SHOW.tables .. "개 · 노점·문·벚나무 " .. #SHOW.props .. "개", { look = { .3, 1.1 } }
+    end
+    local flagNames = { peddler = "행상 매일 오기", patient = "손님 무한 대기", nodes = "채집 무제한", tools = "도구 안 닳음",
+        bfree = "건설·꾸미기 공짜", bskip = "건설 게임 건너뛰기" }
     function cheats.flag(S, c)
         local name = flagNames[c.key]; if not name then return false end
         local ch = cheatState(S); ch[c.key] = not ch[c.key]
