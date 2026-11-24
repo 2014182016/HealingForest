@@ -5,7 +5,7 @@
 #   one flat colour per face), the ruined workshop, and flat helpers (shadow blob, lamp glow, placing disc, ring, grid).
 # Coordinates: the prototype's ground (X right, Z toward the camera) is written as OBJ (-X, Y, -Z); Unity mirrors X on
 # import, which gives the game's world (X right, Z away from the camera) under HF3D_World.
-# Usage: bake_scene.ps1 [-Only ground,far,flowers,wires,lite,forest,water,flat,ruin]   (forest: after LandDump.lua wrote land.txt)
+# Usage: bake_scene.ps1 [-Only ground,far,flowers,wires,lite,forest,water,flat,ruin,sakura]   (forest: after LandDump.lua wrote land.txt)
 param([string[]]$Only)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -259,6 +259,29 @@ public static class Bake {
     for (int i = 0; i < nc; i++) { double l = Math.Sqrt(nor[i * 3] * nor[i * 3] + nor[i * 3 + 1] * nor[i * 3 + 1] + nor[i * 3 + 2] * nor[i * 3 + 2]); if (l < 1e-12) m.V(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], 0, 1, 0); else m.V(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], nor[i * 3] / l, nor[i * 3 + 1] / l, nor[i * 3 + 2] / l); }
     m.f = faces; return m; }
 
+  // ---- a model as the prototype draws it (2026-11-24): the mesh camp3d_game.html makes in the browser, written out by
+  // proto/export_trees.js ("V x y z nx ny nz r g b" per corner, "F a b c" per face, model space = the OBJ's). Corners and
+  // their smooth directions are kept; each face takes the mean of its corners' colours (one flat colour per face) ----
+  public static string Proto(string txt, string outDir, string name) { var inv = CultureInfo.InvariantCulture; var m = new Mesh(); var col = new List<int>();
+    foreach (var line in File.ReadLines(txt)) { if (line.Length < 3) continue; var p = line.Split(' ');
+      if (p[0] == "V") { m.V(double.Parse(p[1], inv), double.Parse(p[2], inv), double.Parse(p[3], inv), double.Parse(p[4], inv), double.Parse(p[5], inv), double.Parse(p[6], inv)); col.Add(int.Parse(p[7]) << 16 | int.Parse(p[8]) << 8 | int.Parse(p[9])); }
+      else if (p[0] == "F") { int a = int.Parse(p[1]), b = int.Parse(p[2]), c = int.Parse(p[3]); int ca = col[a], cb = col[b], cc = col[c];
+        m.F(a, b, c, m.Col(((ca >> 16 & 255) + (cb >> 16 & 255) + (cc >> 16 & 255)) / 3.0, ((ca >> 8 & 255) + (cb >> 8 & 255) + (cc >> 8 & 255)) / 3.0, ((ca & 255) + (cb & 255) + (cc & 255)) / 3.0)); } }
+    Lites[name] = m; m.Save(outDir, name, false); return name + " (prototype) tris " + m.Tris; }
+  // a lighter copy made before (its OBJ and palette picture as Mesh.Save wrote them), read back for the forest's pieces
+  // without making it again
+  public static string Load(string obj, string png, string name) { var inv = CultureInfo.InvariantCulture; var im = Img.Load(png); var m = new Mesh(); var P = new List<double>(); var N = new List<double>(); var T = new List<double>();
+    foreach (var line in File.ReadLines(obj)) { if (line.Length < 3) continue; var p = line.Split(' ');
+      if (p[0] == "v") { P.Add(double.Parse(p[1], inv)); P.Add(double.Parse(p[2], inv)); P.Add(double.Parse(p[3], inv)); }
+      else if (p[0] == "vn") { N.Add(double.Parse(p[1], inv)); N.Add(double.Parse(p[2], inv)); N.Add(double.Parse(p[3], inv)); }
+      else if (p[0] == "vt") { T.Add(double.Parse(p[1], inv)); T.Add(double.Parse(p[2], inv)); } }
+    for (int i = 0; i < P.Count; i += 3) m.V(P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2]);
+    foreach (var line in File.ReadLines(obj)) { if (line.Length < 3 || line[0] != 'f') continue; var p = line.Split(' '); var q = new int[3]; int t = 0;
+      for (int k = 0; k < 3; k++) { var s = p[k + 1].Split('/'); q[k] = int.Parse(s[0]) - 1; t = int.Parse(s[1]) - 1; }
+      int x = Math.Min(im.w - 1, (int)(T[t * 2] * im.w)), y = Math.Min(im.h - 1, (int)((1 - T[t * 2 + 1]) * im.h)), o = (y * im.w + x) * 4;
+      m.F(q[0], q[1], q[2], m.Col(im.px[o + 2], im.px[o + 1], im.px[o])); }
+    Lites[name] = m; return name + " (kept) tris " + m.Tris; }
+
   // ---- moving water (2026-11-23): a sheet over the sea whose picture of ripple lines repeats, so the game can slide it
   // (Material mainTextureOffset), and a 1 x 1 upright sheet of falling streaks for the waterfall (the game sizes it) ----
   public static string Water(string dir) { Directory.CreateDirectory(dir); int S = 256; var im = Img.New(S, S); var rng = new Rng(5);
@@ -339,7 +362,8 @@ function Asset([string]$id, [string]$name, [string]$ext, [string]$kind, [hashtab
         $m = $m -replace '  - _SPECULARHIGHLIGHTS_OFF', "  - _SPECULARHIGHLIGHTS_OFF`n  - _SURFACE_TYPE_TRANSPARENT"
     }
     # light that is added to what lies under it (a lamp's pool on the ground): black base, the picture's alpha, an emission
-    if ($mat.add) { $m = $m -replace '(?m)^    - _Blend: .*$', '    - _Blend: 2' -replace '(?m)^    - _DstBlend: .*$', '    - _DstBlend: 1' }
+    # (ContainsKey: "$mat.add" on a hashtable without that key is its Add method, which counts as true)
+    if ($mat.ContainsKey('add') -and $mat['add']) { $m = $m -replace '(?m)^    - _Blend: .*$', '    - _Blend: 2' -replace '(?m)^    - _DstBlend: .*$', '    - _DstBlend: 1' }
     if ($mat.emit) { $m = $m -replace '_EmissionColor: \{[^}]*\}', "_EmissionColor: {$($mat.emit)}" -replace '  m_ValidKeywords:', "  m_ValidKeywords:`n  - _EMISSION" -replace 'm_LightmapFlags: 4', 'm_LightmapFlags: 2'
         if ($mat.emitMap) { $m = $m -replace '(?s)(- _EmissionMap:\s+m_Texture: )\{fileID: 0\}', "`$1{fileID: 2800000, guid: $tg, type: 3}" } }
     if ($mat.color) { $m = $m -replace '_BaseColor: \{[^}]*\}', "_BaseColor: {$($mat.color)}" -replace '(?m)^    - _Color: \{[^}]*\}', "    - _Color: {$($mat.color)}" }
@@ -372,9 +396,23 @@ if (Want 'wires') {
 }
 if (Want 'lite') {
     foreach ($r in @(@('tree_round', 1500, $false), @('tree_pine', 1500, $false), @('bush_round', 1600, $true), @('bush_flower', 1600, $true), @('rock_big', 1800, $false), @('rock_group', 1800, $false))) {
-        $id = $r[0]; [Bake]::Lite((Join-Path $root "$id\HF3D_$id.obj"), (Join-Path $root "$id\HF3D_$id.jpg"), (Join-Path $root "${id}_lite"), "HF3D_${id}_lite", $r[1], $r[2])
+        $id = $r[0]
+        # the trees: the prototype's own lighter mesh (proto/export_trees.js), not one made here (2026-11-24, by request)
+        $pt = Join-Path $here "proto\$id.txt"
+        $lo = Join-Path $root "${id}_lite\HF3D_${id}_lite.obj"
+        if (($id -like 'tree_*') -and (Test-Path $pt)) { [Bake]::Proto($pt, (Join-Path $root "${id}_lite"), "HF3D_${id}_lite") }
+        # the bushes and rocks already made are kept as they are (made again, their pictures of now would change them)
+        elseif ((Test-Path $lo) -and -not $env:HF3D_REMAKE_LITE) { [Bake]::Load($lo, (Join-Path $root "${id}_lite\HF3D_${id}_lite.png"), "HF3D_${id}_lite"); continue }
+        else { [Bake]::Lite((Join-Path $root "$id\HF3D_$id.obj"), (Join-Path $root "$id\HF3D_$id.jpg"), (Join-Path $root "${id}_lite"), "HF3D_${id}_lite", $r[1], $r[2]) }
         Asset "${id}_lite" "HF3D_${id}_lite" '.png' 'flat' @{}
     }
+}
+# the cherry tree as the prototype makes it (makeSakura, written by proto/export_trees.js); the Tripo one came out as pink blobs
+if (Want 'sakura') {
+    $d = Join-Path $root 'tree_cherry'
+    [Bake]::Proto((Join-Path $here 'proto\tree_cherry.txt'), $d, 'HF3D_tree_cherry')
+    Asset 'tree_cherry' 'HF3D_tree_cherry' '.png' 'flat' @{}
+    foreach ($f in 'HF3D_tree_cherry.jpg', 'HF3D_tree_cherry.jpg.meta') { $p = Join-Path $d $f; if (Test-Path $p) { Remove-Item $p } }
 }
 if (Want 'forest') {
     $fd = Join-Path $root 'forest'

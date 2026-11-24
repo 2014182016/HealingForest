@@ -161,7 +161,18 @@ local function pushMenu(id, result, withCfg)
         if room and (CAP[gm] == 1 or members(room.key) < CAP[gm]) then menu[gm] = room.code or true end
     end
     local cfg = withCfg and (',"cfg":' .. json.encode(rules.Config)) or ""
-    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. cfg .. '}', json.encode(result or {}))
+    -- test builds only (the Scene markers FM_Demo_duo / FM_Demo_multi, 2026-11-24): the self-test of a second client
+    -- has no friend to tell it the code, so the main screen also lists the code of an open friends' room of each mode
+    -- and the join order ("n"; the first player makes the room). The code is then typed on the same number pad.
+    local demo = ""
+    if rules.Config.cheats then
+        local open = {}
+        for _, r in pairs(rooms) do
+            if r.code and CAP[r.gm] > 1 and not open[r.gm] then local m = members(r.key); if m > 0 and m < CAP[r.gm] then open[r.gm] = r.code end end
+        end
+        demo = ',"n":' .. tostring(pl.n) .. ',"open":' .. json.encode(open)
+    end
+    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. demo .. cfg .. '}', json.encode(result or {}))
 end
 
 -- positions only, to the rest of the mover's room
@@ -284,11 +295,14 @@ local function enter(id, pl, c)
     else
         local key = how == "resume" and pl.last[gm] or (gm .. ":" .. tostring(c.code or ""))
         room = key and rooms[key] or nil
-        if not room or room.gm ~= gm then return false, "코드가 맞는 방이 없어요" end
+        -- rooms live on this server only: a friend on another server of the game cannot see the code (the platform
+        -- decides which server a player lands on; Bubblyz "함께하기" groups are the documented way to play together)
+        if not room or room.gm ~= gm then return false, "이 서버에 그 코드의 방이 없어요 · 코드와 모드를 확인해 주세요" end
         if members(room.key) >= CAP[gm] then return false, "방이 가득 찼어요" end
     end
     pl.room = room.key; pl.last[gm] = room.key; pl.slot = {}
     pl.x, pl.y, pl.face, pl.carry = .44, .31, 1, false
+    if room.code then this.scriptObject:Log("[FM] room entered " .. room.key .. " by " .. tostring(id) .. " how=" .. tostring(how) .. " members=" .. members(room.key)) end
     return true, nil, room
 end
 
