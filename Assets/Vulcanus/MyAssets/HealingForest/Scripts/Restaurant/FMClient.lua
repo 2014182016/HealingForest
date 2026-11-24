@@ -2569,12 +2569,11 @@ function A.view3d()
     if R3.Night then R3.Night(V.nightK) end
     local lamp = R3.lamp or 0
     local function lit(i) return clamp((V.openT - i * .045) * 3, 0, 1) end
-    local glowN = 0
+    local glows = {}
     local function glow(x, y, k)
         if lamp <= .02 or k <= .02 or not near(x, y, .1) then return end
-        glowN = glowN + 1
-        local d = 2 * (.8 + 1.1 * k) * (.55 + .45 * lamp)
-        local o = add("gl" .. glowN, "fx_glow", x, y, .06 + glowN * .0004, 0, 1); o.sx, o.sz, o.raw = d, d, true
+        local dx, dy = (x - fx) * 32, (y - fy) * 23.5
+        glows[#glows + 1] = { x, y, k, dx * dx + dy * dy }
     end
     if V.land then
         for _, o in ipairs(V.land) do
@@ -2610,15 +2609,7 @@ function A.view3d()
         local x, y = (c[2] + 16) / 32, (c[3] + 11.75) / 23.5
         if near(x, y, .3) then add("sc" .. i, c[1], x, y, 0, c[4], c[5]) end
     end
-    -- moving water (the prototype's shader rings round the foot of the waterfall and the foam along the shore): no material
-    -- of these models can be changed from Lua, so rings spread out over the water and are drawn again each frame
-    local function ripple(key, x, y, ph, r0, r1)
-        if not near(x, y, .2) then return end
-        local r = r0 + (r1 - r0) * ph
-        local o = add(key, "fx_ring", x, y, .06); o.sx, o.sz, o.raw = r * 2, r * 2, true
-    end
-    for i = 1, 3 do ripple("wf" .. i, 1.2625, .5, (now * .45 + i / 3) % 1, .4, 3.2) end
-    for i, p in ipairs({ { 1.02, .62 }, { 1.06, .95 }, { 1.0, 1.25 }, { 1.08, 1.5 }, { 1.12, .3 } }) do ripple("sw" .. i, p[1], p[2], (now * .3 + i * .37) % 1, .2, 1.4) end
+    -- (2026-11-24: the rings that spread out over the water round the waterfall and along the shore are gone, by request)
     -- string lights and lantern posts
     for i, p in ipairs(POSTS) do add("ps" .. i, "post_string", p[1], p[2]) end
     for i, p in ipairs(LAMPS) do
@@ -2693,6 +2684,11 @@ function A.view3d()
     -- the virtual partner walks along only when no real friend is here (online Duo shows the friend instead)
     if A.coop() and not A.online() then walker("pal", "cat", pal, cat.path ~= nil, .8) end
     for id, o in pairs(peers) do walker("p" .. tostring(id), "cat", o, o.walking, .92) end
+    -- every pool of light in sight stands (2026-11-24: the cap of 18 is lifted again, by request)
+    for i = 1, #glows do
+        local g = glows[i]; local d = 2 * (.8 + 1.1 * g[3]) * (.55 + .45 * lamp)
+        local o = add("gl" .. i, "fx_glow", g[1], g[2], .06 + i * .0004, 0, 1); o.sx, o.sz, o.raw = d, d, true
+    end
     R3.Sync(it)
 end
 
@@ -3357,36 +3353,14 @@ local LEAFC = { "#7cc04a", "#9ad05a", "#e8c050", "#e8904a", "#5fa83a", "#f2a6c0"
 function A.life()
     if not (R3 and R3.on) then return end
     if not LIFE then
-        LIFE = { fly = {}, leaf = {}, at = now }
-        for i = 1, 40 do LIFE.fly[i] = { x = -.6 + 1.45 * engineRandom(), y = .12 + 1.38 * engineRandom(), p = engineRandom() * 9 } end
+        LIFE = { leaf = {}, at = now }
         for i = 1, 30 do LIFE.leaf[i] = { c = LEAFC[i % 6 + 1] } end
     end
     local dt = clamp(now - LIFE.at, 0, .1); LIFE.at = now
     local a = clamp(((R3.lamp or 0) - .3) / .7, 0, 1)
-    if a > 0 then
-        local c1, c2 = string.format("#fff09a%02x", floor(a * 235)), string.format("#fff09a%02x", floor(a * 50))
-        for _, f in ipairs(LIFE.fly) do
-            local fx, fy = f.x + sin(now * .4 + f.p) * .0375, f.y + cos(now * .33 + f.p) * .051
-            if abs(fx - R3.fx) < .6 / R3.zoom and abs(fy - R3.fy) < .7 / R3.zoom then
-                local x, y = A.px(fx, fy, .9 + .5 * sin(now * .7 + f.p * 2)); local k = .6 + .4 * sin(now * 3 + f.p * 3)
-                G.circ(x, y, 8 * k, c2); G.circ(x, y, 3 * k, c1)
-            end
-        end
-    end
-    -- light points on the lamp heads after dark (the prototype's bloomed GLOW3 points; the engine's bloom cannot be raised
-    -- from Lua, so they are drawn bright on the screen): lantern posts, lanterns, star lanterns, stone lanterns, glowing mushrooms
-    if a > 0 then
-        local heads = {}
-        for _, p in ipairs(LAMPS) do heads[#heads + 1] = { p[1] + .008, p[2], 1.45, "#ffb060" } end
-        local HEAD = { lantern = { 1.45, "#ffb060" }, starlamp = { 2.0, "#ffe08a" }, stonelamp = { .9, "#ffc070" }, glowmush = { .6, "#80f0e0" } }
-        for _, q in ipairs(S and S.placed or {}) do local hd = HEAD[q.type]; if hd then heads[#heads + 1] = { q.x, q.y, hd[1], hd[2] } end end
-        for i, h in ipairs(heads) do
-            if abs(h[1] - R3.fx) < .6 / R3.zoom and abs(h[2] - R3.fy) < .7 / R3.zoom then
-                local x, y = A.px(h[1], h[2], h[3]); local k = .9 + .1 * sin(now * 2.3 + i)
-                G.circ(x, y, 13 * k, h[4] .. string.format("%02x", floor(a * 70))); G.circ(x, y, 5 * k, "#fff6dc" .. string.format("%02x", floor(a * 230)))
-            end
-        end
-    end
+    -- (2026-11-24: the fireflies drawn on the screen (UI) after dark are gone, by request: no light is drawn on the UI)
+    -- (2026-11-24: the light points once drawn on the screen over the lamp heads after dark are gone, by request; the
+    -- lamps' light is the pools on the ground in the 3D view alone)
     -- cherry petals drift down round the blossom trees in sight (the forest's and the showcase's)
     local trees = {}
     for _, o in ipairs(V.land or {}) do
@@ -3413,7 +3387,8 @@ function A.life()
             G.ell(x, y, 4.5, 1 + 2.6 * turn, (i % 3 == 0) and "#fbd3e0" or "#f2a6c0")
         end
     end
-    for _, s in ipairs(LIFE.leaf) do
+    -- after dark the leaves are hard to see: only a third of them keep falling
+    for i = 1, (a > .5 and 10 or #LIFE.leaf) do local s = LIFE.leaf[i]
         if s.h == nil or (s.h <= .03 and now - s.rest > 3) or abs(s.x - R3.fx) > .7 / R3.zoom then
             s.x = R3.fx + (engineRandom() - .5) / R3.zoom; s.y = R3.fy + (engineRandom() - .55) * .9 / R3.zoom
             s.h = s.h == nil and (.2 + engineRandom() * 6.8) or (4.5 + engineRandom() * 3); s.v = .35 + engineRandom() * .35; s.p = engineRandom() * 9
