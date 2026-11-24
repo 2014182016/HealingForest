@@ -201,7 +201,9 @@ local TIMES = {
     { sun = { 1, .957, .863 }, sunI = .45, pos = { -16, 30, 14 }, sky = { 1, 1, 1 }, skyI = .62, far = { .208, .341, .227 }, lamp = 0 },
     { sun = { 1, .604, .361 }, sunI = .36, pos = { -26, 10, 4 }, sky = { 1, .769, .643 }, skyI = .5, far = { .29, .247, .188 }, lamp = .55 },
     { sun = { .561, .659, 1 }, sunI = .12, pos = { -10, 30, 10 }, sky = { .353, .471, .69 }, skyI = .24, far = { .043, .094, .078 }, lamp = 1 } }
-local SUNK, SKYK = 1, 1   -- the engine's light against the prototype's (set by eye against the prototype's picture)
+-- the engine's light against the prototype's: the engine puts ACES tone mapping over the picture (its post-processing,
+-- out of Lua's reach), which darkens the middle tones; the prototype has none. Set by eye against the prototype's picture.
+M.sunK, M.skyK = 1.3, 1.3   -- 2026-11-24: grass brightness of the opening view measured against the prototype
 local atan2 = math.atan2 or math.atan
 local nightAt = -1
 function M.Night(k)
@@ -212,20 +214,22 @@ function M.Night(k)
     local function col(p, q, m) return sg.Color.New(mix(p[1], q[1]) * m, mix(p[2], q[2]) * m, mix(p[3], q[3]) * m, 1) end
     M.lamp = mix(a.lamp, b.lamp)
     if sun then
-        pcall(function() sun.color = col(a.sun, b.sun, 1); sun.intensity = mix(a.sunI, b.sunI) * SUNK end)
+        pcall(function() sun.color = col(a.sun, b.sun, 1); sun.intensity = mix(a.sunI, b.sunI) * M.sunK end)
         -- the light travels from where the sun stands to the focus; prototype Z runs toward the camera, ours away
         local px, py, pz = mix(a.pos[1], b.pos[1]), mix(a.pos[2], b.pos[2]), -mix(a.pos[3], b.pos[3])
         pcall(function() sunE.eulerAngles = sg.Vector3.New(math.deg(atan2(py, math.sqrt(px * px + pz * pz))), math.deg(atan2(-px, -pz)), 0) end)
     end
     if env then
         pcall(function()
-            env.ambientLight = col(a.sky, b.sky, mix(a.skyI, b.skyI) * SKYK)
+            env.ambientLight = col(a.sky, b.sky, mix(a.skyI, b.skyI) * M.skyK)
             env.fog = true; env.fogColor = col(a.far, b.far, 1)
             env.fogStartDistance = camD + 14 * U; env.fogEndDistance = camD + 62 * U
         end)
     end
 end
 
+-- the light again with the current strengths (M.sunK, M.skyK)
+function M.Relight() local k = nightAt; nightAt = -1; M.Night(k < 0 and 0 or k) end
 local function setup()
     local world = this.serviceApi.world
     local root = world:Find("HF3D_World", typeof(sg.WorldObject))

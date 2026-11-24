@@ -149,8 +149,8 @@ public static class Bake {
     foreach (var dc in decals) { int i0 = Math.Max(0, (int)((dc[0] - dc[2] / 2 - x0) * ppu)), i1 = Math.Min(W - 1, (int)((dc[0] + dc[2] / 2 - x0) * ppu)), j0 = Math.Max(0, (int)((dc[1] - dc[3] / 2 - z0) * ppu)), j1 = Math.Min(H - 1, (int)((dc[1] + dc[3] / 2 - z0) * ppu)); var c = new double[4];
       for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { double u = (x0 + (i + .5) / ppu - dc[0]) / dc[2] + .5, vv = (z0 + (j + .5) / ppu - dc[1]) / dc[3] + .5; if (u < 0 || u > 1 || vv < 0 || vv > 1) continue; if (dc[4] > 0) u = 1 - u;
         plot.Sample(u, vv, c); int k3 = (j * W + i) * 3; for (int q = 0; q < 3; q++) buf[k3 + q] = (float)M.Mix(buf[k3 + q], c[q], c[3]); } }
-    { var pm = Img.New(plot.w, plot.h); for (int i = 0; i < plot.px.Length; i += 4) { int a = plot.px[i + 3]; pm.px[i] = (byte)(plot.px[i] * a / 255); pm.px[i + 1] = (byte)(plot.px[i + 1] * a / 255); pm.px[i + 2] = (byte)(plot.px[i + 2] * a / 255); pm.px[i + 3] = (byte)a; }
-      pm.Save(Path.Combine(outDir, "..\\tile_plot\\HF3D_tile_plot.png"), false); }   // colour times alpha, as the flat helpers
+    { var pm = Img.New(plot.w, plot.h); for (int i = 0; i < plot.px.Length; i += 4) { int a = plot.px[i + 3]; pm.px[i] = plot.px[i]; pm.px[i + 1] = plot.px[i + 1]; pm.px[i + 2] = plot.px[i + 2]; pm.px[i + 3] = (byte)a; }
+      pm.Save(Path.Combine(outDir, "..\\tile_plot\\HF3D_tile_plot.png"), false); }   // plain colour and alpha, as the flat helpers
     // tiles
     Directory.CreateDirectory(outDir); int tw = W / nx, th = H / nz; var names = new StringBuilder();
     for (int tz = 0; tz < nz; tz++) for (int tx = 0; tx < nx; tx++) { var im = Img.New(tw, th); for (int j = 0; j < th; j++) for (int i = 0; i < tw; i++) { int k3 = ((tz * th + j) * W + tx * tw + i) * 3; im.Set(i, j, M.Out(buf[k3]), M.Out(buf[k3 + 1]), M.Out(buf[k3 + 2]), 255); }
@@ -266,7 +266,7 @@ public static class Bake {
     for (int i = 0; i < 7; i++) { k[i] = new[] { (int)(rng.Next() * 7) - 3, (int)(rng.Next() * 7) - 3 }; if (k[i][0] == 0 && k[i][1] == 0) k[i][0] = 1; ph[i] = rng.Next() * 6.28; }
     for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { double u = x / (double)S, v = y / (double)S, fv = 0;
       for (int i = 0; i < 7; i++) fv += Math.Sin(6.2832 * (k[i][0] * u + k[i][1] * v) + ph[i]) / (1 + .25 * i);
-      double a = M.Ss(.13, 0, Math.Abs(fv)) * .5; im.Set(x, y, 217 * a, 250 * a, 255 * a, 255 * a); }
+      double a = M.Ss(.13, 0, Math.Abs(fv)) * .5; im.Set(x, y, 217, 250, 255, 255 * a); }
     im.Save(Path.Combine(dir, "HF3D_sea.png"), false);
     var sb = new StringBuilder("mtllib HF3D_sea.mtl\no HF3D_sea\nusemtl HF3D_sea\n"); int n = 0; double T = 7;
     for (double z = COVEZ0; z <= COVEZ1 + .01; z += 2) { foreach (double x in new[] { SandX(z) + 1.1, COVEX1 + .6 }) sb.Append("v " + M.N(-x) + " 0 " + M.N(-z) + "\nvt " + M.N(x / T) + " " + M.N(z / T) + "\n"); n++; }
@@ -279,7 +279,7 @@ public static class Bake {
     for (int i = 0; i < 40; i++) { int x0 = 6 + (int)(rs.Next() * 50), y0 = (int)(rs.Next() * H), w = 1 + (int)(rs.Next() * 3), h = 10 + (int)(rs.Next() * 40); double a = .25 + rs.Next() * .5;
       for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int X = x0 + x, Y = (y0 + y) % H; if (X < W) white[Y * W + X] = Math.Max(white[Y * W + X], a); } }
     for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { double u = x / (W - 1.0), a = .85 * M.Ss(0, .2, u) * M.Ss(1, .8, u), wv = white[y * W + x] * M.Ss(0, .12, u) * M.Ss(1, .88, u);
-      double r = 120 + (255 - 120) * wv, g = 215 + (255 - 215) * wv, b = 235 + (255 - 235) * wv, al = a + (1 - a) * wv * .6; st.Set(x, y, r * al, g * al, b * al, 255 * al); }
+      double r = 120 + (255 - 120) * wv, g = 215 + (255 - 215) * wv, b = 235 + (255 - 235) * wv, al = a + (1 - a) * wv * .6; st.Set(x, y, r, g, b, 255 * al); }
     st.Save(Path.Combine(dir, "HF3D_fall.png"), false);
     File.WriteAllText(Path.Combine(dir, "HF3D_fall.obj"), "mtllib HF3D_fall.mtl\no HF3D_fall\nusemtl HF3D_fall\nv -0.5 0 0\nv 0.5 0 0\nv 0.5 1 0\nv -0.5 1 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nvn 0 0 1\nf 1/1/1 2/2/1 3/3/1\nf 1/1/1 3/3/1 4/4/1\n", new UTF8Encoding(false));
     File.WriteAllText(Path.Combine(dir, "HF3D_fall.mtl"), "newmtl HF3D_fall\nKd 1 1 1\nKa 0 0 0\nKs 0 0 0\nmap_Kd HF3D_fall.png\n", new UTF8Encoding(false));
@@ -287,7 +287,7 @@ public static class Bake {
 
   // ---- flat helpers: a 1 x 1 square lying on the ground with a picture (round shadow, lamp glow, placing disc, ring, grid) ----
   public static void Flat(string dir, string name, int size, Func<double, double, double[]> pix) { Directory.CreateDirectory(dir); var im = Img.New(size, size);
-    for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) { var p = pix((x + .5) / size * 2 - 1, (y + .5) / size * 2 - 1); double pa = Math.Min(1, p[3]); im.Set(x, y, p[0] * pa, p[1] * pa, p[2] * pa, p[3] * 255); }   /* colour times alpha: the engine adds the colour and keeps (1 - alpha) of what lies under */ im.Save(Path.Combine(dir, name + ".png"), false); Quad(dir, name, 1, 1, ".png"); }
+    for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) { var p = pix((x + .5) / size * 2 - 1, (y + .5) / size * 2 - 1); double pa = name == "HF3D_fx_glow" ? Math.Min(1, p[3]) : 1; im.Set(x, y, p[0] * pa, p[1] * pa, p[2] * pa, p[3] * 255); }   /* plain colour and alpha (2026-11-24: colour times alpha was drawn twice dark under plain alpha blending, and the materials had been additive); the lamp glow alone keeps colour times alpha, it is added light. Was: colour times alpha: the engine adds the colour and keeps (1 - alpha) of what lies under */ im.Save(Path.Combine(dir, name + ".png"), false); Quad(dir, name, 1, 1, ".png"); }
   public static void Quad(string dir, string name, double w, double d, string ext) { Directory.CreateDirectory(dir); double x = w / 2, z = d / 2;
     File.WriteAllText(Path.Combine(dir, name + ".obj"), "mtllib " + name + ".mtl\no " + name + "\nusemtl " + name + "\nv " + M.N(x) + " 0 " + M.N(z) + "\nv " + M.N(-x) + " 0 " + M.N(z) + "\nv " + M.N(-x) + " 0 " + M.N(-z) + "\nv " + M.N(x) + " 0 " + M.N(-z) + "\nvt 0 1\nvt 1 1\nvt 1 0\nvt 0 0\nvn 0 1 0\nf 1/1/1 2/2/1 3/3/1\nf 1/1/1 3/3/1 4/4/1\nf 3/3/1 2/2/1 1/1/1\nf 4/4/1 3/3/1 1/1/1\n", new UTF8Encoding(false));
     File.WriteAllText(Path.Combine(dir, name + ".mtl"), "newmtl " + name + "\nKd 1 1 1\nKa 0 0 0\nKs 0 0 0\nmap_Kd " + name + ext + "\n", new UTF8Encoding(false)); }
@@ -334,7 +334,7 @@ function Asset([string]$id, [string]$name, [string]$ext, [string]$kind, [hashtab
     [void](Meta-Guid $md "folderAsset: yes`nDefaultImporter:`n  externalObjects: {}`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n")
     $m = $matTpl -replace 'm_Name: HF3D_workshop', "m_Name: $name" -replace 'guid: 83236a4e179fb3e49a734ccce5c0c91b', "guid: $tg"
     if ($kind -eq 'alpha' -or $kind -eq 'wave') {
-        $m = $m -replace '(?m)^    - _Surface: .*$', '    - _Surface: 1' -replace '(?m)^    - _SrcBlend: .*$', '    - _SrcBlend: 5' -replace '(?m)^    - _DstBlend: .*$', '    - _DstBlend: 10' -replace '(?m)^    - _ZWrite: .*$', '    - _ZWrite: 0' -replace '(?m)^    - _ReceiveShadows: .*$', '    - _ReceiveShadows: 0'
+        $m = $m -replace '(?m)^    - _Blend: .*$', '    - _Blend: 0' -replace '(?m)^    - _Surface: .*$', '    - _Surface: 1' -replace '(?m)^    - _SrcBlend: .*$', '    - _SrcBlend: 5' -replace '(?m)^    - _DstBlend: .*$', '    - _DstBlend: 10' -replace '(?m)^    - _ZWrite: .*$', '    - _ZWrite: 0' -replace '(?m)^    - _ReceiveShadows: .*$', '    - _ReceiveShadows: 0'
         $m = $m -replace 'RenderType: Opaque', 'RenderType: Transparent' -replace 'm_CustomRenderQueue: -1', "m_CustomRenderQueue: $(if ($mat.queue) { $mat.queue } else { 3000 })" -replace 'disabledShaderPasses: \[\]', "disabledShaderPasses:`n  - DepthOnly`n  - SHADOWCASTER"
         $m = $m -replace '  - _SPECULARHIGHLIGHTS_OFF', "  - _SPECULARHIGHLIGHTS_OFF`n  - _SURFACE_TYPE_TRANSPARENT"
     }

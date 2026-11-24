@@ -4363,6 +4363,121 @@ function B.scriptV2()
         { nil, function() for _, t in ipairs(S.tables) do if t.dirty and not cat.path and not V.lock then B.c0 = S.coins; return true end end; return false end, "a table is left dirty" },
         { function() for _, t in ipairs(S.tables) do if t.dirty then local tx, ty = A.tableAt(t); A.pointer("down", tx, ty - 10, 97); break end end end, function() return S.coins > (B.c0 or 1e9) end, "clearing the table pays" } }
 end
+-- ---- Light strengths (Scene marker FM_Demo_light, 2026-11-24): the camp at the opening view under several strengths of the
+-- sun and the sky's light (R3.sunK, R3.skyK), logging "[FM_DEMO] LIGHT <sun>_<sky>" for a capture of each. ----
+B.LIGHTS = { { 1.3, 1.3 } }
+function B.scriptLight()
+    local function wait(n) return function() return now - B.at > n end end
+    local steps = { { function() A.cheat("tut") end, function() return not A.guideOn() end, "the guide is skipped" },
+        { function() if R3 then R3.Face(0); R3.Look(.5, .5, 1) end end, wait(3), "the opening view" } }
+    for _, l in ipairs(B.LIGHTS) do
+        steps[#steps + 1] = { function() if R3 then R3.sunK, R3.skyK = l[1], l[2]; R3.Relight() end; B.log("LIGHT " .. l[1] .. "_" .. l[2]) end, wait(20), "light " .. l[1] .. " / " .. l[2] }
+    end
+    -- and the night (logged "LIGHT 0_0")
+    steps[#steps + 1] = { function() A.toggleOpen() end, function() return S.open end, "the night opens" }
+    steps[#steps + 1] = { nil, wait(8), "dusk passes" }
+    steps[#steps + 1] = { function() B.log("LIGHT 0_0") end, wait(20), "the night" }
+    return steps
+end
+-- ---- Decorations (Scene marker FM_Demo_deco, 2026-11-24): with cheats for money and rating, every decoration is put
+-- down through the hand (putStart, putDone), ground tiles are painted by a drag, the peddler-only ones are bought from
+-- the peddler (days skipped until it brings each). After each one the camera comes close to it and logs
+-- "[FM_DEMO] DECO SHOT <type>" (a capture is taken then), then the mood and the tip, the camp by day and by night. ----
+function B.scriptDeco()
+    local function wait(n) return function() return now - B.at > n end end
+    local function dlog(s) B.log("DECO " .. s) end
+    local function count(t) local n = 0; for _, q in ipairs(S.placed or {}) do if q.type == t then n = n + 1 end end; return n end
+    local function mood() local u = S.ui or {}; return tostring(u.mood) end
+    local function last(t) local f; for _, q in ipairs(S.placed or {}) do if q.type == t then f = q end end; return f end
+    -- a spot of open meadow north of the forest for each one, apart from the others (the camera faces north: things
+    -- further south hide behind the front trees); the free place nearest it is taken
+    local GRID = {}
+    for _, y in ipairs({ .48, .58, .68, .78 }) do for _, x in ipairs({ .26, .34, .42, .50, .58, .66 }) do if not (y == .58 and (x == .42 or x == .50)) then GRID[#GRID + 1] = { x, y } end end end
+    local gi = 0
+    local function spot() gi = gi + 1; return GRID[(gi - 1) % #GRID + 1] end
+    local steps = {
+        { function() A.cheat("tut"); A.cheat("lumber"); A.cheat("mats"); A.cheat("coins", { n = 5000 }); A.cheat("flag", { key = "peddler" }); for i = 1, 7 do A.cheat("rep") end end,
+            function() return not A.guideOn() and S.coins >= 5000 and (S.repBest or 0) >= 140 end, "guide skipped, 5000 G, rating 140, the peddler every day" },
+        { function() V.mode = "solo"; A.buildGame("FixStart", {}) end, function() return V.panel ~= nil or S.builds.workshop == true end, "the repair game opens" },
+        { nil, function() return S.builds.workshop == true and not V.panel and not cat.path end, "the workshop is mended" },
+        { function() if R3 then R3.Look(.36, .62, 1) end end, wait(1), "the camp in view" } }
+    -- the camera close on the newest one of t, the capture taken, then on to a fresh piece of ground for the next
+    local function shot(t)
+        steps[#steps + 1] = { function()
+            local q = last(t)
+            if q and R3 then R3.Look(q.x, q.y - .02, 2.6) end
+            dlog("SHOT " .. t .. " placed " .. count(t) .. " mood " .. mood() .. (q and string.format(" at %.3f,%.3f", q.x, q.y) or " none"))
+        end, wait(14), t .. " shown" }
+    end
+    local function put(t)
+        local at = spot()
+        steps[#steps + 1] = { function() B.c0 = count(t); B.dt0 = now; if R3 then R3.Look(at[1], at[2], 1.3) end; A.putStart(t, { x = at[1], y = at[2] }) end, function()
+            local p = V.place
+            if not p then if now - B.dt0 > 3 then dlog("no place for " .. t .. ": " .. tostring(V.toast and V.toast.t)); return true end; return false end
+            return p.ok == true or now - B.dt0 > 8
+        end, t .. " in hand" }
+        steps[#steps + 1] = { function() if V.place then B.dt0 = now; A.putDone() end end, function()
+            return count(t) > B.c0 or not V.place or now - B.dt0 > 8
+        end, t .. " put down" }
+        steps[#steps + 1] = { function() V.place = nil end, wait(.5), t .. " hands free" }
+        shot(t)
+    end
+    for _, t in ipairs(C.decOrder) do local d = C.dec[t]; if not d.ground and not d.ped then put(t) end end
+    -- ground tiles: one tap, then a drag along a row paints a tile in every new cell
+    for _, t in ipairs({ "path", "stonepath", "grass", "flowers", "sand" }) do
+        local at = spot()
+        steps[#steps + 1] = { function() B.c0 = count(t); B.dt0 = now; if R3 then R3.Look(at[1], at[2], 1.3) end; A.putStart(t, { x = at[1], y = at[2] }) end, function() local p = V.place; return (p and p.ok == true) or now - B.dt0 > 8 end, t .. " in hand" }
+        steps[#steps + 1] = { function()
+            -- the land point under a finger is read from the real screen position (V.raw), so it is set as a finger would
+            local p = V.place; if not p then return end
+            B.gx, B.gy = p.x, p.y; if R3 then V.raw = R3.Screen(R3.World(p.x, p.y, 0)) end
+            local sx, sy = A.px(p.x, p.y); A.putPointer("down", sx, sy); B.gi = 0
+        end, function()
+            if not V.place then return true end
+            if now - (B.gt or 0) < .25 then return false end
+            B.gt = now; B.gi = B.gi + 1
+            if B.gi > 4 then A.putPointer("up", 0, 0); return true end
+            local gx = B.gx + C.snap.dx * B.gi
+            if R3 then V.raw = R3.Screen(R3.World(gx, B.gy, 0)) end
+            local sx, sy = A.px(gx, B.gy); A.putPointer("move", sx, sy)
+            return false
+        end, t .. " dragged along a row" }
+        steps[#steps + 1] = { function() V.place = nil end, wait(1.5), t .. " let go" }
+        shot(t)
+    end
+    -- the peddler-only ones: today's goods are drawn by chance, so days are skipped (cheat) until it brings this one
+    for _, t in ipairs(C.decOrder) do
+        if C.dec[t].ped then
+            local at = spot()
+            steps[#steps + 1] = { function() B.dn = 0; B.dt0 = now end, function()
+                for _, o in ipairs((S.ui and S.ui.ped) or {}) do if o.key == t then return true end end
+                if now - B.dt0 < .9 then return false end
+                B.dt0 = now; B.dn = B.dn + 1; if B.dn > 36 then dlog("the peddler never brought " .. t); return true end
+                A.cheat("day"); return false
+            end, "a day the peddler brings " .. t }
+            steps[#steps + 1] = { function()
+                B.c0 = count(t); B.dt0 = now; B.pr = nil
+                A.send("BuyPed", { key = t }, function(r)
+                    B.pr = r
+                    if r.place then A.putStart(r.place, { free = true, x = at[1], y = at[2] }); V.place.id = nil; V.place.table = nil end
+                end)
+            end, function() if B.pr and not B.pr.place then return true end; local p = V.place; return (p and p.ok == true) or now - B.dt0 > 8 end, t .. " bought" }
+            steps[#steps + 1] = { function() if V.place and V.place.ok then A.putDone() end end, function() return count(t) > B.c0 or now - B.at > 4 end, t .. " put down" }
+            steps[#steps + 1] = { function() V.place = nil end, wait(.5), t .. " hands free" }
+            shot(t)
+        end
+    end
+    steps[#steps + 1] = { function()
+        local n = {}; for _, q in ipairs(S.placed or {}) do n[q.type] = (n[q.type] or 0) + 1 end
+        local l = {}; for _, t in ipairs(C.decOrder) do l[#l + 1] = t .. "=" .. (n[t] or 0) end
+        dlog("ALL " .. table.concat(l, " ") .. " | mood " .. mood() .. " coins " .. S.coins)
+        A.buildSheet(3)
+    end, wait(12), "the decoration tab with the mood" }
+    steps[#steps + 1] = { function() A.closeSheet(); if R3 then R3.Look(.42, .72, .75); R3.Clamp() end; dlog("LOOK DAY") end, wait(10), "the camp by day" }
+    steps[#steps + 1] = { function() if R3 then R3.Look(.5, .5, 1) end; A.toggleOpen() end, function() return S.open end, "the night opens" }
+    steps[#steps + 1] = { function() if R3 then R3.Look(.42, .72, .9); R3.Clamp() end; dlog("LOOK NIGHT") end, wait(10), "the camp by night" }
+    return steps
+end
 function B.script()
     return {
         { function() V.mode = "solo"; B.tapSpot(.875, .64) end, function() return V.panel ~= nil or S.inv.clam > 0 end, "clam spot opens its panel" },
@@ -4387,6 +4502,180 @@ function B.script()
         { nil, function() return now - B.at > 7 end, "the star sheet stays up" },
         { function() A.closeSheet(); A.cycleMode() end, function() return now - B.at > 6 end, "co-op mode shows the partner" } }
 end
+-- ---- The whole Single game alone, from the guide to the ending (Scene marker FM_Demo_end, 2026-11-24). No cheats: every
+-- action goes through the calls a finger reaches (spots, sheets, placing, the open button, bubbles, tables) and every
+-- mini-game is played by B.play. Logs "[FM_DEMO] END ..." lines: each day, each night, what was built, the ending. ----
+B.ENDORDER = { "campfire", "herbbed", "garden", "clambed", "tent", "pier", "smithy", "well", "mushlog", "mushlog", "oven", "garden", "herbbed", "clambed", "stage", "deck", "bench", "bigfire" }
+function B.endLog(s) B.log("END " .. s) end
+function B.endSum()
+    local E = B.E
+    local t = {}; for _, k in ipairs(C.items or {}) do if (S.inv[k] or 0) > 0 then t[#t + 1] = k .. S.inv[k] end end
+    local q = {}; for k, v in pairs(S.topq or {}) do q[#q + 1] = k .. floor(v) end
+    local b = {}; for _, p in ipairs(S.placed or {}) do b[#b + 1] = p.type end
+    return "day " .. S.day .. " star " .. S.star .. " rep " .. S.rep .. " best " .. S.best .. " coins " .. S.coins .. " | " .. table.concat(t, " ")
+        .. " | topq " .. table.concat(q, ",") .. " | " .. table.concat(b, ",") .. " | tables " .. #S.tables .. " | " .. floor(now - E.t0) .. " s"
+end
+-- a point of the thing's zone with no camp prop near it (they cannot be cleared), few trees and near the hall
+function B.endClearAt(t)
+    local E = B.E
+    local z = C.bld[t].zone; local best, bd
+    for gy = 6, 36 do for gx = -34, 15 do
+        local x, y = gx * .025, gy * (32 / 720)
+        local zn = x >= .68 and "beach" or ((x > .22 and x < .68 and y > .42 and y < .88) and "hall" or "forest")
+        if zn == z and x > -.88 and x < .85 and y > .22 and y < 1.6 and not (abs(x - .5) < .1 and y > .85) then
+            local ok, trees = true, 0
+            for _, o in ipairs(V.land or {}) do
+                if not (S.cut and S.cut[tostring(o.id)]) and abs(o.x - x) < .16 and abs(o.y - y) < .19 then if o.w then trees = trees + 1 else ok = false end end
+            end
+            for _, p in ipairs(S.placed or {}) do if abs(p.x - x) < .2 and abs(p.y - y) < .24 then ok = false end end
+            for _, tb in ipairs(S.tables) do if abs(tb.x - x) < .17 and abs(tb.y - y) < .17 then ok = false end end
+            for _, s in ipairs(A.spots()) do if abs(s.x - x) < .14 and abs(s.y - y) < .16 then ok = false end end
+            if ok then local d = trees * .04 + hypot(x - .45, (y - .62) * .6); if not bd or d < bd then best, bd = { x, y }, d end end
+        end
+    end end
+    if not best then B.endLog("nowhere to clear for " .. t); return false end
+    E.clear = { x = best[1], y = best[2], t = t, n = 0 }; B.endLog("clearing for " .. t .. " at " .. string.format("%.3f,%.3f", best[1], best[2]))
+    return true
+end
+function B.endDay()
+    local E = B.E
+    local ui = S.ui
+    if not V.place then E.putN = 0 end
+    if V.place then
+        local p = V.place
+        if p.ok == true then
+            E.putN = (E.putN or 0) + 1
+            if E.putN > 3 then V.place = nil; E.putN = 0; B.endLog("placing refused: " .. tostring(p.type) .. " " .. tostring(V.toast and V.toast.t)); E.wait = now + 3; return end
+            A.putDone(); E.wait = now + 1.5; E.last = now
+        elseif now - (E.placeAt or now) > 6 then V.place = nil; B.endLog("no room for " .. tostring(p.type)); E.noroom = p.type end
+        return
+    end
+    if E.clear then
+        local c = E.clear
+        if now - (E.ct or 0) < .45 then return end
+        E.ct = now; c.n = c.n + 1
+        local tree
+        for _, o in ipairs(V.land or {}) do if o.w and not (S.cut and S.cut[tostring(o.id)]) and abs(o.x - c.x) < .16 and abs(o.y - c.y) < .19 then tree = o; break end end
+        if not tree or c.n > 80 then
+            E.clear = nil; if R3 then R3.Look(c.x, c.y, 1) end
+            A.putStart(c.t); E.placeAt = now; E.wait = now + .5; E.last = now; return
+        end
+        if (S.saw or 0) <= 0 then
+            if S.coins < C.saw.cost then E.clear = nil; B.endLog("no coins for the saw"); return end
+            A.send("BuySaw", {})
+        else A.send("Clear", { id = tree.id }) end
+        E.last = now; return
+    end
+    if ui.canClaim and A.pass("star") then A.claim(); E.wait = now + 2; E.last = now; return end
+    for _, t in ipairs(C.toolOrder) do
+        if S.tools[t] <= 0 and S.coins >= C.tools[t].cost and A.pass("tool", t) then A.send("BuyTool", { tool = t }); E.wait = now + 1; E.last = now; return end
+    end
+    if not S.builds.workshop and S.inv.wood >= C.fix.wood and S.inv.stone >= C.fix.stone and A.pass("workshop") then
+        B.endLog("mending the workshop"); A.buildGame("FixStart", {}); E.wait = now + 2; E.last = now; return
+    end
+    if S.star >= 4 and ui.peddler and (S.inv.rice or 0) < 3 and E.riceDay ~= S.day and A.pass("peddler") then
+        A.send("BuyPed", { key = "rice" }, function(r) if not r.ok then E.riceDay = S.day end end); E.wait = now + 1; E.last = now; return
+    end
+    for _, s in ipairs(A.spots()) do
+        local node = s.node
+        if node and A.stock(s) > 0 and A.usesLeft(node) > 0 and A.pass("gather", node) then
+            local tool = C.toolOf[node]
+            local key = tostring(s.id) .. "@" .. S.day
+            if (not tool or S.tools[tool] > 0) and (E.tries[key] or 0) < 8 then
+                if E.look ~= key then E.look = key; if R3 then R3.Look(s.x, s.y, 1) end; E.wait = now + .6; return end
+                E.look = nil; E.tries[key] = (E.tries[key] or 0) + 1
+                B.tapSpot(s.x, s.y); E.wait = now + 1.5; E.last = now; return
+            end
+        end
+    end
+    if E.regen ~= S.day and not A.guideOn() then E.regen = S.day; B.endLog("waiting for the spots to grow back"); E.wait = now + 45; E.last = now + 45; return end
+    if not A.guideOn() then
+        -- what is next on the list: the first item not yet standing (counted by kind) that is open; it is waited for
+        -- (coins and materials saved) when it cannot be paid yet
+        local need, pick = {}, nil
+        for _, t in ipairs(B.ENDORDER) do
+            need[t] = (need[t] or 0) + 1
+            local b = C.bld[t]
+            if (ui.count[t] or 0) < need[t] and (ui.count[t] or 0) < b.max and ui.open[t] and not E.skip[t] then
+                if S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= (ui.cost[t] or 1e9) then pick = t end
+                break
+            end
+        end
+        if pick then
+            if E.noroom == pick then
+                E.noroom = nil; E.roomN[pick] = (E.roomN[pick] or 0) + 1
+                if E.roomN[pick] > 3 then E.skip[pick] = true; B.endLog("giving up on " .. pick); return end
+                if B.endClearAt(pick) then return end
+                E.skip[pick] = true; return
+            end
+            -- a try whose place vanished at once (no free ground: the server's Free found none) counts; the third clears trees
+            E.att = E.att or {}; local ak = pick .. "@" .. S.day .. "#" .. #(S.placed or {})
+            E.att[ak] = (E.att[ak] or 0) + 1
+            if E.att[ak] > 2 then E.att[ak] = 0; E.noroom = pick; return end
+            B.endLog("building " .. pick .. " (" .. B.endSum() .. ")")
+            local z = C.bld[pick].zone; local at = z == "beach" and { .78, .9 } or (z == "hall" and { .45, .62 } or { .05, .8 })
+            if R3 then R3.Look(at[1], at[2], 1) end
+            A.putStart(pick); E.placeAt = now; E.wait = now + .5; E.last = now; return
+        end
+        if #S.tables < ui.tableCap and S.coins >= (ui.cost.table or 0) + 20 and E.tableDay ~= S.day then
+            E.tableDay = S.day; B.endLog("a table"); if R3 then R3.Look(.45, .62, 1) end
+            A.putStart("table"); E.placeAt = now; E.wait = now + .5; E.last = now; return
+        end
+    end
+    if A.pass("open") then B.endLog("opening the night: " .. B.endSum()); if R3 then R3.Look(.5, .5, 1) end; A.toggleOpen(); E.wait = now + 2; E.last = now end
+end
+function B.endNight()
+    local E = B.E
+    if E.cookFor then
+        if V.sheet then local d = E.cookFor; E.cookFor = nil; A.closeSheet(); A.cook(d); E.wait = now + 1; E.last = now
+        elseif now - E.cookAt > 5 then E.cookFor = nil end
+        return
+    end
+    for _, t in ipairs(S.tables) do if t.dirty then local tx, ty = A.tableAt(t); A.pointer("down", tx, ty - 10, 97); E.wait = now + .8; E.last = now; return end end
+    for _, g in ipairs(S.guests) do
+        local v = V.gv[g.id]
+        if v and g.state == "sit" and not g.coming and A.hasPlate(g.dish) then local ux, uy = A.bubbleAt(v); A.pointer("down", ux, uy, 97); E.wait = now + .8; E.last = now; return end
+    end
+    if not S.cooking then
+        local ready = {}; for _, p in ipairs(S.plates) do ready[p.dish] = (ready[p.dish] or 0) + 1 end
+        local list = {}; for _, g in ipairs(S.guests) do if (g.state == "sit" or g.state == "walk") and not g.coming then list[#list + 1] = g end end
+        table.sort(list, function(a, b) return a.wait < b.wait end)
+        for _, g in ipairs(list) do
+            if (ready[g.dish] or 0) > 0 then ready[g.dish] = ready[g.dish] - 1
+            elseif S.ui.make[g.dish] then E.cookFor = g.dish; E.cookAt = now; B.tapSpot(.5, .25); E.wait = now + .3; return end
+        end
+    end
+    if not S.closing and #S.guests == 0 and not S.cooking and (S.dry or (A.guideOn() and S.did and S.did.clean)) and now - (E.closeAt or 0) > 3 then
+        E.closeAt = now; B.endLog("closing the night"); A.toggleOpen(); E.last = now
+    end
+end
+function B.endTick()
+    if not S or not S.ui then return end
+    if not B.E then V.mode = "solo"; B.E = { t0 = now, wait = 0, last = now, tries = {}, skip = {}, roomN = {} } end
+    local E = B.E
+    if not E.started then E.started = true; B.endLog("start " .. B.endSum() .. " tut " .. tostring(S.tut)) end
+    if now < E.wait or V.lock or cat.path then return end
+    if now - E.last > 150 then
+        B.endLog("STUCK " .. B.endSum() .. " open " .. tostring(S.open) .. " sheet " .. tostring(V.sheet and V.sheet.title) .. " place " .. tostring(V.place ~= nil) .. " tut " .. tostring(S.tut) .. " say " .. tostring(V.toast and V.toast.t))
+        E.last = now
+    end
+    if S.ended and not E.ended then E.ended = true; B.endLog("ENDING " .. B.endSum()) end
+    if E.ended then
+        if not E.mallow and V.sheet and V.sheet.items and V.sheet.items[2] and V.sheet.items[2].fn then E.mallow = true; B.endLog("ending sheet: " .. tostring(V.sheet.title)); V.sheet.items[2].fn(); E.wait = now + 2; return end
+        if E.mallow or now - E.last > 10 then B.endLog("DONE " .. B.endSum()); B.stage = "done" end
+        return
+    end
+    if S.settle then
+        if V.sheet then A.closeSheet() end
+        V.settleShown = true
+        E.skip = {}; E.roomN = {}
+        B.endLog("night over: " .. B.endSum() .. " | guests " .. tostring(S.settle.guests) .. " shift " .. tostring(S.settle.shift) .. " thrown " .. tostring(S.settle.thrown))
+        A.send("NextDay", {}, function(r) V.settleShown = nil; A.sayResult(r) end)
+        E.wait = now + 3; E.last = now; return
+    end
+    if V.sheet and not E.cookFor then A.closeSheet() end
+    if S.open then B.endNight() else B.endDay() end
+end
 function B.tick(dt)
     local p = V.panel
     if p then
@@ -4403,6 +4692,7 @@ function B.tick(dt)
     end
     B.held = false; B.path = nil
     if now < B.wait then return end
+    if V.demoEnd and B.stage == "play" then B.endTick(); return end
     if B.stage == "steps" then
         B.i = B.i + 1
         local name = B.list[B.i]
@@ -4410,7 +4700,7 @@ function B.tick(dt)
         V.mode = name:sub(1, 2) == "co" and "bot" or "solo"
         P.start({ name }, function() B.wait = now + .3 end)
     elseif B.stage == "play" then
-        B.steps = B.steps or (V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
+        B.steps = B.steps or (V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
         local st = B.steps[B.j]
         if st and not st[2]() then
             if now - B.at > 40 then B.log("FAILED: " .. st[3]); B.stage = "done" end
@@ -4437,6 +4727,9 @@ function A.setup()
     pcall(function() V.demo = this.serviceApi.world:Find("FM_Demo", typeof(sg.WorldObject)) ~= nil end)
     for _, g in ipairs({ "single", "duo", "multi" }) do pcall(function() if this.serviceApi.world:Find("FM_Demo_" .. g, typeof(sg.WorldObject)) ~= nil then V.demoGm = g; if g == "single" then V.demo = true end end end) end
     pcall(function() if this.serviceApi.world:Find("FM_Demo_look", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLook = true end end)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_end", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoEnd = true end end)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_deco", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoDeco = true end end)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_light", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLight = true end end)
     this.scriptObject:Log("[FM] client setup template=" .. tostring(G.template ~= nil) .. " textures=" .. tostring(this.TexMap ~= nil and this.TexS1 ~= nil and this.TexS2 ~= nil))
 end
 -- The Scene marker FM_Mark switches the one-screen game on. Without it this script hides its stage and the island game
