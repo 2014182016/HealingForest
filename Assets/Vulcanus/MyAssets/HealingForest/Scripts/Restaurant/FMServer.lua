@@ -360,6 +360,8 @@ function this.Command(payload)
     -- place on the whole land, else none (the prototype's freeNear; nothing changes)
     if c.action == "Free" then
         local x0, y0, dx, dy = tonumber(c.x) or .5, tonumber(c.y) or .6, tonumber(c.dx) or .025, tonumber(c.dy) or .044
+        -- on the grid, as the thing will stand (a place found off the grid could be refused once snapped)
+        x0, y0 = math.floor(x0 / dx + .5) * dx, math.floor(y0 / dy + .5) * dy
         local function free(x, y) if not rules.WhyNot then return false end; local okW, w = pcall(rules.WhyNot, S, c.type, x, y, nil); return okW and w == nil end
         local bx, by, bd = nil, nil, 9
         for i = -14, 14 do for j = -10, 10 do
@@ -369,7 +371,7 @@ function this.Command(payload)
         if not bx then
             local x = -.9
             while x < .87 and not bx do
-                local y = .2
+                local y = math.floor(.2 / dy + .5) * dy
                 while y < 1.6 and not bx do if free(x, y) then bx, by = x, y end; y = y + dy end
                 x = x + dx
             end

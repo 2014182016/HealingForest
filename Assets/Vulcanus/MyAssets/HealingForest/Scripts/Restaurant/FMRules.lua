@@ -106,7 +106,10 @@ function this.Create(random)
         -- ground nothing but a decoration may stand on: centre and half size, added to the thing's own foot (road: x within
         -- w of its middle and y below y0; spot: around every gathering spot of spots)
         block = { counter = { x = .5, y = .33, w = .12, h = .1 }, workshop = { x = .198, y = .2, w = .1, h = .1 }, road = { x = .5, w = .04, y0 = .9 },
-            peddler = { x = .735, y = .3, w = .08, h = .08 }, spot = { w = .05, h = .06 } },
+            peddler = { x = .735, y = .3, w = .08, h = .08 }, spot = { w = .03, h = .035 } },
+        -- how much of a building's foot counts against a tree or a prop of the land (2026-11-24 user: "되는 것 같은데 불가능한
+        -- 느낌"; the prototype's .8 across and full depth + .03 left the beach with four free places)
+        landFoot = { .6, .7, .02 },
         tableDef = { name = "테이블", zone = "hall" },
         tableCost = { 0, 30, 60, 100, 150, 200 }, tableMax = 5,
         -- gathering buildings (node = what the spot gives, game = its panel) and facilities (effect = what it does while it stands)
@@ -367,13 +370,17 @@ function this.Create(random)
         local cut = S.cut or {}
         for _, o in ipairs(api.Land(S)) do
             local r = (V.landR[o.k] or .03) * o.s * (1 + ((o.g or 1) - 1) * .6)
-            if r > 0 and math.abs(o.x - x) < r + f[1] * .8 and math.abs(o.y - .02 - y) < f[2] + .03 and not cut[key(o.id)] then
+            local lf = V.landFoot
+            if r > 0 and math.abs(o.x - x) < r + f[1] * lf[1] and math.abs(o.y - .02 - y) < f[2] * lf[2] + lf[3] and not cut[key(o.id)] then
                 return o.w and "나무가 있어요 · 도끼로 먼저 치워요" or "다른 물건이 있어요"
             end
         end
+        -- a ground tile (path, sand, grass, flowers) is under everything: a building or a table may stand on it
+        -- (2026-11-24 user: "꾸미기 바닥이랑은 겹쳐도 배치 가능해야 함")
         for _, p in ipairs(S.placed or {}) do
-            if tab or p.id ~= skipId then
-                local g = V.dec[p.type] and V.foot.dec or V.foot.bld
+            local pd = V.dec[p.type]
+            if (tab or p.id ~= skipId) and not (pd and pd.ground) then
+                local g = pd and V.foot.dec or V.foot.bld
                 if math.abs(p.x - x) < f[1] + g[1] and math.abs(p.y - y) < f[2] + g[2] then return "다른 것과 겹쳐요" end
             end
         end
@@ -382,7 +389,7 @@ function this.Create(random)
             if not (tab and i == skipId) and math.abs(tb.x - x) < f[1] + g[1] + .01 and math.abs(tb.y - y) < f[2] + g[2] + .01 then return "테이블과 겹쳐요" end
         end
         for _, s in ipairs(V.spots) do
-            if s.node and math.abs(s.x - x) < K.spot.w + f[1] and math.abs(s.y - y) < K.spot.h + f[2] then return "채집 지점이에요" end
+            if s.node and math.abs(s.x - x) < K.spot.w + f[1] * V.landFoot[1] and math.abs(s.y - y) < K.spot.h + f[2] * V.landFoot[2] then return "채집 지점이에요" end
         end
         return nil
     end

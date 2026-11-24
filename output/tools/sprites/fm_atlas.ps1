@@ -47,7 +47,7 @@ $skip = 'b_deck', 'b_gate'
 foreach ($f in Get-ChildItem $src -Filter *.png) {
     $name = $f.BaseName; if ($skip -contains $name) { continue }
     $img = [System.Drawing.Image]::FromFile($f.FullName)
-    $k = $SCALE; if ($name -eq 'spear') { $k = 0.5 } elseif ($name -eq 'icons') { $k = 0.5 }
+    $k = $SCALE; if ($name -eq 'spear') { $k = 0.5 } elseif ($name -eq 'cookfish') { $k = 1.0 }   # the fish prep panel draws it ~750 px wide: kept at its full 512 (2026-11-24 user: 손질 화면 화질) elseif ($name -eq 'icons') { $k = 0.5 }
     $w = [int][math]::Round($img.Width * $k); $h = [int][math]::Round($img.Height * $k)
     $bmp = New-Object System.Drawing.Bitmap $w, $h, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $gfx = NewGfx $bmp; $gfx.DrawImage($img, 0, 0, $w, $h); $gfx.Dispose(); $img.Dispose()

@@ -70,33 +70,33 @@ end
 
 -- ---- atlas: name = { texture, u, v, width, height (uv), aspect }. Written by output/tools/sprites/fm_atlas.ps1 ----
 local R = {
-    arrow = { 6, 0.41602, 0.41309, 0.0625, 0.0625, 1 }, axe = { 5, 0.58301, 0.74805, 0.125, 0.25, 0.5 }, b_campfire = { 5, 0.16797, 0.10156, 0.16406, 0.16406, 1 },
-    b_garden = { 5, 0.00195, 0.10156, 0.16406, 0.16406, 1 }, b_market = { 6, 0.00195, 0.83398, 0.16406, 0.16406, 1 }, b_mushlog = { 5, 0.83203, 0.10156, 0.16406, 0.16406, 1 },
-    b_ruin = { 5, 0.66602, 0.10156, 0.16406, 0.16406, 1 }, b_tent = { 5, 0.5, 0.10156, 0.16406, 0.16406, 1 }, b_workshop = { 5, 0.33398, 0.10156, 0.16406, 0.16406, 1 },
+    arrow = { 6, 0.53516, 0.39014, 0.0625, 0.0625, 1 }, axe = { 5, 0.73291, 0.74805, 0.125, 0.25, 0.5 }, b_campfire = { 6, 0.00195, 0.83398, 0.16406, 0.16406, 1 },
+    b_garden = { 6, 0.33398, 0.83398, 0.16406, 0.16406, 1 }, b_market = { 6, 0.16797, 0.83398, 0.16406, 0.16406, 1 }, b_mushlog = { 5, 0.33398, 0.01416, 0.16406, 0.16406, 1 },
+    b_ruin = { 5, 0.83203, 0.01416, 0.16406, 0.16406, 1 }, b_tent = { 5, 0.66602, 0.01416, 0.16406, 0.16406, 1 }, b_workshop = { 5, 0.5, 0.01416, 0.16406, 0.16406, 1 },
     bg_bench = { 3, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_board = { 3, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_camp = { 3, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 },
     bg_clam = { 2, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_fish = { 2, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_garden = { 2, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 },
     bg_grate = { 3, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_herb = { 2, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_mush = { 3, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 },
     bg_pan = { 4, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_pot = { 3, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_rice = { 4, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 },
-    bg_rock = { 2, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_tree = { 2, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, block = { 5, 0.28711, 0.44971, 0.2002, 0.17139, 1.16809 },
-    can = { 6, 0.2041, 0.70703, 0.15625, 0.125, 1.25 }, carrot = { 5, 0.00195, 0.43359, 0.14063, 0.1875, 0.75 }, cat_carry = { 6, 0.00195, 0.47754, 0.1001, 0.1001, 1 },
-    cat_walk = { 6, 0.20605, 0.47754, 0.1001, 0.1001, 1 }, cat = { 6, 0.104, 0.47754, 0.1001, 0.1001, 1 }, check = { 6, 0.00195, 0.41309, 0.0625, 0.0625, 1 },
-    chip = { 6, 0.81641, 0.43652, 0.0625, 0.03906, 1.6 }, chisel = { 6, 0.64453, 0.84961, 0.05469, 0.14844, 0.36842 }, circle = { 6, 0.54492, 0.41309, 0.0625, 0.0625, 1 },
-    clam = { 6, 0.44238, 0.84814, 0.2002, 0.1499, 1.3355 }, cookfish = { 6, 0.16797, 0.58398, 0.2002, 0.11279, 1.77489 }, dirt = { 6, 0.79443, 0.50879, 0.2002, 0.06885, 2.9078 },
-    fish = { 6, 0.00195, 0.69873, 0.2002, 0.1333, 1.50183 }, flame = { 6, 0.06641, 0.41309, 0.03125, 0.0625, 0.5 }, glow = { 6, 0.60938, 0.41309, 0.0625, 0.0625, 1 },
-    icons = { 5, 0.33105, 0.74805, 0.25, 0.25, 1 }, knife = { 6, 0.70117, 0.86475, 0.2002, 0.1333, 1.50183 }, leaf = { 5, 0.12891, 0.73145, 0.2002, 0.2666, 0.75092 },
-    lid = { 6, 0.67383, 0.43262, 0.14063, 0.04297, 3.27273 }, log = { 6, 0.59229, 0.50244, 0.2002, 0.0752, 2.66234 }, mallow = { 6, 0.37012, 0.8418, 0.07031, 0.15625, 0.45 },
-    mushroom = { 5, 0.14453, 0.43359, 0.14063, 0.1875, 0.75 }, otter_sit = { 6, 0.77637, 0.59668, 0.1001, 0.1001, 1 }, otter = { 6, 0.87842, 0.59668, 0.1001, 0.1001, 1 },
-    p_counter = { 5, 0.82129, 0.45703, 0.16406, 0.16406, 1 }, p_dish_carrot = { 5, 0.65527, 0.45703, 0.16406, 0.16406, 1 }, p_dish_rice = { 5, 0.00195, 0.26758, 0.16406, 0.16406, 1 },
-    p_dish_skewer = { 5, 0.66602, 0.26758, 0.16406, 0.16406, 1 }, p_ladle = { 5, 0.48926, 0.45703, 0.16406, 0.16406, 1 }, p_peddler = { 5, 0.83203, 0.26758, 0.16406, 0.16406, 1 },
-    p_pickaxe = { 5, 0.5, 0.26758, 0.16406, 0.16406, 1 }, p_sand = { 5, 0.16797, 0.26758, 0.16406, 0.16406, 1 }, p_table = { 5, 0.33398, 0.26758, 0.16406, 0.16406, 1 },
-    pan = { 6, 0.37012, 0.58447, 0.2002, 0.1123, 1.78261 }, penguin_sit = { 6, 0.30811, 0.47754, 0.1001, 0.1001, 1 }, penguin = { 6, 0.57227, 0.59668, 0.1001, 0.1001, 1 },
-    pill2 = { 6, 0.38086, 0.37988, 0.0625, 0.03125, 2 }, pill4 = { 6, 0.25391, 0.37988, 0.125, 0.03125, 4 }, pill8 = { 6, 0.00195, 0.37988, 0.25, 0.03125, 8 },
-    px = { 6, 0.64946, 0.40532, 0.00381, 0.00381, 1 }, rabbit_sit = { 6, 0.67432, 0.59668, 0.1001, 0.1001, 1 }, rabbit = { 6, 0.41016, 0.47754, 0.1001, 0.1001, 1 },
-    ring = { 6, 0.74121, 0.70703, 0.125, 0.125, 1 }, ringthin = { 6, 0.86816, 0.70703, 0.125, 0.125, 1 }, rock = { 6, 0.16797, 0.84082, 0.2002, 0.15723, 1.27329 },
-    rr = { 6, 0.61426, 0.70703, 0.125, 0.125, 1 }, rr2 = { 6, 0.3623, 0.70703, 0.25, 0.125, 2 }, rr4 = { 6, 0.09961, 0.41309, 0.25, 0.0625, 4 },
-    saw = { 6, 0.00195, 0.57959, 0.16406, 0.11719, 1.4 }, skewer = { 6, 0.44531, 0.38867, 0.2002, 0.02246, 8.91304 }, spear = { 5, 0.00195, 0.62305, 0.125, 0.375, 0.33333 },
-    sprout = { 6, 0.51221, 0.48389, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.35156, 0.41309, 0.0625, 0.0625, 1 }, tri = { 6, 0.48047, 0.41309, 0.0625, 0.0625, 1 },
-    trunk = { 5, 0.70996, 0.74805, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 } }
+    bg_rock = { 2, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_tree = { 2, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, block = { 5, 0.48926, 0.4248, 0.2002, 0.17139, 1.16809 },
+    can = { 6, 0.71484, 0.70703, 0.15625, 0.125, 1.25 }, carrot = { 5, 0.34668, 0.40869, 0.14063, 0.1875, 0.75 }, cat_carry = { 6, 0.61426, 0.45459, 0.1001, 0.1001, 1 },
+    cat_walk = { 6, 0.104, 0.45459, 0.1001, 0.1001, 1 }, cat = { 6, 0.87598, 0.58154, 0.1001, 0.1001, 1 }, check = { 6, 0.06641, 0.31299, 0.0625, 0.0625, 1 },
+    chip = { 6, 0.27344, 0.33643, 0.0625, 0.03906, 1.6 }, chisel = { 6, 0.00195, 0.68359, 0.05469, 0.14844, 0.36842 }, circle = { 6, 0.88477, 0.39014, 0.0625, 0.0625, 1 },
+    clam = { 6, 0.77441, 0.84814, 0.2002, 0.1499, 1.3355 }, cookfish = { 6, 0.05859, 0.69092, 0.25, 0.14111, 1.77163 }, dirt = { 6, 0.2041, 0.38379, 0.2002, 0.06885, 2.9078 },
+    fish = { 6, 0.5127, 0.69873, 0.2002, 0.1333, 1.50183 }, flame = { 6, 0.59961, 0.39014, 0.03125, 0.0625, 0.5 }, glow = { 6, 0.00195, 0.31299, 0.0625, 0.0625, 1 },
+    icons = { 5, 0.00195, 0.59814, 0.3999, 0.3999, 1 }, knife = { 6, 0.31055, 0.69873, 0.2002, 0.1333, 1.50183 }, leaf = { 5, 0.53076, 0.73145, 0.2002, 0.2666, 0.75092 },
+    lid = { 6, 0.13086, 0.33252, 0.14063, 0.04297, 3.27273 }, log = { 6, 0.00195, 0.37744, 0.2002, 0.0752, 2.66234 }, mallow = { 6, 0.70215, 0.8418, 0.07031, 0.15625, 0.45 },
+    mushroom = { 5, 0.2041, 0.40869, 0.14063, 0.1875, 0.75 }, otter_sit = { 6, 0.00195, 0.45459, 0.1001, 0.1001, 1 }, otter = { 6, 0.41016, 0.45459, 0.1001, 0.1001, 1 },
+    p_counter = { 5, 0.00195, 0.18018, 0.16406, 0.16406, 1 }, p_dish_carrot = { 5, 0.69141, 0.43213, 0.16406, 0.16406, 1 }, p_dish_rice = { 5, 0.33398, 0.18018, 0.16406, 0.16406, 1 },
+    p_dish_skewer = { 5, 0.16797, 0.01416, 0.16406, 0.16406, 1 }, p_ladle = { 5, 0.16797, 0.18018, 0.16406, 0.16406, 1 }, p_peddler = { 5, 0.83203, 0.18018, 0.16406, 0.16406, 1 },
+    p_pickaxe = { 5, 0.5, 0.18018, 0.16406, 0.16406, 1 }, p_sand = { 5, 0.66602, 0.18018, 0.16406, 0.16406, 1 }, p_table = { 5, 0.00195, 0.01416, 0.16406, 0.16406, 1 },
+    pan = { 6, 0.67383, 0.56934, 0.2002, 0.1123, 1.78261 }, penguin_sit = { 6, 0.20605, 0.45459, 0.1001, 0.1001, 1 }, penguin = { 6, 0.30811, 0.45459, 0.1001, 0.1001, 1 },
+    pill2 = { 6, 0.7168, 0.34424, 0.0625, 0.03125, 2 }, pill4 = { 6, 0.33789, 0.34424, 0.125, 0.03125, 4 }, pill8 = { 6, 0.46484, 0.34424, 0.25, 0.03125, 8 },
+    px = { 6, 0.9854, 0.36968, 0.00381, 0.00381, 1 }, rabbit_sit = { 6, 0.71631, 0.45459, 0.1001, 0.1001, 1 }, rabbit = { 6, 0.51221, 0.45459, 0.1001, 0.1001, 1 },
+    ring = { 6, 0.87305, 0.70703, 0.125, 0.125, 1 }, ringthin = { 6, 0.38086, 0.55664, 0.125, 0.125, 1 }, rock = { 6, 0.5, 0.84082, 0.2002, 0.15723, 1.27329 },
+    rr = { 6, 0.25391, 0.55664, 0.125, 0.125, 1 }, rr2 = { 6, 0.00195, 0.55664, 0.25, 0.125, 2 }, rr4 = { 6, 0.63281, 0.39014, 0.25, 0.0625, 4 },
+    saw = { 6, 0.50781, 0.56445, 0.16406, 0.11719, 1.4 }, skewer = { 6, 0.78125, 0.35303, 0.2002, 0.02246, 8.91304 }, spear = { 5, 0.40381, 0.62305, 0.125, 0.375, 0.33333 },
+    sprout = { 6, 0.81836, 0.46094, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.40625, 0.39014, 0.0625, 0.0625, 1 }, tri = { 6, 0.4707, 0.39014, 0.0625, 0.0625, 1 },
+    trunk = { 5, 0.00195, 0.34619, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 } }
 local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
 local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
 local TOOLSPR = { spear = { "spear", 40, 40 }, axe = { "axe", 30, 20 }, pick = { "p_pickaxe", 36, 0 } }
@@ -2668,6 +2668,8 @@ function A.view3d()
     local P = V.place
     if P and not P.pick and P.x then
         local ty = P.type or "table"; local pm = A.modelOf(ty); add("place", pm[1], P.x, P.y, .15, 0, pm[2])
+        -- the cells painted so far (not laid yet): the tile on each, a little above the laid ones
+        for i, c in ipairs(P.cells or {}) do add("pc" .. i, pm[1], c.x, c.y, (GROUNDH[ty] or 0) + .012, 0, pm[2]) end
         local f = A.footOf(ty)
         local d = add("pdisc", P.ok == false and "fx_no" or "fx_ok", P.x, P.y + 4 / H, .08); d.sx, d.sz, d.raw = 2 * (f[1] * W + 12) * 32 / W, 2 * (f[2] * H * .6 + 10) * 23.5 / H, true
         local g = add("pgrid", "fx_grid", P.x, P.y, .074); g.sx, g.sz, g.raw = 12 * 32 * 32 / W, 8 * 32 * 23.5 / H, true
@@ -2797,7 +2799,9 @@ function A.putStart(t, ref)
     local sx, sy = p.x, p.y
     A.send("Free", { type = t, x = sx, y = sy, dx = C.snap.dx, dy = C.snap.dy }, function(r)
         if V.place ~= p or p.x ~= sx or p.y ~= sy then return end
-        if r.none then V.place = nil; A.say(A.nameOf(t) .. " 놓을 빈 땅이 없어요 · 도끼로 나무를 치워 땅을 넓혀요"); return end
+            -- no free place found: the thing stays in hand where it is (red), to be dragged to a place the player sees
+        -- (2026-11-24 user: "공간이 있음에도 배치할 공간이 없다"고 했다)
+        if r.none then A.say(A.nameOf(t) .. " 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾거나 개간 톱으로 나무를 치워요"); return end
         if r.ok and r.x then A.putAt(r.x, r.y); if R3 then R3.Look(p.x, p.y - .08); R3.Clamp() end end
     end)
 end
@@ -2812,8 +2816,36 @@ function A.putAt(x, y)
         if q and q.v2 and q.x == x and q.y == y then q.ok = r.ok == true; q.why = r.say end
     end)
 end
+-- a ground tile being painted: the cells the drag went over, shown and not yet paid (A.putDone lays them, the red
+-- button drops them). 2026-11-24 user: a drag laid and paid tiles at once, so the red X could not undo them.
+function A.paintNew(p) local d = p and C.dec[p.type]; return d ~= nil and d.ground == true and not (p.id or p.table) end
+function A.paintCell(p)
+    if not A.paintNew(p) or not p.x then return end
+    p.cells = p.cells or {}
+    local gap = C.paintGap or 28
+    local function near(x, y) local dx, dy = (x - p.x) * 1280, (y - p.y) * 720; return dx * dx + dy * dy < gap * gap end
+    for _, c in ipairs(p.cells) do if near(c.x, c.y) then return end end
+    for _, q in ipairs(S.placed or {}) do if q.type == p.type and near(q.x, q.y) then return end end
+    local cost = (S.ui and S.ui.cost[p.type]) or 0
+    if not (S.cheat and S.cheat.bfree) and (#p.cells + 1) * cost > S.coins then p.poor = true; return end
+    p.cells[#p.cells + 1] = { x = p.x, y = p.y }
+end
 function A.putDone()
-    local p = V.place; if not p or p.ok ~= true then if p and p.why then A.say(p.why) end; return end
+    local p = V.place
+    if A.paintNew(p) then
+        local cells = p.cells or {}
+        if #cells == 0 then A.say("끌어서 깔 자리를 칠한 다음 초록 버튼을 눌러요"); return end
+        p.cells = nil; p.poor = nil
+        local t, n, back, laid = p.type, #cells, 0, 0
+        for _, c in ipairs(cells) do
+            A.send("Place", { type = t, x = c.x, y = c.y }, function(r)
+                back = back + 1; if r.ok then laid = laid + 1 end
+                if back == n then A.say(A.nameOf(t) .. " " .. laid .. "칸 깔았어요" .. (laid < n and (" · " .. (n - laid) .. "칸은 못 깔았어요") or "")) end
+            end)
+        end
+        return
+    end
+    if not p or p.ok ~= true then if p and p.why then A.say(p.why) end; return end
     local t, x, y = p.type, p.x, p.y
     if p.id or p.table then
         V.place = nil
@@ -2833,7 +2865,11 @@ function A.putPointer(kind, x, y)
     local p = V.place; local bx = W - 92
     if kind == "up" then p.down = false; V.edge = nil; return end
     if kind == "down" then
-        if hypot(x - (bx - 113), y - (H - 66)) < 48 then V.place = nil; V.edge = nil; A.say((p.id or p.table) and "그대로 뒀어요" or "놓지 않았어요"); return end
+        if hypot(x - (bx - 113), y - (H - 66)) < 48 then
+            local n = p.cells and #p.cells or 0
+            V.place = nil; V.edge = nil
+            A.say(n > 0 and ("칠한 " .. n .. "칸을 깔지 않았어요") or ((p.id or p.table) and "그대로 뒀어요" or "놓지 않았어요")); return
+        end
         if hypot(x - bx, y - (H - 66)) < 54 then A.putDone(); return end
         p.down = true
     end
@@ -2841,11 +2877,9 @@ function A.putPointer(kind, x, y)
     A.setEdge(x, y)
     local lx, ly = A.landAt(x, y)
     if lx then
-        local ox, oy = p.x, p.y
         A.putAt(lx, ly)
-        -- ground tiles are painted by dragging: each new cell is paid and laid at once
-        local d = C.dec[p.type]
-        if d and d.ground and kind == "move" and (ox ~= p.x or oy ~= p.y) then A.send("Place", { type = p.type, x = p.x, y = p.y }, function() end) end
+        -- ground tiles are painted by dragging: every cell the finger goes over is shown, and laid with the green button
+        A.paintCell(p)
     end
 end
 -- the screen moves on while a finger is held near its edge (placing, clearing): V.edge = { -1/0/1 across, -1/0/1 down }
@@ -2864,16 +2898,19 @@ function A.putDraw()
         local x, y = A.px(p.x, p.y)
         if not R3 then G.ell(x, y, 80, 40, p.ok == true and "#5fe07a99" or (p.ok == false and "#ff6a5a99" or "#ffffff55")) end
     end
-    G.circ(bx, H - 66, 46, p.ok == true and "#3fae3f" or "#9aa79a"); G.shape("check", bx, H - 66, 54, 54, "#ffffff")
+    local paint = A.paintNew(p); local ncell = p.cells and #p.cells or 0
+    G.circ(bx, H - 66, 46, (paint and ncell > 0 or (not paint and p.ok == true)) and "#3fae3f" or "#9aa79a"); G.shape("check", bx, H - 66, 54, 54, "#ffffff")
     G.circ(bx - 113, H - 66, 40, "#e0452a"); G.line(bx - 127, H - 80, bx - 99, H - 52, "#ffffff", 9); G.line(bx - 99, H - 80, bx - 127, H - 52, "#ffffff", 9)
     -- the line of the prototype's drawPlace
     local t = p.type; local d = C.dec[t]; local cost = (S.ui and S.ui.cost[t]) or 0
     local line
-    if d and d.ground and not (p.id or p.table) then line = A.nameOf(t) .. " · 끌면 지나간 자리에 깔려요 (한 칸 " .. cost .. " G) · 빨간 버튼으로 끝내요"
+    if paint then
+        line = ncell == 0 and (A.nameOf(t) .. " · 끌어서 깔 자리를 칠해요 (한 칸 " .. cost .. " G)")
+            or (A.nameOf(t) .. " " .. ncell .. "칸 · " .. (ncell * cost) .. " G · 초록 버튼으로 깔기 · 빨간 버튼은 취소" .. (p.poor and " · 돈이 모자라요" or ""))
     elseif p.id or p.table then line = A.nameOf(t) .. " · 끌어서 자리를 고르고 초록 버튼"
     elseif p.free then line = A.nameOf(t) .. " · 끌어서 자리를 고르고 초록 버튼"
     else line = A.nameOf(t) .. " · 끌어서 자리를 고르고 초록 버튼 · " .. (C.bld[t] and ("건설 게임을 통과하면 " .. cost .. " G") or (cost .. " G")) end
-    local bad = p.ok == false and p.why
+    local bad = p.ok == false and p.why and not paint
     if bad then line = p.why end
     G.pill(W / 2 - 330, 72, 660, 40, bad and "#7a2a1eee" or "#22382cee"); G.text(line, W / 2, 93, 20, "#fff3d6", "center", 660)
 end
@@ -4366,17 +4403,24 @@ end
 -- ---- Light strengths (Scene marker FM_Demo_light, 2026-11-24): the camp at the opening view under several strengths of the
 -- sun and the sky's light (R3.sunK, R3.skyK), logging "[FM_DEMO] LIGHT <sun>_<sky>" for a capture of each. ----
 B.LIGHTS = { { 1.3, 1.3 } }
+-- frames a second as Lua sees them (frames counted between two readings of the real clock); logged as "FPS <where> <n>"
+function B.fpsAt(where) B.fpsW = where; B.fpsT = nil end
 function B.scriptLight()
     local function wait(n) return function() return now - B.at > n end end
     local steps = { { function() A.cheat("tut") end, function() return not A.guideOn() end, "the guide is skipped" },
-        { function() if R3 then R3.Face(0); R3.Look(.5, .5, 1) end end, wait(3), "the opening view" } }
+        { function() if R3 then R3.Face(0); R3.Look(.5, .5, 1) end end, wait(3), "the opening view" },
+        { function() B.fpsAt("empty_day") end, wait(13), "frames: the empty camp by day" },
+        { function() A.cheat("all") end, wait(4), "the finished camp (cheat all)" },
+        { function() if R3 then R3.Look(.3, 1.1, .6); R3.Clamp() end; B.fpsAt("full_wide_day"); B.log("LIGHT 2_1") end, wait(13), "frames: the finished camp, wide, by day" },
+        { function() if R3 then R3.Look(.5, .6, 1) end; B.fpsAt("full_day"); B.log("LIGHT 2_2") end, wait(13), "frames: the finished camp by day" } }
     for _, l in ipairs(B.LIGHTS) do
         steps[#steps + 1] = { function() if R3 then R3.sunK, R3.skyK = l[1], l[2]; R3.Relight() end; B.log("LIGHT " .. l[1] .. "_" .. l[2]) end, wait(20), "light " .. l[1] .. " / " .. l[2] }
     end
     -- and the night (logged "LIGHT 0_0")
     steps[#steps + 1] = { function() A.toggleOpen() end, function() return S.open end, "the night opens" }
     steps[#steps + 1] = { nil, wait(8), "dusk passes" }
-    steps[#steps + 1] = { function() B.log("LIGHT 0_0") end, wait(20), "the night" }
+    steps[#steps + 1] = { function() B.fpsAt("full_night"); B.log("LIGHT 0_0") end, wait(13), "frames: the finished camp by night" }
+    steps[#steps + 1] = { function() if R3 then R3.Look(.3, 1.1, .6); R3.Clamp() end; B.fpsAt("full_wide_night"); B.log("LIGHT 2_3") end, wait(13), "frames: the finished camp, wide, by night" }
     return steps
 end
 -- ---- Decorations (Scene marker FM_Demo_deco, 2026-11-24): with cheats for money and rating, every decoration is put
@@ -4442,7 +4486,20 @@ function B.scriptDeco()
             local sx, sy = A.px(gx, B.gy); A.putPointer("move", sx, sy)
             return false
         end, t .. " dragged along a row" }
-        steps[#steps + 1] = { function() V.place = nil end, wait(1.5), t .. " let go" }
+        steps[#steps + 1] = { function() dlog("PREVIEW " .. t) end, wait(3), t .. " the painted cells shown, not laid" }
+        -- the drag only shows the cells; the first kind is also dropped with the red X (nothing may be laid), then painted
+        -- again and laid with the green button
+        steps[#steps + 1] = { function()
+            local p = V.place; local n = p and p.cells and #p.cells or 0
+            dlog("PAINT " .. t .. " cells " .. n .. " laid while dragging " .. (count(t) - B.c0))
+            if t == "path" and p then
+                local cells = p.cells; A.putPointer("down", W - 92 - 113, H - 66)
+                dlog("CANCEL " .. t .. " " .. ((V.place == nil and count(t) == B.c0) and "ok" or "BAD") .. " · " .. tostring(V.toast and V.toast.t))
+                A.putStart(t, { x = at[1], y = at[2] }); V.place.cells = cells
+            end
+            B.dt0 = now; if V.place then A.putDone() end
+        end, function() return count(t) > B.c0 or now - B.dt0 > 6 end, t .. " laid with the green button" }
+        steps[#steps + 1] = { function() dlog("LAID " .. t .. " " .. (count(t) - B.c0)); V.place = nil end, wait(1.5), t .. " let go" }
         shot(t)
     end
     -- the peddler-only ones: today's goods are drawn by chance, so days are skipped (cheat) until it brings this one
@@ -4677,6 +4734,11 @@ function B.endTick()
     if S.open then B.endNight() else B.endDay() end
 end
 function B.tick(dt)
+    if V.demoLight and B.fpsW then
+        local rt = sg.Time.realtimeSinceStartup
+        if not B.fpsT then B.fpsT, B.fpsN = rt, 0 else B.fpsN = B.fpsN + 1 end
+        if rt - B.fpsT >= 4 and B.fpsN > 0 then B.log(string.format("FPS %s %.1f", B.fpsW, B.fpsN / (rt - B.fpsT))); B.fpsT, B.fpsN = rt, 0 end
+    end
     local p = V.panel
     if p then
         if p.phase == "play" then

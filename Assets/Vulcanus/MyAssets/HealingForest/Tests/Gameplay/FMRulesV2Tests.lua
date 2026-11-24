@@ -321,8 +321,9 @@ function this.Create()
             eq(S.coins, 4998 - 2 - 4 - 3 - 2 - 2); eq(#S.placed, 6); eq(r.Mood(S), 1)
             S.coins = 1; eq(r.Command(S, { action = "Place", type = "path", x = .4, y = .9 }), false); eq(#S.placed, 6)
             eq(r.Command(S, { action = "Place", type = "path", x = .9, y = .9 }), false)
-            -- a tile is a placed thing like any other: a building cannot stand on it
-            S.coins = 10; assert(r.Command(S, { action = "Place", type = "path", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), "다른 것과 겹쳐요"); eq(r.WhyNot(S, "herbbed", -.5 + .12, 1.0), nil)
+            -- a tile lies under everything: a building may stand on it (2026-11-24 user); a decoration that stands up does not
+            S.coins = 30; assert(r.Command(S, { action = "Place", type = "path", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), nil)
+            assert(r.Command(S, { action = "Place", type = "lantern", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), "다른 것과 겹쳐요"); eq(r.WhyNot(S, "herbbed", -.5 + .12, 1.0), nil)
         end)
         test("7 tables: 0, 30, 60, 100, 150, 200 G, as many as the star allows (one more with the deck), in the hall", function()
             local r, S, V = camp()
