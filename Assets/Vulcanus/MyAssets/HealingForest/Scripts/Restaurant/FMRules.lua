@@ -134,7 +134,7 @@ function this.Create(random)
             dock = { name = "선착장", zone = "beach", rep = 70, wood = 4, stone = 3, cost = 100, max = 1, effect = "행상이 매일 와요" },
             lighthouse = { name = "등대", zone = "beach", rep = 110, wood = 3, stone = 6, cost = 150, max = 1, effect = "늦은 서빙의 평점 감점이 없어요" },
             smithy = { name = "대장간", zone = "forest", rep = 25, wood = 2, stone = 4, cost = 60, max = 1, effect = "새로 사는 도구 내구도 3 → 5회" },
-            well = { name = "우물", zone = "forest", rep = 35, wood = 1, stone = 4, cost = 40, max = 1, effect = "허브·당근·버섯이 더 빨리 다시 자라요" },
+            well = { name = "우물", zone = "forest", rep = 35, wood = 1, stone = 4, cost = 40, max = 1, effect = "허브·당근·버섯 지점마다 하루 채집 +1번" },
             dryrack = { name = "건조대", zone = "forest", rep = 50, wood = 3, stone = 1, cost = 50, max = 1, effect = "마감 때 남은 접시를 하나당 5 G에 넘겨요" } },
         -- decorations: bought and put down at once (no building game). mood counts toward the tip (three of a kind at
         -- most); ground = a tile painted by dragging; ped = sold by the peddler only
@@ -164,14 +164,17 @@ function this.Create(random)
             sawN = { base = 4, per = 2, max = 12, fix = 6 }, chiselN = { base = 2, per = 1, max = 6, fix = 3 } },
         fix = { wood = 3, stone = 2 },
         -- the first-run guide of a single camp (a shared village has none): day first, then one night
-        tutSteps = 8,
-        tutAllow = { { "gather:clam" }, { "gather:wood", "gather:stone" }, { "workshop" }, { "open" }, { "cook" }, { "serve" }, { "clean" }, { "close" } },
+        -- 2026-11-27 (user): the guide also puts down a second table (free while the guide runs), so its night has two
+        -- guests (guideGuests); the clams it gathers (guideMin) are enough for both soups
+        tutSteps = 9, guideGuests = 2,
+        tutAllow = { { "gather:clam" }, { "gather:wood", "gather:stone" }, { "workshop" }, { "table" }, { "open" }, { "cook" }, { "serve", "cook" },
+            { "clean", "cook", "serve" }, { "close", "cook", "serve", "clean" } },
         tutText = { "낮에는 재료를 모아요 · 조개 아이콘을 눌러요", "나무와 돌 아이콘을 눌러 나무 3개, 돌 2개를 모아요", "목공소를 눌러 고쳐요 · 고치기 게임을 통과해야 해요",
-            "영업 시작을 눌러 밤으로 넘어가요", "밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요", "기다리는 손님의 말풍선을 눌러 갖다줘요",
+            "건설 버튼을 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요", "영업 시작을 눌러 밤으로 넘어가요", "밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요", "기다리는 손님의 말풍선을 눌러 갖다줘요",
             "손님이 떠난 자리를 눌러 치우면 돈을 받아요", "영업 마감을 눌러 오늘 영업을 끝내요" },
-        tutEnd = "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 내일 건설 버튼으로 테이블을 놓아 보세요",
-        -- the guide's one dish pays guidePay (the second table); a guide gathering gives at least guideMin (otherwise 1)
-        guidePay = 30, guideMin = { wood = 3, stone = 2, clam = 2 },
+        tutEnd = "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 채집 건물을 지으면 더 많이 모을 수 있어요",
+        -- a dish served in the guide pays guidePay; a guide gathering gives at least guideMin (otherwise 1)
+        guidePay = 30, guideMin = { wood = 3, stone = 2, clam = 4 },
         -- dishes take more of what a day brings in plenty; a star asks for its dish served once with a mark of q or more
         recipes = {
             fish = { name = "허브 생선구이", needs = { fish = 1, herb = 2 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coTossFish", "coGrillFish" } },
@@ -182,8 +185,12 @@ function this.Create(random)
         stars = { { star = 2, rep = 15, dish = "fish", q = 80, shift = 60 }, { star = 3, rep = 40, dish = "carrot", q = 80, shift = 80 },
             { star = 4, rep = 70, dish = "skewer", q = 80, shift = 100 }, { star = 5, rep = 100, dish = "rice", q = 80, shift = 120 } },
         -- the five spots that are always there (carrots and mushrooms come from buildings only); bmax: stock of a building's spot
-        nodeOrder = { "fish", "clam", "herb", "wood", "stone" }, nodeMax = { fish = 3, clam = 2, herb = 3, wood = 3, stone = 2 },
-        bmax = { carrot = 2, herb = 3, clam = 2, fish = 3, mush = 2, wood = 3, stone = 2 },
+        -- 2026-11-27 (user: one place gave too many tries, so nobody built more; the day was mostly gathering): two tries a
+        -- day at every spot and no extra tries (dayExtra 0), so more of an ingredient means another gathering building.
+        -- Was nodeMax fish 3 / herb 3 / wood 3, bmax herb, fish, wood 3, dayExtra 2 (FMSim: day 435 s of which gathering 386 s,
+        -- night 68 s; now 304 s / 235 s against a 95 s night, ★5 on day 6-11 instead of 10-12)
+        nodeOrder = { "fish", "clam", "herb", "wood", "stone" }, nodeMax = { fish = 2, clam = 2, herb = 2, wood = 2, stone = 2 },
+        bmax = { carrot = 2, herb = 2, clam = 2, fish = 2, mush = 2, wood = 2, stone = 2 },
         spots = { { id = "fish", x = .86, y = .42, icon = "fish", label = "작살", game = "spear", node = "fish" },
             { id = "clam", x = .875, y = .64, icon = "clam", label = "조개", game = "clam", node = "clam" },
             { id = "herb", x = .3, y = .34, icon = "herb", label = "허브", game = "herb", node = "herb" },
@@ -193,11 +200,11 @@ function this.Create(random)
             { id = "workshop", x = .198, y = .2, icon = "hammer", label = "목공소", sheet = "workshop" } },
         -- a spot gets one use back every regen seconds by day (regenWell for wellNodes with the well); a day's tries of one
         -- ingredient: the stock of all its spots plus dayExtra
-        regen = 40, regenWell = 28, wellNodes = { herb = true, carrot = true, mush = true }, dayExtra = 2,
+        regen = 40, regenWell = 28, wellNodes = { herb = true, carrot = true, mush = true }, wellPlus = 1, dayExtra = 0,
         toolUses = 3, toolUsesUp = 5,
         -- the night: shift seconds (+ bigfire, + the festival lantern), patience (+ bench each, + tea), seconds between
         -- guests (one tent, two tents, - flyer); guests walk in from (guestX + .015 per table, guestY)
-        shift = 60, shiftBigfire = 15, shiftBoost = 10, wait = 45, waitBench = 8, waitBoost = 10, gap = 6.5, gapTent = 4, gapTent2 = 3.3, gapBoost = 1,
+        shift = 75, shiftBigfire = 15, shiftBoost = 10, wait = 45, waitBench = 8, waitBoost = 10, gap = 6.5, gapTent = 4, gapTent2 = 3.3, gapBoost = 1, gapWait = .8,
         guestIn = .25, guestX = .47, guestY = 1.8, closeAfter = 1, signWeight = 3.5, dryPay = 5, tipBoost = .05,
         -- the peddler: rice always, then show of the goods below that the best rating has opened, picked by the day.
         -- name of food / veg is put before the ingredient of the day (S.ped.food / S.ped.veg), name of sturdy before the
@@ -264,13 +271,28 @@ function this.Create(random)
     function api.WaitNow(S) return V.wait + V.waitBench * count(S, "bench") + (bo(S, "wait") and V.waitBoost or 0) end
     function api.GapNow(S) local n = count(S, "tent"); return (n >= 2 and V.gapTent2 or (n == 1 and V.gapTent or V.gap)) - (bo(S, "gap") and V.gapBoost or 0) end
     function api.RegenTime(S, node) return (V.wellNodes[node] and has(S, "well")) and V.regenWell or V.regen end
-    -- What can be gathered of one ingredient in a day: the stock of every spot of it, plus two. Counted by the ingredient,
-    -- not by the spot, so taking a building down and putting it up again gives nothing more.
-    function api.DayCap(S, node) return (V.nodeMax[node] or 0) + spotsOf(S, node) * (V.bmax[node] or 0) + V.dayExtra end
+    -- how much one spot of node holds (bld: a gathering building's spot, otherwise the base spot; 0 when there is none).
+    -- The well adds wellPlus to every herb, carrot and mushroom spot (2026-11-27: with spots full every morning, faster
+    -- regrowth no longer did anything, so the well gives more tries a day instead)
+    function api.SpotMax(S, node, bld)
+        local n = bld and (V.bmax[node] or 0) or (V.nodeMax[node] or 0)
+        if n > 0 and V.wellNodes[node] and has(S, "well") then n = n + V.wellPlus end
+        return n
+    end
+    -- What can be gathered of one ingredient in a day: the stock of every spot of it (plus dayExtra). Counted by the
+    -- ingredient, not by the spot, so taking a building down and putting it up again gives nothing more.
+    function api.DayCap(S, node) return api.SpotMax(S, node) + spotsOf(S, node) * api.SpotMax(S, node, true) + V.dayExtra end
+    -- seconds until the next guest may come: the camp's pace (GapNow), slower for every guest already waiting for food
+    -- (2026-11-27: past four tables one cook could not keep up and guests walked off; gapWait per waiting guest)
+    function api.GapAt(S)
+        local w = 0
+        for _, g in ipairs(S.guests) do if (g.state == "walk" or g.state == "sit") and not g.coming then w = w + 1 end end
+        return api.GapNow(S) * (1 + V.gapWait * w)
+    end
     function api.Unlocked(S, t) if t == "table" then return true end; local d = V.bld[t] or V.dec[t]; return d ~= nil and d.rep <= (S.repBest or 0) end
     -- what the next one costs in coins: a building 1.5 times more for every one of its kind already standing
     function api.CostOf(S, t)
-        if t == "table" then return V.tableCost[#S.tables + 1] end
+        if t == "table" then return (api.TutOn(S) and #S.tables < 2) and 0 or V.tableCost[#S.tables + 1] end   -- the guide's table is free
         if V.dec[t] then return V.dec[t].cost end
         local b = V.bld[t]; if not b then return nil end
         return math.floor(b.cost * 1.5 ^ count(S, t) + .5)
@@ -459,7 +481,7 @@ function this.Create(random)
     local tutV2 = {
         function(S) return S.did.clam end,
         function(S) return S.builds.workshop or (S.inv.wood >= V.fix.wood and S.inv.stone >= V.fix.stone) end,
-        function(S) return S.builds.workshop end, function(S) return S.did.open end, function(S) return S.did.cook end,
+        function(S) return S.builds.workshop end, function(S) return #S.tables > 1 end, function(S) return S.did.open end, function(S) return S.did.cook end,
         function(S) return S.did.serve end, function(S) return S.did.clean end, function(S) return S.did.close end }
     local function tutOf(S) return v2(S) and tutV2 or tutSteps end
     function api.TutSteps(S) return #tutOf(S) end
@@ -697,7 +719,7 @@ function this.Create(random)
             -- V2: nothing grows back at night; a building's spot keeps its own stock and regrowth
             if not S.open then
                 for _, k in ipairs(V.nodeOrder) do
-                    if S.nodes[k] >= V.nodeMax[k] then S.regen[k] = 0
+                    if S.nodes[k] >= api.SpotMax(S, k) then S.regen[k] = 0
                     else
                         S.regen[k] = (S.regen[k] or 0) + dt
                         if S.regen[k] >= api.RegenTime(S, k) then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
@@ -706,7 +728,7 @@ function this.Create(random)
                 for _, p in ipairs(S.placed) do
                     local b = V.bld[p.type]
                     if b and b.node then
-                        if p.stock >= V.bmax[b.node] then p.regen = 0
+                        if p.stock >= api.SpotMax(S, b.node, true) then p.regen = 0
                         else
                             p.regen = (p.regen or 0) + dt
                             if p.regen >= api.RegenTime(S, b.node) then p.regen = 0; p.stock = p.stock + 1; changed = true end
@@ -724,10 +746,10 @@ function this.Create(random)
             end
         end
         local guide = api.TutOn(S)
-        local gap = two and api.GapNow(S) or (S.builds.tent and C.spawnGapTent or C.spawnGap)
-        -- in the guide no guest comes after its one dish is served
+        local gap = two and api.GapAt(S) or (S.builds.tent and C.spawnGapTent or C.spawnGap)
+        -- in the guide no guest comes after its one dish is served (V2: its night has guideGuests guests)
         if S.open and not S.closing and S.now - S.lastSpawn > gap and api.FreeTables(S) > 0
-            and not (guide and S.did.serve) then
+            and not (guide and (two and S.guestsToday >= V.guideGuests or (not two and S.did.serve))) then
             S.lastSpawn = S.now
             if spawnGuest(S) then changed = true end
         end
@@ -997,7 +1019,7 @@ function this.Create(random)
             if n >= api.TableCap(S) then return false, S.star < 5 and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or "더 놓을 수 없어요" end
             local why = api.WhyNot(S, t, x, y)
             if why then return false, "여기에는 놓을 수 없어요 · " .. why end
-            local cost = api.Free(S) and 0 or V.tableCost[n + 1]
+            local cost = api.Free(S) and 0 or api.CostOf(S, "table")
             if S.coins < cost then return false, "돈이 모자라요" end
             S.coins = S.coins - cost; S.tables[n + 1] = { x = x, y = y }
             return true, "테이블을 놓았어요 · -" .. cost .. " G", { table = n + 1 }
@@ -1031,7 +1053,9 @@ function this.Create(random)
         if S.open then return NIGHT end
         if not S.builds.workshop then return "먼저 목공소를 고쳐요" end
         if not api.Unlocked(S, t) then return "평점 " .. b.rep .. "에 열려요" end
-        if count(S, t) >= b.max or (not api.Free(S) and (S.inv.wood < b.wood or S.inv.stone < b.stone or S.coins < api.CostOf(S, t))) then return "지을 수 없게 됐어요" end
+        -- the reason is said (2026-11-27: one "지을 수 없게 됐어요" for both hid a second start of a building just finished)
+        if count(S, t) >= b.max then return b.name .. "은(는) 더 지을 수 없어요 · 최대 " .. b.max .. "개" end
+        if not api.Free(S) and (S.inv.wood < b.wood or S.inv.stone < b.stone or S.coins < api.CostOf(S, t)) then return "자재나 돈이 모자라요" end
         local why = api.WhyNot(S, t, x, y)
         if why then return "여기에는 놓을 수 없어요 · " .. why end
         return nil
@@ -1078,12 +1102,13 @@ function this.Create(random)
             return true, "목공소 수리 완료! 이제 건설 버튼으로 캠핑장을 지어요"
         end
         local b = V.bld[o.type]
-        if cannotBuild(S, o.type, o.x, o.y) then S.rev = S.rev + 1; return false, "지을 수 없게 됐어요" end
+        local why = cannotBuild(S, o.type, o.x, o.y)
+        if why then S.rev = S.rev + 1; return false, why end
         if not api.Free(S) then S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - api.CostOf(S, o.type) end
         S.seq = S.seq + 1
         local p = { id = S.seq, type = o.type, x = o.x, y = o.y }
         -- a gathering building put up again on the day one of its kind was taken down starts empty
-        if b.node then p.stock = S.gone[o.type] == S.day and 0 or V.bmax[b.node]; p.regen = 0 end
+        if b.node then p.stock = S.gone[o.type] == S.day and 0 or api.SpotMax(S, b.node, true); p.regen = 0 end
         S.placed[#S.placed + 1] = p
         return true, b.name .. " 완성! " .. (b.node and (C.itemName[b.node] .. " 채집 지점이 생겼어요") or b.effect), { placed = p.id }
     end
@@ -1190,10 +1215,10 @@ function this.Create(random)
             -- the emptiest garden, herb bed or mushroom log is filled up
             local best
             for _, p in ipairs(S.placed) do
-                if (p.type == "garden" or p.type == "herbbed" or p.type == "mushlog") and p.stock < V.bmax[V.bld[p.type].node] and (not best or p.stock < best.stock) then best = p end
+                if (p.type == "garden" or p.type == "herbbed" or p.type == "mushlog") and p.stock < api.SpotMax(S, V.bld[p.type].node, true) and (not best or p.stock < best.stock) then best = p end
             end
             if not best then return false, none end
-            best.stock = V.bmax[V.bld[best.type].node]
+            best.stock = api.SpotMax(S, V.bld[best.type].node, true)
         elseif id == "basket" then S.basket = S.day
         elseif id == "spice" then S.boost.tip = S.day
         elseif id == "tea" then S.boost.wait = S.day
@@ -1311,7 +1336,13 @@ function this.Create(random)
         if not S.settle then return false end
         -- the night keeps every spot's stock and regrowth; only the day's count of uses and the peddler's stock are new
         S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
-        if v2(S) then pedSync(S); return true, S.day .. "일차 낮이에요 · 채집하고 지어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "") end
+        if v2(S) then
+            -- every spot starts the day full (2026-11-27): a day's tries equal a spot's stock now, so a spot left short the
+            -- evening before would otherwise make the morning a wait for regrowth
+            for _, k in ipairs(V.nodeOrder) do S.nodes[k] = api.SpotMax(S, k); S.regen[k] = 0 end
+            for _, p in ipairs(S.placed) do local b = V.bld[p.type]; if b and b.node then p.stock = api.SpotMax(S, b.node, true); p.regen = 0 end end
+            pedSync(S); return true, S.day .. "일차 낮이에요 · 채집하고 지어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
+        end
         return true, S.day .. "일차 아침이에요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
     end
 
@@ -1567,6 +1598,7 @@ function this.Create(random)
         local a = c.action
         if a == "Gather" or a == "GatherStart" then return "gather", c.node end
         if a == "BuyTool" then return "tool", c.tool end
+        if a == "Place" and c.type == "table" then return "table" end   -- the V2 guide's table step lets only a table through
         return needOf[a]
     end
     -- What the client needs to draw a V2 camp and cannot work out from the state alone (2026-11-22): the server puts it
@@ -1576,6 +1608,8 @@ function this.Create(random)
         local u = { tableCap = api.TableCap(S), peddler = api.Peddler(S), canClaim = api.CanClaim(S), canCook = api.CanCook(S), sawMax = api.SawMax(S),
             shift = api.ShiftNow(S), mood = api.Mood(S), uses = {}, regen = {}, toolMax = {}, make = {}, cost = {}, open = {}, count = {}, ped = {} }
         for _, k in ipairs(C.nodeOrder) do u.uses[k] = api.UsesLeft(S, k); u.regen[k] = api.RegenTime(S, k) end
+        -- what one spot holds: base spot, a gathering building's (the well adds to herb, carrot, mushroom)
+        u.max = {}; for k in pairs(V.bmax) do u.max[k] = { api.SpotMax(S, k), api.SpotMax(S, k, true) } end
         for _, t in ipairs(C.toolOrder) do u.toolMax[t] = api.ToolMax(S, t) end
         for _, id in ipairs(C.recipeOrder) do u.make[id] = api.CanMake(S, id) end
         for _, t in ipairs(V.bldOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t); u.count[t] = count(S, t) end

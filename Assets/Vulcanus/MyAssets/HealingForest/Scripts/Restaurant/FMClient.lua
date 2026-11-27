@@ -319,6 +319,8 @@ function A.hitSound(p, v, k) local s = SND[p.steps[p.i]]; if not s then return f
 
 -- ---- state helpers (same formulas as FMRules; the server decides, these only choose what to show) ----
 function A.coop() return V.mode ~= "solo" end
+-- what one spot of node holds (the server sends it in S.ui.max: the well adds to some; bld = a gathering building's spot)
+function A.spotMax(node, bld) local m = S.ui and S.ui.max and S.ui.max[node]; if m then return m[bld and 2 or 1] end; return bld and ((C.bmax and C.bmax[node]) or 0) or (C.nodeMax[node] or 0) end
 function A.toolMax(t) if S.ui then return S.ui.toolMax[t] or C.toolUses end; return S.tier[t] and C.toolUsesUp or C.toolUses end
 function A.peddler() if S.ui then return S.ui.peddler == true end; return (S.cheat ~= nil and S.cheat.peddler == true) or S.day % 2 == 0 end
 function A.tableCount() return #S.tables end
@@ -2407,7 +2409,8 @@ function P.draw()
     p.pops = keep; G.alpha = 1
     if p.t - p.red < .3 then G.alpha = .28 * (1 - (p.t - p.red) / .3); G.rect(0, 0, W, H, "#ff3c28"); G.alpha = 1 end
     G.rr(W / 2 - 330, 18, 660, 84, "#fff3d6")
-    G.text((#p.steps > 1 and (p.i .. " / " .. #p.steps .. "  ") or "") .. d.title .. "  ·  " .. K.prog(p, p.k, d), W / 2, 46, 28, "#3a2718", "center")
+    -- no "1 / 2" step count before the title (user 2026-11-27); the result card still names the next step
+    G.text(d.title .. "  ·  " .. K.prog(p, p.k, d), W / 2, 46, 28, "#3a2718", "center")
     G.text(d.hint, W / 2, 80, 19, "#8a6540", "center")
     local function mine(who) local t = {}; for _, a in ipairs(p.marks) do if (who and a.who == who) or (not who and (V.mode ~= "bot" or a.who ~= "pal")) then t[#t + 1] = a.q end end; return t end
     if p.reward and p.phase == "play" then
@@ -2415,7 +2418,7 @@ function P.draw()
         for _, v in ipairs(p.scores) do sc[#sc + 1] = v end
         if #cur > 0 then sc[#sc + 1] = avg(cur) end
         local Rw = p.reward(#sc > 0 and avg(sc) or 60, p.hits)
-        G.pill(W - 290, 112, 270, 44, "#22382ce6"); G.icon(Rw.icon, W - 264, 134, 36); G.text("지금 " .. Rw.text, W - 240, 135, 20, "#fff3d6", "left", 220)
+        G.pill(W - 290, 112, 270, 44, "#22382ce6"); G.icon(Rw.icon, W - 264, 134, 36); G.text((Rw.now or "지금") .. " " .. Rw.text, W - 240, 135, 20, "#fff3d6", "left", 220)
     end
     if p.pass and p.phase == "play" then
         local left = max(0, ceil(p.pass.time - p.t))
@@ -2754,7 +2757,7 @@ function A.buildSheet(tab)
                 local open = u.open[t] == true; local cost = u.cost[t] or d.cost or 0; local n = 0
                 for _, q in ipairs(S.placed or {}) do if q.type == t then n = n + 1 end end
                 items[#items + 1] = { row = d.name, small = open and (cost .. " G · 분위기 +" .. (d.mood or 0) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or ("평점 " .. d.rep .. "에 열려요"),
-                    btns = { { "놓기", function() A.closeSheet(); A.putStart(t) end, open and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
+                    btns = { { "놓기", function() A.closeSheet(); A.putStart(t) end, open and A.pass("build") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
             end
         end
         items[#items + 1] = { p = "꾸미기는 건설 게임 없이 바로 놓아요. 같은 소품은 3개까지만 분위기로 세요." }
@@ -2763,13 +2766,13 @@ function A.buildSheet(tab)
             local n, cap = #S.tables, A.tableCap(); local cost = u.cost.table or 0
             items[#items + 1] = { row = "테이블 " .. n .. " / " .. cap,
                 small = n >= cap and (S.star < 5 and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or "더 놓을 수 없어요") or (cost .. " G · 손님 자리 +1 · 홀 · 건설 게임 없음"),
-                btns = { { "놓기", function() A.closeSheet(); A.putStart("table") end, n < cap and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
+                btns = { { "놓기", function() A.closeSheet(); A.putStart("table") end, n < cap and A.pass("table") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
         end
         for _, t in ipairs(C.bldOrder) do
             local d = C.bld[t]
             if (d.node ~= nil) == (tab == 1) then
                 local open = u.open[t] == true; local n = u.count[t] or 0; local mx = d.max or 1; local cost = u.cost[t] or 0
-                local ok = open and n < mx and ((S.cheat and S.cheat.bfree) or (S.inv.wood >= d.wood and S.inv.stone >= d.stone and S.coins >= cost))
+                local ok = open and n < mx and A.pass("build") and ((S.cheat and S.cheat.bfree) or (S.inv.wood >= d.wood and S.inv.stone >= d.stone and S.coins >= cost))
                 local zone = (C.zones and C.zones.names and C.zones.names[d.zone]) or ""
                 items[#items + 1] = { row = d.name .. (mx > 1 and (" " .. n .. " / " .. mx) or (n > 0 and " · 지었어요" or "")),
                     small = open and ("나무 " .. d.wood .. " · 돌 " .. d.stone .. " · " .. cost .. " G · " .. (d.node and (C.itemName[d.node] .. " 채집 지점 +1") or (d.effect or "")) .. " · " .. zone) or ("평점 " .. d.rep .. "에 열려요"),
@@ -2920,14 +2923,19 @@ function A.buildGame(action, fields, after)
         if not res.ok then A.sayResult(res); return end
         A.closeSheet(); V.place = nil
         -- cheat "건설 게임 건너뛰기": every step counts as passed at once
+        -- V.lock stays on until ConstructDone answers (2026-11-27): in between the camp still showed the building as not
+        -- built, so it could be started again and was refused (the end bot did it every time)
         if S.cheat and S.cheat.bskip then
             local sc = {}; for i = 1, #(res.steps or { 1, 2 }) do sc[i] = 100 end
-            A.send("ConstructDone", { scores = sc }, function(r) A.sayResult(r); if r.ok then A.tone(784, .15, "triangle") end; if after then after(r) end end)
+            V.lock = true
+            A.send("ConstructDone", { scores = sc }, function(r) V.lock = false; A.sayResult(r); if r.ok then A.tone(784, .15, "triangle") end; if after then after(r) end end)
             return
         end
         V.nextOver = res.over; V.nextPass = { min = C.pass or 60, time = C.passTime or 30 }
         P.start(res.steps or { "saw", "chisel" }, function(_, _, scores)
+            V.lock = true
             A.send("ConstructDone", { scores = scores }, function(r)
+                V.lock = false
                 if r.failed then A.failSheet(action, o, after) else A.sayResult(r) end
                 if r.ok then A.tone(784, .15, "triangle") end
                 if after then after(r) end
@@ -2962,7 +2970,7 @@ function A.pressV2(x, y)
     local info
     if kind == "table" then info = "손님 한 명이 앉는 자리예요."
     elseif dd then info = "꾸미기 · 분위기 +" .. (dd.mood or 0)
-    elseif b and b.node then info = C.itemName[b.node] .. " 채집 지점 · 남은 재고 " .. (best.stock or 0) .. " / " .. tostring((C.bmax and C.bmax[b.node]) or "?")
+    elseif b and b.node then info = C.itemName[b.node] .. " 채집 지점 · 남은 재고 " .. (best.stock or 0) .. " / " .. tostring(A.spotMax(b.node, true))
     else info = (b and b.effect) or "" end
     local items = { { p = info } }
     items[#items + 1] = { btn = "옮기기", fn = function() A.closeSheet(); A.putStart(t, { id = best.id, table = best.table, x = best.x, y = best.y }) end }
@@ -3279,7 +3287,8 @@ function A.settleSheet()
     items[2] = { row = "식당 금고 " .. S.coins .. " G · 평점 " .. S.rep }
     if A.canClaim() then items[#items + 1] = { row = "★" .. (S.star + 1) .. " 조건을 모두 채웠어요!", small = "왼쪽 위 별을 누르면 평점이 올라요", star = true } end
     if (st.thrown or 0) > 0 then items[#items + 1] = { row = "남은 요리 " .. st.thrown .. "접시는 버렸어요", small = "요리는 다음 날까지 둘 수 없어요" } end
-    items[#items + 1] = { p = "채집 지점은 " .. C.regen .. "초마다 한 번씩 다시 차요. 하루에 모을 수 있는 횟수는 다음 날 아침에 새로 받아요." }
+    items[#items + 1] = { p = A.v2() and "채집 지점은 다음 날 아침에 다시 가득 차요. 더 모으려면 채집 건물을 지어요."
+        or ("채집 지점은 " .. C.regen .. "초마다 한 번씩 다시 차요. 하루에 모을 수 있는 횟수는 다음 날 아침에 새로 받아요.") }
     items[#items + 1] = { btn = "다음 날", fn = function() A.send("NextDay", {}, function(r) A.closeSheet(); V.settleShown = nil; A.sayResult(r) end) end }
     A.openSheet(st.day .. "일차 정산", items); V.settleShown = true
 end
@@ -3309,7 +3318,8 @@ function A.useSpot(s)
                 A.send("GatherDone", { score = score, hits = hits, duo = duo }, A.sayResult)
                 A.home()
             end, function(score, hits)
-                return { icon = node, text = C.itemName[node] .. " +" .. A.amount(node, score, hits, guide),
+                -- now: the word before the live yield in the corner pill ("채집한 조개 +2", user 2026-11-27)
+                return { icon = node, now = "채집한", text = C.itemName[node] .. " +" .. A.amount(node, score, hits, guide),
                     note = (g.per == "hit" and "맞힌 만큼 받아요 · 최대 3개" or ("85점 이상 " .. (g.n + 1) .. "개 · 보통 " .. g.n .. "개 · 40점 미만 " .. (g.n - 1) .. "개")) .. (duo and " · 동료 몫 +1 포함" or "") }
             end, function() A.send("GatherQuit", {}); A.home() end)
         end)
@@ -3544,7 +3554,7 @@ function A.drawMap()
             G.circ(x, y, 36 * pulse, "#ffffff"); G.icon(s.icon, x, y, 60 * pulse); G.alpha = 1
             if s.node then
                 G.pill(x + 16, y + 16, 30, 24, "#5a3a22"); G.text(A.usesLeft(s.node) <= 0 and "끝" or tostring(A.stock(s)), x + 31, y + 29, 17, "#fff3d6", "center", 40)
-                if A.stock(s) < (s.spot and (C.bmax[s.node] or 0) or C.nodeMax[s.node]) then
+                if A.stock(s) < A.spotMax(s.node, s.spot ~= nil) then
                     local f = A.regenF(s)
                     G.pill(x - 30, y - 50, 60, 10, "#22382c"); G.pill(x - 28, y - 48, max(6, 56 * f), 6, "#7be06a")
                 end
@@ -3609,7 +3619,7 @@ function A.drawMap()
             -- the prototype's 나무 베기 and 건설 buttons: by day; clearing needs no workshop (the saw is sold even at the ruin)
             local day = not S.open and not A.guideOn()
             G.button(W - 556, H - 78, 170, 52, "나무 베기", A.startClear, day, nil, 0, 22)
-            G.button(W - 376, H - 78, 170, 52, "건설", function() A.buildSheet(V.tab or 1) end, day and S.builds.workshop == true, "ghost", 0, 22)
+            G.button(W - 376, H - 78, 170, 52, "건설", function() A.buildSheet((A.guideOn() and A.pass("table")) and 2 or (V.tab or 1)) end, day and S.builds.workshop == true, "ghost", 0, 22)
         end
     end
 end
@@ -3714,10 +3724,12 @@ local TUT = { "조개 아이콘을 눌러 조개를 모아요", "영업 시작�
     "도끼와 곡괭이를 사서 나무 3개, 돌 2개를 모아요", "목공소를 눌러 고쳐요", "목공소에서 테이블을 사서 놓아요 · 30 G" }
 function A.guideAt(step)
     if A.v2() then
+        -- step 4 (2026-11-27): the build button, for the guide's free second table
         if step == 1 then return .875, .64 elseif step == 2 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
-        elseif step == 3 then return .198, .2 elseif step == 4 or step == 8 then return .915, .9 elseif step == 5 then return .5, .25
-        elseif step == 6 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
-        elseif step == 7 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end end
+        elseif step == 3 then return .198, .2 elseif step == 4 then return (W - 291) / W, (H - 52) / H
+        elseif step == 5 or step == 9 then return .915, .9 elseif step == 6 then return .5, .25
+        elseif step == 7 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
+        elseif step == 8 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end end
         return nil
     end
     if step == 1 then return .875, .64 elseif step == 2 or step == 6 then return .915, .9 elseif step == 3 then return .5, .25
@@ -3759,7 +3771,7 @@ function A.drawGuide()
     if ax then
         local gx, gy = ax * W, ay * H
         local onButton, onGuest = (step == 2 or step == 6), step == 4
-        if A.v2() then onButton, onGuest = (step == 4 or step == 8), step == 6 end
+        if A.v2() then onButton, onGuest = (step == 4 or step == 5 or step == 9), step == 7 end
         if R3 and not onButton then gx, gy = A.px(ax, ay, onGuest and 2.9 or 1.8) end
         G.arrow(3, gx, gy - 66 + bob, 62, "#5a3a22"); G.arrow(3, gx, gy - 68 + bob, 50, "#ffd84a")
     end
@@ -4622,7 +4634,15 @@ function B.endDay()
             end
         end
     end
-    if E.regen ~= S.day and not A.guideOn() then E.regen = S.day; B.endLog("waiting for the spots to grow back"); E.wait = now + 45; E.last = now + 45; return end
+    -- the guide's table step (2026-11-27): the second table, free, put down where the server finds room
+    if A.guideOn() and A.pass("table") and #S.tables < 2 then
+        B.endLog("guide table"); if R3 then R3.Look(.45, .62, 1) end
+        A.putStart("table"); E.placeAt = now; E.wait = now + .5; E.last = now; return
+    end
+    -- wait for regrowth only when a spot still has tries today but nothing in it (2026-11-27: it waited 45 s every day)
+    local short = false
+    for _, s in ipairs(A.spots()) do if s.node and A.usesLeft(s.node) > 0 and A.stock(s) <= 0 then short = true end end
+    if short and E.regen ~= S.day and not A.guideOn() then E.regen = S.day; B.endLog("waiting for the spots to grow back"); E.wait = now + 45; E.last = now + 45; return end
     if not A.guideOn() then
         -- what is next on the list: the first item not yet standing (counted by kind) that is open; it is waited for
         -- (coins and materials saved) when it cannot be paid yet

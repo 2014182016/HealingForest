@@ -175,18 +175,44 @@ public static class Bake {
 
   // ---- the far forest: stand-in trees (two leaf balls on a trunk) out to where the fog closes in; and the list of the
   // near ring's trees (real models, placed by the game) ----
-  public static string Forest(string outDir, string ringLua) { var rng = new Rng(11); var near = new StringBuilder(); int nn = 0;
+  // ---- what the camera can ever see (2026-11-27, user: "諛곌꼍 ?섎Т媛 ?ㅼ뿉 ?덈Т 留롮븘 移대찓??媛곷룄?먯꽌 蹂댁씠吏 ?딅뒗 嫄??쒓굅"). The
+  // reachable views of FMView3D on the wide land: focus inside M.Clamp's box for each zoom (.6 - 1.6, m = .42 / zoom), tilt
+  // TILT 44 - 64 degrees, any turn (Q / E, the two-finger twist); distance d = MAPD sin 50 / 2 / tan(fov / 2) / zoom, vertical
+  // fov 35 (Editor log "fov=35"), screens up to 2.2 : 1 wide. A tree counts as seen when its foot, middle or top, widened by
+  // its crown, falls inside one of those frustums. Fog and what stands in front are not counted (a tree kept may still be hidden).
+  static List<double[]> cams;
+  static void Cams() { cams = new List<double[]>(); double hf = 17.5 * Math.PI / 180, half = MAPD * Math.Sin(50 * Math.PI / 180) / 2;
+    foreach (double zoom in new[] { .6, .75, .9, 1.1, 1.3, 1.6 }) { double m = .42 / zoom, d = half / Math.Tan(hf) / zoom, fy0 = Math.Min(.5, .8 * m), fy1 = Math.Max(.9, 1.75 - .8 * m);
+      for (int ix = 0; ix <= 8; ix++) for (int iy = 0; iy <= 8; iy++) { double fx = -1 + m + (.78 - (-1 + m)) * ix / 8, fy = fy0 + (fy1 - fy0) * iy / 8;
+        int ymax = 360; int.TryParse(Environment.GetEnvironmentVariable("HF3D_VIEW_YAW") ?? "180", out ymax);
+        foreach (double el in new[] { 44.0, 51, 58, 64 }) for (int yd = -ymax; yd <= ymax; yd += 5) { double e = el * Math.PI / 180, yw = yd * Math.PI / 180;
+          double fxw = WX(fx), fzw = WZ(fy), dx = Math.Sin(yw), dz = Math.Cos(yw);
+          // camera place; forward f (looking down by e), right r, up u = r x f
+          double cx = fxw - dx * d * Math.Cos(e), cy = d * Math.Sin(e), cz = fzw - dz * d * Math.Cos(e);
+          double f0 = dx * Math.Cos(e), f1 = -Math.Sin(e), f2 = dz * Math.Cos(e), r0 = dz, r2 = -dx;
+          double u0 = -r2 * f1, u1 = r2 * f0 - r0 * f2, u2 = r0 * f1;
+          cams.Add(new[] { cx, cy, cz, f0, f1, f2, r0, r2, u0, u1, u2 }); } } } }
+  public static int SeenN, HiddenN;
+  public static bool Seen(double px, double pz, double top, double rad) { if (cams == null) Cams(); double tv = Math.Tan(17.5 * Math.PI / 180), th = tv * 2.2;
+    foreach (var c in cams) for (int k = 0; k < 3; k++) { double py = top * k / 2, vx = px - c[0], vy = py - c[1], vz = pz - c[2];
+      double z = vx * c[3] + vy * c[4] + vz * c[5]; if (z < -rad) continue;
+      double sx = vx * c[6] + vz * c[7], sy = vx * c[8] + vy * c[9] + vz * c[10], zz = Math.Max(z, .01);
+      if (Math.Abs(sx) <= zz * th + rad * 1.2 && Math.Abs(sy) <= zz * tv + rad * 1.2) { SeenN++; return true; } }
+    HiddenN++; return false; }
+  public static string Forest(string outDir, string ringLua) { var rng = new Rng(11); var near = new StringBuilder(); int nn = 0; SeenN = 0; HiddenN = 0;
     for (double x = WX(-1) - 6; x < COVEX1 + 8; x += 4) for (double z = COVEZ0 - 8; z < COVEZ1 + 8; z += 4) { double px = x + rng.Next() * 2.4, pz = z + rng.Next() * 2.4;
-      if (!InLand(px, pz, .6) && InLand(px, pz, 4.6)) { double s = 4.2 + rng.Next() * 2.1, rot = rng.Next() * 6.28; rng.Next(); near.Append(Ring(px, pz, s, rot, rng)); nn++; } }
-    for (double x = WX(-.95); x < WX(.86); x += 3) { double px = x + rng.Next() * 1, pz = Z0 + .2 + rng.Next() * .8, s = 3.9 + rng.Next() * 1.8, rot = rng.Next() * 6.28; rng.Next(); near.Append(Ring(px, pz, s, rot, rng)); nn++; }
+      if (!InLand(px, pz, .6) && InLand(px, pz, 4.6)) { double s = 4.2 + rng.Next() * 2.1, rot = rng.Next() * 6.28; rng.Next(); if (Seen(px, pz, s * 1.7, s * .55)) { near.Append(Ring(px, pz, s, rot, rng)); nn++; } else rng.Next(); } }
+    for (double x = WX(-.95); x < WX(.86); x += 3) { double px = x + rng.Next() * 1, pz = Z0 + .2 + rng.Next() * .8, s = 3.9 + rng.Next() * 1.8, rot = rng.Next() * 6.28; rng.Next(); if (Seen(px, pz, s * 1.7, s * .55)) { near.Append(Ring(px, pz, s, rot, rng)); nn++; } else rng.Next(); }
+    int ringHidden = HiddenN;
     var m = new Mesh(); int trunk = m.Col(0x5a, 0x3e, 0x24), nf = 0;
     for (double x = -110; x < 70; x += 4.6) for (double z = -60; z < 80; z += 4.6) { double px = x + rng.Next() * 3.2, pz = z + rng.Next() * 3.2;
-      if (InLand(px, pz, 4.6) || !InLand(px, pz, 32)) continue; /* a belt 32 units deep: further out the camera never looks (tilt 44 degrees or more) */ double s = 1.8 + rng.Next() * .8; nf++;
+      if (InLand(px, pz, 4.6) || !InLand(px, pz, 32)) continue; /* a belt 32 units deep: further out the camera never looks (tilt 44 degrees or more) */ double s = 1.8 + rng.Next() * .8;
+      if (!Seen(px, pz, 3.7 * s, 1.15 * s)) { rng.Next(); rng.Next(); rng.Next(); rng.Next(); continue; } nf++; /* the four draws a kept tree takes, so the kept ones stay where they were */
       m.Tube(px, 0, pz, px, 1.3 * s, pz, .28 * s, .2 * s, 5, trunk);
       double h = .28 + rng.Next() * .06, l = .2 + rng.Next() * .08, r, g, b; M.Hsl(h, .5, l, out r, out g, out b); m.Ball(px, 1.9 * s, pz, 1.15 * s, 1.15 * s * .9, 1.15 * s, rng.Next() * 6, m.Col(r * 255, g * 255, b * 255));
       M.Hsl(h, .5, l + .04, out r, out g, out b); m.Ball(px + .2 * s, 2.9 * s, pz - .1, 1.15 * s * .68, 1.15 * s * .64, 1.15 * s * .68, rng.Next() * 6, m.Col(r * 255, g * 255, b * 255)); }
     m.Save(outDir, "HF3D_farforest", true); File.WriteAllText(ringLua, "-- the forest's near ring: { x, y (land), size, turn (degrees), kind (1 round, 2 pine) }\nlocal RING = {" + near.ToString() + "}\n", new UTF8Encoding(false));
-    return "far trees " + nf + " tris " + m.Tris + ", ring trees " + nn; }
+    return "far trees " + nf + " tris " + m.Tris + ", ring trees " + nn + " (left out as never seen: ring " + ringHidden + ", far " + (HiddenN - ringHidden) + ")"; }
   public static List<double[]> Rings = new List<double[]>(); public static Dictionary<string, Mesh> Lites = new Dictionary<string, Mesh>();
   static string Ring(double px, double pz, double s, double rot, Rng rng) { int kind = rng.Next() < .62 ? 1 : 2; Rings.Add(new[] { px, pz, Math.Round(s, 2), (int)(rot * 180 / Math.PI), kind }); return "{" + M.N(Math.Round((px - X0) / MAPW, 4)) + "," + M.N(Math.Round((pz - Z0) / MAPD, 4)) + "," + M.N(Math.Round(s, 2)) + "," + (int)(rot * 180 / Math.PI) + "," + kind + "},"; }
   // ---- the forest as a few ready-made pieces (2026-11-23: a tree an Entity was too heavy). The near ring's trees, never
