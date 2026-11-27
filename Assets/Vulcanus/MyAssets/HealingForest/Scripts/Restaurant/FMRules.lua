@@ -375,7 +375,34 @@ function this.Create(random)
     -- zone, off the kitchen, the workshop, the road and the peddler's place, clear of trees and the camp's props, of what
     -- is built, of tables and of the gathering spots. A decoration may stand anywhere on the land. skipId: the thing
     -- being moved (the index of the table when type is "table", otherwise the id of the placed thing).
+    -- Quick and Duo (2026-11-27, user: "quick 모드에서 건설할 때 자동으로 생기는데 배치 가능하도록, 일반 모드처럼, 나무 베기는
+    -- 없이"): a blueprint is put down where the player chooses on the one screen. Nothing is cleared there, so it keeps off
+    -- the hall, the kitchen, the workshop, the peddler, the road, the spots, the camp's props, the tables and the other
+    -- buildings. The old fixed plots all pass (FMRulesTests).
+    function api.PlotOf(S, id) return (S.bpos and S.bpos[id]) or C.plots[id] end
+    local function quickWhyNot(S, t, x, y)
+        if not C.blueprints[t] then return "지을 수 없어요" end
+        if x < .07 or x > .93 or y < .24 or y > .95 then return "캠핑장 밖이에요" end
+        if x > .25 and x < .79 and y > .47 and y < .8 then return "손님 자리예요" end
+        if math.abs(x - .5) < .17 and math.abs(y - .34) < .14 then return "조리대 자리예요" end
+        if (math.abs(x - .5) < .12 and y < .27) or (math.abs(x - .5) < .06 and y > .88) then return "손님이 오는 길이에요" end
+        local wk = C.plots.workshop
+        if math.abs(x - wk.x) < .13 and math.abs(y - wk.y - .02) < .14 then return "목공소 자리예요" end
+        if math.abs(x - C.peddler.x) < .1 and math.abs(y - C.peddler.y) < .1 then return "행상 자리예요" end
+        for _, s in ipairs(C.spots) do
+            if not s.need and math.abs(s.x - x) < .07 and math.abs(s.y - y) < .1 then return "채집 지점 자리예요" end
+        end
+        for _, o in ipairs(api.Props(S)) do
+            if o.k ~= "tent" and math.abs(o.x - x) < .06 and math.abs(o.y - y) < .065 then return "바위나 나무가 있어요" end
+        end
+        for id in pairs(C.blueprints) do
+            if id ~= t and S.builds[id] then local p = api.PlotOf(S, id); if math.abs(p.x - x) < .12 and math.abs(p.y - y) < .13 then return "다른 시설과 너무 가까워요" end end
+        end
+        for _, tb in ipairs(S.tables) do if math.abs(tb.x - x) < .1 and math.abs(tb.y - y) < .1 then return "테이블과 너무 가까워요" end end
+        return nil
+    end
     function api.WhyNot(S, t, x, y, skipId)
+        if not v2(S) then return quickWhyNot(S, t, x, y) end
         local B = V.bounds
         if x < B.x0 or y < B.y0 or y > B.y1 or x > B.x1 then return "땅 밖이에요" end
         if V.dec[t] then return nil end
@@ -627,7 +654,7 @@ function this.Create(random)
             -- their own, and the forest is drawn from seed (a shared village: always the prototype's seed)
             S.tools = { spear = V.toolUses, axe = V.toolUses, pick = V.toolUses }; S.had = { spear = true, axe = true, pick = true }
             S.nodes = {}; for k, n in pairs(V.nodeMax) do S.nodes[k] = n end
-            S.placed = {}; S.seq = 0; S.repBest = 0; S.saw = 0; S.cut = {}; S.hit = {}; S.gone = {}; S.boost = {}; S.basket = 0
+            S.placed = {}; S.seq = 0; S.repBest = 0; S.saw = 0; S.cut = {}; S.hit = {}; S.gone = {}; S.boost = {}; S.basket = 0; S.tot = { left = 0, earned = 0, gathered = 0 }
             S.ped = { day = 0, b = {} }; S.topq = {}; S.ordered = {}
             S.seed = V.landSeed   -- every camp has the same forest (2026-11-23): its trees are drawn as a few ready-made pieces of forest, not one by one
         end
@@ -766,7 +793,7 @@ function this.Create(random)
                 elseif not guide and not flag(S, "patient") then
                     g.wait = g.wait - dt
                     if g.wait <= 0 then
-                        g.state = "leave"; g.t = 0; S.rep = math.max(0, S.rep - C.leaveRep)
+                        g.state = "leave"; g.t = 0; S.rep = math.max(0, S.rep - C.leaveRep); if S.tot then S.tot.left = S.tot.left + 1 end
                         S.say = "손님이 기다리다 돌아갔어요 · 평점 -" .. C.leaveRep; changed = true
                     end
                 end
@@ -873,7 +900,7 @@ function this.Create(random)
         local n = (def.per == "hit" and math.max(1, math.min(3, math.floor(tonumber(c.hits) or 0))) or (def.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0))))
             + (duo and 1 or 0) + (g.big and 1 or 0)
         n = math.max(g.guide and (V.guideMin[node] or 1) or 0, n)
-        S.inv[node] = S.inv[node] + n; S.did[node] = true
+        S.inv[node] = S.inv[node] + n; S.did[node] = true; if S.tot then S.tot.gathered = S.tot.gathered + n end
         return true, C.itemName[node] .. " +" .. n .. " · 솜씨 " .. round(score) .. (score >= C.gatherGood and " · 풍작!" or "") .. (duo and " · 동료 몫 +1" or "") .. (g.big and " · 큰 바구니 +1" or ""), { gained = n }
     end
     local function gatherStart(S, node, c)
@@ -990,7 +1017,7 @@ function this.Create(random)
         if not t or not t.dirty then return false end
         local d = t.dirty; local pay = d.pay; t.dirty = nil
         -- the guide's fixed pay is not a day's sales (the rating conditions use those): only the dish's own price counts
-        S.coins = S.coins + pay; S.shift = S.shift + (d.sale or pay); S.best = math.max(S.best, S.shift); S.did.clean = true
+        S.coins = S.coins + pay; S.shift = S.shift + (d.sale or pay); S.best = math.max(S.best, S.shift); S.did.clean = true; if S.tot then S.tot.earned = S.tot.earned + pay end
         if d.guide then S.gcoins = (S.gcoins or 0) + pay end
         return true, "자리 정리 · +" .. pay .. " G"
     end
@@ -1298,15 +1325,18 @@ function this.Create(random)
     -- Building is two commands since 2026-11-14: BuildStart pays the wood, stone and coins when the panel opens, Build
     -- finishes it when the panel ends (a sturdy job gets buildBack coins back). Quitting gives nothing back. A lone
     -- "Build" with nothing started does both at once.
-    local function buildStart(S, id)
+    -- x, y: where the player put it (2026-11-27); without them it goes on its old plot (tests, old callers)
+    local function buildStart(S, id, x, y)
         local b = C.blueprints[id]
         if not api.CanBuild(S, id) then return false, "지을 수 없어요" end
+        x, y = tonumber(x), tonumber(y)
+        if x and y then local why = quickWhyNot(S, id, x, y); if why then return false, "여기에는 지을 수 없어요 · " .. why end end
         S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - b.cost
-        S.building = id
+        S.building = id; S.buildAt = (x and y) and { x = x, y = y } or nil
         return true
     end
-    function handlers.BuildStart(S, c) return buildStart(S, c.id) end
-    function handlers.BuildQuit(S) S.building = nil; return true end
+    function handlers.BuildStart(S, c) return buildStart(S, c.id, c.x, c.y) end
+    function handlers.BuildQuit(S) S.building = nil; S.buildAt = nil; return true end
     function handlers.Build(S, c)
         if v2(S) then return false, "지을 수 없어요" end
         if not S.building then
@@ -1317,6 +1347,7 @@ function this.Create(random)
         local score = clamp(tonumber(c.score) or 0, 0, 100)
         local back = score >= C.buildBackScore and C.buildBack or 0
         S.coins = S.coins + back; S.builds[id] = true
+        if S.buildAt then S.bpos = S.bpos or {}; S.bpos[id] = S.buildAt; S.buildAt = nil end
         if id == "garden" then S.nodes.carrot = C.nodeMax.carrot end
         if id == "mushlog" then S.nodes.mush = C.nodeMax.mush end
         return true, b.name .. " 완성! " .. b.effect .. (back > 0 and " · 튼튼하게 지어 " .. back .. " G 절약" or "")
@@ -1601,6 +1632,39 @@ function this.Create(random)
         if a == "Place" and c.type == "table" then return "table" end   -- the V2 guide's table step lets only a table through
         return needOf[a]
     end
+    -- The camp's one-line review at the ending (2026-11-27, user: "마지막에 게임 기록을 바탕으로 한줄평"). Every trait
+    -- below gets a score from the camp's own record; the highest one gives the title, and the line always says the days,
+    -- the dishes served and the favourite dish. Returns { title, line, facts = { days, served, fav, favN, best, built,
+    -- decor, cut, left, earned, gathered } }.
+    function api.Review(S)
+        local rc, t = RC(S), S.tot or {}
+        local served, fav, favN = 0, nil, 0
+        for _, id in ipairs(C.recipeOrder) do
+            local n = (S.served or {})[id] or 0; served = served + n
+            if n > favN then fav, favN = id, n end
+        end
+        local built, decor = 0, 0
+        for _, p in ipairs(S.placed or {}) do if V.bld[p.type] then built = built + 1 elseif V.dec[p.type] and not V.dec[p.type].ground then decor = decor + 1 end end
+        local cut = 0; for _ in pairs(S.cut or {}) do cut = cut + 1 end
+        local perfect = 0; for _, q in pairs(S.topq or {}) do if q >= 95 then perfect = perfect + 1 end end
+        local f = { days = S.day, served = served, fav = fav and rc[fav].name or nil, favN = favN, best = S.best or 0, built = built,
+            decor = decor, cut = cut, left = t.left or 0, earned = t.earned or 0, gathered = t.gathered or 0 }
+        -- traits: score (higher wins, 0 = not this camp), title, what it says
+        local traits = {
+            { served >= 20 and (t.left or 0) == 0 and 3 or 0, "한 명도 돌려보내지 않은 다정한 캠프지기", "기다리다 돌아간 손님이 한 명도 없었어요" },
+            { S.day <= 6 and 2.6 or 0, "번개처럼 별을 모은 캠프지기", S.day .. "일 만에 별 다섯 개를 모았어요" },
+            { decor >= 8 and 1 + decor / 10 or 0, "캠핑장을 꾸민 감성 장인", "꾸미기 " .. decor .. "개로 캠핑장을 물들였어요" },
+            { cut >= 25 and 1 + cut / 40 or 0, "숲을 일군 개척자", "나무 " .. cut .. "그루를 베어 자리를 넓혔어요" },
+            { perfect >= 3 and 1.2 + perfect / 5 or 0, "완벽을 굽는 요리사", perfect .. "가지 요리를 거의 완벽하게 냈어요" },
+            { (t.gathered or 0) >= 150 and 1 + (t.gathered or 0) / 300 or 0, "부지런한 채집가", "재료를 " .. (t.gathered or 0) .. "개나 모았어요" },
+            { built >= 12 and 1 + built / 20 or 0, "마을을 세운 건축가", "시설 " .. built .. "곳을 지었어요" },
+            { S.day >= 12 and 1.1 or 0, "느긋하게 즐긴 캠프지기", S.day .. "일 동안 천천히 캠핑장을 키웠어요" },
+            { 0.5, "숲속 식당의 캠프지기", "평점 " .. (S.repBest or S.rep or 0) .. "까지 올렸어요" } }
+        local pick = traits[#traits]
+        for _, tr in ipairs(traits) do if tr[1] > pick[1] then pick = tr end end
+        local line = S.day .. "일 동안 손님에게 요리 " .. served .. "접시를 냈어요" .. (fav and (" · 가장 사랑받은 메뉴는 " .. rc[fav].name .. "(" .. favN .. "접시)") or "") .. " · " .. pick[3] .. "."
+        return { title = pick[2], line = line, facts = f }
+    end
     -- What the client needs to draw a V2 camp and cannot work out from the state alone (2026-11-22): the server puts it
     -- into S.ui before every snapshot, so the client mirrors none of the V2 formulas.
     function api.View(S)
@@ -1616,6 +1680,7 @@ function this.Create(random)
         for _, t in ipairs(V.decOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t) end
         u.cost.table = api.CostOf(S, "table") or 0
         if u.peddler then u.ped = api.PedList(S) end
+        if S.ended then u.review = api.Review(S) end
         return u
     end
 

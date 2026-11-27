@@ -513,6 +513,28 @@ function this.Create()
             S.star = 4; S.rep = 100; S.best = 120; S.topq.rice = 90
             local _, _, extra = r.Command(S, { action = "Claim" }); eq(S.star, 5); eq(S.ended, true); eq(extra.ending, true); eq(extra.bigfire, false); eq(r.CanClaim(S), false)
         end)
+        test("12 the ending's one-line review: totals kept on the way, the strongest trait of the record gives the title", function()
+            local r = f.FMRules.Create(seeded(7)); local S = r.New("single")
+            eq(S.tot.left, 0); eq(S.tot.earned, 0); eq(S.tot.gathered, 0)
+            assert(r.Command(S, { action = "Gather", node = "clam", score = 0, hits = 0 })); eq(S.tot.gathered, 4)
+            -- the record of a finished camp: nobody turned away, fish the favourite
+            S.day = 9; S.served = { fish = 30, soup = 12, carrot = 5 }; S.repBest = 120; S.tot.left = 0
+            local rv = r.Review(S)
+            eq(rv.title, "한 명도 돌려보내지 않은 다정한 캠프지기"); eq(rv.facts.served, 47); eq(rv.facts.fav, "허브 생선구이"); eq(rv.facts.favN, 30)
+            eq(rv.line, "9일 동안 손님에게 요리 47접시를 냈어요 · 가장 사랑받은 메뉴는 허브 생선구이(30접시) · 기다리다 돌아간 손님이 한 명도 없었어요.")
+            -- a fast camp that lost a guest: the speed is what stands out
+            S.tot.left = 2; S.day = 5; eq(r.Review(S).title, "번개처럼 별을 모은 캠프지기")
+            -- many decorations (ground tiles do not count)
+            S.day = 9; for i = 1, 12 do S.placed[#S.placed + 1] = { id = 100 + i, type = "lantern", x = 0, y = 0 } end
+            for i = 1, 30 do S.placed[#S.placed + 1] = { id = 200 + i, type = "path", x = 0, y = 0 } end
+            rv = r.Review(S); eq(rv.facts.decor, 12); eq(rv.title, "캠핑장을 꾸민 감성 장인")
+            -- nothing stands out: the plain title, and the review reaches the client only after the ending
+            local T = r.New("single"); T.day = 8; eq(r.Review(T).title, "숲속 식당의 캠프지기"); eq(r.Review(T).facts.fav, nil)
+            eq(r.View(T).review, nil); T.ended = true; eq(r.View(T).review.title, "숲속 식당의 캠프지기")
+            -- a guest who gives up is counted
+            local r2, S2 = camp(); S2.tot = { left = 0, earned = 0, gathered = 0 }
+            local g = seat(r2, S2); g.wait = .05; run(r2, S2, .5); eq(S2.tot.left, 1)
+        end)
         test("land: everything that starts on the land comes from the seed, with stable ids; a shared village always gets the same forest", function()
             local r = f.FMRules.Create(seeded(7)); local M = r.New("multi"); local A = r.Land(M)
             local r2 = f.FMRules.Create(seeded(1234)); local B = r2.Land(r2.New("multi"))

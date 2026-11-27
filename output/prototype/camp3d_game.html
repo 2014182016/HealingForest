@@ -79,8 +79,8 @@ button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
 header #gmdesc{flex:1 1 100%;order:3;font-size:13px}
 /* phone (body.m, set by fitMobile): the camp fills the screen; the title, mode switch and cheat button move into the ☰ menu */
 #menuBtn,#rotate{display:none}
-body.m{margin:0;padding:0;gap:0;justify-content:center;overflow:hidden;height:100dvh;-webkit-touch-callout:none;overscroll-behavior:none}
-body.m #stage{width:min(100vw,calc(100dvh*16/9));height:auto;border-radius:0;box-shadow:none}
+body.m{margin:0;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);gap:0;justify-content:center;overflow:hidden;height:100%;box-sizing:border-box;-webkit-touch-callout:none;overscroll-behavior:none}
+body.m #stage{width:min(100%,calc(100dvh*16/9));height:auto;border-radius:0;box-shadow:none;flex:none}
 body.m #log{display:none}
 body.m #open,body.m #bld,body.m #clr{font-size:min(2.2vw,4.6dvh);padding:.45em .85em}
 body.m header{display:none}
@@ -219,7 +219,16 @@ const WAV={};let wavAsked=false;
 // ---- background music: one tune for the day and one for the night, made live from the sound card (no music files) ----
 // The two cross-fade over two seconds when the day turns to night and back. Quiet under a mini-game.
 // the browser lets sound start only after the first press: the sound card is opened then, so the music can begin at once
-addEventListener("pointerdown",()=>{try{if(!AC&&soundOn){AC=new(window.AudioContext||window.webkitAudioContext)();loadWavs()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}},{capture:true});
+// Phones (2026-11-27, "사운드 안 들려요"): iPhone Safari lets sound start only from a tap's touchend / click, not from pointerdown,
+// and mutes Web Audio with the ringer switch unless the page says it plays media (navigator.audioSession, iOS 17+). So every
+// kind of press tries to wake the sound card, plays one silent sample (that is what unlocks it on iOS), and the card is woken
+// again when the page comes back from the background.
+function unlockAudio(){if(!soundOn)return;try{
+  if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
+  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();loadWavs()}
+  if(AC.state!=='running'){AC.resume().catch(()=>{});const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}}catch(e){}}
+for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,unlockAudio,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
 const BGM={on:true,bus:null,day:null,night:null,rev:null,next:0,step:0,mode:null,seed:1,vol:.26};
 const midi=n=>440*Math.pow(2,(n-69)/12);
 function bgmInit(){if(BGM.bus||!AC)return;const a=AC;BGM.bus=a.createGain();BGM.bus.gain.value=0;BGM.bus.connect(a.destination);
@@ -391,13 +400,14 @@ const bo=k=>S.boost[k]===S.day; // a "tonight only" item bought from the peddler
 const LAND_FOOT=[.6,.7,.02];
 function whyNot(type,x,y,skip){if(CH.bany)return null;const f=footOf(type),dec=!!DEC[type],tab=type==='table';
   if(x<-.92||y<.16||y>1.66||x>.87)return'땅 밖이에요';
+  if(Q()&&(x<.07||x>.93||y<.24||y>.95))return'캠핑장 밖이에요'; // Quick and Duo: their one screen (2026-11-27)
   if(dec)return null; // a decoration may stand anywhere on the land, even over a building (2026-11-18 user decision)
   if(!dec&&zoneAt(x,y)!==defOf(type).zone)return defOf(type).name+'은(는) '+ZNAME[defOf(type).zone]+'에만 지을 수 있어요';
   if(Math.abs(x-.5)<.12+f[0]&&Math.abs(y-.33)<.1+f[1])return'조리대 자리예요';
   if(Math.abs(x-WORK.x)<.1+f[0]&&Math.abs(y-WORK.y)<.1+f[1])return'목공소 자리예요';
   if(Math.abs(x-.5)<.04+f[0]&&y>.9)return'손님이 오는 길이에요';
   if(peddler()&&Math.abs(x-PED.x)<.08+f[0]&&Math.abs(y-PED.y)<.08+f[1])return'행상 자리예요';
-  for(const o of OBJS()){const r=(SPR[o.k]?SPR[o.k].r:.03)*(o.s||1);if(r&&Math.abs(o.x-x)<r+f[0]*LAND_FOOT[0]&&Math.abs(o.y-.02-y)<f[1]*LAND_FOOT[1]+LAND_FOOT[2])return o.w?'나무가 있어요 · 도끼로 먼저 치워요':'다른 물건이 있어요'}
+  for(const o of OBJS()){const r=(SPR[o.k]?SPR[o.k].r:.03)*(o.s||1);if(r&&Math.abs(o.x-x)<r+f[0]*LAND_FOOT[0]&&Math.abs(o.y-.02-y)<f[1]*LAND_FOOT[1]+LAND_FOOT[2])return o.w?(Q()?'나무가 있어요':'나무가 있어요 · 도끼로 먼저 치워요'):'다른 물건이 있어요'}
   for(const p of S.placed){if(p===skip||isGround(p.type))continue;const g=footOf(p.type);if(Math.abs(p.x-x)<f[0]+g[0]&&Math.abs(p.y-y)<f[1]+g[1])return'다른 것과 겹쳐요'}
   for(const t of S.tables){if(t===skip)continue;const g=footOf('table');if(Math.abs(t.x-x)<f[0]+g[0]+.01&&Math.abs(t.y-y)<f[1]+g[1]+.01)return'테이블과 겹쳐요'}
   for(const s of BASE_SPOTS)if(s.node&&Math.abs(s.x-x)<.03+f[0]*LAND_FOOT[0]&&Math.abs(s.y-y)<.035+f[1]*LAND_FOOT[1])return'채집 지점이에요';
@@ -1624,7 +1634,7 @@ function freeNear(type,skip){const c=snapP(R3.focusG().x,R3.focusG().y);let best
   return best}
 function startNew(type){closeSheet();if(S.open)return;let f=freeNear(type);
   // no free ground found: the thing stays in hand in the middle of the view (red) to be dragged (ZammySmith 2026-11-24)
-  if(!f){f=R3.focusG();say(defOf(type).name+' 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾거나 개간 톱으로 나무를 치워요')}
+  if(!f){f=R3.focusG();say(defOf(type).name+' 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾'+(Q()?'아요':'거나 개간 톱으로 나무를 치워요'))}
   const v=snapP(f.x,f.y);place={mode:'new',type,x:v.x,y:v.y};btnOpen.hidden=true;lookAt(v.x,v.y)}
 function startMove(it){const type=it.type||'table';place={mode:'move',item:it,type,x:it.x,y:it.y};btnOpen.hidden=true;lookAt(it.x,it.y)}
 const placeOk=()=>!whyNot(place.type,place.x,place.y,place.item);
@@ -1636,6 +1646,7 @@ function endPlace(ok){const p=place;if(!p)return;
     if(p.mode==='move'){p.item.x=p.x;p.item.y=p.y;say(defOf(p.type).name+' 옮겼어요')}
     else if(p.type==="table"){const c=CH.bfree||p.cheat?0:tableCost();if(S.coins<c)return say("돈이 모자라요");S.coins-=c;S.tables.push({x:p.x,y:p.y});tone(880,.1,'triangle');say('테이블을 놓았어요 · -'+c+' G')}
     else if(DEC[p.type]){const d=DEC[p.type],c=CH.bfree||p.cheat?0:d.cost;if(S.coins<c)return say("돈이 모자라요");S.coins-=c;S.placed.push({id:++S.seq,type:p.type,x:p.x,y:p.y});tone(880,.1,'triangle');say(d.name+' 놓았어요 · -'+c+' G · 분위기 '+mood());if(p.mode==="new"){placeDown=false;return}} // a decoration stays in hand: keep putting more, the red button ends it
+    else if(p.quick){place=null;placeDown=false;edge=null;btnOpen.hidden=false;return qBuildAt(p.type,p.x,p.y)}
     else{place=null;placeDown=false;edge=null;btnOpen.hidden=false;return buildGame({type:p.type,x:p.x,y:p.y,cheat:p.cheat})}}
   else if(p.mode==='clear')say('나무 치우기 끝 · '+p.n+'그루 치웠어요');
   else if(p.mode!=='pick')say(p.mode==='new'?'놓지 않았어요':'그대로 뒀어요');
@@ -1668,7 +1679,7 @@ function drawPlace(){if(!place)return;if(place.mode==='clear')return drawClear()
   if(!pk){const ok=place.mode==='new'&&isGround(place.type)?(place.cells||[]).length>0:!why;ctx.fillStyle=ok?'#3fae3f':'#9aa79a';ctx.beginPath();ctx.arc(bx,H-66,46,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx-20,H-66);ctx.lineTo(bx-6,H-51);ctx.lineTo(bx+22,H-82);ctx.stroke()}
   ctx.fillStyle='#e0452a';ctx.beginPath();ctx.arc(bx-113,H-66,40,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx-127,H-80);ctx.lineTo(bx-99,H-52);ctx.moveTo(bx-99,H-80);ctx.lineTo(bx-127,H-52);ctx.stroke();
   const d=pk?null:defOf(place.type),b=pk?null:BLD[place.type];
-  const msg=place.mode==="new"&&isGround(place.type)?DEC[place.type].name+" · 끌어서 칠하고 초록 버튼으로 깔아요 · 칠한 "+(place.cells||[]).length+"칸 · "+(place.cells||[]).length*paintCost()+" G"+(place.poor?" · 돈이 모자라요":"")+" · 빨간 버튼은 취소":pk?'옮기거나 해제할 것을 눌러요 · 빈 곳을 끌면 둘러볼 수 있어요':why?why:place.mode==='move'?d.name+' · 끌어서 자리를 고르고 초록 버튼':d.name+' · 끌어서 자리를 고르고 초록 버튼 · '+(place.cheat?(b?'치트 · 누르면 바로 지어요':'치트 · 공짜'):b?'건설 게임을 통과하면 '+costOf(place.type)+' G':place.type==='table'?TABLE_COST[S.tables.length]+' G':d.cost+' G');
+  const msg=place.mode==="new"&&isGround(place.type)?DEC[place.type].name+" · 끌어서 칠하고 초록 버튼으로 깔아요 · 칠한 "+(place.cells||[]).length+"칸 · "+(place.cells||[]).length*paintCost()+" G"+(place.poor?" · 돈이 모자라요":"")+" · 빨간 버튼은 취소":pk?'옮기거나 해제할 것을 눌러요 · 빈 곳을 끌면 둘러볼 수 있어요':why?why:place.mode==='move'?d.name+' · 끌어서 자리를 고르고 초록 버튼':d.name+' · 끌어서 자리를 고르고 초록 버튼 · '+(place.cheat?(b?'치트 · 누르면 바로 지어요':'치트 · 공짜'):place.quick?'짓기 시작할 때 나무 '+QB[place.type].wood+' · 돌 '+QB[place.type].stone+' · '+QB[place.type].cost+' G':b?'건설 게임을 통과하면 '+costOf(place.type)+' G':place.type==='table'?TABLE_COST[S.tables.length]+' G':d.cost+' G');
   pill(W/2-330,72,660,40,why?'#7a2a1eee':'#22382cee');text(msg,W/2,93,20,'#fff3d6','center')}
 // ---- first-run guide: one goal at a time, with an arrow on the thing to press. Day first (gather, mend the workshop), then the night. ----
 const TUT=[
@@ -2228,8 +2239,12 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{TP.delet
 addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||!window.R3||!R3.ready)return;if(e.code==='KeyQ')R3.rotate(-60,0);else if(e.code==='KeyE')R3.rotate(60,0)});
 // ---- phone: a touch screen or a short window gets the full-screen camp (body.m); the header opens from the ☰ button ----
 const MOBILE=matchMedia('(pointer:coarse)').matches;
-function fitMobile(){document.body.classList.toggle('m',MOBILE||innerHeight<520)}
-fitMobile();addEventListener('resize',fitMobile);
+// the stage is sized to the room the page really has (the artifact viewer pads the top and bottom by the phone's safe areas, so
+// 100dvh is taller than what is left): the largest 16:9 box that fits the body's own box
+function fitMobile(){const m=MOBILE||innerHeight<520,b=document.body,st=document.getElementById('stage');b.classList.toggle('m',m);
+  if(!m){st.style.width='';return}const cs=getComputedStyle(document.documentElement),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),
+    bs=getComputedStyle(b),w=b.clientWidth-parseFloat(bs.paddingLeft)-parseFloat(bs.paddingRight),h=(window.visualViewport?visualViewport.height:innerHeight)-pad;st.style.width=Math.floor(Math.min(w,h*16/9))+'px'}
+fitMobile();addEventListener('resize',fitMobile);if(window.visualViewport)visualViewport.addEventListener('resize',fitMobile);addEventListener('orientationchange',()=>setTimeout(fitMobile,300));
 document.getElementById('menuBtn').addEventListener('click',()=>document.body.classList.toggle('menu'));
 document.getElementById('mclose').addEventListener('click',()=>document.body.classList.remove('menu'));
 // full screen and landscape where the browser allows it (Android Chrome; an iPhone keeps the browser bars)
@@ -2302,7 +2317,7 @@ function peddlerSheet(){if(!Q())return peddlerSheetV2();if(S.ped.day!==S.day)S.p
 function shopSheet(){if(!Q())return shopSheetV2();let h;
   if(!S.builds.workshop){const ok=S.inv.wood>=3&&S.inv.stone>=2;
     h=`<h2>무너진 목공소</h2><p>나무 3개와 돌 2개로 고치면 캠핑장 시설을 지을 수 있어요. (가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone})</p><button data-fix="1" ${ok?'':'disabled'}>고치기</button>`}
-  else{h=`<h2>목공소 · 설계도</h2><p>가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone} · ${S.coins} G · 짓기 시작하면 재료와 돈이 나가고, 솜씨 85 이상이면 10 G를 돌려받아요. 시설은 정해진 자리에 지어져요.</p>`;
+  else{h=`<h2>목공소 · 설계도</h2><p>가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone} · ${S.coins} G · 짓기 시작하면 재료와 돈이 나가고, 솜씨 85 이상이면 10 G를 돌려받아요. 짓기를 누르면 끌어서 놓을 자리를 골라요 (나무와 바위는 피해서).</p>`;
     for(const id in QB){const b=QB[id],built=has(id),lock=b.star>S.star,ok=!built&&!lock&&S.inv.wood>=b.wood&&S.inv.stone>=b.stone&&S.coins>=b.cost;
       h+=`<div class="row"><div class="grow">${BLD[id].name}<small>${built?'지었어요':lock?'★'+b.star+'에 열려요':'나무 '+b.wood+' · 돌 '+b.stone+' · '+b.cost+' G · '+b.effect}</small></div><button data-qb="${id}" ${ok?'':'disabled'}>${built?'완성':'짓기'}</button></div>`}
     const n=S.tables.length,cap=tableCap(),cost=TABLE_COST[n];
@@ -2310,12 +2325,16 @@ function shopSheet(){if(!Q())return shopSheetV2();let h;
       `<button data-new="table" ${!S.open&&n<cap&&S.coins>=cost?'':'disabled'}>사기${n<cap?' '+cost+' G':''}</button><button class="ghost" data-qmove="1" ${S.open?'disabled':''}>옮기기</button></div>`}
   reopen=shopSheet;h+='<p>도구 · 쓸 때마다 닳아요. 강화는 목공소를 고친 뒤에 할 수 있어요.</p>'+toolRows();
   openSheet(h+'<button class="ghost" data-x="1">닫기</button>')}
-// a blueprint: paid when the building game opens (quitting gives nothing back), a good build gives 10 G back; it stands on its plot
+// a blueprint (2026-11-27, user: "quick 모드에서 건설할 때 자동으로 생기는데 배치 가능하도록, 일반 모드처럼, 나무 베기는 없이"):
+// it is put in hand first like the wide camp's building and stands where the player chooses (whyNot: trees and props block
+// it, nothing is cleared); then it is paid when the building game opens (quitting gives nothing back), a good build gives 10 G back
 function qBuild(id){const b=QB[id];if(!Q()||!b||has(id)||b.star>S.star||S.inv.wood<b.wood||S.inv.stone<b.stone||S.coins<b.cost)return;
+  startNew(id);if(place)place.quick=true}
+function qBuildAt(id,x,y){const b=QB[id];if(!Q()||!b||has(id)||b.star>S.star||S.inv.wood<b.wood||S.inv.stone<b.stone||S.coins<b.cost)return say('지을 수 없어요');
   closeSheet();S.inv.wood-=b.wood;S.inv.stone-=b.stone;S.coins-=b.cost;
-  startPanel(pick(BUILD),score=>{const back=score>=85?10:0,d=BLD[id],p={id:++S.seq,type:id,x:b.x,y:b.y};S.coins+=back;if(d.node){p.stock=spotMax(d.node,true);p.regen=0}
-    S.objs=OBJS().filter(o=>!(o.w&&Math.abs(o.x-b.x)<.13&&Math.abs(o.y-b.y)<.15));WILD=null;S.placed.push(p);tone(784,.15,'triangle');
-    say(d.name+' 완성! '+b.effect+(back?' · 튼튼하게 지어 10 G 절약':''));walkTo(b.x+.1,b.y+.04,()=>walkTo(HOME.x,HOME.y))})}
+  startPanel(pick(BUILD),score=>{const back=score>=85?10:0,d=BLD[id],p={id:++S.seq,type:id,x,y};S.coins+=back;if(d.node){p.stock=spotMax(d.node,true);p.regen=0}
+    S.placed.push(p);tone(784,.15,'triangle');
+    say(d.name+' 완성! '+b.effect+(back?' · 튼튼하게 지어 10 G 절약':''));walkTo(x+.1,y+.04,()=>walkTo(HOME.x,HOME.y))})}
 // in quick nothing but a table can be moved, and nothing is taken down
 function qItem(it){if(it.type)return say(BLD[it.type]?BLD[it.type].name+' · '+(QB[it.type]?QB[it.type].effect:BLD[it.type].effect||''):defOf(it.type).name);
   if(S.open)return say('영업 중에는 테이블을 옮길 수 없어요');startMove(it)}

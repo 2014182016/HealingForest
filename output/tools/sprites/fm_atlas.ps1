@@ -27,8 +27,32 @@ function NewGfx($bmp) {
 }
 # ---- map ----
 Copy-Item (Join-Path $src 'map2.jpg') (Join-Path $out 'fm_map.jpg') -Force
-# ---- backdrops: 6 per texture ----
-$bgs = 'bg_fish', 'bg_clam', 'bg_herb', 'bg_garden', 'bg_tree', 'bg_rock', 'bg_mush', 'bg_bench', 'bg_camp', 'bg_board', 'bg_grate', 'bg_pot', 'bg_pan', 'bg_rice'
+# ---- backdrops: 6 per texture (fm_bg1, fm_bg2) ----
+# 2026-11-27 (user: 허브 따기·생선 손질 화질): the herb and cutting-board backdrops are Higgsfield (Topaz x2) upscales of
+# their 1280 x 720 pictures (output/art/upscale) and go to fm_bg3 alone, 2048 x 1152 each in a 4096 x 1152 texture
+# (its import max size is 4096). The other twelve keep their 1024 x 576 cells.
+$bgs = 'bg_fish', 'bg_clam', 'bg_garden', 'bg_tree', 'bg_rock', 'bg_mush', 'bg_bench', 'bg_camp', 'bg_grate', 'bg_pot', 'bg_pan', 'bg_rice'
+$hi = [ordered]@{ bg_herb = 'output\art\upscale\bg_herb_x2.png'; bg_board = 'output\art\upscale\bg_board_x2.png' }
+# Under them a second row: the ending cutscene's three pictures (output/art/ending, Higgsfield Nano Banana Pro,
+# 1376 x 768), 1365 x 768 each (2026-11-27, user: "엔딩 컷신도 만들어서 넣어줘"). The texture is 4096 x 1920.
+$ends = [ordered]@{ ending_1 = 'output\art\ending\ending_1_campfire.png'; ending_2 = 'output\art\ending\ending_2_marshmallow.png'; ending_3 = 'output\art\ending\ending_3_journal.png' }
+$HW = 2048; $HH = 1152; $HX = $HW * $hi.Count; $EW = 1365; $EH = 768; $HT = $HH + $EH
+$bmp = New-Object System.Drawing.Bitmap $HX, $HT, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+$gfx = NewGfx $bmp; $gfx.Clear([System.Drawing.Color]::Black); $i = 0
+foreach ($name in $hi.Keys) {
+    $img = [System.Drawing.Image]::FromFile((Join-Path $root $hi[$name])); $cx = $i * $HW
+    $gfx.DrawImage($img, $cx, 0, $HW, $HH); $img.Dispose()
+    $lines.Add(('{0}={{{1},{2},{3},{4},{5},{6}}},' -f $name, 4, (Num(($cx + 1) / $HX)), (Num(1 - ($HH - 1) / $HT)), (Num(($HW - 2) / $HX)), (Num(($HH - 2) / $HT)), (Num($HW / $HH))))
+    $i++
+}
+$i = 0
+foreach ($name in $ends.Keys) {
+    $img = [System.Drawing.Image]::FromFile((Join-Path $root $ends[$name])); $cx = $i * $EW
+    $gfx.DrawImage($img, $cx, $HH, $EW, $EH); $img.Dispose()
+    $lines.Add(('{0}={{{1},{2},{3},{4},{5},{6}}},' -f $name, 4, (Num(($cx + 1) / $HX)), (Num(1 / $HT)), (Num(($EW - 2) / $HX)), (Num(($EH - 2) / $HT)), (Num($EW / $EH))))
+    $i++
+}
+$gfx.Dispose(); SaveJpg $bmp (Join-Path $out 'fm_bg3.jpg') 90; $bmp.Dispose()
 $CW = 1024; $CH = 576
 for ($t = 0; $t * 6 -lt $bgs.Count; $t++) {
     $bmp = New-Object System.Drawing.Bitmap $SIZE, $SIZE, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
@@ -46,8 +70,9 @@ $items = New-Object System.Collections.Generic.List[object]
 $skip = 'b_deck', 'b_gate'
 foreach ($f in Get-ChildItem $src -Filter *.png) {
     $name = $f.BaseName; if ($skip -contains $name) { continue }
-    $img = [System.Drawing.Image]::FromFile($f.FullName)
-    $k = $SCALE; if ($name -eq 'spear') { $k = 0.5 } elseif ($name -eq 'cookfish') { $k = 1.0 }   # the fish prep panel draws it ~750 px wide: kept at its full 512 (2026-11-24 user: 손질 화면 화질) elseif ($name -eq 'icons') { $k = 0.5 }
+    # cookfish: the Higgsfield (Topaz x4) upscale of the 512 px picture, packed at 1024 px (2026-11-27, 손질 화면 화질)
+    $img = [System.Drawing.Image]::FromFile($(if ($name -eq 'cookfish') { Join-Path $root 'output\art\upscale\cookfish_x4.png' } else { $f.FullName }))
+    $k = $SCALE; if ($name -eq 'spear') { $k = 0.5 } elseif ($name -eq 'cookfish') { $k = 0.5 }   # the fish prep panel draws it ~750 px wide: kept at its full 512 (2026-11-24 user: 손질 화면 화질) elseif ($name -eq 'icons') { $k = 0.5 }
     $w = [int][math]::Round($img.Width * $k); $h = [int][math]::Round($img.Height * $k)
     $bmp = New-Object System.Drawing.Bitmap $w, $h, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $gfx = NewGfx $bmp; $gfx.DrawImage($img, 0, 0, $w, $h); $gfx.Dispose(); $img.Dispose()

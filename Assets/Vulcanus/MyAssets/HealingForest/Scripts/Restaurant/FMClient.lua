@@ -70,33 +70,34 @@ end
 
 -- ---- atlas: name = { texture, u, v, width, height (uv), aspect }. Written by output/tools/sprites/fm_atlas.ps1 ----
 local R = {
-    arrow = { 6, 0.53516, 0.39014, 0.0625, 0.0625, 1 }, axe = { 5, 0.73291, 0.74805, 0.125, 0.25, 0.5 }, b_campfire = { 6, 0.00195, 0.83398, 0.16406, 0.16406, 1 },
-    b_garden = { 6, 0.33398, 0.83398, 0.16406, 0.16406, 1 }, b_market = { 6, 0.16797, 0.83398, 0.16406, 0.16406, 1 }, b_mushlog = { 5, 0.33398, 0.01416, 0.16406, 0.16406, 1 },
-    b_ruin = { 5, 0.83203, 0.01416, 0.16406, 0.16406, 1 }, b_tent = { 5, 0.66602, 0.01416, 0.16406, 0.16406, 1 }, b_workshop = { 5, 0.5, 0.01416, 0.16406, 0.16406, 1 },
-    bg_bench = { 3, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_board = { 3, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_camp = { 3, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 },
-    bg_clam = { 2, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_fish = { 2, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_garden = { 2, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 },
-    bg_grate = { 3, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_herb = { 2, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_mush = { 3, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 },
-    bg_pan = { 4, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_pot = { 3, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_rice = { 4, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 },
-    bg_rock = { 2, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_tree = { 2, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, block = { 5, 0.48926, 0.4248, 0.2002, 0.17139, 1.16809 },
-    can = { 6, 0.71484, 0.70703, 0.15625, 0.125, 1.25 }, carrot = { 5, 0.34668, 0.40869, 0.14063, 0.1875, 0.75 }, cat_carry = { 6, 0.61426, 0.45459, 0.1001, 0.1001, 1 },
-    cat_walk = { 6, 0.104, 0.45459, 0.1001, 0.1001, 1 }, cat = { 6, 0.87598, 0.58154, 0.1001, 0.1001, 1 }, check = { 6, 0.06641, 0.31299, 0.0625, 0.0625, 1 },
-    chip = { 6, 0.27344, 0.33643, 0.0625, 0.03906, 1.6 }, chisel = { 6, 0.00195, 0.68359, 0.05469, 0.14844, 0.36842 }, circle = { 6, 0.88477, 0.39014, 0.0625, 0.0625, 1 },
-    clam = { 6, 0.77441, 0.84814, 0.2002, 0.1499, 1.3355 }, cookfish = { 6, 0.05859, 0.69092, 0.25, 0.14111, 1.77163 }, dirt = { 6, 0.2041, 0.38379, 0.2002, 0.06885, 2.9078 },
-    fish = { 6, 0.5127, 0.69873, 0.2002, 0.1333, 1.50183 }, flame = { 6, 0.59961, 0.39014, 0.03125, 0.0625, 0.5 }, glow = { 6, 0.00195, 0.31299, 0.0625, 0.0625, 1 },
-    icons = { 5, 0.00195, 0.59814, 0.3999, 0.3999, 1 }, knife = { 6, 0.31055, 0.69873, 0.2002, 0.1333, 1.50183 }, leaf = { 5, 0.53076, 0.73145, 0.2002, 0.2666, 0.75092 },
-    lid = { 6, 0.13086, 0.33252, 0.14063, 0.04297, 3.27273 }, log = { 6, 0.00195, 0.37744, 0.2002, 0.0752, 2.66234 }, mallow = { 6, 0.70215, 0.8418, 0.07031, 0.15625, 0.45 },
-    mushroom = { 5, 0.2041, 0.40869, 0.14063, 0.1875, 0.75 }, otter_sit = { 6, 0.00195, 0.45459, 0.1001, 0.1001, 1 }, otter = { 6, 0.41016, 0.45459, 0.1001, 0.1001, 1 },
-    p_counter = { 5, 0.00195, 0.18018, 0.16406, 0.16406, 1 }, p_dish_carrot = { 5, 0.69141, 0.43213, 0.16406, 0.16406, 1 }, p_dish_rice = { 5, 0.33398, 0.18018, 0.16406, 0.16406, 1 },
-    p_dish_skewer = { 5, 0.16797, 0.01416, 0.16406, 0.16406, 1 }, p_ladle = { 5, 0.16797, 0.18018, 0.16406, 0.16406, 1 }, p_peddler = { 5, 0.83203, 0.18018, 0.16406, 0.16406, 1 },
-    p_pickaxe = { 5, 0.5, 0.18018, 0.16406, 0.16406, 1 }, p_sand = { 5, 0.66602, 0.18018, 0.16406, 0.16406, 1 }, p_table = { 5, 0.00195, 0.01416, 0.16406, 0.16406, 1 },
-    pan = { 6, 0.67383, 0.56934, 0.2002, 0.1123, 1.78261 }, penguin_sit = { 6, 0.20605, 0.45459, 0.1001, 0.1001, 1 }, penguin = { 6, 0.30811, 0.45459, 0.1001, 0.1001, 1 },
-    pill2 = { 6, 0.7168, 0.34424, 0.0625, 0.03125, 2 }, pill4 = { 6, 0.33789, 0.34424, 0.125, 0.03125, 4 }, pill8 = { 6, 0.46484, 0.34424, 0.25, 0.03125, 8 },
-    px = { 6, 0.9854, 0.36968, 0.00381, 0.00381, 1 }, rabbit_sit = { 6, 0.71631, 0.45459, 0.1001, 0.1001, 1 }, rabbit = { 6, 0.51221, 0.45459, 0.1001, 0.1001, 1 },
-    ring = { 6, 0.87305, 0.70703, 0.125, 0.125, 1 }, ringthin = { 6, 0.38086, 0.55664, 0.125, 0.125, 1 }, rock = { 6, 0.5, 0.84082, 0.2002, 0.15723, 1.27329 },
-    rr = { 6, 0.25391, 0.55664, 0.125, 0.125, 1 }, rr2 = { 6, 0.00195, 0.55664, 0.25, 0.125, 2 }, rr4 = { 6, 0.63281, 0.39014, 0.25, 0.0625, 4 },
-    saw = { 6, 0.50781, 0.56445, 0.16406, 0.11719, 1.4 }, skewer = { 6, 0.78125, 0.35303, 0.2002, 0.02246, 8.91304 }, spear = { 5, 0.40381, 0.62305, 0.125, 0.375, 0.33333 },
-    sprout = { 6, 0.81836, 0.46094, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.40625, 0.39014, 0.0625, 0.0625, 1 }, tri = { 6, 0.4707, 0.39014, 0.0625, 0.0625, 1 },
-    trunk = { 5, 0.00195, 0.34619, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 } }
+    arrow = { 6, 0.2041, 0.05811, 0.0625, 0.0625, 1 }, axe = { 5, 0.70605, 0.34619, 0.125, 0.25, 0.5 }, b_campfire = { 6, 0.33398, 0.50195, 0.16406, 0.16406, 1 },
+    b_garden = { 6, 0.66602, 0.66797, 0.16406, 0.16406, 1 }, b_market = { 6, 0.33398, 0.66797, 0.16406, 0.16406, 1 }, b_mushlog = { 6, 0.5, 0.66797, 0.16406, 0.16406, 1 },
+    b_ruin = { 6, 0.83203, 0.66797, 0.16406, 0.16406, 1 }, b_tent = { 6, 0.00195, 0.50195, 0.16406, 0.16406, 1 }, b_workshop = { 6, 0.16797, 0.50195, 0.16406, 0.16406, 1 },
+    bg_bench = { 3, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_board = { 4, 0.50024, 0.40052, 0.49951, 0.59896, 1.77778 }, bg_camp = { 3, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 },
+    bg_clam = { 2, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_fish = { 2, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_garden = { 2, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 },
+    bg_grate = { 3, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_herb = { 4, 0.00024, 0.40052, 0.49951, 0.59896, 1.77778 }, bg_mush = { 2, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 },
+    bg_pan = { 3, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_pot = { 3, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_rice = { 3, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 },
+    bg_rock = { 2, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_tree = { 2, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 }, block = { 5, 0.48926, 0.14063, 0.2002, 0.17139, 1.16809 },
+    can = { 6, 0.58984, 0.375, 0.15625, 0.125, 1.25 }, carrot = { 5, 0.2041, 0.12451, 0.14063, 0.1875, 0.75 }, cat = { 6, 0.30811, 0.12256, 0.1001, 0.1001, 1 },
+    cat_carry = { 6, 0.41016, 0.12256, 0.1001, 0.1001, 1 }, cat_walk = { 6, 0.51221, 0.12256, 0.1001, 0.1001, 1 }, check = { 6, 0.68262, 0.05811, 0.0625, 0.0625, 1 },
+    chip = { 6, 0.14453, 0.01074, 0.0625, 0.03906, 1.6 }, chisel = { 6, 0.00195, 0.35156, 0.05469, 0.14844, 0.36842 }, circle = { 6, 0.61816, 0.05811, 0.0625, 0.0625, 1 },
+    clam = { 6, 0.77441, 0.51611, 0.2002, 0.1499, 1.3355 }, cookfish = { 5, 0.00195, 0.31396, 0.5, 0.28223, 1.77163 }, dirt = { 6, 0.00195, 0.05176, 0.2002, 0.06885, 2.9078 },
+    fish = { 6, 0.26074, 0.3667, 0.2002, 0.1333, 1.50183 }, flame = { 6, 0.58496, 0.05811, 0.03125, 0.0625, 0.5 }, glow = { 6, 0.74707, 0.05811, 0.0625, 0.0625, 1 },
+    icons = { 5, 0.00195, 0.59814, 0.3999, 0.3999, 1 }, knife = { 6, 0.05859, 0.3667, 0.2002, 0.1333, 1.50183 }, leaf = { 5, 0.50391, 0.32959, 0.2002, 0.2666, 0.75092 },
+    lid = { 6, 0.00195, 0.00684, 0.14063, 0.04297, 3.27273 }, log = { 6, 0.69434, 0.14746, 0.2002, 0.0752, 2.66234 }, mallow = { 6, 0.70215, 0.50977, 0.07031, 0.15625, 0.45 },
+    mushroom = { 5, 0.34668, 0.12451, 0.14063, 0.1875, 0.75 }, otter = { 6, 0.104, 0.12256, 0.1001, 0.1001, 1 }, otter_sit = { 6, 0.00195, 0.12256, 0.1001, 0.1001, 1 },
+    p_counter = { 6, 0.16797, 0.83398, 0.16406, 0.16406, 1 }, p_dish_carrot = { 5, 0.69141, 0.14795, 0.16406, 0.16406, 1 }, p_dish_rice = { 6, 0.83203, 0.83398, 0.16406, 0.16406, 1 },
+    p_dish_skewer = { 6, 0.00195, 0.66797, 0.16406, 0.16406, 1 }, p_ladle = { 6, 0.00195, 0.83398, 0.16406, 0.16406, 1 }, p_peddler = { 6, 0.33398, 0.83398, 0.16406, 0.16406, 1 },
+    p_pickaxe = { 6, 0.5, 0.83398, 0.16406, 0.16406, 1 }, p_sand = { 6, 0.66602, 0.83398, 0.16406, 0.16406, 1 }, p_table = { 6, 0.16797, 0.66797, 0.16406, 0.16406, 1 },
+    pan = { 6, 0.42188, 0.2373, 0.2002, 0.1123, 1.78261 }, penguin = { 6, 0.82813, 0.24951, 0.1001, 0.1001, 1 }, penguin_sit = { 6, 0.20605, 0.12256, 0.1001, 0.1001, 1 },
+    pill2 = { 6, 0.20898, 0.01855, 0.0625, 0.03125, 2 }, pill4 = { 6, 0.27344, 0.01855, 0.125, 0.03125, 4 }, pill8 = { 6, 0.40039, 0.01855, 0.25, 0.03125, 8 },
+    px = { 6, 0.85649, 0.04399, 0.00381, 0.00381, 1 }, rabbit = { 6, 0.62402, 0.24951, 0.1001, 0.1001, 1 }, rabbit_sit = { 6, 0.72607, 0.24951, 0.1001, 0.1001, 1 },
+    ring = { 6, 0.00195, 0.22461, 0.125, 0.125, 1 }, ringthin = { 6, 0.46289, 0.375, 0.125, 0.125, 1 }, rock = { 6, 0.5, 0.50879, 0.2002, 0.15723, 1.27329 },
+    rr2 = { 6, 0.74805, 0.375, 0.25, 0.125, 2 }, rr4 = { 6, 0.33301, 0.05811, 0.25, 0.0625, 4 }, rr = { 6, 0.12891, 0.22461, 0.125, 0.125, 1 },
+    saw = { 6, 0.25586, 0.23242, 0.16406, 0.11719, 1.4 }, skewer = { 6, 0.65234, 0.02734, 0.2002, 0.02246, 8.91304 }, spear = { 5, 0.40381, 0.62305, 0.125, 0.375, 0.33333 },
+    sprout = { 6, 0.61426, 0.12891, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.81152, 0.05811, 0.0625, 0.0625, 1 }, tri = { 6, 0.26855, 0.05811, 0.0625, 0.0625, 1 },
+    trunk = { 5, 0.00195, 0.06201, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 },
+    ending_1 = { 4, 0.00024, 0.00052, 0.33276, 0.39896, 1.77734 }, ending_2 = { 4, 0.3335, 0.00052, 0.33276, 0.39896, 1.77734 }, ending_3 = { 4, 0.66675, 0.00052, 0.33276, 0.39896, 1.77734 } }
 local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
 local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
 local TOOLSPR = { spear = { "spear", 40, 40 }, axe = { "axe", 30, 20 }, pick = { "p_pickaxe", 36, 0 } }
@@ -2622,7 +2623,8 @@ function A.view3d()
     if R3.Show then R3.Show("HF3D_bulbs_on", bulbsOn); R3.Show("HF3D_bulbs", not bulbsOn) end
     if bulbsOn then for i = 2, #BULBS, 3 do glow(BULBS[i][1], BULBS[i][2], .8 * lit(i)) end end
     glow(.455, .31, .9); glow(.545, .31, .9); glow(cat.x, cat.y, .55)
-    for id, pl in pairs(C.plots) do
+    for id in pairs(C.plots) do
+        local pl = A.plotOf(id)   -- a Quick blueprint stands where it was put (2026-11-27)
         if id == "workshop" then
             local w = add("workshop", S.builds.workshop and "workshop" or "workshop_ruin", pl.x, pl.y + 10 / H, S.builds.workshop and 0 or -.25)
             if S.builds.workshop then glow(pl.x, pl.y + .07, .8) else w.tilt = 4 end
@@ -2710,7 +2712,17 @@ function A.useCfg()
     else C = C0 end
 end
 function A.spots()
-    if not A.v2() or not S.placed then return C.spots end
+    if not A.v2() then
+        -- Quick: the carrot and mushroom spots stand with the garden and the log where they were put (2026-11-27)
+        if not S.bpos then return C.spots end
+        local list = {}
+        for _, s in ipairs(C.spots) do
+            local at = s.need and S.bpos[s.need]
+            if at then local m = {}; for k, v in pairs(s) do m[k] = v end; m.x, m.y = at.x, at.y; list[#list + 1] = m else list[#list + 1] = s end
+        end
+        return list
+    end
+    if not S.placed then return C.spots end
     local list = {}
     for _, s in ipairs(C.spots) do list[#list + 1] = s end
     for _, q in ipairs(S.placed) do
@@ -2728,7 +2740,11 @@ end
 local PUTMODEL = { campfire = { "bigfire", .74 }, lantern = { "post_lantern", 1 }, starlamp = { "post_star", 1 }, lights = { "post_string", 1 }, deck = { "stage", .9 },
     path = { "tile_path", 1 }, stonepath = { "tile_stonepath", 1 }, grass = { "tile_grass", 1 }, flowers = { "tile_flowers", 1 }, sand = { "tile_sand", 1 } }
 function A.modelOf(t) return PUTMODEL[t] or { t, 1 } end
-function A.nameOf(t) if t == "table" then return "테이블" end; local d = C.bld and (C.bld[t] or C.dec[t]); return d and d.name or t end
+function A.nameOf(t) if t == "table" then return "테이블" end; local d = C.bld and (C.bld[t] or C.dec[t]); if not d and C.blueprints then d = C.blueprints[t] end; return d and d.name or t end
+-- the placing grid: V2's snap, also on the one-screen camp (Quick and Duo have no snap of their own)
+function A.snap2() return C.snap or (C0 and C0.v2 and C0.v2.snap) or { dx = 32 / 1280, dy = 32 / 720 } end
+-- where a Quick blueprint stands: where the player put it (FMRules S.bpos, 2026-11-27), else its old plot
+function A.plotOf(id) return (S.bpos and S.bpos[id]) or C.plots[id] end
 function A.costLine(t)
     local b = C.bld[t]; local cost = (S.ui and S.ui.cost[t]) or 0
     if b then return "나무 " .. b.wood .. " · 돌 " .. b.stone .. " · " .. cost .. " G" end
@@ -2796,16 +2812,16 @@ function A.putStart(t, ref)
     if ref and (ref.id or ref.table) then if R3 then R3.Look(p.x, p.y - .08); R3.Clamp() end; return end
     -- a new thing starts on the free place nearest the middle of the view (the prototype's freeNear, asked of the server)
     local sx, sy = p.x, p.y
-    A.send("Free", { type = t, x = sx, y = sy, dx = C.snap.dx, dy = C.snap.dy }, function(r)
+    A.send("Free", { type = t, x = sx, y = sy, dx = A.snap2().dx, dy = A.snap2().dy }, function(r)
         if V.place ~= p or p.x ~= sx or p.y ~= sy then return end
             -- no free place found: the thing stays in hand where it is (red), to be dragged to a place the player sees
         -- (2026-11-24 user: "공간이 있음에도 배치할 공간이 없다"고 했다)
-        if r.none then A.say(A.nameOf(t) .. " 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾거나 개간 톱으로 나무를 치워요"); return end
+        if r.none then A.say(A.nameOf(t) .. " 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾" .. (A.v2() and "거나 개간 톱으로 나무를 치워요" or "아요")); return end
         if r.ok and r.x then A.putAt(r.x, r.y); if R3 then R3.Look(p.x, p.y - .08); R3.Clamp() end end
     end)
 end
 function A.putAt(x, y)
-    local p = V.place; local sn = C.snap
+    local p = V.place; local sn = A.snap2()
     x = floor(x / sn.dx + .5) * sn.dx; y = floor(y / sn.dy + .5) * sn.dy
     if p.x == x and p.y == y then return end
     p.x, p.y = x, y; p.ok = nil; p.why = nil
@@ -2817,7 +2833,7 @@ function A.putAt(x, y)
 end
 -- a ground tile being painted: the cells the drag went over, shown and not yet paid (A.putDone lays them, the red
 -- button drops them). 2026-11-24 user: a drag laid and paid tiles at once, so the red X could not undo them.
-function A.paintNew(p) local d = p and C.dec[p.type]; return d ~= nil and d.ground == true and not (p.id or p.table) end
+function A.paintNew(p) local d = p and C.dec and C.dec[p.type]; return d ~= nil and d.ground == true and not (p.id or p.table) end
 function A.paintCell(p)
     if not A.paintNew(p) or not p.x then return end
     p.cells = p.cells or {}
@@ -2846,6 +2862,8 @@ function A.putDone()
     end
     if not p or p.ok ~= true then if p and p.why then A.say(p.why) end; return end
     local t, x, y = p.type, p.x, p.y
+    -- a Quick blueprint: the place is chosen, now its building game (FMRules BuildStart pays and keeps the place)
+    if p.quick then V.place = nil; A.build(t, x, y); return end
     if p.id or p.table then
         V.place = nil
         A.send("Move", { id = p.id, table = p.table, x = x, y = y }, A.sayResult)
@@ -2901,13 +2919,14 @@ function A.putDraw()
     G.circ(bx, H - 66, 46, (paint and ncell > 0 or (not paint and p.ok == true)) and "#3fae3f" or "#9aa79a"); G.shape("check", bx, H - 66, 54, 54, "#ffffff")
     G.circ(bx - 113, H - 66, 40, "#e0452a"); G.line(bx - 127, H - 80, bx - 99, H - 52, "#ffffff", 9); G.line(bx - 99, H - 80, bx - 127, H - 52, "#ffffff", 9)
     -- the line of the prototype's drawPlace
-    local t = p.type; local d = C.dec[t]; local cost = (S.ui and S.ui.cost[t]) or 0
+    local t = p.type; local cost = (S.ui and S.ui.cost[t]) or 0
     local line
     if paint then
         line = ncell == 0 and (A.nameOf(t) .. " · 끌어서 깔 자리를 칠해요 (한 칸 " .. cost .. " G)")
             or (A.nameOf(t) .. " " .. ncell .. "칸 · " .. (ncell * cost) .. " G · 초록 버튼으로 깔기 · 빨간 버튼은 취소" .. (p.poor and " · 돈이 모자라요" or ""))
     elseif p.id or p.table then line = A.nameOf(t) .. " · 끌어서 자리를 고르고 초록 버튼"
     elseif p.free then line = A.nameOf(t) .. " · 끌어서 자리를 고르고 초록 버튼"
+    elseif p.quick then local b = C.blueprints[t]; line = A.nameOf(t) .. " · 끌어서 자리를 고르고 초록 버튼 · 짓기 시작할 때 나무 " .. b.wood .. " · 돌 " .. b.stone .. " · " .. b.cost .. " G"
     else line = A.nameOf(t) .. " · 끌어서 자리를 고르고 초록 버튼 · " .. (C.bld[t] and ("건설 게임을 통과하면 " .. cost .. " G") or (cost .. " G")) end
     local bad = p.ok == false and p.why and not paint
     if bad then line = p.why end
@@ -3211,22 +3230,25 @@ function A.cookSheet()
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     A.openSheet("조리대 · 무엇을 만들까요?", items, A.cookSheet)
 end
-function A.build(id)
+-- x, y: where the player put it (Quick placing, 2026-11-27); without them it goes on its old plot
+function A.build(id, x, y)
     if V.lock then return end
     V.lock = true
     -- the wood, stone and coins are paid when the panel opens (BuildStart); quitting does not give them back
-    A.send("BuildStart", { id = id }, function(res)
+    A.send("BuildStart", { id = id, x = x, y = y }, function(res)
         V.lock = false
         if not res.ok then A.sayResult(res); if V.sheet then A.shopSheet() end; return end
         A.closeSheet()
         P.start(pick(GAMES.build), function(score)
             A.send("Build", { id = id, score = score }, function(r)
                 A.sayResult(r)
-                if r.ok then local pl = C.plots[id]; A.walkTo(pl.x + .09, pl.y, A.home) end
+                if r.ok then local pl = A.plotOf(id); A.walkTo(pl.x + .09, pl.y, A.home) end
             end)
         end, nil, function() A.send("BuildQuit", {}) end)
     end)
 end
+-- Quick: the workshop's 짓기 puts the blueprint in hand first, like the wide camp's building (no clearing here)
+function A.putQuick(id) A.closeSheet(); A.putStart(id); if V.place then V.place.quick = true end end
 function A.shopSheet()
     if A.v2() then return A.shopSheetV2() end
     local items = {}; local title
@@ -3241,7 +3263,7 @@ function A.shopSheet()
             local b = C.blueprints[id]; local built = S.builds[id]; local lock = b.star > S.star
             local ok = not built and not lock and S.inv.wood >= b.wood and S.inv.stone >= b.stone and S.coins >= b.cost and A.pass("workshop")
             items[#items + 1] = { row = b.name, small = built and "지었어요" or (lock and ("★" .. b.star .. "에 열려요") or ("나무 " .. b.wood .. " · 돌 " .. b.stone .. " · " .. b.cost .. " G · " .. b.effect)),
-                btns = { { built and "완성" or "짓기", function() A.build(id) end, ok } } }
+                btns = { { built and "완성" or "짓기", function() A.putQuick(id) end, ok } } }
         end
     end
     if S.builds.workshop then
@@ -3255,15 +3277,137 @@ function A.shopSheet()
     A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     A.openSheet(title, items, A.shopSheet)
 end
+-- the ending: the gathering, then the camp's one-line review from its own record (FMRules api.Review, sent in S.ui.review
+-- once the game has ended; 2026-11-27 user: "마지막에 게임 기록을 바탕으로 한줄평"), then the marshmallow
 function A.endingSheet()
-    A.openSheet("별 다섯 캠핑장의 밤", { { p = S.day .. "일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 " .. count(S.builds) .. "곳 · 누적 평점 " .. S.rep .. "." },
-        { btn = "마시멜로 굽기", fn = function() A.closeSheet(); P.start({ "mallow" }, function() A.say("노릇노릇! 이제 자유롭게 이어 가세요") end) end } })
+    local rv = S.ui and S.ui.review
+    local built = count(S.builds)
+    if A.v2() then built = 0; for _, p in ipairs(S.placed or {}) do if C.bld[p.type] then built = built + 1 end end end
+    local items = { { p = S.day .. "일차, 영업을 마친 손님들이 모닥불 앞에 모였어요. 지은 시설 " .. built .. "곳 · 평점 " .. S.rep .. "." } }
+    if rv then
+        items[#items + 1] = { row = "한줄평 · " .. rv.title, small = rv.line, star = true }
+    end
+    items[#items + 1] = { btn = "마시멜로 굽기", fn = function() A.closeSheet(); P.start({ "mallow" }, function() A.say("노릇노릇!"); A.startCredits() end) end }
+    A.openSheet("별 다섯 캠핑장의 밤", items)
+    V.endingOpen = rv == nil and A.v2()   -- the review comes with the next snapshot: the sheet is opened again then
+end
+-- ---- the ending cutscene (2026-11-27 user: "엔딩 컷신도 만들어서 넣어줘"): when the fifth star is taken, three pictures
+-- (fm_bg3: ending_1..3, output/art/ending) fill the screen one after another, each slowly zooming and drifting (a window
+-- of the picture that narrows or widens), crossfading; sparks rise from the fire, fireflies drift, captions come and go.
+-- The last one, the camping journal, carries the camp's one-line review. A tap skips it; then the ending sheet opens. ----
+local CUT = {
+    { pic = "ending_1", d = 8.5, z = { 1, 1.2 }, f = { { .5, .42 }, { .5, .55 } }, cap = "별 다섯 캠핑장의 밤", sub = "오늘 밤, 손님들이 모두 모닥불 앞에 모였어요", sparks = { .5, .6 } },
+    { pic = "ending_2", d = 7.5, z = { 1.15, 1 }, f = { { .45, .6 }, { .5, .5 } }, sub = "노릇노릇 익어 가는 마시멜로, 따뜻한 웃음", sparks = { .5, .78 } },
+    { pic = "ending_3", d = 9, z = { 1, 1.12 }, f = { { .5, .5 }, { .58, .45 } }, journal = true } }
+local CUT_FADE = 1.2
+function A.startCutscene() V.cut = { t0 = now }; A.closeSheet() end
+function A.endCutscene() V.cut = nil; A.endingSheet() end
+function A.cutTotal() local s = 0; for _, c in ipairs(CUT) do s = s + c.d end; return s end
+local function lerp(a, b, k) return a + (b - a) * k end
+local function ease(k) k = max(0, min(1, k)); return k * k * (3 - 2 * k) end
+-- a picture through a window: zoom z (1 = all of it) centred on f (0..1 of the picture, y downwards)
+function A.cutPic(name, z, fx, fy, alpha)
+    local r = R[name]; if not r then return end
+    local uw, vh = r[4] / z, r[5] / z
+    local u = max(r[2], min(r[2] + r[4] - uw, r[2] + fx * r[4] - uw / 2))
+    local v = max(r[3], min(r[3] + r[5] - vh, r[3] + (1 - fy) * r[5] - vh / 2))
+    G.put(r[1], u, v, uw, vh, W / 2, H / 2, W, H, 0, 1, 1, 1, alpha)
+end
+function A.drawCutscene()
+    local cs = V.cut; if not cs then return end
+    local t = now - cs.t0; local total = A.cutTotal()
+    if t >= total + .8 then A.endCutscene(); return end
+    G.alpha = 1; G.rect(0, 0, W, H, "#000000")
+    local s = 0
+    for i, c in ipairs(CUT) do
+        local from = s - (i > 1 and CUT_FADE or 0)
+        if t >= from and t < s + c.d + (i < #CUT and CUT_FADE or 1) then
+            local k = ease((t - from) / (c.d + (i > 1 and CUT_FADE or 0)))
+            local a = i == 1 and min(1, t / 1.2) or min(1, (t - from) / CUT_FADE)
+            A.cutPic(c.pic, lerp(c.z[1], c.z[2], k), lerp(c.f[1][1], c.f[2][1], k), lerp(c.f[1][2], c.f[2][2], k), a)
+            local lt = t - s
+            -- sparks rising from the fire (screen space, a little spread), fading as they climb
+            if c.sparks and lt > -CUT_FADE then
+                for j = 1, 26 do
+                    local ph = (now * (.35 + (j % 5) * .06) + j * .137) % 1
+                    local x = c.sparks[1] * W + sin(j * 12.9 + now * (1 + j % 3)) * (20 + ph * 60)
+                    local y = c.sparks[2] * H - ph * H * .45
+                    G.alpha = a * (1 - ph) * .9; G.shape("circle", x, y, 4 + j % 3, 4 + j % 3, j % 2 == 0 and "#ffb347" or "#ffd84a")
+                end
+                G.alpha = 1
+            end
+            -- captions of this picture (when it is the one on top)
+            if lt >= 0 and lt < c.d then
+                local ca = min(1, (lt - .8) / .8) * min(1, (c.d - lt) / .8)
+                if ca > 0 then
+                    G.alpha = ca
+                    if c.cap then G.outlined(c.cap, W / 2, H * .16, 52, "#ffd84a") end
+                    if c.sub then G.pill(W / 2 - 330, H * .84 - 26, 660, 52, "#0b1624aa"); G.outlined(c.sub, W / 2, H * .84, 26, "#fff3d6") end
+                    if c.journal then
+                        local rv = S.ui and S.ui.review
+                        G.pill(W / 2 - 400, H * .74 - 34, 800, 150, "#0b1624c8")
+                        G.outlined(rv and ("한줄평 · " .. rv.title) or "별 다섯 캠핑장 완성!", W / 2, H * .74, 32, "#ffd84a")
+                        local line = rv and rv.line or (S.day .. "일 동안의 캠핑이 끝났어요 · 지은 시설과 손님들의 이야기가 일지에 남았어요.")
+                        G.text(line, W / 2, H * .74 + 58, 19, "#fff3d6", "center", 760, 60)
+                    end
+                    G.alpha = 1
+                end
+            end
+        end
+        s = s + c.d
+    end
+    -- fireflies over everything
+    for j = 1, 16 do
+        local x = (j * 173 + sin(now * .4 + j) * 60) % W; local y = (j * 97 + cos(now * .3 + j * 2) * 40) % H
+        G.alpha = .35 + .35 * sin(now * 2 + j); G.shape("circle", x, y, 6, 6, "#e8ff9a")
+    end
+    -- the end: to black
+    if t > total - .6 then G.alpha = min(1, (t - (total - .6)) / 1.2); G.rect(0, 0, W, H, "#000000") end
+    G.alpha = 1
+    G.text("화면을 누르면 넘겨요", W - 24, H - 24, 16, "#ffffff88", "right")
+end
+-- ---- end credits after the marshmallow (2026-11-27 user: "엔딩크레딧도 만들어줘. 제작가 김민정, 박세준, 클로드, 다른 ai들이
+-- 한것들도 같이"). Only what the project's records show was made with each tool. Rolls up; a tap ends it. ----
+local GOLD, SOFT = "#ffd84a", "#cfe8d4"
+local CREDITS = {
+    { "별 다섯 캠핑장", 46, GOLD }, { "" }, { "" },
+    { "만든 사람", 24, GOLD }, { "김민정", 34 }, { "박세준", 34 }, { "" }, { "" },
+    { "함께 만든 AI", 24, GOLD }, { "" },
+    { "Claude (Anthropic)", 30 }, { "게임 코드 · 규칙 · 자동 플레이 봇 · 밸런스 시뮬레이션 · 기획 문서", 19, SOFT }, { "" },
+    { "Codex (OpenAI)", 30 }, { "초기 캠핑 식당 구현과 검증", 19, SOFT }, { "" },
+    { "GPT Image 2 · Nano Banana Pro (Higgsfield)", 28 }, { "미니게임 그림 · 캐릭터 · 엔딩 그림", 19, SOFT }, { "" },
+    { "Topaz (Higgsfield)", 28 }, { "그림 업스케일", 19, SOFT }, { "" },
+    { "Meshy · Tripo", 28 }, { "캠핑장 3D 모델", 19, SOFT }, { "" }, { "" },
+    { "엔진", 24, GOLD }, { "재미스미스 (ZammySmith)", 30 }, { "엔진 · 제공 모델 · 서버", 19, SOFT }, { "" }, { "" },
+    { "그리고", 24, GOLD }, { "캠핑장을 찾아 준 모든 손님과", 26 }, { "끝까지 함께한 당신", 30 }, { "" }, { "" },
+    { "고마워요!", 40, GOLD } }
+local CREDIT_SPEED, CREDIT_GAP = 46, 14   -- pixels a second; space under each line
+function A.startCredits() V.credits = { t0 = now }; A.closeSheet() end
+function A.endCredits() V.credits = nil; A.say("이제 자유롭게 캠핑장을 이어 가세요") end
+function A.drawCredits()
+    local cr = V.credits; if not cr then return end
+    local t = now - cr.t0
+    G.alpha = min(1, t / .8); G.rect(0, 0, W, H, "#0b1624f2"); G.alpha = 1
+    -- a few stars that twinkle
+    for i = 1, 40 do
+        local sx, sy = (i * 211) % W, (i * 97) % H
+        G.alpha = .25 + .35 * (.5 + .5 * sin(now * (1 + i % 5) + i)); G.shape("circle", sx, sy, 3 + i % 3, 3 + i % 3, "#fff3d6")
+    end
+    G.alpha = 1
+    local y = H + 40 - t * CREDIT_SPEED
+    for _, l in ipairs(CREDITS) do
+        local size = l[2] or 24
+        if l[1] ~= "" and y > -60 and y < H + 60 then G.outlined(l[1], W / 2, y, size, l[3] or "#fff3d6") end
+        y = y + size + CREDIT_GAP
+    end
+    if y < -40 then A.endCredits() end
+    G.text("화면을 누르면 넘겨요", W - 24, H - 24, 16, "#ffffff88", "right")
 end
 function A.claim()
     A.send("Claim", {}, function(r)
         if not r.ok then return end
         A.closeSheet(); A.sayResult(r)
-        if r.ending then A.endingSheet() end
+        if r.ending then A.startCutscene() end
     end)
 end
 function A.starSheet()
@@ -3463,8 +3607,8 @@ function A.drawMap()
         if R3 then mx, my = A.px(PED.x, PED.y, 3.2); my = my + 95 else G.spr("b_market", mx, my, 150); G.spr("p_peddler", mx + 84, my + 30, 100) end
         G.pill(mx - 36, my - 102, 72, 26, "#e8873ae6"); G.text("행상", mx, my - 88, 17, "#ffffff", "center")
     end
-    for id, pl in pairs(R3 and {} or C.plots) do
-        local x, y = pl.x * W, pl.y * H
+    for id in pairs(R3 and {} or C.plots) do
+        local pl = A.plotOf(id); local x, y = pl.x * W, pl.y * H
         if id == "workshop" then G.spr(S.builds.workshop and "b_workshop" or "b_ruin", x, y - 10, 230)
         elseif S.builds[id] then G.spr("b_" .. id, x, y - 10, id == "mushlog" and 190 or 220) end
     end
@@ -3619,7 +3763,9 @@ function A.drawMap()
             -- the prototype's 나무 베기 and 건설 buttons: by day; clearing needs no workshop (the saw is sold even at the ruin)
             local day = not S.open and not A.guideOn()
             G.button(W - 556, H - 78, 170, 52, "나무 베기", A.startClear, day, nil, 0, 22)
-            G.button(W - 376, H - 78, 170, 52, "건설", function() A.buildSheet((A.guideOn() and A.pass("table")) and 2 or (V.tab or 1)) end, day and S.builds.workshop == true, "ghost", 0, 22)
+            -- the build button is also on at the guide's table step (2026-11-27: it stayed grey there, so the step could not be done)
+            local tableStep = not S.open and A.guideOn() and A.pass("table")
+            G.button(W - 376, H - 78, 170, 52, "건설", function() A.buildSheet(tableStep and 2 or (V.tab or 1)) end, (day or tableStep) and S.builds.workshop == true, "ghost", 0, 22)
         end
     end
 end
@@ -3820,7 +3966,7 @@ function A.cheatFinish(q)
 end
 function A.cheatEnding()
     if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
-    A.endingSheet()
+    A.startCutscene()
 end
 function A.cheatSheet()
     local ch = S.cheat or {}; local sp = ch.speed or 1; local items = {}
@@ -3919,6 +4065,9 @@ end
 
 function A.pointer(kind, x, y, id)
     if not C then return end
+    -- the end credits take every touch; a tap (after their first half second) ends them
+    if V.credits then if kind == "down" and now - V.credits.t0 > .5 then A.endCredits() end; return end
+    if V.cut then if kind == "down" and now - V.cut.t0 > .8 then A.endCutscene() end; return end
     if kind == "down" then
         local layer = V.sheet and 1 or 0
         for i = #V.buttons, 1, -1 do
@@ -3982,10 +4131,6 @@ function A.pointer(kind, x, y, id)
     local kx, ky = A.plotAt(PED)
     if A.peddler() and hypot(x - kx, y - ky) < 85 and not V.lock then if A.passOr("peddler") then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet) end; return end
     if best then A.useSpot(best); return end
-    for id2, pl in pairs(C.plots) do
-        local ox, oy = A.plotAt(pl)
-        if id2 ~= "workshop" and not S.builds[id2] and hypot(x - ox, y - oy) < 90 then A.say("빈 터예요 · 목공소에서 " .. C.blueprints[id2].name .. "을(를) 지을 수 있어요"); return end
-    end
     -- a building, decoration or table that was put down does nothing when tapped (2026-11-23 user request): it is moved or
     -- taken down through the workshop's 옮기기 · 해제 (V.place.pick, A.pressV2 in A.pointer)
     -- nothing was pressed: the finger takes hold of the ground
@@ -4544,6 +4689,15 @@ function B.script()
         { function() A.send("SkipGuide", {}) end, function() return not A.guideOn() end, "the guide is skipped" },
         { function() B.tapSpot(.198, .2) end, function() return V.sheet ~= nil end, "the workshop sheet opens" },
         { nil, function() return now - B.at > 7 end, "the workshop sheet stays up" },
+        -- Quick placing (2026-11-27): 짓기 puts the garden in hand, the server finds a free place, the green button builds it there
+        { function() A.closeSheet(); A.cheat("build", { id = "workshop" }); A.cheat("lumber"); A.cheat("coins", { n = 200 }) end,
+            function() return S.builds.workshop == true and S.inv.wood >= 2 and S.coins >= 30 end, "the workshop is mended for the placing check" },
+        { function() A.putQuick("garden") end, function() return V.place ~= nil and V.place.quick and V.place.ok == true end, "the garden is in hand on a free place" },
+        { nil, function() return now - B.at > 3 end, "the placing view stays up" },
+        { function() B.gx, B.gy = V.place.x, V.place.y; A.putDone() end, function() return V.panel ~= nil or S.builds.garden == true end, "the green button opens the building game" },
+        { nil, function() return S.builds.garden == true and not V.panel end, "the garden is built" },
+        { function() B.log("QUICK GARDEN at " .. string.format("%.3f,%.3f", A.plotOf("garden").x, A.plotOf("garden").y) .. " placed " .. string.format("%.3f,%.3f", B.gx or -1, B.gy or -1) .. " plot " .. string.format("%.3f,%.3f", C.plots.garden.x, C.plots.garden.y)) end,
+            function() return now - B.at > 4 end, "the garden stands where it was put" },
         { function() A.closeSheet(); A.pointer("down", 100, 40, 97) end, function() return V.sheet ~= nil end, "the star sheet opens" },
         { nil, function() return now - B.at > 7 end, "the star sheet stays up" },
         { function() A.closeSheet(); A.cycleMode() end, function() return now - B.at > 6 end, "co-op mode shows the partner" } }
@@ -4715,8 +4869,20 @@ function B.endTick()
     end
     if S.ended and not E.ended then E.ended = true; B.endLog("ENDING " .. B.endSum()) end
     if E.ended then
-        if not E.mallow and V.sheet and V.sheet.items and V.sheet.items[2] and V.sheet.items[2].fn then E.mallow = true; B.endLog("ending sheet: " .. tostring(V.sheet.title)); V.sheet.items[2].fn(); E.wait = now + 2; return end
-        if E.mallow or now - E.last > 10 then B.endLog("DONE " .. B.endSum()); B.stage = "done" end
+        -- the cutscene plays to its end first (the bot does not skip it)
+        if V.cut then if not E.cut then E.cut = now; B.endLog("CUTSCENE playing") end; E.last = now; return end
+        if E.cut and not E.cutDone then E.cutDone = true; B.endLog("CUTSCENE done after " .. floor(now - E.cut) .. " s") end
+        -- the ending sheet: log the review (when it has come), then press the marshmallow button (found by its label)
+        if not E.mallow and V.sheet and V.sheet.items and not V.endingOpen then
+            local rv = S.ui and S.ui.review
+            if rv and not E.review then E.review = true; B.endLog("REVIEW " .. rv.title .. " | " .. rv.line); E.wait = now + 5; return end
+            for _, it in ipairs(V.sheet.items) do
+                if it.btn == "마시멜로 굽기" and it.fn then E.mallow = true; B.endLog("ending sheet: " .. tostring(V.sheet.title)); it.fn(); E.wait = now + 2; return end
+            end
+        end
+        if E.mallow and V.credits and not E.credits then E.credits = now; B.endLog("CREDITS rolling") end
+        if E.credits and not V.credits then B.endLog("CREDITS done after " .. floor(now - E.credits) .. " s"); E.credits = nil; E.creditsDone = true end
+        if (E.mallow and (E.creditsDone or now - E.last > 120)) or (not E.mallow and now - E.last > 10) then B.endLog("DONE " .. B.endSum()); B.stage = "done" end
         return
     end
     if S.settle then
@@ -4954,7 +5120,13 @@ function A.frame(dt)
     if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawClear(); A.drawGuide() end
     NETRNG.vis = 0
     if CH.dbg and C.cheats then A.drawDebug() end
+    -- the ending sheet opened before the review reached the client: open it again with the review
+    if V.endingOpen and S.ui and S.ui.review then
+        V.endingOpen = nil; if V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤" then A.endingSheet() end
+    end
     if V.sheet and (not V.panel or V.sheet.cheat) then A.drawSheet() end
+    if V.cut and not V.panel then A.drawCutscene() end
+    if V.credits and not V.panel then A.drawCredits() end
     local toast = V.toast
     if toast and now < toast.untilAt and not (V.panel and V.panel.phase ~= "play") then
         local w = ulen(toast.t) * 19 + 50

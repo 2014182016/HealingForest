@@ -295,6 +295,35 @@ function this.Create()
             S.inv.wood = 2; S.inv.stone = 2
             assert(r.Command(S, { action = "Build", id = "campfire", score = 50 })); eq(S.coins, 20); eq(r.TipRate(S, 95), .35)
         end)
+        test("a facility is put where the player chooses (2026-11-27): the old plots pass, the hall, spots, props and others refuse", function()
+            local r, S = played(); local C = r.Config
+            S.builds.workshop = true; S.inv.wood = 20; S.inv.stone = 20; S.coins = 500; S.star = 3
+            -- every old fixed plot is still a place a building may stand
+            for _, id in ipairs(C.blueprintOrder) do local p = C.plots[id]; eq(r.WhyNot(S, id, p.x, p.y), nil) end
+            eq(r.WhyNot(S, "garden", .5, .62), "손님 자리예요"); eq(r.WhyNot(S, "garden", .5, .34), "조리대 자리예요")
+            eq(r.WhyNot(S, "garden", .875, .64), "채집 지점 자리예요"); eq(r.WhyNot(S, "garden", .02, .5), "캠핑장 밖이에요")
+            eq(r.WhyNot(S, "garden", .2, .3), "목공소 자리예요"); eq(r.WhyNot(S, "table", .2, .6), "지을 수 없어요")
+            -- built where it was put (a free place away from the old plots), and its spot goes with it
+            local gx, gy
+            for y = .9, .3, -.025 do for x = .1, .9, .025 do
+                if not gx and r.WhyNot(S, "garden", x, y) == nil then
+                    local far = true; for _, p in pairs(C.plots) do if math.abs(p.x - x) < .15 and math.abs(p.y - y) < .15 then far = false end end
+                    if far then gx, gy = x, y end
+                end
+            end end
+            assert(gx, "no free place on the one screen")
+            assert(r.Command(S, { action = "BuildStart", id = "garden", x = gx, y = gy })); eq(S.buildAt.x, gx)
+            assert(r.Command(S, { action = "Build", id = "garden", score = 50 })); eq(S.bpos.garden.x, gx); eq(S.bpos.garden.y, gy); eq(S.buildAt, nil)
+            eq(r.PlotOf(S, "garden").x, gx); eq(r.PlotOf(S, "tent").x, C.plots.tent.x)
+            -- another facility may not stand on it; a bad place is refused before anything is paid
+            eq(r.WhyNot(S, "tent", gx, gy), "다른 시설과 너무 가까워요")
+            local coins = S.coins; local ok, say = r.Command(S, { action = "BuildStart", id = "tent", x = .5, y = .62 })
+            eq(ok, false); eq(say, "여기에는 지을 수 없어요 · 손님 자리예요"); eq(S.coins, coins)
+            -- quitting forgets the place; a build without one goes on the old plot
+            assert(r.Command(S, { action = "BuildStart", id = "tent", x = .8, y = .9 })); assert(r.Command(S, { action = "BuildQuit" })); eq(S.buildAt, nil)
+            S.inv.wood = 20; S.inv.stone = 20; S.coins = 500
+            assert(r.Command(S, { action = "Build", id = "campfire", score = 50 })); eq(S.bpos.campfire, nil); eq(r.PlotOf(S, "campfire").x, C.plots.campfire.x)
+        end)
         test("a star needs rating, two servings of its dish and a best shift, and only after closing; star 5 ends the story once", function()
             local r, S = played()
             S.rep = 15; S.served.fish = 2; S.best = 60; eq(r.CanClaim(S), true)
