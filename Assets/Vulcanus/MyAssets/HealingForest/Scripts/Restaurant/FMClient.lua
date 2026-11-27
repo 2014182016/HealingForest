@@ -98,7 +98,8 @@ local R = {
     sprout = { 6, 0.61426, 0.12891, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.81152, 0.05811, 0.0625, 0.0625, 1 }, tri = { 6, 0.26855, 0.05811, 0.0625, 0.0625, 1 },
     trunk = { 5, 0.00195, 0.06201, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 },
     ending_1 = { 4, 0.00024, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_prep = { 4, 0.3335, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_sky = { 4, 0.66675, 0.28609, 0.33276, 0.28497, 1.77734 },
-    ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 } }
+    ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 },
+    title_bg = { 4, 0.66675, 0.00037, 0.33276, 0.28497, 1.77734 } }
 local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
 local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
 local TOOLSPR = { spear = { "spear", 40, 40 }, axe = { "axe", 30, 20 }, pick = { "p_pickaxe", 36, 0 } }
@@ -4288,10 +4289,22 @@ function A.pointer(kind, x, y, id)
         for i = #V.buttons, 1, -1 do
             local b = V.buttons[i]
             if b.layer == layer and x >= b.x and x <= b.x + b.w and y >= b.y and y <= b.y + b.h then
-                if b.on and b.fn then A.tone(520, .05); b.fn() end
+                -- a word of the main screen (b.hold) lights up while the pointer is held on it and acts when it is let go
+                if b.hold then V.hot = b.hold; V.hotOn = true; A.tone(520, .05)
+                elseif b.on and b.fn then A.tone(520, .05); b.fn() end
                 return
             end
         end
+    elseif V.hotOn then
+        -- held and moved: the word under the pointer is the lit one; let go on a word: that mode
+        local over = nil
+        for i = #V.buttons, 1, -1 do
+            local b = V.buttons[i]
+            if b.hold and x >= b.x and x <= b.x + b.w and y >= b.y and y <= b.y + b.h then over = b; break end
+        end
+        V.hot = over and over.hold or nil
+        if kind == "up" then V.hotOn = nil; V.hot = nil; if over and over.fn then over.fn() end end
+        return
     end
     if not S then return end
     if V.sheet then return end
@@ -4478,6 +4491,7 @@ function this.Snapshot(payload, resultPayload)
     if m.s then
         if V.menu and R3 then R3.Look(.5, .5, 1) end
         S = ints(m.s); V.menu = nil; V.code = m.code; V.sub = nil
+        A.hoverShow(false)
         if m.gm and m.gm ~= V.gm then
             V.gm = m.gm; A.useCfg()
             V.mode = (m.gm == "duo") and "bot" or "solo"
@@ -5231,6 +5245,116 @@ function A.leave()
     if not A.canLeave() then A.say("낮에 창과 미니게임이 없을 때 메인으로 갈 수 있어요"); return end
     A.send("Leave", {}, function() end)
 end
+-- ---- the main screen's picture (2026-11-27): one painted view over the camp (fm_bg3 title_bg, output/art/mainmenu),
+-- the cat on its rock seen from behind. Small things move on it, all drawn with the shapes the game already has:
+-- clouds and a hot-air balloon drifting, the campfire burning with smoke, the lighthouse lamp, the sea glinting and
+-- leaves blowing past. Places are stage points of the picture.
+A.titleSea = { { 940, 400 }, { 1040, 385 }, { 1150, 410 }, { 1230, 455 }, { 1080, 440 }, { 900, 372 }, { 1200, 375 } }
+A.titleRim = { { -4, 0 }, { 4, 0 }, { 0, -4 }, { 0, 4 }, { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } }
+function A.drawTitleArt()
+    G.full("title_bg")
+    local t = now
+    -- clouds: flat cream puffs crossing the sky, one above the title and one below it
+    for i = 0, 1 do
+        local x = (t * (7 + i * 4) + i * 760) % (W + 520) - 260; local y = 40 + i * 196; local k = .62 + i * .2
+        G.ell(x - 62 * k, y + 10 * k, 58 * k, 30 * k, "#fff3d2"); G.ell(x + 58 * k, y + 12 * k, 64 * k, 28 * k, "#fff3d2")
+        G.ell(x, y - 8 * k, 70 * k, 44 * k, "#fffbe8"); G.rr(x - 112 * k, y + 14 * k, 228 * k, 30 * k, "#fff3d2")
+    end
+    -- the hot-air balloon bobbing over the sea
+    local bx, by = 968 + sin(t * .23) * 26, 214 + sin(t * .7) * 9
+    G.line(bx - 12, by + 44, bx - 8, by + 66, "#7a5230", 2); G.line(bx + 12, by + 44, bx + 8, by + 66, "#7a5230", 2)
+    G.ell(bx, by + 24, 21, 28, "#e8873a"); G.circ(bx, by, 36, "#f08a4b"); G.ell(bx, by + 7, 14, 44, "#fbe3a0")
+    G.rect(bx - 35, by - 2, 70, 9, "#5fae3f"); G.rr(bx - 10, by + 64, 20, 14, "#a9794a")
+    -- (the campfire is painted into the picture and does not move: 2026-11-27 user "불은 그냥 움직이지 말고 배경으로")
+    -- the lighthouse lamp
+    G.alpha = .22 + .2 * sin(t * 1.6); G.shape("glow", 838, 382, 70, 70, "#fff6c8")
+    -- the sea glinting
+    for i, p in ipairs(A.titleSea) do
+        local s = sin(t * 1.7 + i * 1.9)
+        if s > 0 then G.alpha = s * .9; G.shape("star", p[1], p[2], 6 + s * 10, 6 + s * 10, "#ffffff") end
+    end
+    G.alpha = 1
+    -- leaves blowing past
+    -- (small, pale and half see-through, in the greens of the picture's own trees)
+    for i = 0, 2 do
+        local p = (t * (.045 + i * .012) + i * .37) % 1
+        G.spr("leaf", -40 + p * (W + 80), 270 + i * 100 + sin(p * 12 + i) * 36 + p * 120, 13 + i * 3, false, t * 70 * (i % 2 == 0 and 1 or -1) + i * 50, .5, "#d6e6b4")
+    end
+end
+-- the title and the four modes: words only, one under another in the middle
+-- The main screen's four words each have an unseen UI Button over them (Scene: FM_Hover1..4 beside this.Root on the
+-- canvas, Animator HF_TitleHover). A mouse resting on one makes its Animator scale it up (Highlighted, 1.2), and that
+-- scale is how Lua learns which word is under the mouse: the input events give no position for a mouse only moved.
+-- They are found by name once (their Text child, if any, is put away).
+function A.hoverList()
+    if V.hov then return V.hov end
+    local L = {}
+    pcall(function()
+        local p = this.Root.parent
+        for i = 1, 4 do
+            local e = p:Find("FM_Hover" .. i)
+            if e then L[i] = e; pcall(function() local c = e:GetChild(0); if c then c:SetActive(false) end end) end
+        end
+    end)
+    V.hov = L; this.scriptObject:Log("[FM] hover buttons " .. tostring((L[1] and 1 or 0) + (L[2] and 1 or 0) + (L[3] and 1 or 0) + (L[4] and 1 or 0)))
+    return L
+end
+-- the unseen buttons over the words are there only while the words are
+function A.hoverShow(on)
+    if V.hovOn == on then return end
+    V.hovOn = on
+    for i = 1, 4 do local e = A.hoverList()[i]; if e then pcall(function() e:SetActive(on) end) end end
+end
+function A.drawTitleMenu()
+    local ty = 112 + sin(now * 1.1) * 3
+    G.text("Healing Forest", W / 2, ty + 9, 92, "#5a2a1099", "center", 1200)
+    for _, o in ipairs(A.titleRim) do G.text("Healing Forest", W / 2 + o[1], ty + o[2], 92, "#fff3d6", "center", 1200) end
+    G.text("Healing Forest", W / 2, ty, 92, "#b5532a", "center", 1200)
+    -- Each word sways a little in turn so it reads as something to press. The one under the pointer (V.hot, set in
+    -- A.pointer while the pointer is held down: the input events carry no position for a mouse that is only moved)
+    -- grows, turns yellow and gets a star on each side.
+    local K = V.hotK or {}; V.hotK = K
+    -- the mouse resting on a word (no press): each unseen button is kept over its word, and one grown by its Animator
+    -- (Highlighted, scale 1.2) is the one under the mouse
+    A.hoverShow(true)
+    if not V.hotOn then
+        local k0 = (G.k and G.k > 0) and G.k or 1; local hov = nil
+        for i, m in ipairs(MODES) do
+            local e = A.hoverList()[i]
+            if e then
+                local ok, sx = pcall(function()
+                    e.anchoredPosition = sg.Vector2.New(0, (H / 2 - (318 + (i - 1) * 84)) * k0); e.sizeDelta = sg.Vector2.New(380 * k0, 80 * k0)
+                    return e.localScale.x
+                end)
+                -- a button that is shrinking back is the one the mouse has just left: only one growing or fully grown counts
+                -- (2026-11-27 user: moving to another word, the highlight came late)
+                if ok and sx then
+                    local P = V.hovPrev or {}; V.hovPrev = P; local was = P[i] or 1; P[i] = sx
+                    if sx > 1.04 and sx >= was - .0005 then hov = m.gm end
+                end
+                -- logged once each: that the scale can be read at all, and the first time a resting mouse is seen
+                if not V.hovLog then V.hovLog = true; this.scriptObject:Log("[FM] hover scale read ok=" .. tostring(ok) .. " value=" .. tostring(sx)) end
+                if hov and not V.hovSeen then V.hovSeen = true; this.scriptObject:Log("[FM] hover seen on " .. hov) end
+            end
+        end
+        V.hot = hov
+    end
+    for i, m in ipairs(MODES) do
+        local k = (K[i] or 0) + ((V.hot == m.gm and 1 or 0) - (K[i] or 0)) * .45; K[i] = k
+        local y = 318 + (i - 1) * 84 + sin(now * 2 - i * .9) * 2.5; local size = floor(50 + 30 * k + .5)
+        for _, o in ipairs(A.titleRim) do G.text(m.name, W / 2 + o[1] * .75, y + o[2] * .75 + 3, size, "#2a1a0e", "center", 400) end
+        G.text(m.name, W / 2, y, size, k > .4 and "#ffd84a" or "#fff3d6", "center", 400)
+        if k > .08 then
+            local d = 118 + #m.name * 7 + sin(now * 9) * 5; G.alpha = k
+            G.shape("star", W / 2 - d, y + 2, 30, 30, "#2a1a0e", now * 60); G.shape("star", W / 2 + d, y + 2, 30, 30, "#2a1a0e", -now * 60)
+            G.shape("star", W / 2 - d, y, 24, 24, "#ffd84a", now * 60); G.shape("star", W / 2 + d, y, 24, 24, "#ffd84a", -now * 60)
+            G.alpha = 1
+        end
+        V.buttons[#V.buttons + 1] = { x = W / 2 - 190, y = 318 + (i - 1) * 84 - 40, w = 380, h = 80, on = true, layer = 0, hold = m.gm, fn = function()
+            if m.gm == "duo" or m.gm == "multi" then V.sub = { gm = m.gm, name = m.name, code = "" } else A.enter(m.gm, "own") end
+        end }
+    end
+end
 function A.drawMenu()
     -- behind the buttons the camp stands empty and the view drifts a little
     if R3 then
@@ -5238,27 +5362,17 @@ function A.drawMenu()
         R3.noWheel = true; A.forestWhole()
         pcall(R3.Sync, { { key = "workshop", model = "workshop", x = .198, y = .2 }, { key = "counter", model = "counter", x = .5, y = .365, s = .7 },
             { key = "t1", model = "table", x = .485, y = .64 }, { key = "cat", model = "cat", x = .44, y = .47, h = abs(sin(now * 2)) * .05 } })
-        G.rect(0, 0, W, H, "#16261c99")
-    else G.rect(0, 0, W, H, "#1f3a2b") end
+    end
+    A.drawTitleArt()
     local sub = V.sub
     if not sub then
-        G.text("힐링포레스트 3D", W / 2, 84, 46, "#fff3d6", "center", 700)
-        G.text("모드를 골라요", W / 2, 134, 20, "#ffd84a", "center", 400)
-        for i, m in ipairs(MODES) do
-            local y = 176 + (i - 1) * 118; local has = V.menu[m.gm]
-            G.rr(W / 2 - 385, y - 5, 770, 106, "#5a3a22"); G.rr(W / 2 - 380, y, 760, 96, "#fff3d6")
-            G.text(m.name, W / 2 - 352, y + 30, 30, "#3a2718", "left", 200)
-            G.pill(W / 2 - 220, y + 14, 150, 30, "#e8873a"); G.text(m.tag, W / 2 - 145, y + 30, 16, "#ffffff", "center", 150)
-            G.text(m.desc, W / 2 - 352, y + 68, 15, "#8a6540", "left", 520)
-            local label = (m.gm == "duo" or m.gm == "multi") and "친구와" or (has and "이어 하기" or "시작")
-            G.button(W / 2 + 196, y + 22, 160, 52, label, function()
-                if m.gm == "duo" or m.gm == "multi" then V.sub = { gm = m.gm, name = m.name, code = "" } else A.enter(m.gm, "own") end
-            end, true, "ember", 0, 22)
-        end
+        A.drawTitleMenu()
         return
     end
     -- Duo / Multi: make a room, type a friend's code, or go back into the last room
     local has = V.menu[sub.gm]
+    A.hoverShow(false)
+    G.rect(0, 0, W, H, "#16261c99")
     G.rr(W / 2 - 345, 60, 690, 600, "#5a3a22"); G.rr(W / 2 - 340, 65, 680, 590, "#fff3d6")
     G.text(sub.name .. " · 친구와 함께", W / 2, 104, 30, "#3a2718", "center", 600)
     G.text("방을 만든 사람이 코드 4자리를 알려 주면, 친구는 그 코드를 눌러 들어와요.", W / 2, 142, 15, "#8a6540", "center", 640)

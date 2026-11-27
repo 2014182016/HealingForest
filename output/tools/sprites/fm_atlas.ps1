@@ -38,7 +38,9 @@ $hi = [ordered]@{ bg_herb = 'output\art\upscale\bg_herb_x2.png'; bg_board = 'out
 # 2026-11-27 (fireworks ending): two more, the fireworks being made ready and the sky full of fireworks; three a row, so
 # the texture is 4096 x 2688 (row 2: gathering, prep, sky; row 3: journal, marshmallow)
 $ends = [ordered]@{ ending_1 = 'output\art\ending\ending_1_campfire.png'; ending_prep = 'output\art\ending\ending_4_prep.png'; ending_sky = 'output\art\ending\ending_5_sky.png'
-    ending_3 = 'output\art\ending\ending_3_journal.png'; ending_2 = 'output\art\ending\ending_2_marshmallow.png' }
+    ending_3 = 'output\art\ending\ending_3_journal.png'; ending_2 = 'output\art\ending\ending_2_marshmallow.png'
+    # 2026-11-27 (main screen): the picture behind the title, in the sixth cell (output/art/mainmenu, Higgsfield Nano Banana Pro)
+    title_bg = 'output\art\mainmenu\mainmenu_bg.png' }
 $HW = 2048; $HH = 1152; $HX = $HW * $hi.Count; $EW = 1365; $EH = 768; $HT = $HH + $EH * [math]::Ceiling($ends.Count / 3)
 $bmp = New-Object System.Drawing.Bitmap $HX, $HT, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $gfx = NewGfx $bmp; $gfx.Clear([System.Drawing.Color]::Black); $i = 0
