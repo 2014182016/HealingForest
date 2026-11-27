@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#162a1f">
 <title>힐링포레스트 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
@@ -76,9 +77,30 @@ button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
 #netinfo{font-size:13px;color:var(--cream-2)}
 #modes [hidden]{display:none}
 header #gmdesc{flex:1 1 100%;order:3;font-size:13px}
+/* phone (body.m, set by fitMobile): the camp fills the screen; the title, mode switch and cheat button move into the ☰ menu */
+#menuBtn,#rotate{display:none}
+body.m{margin:0;padding:0;gap:0;justify-content:center;overflow:hidden;height:100dvh;-webkit-touch-callout:none;overscroll-behavior:none}
+body.m #stage{width:min(100vw,calc(100dvh*16/9));height:auto;border-radius:0;box-shadow:none}
+body.m #log{display:none}
+body.m #open,body.m #bld,body.m #clr{font-size:min(2.2vw,4.6dvh);padding:.45em .85em}
+body.m header{display:none}
+body.m.menu header{display:flex;position:fixed;z-index:6;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));top:8px;
+  max-height:calc(100dvh - 16px);overflow:auto;width:auto;background:#162a1ff2;border:3px solid var(--bark);border-radius:14px;padding:10px 12px}
+body.m header h1{font-size:17px}
+body.m header #gmdesc{font-size:12px}
+body.m #menuBtn{display:block;position:absolute;left:26.5%;top:2%;z-index:2;font-size:min(2.2vw,4.4dvh);padding:.3em .7em;background:#2c4a39;border-bottom-color:#1b3226}
+#mclose,#mfull{font-size:14px;padding:6px 12px}
+#mtools{display:none;gap:6px}
+body.m #mtools{display:flex}
+/* phone held upright: the camp is 16:9, so ask for landscape */
+@media (orientation:portrait){body.m #rotate{display:flex;position:fixed;inset:0;z-index:7;background:var(--forest-deep);color:var(--cream);flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  font-family:var(--display);font-size:22px;text-align:center;padding:24px}}
+#rotate .ph{font-size:64px;animation:turn 1.6s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 </style>
 </head>
 <body>
+<div id="rotate"><div class="ph">📱</div><div>휴대폰을 가로로 돌려 주세요</div><button id="rfull">전체 화면으로 하기</button></div>
 <header><h1>HealingForestV2 · 모드 프로토타입 · 3D</h1><span id="stats3d" hidden></span>
 <p id="gmdesc">낮에는 채집하고, 도끼로 숲의 나무를 치운 땅에 건물을 짓습니다(건설 버튼). 빈 곳을 끌면 넓은 캠핑장을 둘러볼 수 있습니다(오른쪽 버튼을 끌거나 Q·E로 시점을 돌립니다). 밤에는 낮에 모은 재료로 요리해 손님에게 나릅니다. 지은 것을 누르면 옮기거나 해제할 수 있습니다. 치트 버튼에는 테스트 도구가 있습니다.</p>
 <div id="gms" role="group" aria-label="게임 모드"><button data-gm="v2" aria-pressed="true">HealingForestV2</button><button data-gm="quick" aria-pressed="false">Quick</button><button data-gm="duo" aria-pressed="false">Duo</button><button data-gm="multi" aria-pressed="false">Multi</button><span id="netinfo" hidden></span></div>
@@ -86,10 +108,10 @@ header #gmdesc{flex:1 1 100%;order:3;font-size:13px}
   <button data-mode="solo" aria-pressed="true">1인</button>
   <button data-mode="bot" aria-pressed="false">협동 · 가상 동료</button>
   <button data-mode="two" aria-pressed="false">협동 · 한 기기 2명</button>
-  <button id="cheat" aria-pressed="false" aria-controls="cheats">치트</button>
+  <button id="cheat" aria-pressed="false" aria-controls="cheats">치트</button><span id="mtools"><button id="mfull" class="ghost">전체 화면</button><button id="mclose">닫기</button></span>
 </div></header>
 <div id="stage"><canvas id="gl"></canvas><canvas id="cv" width="1280" height="720"></canvas>
-  <button id="close" class="ghost" hidden>닫기</button><button id="clr">나무 베기</button><button id="bld">건설</button><button id="open">영업 시작</button><div id="sheet" hidden></div></div>
+  <button id="menuBtn" aria-label="메뉴">☰</button><button id="close" class="ghost" hidden>닫기</button><button id="clr">나무 베기</button><button id="bld">건설</button><button id="open">영업 시작</button><div id="sheet" hidden></div></div>
 <div id="log" aria-live="polite"></div>
 <aside id="cheats" hidden aria-label="치트 · 테스트 도구">
   <div class="chead"><h2>치트 · 테스트 도구</h2><button id="cheatX" class="ghost">닫기</button></div>
@@ -343,7 +365,7 @@ const BLD={
   dock:{name:'선착장',spr:'b_dock',h:160,own:1,zone:'beach',rep:70,wood:4,stone:3,cost:100,emo:'⛵',effect:'행상이 매일 와요'},
   lighthouse:{name:'등대',spr:'b_lighthouse',h:240,own:1,zone:'beach',rep:110,wood:3,stone:6,cost:150,emo:'🗼',effect:'늦은 서빙의 평점 감점이 없어요',glow:1},
   smithy:{name:'대장간',spr:'b_smithy',h:195,own:1,zone:'forest',rep:25,wood:2,stone:4,cost:60,emo:'⚒️',effect:'새로 사는 도구 내구도 3 → 5회'},
-  well:{name:'우물',spr:'b_well',h:195,own:1,zone:'forest',rep:35,wood:1,stone:4,cost:40,emo:'🪣',effect:'허브·당근·버섯이 더 빨리 다시 자라요'},
+  well:{name:'우물',spr:'b_well',h:195,own:1,zone:'forest',rep:35,wood:1,stone:4,cost:40,emo:'🪣',effect:'허브·당근·버섯 지점마다 하루 채집 +1번'},
   dryrack:{name:'건조대',spr:'b_dryrack',h:175,own:1,zone:'forest',rep:50,wood:3,stone:1,cost:50,emo:'🐟',effect:'마감 때 남은 접시를 하나당 5 G에 넘겨요'}};
 // decorations: bought with coins and put down at once (no building game). mood counts toward the tip; ped = sold by the peddler only.
 const DEC={
@@ -365,6 +387,8 @@ const costOf=t=>Math.round(BLD[t].cost*Math.pow(1.5,count(t))),unlocked=t=>UNL[t
 const bo=k=>S.boost[k]===S.day; // a "tonight only" item bought from the peddler today
 // Can a thing of this type stand at x, y? On the land, in its zone, off the kitchen and the road, clear of trees and the
 // camp's other objects, other buildings, tables and the gathering spots. skip = the thing being moved.
+// how much of a building's foot counts against a prop of the land or a gathering spot (ZammySmith landFoot, 2026-11-24)
+const LAND_FOOT=[.6,.7,.02];
 function whyNot(type,x,y,skip){if(CH.bany)return null;const f=footOf(type),dec=!!DEC[type],tab=type==='table';
   if(x<-.92||y<.16||y>1.66||x>.87)return'땅 밖이에요';
   if(dec)return null; // a decoration may stand anywhere on the land, even over a building (2026-11-18 user decision)
@@ -373,10 +397,10 @@ function whyNot(type,x,y,skip){if(CH.bany)return null;const f=footOf(type),dec=!
   if(Math.abs(x-WORK.x)<.1+f[0]&&Math.abs(y-WORK.y)<.1+f[1])return'목공소 자리예요';
   if(Math.abs(x-.5)<.04+f[0]&&y>.9)return'손님이 오는 길이에요';
   if(peddler()&&Math.abs(x-PED.x)<.08+f[0]&&Math.abs(y-PED.y)<.08+f[1])return'행상 자리예요';
-  for(const o of OBJS()){const r=(SPR[o.k]?SPR[o.k].r:.03)*(o.s||1);if(r&&Math.abs(o.x-x)<r+f[0]*.8&&Math.abs(o.y-.02-y)<f[1]+.03)return o.w?'나무가 있어요 · 도끼로 먼저 치워요':'다른 물건이 있어요'}
-  for(const p of S.placed){if(p===skip)continue;const g=footOf(p.type);if(Math.abs(p.x-x)<f[0]+g[0]&&Math.abs(p.y-y)<f[1]+g[1])return'다른 것과 겹쳐요'}
+  for(const o of OBJS()){const r=(SPR[o.k]?SPR[o.k].r:.03)*(o.s||1);if(r&&Math.abs(o.x-x)<r+f[0]*LAND_FOOT[0]&&Math.abs(o.y-.02-y)<f[1]*LAND_FOOT[1]+LAND_FOOT[2])return o.w?'나무가 있어요 · 도끼로 먼저 치워요':'다른 물건이 있어요'}
+  for(const p of S.placed){if(p===skip||isGround(p.type))continue;const g=footOf(p.type);if(Math.abs(p.x-x)<f[0]+g[0]&&Math.abs(p.y-y)<f[1]+g[1])return'다른 것과 겹쳐요'}
   for(const t of S.tables){if(t===skip)continue;const g=footOf('table');if(Math.abs(t.x-x)<f[0]+g[0]+.01&&Math.abs(t.y-y)<f[1]+g[1]+.01)return'테이블과 겹쳐요'}
-  for(const s of BASE_SPOTS)if(s.node&&Math.abs(s.x-x)<.05+f[0]&&Math.abs(s.y-y)<.06+f[1])return'채집 지점이에요';
+  for(const s of BASE_SPOTS)if(s.node&&Math.abs(s.x-x)<.03+f[0]*LAND_FOOT[0]&&Math.abs(s.y-y)<.035+f[1]*LAND_FOOT[1])return'채집 지점이에요';
   return null}
 const mood=()=>{const n={};let m=0;for(const p of S.placed){const d=DEC[p.type];if(!d)continue;n[p.type]=(n[p.type]||0)+1;if(n[p.type]<=3)m+=d.mood}return m};
 const tipBonus=()=>(has('campfire')?.1:0)+Math.min(.1,Math.floor(mood()/10)*.02)+(bo('tip')?.05:0);
@@ -388,13 +412,23 @@ const canCook=()=>S.open&&(!S.closing||guests.some(g=>g.state==='sit'||g.state==
 function canClaim(){const g=STARS.find(s=>s.star===S.star+1);return!!g&&S.rep>=g.rep&&topQ(g.dish)>=g.q&&S.best>=g.shift&&!S.open}
 const HOME={x:.44,y:.31};
 // the five spots that are always there; carrots and mushrooms come only from buildings
-const NODE_MAX={fish:3,clam:2,herb:3,wood:3,stone:2},BMAX={carrot:2,herb:3,clam:2,fish:3,mush:2,wood:3,stone:2};
+// Quick keeps the fixed-map prototype's stock; V2 (2026-11-27, from the ZammySmith build: "one place gave too many tries, so
+// nobody built more") has two tries a day at every spot and no extra tries, so more of an ingredient means another building.
+const NODE_MAX_Q={fish:3,clam:2,herb:3,wood:3,stone:2},BMAX_Q={carrot:2,herb:3,clam:2,fish:3,mush:2,wood:3,stone:2},
+  NODE_MAX_V2={fish:2,clam:2,herb:2,wood:2,stone:2},BMAX_V2={carrot:2,herb:2,clam:2,fish:2,mush:2,wood:2,stone:2};
+const NODE_MAX={},BMAX={};function modeBal(){const q=Q();for(const k in NODE_MAX_Q)NODE_MAX[k]=(q?NODE_MAX_Q:NODE_MAX_V2)[k];for(const k in BMAX_Q)BMAX[k]=(q?BMAX_Q:BMAX_V2)[k]}modeBal();   // the mode's values (setGM calls it again)
 // a gathering spot gets one use back every REGEN seconds, in the day only
-const REGEN=40;
-// What can be gathered of one thing in a day: the stock of every spot of it, plus two. Counted by the thing, not by the spot,
-// so taking a building down and putting it up again gives nothing more.
-const dayCap=k=>(NODE_MAX[k]||0)+bldOf(k).length*BMAX[k]+2,usesLeft=k=>dayCap(k)-(S.used[k]||0);
-function nextDay(){S.day++;S.shift=0;S.guestsToday=0;S.used={};say(S.day+(Q()?'일차 아침이에요':'일차 낮이에요 · 채집하고 지어요')+(peddler()?' · 행상이 왔어요':''))}
+const REGEN=40,WELL_NODES=['herb','carrot','mush'];
+// what one spot holds: bld = a gathering building's spot. V2: the well adds one to every herb, carrot and mushroom spot
+// (2026-11-27: with spots full every morning, faster regrowth no longer did anything)
+const spotMax=(k,bld)=>{const n=bld?(BMAX[k]||0):(NODE_MAX[k]||0);return n>0&&!Q()&&WELL_NODES.includes(k)&&has('well')?n+1:n};
+// What can be gathered of one thing in a day: the stock of every spot of it (Quick: plus two). Counted by the thing, not by
+// the spot, so taking a building down and putting it up again gives nothing more.
+const dayCap=k=>spotMax(k)+bldOf(k).length*spotMax(k,true)+(Q()?2:0),usesLeft=k=>dayCap(k)-(S.used[k]||0);
+function nextDay(){S.day++;S.shift=0;S.guestsToday=0;S.used={};
+  // V2: every spot starts the day full (a day's tries equal a spot's stock, so a spot left short would make the morning a wait)
+  if(!Q()){for(const k in NODE_MAX){S.nodes[k]=spotMax(k);S.regen[k]=0}for(const p of S.placed){const b=BLD[p.type];if(b&&b.node){p.stock=spotMax(b.node,true);p.regen=0}}}
+  say(S.day+(Q()?'일차 아침이에요':'일차 낮이에요 · 채집하고 지어요')+(peddler()?' · 행상이 왔어요':''))}
 const BASE_SPOTS=[
   {id:'fish',x:.86,y:.42,icon:'fish',label:'작살',game:'spear',node:'fish'},
   {id:'clam',x:.875,y:.64,icon:'clam',label:'조개',game:'clam',node:'clam'},
@@ -405,11 +439,11 @@ const BASE_SPOTS=[
   {id:'workshop',x:.198,y:.2,icon:'hammer',label:'목공소',sheet:'workshop'}];
 // a gathering building is a gathering spot of its own; its icon floats over the building
 function spots(){const a=BASE_SPOTS.slice();for(const p of S.placed){const b=BLD[p.type];if(b&&b.node)a.push({id:'p'+p.id,x:p.x,y:p.y-.13,icon:b.node,label:b.name,game:b.game,node:b.node,p})}return a}
-const stock=s=>s.p?s.p.stock:S.nodes[s.node],smax=s=>s.p?BMAX[s.node]:NODE_MAX[s.node],regenOf=s=>s.p?(s.p.regen||0):(S.regen[s.node]||0),
+const stock=s=>s.p?s.p.stock:S.nodes[s.node],smax=s=>spotMax(s.node,!!s.p),regenOf=s=>s.p?(s.p.regen||0):(S.regen[s.node]||0),
   regenT=node=>['herb','carrot','mush'].includes(node)&&has('well')?28:REGEN;
 function tickNodes(dt){if(S.open&&!Q())return; // nothing grows back at night
-  for(const k in NODE_MAX){if(S.nodes[k]>=NODE_MAX[k]){S.regen[k]=0;continue}S.regen[k]=(S.regen[k]||0)+dt;if(S.regen[k]>=regenT(k)){S.regen[k]=0;S.nodes[k]++}}
-  for(const p of S.placed){const b=BLD[p.type];if(!b||!b.node)continue;if(p.stock>=BMAX[b.node]){p.regen=0;continue}p.regen=(p.regen||0)+dt;if(p.regen>=regenT(b.node)){p.regen=0;p.stock++}}}
+  for(const k in NODE_MAX){if(S.nodes[k]>=spotMax(k)){S.regen[k]=0;continue}S.regen[k]=(S.regen[k]||0)+dt;if(S.regen[k]>=regenT(k)){S.regen[k]=0;S.nodes[k]++}}
+  for(const p of S.placed){const b=BLD[p.type];if(!b||!b.node)continue;if(p.stock>=spotMax(b.node,true)){p.regen=0;continue}p.regen=(p.regen||0)+dt;if(p.regen>=regenT(b.node)){p.regen=0;p.stock++}}}
 // tools that must be had before their spot can be used; every use wears one notch and a worn-out tool is gone until bought again
 const TOOLS={spear:{name:'작살',p:'이',spr:'spear',sh:40,rot:40,node:'fish',cost:20},axe:{name:'도끼',p:'가',spr:'axe',sh:30,rot:20,node:'wood',cost:25},pick:{name:'곡괭이',p:'가',spr:'p_pickaxe',sh:36,rot:0,node:'stone',cost:25}},
   TOOL_OF={fish:'spear',wood:'axe',stone:'pick'},TOOL_KEYS=['spear','axe','pick'],RICE=8,RICE_MAX=6,PED={x:.735,y:.3};
@@ -432,7 +466,7 @@ function pedListV2(){const d=S.day,L=[],add=(key,name,cost,qty,rep,note,buy)=>L.
   add('stonep','돌 묶음 (2개)',20,1,0,'건설 자재 · 가진 돌 '+S.inv.stone,()=>{S.inv.stone+=2});
   add('whet','숫돌',15,2,10,'가장 닳은 도구를 가득 채워요',()=>{const o=TOOL_KEYS.filter(k=>S.tools[k]>0&&S.tools[k]<toolMax(k)).sort((a,b)=>S.tools[a]-S.tools[b])[0];if(!o)return false;S.tools[o]=toolMax(o)});
   add('sturdy','튼튼한 '+TOOLS[t].name,45,1,30,'8번 쓸 수 있어요',()=>{S.tools[t]=8;S.had[t]=1});
-  add('fert','비료',15,2,20,'텃밭·허브 화단·버섯 원목 한 곳을 바로 채워요',()=>{const o=S.placed.filter(p=>['garden','herbbed','mushlog'].includes(p.type)&&p.stock<BMAX[BLD[p.type].node]).sort((a,b)=>a.stock-b.stock)[0];if(!o)return false;o.stock=BMAX[BLD[o.type].node]});
+  add('fert','비료',15,2,20,'텃밭·허브 화단·버섯 원목 한 곳을 바로 채워요',()=>{const o=S.placed.filter(p=>['garden','herbbed','mushlog'].includes(p.type)&&p.stock<spotMax(BLD[p.type].node,true)).sort((a,b)=>a.stock-b.stock)[0];if(!o)return false;o.stock=spotMax(BLD[o.type].node,true)});
   add('basket','큰 바구니',30,1,50,'오늘 하루 채집 한 번에 +1개',()=>{S.basket=S.day});
   add('spice','향신료',25,1,5,'오늘 밤 팁 +5%p',()=>{S.boost.tip=S.day});
   add('tea','따뜻한 차',20,1,10,'오늘 밤 손님 대기 시간 +10초',()=>{S.boost.wait=S.day});
@@ -1365,10 +1399,10 @@ function useSpot(s){if(panel||!sheet.hidden)return;
     if(s.node&&S.open&&!Q())return;if(s.p&&!S.placed.includes(s.p))return;
     if(usesLeft(s.node)<=0)return say('오늘은 '+ITEM[s.node]+'을(를) 더 모을 수 없어요 · 내일 다시 와요');
     if(stock(s)<=0)return say('다 모았어요 · '+Math.ceil(regenT(s.node)-regenOf(s))+'초 뒤에 다시 자라요');
-    const g=GAMES[s.game],duo=coop(),inGuide=S.tut<TUT.length,big=S.basket===S.day,amt=(score,hits)=>Math.max(inGuide?GUIDE_MIN[g.give]||1:0,(g.per==='hit'?Math.max(1,Math.min(3,hits)):g.n+(score>=85?1:score<40?-1:0))+(duo?1:0)+(big?1:0)+(Q()&&tl&&S.tier&&S.tier[tl]?1:0));
+    const g=GAMES[s.game],duo=coop(),inGuide=S.tut<TUT.length,big=S.basket===S.day,amt=(score,hits)=>Math.max(inGuide?guideMin(g.give)||1:0,(g.per==='hit'?Math.max(1,Math.min(3,hits)):g.n+(score>=85?1:score<40?-1:0))+(duo?1:0)+(big?1:0)+(Q()&&tl&&S.tier&&S.tier[tl]?1:0));
     if(s.p)s.p.stock--;else S.nodes[s.node]--;S.used[s.node]=(S.used[s.node]||0)+1;wear(s.node);if(inGuide)S.gdone[s.node]=1; // the try is spent when the panel opens, not when it ends
     startPanel(pick(g),(score,hits)=>{const n=amt(score,hits);S.inv[g.give]+=n;S.did[g.give]=1;say(ITEM[g.give]+' +'+n+' · 솜씨 '+Math.round(score)+(score>=85?' · 풍작!':'')+(duo?' · 동료 몫 +1':'')+(big?' · 큰 바구니 +1':''));walkTo(HOME.x,HOME.y)},
-      (score,hits)=>({icon:g.give,text:ITEM[g.give]+' +'+amt(score,hits),note:(g.per==='hit'?'맞힌 만큼 받아요 · 최대 3개':'85점 이상 '+(g.n+1)+'개 · 보통 '+g.n+'개 · 40점 미만 '+(g.n-1)+'개')+(duo?' · 동료 몫 +1 포함':'')}))})}
+      (score,hits)=>({icon:g.give,now:'채집한',text:ITEM[g.give]+' +'+amt(score,hits),note:(g.per==='hit'?'맞힌 만큼 받아요 · 최대 3개':'85점 이상 '+(g.n+1)+'개 · 보통 '+g.n+'개 · 40점 미만 '+(g.n-1)+'개')+(duo?' · 동료 몫 +1 포함':'')}))})}
 // Clearing the forest is not gathering: it gives no wood (wood comes from the wood spot). It needs the clearing saw,
 // bought at the workshop with CLR uses. In clearing mode the player drags over the trees: every tree or bush that touches
 // open ground and is under the finger falls, one use each (a big tree takes two passes). The screen scrolls when the
@@ -1420,16 +1454,17 @@ function shopSheetV2(){let h;
 // The build list: gathering buildings, facilities, decorations. A thing whose rating has not been reached is listed greyed out.
 let bldTab='gather';
 const rowH=(a,b,btn)=>`<div class="row"><div class="grow">${a}<small>${b}</small></div>${btn}</div>`;
-function buildSheet(tab){if(S.open)return say('밤에는 지을 수 없어요 · 건설은 낮에 해요');if(!guideOk('build'))return;if(!S.builds.workshop)return say('먼저 목공소를 고쳐요');
-  bldTab=tab||bldTab;reopen=()=>buildSheet();const nx=Object.keys(UNL).filter(k=>!unlocked(k)).sort((a,b)=>UNL[a].rep-UNL[b].rep)[0],m=mood();
+function buildSheet(tab){if(S.open)return say('밤에는 지을 수 없어요 · 건설은 낮에 해요');const gT=!guidePass('build')&&guidePass('table');if(!gT&&!guideOk('build'))return;if(!S.builds.workshop)return say('먼저 목공소를 고쳐요');
+  bldTab=gT?'fac':tab||bldTab; // the guide's table step opens on the table and locks the rest
+  const gB=guidePass('build');reopen=()=>buildSheet();const nx=Object.keys(UNL).filter(k=>!unlocked(k)).sort((a,b)=>UNL[a].rep-UNL[b].rep)[0],m=mood();
   let h=`<h2>건설 · 평점 ${S.repBest}</h2><p>나무 ${S.inv.wood} · 돌 ${S.inv.stone} · ${S.coins} G · 분위기 ${m} (팁 +${Math.round(Math.min(.1,Math.floor(m/10)*.02)*100)}%p)${nx?' · 다음: 평점 '+UNL[nx].rep+'에 '+UNL[nx].name:''}</p><div class="tabs">`+
     [['gather','채집 건물'],['fac','시설'],['dec','꾸미기']].map(t=>`<button data-tab="${t[0]}" class="${bldTab===t[0]?'':'ghost'}">${t[1]}</button>`).join('')+'</div>';
   if(bldTab==='dec'){for(const k in DEC){const d=DEC[k];if(d.ped)continue;const lock=!unlocked(k);
-      h+=rowH(d.emo+' '+d.name,lock?'평점 '+d.rep+'에 열려요':d.cost+' G · 분위기 +'+d.mood+' · 놓은 수 '+count(k)+' · 어느 구역에나',`<button data-new="${k}" ${!lock&&(CH.bfree||S.coins>=d.cost)?'':'disabled'}>놓기</button>`)}
+      h+=rowH(d.emo+' '+d.name,lock?'평점 '+d.rep+'에 열려요':d.cost+' G · 분위기 +'+d.mood+' · 놓은 수 '+count(k)+' · 어느 구역에나',`<button data-new="${k}" ${gB&&!lock&&(CH.bfree||S.coins>=d.cost)?'':'disabled'}>놓기</button>`)}
     h+='<p>꾸미기는 건설 게임 없이 바로 놓아요. 같은 소품은 3개까지만 분위기로 세요.</p>'}
-  else{if(bldTab==='fac'){const n=S.tables.length,cap=tableCap(),cost=TABLE_COST[n];
+  else{if(bldTab==='fac'){const n=S.tables.length,cap=tableCap(),cost=tableCost();
       h+=rowH('테이블 '+n+' / '+cap,n>=cap?(S.star<5?'★'+(S.star+1)+'이 되면 하나 더 놓을 수 있어요':'더 놓을 수 없어요'):cost+' G · 손님 자리 +1 · 홀 · 건설 게임 없음',`<button data-new="table" ${n<cap&&(CH.bfree||S.coins>=cost)?'':'disabled'}>놓기</button>`)}
-    for(const k in BLD){const b=BLD[k];if(!!b.node!==(bldTab==='gather'))continue;const lock=!unlocked(k),n=count(k),mx=b.max||1,cost=costOf(k),ok=!lock&&n<mx&&(CH.bfree||S.inv.wood>=b.wood&&S.inv.stone>=b.stone&&S.coins>=cost);
+    for(const k in BLD){const b=BLD[k];if(!!b.node!==(bldTab==='gather'))continue;const lock=!unlocked(k),n=count(k),mx=b.max||1,cost=costOf(k),ok=gB&&!lock&&n<mx&&(CH.bfree||S.inv.wood>=b.wood&&S.inv.stone>=b.stone&&S.coins>=cost);
       h+=rowH((b.emo?b.emo+' ':'')+b.name+(mx>1?' '+n+' / '+mx:n?' · 지었어요':''),lock?'평점 '+b.rep+'에 열려요':'나무 '+b.wood+' · 돌 '+b.stone+' · '+cost+' G · '+(b.node?ITEM[b.node]+' 채집 지점 +1':b.effect)+' · '+ZNAME[b.zone],`<button data-new="${k}" ${ok?'':'disabled'}>${n>=mx?'완성':'짓기'}</button>`)}
     h+='<p>건물은 건설 게임을 통과해야 지어져요. 통과한 뒤에 자재와 돈을 내요. 나무가 있는 칸은 도끼로 먼저 치워요.</p>'}
   openSheet(h+'<button class="ghost" data-pick="1">옮기기 · 해제</button><button class="ghost" data-x="1">닫기</button>')}
@@ -1440,9 +1475,11 @@ function buildGame(o){lastBuild=o;const b=o.fix?{wood:3,stone:2,name:'목공소'
   if(coop())steps.push('coSaw','coPost');else{if(b.wood>0){steps.push('saw');over.saw={n:o.fix?6:Math.min(12,4+2*b.wood)}}if(b.stone>0){steps.push('chisel');over.chisel={n:o.fix?3:Math.min(6,2+b.stone)}}}
   const done=()=>{const free=CH.bfree||o.cheat;
     if(o.fix){if(!free&&(S.inv.wood<3||S.inv.stone<2))return say('자재가 모자라요');if(!free){S.inv.wood-=3;S.inv.stone-=2}S.builds.workshop=true;tone(784,.15,'triangle');return say('목공소 수리 완료! 이제 건설 버튼으로 캠핑장을 지어요')}
-    const cost=costOf(o.type);if(!free&&(S.inv.wood<b.wood||S.inv.stone<b.stone||S.coins<cost)||whyNot(o.type,o.x,o.y))return say('지을 수 없게 됐어요');
+    // the reason is said (2026-11-27 ZammySmith: one "지을 수 없게 됐어요" for all hid what went wrong)
+    const cost=costOf(o.type),wn=whyNot(o.type,o.x,o.y);if(count(o.type)>=(b.max||1))return say(b.name+'은(는) 더 지을 수 없어요 · 최대 '+(b.max||1)+'개');
+    if(!free&&(S.inv.wood<b.wood||S.inv.stone<b.stone||S.coins<cost))return say('자재나 돈이 모자라요');if(wn)return say('여기에는 놓을 수 없어요 · '+wn);
     if(!free){S.inv.wood-=b.wood;S.inv.stone-=b.stone;S.coins-=cost}const p={id:++S.seq,type:o.type,x:o.x,y:o.y};
-    if(b.node){p.stock=S.gone[o.type]===S.day?0:BMAX[b.node];p.regen=0} // put up again on the day it was taken down: it starts empty
+    if(b.node){p.stock=S.gone[o.type]===S.day?0:spotMax(b.node,true);p.regen=0} // put up again on the day it was taken down: it starts empty
     S.placed.push(p);tone(784,.15,'triangle');setTimeout(()=>tone(1046,.25,'triangle'),140);
     say(b.name+' 완성! '+(b.node?ITEM[b.node]+' 채집 지점이 생겼어요':b.effect));walkTo(o.x+.1,o.y+.04,()=>walkTo(HOME.x,HOME.y))};
   if(CH.bskip||o.cheat)return done(); // cheat: no building game
@@ -1451,7 +1488,7 @@ function failSheet(){openSheet(`<h2>아쉬워요!</h2><p>통과하지 못해 ${l
 // Taking something down (day only): a building gives half its wood and stone back and no money, a decoration half its price, a table nothing.
 let sel=null;
 function itemSheet(it){if(Q())return qItem(it);sel=it;const type=it.type||'table',d=defOf(type),b=BLD[type];
-  const info=type==='table'?'손님 한 명이 앉는 자리예요.':DEC[type]?'꾸미기 · 분위기 +'+d.mood:b.node?ITEM[b.node]+' 채집 지점 · 남은 재고 '+it.stock+' / '+BMAX[b.node]:b.effect;
+  const info=type==='table'?'손님 한 명이 앉는 자리예요.':DEC[type]?'꾸미기 · 분위기 +'+d.mood:b.node?ITEM[b.node]+' 채집 지점 · 남은 재고 '+it.stock+' / '+spotMax(b.node,true):b.effect;
   openSheet(`<h2>${d.emo?d.emo+' ':''}${d.name}</h2><p>${info}</p><button data-mv="1">옮기기</button><button class="ghost" data-rmq="1">해제</button><button class="ghost" data-x="1">닫기</button>`)}
 function refundOf(it){const type=it.type||'table';if(type==='table')return'돌려받는 것이 없어요';if(DEC[type])return Math.floor(DEC[type].cost/2)+' G';const b=BLD[type];return'나무 '+Math.floor(b.wood/2)+' · 돌 '+Math.floor(b.stone/2)+' (돈은 돌려받지 않아요)'}
 function removeSheet(){const it=sel,type=it.type||'table',d=defOf(type),b=BLD[type];
@@ -1476,10 +1513,11 @@ function claim(){const g=STARS.find(s=>s.star===S.star+1);S.star=g.star;closeShe
 function endingSheet(){openSheet(`<h2>별 다섯 캠핑장의 밤</h2><p>${S.day}일차, 영업을 마친 손님들이 ${has('bigfire')?'캠프파이어 큰 광장':'모닥불 앞'}에 모였어요. 지은 것 ${S.placed.length}개 · 누적 평점 ${S.rep}.</p><button data-end="1">마시멜로 굽기</button>`)}
 function settle(){S.open=false;S.closing=false;btnOpen.textContent='영업 시작';guests=[];
   const thrown=S.plates.length,dry=has('dryrack')?thrown*5:0;S.plates=[];S.coins+=dry; // dishes do not keep until the next day
-  openSheet(`<h2>${S.day}일차 정산</h2><div class="row"><div class="grow">오늘 매출 ${S.shift} G · 손님 ${S.guestsToday}명</div></div><div class="row"><div class="grow">식당 금고 ${S.coins} G · 평점 ${S.rep}</div></div>${canClaim()?'<div class="row"><div class="grow">★'+(S.star+1)+' 조건을 모두 채웠어요!<small>왼쪽 위 별을 누르면 별이 올라요</small></div>★</div>':''}${thrown?'<div class="row"><div class="grow">남은 요리 '+thrown+'접시'+(dry?'는 건조대에 넘겼어요 · +'+dry+' G':'는 버렸어요')+'<small>요리는 다음 날까지 둘 수 없어요</small></div></div>':''}<p>${Q()?'채집 지점은 '+REGEN+'초마다 한 번씩 다시 차요. 하루에 모을 수 있는 횟수는 다음 날 아침에 새로 받아요.':'번 돈은 내일 낮에 건설과 구매에 써요. 채집과 건설은 낮에만, 요리는 밤에만 할 수 있어요.'}</p><button data-next="1">다음 날</button>`)}
+  openSheet(`<h2>${S.day}일차 정산</h2><div class="row"><div class="grow">오늘 매출 ${S.shift} G · 손님 ${S.guestsToday}명</div></div><div class="row"><div class="grow">식당 금고 ${S.coins} G · 평점 ${S.rep}</div></div>${canClaim()?'<div class="row"><div class="grow">★'+(S.star+1)+' 조건을 모두 채웠어요!<small>왼쪽 위 별을 누르면 별이 올라요</small></div>★</div>':''}${thrown?'<div class="row"><div class="grow">남은 요리 '+thrown+'접시'+(dry?'는 건조대에 넘겼어요 · +'+dry+' G':'는 버렸어요')+'<small>요리는 다음 날까지 둘 수 없어요</small></div></div>':''}<p>${Q()?'채집 지점은 '+REGEN+'초마다 한 번씩 다시 차요. 하루에 모을 수 있는 횟수는 다음 날 아침에 새로 받아요.':'번 돈은 내일 낮에 건설과 구매에 써요. 채집 지점은 다음 날 아침에 다시 가득 차요. 더 모으려면 채집 건물을 지어요.'}</p><button data-next="1">다음 날</button>`)}
 function closeNight(early){S.closing=true;btnOpen.textContent='마감 중';for(const g of guests)if((g.state==='sit'||g.state==='walk')&&!g.coming)g.state='leave';
   say((early?'일찍 마감해요':'영업을 마감해요')+' · 식사가 끝난 자리를 치우면 정산해요')}
-const shiftNow=()=>SHIFT+(has('bigfire')?15:0)+(bo('shift')?10:0);
+// V2 night 75 s (2026-11-27 ZammySmith balance: was 60), Quick keeps 60
+const shiftNow=()=>(Q()?SHIFT:SHIFT_V2)+(has('bigfire')?15:0)+(bo('shift')?10:0);
 sheet.addEventListener('click',e=>{const d=e.target.dataset;if(!e.target.matches('button'))return;
   const need=sheetNeed(d);
   if(need&&!guideOk(need[0],need[1]))return;
@@ -1526,6 +1564,10 @@ function menu(){const want={},ready={},free=Object.assign({},S.inv);
   for(const r in want){const short=want[r]-(ready[r]||0);if(short>0)for(const k in RECIPES[r].needs)free[k]=(free[k]||0)-RECIPES[r].needs[k]*short}
   return Object.keys(RECIPES).filter(r=>RECIPES[r].star<=S.star&&((ready[r]||0)>(want[r]||0)||Object.keys(RECIPES[r].needs).every(k=>(free[k]||0)>=RECIPES[r].needs[k])))}
 const waitNow=()=>45+8*count('bench')+(bo('wait')?10:0),gapNow=()=>(count('tent')>=2?3.3:has('tent')?4:6.5)-(bo('gap')?1:0);
+// V2 (2026-11-27): the next guest comes later for every guest already waiting for food (GAP_WAIT each): past four tables one
+// cook could not keep up and guests walked off. The guide's night has GUIDE_GUESTS guests (Quick: none after its one dish).
+const GAP_WAIT=.8,GUIDE_GUESTS=2,gapAt=()=>Q()?gapNow():gapNow()*(1+GAP_WAIT*guests.filter(g=>(g.state==='walk'||g.state==='sit')&&!g.coming).length),
+  guideNoMore=()=>S.tut<TUT.length&&(Q()?!!S.did.serve:S.guestsToday>=GUIDE_GUESTS);
 function spawnGuest(){const free=S.tables.findIndex((t,i)=>!S.dirty[i]&&!guests.some(g=>g.table===i));if(free<0)return false;
   const types=['penguin','otter','rabbit'].slice(0,Math.min(3,S.star)),type=types[Math.floor(Math.random()*types.length)];
   // The orders of a night are spread evenly (2026-11-22): the next one is drawn only from the dishes ordered least so far
@@ -1541,7 +1583,7 @@ function spawnGuest(){const free=S.tables.findIndex((t,i)=>!S.dirty[i]&&!guests.
 // costs LATE_REP more, and a guest who gives up waiting costs LEAVE_REP. The rating never goes below 0.
 const repOf=q=>q>=90?12:q>=75?10:q>=55?7:q>=40?-2:q>=25?-5:-8,LEAVE_REP=10,LATE_REP=2,sgn=n=>(n>=0?'+':'')+n;
 function tickGuests(dt){
-  if(S.open&&!S.closing&&now-lastSpawn>gapNow()&&freeTables()>0&&(S.tut>=TUT.length||!S.did.serve)){lastSpawn=now;spawnGuest()} // in the guide no guest comes after its one dish is served
+  if(S.open&&!S.closing&&now-lastSpawn>gapAt()&&freeTables()>0&&!guideNoMore()){lastSpawn=now;spawnGuest()} // in the guide no guest comes after its guests (guideNoMore)
   if(S.closing&&!guests.length&&!Object.keys(S.dirty).length&&!panel&&sheet.hidden&&!cat.path)settle();
   for(const g of guests){const t=S.tables[g.table];
     if(g.state==='walk'){if(step(g,t.x,t.y-.085,dt,GUEST_IN))g.state='sit'}
@@ -1556,7 +1598,7 @@ function tickGuests(dt){
   // the closing clock stands still while the guide runs
   if(S.open&&!S.closing&&S.tut>=TUT.length){S.left-=dt;if(S.left<=0){S.closing=true;btnOpen.textContent='마감 중';for(const g of guests)g.wait=Math.min(g.wait,22);say('영업 시간 끝 · 남은 손님이 가고 자리를 치우면 정산해요')}}}
 // finished plates wait on the counter; the player picks which waiting guest gets one by tapping that guest
-const SHIFT=60,COUNTER={x:.5,y:.415};
+const SHIFT=60,SHIFT_V2=75,COUNTER={x:.5,y:.415};
 function serveGuest(g){if(panel||!sheet.hidden||cat.path||g.coming)return;const pi=S.plates.findIndex(p=>p.dish===g.dish);
   if(pi<0)return say(RECIPES[g.dish].name+' 접시가 없어요 · 조리대에서 만들어요');
   const plate=S.plates.splice(pi,1)[0],t=S.tables[g.table];g.coming=true;
@@ -1580,17 +1622,19 @@ function freeNear(type,skip){const c=snapP(R3.focusG().x,R3.focusG().y);let best
   for(let i=-14;i<=14;i++)for(let j=-10;j<=10;j++){const x=c.x+i*32/W,y=c.y+j*32/H,d=Math.hypot(i,j*1.3);if(d<bd&&!whyNot(type,x,y,skip)){bd=d;best={x,y}}}
   if(!best){for(let x=-.9;x<.87&&!best;x+=32/W)for(let y=.2;y<1.6&&!best;y+=32/H)if(!whyNot(type,x,y,skip))best={x,y}}
   return best}
-function startNew(type){closeSheet();if(S.open)return;const f=freeNear(type);
-  if(!f)return say(defOf(type).name+' 놓을 빈 땅이 없어요 · 도끼로 나무를 치워 땅을 넓혀요');
+function startNew(type){closeSheet();if(S.open)return;let f=freeNear(type);
+  // no free ground found: the thing stays in hand in the middle of the view (red) to be dragged (ZammySmith 2026-11-24)
+  if(!f){f=R3.focusG();say(defOf(type).name+' 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾거나 개간 톱으로 나무를 치워요')}
   const v=snapP(f.x,f.y);place={mode:'new',type,x:v.x,y:v.y};btnOpen.hidden=true;lookAt(v.x,v.y)}
 function startMove(it){const type=it.type||'table';place={mode:'move',item:it,type,x:it.x,y:it.y};btnOpen.hidden=true;lookAt(it.x,it.y)}
 const placeOk=()=>!whyNot(place.type,place.x,place.y,place.item);
 // what stands under a point of the screen (sx, sy): a placed thing, a table, or a tree of the forest (found by the 3D view)
 function itemAt(sx,sy){return R3.pickItem(sx,sy)}
 function endPlace(ok){const p=place;if(!p)return;
+  if(p.mode==='new'&&isGround(p.type)){if(ok){layCells();return}const k=(p.cells||[]).length;place=null;placeDown=false;edge=null;btnOpen.hidden=false;return say(k?'칠한 '+k+'칸을 깔지 않았어요':'놓지 않았어요')}
   if(ok){const why=whyNot(p.type,p.x,p.y,p.item);if(why)return say('여기에는 놓을 수 없어요 · '+why);
     if(p.mode==='move'){p.item.x=p.x;p.item.y=p.y;say(defOf(p.type).name+' 옮겼어요')}
-    else if(p.type==="table"){const c=CH.bfree||p.cheat?0:TABLE_COST[S.tables.length];if(S.coins<c)return say("돈이 모자라요");S.coins-=c;S.tables.push({x:p.x,y:p.y});tone(880,.1,'triangle');say('테이블을 놓았어요 · -'+c+' G')}
+    else if(p.type==="table"){const c=CH.bfree||p.cheat?0:tableCost();if(S.coins<c)return say("돈이 모자라요");S.coins-=c;S.tables.push({x:p.x,y:p.y});tone(880,.1,'triangle');say('테이블을 놓았어요 · -'+c+' G')}
     else if(DEC[p.type]){const d=DEC[p.type],c=CH.bfree||p.cheat?0:d.cost;if(S.coins<c)return say("돈이 모자라요");S.coins-=c;S.placed.push({id:++S.seq,type:p.type,x:p.x,y:p.y});tone(880,.1,'triangle');say(d.name+' 놓았어요 · -'+c+' G · 분위기 '+mood());if(p.mode==="new"){placeDown=false;return}} // a decoration stays in hand: keep putting more, the red button ends it
     else{place=null;placeDown=false;edge=null;btnOpen.hidden=false;return buildGame({type:p.type,x:p.x,y:p.y,cheat:p.cheat})}}
   else if(p.mode==='clear')say('나무 치우기 끝 · '+p.n+'그루 치웠어요');
@@ -1621,16 +1665,18 @@ function drawClear(){const bx=W-92,p=place;
 // grid are drawn by the 3D view (R3, syncGhost); here come the two round buttons and the line of text, as in 2D
 function drawPlace(){if(!place)return;if(place.mode==='clear')return drawClear();const bx=W-92,pk=place.mode==='pick';ctx.lineCap='round';
   const why=pk?null:whyNot(place.type,place.x,place.y,place.item);
-  if(!pk){const ok=!why;ctx.fillStyle=ok?'#3fae3f':'#9aa79a';ctx.beginPath();ctx.arc(bx,H-66,46,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx-20,H-66);ctx.lineTo(bx-6,H-51);ctx.lineTo(bx+22,H-82);ctx.stroke()}
+  if(!pk){const ok=place.mode==='new'&&isGround(place.type)?(place.cells||[]).length>0:!why;ctx.fillStyle=ok?'#3fae3f':'#9aa79a';ctx.beginPath();ctx.arc(bx,H-66,46,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx-20,H-66);ctx.lineTo(bx-6,H-51);ctx.lineTo(bx+22,H-82);ctx.stroke()}
   ctx.fillStyle='#e0452a';ctx.beginPath();ctx.arc(bx-113,H-66,40,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx-127,H-80);ctx.lineTo(bx-99,H-52);ctx.moveTo(bx-99,H-80);ctx.lineTo(bx-127,H-52);ctx.stroke();
   const d=pk?null:defOf(place.type),b=pk?null:BLD[place.type];
-  const msg=place.mode==="new"&&isGround(place.type)?DEC[place.type].name+" · 끌면 지나간 자리에 깔려요 (한 칸 "+(place.cheat?"공짜":DEC[place.type].cost+" G")+") · 빨간 버튼으로 끝내요":pk?'옮기거나 해제할 것을 눌러요 · 빈 곳을 끌면 둘러볼 수 있어요':why?why:place.mode==='move'?d.name+' · 끌어서 자리를 고르고 초록 버튼':d.name+' · 끌어서 자리를 고르고 초록 버튼 · '+(place.cheat?(b?'치트 · 누르면 바로 지어요':'치트 · 공짜'):b?'건설 게임을 통과하면 '+costOf(place.type)+' G':place.type==='table'?TABLE_COST[S.tables.length]+' G':d.cost+' G');
+  const msg=place.mode==="new"&&isGround(place.type)?DEC[place.type].name+" · 끌어서 칠하고 초록 버튼으로 깔아요 · 칠한 "+(place.cells||[]).length+"칸 · "+(place.cells||[]).length*paintCost()+" G"+(place.poor?" · 돈이 모자라요":"")+" · 빨간 버튼은 취소":pk?'옮기거나 해제할 것을 눌러요 · 빈 곳을 끌면 둘러볼 수 있어요':why?why:place.mode==='move'?d.name+' · 끌어서 자리를 고르고 초록 버튼':d.name+' · 끌어서 자리를 고르고 초록 버튼 · '+(place.cheat?(b?'치트 · 누르면 바로 지어요':'치트 · 공짜'):b?'건설 게임을 통과하면 '+costOf(place.type)+' G':place.type==='table'?TABLE_COST[S.tables.length]+' G':d.cost+' G');
   pill(W/2-330,72,660,40,why?'#7a2a1eee':'#22382cee');text(msg,W/2,93,20,'#fff3d6','center')}
 // ---- first-run guide: one goal at a time, with an arrow on the thing to press. Day first (gather, mend the workshop), then the night. ----
 const TUT=[
   {t:'낮에는 재료를 모아요 · 조개 아이콘을 눌러요',at:()=>[.875,.64],ok:()=>S.did.clam},
   {t:'나무와 돌 아이콘을 눌러 나무 3개, 돌 2개를 모아요',at:()=>S.inv.wood<3?[.06,.3]:[.845,.76],ok:()=>S.builds.workshop||(S.inv.wood>=3&&S.inv.stone>=2)},
   {t:'목공소를 눌러 고쳐요 · 고치기 게임을 통과해야 해요',at:()=>[.198,.2],ok:()=>S.builds.workshop},
+  // 2026-11-27 (ZammySmith build): the guide also puts down a second table, free while the guide runs, so its night has two guests
+  {t:'건설 버튼을 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요',at:()=>({p:btnAt(btnBld)}),ok:()=>S.tables.length>1},
   {t:'영업 시작을 눌러 밤으로 넘어가요',at:()=>({p:[.915*W,.9*H]}),ok:()=>S.did.open},
   {t:'밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요',at:()=>[.5,.25],ok:()=>S.did.cook},
   {t:'기다리는 손님의 말풍선을 눌러 갖다줘요',at:()=>{const g=guests.find(g=>g.state==='sit');return g&&[g.x+.04,g.y-.1]},ok:()=>S.did.serve},
@@ -1642,19 +1688,25 @@ const TUT=[
 let GUIDE_PAY=TABLE_COST[1];
 // Each spot is gathered only once while the guide runs (S.gdone). So that one try is always enough, a guide panel cannot
 // be quit, and the gathering gives at least what the guide needs next: GUIDE_MIN (the workshop's repair), otherwise 1.
-const GUIDE_MIN={wood:3,stone:2,clam:2}; // clam: the guide's soup takes two
-const TUT_ALLOW=[['gather:clam'],['gather:wood','gather:stone'],['workshop'],['open'],['cook'],['serve'],['clean'],['close']];
+const GUIDE_MIN={wood:3,stone:2,clam:2}; // clam: the guide's soup takes two (V2: four, its night has two soups)
+const guideMin=k=>k==='clam'&&!Q()?4:GUIDE_MIN[k];
+// where a button of the stage is, in canvas pixels (the guide's arrow over the build button)
+function btnAt(b){const r=b.getBoundingClientRect(),c=cv.getBoundingClientRect();return[(r.left+r.width/2-c.left)/c.width*W,(r.top+r.height*.2-c.top)/c.height*H]}
+// the second table costs nothing while the V2 guide runs (its table step)
+const tableCost=()=>!Q()&&S.tut<TUT.length&&S.tables.length<2?0:TABLE_COST[S.tables.length];
+// from the serve step on, cooking, serving and clearing are let through together (two guests at once)
+const TUT_ALLOW=[['gather:clam'],['gather:wood','gather:stone'],['workshop'],['table'],['open'],['cook'],['serve','cook'],['clean','cook','serve'],['close','cook','serve','clean']];
 let guideSkip=null;
 const guidePass=(kind,id)=>{if(S.tut>=TUT.length)return true;if(kind==='gather'&&S.gdone[id])return false;const a=TUT_ALLOW[S.tut];return(typeof a==='function'?a():a).some(a=>a===kind||a===kind+':'+id)};
 // which guide permission a sheet button needs (null = always there: close, next day, skip, try again)
-const sheetNeed=d=>(d.up||d.qb||d.qmove)?['workshop']:Q()&&d.new?['workshop']:d.cook?['cook']:d.tool?['tool',d.tool]:d.ped?['peddler']:d.fix?['workshop']:(d.saw||d.clr)?["clear"]:(d.bld||d.tab||d.new||d.pick||d.mv||d.rmq||d.rm)?["build"]:d.star?['star']:null;
+const sheetNeed=d=>(d.up||d.qb||d.qmove)?['workshop']:Q()&&d.new?['workshop']:d.cook?['cook']:d.tool?['tool',d.tool]:d.ped?['peddler']:d.fix?['workshop']:(d.saw||d.clr)?["clear"]:d.new==='table'?['table']:(d.bld||d.tab||d.new||d.pick||d.mv||d.rmq||d.rm)?["build"]:d.star?['star']:null;
 function guideOk(kind,id){if(guidePass(kind,id))return true;
   say('지금은 가이드를 먼저 따라 주세요 · 건너뛰기를 누르면 자유롭게 할 수 있어요');tone(200,.12,'square',.04);return false}
 function skipSheet(){openSheet(`<h2>가이드를 건너뛸까요?</h2><p>지금 ${S.tut+1} / ${TUT.length}단계예요. 건너뛰면 가이드는 다시 나오지 않고, 모든 행동을 바로 할 수 있어요.</p><p>가이드에서 받은 골드는 모두 사라져요${Math.min(S.coins,S.gcoins||0)?' (지금 '+Math.min(S.coins,S.gcoins||0)+' G)':''}. 가이드가 주던 고정 골드와 넉넉한 채집량도 더는 받을 수 없어요.</p><button data-skip="1">건너뛰기</button><button class="ghost" data-x="1">계속 따라 하기</button>`)}
 function drawGuide(){guideSkip=null;btnOpen.disabled=!S.open&&!guidePass('open');
   if(S.open&&!S.closing)btnOpen.textContent=S.tut<TUT.length&&!guidePass('close')?'영업 중':'영업 마감';
-  btnBld.hidden=btnOpen.hidden||S.open||!!place||Q();btnBld.disabled=!guidePass("build")||!S.builds.workshop;btnClr.hidden=btnBld.hidden;btnClr.disabled=!guidePass("clear");
-  while(S.tut<TUT.length&&TUT[S.tut].ok()){S.tut++;if(S.tut===TUT.length)say(Q()?'가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요':'가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 내일 건설 버튼으로 테이블을 놓아 보세요')}
+  btnBld.hidden=btnOpen.hidden||S.open||!!place||Q();btnBld.disabled=!guidePass("build")&&!guidePass("table")||!S.builds.workshop;btnClr.hidden=btnBld.hidden;btnClr.disabled=!guidePass("clear");
+  while(S.tut<TUT.length&&TUT[S.tut].ok()){S.tut++;if(S.tut===TUT.length)say(Q()?'가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요':'가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 채집 건물을 지으면 더 많이 모을 수 있어요')}
   if(S.tut>=TUT.length||place||!sheet.hidden)return;const g=TUT[S.tut],a=g.at(),bob=Math.sin(now*7)*8;
   // the guide is a rounded cream card under the purse (same look as the other HUD pills): a step badge, then the goal wrapped by words
   ctx.font='17px Jua, "Malgun Gothic", sans-serif';const bx=W-246,by=70,bw=230,lines=[];let cur='';
@@ -1780,8 +1832,14 @@ function makeGroundTiles(){const mk=(k,n,w,h,draw)=>{GTILE[k]=[];for(let v=0;v<n
 function drawGroundTile(type,x,y){if(type==='path')return drawPathTile(x,y);const v=GTILE[type];if(!v)return;const i=Math.abs(Math.round(x/32)*7+Math.round(y/32)*13)%v.length,c=v[i],f=(Math.round(x/32)+Math.round(y/32))%2;
   ctx.save();ctx.translate(x,y);if(f)ctx.scale(-1,1);ctx.drawImage(c,-c.width/2,-c.height/2);ctx.restore()}
 // painting the ground: dragging puts down a tile of the chosen kind wherever there is none of it yet (each costs its price)
-function paintGround(){const t=place.type,d=DEC[t],c=CH.bfree||place.cheat?0:d.cost;if(S.coins<c)return;if(S.placed.some(p=>p.type===t&&Math.hypot((p.x-place.x)*W,(p.y-place.y)*H)<28))return;
-  S.coins-=c;S.placed.push({id:++S.seq,type:t,x:place.x,y:place.y});tone(420+Math.random()*80,.04,"triangle",.03)}
+// (ZammySmith 2026-11-24, user: a drag laid and paid tiles at once, so the red X could not undo them)
+const paintCost=()=>CH.bfree||place.cheat?0:DEC[place.type].cost;
+function paintGround(){const t=place.type,c=paintCost(),cells=place.cells||(place.cells=[]),near=p=>p.type===t&&Math.hypot((p.x-place.x)*W,(p.y-place.y)*H)<28;
+  if(S.placed.some(near)||cells.some(near))return;if((cells.length+1)*c>S.coins){place.poor=true;return}
+  cells.push({type:t,x:place.x,y:place.y});tone(420+Math.random()*80,.04,"triangle",.03)}
+function layCells(){const cells=place.cells||[],c=paintCost();if(!cells.length)return say('끌어서 깔 자리를 칠한 다음 초록 버튼을 눌러요'),false;
+  let n=0;for(const q of cells){if(S.coins<c)break;S.coins-=c;S.placed.push({id:++S.seq,type:q.type,x:q.x,y:q.y});n++}
+  place.cells=[];place.poor=false;tone(880,.1,'triangle');say(DEC[place.type].name+' '+n+'칸을 깔았어요 · -'+n*c+' G');return true}
 // ---- night (3D): the time of day, the lamps, fires and windows, fireflies and the string lights are all in the 3D view (R3).
 // Here stay the clocks they follow: openT (how long business has been open: the lamps come on one by one) and nightK
 // (0 day .. 1 night, over a few seconds through an orange dusk). ----
@@ -1922,8 +1980,8 @@ function drawPanel(){const p=panel,d=p.d,K=KIND[d.kind],duo=!!K.roles;
   p.pops=p.pops.filter(o=>p.t-o.t<.9);for(const o of p.pops){const a=p.t-o.t,sc=a<.12?.6+a/.12*.6:1.2-Math.min(.2,(a-.12)*2);ctx.globalAlpha=a>.6?1-(a-.6)/.3:1;outlined(o.txt,o.x,o.y-70-a*50,(o.big?46:34)*sc,o.c);ctx.globalAlpha=1}
   ctx.restore();
   if(p.t-p.red<.3){ctx.fillStyle='rgba(255,60,40,'+(.28*(1-(p.t-p.red)/.3))+')';ctx.fillRect(0,0,W,H)}
-  pill(W/2-330,18,660,84,'#fff3d6');text((p.steps.length>1?(p.i+1)+' / '+p.steps.length+'  ':'')+d.title+'  ·  '+K.prog(p,p.k,d),W/2,46,28,'#3a2718','center');text(d.hint,W/2,80,19,'#8a6540','center');
-  if(p.reward&&p.phase==='play'){const cur=p.marks.filter(a=>MODE!=='bot'||a.who!=='pal').map(a=>a.q),sc=p.scores.concat(cur.length?[avg(cur)]:[]),R=p.reward(sc.length?avg(sc):60,p.hits);pill(W-290,112,270,44,'#22382ce6');icon(R.icon,W-264,134,36);text('지금 '+R.text,W-240,135,20,'#fff3d6')}
+  pill(W/2-330,18,660,84,'#fff3d6');text(d.title+'  ·  '+K.prog(p,p.k,d),W/2,46,28,'#3a2718','center');text(d.hint,W/2,80,19,'#8a6540','center');
+  if(p.reward&&p.phase==='play'){const cur=p.marks.filter(a=>MODE!=='bot'||a.who!=='pal').map(a=>a.q),sc=p.scores.concat(cur.length?[avg(cur)]:[]),R=p.reward(sc.length?avg(sc):60,p.hits);pill(W-290,112,270,44,'#22382ce6');icon(R.icon,W-264,134,36);text((R.now||'지금')+' '+R.text,W-240,135,20,'#fff3d6')}
   if(p.pass&&p.phase==='play'){const left=Math.max(0,Math.ceil(PASS_TIME-p.t));pill(W-330,112,310,44,left<=8?'#b9472ae6':'#22382ce6');icon('hammer',W-304,134,36);text('통과해야 지어져요 · '+left+'초',W-280,135,20,'#fff3d6')}
   if(duo){const r=K.roles(p,p.k,d);[['cat',GM==='duo'?'1번':'나',r[0],150,'#fff3d6'],['otter',GM==='duo'?(MODE==='bot'?'2번 · 수달':'2번'):MODE==='bot'?'수달 동료':'옆 사람',r[1],W-150,'#cfeeff']].forEach(a=>{pill(a[3]-134,H-64,268,52,'#22382ce6');sprite(a[0],a[3]-104,H-40,50);text(a[1]+' · '+a[2],a[3]-72,H-37,19,a[4])})}
   if(p.phase==='intro'){ctx.fillStyle='#0008';ctx.fillRect(0,110,W,H-110);outlined(d.title,W/2,H*.4,64,'#fff3d6');outlined(d.hint,W/2,H*.52,28,'#ffffff');
@@ -1976,7 +2034,7 @@ function syncCheats(){const q=s=>cheatEl.querySelectorAll(s);
   dbgEl.hidden=!CH.dbg;btnCheat.setAttribute('aria-pressed',!cheatEl.hidden);
   btnCheat.textContent='치트'+(CH.speed!==1?' · '+(CH.speed?CH.speed+'×':'정지'):'')}
 // endless gathering and unbreakable tools simply top the counts back up every step
-function refillAll(){S.used={};for(const k in NODE_MAX)S.nodes[k]=NODE_MAX[k];for(const p of S.placed){const b=BLD[p.type];if(b&&b.node)p.stock=BMAX[b.node]}}
+function refillAll(){S.used={};for(const k in NODE_MAX)S.nodes[k]=spotMax(k);for(const p of S.placed){const b=BLD[p.type];if(b&&b.node)p.stock=spotMax(b.node,true)}}
 function cheatTick(){if(CH.nodes&&!S.open)refillAll();
   if(CH.tools)for(const t in TOOLS){S.had[t]=1;S.tools[t]=toolMax(t)}}
 function buildNow(id){S.builds[id]=true}
@@ -2001,7 +2059,7 @@ const CHEAT={
   pretty(){return showcase()},
   sawFill(){S.saw=clrMax();return CLR.name+" "+S.saw+"번으로 채웠어요"},
   decList(){if(!idle())return"열려 있는 창이나 미니게임을 먼저 끝내요";if(S.open)return"낮에 열 수 있어요";S.builds.workshop=true;toggleCheats(false);buildSheet("dec");return"꾸미기 목록"},
-  buildAll(){if(!idle()||S.open)return"낮에 창과 미니게임이 없을 때 할 수 있어요";let n=0,miss=[];for(const t in BLD){if(count(t))continue;const f=freeNear(t);if(!f){miss.push(BLD[t].name);continue}const b=BLD[t];S.placed.push({id:++S.seq,type:t,x:f.x,y:f.y,stock:b.node?BMAX[b.node]:undefined,regen:0});n++}
+  buildAll(){if(!idle()||S.open)return"낮에 창과 미니게임이 없을 때 할 수 있어요";let n=0,miss=[];for(const t in BLD){if(count(t))continue;const f=freeNear(t);if(!f){miss.push(BLD[t].name);continue}const b=BLD[t];S.placed.push({id:++S.seq,type:t,x:f.x,y:f.y,stock:b.node?spotMax(b.node,true):undefined,regen:0});n++}
     return"건물 "+n+"채를 지었어요"+(miss.length?" · 빈 땅이 없어 못 지음: "+miss.join(", "):"")},
   clearGround(){const n=S.placed.filter(p=>isGround(p.type)).length;S.placed=S.placed.filter(p=>!isGround(p.type));return"바닥 꾸미기 "+n+"칸을 지웠어요"},
   clearDecor(){const n=S.placed.filter(p=>DEC[p.type]&&!isGround(p.type)).length;S.placed=S.placed.filter(p=>!DEC[p.type]||isGround(p.type));return"꾸미기 "+n+"개를 지웠어요"},
@@ -2106,7 +2164,7 @@ function showcase(){if(!idle()||S.open)return'낮에 창과 미니게임이 없�
   for(const t in TOOLS){S.had[t]=1;S.tools[t]=Math.max(S.tools[t],toolMax(t))}S.saw=clrMax();S.coins=Math.max(S.coins,1000);
   for(const k of['fish','clam','herb','carrot','mush','rice'])S.inv[k]=Math.max(S.inv[k],8);S.inv.wood=Math.max(S.inv.wood,30);S.inv.stone=Math.max(S.inv.stone,30);
   S.placed=[];S.tables=SHOW.tables.map(t=>({x:t[0],y:t[1]}));S.dirty={};guests=[];
-  for(const b of SHOW.build)S.placed.push({id:++S.seq,type:b[0],x:b[1],y:b[2],stock:BLD[b[0]].node?BMAX[BLD[b[0]].node]:undefined,regen:0});
+  for(const b of SHOW.build)S.placed.push({id:++S.seq,type:b[0],x:b[1],y:b[2],stock:BLD[b[0]].node?spotMax(BLD[b[0]].node,true):undefined,regen:0});
   for(const d of SHOW.deco)S.placed.push({id:++S.seq,type:d[0],x:d[1],y:d[2]});
   // the paths are laid as 흙길 tiles every 28 px, the lamps and stars as 등불 and 별 등
   // main ways are stone, the farm rows earth, the beach way sand (SHOW.pathKind), then grass clumps and flower beds round the edges
@@ -2138,9 +2196,14 @@ function tapLand(sx,sy){const it=itemAt(sx,sy);if(!it)return;if(Q())return qTap(
   // taken down only through the workshop's 옮기기 · 해제 button (place.mode 'pick')
   }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+// Two fingers on the land (ZammySmith 2026-11-23): pinch zooms, twisting turns the view, moving both up or down tilts it.
+// Shift + left drag turns it with a mouse too. TP = the fingers down on the land, TWO = the two-finger gesture going on.
+const TP=new Map();let TWO=null;
+const twoOf=()=>{const[a,b]=[...TP.values()];return{d:Math.hypot(b[0]-a[0],b[1]-a[1]),a:Math.atan2(b[1]-a[1],b[0]-a[0]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const[sx,sy]=pt(e);let x=sx,y=sy;if(!sheet.hidden)return;
   if(panel)return panelPointer('down',x,y,e.pointerId);
-  if(e.button===1||e.button===2){turn={x:sx,y:sy};return}
+  if(e.pointerType==='touch'){TP.set(e.pointerId,[sx,sy]);if(TP.size===2&&!(place&&place.mode==='clear')){TWO=twoOf();pan=null;placeDown=false;edge=null;return}if(TP.size>2)return}
+  if(e.button===1||e.button===2||e.shiftKey&&e.pointerType==='mouse'){turn={x:sx,y:sy};return}
   if(place){placeDown=true;return placePointer(x,y)}
   if(guideSkip&&x>=guideSkip.x-6&&x<=guideSkip.x+guideSkip.w+6&&y>=guideSkip.y-8&&y<=guideSkip.y+guideSkip.h+8)return skipSheet();
   if(sx<320&&sy<(canClaim()?126:66))return guideOk('star')&&starSheet();
@@ -2150,17 +2213,32 @@ cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catc
   const pq=R3.proj(PED.x,PED.y,1.6);if(peddler()&&Math.hypot(sx-pq[0],sy-pq[1])<85*pq[2])return guideOk('peddler')&&(S.open?say('밤에는 행상에게서 살 수 없어요'):walkTo(PED.x-.075,PED.y+.07,peddlerSheet));
   if(best)return useSpot(best);
   pan={x:sx,y:sy,moved:0};R3.panStart(sx,sy)});
-cv.addEventListener('pointermove',e=>{const[x,y]=pt(e);if(panel)panelPointer('move',x,y,e.pointerId);
+cv.addEventListener('pointermove',e=>{const[x,y]=pt(e);if(TP.has(e.pointerId))TP.set(e.pointerId,[x,y]);
+  if(TWO&&!panel){if(TP.size===2){const g=twoOf();if(TWO.d>20)R3.zoomAt(g.m[0],g.m[1],g.d/TWO.d);let da=g.a-TWO.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;R3.rotate(-da/.006,g.m[1]-TWO.m[1]);TWO=g}return}
+  if(panel)panelPointer('move',x,y,e.pointerId);
   else if(turn){R3.rotate(x-turn.x,y-turn.y);turn={x,y}}
   else if(place&&placeDown&&place.mode==="clear"){edge=[x<90?-1:x>W-90?1:0,y<120?-1:y>H-160?1:0];clearAt(x,y)}else if(place&&placeDown&&place.mode!=="pick"&&y<H-130)moveGhost(x,y);
   else if(pan){pan.moved=Math.max(pan.moved,Math.hypot(x-pan.x,y-pan.y));if(pan.moved>10)R3.panMove(x,y)}});
 // mouse wheel: the camera comes closer or goes further, keeping the point under the cursor where it is
 cv.addEventListener('wheel',e=>{if(panel)return;e.preventDefault();const[sx,sy]=pt(e);R3.zoomAt(sx,sy,Math.exp(-e.deltaY*.0015))},{passive:false});
-for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{placeDown=false;edge=null;turn=null;const p=pan;pan=null;
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{TP.delete(e.pointerId);if(TWO){if(TP.size<2)TWO=null;placeDown=false;pan=null;return}placeDown=false;edge=null;turn=null;const p=pan;pan=null;
   if(panel){const[x,y]=pt(e);panelPointer('up',x,y,e.pointerId)}
   else if(p&&p.moved<=10&&!place&&ev==='pointerup'&&sheet.hidden)tapLand(p.x,p.y)});
 // Q and E turn the view (3D only); not while typing in a field
 addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||!window.R3||!R3.ready)return;if(e.code==='KeyQ')R3.rotate(-60,0);else if(e.code==='KeyE')R3.rotate(60,0)});
+// ---- phone: a touch screen or a short window gets the full-screen camp (body.m); the header opens from the ☰ button ----
+const MOBILE=matchMedia('(pointer:coarse)').matches;
+function fitMobile(){document.body.classList.toggle('m',MOBILE||innerHeight<520)}
+fitMobile();addEventListener('resize',fitMobile);
+document.getElementById('menuBtn').addEventListener('click',()=>document.body.classList.toggle('menu'));
+document.getElementById('mclose').addEventListener('click',()=>document.body.classList.remove('menu'));
+// full screen and landscape where the browser allows it (Android Chrome; an iPhone keeps the browser bars)
+function goFull(){const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;
+  try{const p=rq&&rq.call(d,{navigationUI:'hide'});Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}
+  document.body.classList.remove('menu')}
+document.getElementById('mfull').addEventListener('click',goFull);document.getElementById('rfull').addEventListener('click',goFull);
+// a choice in the menu (mode, play style) closes it, so the camp is seen at once
+document.querySelector('header').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.gm||b.dataset.mode||b.id==='cheat'))document.body.classList.remove('menu')});
 say('가이드를 따라 낮에 재료를 모으고 목공소를 고쳐 보세요 · 빈 곳을 끌면 둘러볼 수 있어요');
 // ---- cheats added in the 3D port ----
 // 건설 dropdown: pick a building, then put it where you want it (drag, green button) and it stands at once — no building game,
@@ -2235,7 +2313,7 @@ function shopSheet(){if(!Q())return shopSheetV2();let h;
 // a blueprint: paid when the building game opens (quitting gives nothing back), a good build gives 10 G back; it stands on its plot
 function qBuild(id){const b=QB[id];if(!Q()||!b||has(id)||b.star>S.star||S.inv.wood<b.wood||S.inv.stone<b.stone||S.coins<b.cost)return;
   closeSheet();S.inv.wood-=b.wood;S.inv.stone-=b.stone;S.coins-=b.cost;
-  startPanel(pick(BUILD),score=>{const back=score>=85?10:0,d=BLD[id],p={id:++S.seq,type:id,x:b.x,y:b.y};S.coins+=back;if(d.node){p.stock=BMAX[d.node];p.regen=0}
+  startPanel(pick(BUILD),score=>{const back=score>=85?10:0,d=BLD[id],p={id:++S.seq,type:id,x:b.x,y:b.y};S.coins+=back;if(d.node){p.stock=spotMax(d.node,true);p.regen=0}
     S.objs=OBJS().filter(o=>!(o.w&&Math.abs(o.x-b.x)<.13&&Math.abs(o.y-b.y)<.15));WILD=null;S.placed.push(p);tone(784,.15,'triangle');
     say(d.name+' 완성! '+b.effect+(back?' · 튼튼하게 지어 10 G 절약':''));walkTo(b.x+.1,b.y+.04,()=>walkTo(HOME.x,HOME.y))})}
 // in quick nothing but a table can be moved, and nothing is taken down
@@ -2278,7 +2356,7 @@ function setGM(g,first){if(!GMS[g])return;const pickSheet=!sheet.hidden&&!!sheet
   if(g===GM&&!first){if(pickSheet)closeSheet();return}
   if(panel||place||S.open||cat.path||(!sheet.hidden&&!pickSheet))return say('낮에 창과 미니게임이 없을 때 모드를 바꿀 수 있어요');
   if(!first){SAVES[GM]=JSON.stringify({S,MODE});if(GM==='multi')netLeave()}
-  GM=g;const q=Q();TUT.splice(0,TUT.length,...(q?TUT_Q:TUT_V2));TUT_ALLOW.splice(0,TUT_ALLOW.length,...(q?ALLOW_Q:ALLOW_V2));GUIDE_PAY=q?PAY_Q:PAY_V2;
+  GM=g;modeBal();const q=Q();TUT.splice(0,TUT.length,...(q?TUT_Q:TUT_V2));TUT_ALLOW.splice(0,TUT_ALLOW.length,...(q?ALLOW_Q:ALLOW_V2));GUIDE_PAY=q?PAY_Q:PAY_V2;
   const sv=SAVES[g]?JSON.parse(SAVES[g]):null;applyState(sv?sv.S:fresh());S.tier=S.tier||{};
   const m=g==='quick'||g==='multi'?'solo':g==='duo'?(sv&&sv.MODE!=='solo'?sv.MODE:'bot'):(sv?sv.MODE:'solo');if(m!==MODE)setMode(m);
   gmUI();lookAt(.5,.5);
@@ -2351,7 +2429,7 @@ function startVillage(snap){S.seq=(parseInt(NET.cid,36)%900000+100000)*1000+(S.s
     if(snap.seen)for(const c in snap.seen)if(num(snap.seen[c]))NET.seen[c]=Math.max(NET.seen[c]||0,snap.seen[c])}
   S.tut=TUT.length;rebase(gone)}
 const okThing=p=>p&&UNL[p.type]&&num(p.x)&&num(p.y)&&p.x>-1&&p.x<1&&p.y>0&&p.y<1.8&&(num(p.id)||typeof p.id==='string'&&p.id.length<24);
-function mkThing(p){const o={id:p.id,type:p.type,x:p.x,y:p.y},b=BLD[p.type];if(b&&b.node){o.stock=BMAX[b.node];o.regen=0}return o}
+function mkThing(p){const o={id:p.id,type:p.type,x:p.x,y:p.y},b=BLD[p.type];if(b&&b.node){o.stock=spotMax(b.node,true);o.regen=0}return o}
 function netSend(o){o.c=NET.cid;o.n=++NET.seq;NET.tx.emit(o);NET.dirty=true}
 // what changed here since the last look goes out to the others
 function netTick(){if(!NET.on||!nbase)return;const op={};let any=false;
@@ -2443,7 +2521,7 @@ const ELEV = 50 * Math.PI / 180, MAPW = 32, MAPD = 18 / Math.sin(ELEV), X0 = -MA
 const WX = x => X0 + MAPW * x, WZ = y => Z0 + MAPD * y, GX = X => (X - X0) / MAPW, GY = Z => (Z - Z0) / MAPD;
 const PXX = MAPW / W, PXZ = MAPD / H;   // one pixel of the 2D game's screen, in ground units across and in depth
 const gl = document.getElementById('gl'), renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping;
+renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2));   // phones: fewer pixels to fill renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x35573a);
 const cam = new THREE.PerspectiveCamera(35, W / H, .5, 400);
 // ---- camera: high up, circling a focus point; drag pans (the ground under the finger follows it), the wheel zooms like the
@@ -2466,7 +2544,7 @@ let anchor = null;
 // ---- lights, bloom and the time of day (from camp3d.html). nightK of the game (0 day .. 1 night) runs the clock through the
 // evening: day, dusk, night, as the 2D game darkens through an orange dusk when business opens. ----
 const hemi = new THREE.HemisphereLight(0xffffff, 0xb8c8a0, 1), sun = new THREE.DirectionalLight(0xfff4dc, 1);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 110 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.shadow.radius = 5;
+sun.castShadow = true; sun.shadow.mapSize.set(...(matchMedia('(pointer:coarse)').matches ? [1024, 1024] : [2048, 2048])); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 110 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.shadow.radius = 5;
 scene.add(hemi, sun, sun.target);
 const composer = new EffectComposer(renderer), bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0, .6, .9), rp = new RenderPass(scene, cam);
 composer.addPass(rp); composer.addPass(bloom); composer.addPass(new OutputPass());
@@ -2728,7 +2806,7 @@ function syncDecals() { if (!SPR.plot) return; const list = [];
   for (let y = .93, i = 0; y < 1.8; y += .075, i++) list.push(['plot', .5 + Math.sin(i * 1.3) * 10 / W, y, 150, 150 * SPR.plot.h / SPR.plot.w * 1.25, i % 2]);   // the road from the hall down to the land's foot
   list.push(['plot', WORK.x, WORK.y + 30 / H, SPR.plot.w * .8, SPR.plot.h * .8, 0]);
   const clumps = [];   // 꽃밭 stands up as 3D flowers (flora below), the other ground decorations (풀숲 too) lie flat
-  for (const p of S.placed) { if (place && place.item === p) continue; if (p.type === 'flowers') clumps.push(p); else if (isGround(p.type)) { const t = tileOf(p.type, p.x, p.y); if (t) list.push([p.type, p.x, p.y, t.w, t.h, (Math.round(p.x * W / 32) + Math.round(p.y * H / 32)) % 2, t.c]) }
+  for (const p of S.placed.concat(place && place.cells || [])) { if (place && place.item === p) continue; if (p.type === 'flowers') clumps.push(p); else if (isGround(p.type)) { const t = tileOf(p.type, p.x, p.y); if (t) list.push([p.type, p.x, p.y, t.w, t.h, (Math.round(p.x * W / 32) + Math.round(p.y * H / 32)) % 2, t.c]) }
     else if (BLD[p.type] && !BLD[p.type].own) list.push(['plot', p.x, p.y - 34 / H, SPR.plot.w * .8, SPR.plot.h * .8, 0]) }
   for (const pa of EX().paths) for (let i = 1; i < pa.length; i++) { const a = pa[i - 1], b = pa[i], n = Math.max(1, Math.ceil(Math.hypot((b[0] - a[0]) * W, (b[1] - a[1]) * H) / 34)); for (let j = 0; j <= n; j++) list.push(['plot', a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n, 96, 96 * SPR.plot.h / SPR.plot.w, (i + j) % 2]) }
   const key = list.length + ':' + clumps.length + ':' + list.concat(clumps.map(p => [0, p.x, p.y])).reduce((a, l) => a + l[1] * 7.1 + l[2] * 3.3, 0).toFixed(4); if (key === decalKey) return; decalKey = key;
