@@ -35,8 +35,11 @@ $bgs = 'bg_fish', 'bg_clam', 'bg_garden', 'bg_tree', 'bg_rock', 'bg_mush', 'bg_b
 $hi = [ordered]@{ bg_herb = 'output\art\upscale\bg_herb_x2.png'; bg_board = 'output\art\upscale\bg_board_x2.png' }
 # Under them a second row: the ending cutscene's three pictures (output/art/ending, Higgsfield Nano Banana Pro,
 # 1376 x 768), 1365 x 768 each (2026-11-27, user: "엔딩 컷신도 만들어서 넣어줘"). The texture is 4096 x 1920.
-$ends = [ordered]@{ ending_1 = 'output\art\ending\ending_1_campfire.png'; ending_2 = 'output\art\ending\ending_2_marshmallow.png'; ending_3 = 'output\art\ending\ending_3_journal.png' }
-$HW = 2048; $HH = 1152; $HX = $HW * $hi.Count; $EW = 1365; $EH = 768; $HT = $HH + $EH
+# 2026-11-27 (fireworks ending): two more, the fireworks being made ready and the sky full of fireworks; three a row, so
+# the texture is 4096 x 2688 (row 2: gathering, prep, sky; row 3: journal, marshmallow)
+$ends = [ordered]@{ ending_1 = 'output\art\ending\ending_1_campfire.png'; ending_prep = 'output\art\ending\ending_4_prep.png'; ending_sky = 'output\art\ending\ending_5_sky.png'
+    ending_3 = 'output\art\ending\ending_3_journal.png'; ending_2 = 'output\art\ending\ending_2_marshmallow.png' }
+$HW = 2048; $HH = 1152; $HX = $HW * $hi.Count; $EW = 1365; $EH = 768; $HT = $HH + $EH * [math]::Ceiling($ends.Count / 3)
 $bmp = New-Object System.Drawing.Bitmap $HX, $HT, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $gfx = NewGfx $bmp; $gfx.Clear([System.Drawing.Color]::Black); $i = 0
 foreach ($name in $hi.Keys) {
@@ -47,9 +50,9 @@ foreach ($name in $hi.Keys) {
 }
 $i = 0
 foreach ($name in $ends.Keys) {
-    $img = [System.Drawing.Image]::FromFile((Join-Path $root $ends[$name])); $cx = $i * $EW
-    $gfx.DrawImage($img, $cx, $HH, $EW, $EH); $img.Dispose()
-    $lines.Add(('{0}={{{1},{2},{3},{4},{5},{6}}},' -f $name, 4, (Num(($cx + 1) / $HX)), (Num(1 / $HT)), (Num(($EW - 2) / $HX)), (Num(($EH - 2) / $HT)), (Num($EW / $EH))))
+    $img = [System.Drawing.Image]::FromFile((Join-Path $root $ends[$name])); $cx = ($i % 3) * $EW; $cy = $HH + [math]::Floor($i / 3) * $EH
+    $gfx.DrawImage($img, $cx, $cy, $EW, $EH); $img.Dispose()
+    $lines.Add(('{0}={{{1},{2},{3},{4},{5},{6}}},' -f $name, 4, (Num(($cx + 1) / $HX)), (Num(1 - ($cy + $EH - 1) / $HT)), (Num(($EW - 2) / $HX)), (Num(($EH - 2) / $HT)), (Num($EW / $EH))))
     $i++
 }
 $gfx.Dispose(); SaveJpg $bmp (Join-Path $out 'fm_bg3.jpg') 90; $bmp.Dispose()

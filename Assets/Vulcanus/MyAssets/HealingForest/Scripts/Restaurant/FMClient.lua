@@ -73,9 +73,9 @@ local R = {
     arrow = { 6, 0.2041, 0.05811, 0.0625, 0.0625, 1 }, axe = { 5, 0.70605, 0.34619, 0.125, 0.25, 0.5 }, b_campfire = { 6, 0.33398, 0.50195, 0.16406, 0.16406, 1 },
     b_garden = { 6, 0.66602, 0.66797, 0.16406, 0.16406, 1 }, b_market = { 6, 0.33398, 0.66797, 0.16406, 0.16406, 1 }, b_mushlog = { 6, 0.5, 0.66797, 0.16406, 0.16406, 1 },
     b_ruin = { 6, 0.83203, 0.66797, 0.16406, 0.16406, 1 }, b_tent = { 6, 0.00195, 0.50195, 0.16406, 0.16406, 1 }, b_workshop = { 6, 0.16797, 0.50195, 0.16406, 0.16406, 1 },
-    bg_bench = { 3, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_board = { 4, 0.50024, 0.40052, 0.49951, 0.59896, 1.77778 }, bg_camp = { 3, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 },
+    bg_bench = { 3, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_board = { 4, 0.50024, 0.5718, 0.49951, 0.42783, 1.77778 }, bg_camp = { 3, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 },
     bg_clam = { 2, 0.50049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_fish = { 2, 0.00049, 0.71924, 0.49902, 0.28027, 1.77778 }, bg_garden = { 2, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 },
-    bg_grate = { 3, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_herb = { 4, 0.00024, 0.40052, 0.49951, 0.59896, 1.77778 }, bg_mush = { 2, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 },
+    bg_grate = { 3, 0.00049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_herb = { 4, 0.00024, 0.5718, 0.49951, 0.42783, 1.77778 }, bg_mush = { 2, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 },
     bg_pan = { 3, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_pot = { 3, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 }, bg_rice = { 3, 0.50049, 0.15674, 0.49902, 0.28027, 1.77778 },
     bg_rock = { 2, 0.00049, 0.15674, 0.49902, 0.28027, 1.77778 }, bg_tree = { 2, 0.50049, 0.43799, 0.49902, 0.28027, 1.77778 }, block = { 5, 0.48926, 0.14063, 0.2002, 0.17139, 1.16809 },
     can = { 6, 0.58984, 0.375, 0.15625, 0.125, 1.25 }, carrot = { 5, 0.2041, 0.12451, 0.14063, 0.1875, 0.75 }, cat = { 6, 0.30811, 0.12256, 0.1001, 0.1001, 1 },
@@ -97,7 +97,8 @@ local R = {
     saw = { 6, 0.25586, 0.23242, 0.16406, 0.11719, 1.4 }, skewer = { 6, 0.65234, 0.02734, 0.2002, 0.02246, 8.91304 }, spear = { 5, 0.40381, 0.62305, 0.125, 0.375, 0.33333 },
     sprout = { 6, 0.61426, 0.12891, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.81152, 0.05811, 0.0625, 0.0625, 1 }, tri = { 6, 0.26855, 0.05811, 0.0625, 0.0625, 1 },
     trunk = { 5, 0.00195, 0.06201, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 },
-    ending_1 = { 4, 0.00024, 0.00052, 0.33276, 0.39896, 1.77734 }, ending_2 = { 4, 0.3335, 0.00052, 0.33276, 0.39896, 1.77734 }, ending_3 = { 4, 0.66675, 0.00052, 0.33276, 0.39896, 1.77734 } }
+    ending_1 = { 4, 0.00024, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_prep = { 4, 0.3335, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_sky = { 4, 0.66675, 0.28609, 0.33276, 0.28497, 1.77734 },
+    ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 } }
 local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
 local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
 local TOOLSPR = { spear = { "spear", 40, 40 }, axe = { "axe", 30, 20 }, pick = { "p_pickaxe", 36, 0 } }
@@ -413,6 +414,7 @@ local STEPS = {
     layer = { bg = "bg_rice", title = "솥에 재료 올리기", hint = "재료를 끌어 제 그림자 자리에 올려요", kind = "place", items = { { "fish", 96 }, { "clam", 92 }, { "mushroom", 112 } } },
     pot = { bg = "bg_rice", title = "솥밥 뜸 들이기", hint = "누르고 있으면 김이 빠져요 · 바늘을 초록 띠 안에 둬요", kind = "hover", smooth = true, n = 10, band = .075, obj = "lid", size = 330 },
     mallow = { bg = "bg_camp", title = "마시멜로 굽기", hint = "위로 빠르게 튕겨 뒤집어요", kind = "swipe", judge = "power", dir = "up", per = 1, obj = "mallow", size = 260, pos = { .5, .42 } },
+    fireworks = { bg = "bg_camp", title = "별빛 불꽃놀이", hint = "불을 붙이고, 쏘아 올리고, 꼭대기에서 터뜨려요", kind = "fw", n = 3, dur = 1.1, zone = .12 },
     coSpear = { bg = "bg_fish", title = "몰이 낚시", hint = "동료가 그림자를 몰면 얕은 물에서 잡아요", shadow = true, kind = "flush", n = 3, life = 1.05, obj = "fish", src = "fish", size = 170, tool = "spear", roles = { "잡기", "몰기" } },
     coClam = { bg = "bg_clam", title = "모래 들춰 조개 줍기", hint = "동료가 모래를 들고 있는 동안 조개를 톡!", kind = "lift", n = 4, life = 4, obj = "clam", roles = { "조개 줍기", "모래 들기" },
         spots = { { .14, .5 }, { .28, .68 }, { .4, .46 } } },
@@ -1635,6 +1637,192 @@ function KIND.charge.draw(p, k, d)
 end
 KIND.coCharge = { roles = function(p, k, d) return d.roles end }
 for name, f in pairs(KIND.charge) do KIND.coCharge[name] = f end
+
+-- fw: the ending's fireworks (2026-11-27 user: "마시멜로 미니게임 말고 불꽃 폭죽 날리는 것으로", plan
+-- output/art/ending/fireworks_ending_plan.md). One panel in four parts: light the three fuses (tap each while its spark
+-- glows), launch (hold to fill the power, let go in the green: the higher, the bigger), burst (tap as the rocket meets
+-- the ring at its top), the star (trace the big star in the sky); then a volley of the camp's own fireworks from its
+-- record (first rocket in the favourite dish's colour, the lighthouse's beam, the stage's notes, one more for the big
+-- campfire, one shell for every ten dishes served) and the review's title in the sky. Nothing fails: marks only make it bigger.
+KIND.fw = {}
+local FW_COL = { fish = "#ff9a3c", soup = "#7fd6ff", carrot = "#9be86a", skewer = "#ffd27a", rice = "#fff6e0" }
+local FW_PAL = { "#ff6b8a", "#ffd84a", "#7fd6ff", "#b98cff", "#9be86a", "#ff9a3c" }
+local function fwRecord()
+    local rv = S and S.ui and S.ui.review; local f = rv and rv.facts or {}
+    local has = {}; for _, q in ipairs((S and S.placed) or {}) do has[q.type] = true end
+    local first
+    if f.fav then for id, r in pairs(C.recipes or {}) do if r.name == f.fav then first = FW_COL[id] end end end
+    return { first = first, light = has.lighthouse, stage = has.stage, big = has.bigfire, volley = clamp(floor((f.served or 30) / 10), 3, 8), title = rv and rv.title }
+end
+local function fwGlow(f, t) return (t + f.off) % 1.3 < .5 end   -- a fuse's spark glows for .5 s every 1.3 s
+local function fwBurst(k, x, y, c, n, sp, t)
+    for j = 1, n do
+        if #k.parts > 420 then table.remove(k.parts, 1) end
+        local a = j / n * pi * 2 + rnd(-.08, .08); local v = sp * rnd(.75, 1.05)
+        k.parts[#k.parts + 1] = { x = x, y = y, vx = cos(a) * v, vy = sin(a) * v, t0 = t, life = rnd(1.1, 1.6), c = c, r = rnd(4, 7) }
+    end
+    k.jump = t; A.tone(200 + rnd(0, 140), .2, "triangle", .06)
+end
+function KIND.fw.start(p, k, d)
+    k.rec = fwRecord(); k.ph = "light"; k.fuses = {}
+    for i, x in ipairs({ .3, .5, .7 }) do k.fuses[i] = { x = x * W, y = H * .8, lit = false, off = i * .41 } end
+    k.i = 0; k.parts = {}; k.rk = nil; k.c = 0; k.hold = false; k.z = rnd(.62, .85); k.jump = -9; k.star = nil; k.vol = nil; k.endAt = nil; k.wait = 0
+end
+function KIND.fw.launch(p, k, d)
+    local e = abs(k.c - k.z)
+    local q = k.c > 1.12 and 45 or (e <= d.zone * .3 and 100 or (e <= d.zone * .65 and 85 or (e <= d.zone and 65 or 45)))
+    P.mark(p, q, W * .5, H * .66, "me", q >= 85 and "슝!" or (k.c < k.z and "살짝" or nil))
+    k.i = k.i + 1
+    local c = (k.i == 1 and k.rec.first) or FW_PAL[(k.i * 2) % #FW_PAL + 1]
+    k.rk = { x = W * (.3 + .2 * ((k.i - 1) % 3)) + rnd(-30, 30), y0 = H * .78, ap = H * (.56 - .34 * min(1, k.c)), t0 = p.t, dur = .9, q = q, c = c, done = false }
+    k.ph = "burst"; k.hold = false; k.c = 0
+end
+function KIND.fw.pop(p, k, d, q)
+    local r = k.rk; r.done = true
+    local size = (.6 + .4 * r.q / 100) * (.7 + .3 * q / 100)
+    fwBurst(k, r.x, r.ap, r.c, 34, 260 * size, p.t)
+    if q >= 85 then fwBurst(k, r.x, r.ap, "#ffffff", 22, 150 * size, p.t) end
+    P.mark(p, q, r.x, r.ap, "me", q >= 90 and "완벽!" or (q >= 65 and "펑!" or "펑"))
+    k.wait = p.t + .9
+end
+function KIND.fw.layStar(p, k)
+    local cx, cy, R1, R2 = W / 2, H * .36, 170, 70; local pts = {}
+    for j = 0, 10 do local a = -pi / 2 + j * pi / 5; local r = j % 2 == 0 and R1 or R2; pts[#pts + 1] = { x = cx + cos(a) * r, y = cy + sin(a) * r } end
+    k.star = { pts = pts, i = 1, t0 = p.t }
+end
+function KIND.fw.starDone(p, k, q)
+    local st = k.star; k.ph = "finale"
+    for _, pt in ipairs(st.pts) do fwBurst(k, pt.x, pt.y, "#ffd84a", 10, 90, p.t) end
+    P.mark(p, q, W / 2, H * .36, "me", "별 다섯!")
+    local extra = (k.rec.light and 1 or 0) + (k.rec.stage and 1 or 0) + (k.rec.big and 1 or 0)
+    k.vol = { n = 0, total = k.rec.volley + extra, next = p.t + .8 }
+end
+function KIND.fw.trace(p, k, x, y)
+    local st = k.star; local pt = st and st.pts[st.i]; if not pt then return end
+    if hypot(x - pt.x, y - pt.y) < 62 then
+        st.i = st.i + 1; k.parts[#k.parts + 1] = { x = pt.x, y = pt.y, vx = 0, vy = 0, t0 = p.t, life = 9, c = "#ffd84a", r = 9, still = true }
+        A.tone(500 + st.i * 40, .06)
+        if st.i > #st.pts then local el = p.t - st.t0; KIND.fw.starDone(p, k, el < 4 and 100 or (el < 6 and 85 or 65)) end
+    end
+end
+function KIND.fw.down(p, k, d, s, x, y)
+    local t = p.t
+    if k.ph == "light" then
+        for _, f in ipairs(k.fuses) do
+            if not f.lit and hypot(x - f.x, y - (f.y - 40)) < 95 then
+                local on = fwGlow(f, t); f.lit = true; f.litAt = t
+                P.mark(p, on and 100 or 60, f.x, f.y - 90, "me", on and "치익!" or "치익"); return
+            end
+        end
+    elseif k.ph == "launch" and t >= k.wait then k.hold = true; k.c = 0; s.ch = true
+    elseif k.ph == "burst" and k.rk and not k.rk.done then
+        local e = abs((t - k.rk.t0) / k.rk.dur - 1)
+        KIND.fw.pop(p, k, d, e < .08 and 100 or (e < .18 and 85 or (e < .32 and 65 or 45)))
+    elseif k.ph == "star" then KIND.fw.trace(p, k, x, y) end
+end
+function KIND.fw.move(p, k, d, s, x, y) if k.ph == "star" then KIND.fw.trace(p, k, x, y) end end
+function KIND.fw.up(p, k, d, s, x, y)
+    if k.ph == "launch" and k.hold then
+        if k.c < .2 then k.hold = false; P.pop(p, x, y, "더 길게 눌러요"); return end
+        KIND.fw.launch(p, k, d)
+    end
+end
+function KIND.fw.tick(p, k, d, dt)
+    local t = p.t
+    for j = #k.parts, 1, -1 do local q = k.parts[j]; if t - q.t0 > q.life then table.remove(k.parts, j) end end
+    if k.ph == "light" then
+        local all = true; for _, f in ipairs(k.fuses) do if not f.lit then all = false end end
+        if all then k.ph = "launch"; k.wait = t + .6 end
+    elseif k.ph == "launch" then
+        if k.hold then k.c = k.c + dt / d.dur; if k.c >= 1.2 then KIND.fw.launch(p, k, d) end end
+    elseif k.ph == "burst" then
+        local r = k.rk
+        if not r.done and t - r.t0 > r.dur * 1.4 then KIND.fw.pop(p, k, d, 45) end
+        if r.done and t >= k.wait then
+            k.rk = nil
+            if k.i >= d.n then k.ph = "star"; KIND.fw.layStar(p, k) else k.ph = "launch"; k.z = rnd(.62, .85) end
+        end
+    elseif k.ph == "star" then
+        if t - k.star.t0 > 9 then KIND.fw.starDone(p, k, 50) end
+    elseif k.ph == "finale" then
+        local v = k.vol
+        while v.n < v.total and t >= v.next do
+            v.n = v.n + 1; v.next = t + .38
+            local big = v.n == v.total and k.rec.big
+            fwBurst(k, big and W / 2 or W * rnd(.16, .84), big and H * .26 or H * rnd(.14, .42), big and "#ffd84a" or FW_PAL[v.n % #FW_PAL + 1], big and 56 or 30, big and 330 or rnd(190, 260), t)
+        end
+        if v.n >= v.total and not k.endAt then k.endAt = t + 3.2 end
+        if k.endAt and t >= k.endAt then P.endStep(p) end
+    end
+end
+function KIND.fw.prog(p, k, d)
+    if k.ph == "light" then local n = 0; for _, f in ipairs(k.fuses) do if f.lit then n = n + 1 end end; return "불 붙이기 " .. n .. " / 3" end
+    if k.ph == "launch" or k.ph == "burst" then return "쏘아 올리기 " .. k.i .. " / " .. d.n end
+    return k.ph == "star" and "별 그리기" or "피날레"
+end
+function KIND.fw.draw(p, k, d)
+    local t = p.t
+    -- the night sky over the shore, its stars twinkling
+    G.rect(0, 0, W, H, "#0b1730"); G.alpha = .55; G.rect(0, H * .55, W, H * .45, "#1c2f4a"); G.alpha = 1
+    for j = 1, 44 do G.alpha = .3 + .4 * (.5 + .5 * sin(now * (1 + j % 4) + j)); G.shape("circle", (j * 211) % W, (j * 89) % floor(H * .62), 3, 3, "#fff3d6") end
+    G.alpha = 1
+    -- the lighthouse's beam sweeps the sky in the finale
+    if k.rec.light and k.ph == "finale" then G.alpha = .22; G.shape("rr4", W * .82, H * .32, 1000, 50, "#bfe6ff", -20 + 30 * sin(t * .9)); G.alpha = 1 end
+    -- fireworks
+    for _, q in ipairs(k.parts) do
+        local a = (t - q.t0) / q.life; local dt2 = t - q.t0
+        local x, y = q.x + q.vx * dt2 * (1 - a * .4), q.y + q.vy * dt2 * (1 - a * .4) + 70 * dt2 * dt2
+        if q.still then x, y = q.x, q.y end
+        G.alpha = max(0, 1 - a); G.shape("circle", x, y, q.r, q.r, q.c)
+    end
+    G.alpha = 1
+    -- the shore and the guests watching (they hop when a firework bursts)
+    G.rect(0, H * .86, W, H * .14, "#08101f")
+    local hop = max(0, 1 - (t - k.jump) * 3)
+    for j, nm in ipairs({ "penguin_sit", "otter_sit", "rabbit_sit", "cat", "penguin_sit", "rabbit_sit" }) do
+        local x = W * (.1 + .16 * (j - 1))
+        G.spr(nm, x, H * .9 - hop * (18 + 10 * (j % 2)), 90, j % 2 == 0, 0, .95, "#1a2236")
+        -- the stage's notes rise from the guests in the finale
+        if k.rec.stage and k.ph == "finale" then
+            local u = (t * .5 + j * .23) % 1; local nx, ny = x + 30 * sin(t * 2 + j), H * .82 - u * 160
+            G.alpha = 1 - u; G.shape("circle", nx, ny, 16, 12, "#ff9ad5"); G.rect(nx + 6, ny - 28, 4, 28, "#ff9ad5"); G.alpha = 1
+        end
+    end
+    if k.ph == "light" then
+        for _, f in ipairs(k.fuses) do
+            G.rect(f.x - 12, f.y - 70, 24, 80, f.lit and "#7a3b2a" or "#c0563c"); G.rect(f.x - 3, f.y - 92, 6, 22, "#3a2718")
+            if not f.lit then local on = fwGlow(f, t); G.alpha = on and 1 or .35; G.shape("glow", f.x, f.y - 96, on and 80 or 36, on and 80 or 36, "#ffd84a"); G.alpha = 1
+            else G.shape("glow", f.x, f.y - 96, 44 + 8 * sin(t * 20), 44, "#ff9a3c") end
+        end
+        G.text("빛날 때 심지를 톡! 불을 붙여요", W / 2, H - 34, 24, "#ffffff", "center")
+    elseif k.ph == "launch" then
+        G.rect(W / 2 - 12, H * .8 - 70, 24, 80, "#c0563c"); G.shape("glow", W / 2, H * .8 - 96, 40, 40, "#ff9a3c")
+        local bx, by, bh = W - 106, H * .2, 320
+        local function m(v) return by + bh - clamp(v / 1.2, 0, 1) * bh end
+        G.rr(bx - 5, by - 5, 46, bh + 10, "#0007"); G.rect(bx, by, 36, bh, "#d9cdb0"); G.rect(bx, by, 36, m(1.05) - by, "#ff8a78")
+        G.rect(bx, m(k.z + d.zone), 36, m(k.z - d.zone) - m(k.z + d.zone), "#7be06a")
+        G.rect(bx, m(k.z + d.zone * .3), 36, m(k.z - d.zone * .3) - m(k.z + d.zone * .3), "#ffd84a")
+        G.rect(bx - 8, m(k.hold and k.c or 0) - 4, 52, 8, "#ffffff"); G.text("힘", bx + 18, by - 24, 22, "#ffffff", "center")
+        G.text(k.hold and "초록에서 손을 떼요!" or "꾹 눌러 폭죽에 힘을 모아요", W / 2, H - 34, 24, "#ffffff", "center")
+    elseif k.ph == "burst" and k.rk and not k.rk.done then
+        local r = k.rk; local u = min(1.4, (t - r.t0) / r.dur); local uu = 1 - (1 - min(1, u)) ^ 2
+        local y = r.y0 + (r.ap - r.y0) * uu
+        G.shape("glow", r.x, y, 34, 34, r.c); G.alpha = .5; G.rect(r.x - 2, y, 4, min(120, r.y0 - y), r.c); G.alpha = 1
+        G.shape("ringthin", r.x, r.ap, 40 + max(0, 1 - u) * 150, 40 + max(0, 1 - u) * 150, "#ffffff")
+        G.text("고리에 닿을 때 톡!", W / 2, H - 34, 24, "#ffffff", "center")
+    elseif k.ph == "star" and k.star then
+        local st = k.star
+        for j = st.i, #st.pts - 1 do
+            local a, b = st.pts[j], st.pts[j + 1]
+            for s2 = 0, 5 do local u = s2 / 6; G.alpha = .5; G.shape("circle", a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 6, 6, "#fff3d6") end
+        end
+        G.alpha = 1
+        local nx = st.pts[st.i]; if nx then G.shape("ring", nx.x, nx.y, 60 + 8 * sin(t * 8), 60 + 8 * sin(t * 8), "#ffd84a") end
+        G.text("빛나는 점을 따라 별을 그려요", W / 2, H - 34, 24, "#ffffff", "center")
+    elseif k.ph == "finale" and k.endAt and t > k.endAt - 2.6 then
+        G.alpha = min(1, (t - (k.endAt - 2.6)) / .6); G.outlined((k.rec.title or "별 다섯 캠핑장") .. "의 밤", W / 2, H * .14, 40, "#ffd84a"); G.alpha = 1
+    end
+end
 
 -- sweep (stone, 2026-11-15): the pickaxe glides across the rock and back; tap as it passes over each crack. The cracks sit
 -- somewhere new on every pass, so the taps have a different beat each time. Co-op (d.duo): the cracks on the left are
@@ -3287,7 +3475,7 @@ function A.endingSheet()
     if rv then
         items[#items + 1] = { row = "한줄평 · " .. rv.title, small = rv.line, star = true }
     end
-    items[#items + 1] = { btn = "마시멜로 굽기", fn = function() A.closeSheet(); P.start({ "mallow" }, function() A.say("노릇노릇!"); A.startCredits() end) end }
+    items[#items + 1] = { btn = "불꽃 쏘아 올리기", fn = function() A.closeSheet(); P.start({ "fireworks" }, function() A.startCutscene("B") end) end }
     A.openSheet("별 다섯 캠핑장의 밤", items)
     V.endingOpen = rv == nil and A.v2()   -- the review comes with the next snapshot: the sheet is opened again then
 end
@@ -3295,13 +3483,20 @@ end
 -- (fm_bg3: ending_1..3, output/art/ending) fill the screen one after another, each slowly zooming and drifting (a window
 -- of the picture that narrows or widens), crossfading; sparks rise from the fire, fireflies drift, captions come and go.
 -- The last one, the camping journal, carries the camp's one-line review. A tap skips it; then the ending sheet opens. ----
-local CUT = {
-    { pic = "ending_1", d = 8.5, z = { 1, 1.2 }, f = { { .5, .42 }, { .5, .55 } }, cap = "별 다섯 캠핑장의 밤", sub = "오늘 밤, 손님들이 모두 모닥불 앞에 모였어요", sparks = { .5, .6 } },
-    { pic = "ending_2", d = 7.5, z = { 1.15, 1 }, f = { { .45, .6 }, { .5, .5 } }, sub = "노릇노릇 익어 가는 마시멜로, 따뜻한 웃음", sparks = { .5, .78 } },
-    { pic = "ending_3", d = 9, z = { 1, 1.12 }, f = { { .5, .5 }, { .58, .45 } }, journal = true } }
+-- 2026-11-27 (fireworks ending): two cutscenes. A "축제 준비" after the fifth star (the gathering, then the fireworks
+-- made ready) leads to the ending sheet; B "불꽃 아래에서" after the fireworks game (the sky full of fireworks, then the
+-- journal with the review) leads to the credits. A picture not packed yet falls back (pic2): the prep falls back to the
+-- marshmallow picture, the sky to the top of the gathering picture.
+local CUTS = {
+    A = { { pic = "ending_1", d = 8, z = { 1, 1.2 }, f = { { .5, .42 }, { .5, .55 } }, cap = "별 다섯 캠핑장의 밤", sub = "오늘 밤, 손님들이 모두 모닥불 앞에 모였어요", sparks = { .5, .6 } },
+        { pic = "ending_prep", pic2 = "ending_2", d = 7, z = { 1.15, 1 }, f = { { .5, .55 }, { .5, .5 } }, sub = "오늘을 위해 준비한 선물이 있어요" } },
+    B = { { pic = "ending_sky", pic2 = "ending_1", z2 = { 2.2, 1.9 }, f2 = { { .5, .2 }, { .5, .26 } }, d = 6.5, z = { 1.1, 1 }, f = { { .5, .6 }, { .5, .4 } }, fireworks = true, skyTitle = true },
+        { pic = "ending_3", d = 8, z = { 1, 1.12 }, f = { { .5, .5 }, { .58, .45 } }, journal = true } } }
+local CUT = CUTS.A
 local CUT_FADE = 1.2
-function A.startCutscene() V.cut = { t0 = now }; A.closeSheet() end
-function A.endCutscene() V.cut = nil; A.endingSheet() end
+-- which: "A" (then the ending sheet) or "B" (then the credits)
+function A.startCutscene(which) which = which or "A"; CUT = CUTS[which]; V.cut = { t0 = now, which = which, parts = {} }; A.closeSheet() end
+function A.endCutscene() local w = V.cut and V.cut.which; V.cut = nil; if w == "B" then A.startCredits() else A.endingSheet() end end
 function A.cutTotal() local s = 0; for _, c in ipairs(CUT) do s = s + c.d end; return s end
 local function lerp(a, b, k) return a + (b - a) * k end
 local function ease(k) k = max(0, min(1, k)); return k * k * (3 - 2 * k) end
@@ -3312,6 +3507,22 @@ function A.cutPic(name, z, fx, fy, alpha)
     local u = max(r[2], min(r[2] + r[4] - uw, r[2] + fx * r[4] - uw / 2))
     local v = max(r[3], min(r[3] + r[5] - vh, r[3] + (1 - fy) * r[5] - vh / 2))
     G.put(r[1], u, v, uw, vh, W / 2, H / 2, W, H, 0, 1, 1, 1, alpha)
+end
+-- fireworks over a picture or the credits: a shell every .7-1.3 s somewhere in the upper sky (st keeps its sparks)
+function A.skyFire(st, alpha)
+    st.parts = st.parts or {}; st.next = st.next or now
+    if now >= st.next then
+        st.next = now + rnd(.7, 1.3)
+        local x, y, c = W * rnd(.15, .85), H * rnd(.12, .4), FW_PAL[floor(rnd(1, #FW_PAL + .99))]
+        for j = 1, 28 do local a = j / 28 * pi * 2; local v = rnd(150, 240); st.parts[#st.parts + 1] = { x = x, y = y, vx = cos(a) * v, vy = sin(a) * v, t0 = now, life = rnd(1.1, 1.5), c = c, r = rnd(4, 6) } end
+        while #st.parts > 300 do table.remove(st.parts, 1) end
+    end
+    for j = #st.parts, 1, -1 do
+        local q = st.parts[j]; local dt2 = now - q.t0
+        if dt2 > q.life then table.remove(st.parts, j)
+        else local a = dt2 / q.life; G.alpha = (alpha or 1) * (1 - a); G.shape("circle", q.x + q.vx * dt2 * (1 - a * .4), q.y + q.vy * dt2 * (1 - a * .4) + 70 * dt2 * dt2, q.r, q.r, q.c) end
+    end
+    G.alpha = 1
 end
 function A.drawCutscene()
     local cs = V.cut; if not cs then return end
@@ -3324,7 +3535,10 @@ function A.drawCutscene()
         if t >= from and t < s + c.d + (i < #CUT and CUT_FADE or 1) then
             local k = ease((t - from) / (c.d + (i > 1 and CUT_FADE or 0)))
             local a = i == 1 and min(1, t / 1.2) or min(1, (t - from) / CUT_FADE)
-            A.cutPic(c.pic, lerp(c.z[1], c.z[2], k), lerp(c.f[1][1], c.f[2][1], k), lerp(c.f[1][2], c.f[2][2], k), a)
+            local pic, zz, ff = c.pic, c.z, c.f
+            if not R[pic] and c.pic2 then pic = c.pic2; zz = c.z2 or c.z; ff = c.f2 or c.f end
+            A.cutPic(pic, lerp(zz[1], zz[2], k), lerp(ff[1][1], ff[2][1], k), lerp(ff[1][2], ff[2][2], k), a)
+            if c.fireworks and t >= from then A.skyFire(cs, a) end
             local lt = t - s
             -- sparks rising from the fire (screen space, a little spread), fading as they climb
             if c.sparks and lt > -CUT_FADE then
@@ -3342,6 +3556,7 @@ function A.drawCutscene()
                 if ca > 0 then
                     G.alpha = ca
                     if c.cap then G.outlined(c.cap, W / 2, H * .16, 52, "#ffd84a") end
+                    if c.skyTitle then local rv = S.ui and S.ui.review; G.outlined((rv and rv.title or "별 다섯 캠핑장") .. "의 밤", W / 2, H * .86, 40, "#ffd84a") end
                     if c.sub then G.pill(W / 2 - 330, H * .84 - 26, 660, 52, "#0b1624aa"); G.outlined(c.sub, W / 2, H * .84, 26, "#fff3d6") end
                     if c.journal then
                         local rv = S.ui and S.ui.review
@@ -3366,7 +3581,7 @@ function A.drawCutscene()
     G.alpha = 1
     G.text("화면을 누르면 넘겨요", W - 24, H - 24, 16, "#ffffff88", "right")
 end
--- ---- end credits after the marshmallow (2026-11-27 user: "엔딩크레딧도 만들어줘. 제작가 김민정, 박세준, 클로드, 다른 ai들이
+-- ---- end credits after the fireworks (cutscene B) (2026-11-27 user: "엔딩크레딧도 만들어줘. 제작가 김민정, 박세준, 클로드, 다른 ai들이
 -- 한것들도 같이"). Only what the project's records show was made with each tool. Rolls up; a tap ends it. ----
 local GOLD, SOFT = "#ffd84a", "#cfe8d4"
 local CREDITS = {
@@ -3387,7 +3602,7 @@ function A.endCredits() V.credits = nil; A.say("이제 자유롭게 캠핑장을
 function A.drawCredits()
     local cr = V.credits; if not cr then return end
     local t = now - cr.t0
-    G.alpha = min(1, t / .8); G.rect(0, 0, W, H, "#0b1624f2"); G.alpha = 1
+    G.alpha = min(1, t / .8); G.rect(0, 0, W, H, "#0b1624f2"); G.alpha = 1; A.skyFire(cr, .85)   -- fireworks go on behind the names
     -- a few stars that twinkle
     for i = 1, 40 do
         local sx, sy = (i * 211) % W, (i * 97) % H
@@ -3407,7 +3622,7 @@ function A.claim()
     A.send("Claim", {}, function(r)
         if not r.ok then return end
         A.closeSheet(); A.sayResult(r)
-        if r.ending then A.startCutscene() end
+        if r.ending then A.startCutscene("A") end
     end)
 end
 function A.starSheet()
@@ -3966,7 +4181,7 @@ function A.cheatFinish(q)
 end
 function A.cheatEnding()
     if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
-    A.startCutscene()
+    A.startCutscene("A")
 end
 function A.cheatSheet()
     local ch = S.cheat or {}; local sp = ch.speed or 1; local items = {}
@@ -4287,7 +4502,7 @@ end
 -- finger uses, then gathers, opens, cooks and serves once. It logs each step's mark. Nothing here runs in a normal game.
 local B = { i = 0, j = 0, wait = 0, stage = "play", at = 0,
     list = { "spear", "clamRub", "clamTap", "herb", "chop", "pry", "water", "pull", "twist", "saw", "chisel", "cutFish", "shakePan", "boilSoup", "cutCarrot",
-        "rollCarrot", "skewer", "grillSkewers", "layer", "pot", "mallow", "coSpear", "coClam", "coHerb", "coChop", "coPry", "coCarrot", "coMush", "coSaw", "coPost",
+        "rollCarrot", "skewer", "grillSkewers", "layer", "pot", "mallow", "fireworks", "coSpear", "coClam", "coHerb", "coChop", "coPry", "coCarrot", "coMush", "coSaw", "coPost",
         "coTossFish", "coTossClam", "coTossCarrot", "coTossMush", "coGrillFish", "coGrillCarrot", "coGrillSkewer", "coFry", "coLid" } }
 function B.log(s) this.scriptObject:Log("[FM_DEMO] " .. s) end
 function B.up(x, y) if B.held and V.panel then B.held = false; P.pointer("up", x or B.x, y or B.y, 99) end; B.held = false end
@@ -4385,6 +4600,12 @@ function B.play(p)
             local hx, hy = KIND.toss.home("me")
             B.drag(hx, hy, hx + (k.pan.pal - hx) / 2.4, hy, 3); B.next = t + .5
         end
+    elseif kind == "fw" then
+        -- the fireworks: light each fuse while it glows, let go at the green, tap at the top, touch the star's points in turn
+        if k.ph == "light" then for _, f in ipairs(k.fuses) do if not f.lit and (t + f.off) % 1.3 < .45 then B.tap(f.x, f.y - 40); break end end
+        elseif k.ph == "launch" then if not k.hold then if t >= k.wait then B.down(W * .5, H * .5) end elseif k.c >= k.z then B.up(W * .5, H * .5) end
+        elseif k.ph == "burst" then if k.rk and not k.rk.done and (t - k.rk.t0) / k.rk.dur >= .97 then B.tap(W * .5, H * .5) end
+        elseif k.ph == "star" and k.star and k.star.pts[k.star.i] then local pt = k.star.pts[k.star.i]; B.tap(pt.x, pt.y); B.next = t + .25 end
     elseif kind == "charge" or kind == "coCharge" then
         if k.fall == nil and (not d.duo or k.turn == "me") then
             if not k.hold then if t - k.hit >= .32 then B.down(W * .25, H / 2) end
@@ -4870,14 +5091,14 @@ function B.endTick()
     if S.ended and not E.ended then E.ended = true; B.endLog("ENDING " .. B.endSum()) end
     if E.ended then
         -- the cutscene plays to its end first (the bot does not skip it)
-        if V.cut then if not E.cut then E.cut = now; B.endLog("CUTSCENE playing") end; E.last = now; return end
-        if E.cut and not E.cutDone then E.cutDone = true; B.endLog("CUTSCENE done after " .. floor(now - E.cut) .. " s") end
+        if V.cut then local w = V.cut.which or "A"; if E.cutW ~= w then E.cutW = w; E.cut = now; E.cutDone = nil; B.endLog("CUTSCENE " .. w .. " playing") end; E.last = now; return end
+        if E.cut and not E.cutDone then E.cutDone = true; B.endLog("CUTSCENE " .. tostring(E.cutW) .. " done after " .. floor(now - E.cut) .. " s") end
         -- the ending sheet: log the review (when it has come), then press the marshmallow button (found by its label)
         if not E.mallow and V.sheet and V.sheet.items and not V.endingOpen then
             local rv = S.ui and S.ui.review
             if rv and not E.review then E.review = true; B.endLog("REVIEW " .. rv.title .. " | " .. rv.line); E.wait = now + 5; return end
             for _, it in ipairs(V.sheet.items) do
-                if it.btn == "마시멜로 굽기" and it.fn then E.mallow = true; B.endLog("ending sheet: " .. tostring(V.sheet.title)); it.fn(); E.wait = now + 2; return end
+                if it.btn == "불꽃 쏘아 올리기" and it.fn then E.mallow = true; B.endLog("ending sheet: " .. tostring(V.sheet.title)); it.fn(); E.wait = now + 2; return end
             end
         end
         if E.mallow and V.credits and not E.credits then E.credits = now; B.endLog("CREDITS rolling") end
