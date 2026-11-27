@@ -365,6 +365,11 @@ function A.canCook()
 end
 function A.canMake(id) if S.ui then return S.ui.make[id] == true end; for k, n in pairs(C.recipes[id].needs) do if (S.inv[k] or 0) < n then return false end end; return true end
 function A.spotOn(s) return not s.need or S.builds[s.need] end
+-- What cannot be done now stays on the land as a disabled icon (2026-11-27, user: "현재 행동할 수 있는 것에만 UI" then "아예 안보이게는
+-- 하지 말고 비활성화로"): grey, still, without badges. The counter is live by night only; on the wide land (Single, Multi) the
+-- gathering spots, the workshop and the peddler by day only (Quick and Duo use them at night too). A tap on a disabled one says why.
+function A.dayOnly() return S.open and A.v2() end
+function A.spotLive(s) if s.sheet == "cook" then return S.open == true end; return not A.dayOnly() end
 function A.repOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or (q >= 40 and -2 or (q >= 25 and -5 or -8)))) end
 function A.hasPlate(dish) for _, p in ipairs(S.plates) do if p.dish == dish then return true end end; return false end
 function A.amount(node, score, hits, guide)
@@ -3655,6 +3660,10 @@ end
 function A.useSpot(s)
     if V.panel or V.sheet or V.lock then return end
     if not A.passOr(s.sheet or "gather", s.node) then return end
+    if not A.spotLive(s) then
+        A.say(s.sheet == "cook" and "요리는 밤에 해요 · 영업 시작을 눌러요" or (s.sheet == "workshop" and "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" or "밤에는 채집할 수 없어요 · 낮에 모아 둔 재료로 영업해요"))
+        return
+    end
     local tl = C.toolOf[s.node or ""]
     if tl and S.tools[tl] <= 0 then A.toolSheet(tl); return end
     A.walkTo(s.x, s.y + .07, function()
@@ -3821,7 +3830,7 @@ function A.drawMap()
     if A.peddler() then
         local mx, my = PED.x * W, PED.y * H
         if R3 then mx, my = A.px(PED.x, PED.y, 3.2); my = my + 95 else G.spr("b_market", mx, my, 150); G.spr("p_peddler", mx + 84, my + 30, 100) end
-        G.pill(mx - 36, my - 102, 72, 26, "#e8873ae6"); G.text("행상", mx, my - 88, 17, "#ffffff", "center")
+        G.alpha = A.dayOnly() and .35 or 1; G.pill(mx - 36, my - 102, 72, 26, "#e8873ae6"); G.text("행상", mx, my - 88, 17, "#ffffff", "center"); G.alpha = 1
     end
     for id in pairs(R3 and {} or C.plots) do
         local pl = A.plotOf(id); local x, y = pl.x * W, pl.y * H
@@ -3901,12 +3910,12 @@ function A.drawMap()
     end
     -- spots the guide's current step does not allow: greyed out, still, without badges
     for _, s in ipairs(A.spots()) do
-        if A.spotOn(s) and not A.pass(s.sheet or "gather", s.node) then
+        if A.spotOn(s) and not (A.spotLive(s) and A.pass(s.sheet or "gather", s.node)) then
             local gx, gy = A.spotAt(s); G.alpha = .3; G.circ(gx, gy, 36, "#b9b09a"); G.icon(s.icon, gx, gy, 60); G.alpha = 1
         end
     end
     for _, s in ipairs(A.spots()) do
-        if A.spotOn(s) and A.pass(s.sheet or "gather", s.node) then
+        if A.spotOn(s) and A.spotLive(s) and A.pass(s.sheet or "gather", s.node) then
             local x, y = A.spotAt(s); local pulse = 1 + .04 * sin(now * 3 + s.x * 9)
             local tl = s.node and C.toolOf[s.node] or nil
             local empty = (s.id == "cook" and not A.canCook()) or (s.node ~= nil and (A.stock(s) <= 0 or (tl ~= nil and S.tools[tl] <= 0) or A.usesLeft(s.node) <= 0))
@@ -4357,7 +4366,10 @@ function A.pointer(kind, x, y, id)
     for _, s in ipairs(A.spots()) do if A.spotOn(s) then local gx, gy = A.spotAt(s); local d = hypot(x - gx, y - gy); if d < bd then bd = d; best = s end end end
     local PED = C.peddler
     local kx, ky = A.plotAt(PED)
-    if A.peddler() and hypot(x - kx, y - ky) < 85 and not V.lock then if A.passOr("peddler") then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet) end; return end
+    if A.peddler() and hypot(x - kx, y - ky) < 85 and not V.lock then
+        if A.dayOnly() then A.say("밤에는 행상에게서 살 수 없어요") elseif A.passOr("peddler") then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet) end
+        return
+    end
     if best then A.useSpot(best); return end
     -- a building, decoration or table that was put down does nothing when tapped (2026-11-23 user request): it is moved or
     -- taken down through the workshop's 옮기기 · 해제 (V.place.pick, A.pressV2 in A.pointer)

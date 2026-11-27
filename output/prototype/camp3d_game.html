@@ -479,6 +479,10 @@ const BASE_SPOTS=[
   {id:'workshop',x:.198,y:.2,icon:'hammer',label:'목공소',sheet:'workshop'}];
 // a gathering building is a gathering spot of its own; its icon floats over the building
 function spots(){const a=BASE_SPOTS.slice();for(const p of S.placed){const b=BLD[p.type];if(b&&b.node)a.push({id:'p'+p.id,x:p.x,y:p.y-.13,icon:b.node,label:b.name,game:b.game,node:b.node,p})}return a}
+// What cannot be done now stays on the land as a disabled icon (2026-11-27, user: "현재 행동할 수 있는 것에만 UI" then "아예 안보이게는
+// 하지 말고 비활성화로"): grey, still, without badges. The counter is live by night only; gathering spots and the workshop
+// by day only (Quick / Duo use them at night too). A tap on a disabled one says why (useSpot).
+const spotLive=s=>s.id==='cook'?S.open:!(S.open&&!Q());
 const stock=s=>s.p?s.p.stock:S.nodes[s.node],smax=s=>spotMax(s.node,!!s.p),regenOf=s=>s.p?(s.p.regen||0):(S.regen[s.node]||0),
   regenT=node=>['herb','carrot','mush'].includes(node)&&has('well')?28:REGEN;
 function tickNodes(dt){if(S.open&&!Q())return; // nothing grows back at night
@@ -1968,7 +1972,7 @@ const spotAt=s=>s.p?R3.proj(s.p.x,s.p.y,R3.top(s.p)+.9):R3.proj(s.x,s.y,s.sheet?
 function drawMap(){nightTick();R3.render();ctx.clearRect(0,0,W,H);const K=nightK*nightK*(3-2*nightK);
   if(K>0){const v=ctx.createRadialGradient(W/2,H*.52,H*.42,W/2,H*.52,H*1.02);v.addColorStop(0,'rgba(6,9,28,0)');v.addColorStop(1,'rgba(6,9,28,'+(.1+.38*K)+')');ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}
   if(cat.path){ctx.fillStyle='#fffc';const dx=cat.path.x-cat.x,dy=cat.path.y-cat.y,n=Math.floor(Math.hypot(dx*W,dy*H)/26);for(let i=1;i<=n;i++){const q=R3.proj(cat.x+dx*i/n,cat.y+dy*i/n,.05);ctx.beginPath();ctx.arc(q[0],q[1],5*q[2],0,7);ctx.fill()}}
-  if(peddler()){const q=R3.proj(PED.x,PED.y,3.6);pill(q[0]-36,q[1]-13,72,26,'#e8873ae6');text('행상',q[0],q[1]+1,17,'#fff','center')}
+  if(peddler()){const q=R3.proj(PED.x,PED.y,3.6);ctx.globalAlpha=S.open?.35:1;pill(q[0]-36,q[1]-13,72,26,'#e8873ae6');text('행상',q[0],q[1]+1,17,'#fff','center');ctx.globalAlpha=1}
   if(cat.carry){const q=R3.proj(cat.x,cat.y,2.7);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],18*q[2],0,7);ctx.fill();ctx.strokeStyle='#e8873a';ctx.lineWidth=4;ctx.stroke()}
   drawPeers();if(coop()){const q=R3.proj(pal.x,pal.y,2.4);pill(q[0]-30,q[1]-12,60,24,'#2f6d8fe6');text('동료',q[0],q[1]+1,16,'#fff','center')}
   // the guests: a seated guest's order and patience over its head, an eating guest's words
@@ -1983,12 +1987,12 @@ function drawMap(){nightTick();R3.render();ctx.clearRect(0,0,W,H);const K=nightK
     ctx.globalAlpha=.8;dishIcon(d.dish,q[0],q[1],46*q[2]);ctx.globalAlpha=1;pill(p[0]-62,p[1]-15+bob,124,30,guidePass('clean')?'#e8873a':'#958c78');text('치우기 +'+d.pay+' G',p[0],p[1]+1+bob,17,'#fff','center')});
   // gathering spots, the counter and the workshop: a round icon with what is left and when it grows back, and the tool it needs
   for(const s of spots()){const[X,Y,k]=spotAt(s),x=0,y=0,pulse=1+.04*Math.sin(now*3+s.x*9),tl=TOOL_OF[s.node],
-      empty=(s.id==='cook'&&!canCook())||(s.id==='workshop'&&S.open)||s.node&&(S.open||stock(s)<=0||(tl&&S.tools[tl]<=0)||usesLeft(s.node)<=0);
-    const off=!guidePass(s.sheet||'gather',s.node),pz=off||empty?1:pulse,rad=s.p?30:36;ctx.save();ctx.translate(X,Y);ctx.scale(k,k);
+      empty=(s.id==='cook'&&!canCook())||s.node&&(stock(s)<=0||(tl&&S.tools[tl]<=0)||usesLeft(s.node)<=0);
+    const off=!spotLive(s)||!guidePass(s.sheet||'gather',s.node),pz=off||empty?1:pulse,rad=s.p?30:36;ctx.save();ctx.translate(X,Y);ctx.scale(k,k);
     ctx.globalAlpha=off?.3:empty?.45:1;ctx.fillStyle=off?'#b9b09a':'#fff';ctx.beginPath();ctx.arc(x,y,rad*pz,0,7);ctx.fill();icon(s.icon,x,y,rad*1.67*pz);ctx.globalAlpha=1;if(off){ctx.restore();continue}
-    if(s.node&&!S.open){pill(x+rad-20,y+rad-20,30,24,'#5a3a22');text(usesLeft(s.node)<=0?'끝':String(stock(s)),x+rad-5,y+rad-7,17,'#fff3d6','center');
+    if(s.node){pill(x+rad-20,y+rad-20,30,24,'#5a3a22');text(usesLeft(s.node)<=0?'끝':String(stock(s)),x+rad-5,y+rad-7,17,'#fff3d6','center');
       if(stock(s)<smax(s)){ctx.strokeStyle='#7be06a';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,rad+6,-1.57,-1.57+6.28*regenOf(s)/regenT(s.node));ctx.stroke()}}
-    if(tl&&!s.p&&!S.open){const n=S.tools[tl],bx=x-36,by=y+30;
+    if(tl&&!s.p){const n=S.tools[tl],bx=x-36,by=y+30;
       if(n<=0){pill(x-52,y+40,104,28,'#22382c');text(TOOLS[tl].name+' 필요',x,y+55,17,'#ffd84a','center')}
       else{const c=n<=1?'#e0452a':n<=2?'#f2b21c':'#5fae3f',sh=n<=1?Math.sin(now*18)*2:0;ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.arc(bx+sh,by,20,0,7);ctx.fill();
         ctx.strokeStyle='#0002';ctx.lineWidth=5;ctx.beginPath();ctx.arc(bx+sh,by,20,0,7);ctx.stroke();ctx.strokeStyle=c;ctx.lineCap='round';ctx.beginPath();ctx.arc(bx+sh,by,20,-1.57,-1.57+6.28*Math.min(1,n/toolMax(tl)));ctx.stroke();
