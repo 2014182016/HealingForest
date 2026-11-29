@@ -2615,10 +2615,14 @@ function P.draw()
     end
     p.pops = keep; G.alpha = 1
     if p.t - p.red < .3 then G.alpha = .28 * (1 - (p.t - p.red) / .3); G.rect(0, 0, W, H, "#ff3c28"); G.alpha = 1 end
-    G.rr(W / 2 - 330, 18, 660, 84, "#fff3d6")
-    -- no "1 / 2" step count before the title (user 2026-11-27); the result card still names the next step
-    G.text(d.title .. "  ·  " .. K.prog(p, p.k, d), W / 2, 46, 28, "#3a2718", "center")
-    G.text(d.hint, W / 2, 80, 19, "#8a6540", "center")
+    -- the ending's fireworks have no card at the top (2026-11-29 user: "엔딩에서 위에 보여지는 안내 UI는 없애줘"): the game
+    -- says what to do at the bottom of the screen, and its finale writes the camp's title where the card stood
+    if d.kind ~= "fw" then
+        G.rr(W / 2 - 330, 18, 660, 84, "#fff3d6")
+        -- no "1 / 2" step count before the title (user 2026-11-27); the result card still names the next step
+        G.text(d.title .. "  ·  " .. K.prog(p, p.k, d), W / 2, 46, 28, "#3a2718", "center")
+        G.text(d.hint, W / 2, 80, 19, "#8a6540", "center")
+    end
     local function mine(who) local t = {}; for _, a in ipairs(p.marks) do if (who and a.who == who) or (not who and (V.mode ~= "bot" or a.who ~= "pal")) then t[#t + 1] = a.q end end; return t end
     if p.reward and p.phase == "play" then
         local cur = mine(); local sc = {}
@@ -2638,7 +2642,8 @@ function P.draw()
         end
     end
     if p.phase == "intro" then
-        G.rect(0, 110, W, H - 110, "#0008"); G.outlined(d.title, W / 2, H * .4, 64, "#fff3d6"); G.outlined(d.hint, W / 2, H * .52, 28, "#ffffff")
+        local top = d.kind == "fw" and 0 or 110
+        G.rect(0, top, W, H - top, "#0008"); G.outlined(d.title, W / 2, H * .4, 64, "#fff3d6"); G.outlined(d.hint, W / 2, H * .52, 28, "#ffffff")
         if duo then
             local r = K.roles(p, p.k, d)
             G.outlined((A.isGuest() and "친구: " or "나: ") .. r[1] .. "   ·   " .. (A.isGuest() and "나: " or (NET.panel and "친구: " or "동료: ")) .. r[2] .. ((d.kind == "toss" or d.kind == "fire") and "   (중간에 역할 교대)" or ""), W / 2, H * .62, 26, "#ffd84a")
@@ -3637,6 +3642,20 @@ function A.cook(id)
         end, function() A.send("CookQuit", {}) end)
     end)
 end
+-- The recipes, by day too (2026-11-29 user: "낮에 레시피를 확인할 수 있도록 해줘", "레시피 옆에 그림을 같이 추가해줘"):
+-- every dish with its picture, what it needs against what is in the bag, and the star that opens it. Only a look: it
+-- cooks nothing, so the guide lets it open at any step. The counter by day and the 레시피 button open it.
+function A.recipeSheet()
+    local items = { { p = "밤에 조리대에서 만드는 요리예요. 낮에 재료를 모아 두세요. 별이 오르면 새 요리가 열려요." } }
+    for _, id in ipairs(C.recipeOrder) do
+        local r = C.recipes[id]; local open = r.star <= S.star; local need = {}
+        for _, k in ipairs(C.items) do if r.needs[k] then need[#need + 1] = C.itemName[k] .. " " .. S.inv[k] .. "/" .. r.needs[k] end end
+        items[#items + 1] = { row = r.name .. " · " .. r.price .. " G" .. (open and "" or (" · ★" .. r.star .. "에 열려요")), small = table.concat(need, " · "),
+            icon = id, dim = not open, check = (open and A.canMake(id)) or nil }
+    end
+    items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
+    A.openSheet("레시피", items, A.recipeSheet)
+end
 function A.cookSheet()
     local items = {}
     for _, id in ipairs(C.recipeOrder) do
@@ -3644,7 +3663,7 @@ function A.cookSheet()
         if r.star <= S.star then
             local need = {}
             for _, k in ipairs(C.items) do if r.needs[k] then need[#need + 1] = C.itemName[k] .. " " .. S.inv[k] .. "/" .. r.needs[k] end end
-            items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), btns = { { "조리", function() A.cook(id) end, A.canMake(id) and A.pass("cook") } } }
+            items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), icon = id, btns = { { "조리", function() A.cook(id) end, A.canMake(id) and A.pass("cook") } } }
         end
     end
     if S.star >= 4 then items[#items + 1] = { p = "쌀은 행상에게서 사요 · 가진 쌀 " .. S.inv.rice .. " · " .. (A.peddler() and "오늘 행상이 와 있어요" or "행상은 이틀에 한 번 와요") } end
@@ -3896,6 +3915,8 @@ function A.settleSheet()
 end
 function A.useSpot(s)
     if V.panel or V.sheet or V.lock then return end
+    -- the counter by day shows the recipes (2026-11-29), in the guide too
+    if s.sheet == "cook" and not S.open then A.recipeSheet(); return end
     if not A.passOr(s.sheet or "gather", s.node) then return end
     if not A.spotLive(s) then
         A.say(s.sheet == "cook" and "요리는 밤에 해요 · 영업 시작을 눌러요" or (s.sheet == "workshop" and "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" or "밤에는 채집할 수 없어요 · 낮에 모아 둔 재료로 영업해요"))
@@ -4225,6 +4246,8 @@ function A.drawMap()
         local label = S.open and (S.closing and "마감 중" or (canClose and "영업 마감" or "영업 중")) or "영업 시작"
         G.button(W - 196, H - 78, 170, 52, label, A.toggleOpen, S.open or A.pass("open"), "ember", 0, 22)
         -- (the 나무 베기 and 건설 buttons that stood here moved into the workshop's sheet, 2026-11-29: A.shopSheetV2)
+        -- the recipes, day and night, guide or not (2026-11-29)
+        G.button(W - 326, H - 78, 120, 52, "레시피", A.recipeSheet, true, "dark", 0, 20)
     end
 end
 -- the height of each item of a sheet and the sheet's own (before it is shrunk to fit the screen)
@@ -4261,9 +4284,16 @@ function A.drawSheet()
             end
             if it.check then G.shape("check", x + w - pad - 30, cy + h / 2, 28, 28, "#5fae3f") end
             if it.star then G.shape("star", x + w - pad - 30, cy + h / 2, 30, 30, "#f2b21c") end
+            -- icon: a dish's picture at the left of its row (the recipes and the counter, 2026-11-29); dim: not open yet
+            local tx = x + pad + 12
+            if it.icon then
+                local s2 = min(46, h - 10); local ix = tx + s2 / 2
+                G.alpha = it.dim and .4 or 1; G.circ(ix, cy + h / 2, s2 / 2 + 3, "#ffffff"); G.dish(it.icon, ix, cy + h / 2, s2); G.alpha = 1
+                tx = tx + s2 + 12
+            end
             if it.small then
-                G.text(it.row, x + pad + 12, cy + h * .32, 17 * max(.85, f), "#3a2718", "left", 420); G.text(it.small, x + pad + 12, cy + h * .7, 13 * max(.9, f), "#8a6540", "left", 440)
-            else G.text(it.row, x + pad + 12, cy + h / 2, 17 * max(.85, f), "#3a2718", "left", 520) end
+                G.text(it.row, tx, cy + h * .32, 17 * max(.85, f), "#3a2718", "left", 420); G.text(it.small, tx, cy + h * .7, 13 * max(.9, f), "#8a6540", "left", 440)
+            else G.text(it.row, tx, cy + h / 2, 17 * max(.85, f), "#3a2718", "left", 520) end
         else G.button(x + pad, cy, w - 2 * pad, h - 6, it.btn, it.fn, it.enabled, it.ghost and "ghost" or nil, 1, 18 * max(.85, f)) end
         cy = cy + h + 8 * f
     end
@@ -4336,12 +4366,14 @@ local TUT = { "조개 아이콘을 눌러 조개를 모아요", "영업 시작�
     "도끼와 곡괭이를 사서 나무 3개, 돌 2개를 모아요", "목공소를 눌러 고쳐요", "목공소에서 테이블을 사서 놓아요 · 30 G" }
 function A.guideAt(step)
     if A.v2() then
-        -- step 4 (2026-11-27): the build button, for the guide's free second table
-        if step == 1 then return .875, .64 elseif step == 2 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
-        elseif step == 3 then return .198, .2 elseif step == 4 then return (W - 291) / W, (H - 52) / H
-        elseif step == 5 or step == 9 then return .915, .9 elseif step == 6 then return .5, .25
-        elseif step == 7 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
-        elseif step == 8 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end end
+        -- 2026-11-29: clams, the night (open, cook, serve, clean, close), the two tools at their spots, wood and stone, then
+        -- the workshop for the mending and for the free second table (the arrow pointed at the build button that is gone)
+        if step == 1 then return .875, .64 elseif step == 2 or step == 6 then return .915, .9 elseif step == 3 then return .5, .25
+        elseif step == 4 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
+        elseif step == 5 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end
+        elseif step == 7 then if not S.had.axe then return .06, .3 end; return .845, .76
+        elseif step == 8 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
+        elseif step == 9 or step == 10 then return .198, .2 end
         return nil
     end
     if step == 1 then return .875, .64 elseif step == 2 or step == 6 then return .915, .9 elseif step == 3 then return .5, .25
@@ -4351,14 +4383,14 @@ function A.guideAt(step)
     elseif step == 9 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
     elseif step == 10 or step == 11 then return .198, .2 end
 end
--- Skipping the guide is confirmed first. What the guide has given so far (gold, tools) is kept; what it would still have
--- given (the tools not handed out yet, its fixed gold and big gatherings) is not (FMRules SkipGuide, 2026-11-29).
+-- Skipping the guide is confirmed first. What the camp has so far (gold, tools) is kept; the guide's fixed pay and big
+-- gatherings are not given any more (FMRules SkipGuide, 2026-11-29).
 function A.skipSheet()
     local none = {}
     if A.v2() then for _, t in ipairs(C.toolOrder) do if not S.had[t] then none[#none + 1] = C.tools[t].name end end end
     A.openSheet("가이드를 건너뛸까요?", {
         { p = "지금 " .. (S.tut + 1) .. " / " .. C.tutSteps .. "단계예요. 건너뛰면 가이드는 다시 나오지 않고, 모든 행동을 바로 할 수 있어요." },
-        { p = "지금까지 받은 돈과 도구는 그대로 남아요. 가이드가 앞으로 주던 도구" .. (#none > 0 and ("(" .. table.concat(none, "·") .. ")") or "") .. "와 고정 골드·넉넉한 채집량은 더는 받을 수 없어요. 도구는 채집 지점을 눌러 살 수 있어요." },
+        { p = "지금까지 번 돈과 산 도구는 그대로 남아요. 가이드의 고정 보상과 넉넉한 채집량은 더는 받을 수 없어요." .. (#none > 0 and (" 아직 없는 도구(" .. table.concat(none, "·") .. ")는 채집 지점을 눌러 사요.") or "") },
         { btn = "건너뛰기", fn = function() A.send("SkipGuide", {}, function(r) A.closeSheet(); A.sayResult(r) end) end },
         { btn = "계속 따라 하기", fn = A.closeSheet, ghost = true } })
 end
@@ -4384,8 +4416,8 @@ function A.drawGuide()
     local ax, ay = A.guideAt(step)
     if ax then
         local gx, gy = ax * W, ay * H
+        -- (the V2 guide has the same night steps as the first one since 2026-11-29)
         local onButton, onGuest = (step == 2 or step == 6), step == 4
-        if A.v2() then onButton, onGuest = (step == 4 or step == 5 or step == 9), step == 7 end
         if R3 and not onButton then gx, gy = A.px(ax, ay, onGuest and 2.9 or 1.8) end
         G.arrow(3, gx, gy - 66 + bob, 62, "#5a3a22"); G.arrow(3, gx, gy - 68 + bob, 50, "#ffd84a")
     end

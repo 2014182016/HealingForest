@@ -19,10 +19,12 @@ function this.Create()
         local S = r.New("single")
         local function cmd(c) return r.Command(S, c) end
         local function run(sec) local t = 0; while t < sec do r.Tick(S, .1); t = t + .1 end end
-        S.tut = r.TutSteps(S); S.builds.workshop = true; S.coins = V.guidePay * 2; S.inv.stone = 0; S.inv.wood = 0
-        S.inv.clam = 0; S.rep = 28; S.repBest = S.rep
+        -- the guide's end as it plays since 2026-11-29 (later the same day): its one guest paid guidePay, spent on the axe
+        -- and the pick (one use each gone on its wood and stone), the wood and stone went into the repair, two clams are left
+        S.tut = r.TutSteps(S); S.builds.workshop = true; S.coins = V.guidePay - C.tools.axe.cost - C.tools.pick.cost; S.inv.stone = 0; S.inv.wood = 0
+        S.inv.clam = V.guideMin.clam - 2; S.rep = 14; S.repBest = S.rep
         S.tables[2] = { x = .44, y = .62 }
-        for _, t in ipairs(C.toolOrder) do S.tools[t] = V.toolUses; S.had[t] = true end   -- (the guide hands out the three tools since 2026-11-29)
+        S.tools.axe = V.toolUses - 1; S.tools.pick = V.toolUses - 1; S.had.axe = true; S.had.pick = true
         local out = { days = {}, sawCoins = 0, felled = 0, sawT = 0 }
         local function score() return 70 + rnd() * 28 end
         local function hits() return rnd() < .55 and 3 or 2 end
