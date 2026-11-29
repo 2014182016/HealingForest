@@ -497,7 +497,7 @@ end
 -- the server and decides when a step starts, ends and what comes next. A friend who is busy, leaves or quits is
 -- replaced by the otter bot. Messages go Client -> FMServer.Co -> the other Client (this.Co). ----
 local NET = { mv = {}, pend = {} }
-function A.online() return V.gm == "duo" and next(peers) ~= nil end
+function A.online() return V.gm == "multi" and next(peers) ~= nil end
 function A.co(to, ev, fields)
     if not this.Server or not to then return end
     local m = fields or {}; m.to = to; m.ev = ev
@@ -2718,7 +2718,12 @@ local FOOT0 = { dec = { .032, .04 }, table = { .06, .05 }, bld = { .085, .1 } }
 -- layer above the one before; .006 apart, above the ground at 0). Glows, rings and placing marks stand above them all.
 local GROUNDH = { plot = .006, sand = .012, path = .018, stonepath = .024, grass = .03, flowers = .036 }
 function A.footOf(t) local F = C.foot or FOOT0; if t == nil or t == "table" then return F.table end; if C.dec and C.dec[t] then return F.dec end; return F.bld end
-function A.wide() return V.gm == "single" or V.gm == "multi" end
+-- the wide land: Single after its ending (the expansion, S.ext; 2026-11-28). Before it, and in Multi, the one-screen camp.
+function A.wide() return V.gm == "single" or V.gm == "multi" end; function A.freeCam() return A.wide() end
+-- Until the ending has been seen nothing is built, cleared or decorated, except tables and the gathering buildings of an
+-- ingredient with no spot of its own (FMRules locked, 2026-11-29). t: what is to be put down; none: clearing.
+function A.locked(t) if not S or S.ext then return false end; if t == "table" then return false end; local b = t and C.bld and C.bld[t]; return not (b and b.node and C.nodeMax and C.nodeMax[b.node] == nil) end
+-- (older note on the camera)   -- Single looks around freely from the start (2026-11-29 user: "single 모드에서 카메라 변환은 가능하게"): drag, zoom out and the view following the cat, with the wide land's limits; Multi keeps the one-screen view
 -- Which pieces of the forest stand whole: a piece one of whose trees or bushes was cut is hidden, and what is left of it
 -- stands one by one. nil when this camp has no such forest (the one-screen camp, or a land the pieces were not made from).
 function A.forestWhole()
@@ -2746,7 +2751,7 @@ function A.view3d()
         local hop = moving and abs(sin(now * pi * 5)) * .18 or 0
         add(key, model, o.x, o.y, hop, (moving and not sit) and -55 * (o.face or 1) or 0, s)
     end
-    R3.wide = A.wide()
+    R3.wide = A.freeCam()
     -- only what the camera can see is handed over: a thing is in sight when it stands inside the piece of ground the
     -- view covers (FMView3D va / vb / vk / vc), whichever way the camera is turned
     local fx, fy = R3.fx, R3.fy
@@ -2897,7 +2902,7 @@ end
 -- what cannot be read off the state comes in S.ui). Here: the config of the mode, the spots of gathering buildings,
 -- the build window, putting things down, moving and taking them away, clearing trees, the workshop and the peddler. ----
 local C0 = nil
-function A.v2() return V.gm == "single" or V.gm == "multi" end
+function A.v2() return V.gm == "single" or V.gm == "multi" end   -- every camp plays the wide-land rules (2026-11-29)
 function A.useCfg()
     if not C0 then return end
     if A.v2() and C0.v2 then
@@ -2964,9 +2969,9 @@ function A.buildSheet(tab)
         for _, t in ipairs(C.decOrder) do
             local d = C.dec[t]
             if not d.ped then
-                local open = u.open[t] == true; local cost = u.cost[t] or d.cost or 0; local n = 0
+                local late = A.locked(t); local open = u.open[t] == true and not late; local cost = u.cost[t] or d.cost or 0; local n = 0
                 for _, q in ipairs(S.placed or {}) do if q.type == t then n = n + 1 end end
-                items[#items + 1] = { row = d.name, small = open and (cost .. " G · 분위기 +" .. (d.mood or 0) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or ("평점 " .. d.rep .. "에 열려요"),
+                items[#items + 1] = { row = d.name, small = open and (cost .. " G · 분위기 +" .. (d.mood or 0) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
                     btns = { { "놓기", function() A.closeSheet(); A.putStart(t) end, open and A.pass("build") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
             end
         end
@@ -2981,11 +2986,11 @@ function A.buildSheet(tab)
         for _, t in ipairs(C.bldOrder) do
             local d = C.bld[t]
             if (d.node ~= nil) == (tab == 1) then
-                local open = u.open[t] == true; local n = u.count[t] or 0; local mx = d.max or 1; local cost = u.cost[t] or 0
+                local late = A.locked(t); local open = u.open[t] == true and not late; local n = u.count[t] or 0; local mx = d.max or 1; local cost = u.cost[t] or 0
                 local ok = open and n < mx and A.pass("build") and ((S.cheat and S.cheat.bfree) or (S.inv.wood >= d.wood and S.inv.stone >= d.stone and S.coins >= cost))
                 local zone = (C.zones and C.zones.names and C.zones.names[d.zone]) or ""
                 items[#items + 1] = { row = d.name .. (mx > 1 and (" " .. n .. " / " .. mx) or (n > 0 and " · 지었어요" or "")),
-                    small = open and ("나무 " .. d.wood .. " · 돌 " .. d.stone .. " · " .. cost .. " G · " .. (d.node and (C.itemName[d.node] .. " 채집 지점 +1") or (d.effect or "")) .. " · " .. zone) or ("평점 " .. d.rep .. "에 열려요"),
+                    small = open and ("나무 " .. d.wood .. " · 돌 " .. d.stone .. " · " .. cost .. " G · " .. (d.node and (C.itemName[d.node] .. " 채집 지점 +1") or (d.effect or "")) .. " · " .. zone) or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
                     btns = { { n >= mx and "완성" or "짓기", function() A.closeSheet(); A.putStart(t) end, ok } } }
             end
         end
@@ -3212,6 +3217,7 @@ end
 function A.startClear()
     if V.panel or V.sheet or V.place or V.clear then return end
     if S.open then A.say("밤에는 나무를 치울 수 없어요 · 낮에 해요"); return end
+    if A.locked() then A.say("나무 베기는 별 다섯 엔딩을 본 뒤에 열려요"); return end
     if not A.passOr("clear") then return end
     if (S.saw or 0) <= 0 then A.sawSheet(); return end
     V.clear = { n = 0, fx = {}, sent = {} }
@@ -3484,6 +3490,16 @@ function A.endingSheet()
     items[#items + 1] = { btn = "불꽃 쏘아 올리기", fn = function() A.closeSheet(); P.start({ "fireworks" }, function() A.startCutscene("B") end) end }
     A.openSheet("별 다섯 캠핑장의 밤", items)
     V.endingOpen = rv == nil and A.v2()   -- the review comes with the next snapshot: the sheet is opened again then
+end
+-- Single's expansion (2026-11-28): what is new, shown once the server has widened the camp (FMRules handlers.Expand)
+function A.expandSheet()
+    A.openSheet("확장 · 숲으로 넓어지는 캠핑장", {
+        { p = "별 다섯 캠핑장이 됐어요. 모은 돈과 재료, 도구, 테이블, 시설은 그대로 두고 같은 캠핑장에서 이어 가요." },
+        { row = "개간", small = "개간 버튼으로 톱을 사서 둘레의 나무를 치우면 땅이 넓어져요" },
+        { row = "건설", small = "건설 버튼에서 건물을 골라 원하는 자리에 지어요 · 평점이 오르면 새 건물이 열려요" },
+        { row = "꾸미기", small = "건설 창의 꾸미기에서 골라 놓아요 · 분위기가 오르면 팁이 늘어요" },
+        { p = "나머지 규칙은 그대로예요." },
+        { btn = "시작", fn = function() A.closeSheet() end } })
 end
 -- ---- the ending cutscene (2026-11-27 user: "엔딩 컷신도 만들어서 넣어줘"): when the fifth star is taken, three pictures
 -- (fm_bg3: ending_1..3, output/art/ending) fill the screen one after another, each slowly zooming and drifting (a window
@@ -3865,10 +3881,10 @@ function A.drawMap()
     for _, o in pairs(peers) do
         actors[#actors + 1] = { y = o.y, fn = function()
             local hop = o.walking and abs(sin(now * pi * 5)) or 0; local gx, gy = o.x * W, o.y * H
-            if R3 then gx, gy = A.px(o.x, o.y, 2.3); G.pill(gx - 30, gy - 12, 60, 24, "#b0562ee6"); G.text(V.gm == "multi" and "주민" or "친구", gx, gy + 1, 16, "#ffffff", "center"); return end
+            if R3 then gx, gy = A.px(o.x, o.y, 2.3); G.pill(gx - 30, gy - 12, 60, 24, "#b0562ee6"); G.text("친구", gx, gy + 1, 16, "#ffffff", "center"); return end
             G.ell(gx, gy + 44, 34 * (1 - hop * .3), 9 * (1 - hop * .3), "#0000002e")
             G.spr(o.carry and "cat_carry" or ((o.walking and floor(now * 5) % 2 == 1) and "cat_walk" or "cat"), gx, gy - hop * 10, 104, (o.face or 1) < 0, nil, nil, "#ffd2a8")
-            G.pill(gx - 30, gy - 80, 60, 24, "#b0562ee6"); G.text(V.gm == "multi" and "주민" or "친구", gx, gy - 67, 16, "#ffffff", "center")
+            G.pill(gx - 30, gy - 80, 60, 24, "#b0562ee6"); G.text("친구", gx, gy - 67, 16, "#ffffff", "center")
         end }
     end
     for i, t in ipairs(S.tables) do
@@ -3965,8 +3981,8 @@ function A.drawMap()
     for _, k in ipairs(C.items) do if S.inv[k] > 0 or k == "fish" or k == "clam" or k == "herb" or k == "wood" or k == "stone" then keys[#keys + 1] = k end end
     G.pill(14, H - 58, #keys * 74 + 12, 46, "#fff3d6e6")
     for i, k in ipairs(keys) do G.icon(k, 44 + (i - 1) * 74, H - 35, 40); G.text(tostring(S.inv[k]), 66 + (i - 1) * 74, H - 33, 20, "#5a3a22", "left", 50) end
-    if V.gm == "quick" or V.gm == "multi" then G.pill(616, 16, 140, 40, "#22382c"); G.text(V.gm == "quick" and "Quick" or "Multi", 686, 37, 16, "#fff3d6", "center", 140)
-    else G.button(616, 16, 140, 40, V.mode == "solo" and "모드 · 1인" or (V.mode == "bot" and "모드 · 가상 동료" or "모드 · 2명"), A.cycleMode, true, V.mode == "solo" and "dark" or "ember", 0, 15) end
+    -- who plays the mini-games follows the mode (2026-11-28): alone in Single, two in Multi (the otter when no friend is there)
+    G.pill(616, 16, 140, 40, "#22382c"); G.text(V.gm == "multi" and "Multi" or ((S and S.ext) and "Single · 엔딩 뒤" or "Single"), 686, 37, 16, "#fff3d6", "center", 140)
     G.button(848, 16, 76, 40, "메인", A.leave, A.canLeave(), "ghost", 0, 15)
     -- no buttons for the view (2026-11-23): the mouse wheel or two fingers pinching zoom, Q / E or two fingers
     -- turning round each other turn it
@@ -4191,7 +4207,8 @@ function A.cheatFinish(q)
 end
 function A.cheatEnding()
     if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
-    A.startCutscene("A")
+    -- the server is told too (FMRules cheats.ended): the ending counts as seen, so what it unlocks opens afterwards
+    A.send("Cheat", { op = "ended" }, function(r) if r and r.ok then A.closeSheet(); A.startCutscene("A") else A.cheatSay(r) end end)
 end
 function A.cheatSheet()
     local ch = S.cheat or {}; local sp = ch.speed or 1; local items = {}
@@ -4219,6 +4236,10 @@ function A.cheatSheet()
         add({ row = "시설", btns = bd })
         add({ row = "설비", btns = { { "테이블 5개", srv("tables") }, { "도구 지급·강화", srv("tools") } } })
         add(flag("행상 매일 오기", "peddler"))
+        if V.gm == "single" and not A.v2() then
+            -- a Single camp in its first part: the cheat widens it first, then lays out the finished camp (FMRules cheats.pretty)
+            add({ row = "숲·건설", btns = { { "다 지은 캠핑장", function() A.send("Cheat", { op = "pretty" }, function(r) A.cheatSay(r); if r.ok and r.look and R3 then R3.Look(r.look[1], r.look[2]); R3.Clamp() end end) end } } })
+        end
         if A.v2() then
             -- the prototype's building cheats (Single / Multi camp)
             local function pretty() A.send("Cheat", { op = "pretty" }, function(r) A.cheatSay(r); if r.ok and r.look and R3 then R3.Look(r.look[1], r.look[2]); R3.Clamp() end end) end
@@ -4504,9 +4525,11 @@ function this.Snapshot(payload, resultPayload)
         if V.menu and R3 then R3.Look(.5, .5, 1) end
         S = ints(m.s); V.menu = nil; V.code = m.code; V.sub = nil
         A.hoverShow(false)
-        if m.gm and m.gm ~= V.gm then
-            V.gm = m.gm; A.useCfg()
-            V.mode = (m.gm == "duo") and "bot" or "solo"
+        -- the rules' numbers follow the mode and, in Single, whether the camp has been widened (the expansion)
+        local ext = S.ext == true
+        if (m.gm and m.gm ~= V.gm) or ext ~= V.ext then
+            if m.gm and m.gm ~= V.gm then V.gm = m.gm; V.mode = (m.gm == "multi") and "bot" or "solo" end
+            V.ext = ext; A.useCfg()
         end
     end
     if m.pl then A.netPeers(m.pl, m.me) end
@@ -5197,7 +5220,8 @@ function A.setup()
     end
     pcall(function() local cu = this.serviceApi.characterUIService; if cu then cu.enabled = false end end)
     pcall(function() V.demo = this.serviceApi.world:Find("FM_Demo", typeof(sg.WorldObject)) ~= nil end)
-    for _, g in ipairs({ "single", "duo", "multi" }) do pcall(function() if this.serviceApi.world:Find("FM_Demo_" .. g, typeof(sg.WorldObject)) ~= nil then V.demoGm = g; if g == "single" then V.demo = true end end end) end
+    -- (the marker FM_Demo_duo opens Multi, which is the former Duo; FM_Demo_single and the markers below open a Single camp that starts as the expansion)
+    for _, g in ipairs({ "single", "duo", "multi" }) do pcall(function() if this.serviceApi.world:Find("FM_Demo_" .. g, typeof(sg.WorldObject)) ~= nil then V.demoGm = g == "duo" and "multi" or g; if g == "single" then V.demo = true end end end) end
     pcall(function() if this.serviceApi.world:Find("FM_Demo_look", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLook = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_end", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoEnd = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_deco", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoDeco = true end end)
@@ -5217,14 +5241,13 @@ end
 -- open the player's own camp; Duo and Multi are rooms shared with friends: one makes the room and tells the others its
 -- 4-digit code. V.menu (from the server): mode -> true or the room code, where there is a camp to continue.
 local MODES = {
-    { gm = "quick", name = "Quick", tag = "약 20분", desc = "건설과 꾸미기 없이, 목공소 설계도 4채와 테이블만으로 별 다섯까지 가요." },
-    { gm = "single", name = "Single", tag = "기본", desc = "낮에는 채집·개간·건설, 밤에는 요리와 서빙. 자유 건설과 꾸미기가 있어요." },
-    { gm = "duo", name = "Duo", tag = "2인 협동", desc = "Quick과 같은 밸런스의 2인 협동. 친구와 협동 미니게임을 함께해요." },
-    { gm = "multi", name = "Multi", tag = "함께 꾸리는 마을", desc = "여러 사람이 한 마을에서 각자 미니게임을 해요. 돈·재료·건물은 함께 써요." } }
+    { gm = "single", name = "Single Play", tag = "엔딩 뒤 나무 베기·건설·꾸미기", desc = "낮에는 채집, 밤에는 요리와 서빙. 별 다섯 엔딩을 보면 나무 베기·건설·꾸미기가 열려요." },
+    { gm = "multi", name = "Multi Play", tag = "2인 협동 · 방 코드", desc = "방 코드로 만난 친구와 Single과 같은 규칙으로, 가이드 없이. 미니게임은 둘이 함께해요." } }
 function A.enter(gm, how, code)
     if V.entering and now - V.entering < 2 then return end
     V.entering = now
-    A.send("Enter", { gm = gm, how = how, code = code }, function(r)
+    -- ext: the test Scenes' Single camp starts as the expansion (the server takes it in test builds only)
+    A.send("Enter", { gm = gm, how = how, code = code, ext = (gm == "single" and V.demo and V.demoGm == "single") and true or nil }, function(r)
         V.entering = nil
         if r and r.ok == false then A.say(r.say or "들어가지 못했어요") end
     end)
@@ -5354,10 +5377,10 @@ function A.drawTitleMenu()
     for i, m in ipairs(MODES) do
         local k = (K[i] or 0) + ((V.hot == m.gm and 1 or 0) - (K[i] or 0)) * .45; K[i] = k
         local y = 318 + (i - 1) * 84 + sin(now * 2 - i * .9) * 2.5; local size = floor(50 + 30 * k + .5)
-        for _, o in ipairs(A.titleRim) do G.text(m.name, W / 2 + o[1] * .75, y + o[2] * .75 + 3, size, "#2a1a0e", "center", 400) end
-        G.text(m.name, W / 2, y, size, k > .4 and "#ffd84a" or "#fff3d6", "center", 400)
+        for _, o in ipairs(A.titleRim) do G.text(m.name, W / 2 + o[1] * .75, y + o[2] * .75 + 3, size, "#2a1a0e", "center", 640) end
+        G.text(m.name, W / 2, y, size, k > .4 and "#ffd84a" or "#fff3d6", "center", 640)
         if k > .08 then
-            local d = 118 + #m.name * 7 + sin(now * 9) * 5; G.alpha = k
+            local d = 40 + #m.name * 21 + sin(now * 9) * 5; G.alpha = k
             G.shape("star", W / 2 - d, y + 2, 30, 30, "#2a1a0e", now * 60); G.shape("star", W / 2 + d, y + 2, 30, 30, "#2a1a0e", -now * 60)
             G.shape("star", W / 2 - d, y, 24, 24, "#ffd84a", now * 60); G.shape("star", W / 2 + d, y, 24, 24, "#ffd84a", -now * 60)
             G.alpha = 1
@@ -5424,7 +5447,7 @@ function A.frame(dt)
             -- the self-test goes straight into its own quick camp
             -- (a Scene marker FM_Demo_single / _duo / _multi opens that mode instead, for checks without a finger)
             if (V.demo or V.demoGm) and not V.entering then
-                local g = V.demoGm or "quick"
+                local g = V.demoGm or "single"
                 if g == "duo" or g == "multi" then A.demoParty(g) else A.enter(g, "own") end
             end
             A.drawMenu()
@@ -5458,7 +5481,7 @@ function A.frame(dt)
         -- the backdrop of the stage goes clear so the camp shows through
         pcall(function() local found, raw = this.Root:GetComponentByType(typeof(sg.UI.RawImage)); if found then raw.color = sg.Color.New(0, 0, 0, 0) end end)
     end end
-    if R3 and A.wide() and cat.path and not V.pan then
+    if R3 and A.freeCam() and cat.path and not V.pan then
         local cx, cy = A.px(cat.x, cat.y, 1)
         if cx < 280 or cx > W - 280 or cy < 230 or cy > H - 230 then R3.Follow(cat.x, cat.y, dt) end
     end
@@ -5467,6 +5490,11 @@ function A.frame(dt)
     if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawClear(); A.drawGuide() end
     NETRNG.vis = 0
     if CH.dbg and C.cheats then A.drawDebug() end
+    -- Single: the ending is over (its pictures, sheet, fireworks and credits are all closed): the expansion begins
+    if S.ended and not S.ext and not S.open and not V.cut and not V.credits and not V.sheet and not V.panel and now - (V.expandAt or -9) > 3 then
+        V.expandAt = now
+        A.send("Expand", {}, function(r) if r and r.ok then cat.path = nil; A.sayResult(r); A.expandSheet() end end)
+    end
     -- the ending sheet opened before the review reached the client: open it again with the review
     if V.endingOpen and S.ui and S.ui.review then
         V.endingOpen = nil; if V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤" then A.endingSheet() end

@@ -14,7 +14,8 @@ function this.Create()
         local function eq(a, b) assert(a == b, tostring(a) .. " ~= " .. tostring(b)) end
         -- A small repeatable generator so runs do not depend on math.random.
         local function seeded(seed) local v = seed; return function() v = (v * 1103515245 + 12345) % 2147483648; return v / 2147483648 end end
-        local function new(seed) local r = f.FMRules.Create(seeded(seed or 7)); return r, r.New() end
+        -- these tests are of the fixed-map rules, which no mode of the game plays since 2026-11-29: a "quick" camp
+        local function new(seed) local r = f.FMRules.Create(seeded(seed or 7)); return r, r.New("quick") end
         -- the same camp with the first-run guide already finished (guests lose patience again)
         local function played(seed) local r, S = new(seed); S.tut = r.Config.tutSteps; return r, S end
         local function run(r, S, seconds) local t = 0; while t < seconds do r.Tick(S, .1); t = t + .1 end end
@@ -434,8 +435,25 @@ function this.Create()
         end)
         test("a camp remembers its mode: quick by default, and a shared village (multi) starts without the guide", function()
             local r = f.FMRules.Create(seeded(7))
-            eq(r.New().gm, "quick"); eq(r.New("duo").gm, "duo"); eq(r.New("single").gm, "single"); eq(r.New("nonsense").gm, "quick")
+            -- 2026-11-29: one set of rules. single and multi both play the wide-land rules; "quick" is the camp of these tests
+            eq(r.New().gm, "single"); eq(r.New("single").gm, "single"); eq(r.New("nonsense").gm, "single"); eq(r.New("quick").gm, "quick")
+            eq(r.IsV2(r.New("single")), true); eq(r.IsV2(r.New("multi")), true); eq(r.IsV2(r.New("quick")), false)
             local S = r.New("multi"); eq(S.gm, "multi"); eq(r.TutOn(S), false); eq(r.TutOn(r.New("single")), true)
+            eq(S.tools.axe, r.Config.v2.toolUses); eq(S.builds.workshop, true); eq(#S.placed, 0)
+            -- before the ending: tables, the garden and the mushroom log are open; other buildings, decorations and clearing are not
+            local E = r.New("single"); E.tut = 99; E.builds.workshop = true; E.coins = 500
+            eq(r.Locked(E, "table"), false); eq(r.Locked(E, "garden"), false); eq(r.Locked(E, "mushlog"), false)
+            eq(r.Locked(E, "well"), true); eq(r.Locked(E, "herbbed"), true); eq(r.Locked(E, r.Config.v2.decOrder[1]), true); eq(r.Locked(E), true)
+            eq(r.Command(E, { action = "BuySaw" }), false); eq(r.Command(E, { action = "ConstructStart", type = "well", x = .1, y = .5 }), false)
+            eq(r.Command(E, { action = "Expand" }), false)
+            -- after it everything is open, and the camp is as it was
+            E.ended = true; E.star = 5
+            local okE, _, ex = r.Command(E, { action = "Expand" })
+            eq(okE, true); eq(ex.expanded, true); eq(E.coins, 500); eq(r.Locked(E, "well"), false); eq(r.Locked(E), false); eq(r.Command(E, { action = "BuySaw" }), true)
+            eq(r.Command(E, { action = "Expand" }), false)
+            -- the cheat "다 지은 캠핑장" unlocks a camp whose ending has not been seen
+            local P = r.New("single"); local okP, _, exP = r.Command(P, { action = "Cheat", op = "pretty" })
+            eq(okP, true); eq(exP.expanded, true); eq(P.ext, true); eq(P.star, 5); eq(#P.placed > 10, true)
         end)
         return report
     end

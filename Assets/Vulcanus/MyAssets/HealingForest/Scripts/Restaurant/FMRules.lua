@@ -3,8 +3,12 @@
 -- ServerScriptObject FM_Rules holds this script as a factory; FMServer calls Create() once and keeps one state per player.
 -- The numbers are the prototype's (the "20-minute" balance). Mini-game marks (0..100) come from the client.
 --
--- HealingForestV2 (2026-11-22, port of output/prototype/camp3d_game.html): camps of mode "single" and "multi" play the
--- wide-land rules (day: gathering, clearing, building; night: cooking and serving); "quick" and "duo" are unchanged.
+-- HealingForestV2 (2026-11-22, port of output/prototype/camp3d_game.html): the wide-land rules (day: gathering, clearing,
+-- building; night: cooking and serving).
+-- One set of rules since 2026-11-29 (user: "Single과 Multi의 규칙은 합쳐줘", prototype first, then here): every camp of
+-- the game, "single" or "multi" (a room of two, no guide), plays the wide-land rules. Until its ending has been seen
+-- (S.ext, set by handlers.Expand) nothing is built, cleared or decorated, except tables and the gathering buildings the
+-- ending needs (see locked below). The fixed-map rules (mode "quick") stay only for their tests: no mode makes such a camp.
 -- Tests: Tests/Gameplay/FMRulesV2Tests.lua. Static V2 data is C.v2. State fields only a V2 camp has:
 --   placed   { { id, type, x, y, stock?, regen? } }  buildings and decorations (stock, regen: a gathering building's spot)
 --   seq      the last id given in placed
@@ -240,7 +244,18 @@ function this.Create(random)
         if d.ped then V.ped.items[id] = { key = id, name = d.name, cost = d.cost, qty = V.ped.decQty, rep = d.rep, dec = true, note = "행상 전용 꾸미기 · 분위기 +" .. d.mood .. " · 사서 바로 놓아요" } end
     end
     C.v2 = V
-    local function v2(S) return S.gm == "single" or S.gm == "multi" end
+    local function v2(S) return S.gm ~= "quick" end
+    -- Until the ending has been seen nothing is built, cleared or decorated. t: what is to be put down; a table and a
+    -- gathering building of an ingredient that has no spot of its own (carrot: the garden, mushroom: the log) are open,
+    -- because the ending cannot be reached without them.
+    local LOCKSAY = "별 다섯 엔딩을 본 뒤에 열려요"
+    local function locked(S, t)
+        if S.ext or not v2(S) then return false end
+        if t == "table" then return false end
+        local b = t and V.bld[t]
+        return not (b and b.node and V.nodeMax[b.node] == nil)
+    end
+    function api.Locked(S, t) return locked(S, t) end
     local function RC(S) return v2(S) and V.recipes or C.recipes end
     local function has(S, t) for _, p in ipairs(S.placed or {}) do if p.type == t then return true end end; return false end
     local function count(S, t) local n = 0; for _, p in ipairs(S.placed or {}) do if p.type == t then n = n + 1 end end; return n end
@@ -453,7 +468,7 @@ function this.Create(random)
         local open = {}
         local function add(id, rep) if (rep or I[id].rep) <= (S.repBest or 0) then open[#open + 1] = id end end
         for _, id in ipairs(V.ped.order) do add(id, id == "veg" and V.ped.vegRep[veg] or nil) end
-        for _, id in ipairs(V.decOrder) do if V.dec[id].ped then add(id) end end
+        for _, id in ipairs(V.decOrder) do if V.dec[id].ped and not locked(S, id) then add(id) end end
         local rn = lehmer(d * 9301 + 49297)
         for i = #open, 2, -1 do local j = math.floor(rn() * i) + 1; open[i], open[j] = open[j], open[i] end
         local keys = { "rice" }
@@ -636,27 +651,34 @@ function this.Create(random)
         return n + (duo and 1 or 0) + ((tool and S.tier[tool]) and 1 or 0)
     end
 
-    -- gm: the mode of the camp (2026-11-22). quick and duo play the fixed-map rules; single and multi will add the wide
-    -- land, clearing and free building; a shared village (multi) has no first-run guide.
-    function api.New(gm)
+    -- what the wide-land rules keep in the state, on top of the fixed-map state
+    local function widen(S)
+        S.nodes = {}; for k, n in pairs(V.nodeMax) do S.nodes[k] = n end
+        S.placed = {}; S.seq = 0; S.repBest = S.rep or 0; S.saw = 0; S.cut = {}; S.hit = {}; S.gone = {}; S.boost = {}; S.basket = 0; S.tot = { left = 0, earned = 0, gathered = 0 }
+        S.ped = { day = 0, b = {} }; S.topq = S.topq or {}; S.ordered = S.ordered or {}
+        S.seed = V.landSeed   -- every camp has the same forest (2026-11-23): its trees are drawn as a few ready-made pieces of forest, not one by one
+    end
+    -- gm: the mode of the camp, "single" (anything else counts as single) or "multi"; "quick" is the old fixed-map camp of
+    -- the rule tests (see the header). ext = true: a camp whose ending counts as seen, so everything can be built from
+    -- day 1 (tests and the test Scenes).
+    function api.New(gm, ext)
         local S = { v = 2, day = 1, coins = 0, open = false, closing = false, star = 1, rep = 0, served = {}, best = 0, shift = 0, guestsToday = 0, ended = false,
             inv = {}, regen = {}, builds = {}, tools = { spear = 0, axe = 0, pick = 0 }, tier = {}, had = {}, nodes = {}, plates = {}, guests = {},
             tables = { { x = C.tableStart[1].x, y = C.tableStart[1].y } }, did = {}, tut = 0,
             left = 0, now = 0, lastSpawn = 0, serial = 0, rev = 0,
             -- used: uses of each spot today; gdone: spots already gathered in the guide; gcoins: gold the guide gave
             used = {}, gdone = {}, riceToday = 0, gcoins = 0 }
-        S.gm = (gm == "single" or gm == "duo" or gm == "multi") and gm or "quick"
-        if S.gm == "multi" then S.tut = #tutV2 end
+        S.gm = (gm == "multi" or gm == "quick") and gm or "single"
         for _, k in ipairs(C.items) do S.inv[k] = 0 end
         for k, n in pairs(C.nodeMax) do S.nodes[k] = n end
         if v2(S) then
             -- V2 state (see the header): the three tools are handed out on day 1, carrots and mushrooms have no spot of
-            -- their own, and the forest is drawn from seed (a shared village: always the prototype's seed)
+            -- their own, and the forest is drawn from seed
             S.tools = { spear = V.toolUses, axe = V.toolUses, pick = V.toolUses }; S.had = { spear = true, axe = true, pick = true }
-            S.nodes = {}; for k, n in pairs(V.nodeMax) do S.nodes[k] = n end
-            S.placed = {}; S.seq = 0; S.repBest = 0; S.saw = 0; S.cut = {}; S.hit = {}; S.gone = {}; S.boost = {}; S.basket = 0; S.tot = { left = 0, earned = 0, gathered = 0 }
-            S.ped = { day = 0, b = {} }; S.topq = {}; S.ordered = {}
-            S.seed = V.landSeed   -- every camp has the same forest (2026-11-23): its trees are drawn as a few ready-made pieces of forest, not one by one
+            widen(S)
+            if ext == true then S.ext = true end
+            -- a room of two has no guide, and its workshop is already mended
+            if S.gm == "multi" then S.tut = #tutV2; S.builds.workshop = true end
         end
         return S
     end
@@ -1031,6 +1053,7 @@ function this.Create(random)
         if not v2(S) then return false end
         local t = c.type; local d = V.dec[t]
         if t ~= "table" and not d then return false end
+        if d and locked(S, t) then return false, d.name .. " · " .. LOCKSAY end
         if S.open then return false, NIGHT end
         if d and d.ped then
             if not api.Peddler(S) then return false end
@@ -1078,6 +1101,7 @@ function this.Create(random)
     local function cannotBuild(S, t, x, y)
         local b = V.bld[t]
         if S.open then return NIGHT end
+        if locked(S, t) then return LOCKSAY end
         if not S.builds.workshop then return "먼저 목공소를 고쳐요" end
         if not api.Unlocked(S, t) then return "평점 " .. b.rep .. "에 열려요" end
         -- the reason is said (2026-11-27: one "지을 수 없게 됐어요" for both hid a second start of a building just finished)
@@ -1197,6 +1221,7 @@ function this.Create(random)
     function api.SawMax(S) return has(S, "smithy") and V.saw.up or V.saw.uses end
     function handlers.BuySaw(S)
         if not v2(S) then return false end
+        if locked(S) then return false, "나무 베기는 " .. LOCKSAY end
         if S.open then return false, "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" end
         if S.coins < V.saw.cost or S.saw >= api.SawMax(S) then return false end
         S.coins = S.coins - V.saw.cost; S.saw = api.SawMax(S)
@@ -1204,6 +1229,7 @@ function this.Create(random)
     end
     function handlers.Clear(S, c)
         if not v2(S) then return false end
+        if locked(S) then return false, "나무 베기는 " .. LOCKSAY end
         if S.open then return false, "밤에는 나무를 치울 수 없어요 · 낮에 해요" end
         local k = key(c.id); local o = api.Land(S)[tonumber(k)]
         if not o or not o.w or S.cut[k] then return false end
@@ -1390,6 +1416,15 @@ function this.Create(random)
     end
     local function fillTools(S) for _, t in ipairs(C.toolOrder) do S.tier[t] = true; S.had[t] = true; S.tools[t] = api.ToolMax(S, t) end end
     local function hallIdle(S) return not S.open and #S.guests == 0 and api.DirtyTables(S) == 0 end
+    -- After the ending (2026-11-29): the lock on building, clearing and decorating comes off (S.ext). The client sends
+    -- this once the ending's pictures, sheet, fireworks and credits are closed. Nothing else of the camp changes.
+    function handlers.Expand(S)
+        if not v2(S) or S.ext or not S.ended then return false end
+        if S.open then return false end
+        S.ext = true; S.tut = #tutV2
+        if S.ped then S.ped.keys = nil end   -- the peddler's decorations are for sale from now on
+        return true, "이제 나무 베기·건설·꾸미기가 모두 열렸어요", { expanded = true }
+    end
     local function allTables(S) S.tables = {}; for i, t in ipairs(C.tableStart) do S.tables[i] = { x = t.x, y = t.y } end end
     local cheats = {}
     function cheats.coins(S, c)
@@ -1408,6 +1443,10 @@ function this.Create(random)
         for _, id in ipairs(C.recipeOrder) do if C.recipes[id].star <= S.star then names[#names + 1] = C.recipes[id].name end end
         return true, "★" .. S.star .. "로 맞췄어요 · 요리: " .. table.concat(names, ", ")
     end
+    -- "엔딩 보기": the ending counts as seen, so that once its pictures are over the lock on building, clearing and
+    -- decorating comes off as it does after the real one (handlers.Expand). 2026-11-29: the cheat used to play the
+    -- pictures on the client only, and nothing was unlocked afterwards.
+    function cheats.ended(S) S.ended = true; return true end
     -- fills the three conditions of the next rating; the rating itself is still claimed the normal way
     function cheats.goal(S)
         local g = api.Goal(S); if not g then return false, "이미 ★5예요" end
@@ -1521,6 +1560,10 @@ function this.Create(random)
         wires = { { { .03, 1.02 }, { .47, 1.02 } }, { { .03, 1.5 }, { .47, 1.5 } }, { { .03, 1.02 }, { .03, 1.5 } }, { { .47, 1.02 }, { .47, 1.5 } } } }
     function cheats.pretty(S)
         if not v2(S) then return false end
+        -- a camp whose ending has not been seen is unlocked by this, as if it had been (2026-11-29)
+        local widened = not S.ext
+        if not hallIdle(S) then return false, "낮에 손님과 치울 자리가 없을 때 할 수 있어요" end
+        if widened then S.ext = true; if S.ped then S.ped.keys = nil end end
         if not hallIdle(S) then return false, "낮에 손님과 치울 자리가 없을 때 할 수 있어요" end
         S.tut = #tutOf(S); S.star = 5; S.rep = math.max(S.rep, 150); S.repBest = math.max(S.repBest or 0, 150); S.builds.workshop = true; S.ended = true
         fillTools(S); S.saw = api.SawMax(S); S.coins = math.max(S.coins, 1000)
@@ -1569,7 +1612,7 @@ function this.Create(random)
             if gone then S.cut[key(o.id)] = true; n = n + 1 end
         end
         S.hit = {}
-        return true, "다 지은 캠핑장 · 건물 " .. #SHOW.build .. "채 · 꾸미기 " .. #SHOW.deco .. "개 · 테이블 " .. #SHOW.tables .. "개 · 노점·문·벚나무 " .. #SHOW.props .. "개", { look = { .3, 1.1 } }
+        return true, "다 지은 캠핑장 · 건물 " .. #SHOW.build .. "채 · 꾸미기 " .. #SHOW.deco .. "개 · 테이블 " .. #SHOW.tables .. "개 · 노점·문·벚나무 " .. #SHOW.props .. "개", { look = { .3, 1.1 }, expanded = widened or nil }
     end
     local flagNames = { peddler = "행상 매일 오기", patient = "손님 무한 대기", nodes = "채집 무제한", tools = "도구 안 닳음",
         bfree = "건설·꾸미기 공짜", bskip = "건설 게임 건너뛰기" }

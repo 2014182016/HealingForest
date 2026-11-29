@@ -1,8 +1,9 @@
 -- Camp server (ServerScriptObject FM_Server). Since 2026-11-22 (HealingForest3D, design
 -- docs/superpowers/specs/2026-11-22-healingforest3d-design.md 5.5) it keeps ROOMS: one camp per room, and every
 -- player is either at the main screen (no room) or in exactly one room.
---   quick, single : a room of the player's own (key "quick:<player>"), kept while the server runs ("continue")
---   duo, multi    : a room made by someone, entered with its 4-digit code (friends only); duo holds 2, multi 4
+--   single : a room of the player's own (key "single:<player>"), kept while the server runs ("continue")
+--   multi  : a room made by someone, entered with its 4-digit code (friends only); it holds 2
+-- (2026-11-28: the former quick and single are one mode, single; the former duo is multi; the old multi is gone.)
 -- The server runs FMRules for every command and clock tick of a room that has someone in it (an empty room's time
 -- stands still) and sends the room's snapshot to its members only. The client draws, judges its mini-games and
 -- reports the marks.
@@ -37,7 +38,7 @@ local joined, epochs = 0, 0
 local clock = 0
 local BEAT, DROP = 1, 10
 local SLOTS = { "gathering", "cooking", "building" }
-local CAP = { quick = 1, single = 1, duo = 2, multi = 4 }
+local CAP = { single = 1, multi = 2 }
 local random = math.random
 
 -- cjson gives every number back as a float; whole values become integers again so a loaded camp prints "3", not "3.0"
@@ -62,9 +63,9 @@ local function members(key)
     for _, p in pairs(players) do if p.room == key then n = n + 1 end end
     return n
 end
-local function newRoom(key, gm, code)
+local function newRoom(key, gm, code, ext)
     epochs = epochs + 1
-    local room = { key = key, gm = gm, code = code, S = rules.New(gm), epoch = epochs, beat = 0 }
+    local room = { key = key, gm = gm, code = code, S = rules.New(gm, ext), epoch = epochs, beat = 0 }
     rooms[key] = room
     this.scriptObject:Log("[FM] room made " .. key)
     return room
@@ -276,7 +277,8 @@ local function enter(id, pl, c)
     local room
     if CAP[gm] == 1 then
         local key = gm .. ":" .. tostring(id)
-        room = rooms[key] or newRoom(key, gm)
+        -- test builds only (c.ext, sent by the test Scenes): a new camp that starts as the expansion
+        room = rooms[key] or newRoom(key, gm, nil, (c.ext == true and rules.Config.cheats) and true or false)
     elseif how == "auto" and rules.Config.cheats then
         -- test builds only (the Scene markers FM_Demo_duo / FM_Demo_multi): the first open room of the mode, or a new one
         for _, r in pairs(rooms) do if r.gm == gm and members(r.key) < CAP[gm] then room = r; break end end
@@ -406,6 +408,9 @@ function this.Command(payload)
         return
     end
     local result = { id = seq, action = c.action, ok = ok == true, say = say }
+    -- Single's expansion: the camp now stands on the wide land, which every member is sent again
+    -- (also when a cheat widened it: the rules say so with extra.expanded)
+    if ok == true and (c.action == "Expand" or (type(extra) == "table" and extra.expanded)) then room.land = nil; room.landAll = true end
     if type(extra) == "table" then for k, v in pairs(extra) do result[k] = v end end
     pushRoom(room, result, id)
 end

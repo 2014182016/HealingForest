@@ -67,7 +67,7 @@ function M.Face(yaw, elev) M.yaw = yaw or 0; M.elev = elev or ELEV; M.yawTo = ni
 function M.Turned() return math.abs(((M.yawTo or M.yaw) + 180) % 360 - 180) > .5 or math.abs(M.elev - ELEV) > .5 end
 
 -- ---- looking around (prototype camera): the focus stays over the land, the zoom between its limits. On the one-screen
--- camp (quick, duo) the view only moves as far as zooming in leaves room; on the wide land (M.wide: single, multi)
+-- camp (quick, duo) the view only moves as far as zooming in leaves room; in Single (M.wide, set by FMClient A.freeCam)
 -- the limits are the prototype's. ----
 local function clamp(v, a, b) if v < a then return a elseif v > b then return b end; return v end
 function M.Clamp()

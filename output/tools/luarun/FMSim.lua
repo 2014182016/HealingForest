@@ -21,7 +21,7 @@ function this.Create()
             for i = 1, #parts - 1 do cur = cur[parts[i]] end
             saved[k] = cur[parts[#parts]]; cur[parts[#parts]] = v
         end
-        local S = r.New("single")
+        local S = r.New("single", true)   -- the expansion (the building game) from day 1
         local function cmd(c) return r.Command(S, c) end
         local function run(sec) local t = 0; while t < sec do r.Tick(S, .1); t = t + .1 end end
         -- the guide, as it ends: workshop mended (its wood and stone spent), the guide's dishes paid

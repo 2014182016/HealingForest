@@ -19,7 +19,7 @@ function this.Create()
         local function run(r, S, seconds) local t = 0; while t < seconds do r.Tick(S, .1); t = t + .1 end end
         -- a camp past its guide, with the workshop mended, everything unlocked and plenty to spend
         local function camp(gm, seed)
-            local r = f.FMRules.Create(seeded(seed or 7)); local S = r.New(gm or "single")
+            local r = f.FMRules.Create(seeded(seed or 7)); local S = r.New(gm or "single", true)
             S.tut = r.Config.v2.tutSteps; S.builds.workshop = true; S.coins = 5000; S.inv.wood = 99; S.inv.stone = 99; S.rep = 200; S.repBest = 200
             -- the forest is cleared (the camp starts hemmed in by trees); S.cut = {} puts it back
             for _, o in ipairs(r.Land(S)) do if o.w then S.cut[tostring(o.id)] = true end end
@@ -73,7 +73,7 @@ function this.Create()
         end
 
         test("1 a single camp starts with the three tools (3 uses each), no forest state in S, and its own 9-step guide", function()
-            local r = f.FMRules.Create(seeded(7)); local S = r.New("single"); local V = r.Config.v2
+            local r = f.FMRules.Create(seeded(7)); local S = r.New("single", true); local V = r.Config.v2
             eq(S.tools.spear, 3); eq(S.tools.axe, 3); eq(S.tools.pick, 3); eq(S.had.spear, true); eq(S.had.axe, true); eq(S.had.pick, true)
             eq(#S.placed, 0); eq(S.seq, 0); eq(S.repBest, 0); eq(S.saw, 0); eq(next(S.cut), nil); eq(S.objs, nil)
             eq(S.nodes.fish, 2); eq(S.nodes.clam, 2); eq(S.nodes.herb, 2); eq(S.nodes.wood, 2); eq(S.nodes.stone, 2); eq(S.nodes.carrot, nil); eq(S.nodes.mush, nil)
@@ -84,7 +84,7 @@ function this.Create()
             local Q = r.New("quick"); eq(Q.tools.spear, 0); eq(Q.placed, nil); eq(Q.nodes.carrot, 2); eq(r.Config.tutSteps, 11)
         end)
         test("1 the guide runs day first: clams, wood and stone, the workshop's repair game, a free table, then a night of two guests", function()
-            local r = f.FMRules.Create(seeded(7)); local S = r.New("single"); local V = r.Config.v2
+            local r = f.FMRules.Create(seeded(7)); local S = r.New("single", true); local V = r.Config.v2
             local ok, say = r.Command(S, { action = "Open" }); eq(ok, false); eq(say, r.Config.guideSay)
             eq(r.Command(S, { action = "Gather", node = "wood", score = 90 }), false)
             assert(r.Command(S, { action = "Gather", node = "clam", score = 0, hits = 0 })); eq(S.inv.clam, 4); eq(S.tut, 1)
@@ -514,7 +514,7 @@ function this.Create()
             local _, _, extra = r.Command(S, { action = "Claim" }); eq(S.star, 5); eq(S.ended, true); eq(extra.ending, true); eq(extra.bigfire, false); eq(r.CanClaim(S), false)
         end)
         test("12 the ending's one-line review: totals kept on the way, the strongest trait of the record gives the title", function()
-            local r = f.FMRules.Create(seeded(7)); local S = r.New("single")
+            local r = f.FMRules.Create(seeded(7)); local S = r.New("single", true)
             eq(S.tot.left, 0); eq(S.tot.earned, 0); eq(S.tot.gathered, 0)
             assert(r.Command(S, { action = "Gather", node = "clam", score = 0, hits = 0 })); eq(S.tot.gathered, 4)
             -- the record of a finished camp: nobody turned away, fish the favourite
@@ -529,15 +529,15 @@ function this.Create()
             for i = 1, 30 do S.placed[#S.placed + 1] = { id = 200 + i, type = "path", x = 0, y = 0 } end
             rv = r.Review(S); eq(rv.facts.decor, 12); eq(rv.title, "캠핑장을 꾸민 감성 장인")
             -- nothing stands out: the plain title, and the review reaches the client only after the ending
-            local T = r.New("single"); T.day = 8; eq(r.Review(T).title, "숲속 식당의 캠프지기"); eq(r.Review(T).facts.fav, nil)
+            local T = r.New("single", true); T.day = 8; eq(r.Review(T).title, "숲속 식당의 캠프지기"); eq(r.Review(T).facts.fav, nil)
             eq(r.View(T).review, nil); T.ended = true; eq(r.View(T).review.title, "숲속 식당의 캠프지기")
             -- a guest who gives up is counted
             local r2, S2 = camp(); S2.tot = { left = 0, earned = 0, gathered = 0 }
             local g = seat(r2, S2); g.wait = .05; run(r2, S2, .5); eq(S2.tot.left, 1)
         end)
         test("land: everything that starts on the land comes from the seed, with stable ids; a shared village always gets the same forest", function()
-            local r = f.FMRules.Create(seeded(7)); local M = r.New("multi"); local A = r.Land(M)
-            local r2 = f.FMRules.Create(seeded(1234)); local B = r2.Land(r2.New("multi"))
+            local r = f.FMRules.Create(seeded(7)); local M = r.New("single", true); local A = r.Land(M)
+            local r2 = f.FMRules.Create(seeded(1234)); local B = r2.Land(r2.New("single", true))
             -- the forest is thinner than the prototype's (its trees are drawn bigger instead): a little over two hundred things
             assert(#A > 150 and #A < 300, "forest size: " .. #A); eq(#A, #B)
             for i, o in ipairs(A) do eq(o.id, i); eq(o.k, B[i].k); eq(o.x, B[i].x); eq(o.y, B[i].y); eq(o.s, B[i].s); eq(o.f, B[i].f); eq(o.w, B[i].w) end
@@ -554,12 +554,12 @@ function this.Create()
             assert(base <= 17 + 40); assert(kinds.treeB > 45 and kinds.treeC > 45 and kinds.bushD > 12 and kinds.bushL > 12, "kinds " .. kinds.treeB .. " " .. kinds.treeC .. " " .. kinds.bushD .. " " .. kinds.bushL); eq(kinds.tent, 1); eq(kinds.supplies, 1); eq(kinds.pot, 1); eq(kinds.logA, 1)
             assert(wild > 150 and wild < 300)
             -- every camp has the same forest (it is drawn as ready-made pieces); the same state always gives the same land, and math.random is not used
-            local S1, S2 = r.New("single"), r.New("single"); eq(S1.seed, S2.seed); eq(S1.seed, M.seed)
+            local S1, S2 = r.New("single", true), r.New("single", true); eq(S1.seed, S2.seed); eq(S1.seed, M.seed)
             local L1, L1b, L2 = r.Land(S1), r.Land(S1), r.Land(S2); eq(#L1, #L1b); local same = true
             for i, o in ipairs(L1) do eq(o.x, L1b[i].x); if not L2[i] or L2[i].x ~= o.x then same = false end end
             eq(same, true); eq(#L1, #A); eq(#r.Land(r.New("quick")), 0)
             -- what stands in the camp to look at: the land of a wide camp; on the one-screen camp only the props, none of them forest
-            eq(#r.Props(S1), #L1); local Q = r.Props(r.New("quick")); eq(Q[1].k, "tent"); eq(#Q > 8 and #Q <= 17, true); eq(#r.Props(r.New("duo")), #Q)
+            eq(#r.Props(S1), #L1); local Q = r.Props(r.New("quick")); eq(Q[1].k, "tent"); eq(#Q > 8 and #Q <= 17, true); eq(#r.Props(r.New("multi")), #L1)
             for _, o in ipairs(Q) do eq(o.x > -.04 and o.y < 1.04, true) end
             S1.cut[tostring(L1[30].id)] = true; eq(#r.Land(S1), #L1)
         end)
