@@ -102,9 +102,17 @@ function this.Create(random)
         pass = 60, passTime = 30,
         -- the whole grass land, out to the edge trees (2026-11-29 user: "잔디 땅 영역까지 전부 건물을 세울 수 있도록"): left
         -- to x0, top to y0 and bottom to y1; the top past campX (above the kitchen and the road in) stays at campY0
-        bounds = { x0 = -1.07, x1 = .87, y0 = -.09, y1 = 1.84, campX = -.04, campY0 = .16 },
+        -- x1 .87 -> .88 (2026-11-29): on the 0.025 grid the beach then takes two rows of buildings (x .7 and .875, like the
+        -- clam spot at .875), 12 instead of 7
+        bounds = { x0 = -1.07, x1 = .88, y0 = -.09, y1 = 1.84, campX = -.04, campY0 = .16 },
         -- beach: x >= beachX; hall: strictly inside the hall box; everything else is forest
-        zones = { names = { forest = "숲", hall = "홀", beach = "해변" }, beachX = .68, hall = { x0 = .22, x1 = .68, y0 = .42, y1 = .88 } },
+        -- The hall reaches down past the tables to the bottom of the camp (y1 .88 -> 1.72, 2026-11-29 whole-game run): five
+        -- tables and the campfire filled the old box, so the oven, stage, benches, sign and big fire had nowhere to stand.
+        -- Below south.y0 (where the guests' road takes the middle) it also reaches left to south.x0; the forest beside the
+        -- tables (x .0-.22), where the garden and the mushroom log go before the ending, stays forest.
+        zones = { names = { forest = "숲", hall = "홀", beach = "해변" }, beachX = .68,
+            -- (every edge lies between points of the 0.025 x 0.044 place grid, so a snapped place is never on one)
+            hall = { x0 = .22, x1 = .68, y0 = .42, y1 = 1.72, south = { x0 = -.01, y0 = .88 } } },
         -- places snap to 32 pixels of the 1280 x 720 picture
         snap = { dx = 32 / 1280, dy = 32 / 720 },
         -- half width and half depth of the ground a thing takes
@@ -124,18 +132,23 @@ function this.Create(random)
         bld = {
             herbbed = { name = "허브 화단", zone = "forest", node = "herb", game = "herb", rep = 0, wood = 2, stone = 1, cost = 25, max = 3 },
             garden = { name = "텃밭", zone = "forest", node = "carrot", game = "carrot", rep = 5, wood = 2, stone = 2, cost = 30, max = 3 },
-            clambed = { name = "조개밭", zone = "beach", node = "clam", game = "clam", rep = 15, wood = 1, stone = 3, cost = 40, max = 3 },
-            pier = { name = "어장", zone = "beach", node = "fish", game = "spear", rep = 25, wood = 4, stone = 1, cost = 50, max = 3 },
+            -- The beach is a narrow strip: buildings put down its middle make one row of 6 below the peddler (2026-11-29
+            -- whole-game run: its maxima added up to 13, so the last ones could never stand): clambed 3 -> 1, pier 3 -> 1,
+            -- tent 2 -> 1, the quarry moved to the forest. Fish and clams were left over by the hundred in that run, so fewer
+            -- of their buildings do not starve the menu.
+            clambed = { name = "조개밭", zone = "beach", node = "clam", game = "clam", rep = 15, wood = 1, stone = 3, cost = 40, max = 1 },
+            pier = { name = "어장", zone = "beach", node = "fish", game = "spear", rep = 25, wood = 4, stone = 1, cost = 50, max = 1 },
             mushlog = { name = "버섯 원목", zone = "forest", node = "mush", game = "mushroom", rep = 40, wood = 3, stone = 1, cost = 40, max = 3 },
             woodshed = { name = "장작 헛간", zone = "forest", node = "wood", game = "chop", rep = 45, wood = 3, stone = 2, cost = 45, max = 2 },
-            quarry = { name = "돌무더기 터", zone = "beach", node = "stone", game = "pry", rep = 50, wood = 2, stone = 3, cost = 45, max = 2 },
+            quarry = { name = "돌무더기 터", zone = "forest", node = "stone", game = "pry", rep = 50, wood = 2, stone = 3, cost = 45, max = 2 },
             campfire = { name = "모닥불 광장", zone = "hall", rep = 0, wood = 2, stone = 2, cost = 20, max = 1, effect = "팁 +10%p" },
             bench = { name = "대기 벤치", zone = "hall", rep = 20, wood = 3, stone = 0, cost = 30, max = 2, effect = "손님 대기 시간 +8초" },
             sign = { name = "메뉴 간판", zone = "hall", rep = 30, wood = 2, stone = 1, cost = 35, max = 1, effect = "가장 높은 등급 요리 주문이 늘어요" },
             oven = { name = "야외 화덕", zone = "hall", rep = 55, wood = 2, stone = 4, cost = 90, max = 1, effect = "한 번 조리에 2접시 (재료도 2인분)" },
             stage = { name = "작은 무대", zone = "hall", rep = 75, wood = 5, stone = 2, cost = 120, max = 1, effect = "서빙할 때마다 평점 +1" },
-            bigfire = { name = "캠프파이어 큰 광장", zone = "hall", rep = 100, wood = 6, stone = 6, cost = 200, max = 1, effect = "영업 시간 +15초 · 엔딩 장소" },
-            tent = { name = "해변 텐트", zone = "beach", rep = 20, wood = 2, stone = 2, cost = 50, max = 2, effect = "손님이 더 자주 와요" },
+            -- (effect: "· 엔딩 장소" taken off 2026-11-29: it can only be built after the ending)
+            bigfire = { name = "캠프파이어 큰 광장", zone = "hall", rep = 100, wood = 6, stone = 6, cost = 200, max = 1, effect = "영업 시간 +15초" },
+            tent = { name = "해변 텐트", zone = "beach", rep = 20, wood = 2, stone = 2, cost = 50, max = 1, effect = "손님이 더 자주 와요" },
             deck = { name = "전망 데크", zone = "beach", rep = 60, wood = 5, stone = 1, cost = 80, max = 1, effect = "테이블 한도 +1" },
             dock = { name = "선착장", zone = "beach", rep = 70, wood = 4, stone = 3, cost = 100, max = 1, effect = "행상이 매일 와요" },
             lighthouse = { name = "등대", zone = "beach", rep = 110, wood = 3, stone = 6, cost = 150, max = 1, effect = "늦은 서빙의 평점 감점이 없어요" },
@@ -184,10 +197,12 @@ function this.Create(random)
         tutSteps = 9, guideGuests = 2,
         tutAllow = { { "gather:clam" }, { "gather:wood", "gather:stone" }, { "workshop" }, { "table" }, { "open" }, { "cook" }, { "serve", "cook" },
             { "clean", "cook", "serve" }, { "close", "cook", "serve", "clean" } },
-        tutText = { "낮에는 재료를 모아요 · 조개 아이콘을 눌러요", "나무와 돌 아이콘을 눌러 나무 3개, 돌 2개를 모아요", "목공소를 눌러 고쳐요 · 고치기 게임을 통과해야 해요",
-            "건설 버튼을 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요", "영업 시작을 눌러 밤으로 넘어가요", "밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요", "기다리는 손님의 말풍선을 눌러 갖다줘요",
+        tutText = { "낮에는 재료를 모아요 · 조개 아이콘을 눌러요", "도끼와 곡괭이를 받았어요 · 나무와 돌 아이콘을 눌러 나무 3개, 돌 2개를 모아요", "목공소를 눌러 고쳐요 · 고치기 게임을 통과해야 해요",
+            "목공소를 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요", "영업 시작을 눌러 밤으로 넘어가요", "밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요", "기다리는 손님의 말풍선을 눌러 갖다줘요",
             "손님이 떠난 자리를 눌러 치우면 돈을 받아요", "영업 마감을 눌러 오늘 영업을 끝내요" },
-        tutEnd = "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 채집 건물을 지으면 더 많이 모을 수 있어요",
+        -- (2026-11-29: the guide hands out the tools, the axe and the pick for its wood and stone step and the spear at its end;
+        -- a camp that skips it keeps only what it got so far, see advanceTut and SkipGuide)
+        tutEnd = "가이드 끝! 작살을 받았어요 · 낮에는 채집과 건설, 밤에는 요리예요 · 채집 건물을 지으면 더 많이 모을 수 있어요",
         -- a dish served in the guide pays guidePay; a guide gathering gives at least guideMin (otherwise 1)
         guidePay = 30, guideMin = { wood = 3, stone = 2, clam = 4 },
         -- dishes take more of what a day brings in plenty; a star asks for its dish served once with a mark of q or more
@@ -213,8 +228,10 @@ function this.Create(random)
             { id = "stone", x = .845, y = .76, icon = "stone", label = "돌", game = "pry", node = "stone" },
             { id = "cook", x = .5, y = .25, icon = "board", label = "조리대", sheet = "cook" },
             { id = "workshop", x = .198, y = .2, icon = "hammer", label = "목공소", sheet = "workshop" } },
-        -- a spot gets one use back every regen seconds by day (regenWell for wellNodes with the well); a day's tries of one
-        -- ingredient: the stock of all its spots plus dayExtra
+        -- A spot's stock is its tries for the day: it is full every morning and does not grow back by day (2026-11-29 user:
+        -- "채집 쿨타임은 없애고, 하루 횟수 제한으로 바꿔줘"; it was one use back every regen seconds, regenWell with
+        -- the well). regen and regenWell are kept only for what still reads them; a day's tries of one ingredient: the stock
+        -- of all its spots plus dayExtra
         regen = 40, regenWell = 28, wellNodes = { herb = true, carrot = true, mush = true }, wellPlus = 1, dayExtra = 0,
         toolUses = 3, toolUsesUp = 5,
         -- the night: shift seconds (+ bigfire, + the festival lantern), patience (+ bench each, + tea), seconds between
@@ -293,7 +310,8 @@ function this.Create(random)
     function api.Count(S, t) return count(S, t) end
     function api.ZoneAt(x, y)
         local h = V.zones.hall
-        return x >= V.zones.beachX and "beach" or ((x > h.x0 and x < h.x1 and y > h.y0 and y < h.y1) and "hall" or "forest")
+        local x0 = y >= h.south.y0 and h.south.x0 or h.x0
+        return x >= V.zones.beachX and "beach" or ((x > x0 and x < h.x1 and y > h.y0 and y < h.y1) and "hall" or "forest")
     end
     function api.SnapLand(x, y) return math.floor(x / V.snap.dx + .5) * V.snap.dx, math.floor(y / V.snap.dy + .5) * V.snap.dy end
     function api.Mood(S)
@@ -628,9 +646,20 @@ function this.Create(random)
         for _, a in ipairs((v2(S) and V.tutAllow or C.tutAllow)[S.tut + 1]) do if a == kind or a == kind .. ":" .. tostring(id) then return true end end
         return false
     end
+    -- V2: the guide is where the tools come from (2026-11-29 user: "가이드를 통해 도구를 얻고, 건너뛰었을 경우에는 남기게"):
+    -- the axe and the pick when its wood and stone step comes, the spear when it ends. Each is given once (S.gtool).
+    local function guideTool(S, t)
+        S.gtool = S.gtool or {}
+        if S.gtool[t] then return end
+        S.gtool[t] = true; S.had[t] = true; S.tools[t] = math.max(S.tools[t] or 0, api.ToolMax(S, t))
+    end
     local function advanceTut(S)
         local moved, steps = false, tutOf(S)
         while S.tut < #steps and steps[S.tut + 1](S) do S.tut = S.tut + 1; moved = true end
+        if moved and v2(S) then
+            if S.tut >= 1 then guideTool(S, "axe"); guideTool(S, "pick") end
+            if S.tut >= #steps then guideTool(S, "spear") end
+        end
         if moved and S.tut >= #steps then S.say = v2(S) and V.tutEnd or "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요" end
         return moved
     end
@@ -763,9 +792,11 @@ function this.Create(random)
         for _, k in ipairs(C.items) do S.inv[k] = 0 end
         for k, n in pairs(C.nodeMax) do S.nodes[k] = n end
         if v2(S) then
-            -- V2 state (see the header): the three tools are handed out on day 1, carrots and mushrooms have no spot of
-            -- their own, and the forest is drawn from seed
-            S.tools = { spear = V.toolUses, axe = V.toolUses, pick = V.toolUses }; S.had = { spear = true, axe = true, pick = true }
+            -- V2 state (see the header): carrots and mushrooms have no spot of their own, and the forest is drawn from seed.
+            -- A Single camp starts with no tools: its guide hands them out (advanceTut). A room of two (no guide) and a camp
+            -- that starts past its ending (ext: tests and test Scenes) have the three tools from day 1.
+            local kit = (S.gm == "multi" or ext == true) and V.toolUses or 0
+            S.tools = { spear = kit, axe = kit, pick = kit }; S.had = { spear = kit > 0, axe = kit > 0, pick = kit > 0 }
             widen(S)
             if ext == true then S.ext = true end
             -- a room of two has no guide, and its workshop is already mended
@@ -856,26 +887,7 @@ function this.Create(random)
         S.now = S.now + dt
         local two = v2(S)
         if two then
-            -- V2: nothing grows back at night; a building's spot keeps its own stock and regrowth
-            if not S.open then
-                for _, k in ipairs(V.nodeOrder) do
-                    if S.nodes[k] >= api.SpotMax(S, k) then S.regen[k] = 0
-                    else
-                        S.regen[k] = (S.regen[k] or 0) + dt
-                        if S.regen[k] >= api.RegenTime(S, k) then S.regen[k] = 0; S.nodes[k] = S.nodes[k] + 1; changed = true end
-                    end
-                end
-                for _, p in ipairs(S.placed) do
-                    local b = V.bld[p.type]
-                    if b and b.node then
-                        if p.stock >= api.SpotMax(S, b.node, true) then p.regen = 0
-                        else
-                            p.regen = (p.regen or 0) + dt
-                            if p.regen >= api.RegenTime(S, b.node) then p.regen = 0; p.stock = p.stock + 1; changed = true end
-                        end
-                    end
-                end
-            end
+            -- V2: no spot grows back during the day or the night; NextDay fills every spot again (see V.regen above)
         else
             for _, k in ipairs(C.nodeOrder) do
                 if not api.NodeOpen(S, k) or S.nodes[k] >= C.nodeMax[k] then S.regen[k] = 0
@@ -993,7 +1005,7 @@ function this.Create(random)
         if tool and S.tools[tool] <= 0 then return false, C.tools[tool].name .. C.tools[tool].p .. " 없어요" end
         if api.UsesLeft(S, node) <= 0 then return false, "오늘은 " .. C.itemName[node] .. "을(를) 더 모을 수 없어요 · 내일 다시 와요" end
         local stock = p and p.stock or S.nodes[node]
-        if stock <= 0 then return false, "다 모았어요 · " .. math.ceil(api.RegenTime(S, node) - ((p and p.regen or S.regen[node]) or 0)) .. "초 뒤에 다시 자라요" end
+        if stock <= 0 then return false, "오늘은 여기서 다 모았어요 · 내일 아침에 다시 차요" end
         local guide = api.TutOn(S)
         if p then p.stock = p.stock - 1 else S.nodes[node] = S.nodes[node] - 1 end
         S.used[node] = (S.used[node] or 0) + 1
@@ -1241,7 +1253,7 @@ function this.Create(random)
                 S.inv.wood = S.inv.wood - V.fix.wood; S.inv.stone = S.inv.stone - V.fix.stone
             end
             S.builds.workshop = true
-            return true, "목공소 수리 완료! 이제 건설 버튼으로 캠핑장을 지어요"
+            return true, "목공소 수리 완료! 이제 목공소에서 캠핑장을 지어요"   -- (building starts at the workshop since 2026-11-29)
         end
         local b = V.bld[o.type]
         local why = cannotBuild(S, o.type, o.x, o.y)
@@ -1764,14 +1776,21 @@ function this.Create(random)
     end
     -- Skipping the guide takes back the gold it gave (what was bought with it stays); a guide payment still waiting on a
     -- table becomes the dish's plain price.
+    -- Skipping keeps what the guide has given so far, its gold and its tools (2026-11-29: the gold was taken back), and
+    -- gives nothing more: a tool it had not handed out yet is bought at the workshop.
     function handlers.SkipGuide(S)
         if not api.TutOn(S) then return false end
-        local lost = math.min(S.coins, S.gcoins or 0)
+        -- (the old one-screen camp of the rule tests, quick, still gives the guide's gold back)
+        local lost = v2(S) and 0 or math.min(S.coins, S.gcoins or 0)
         S.coins = S.coins - lost; S.gcoins = 0
         for _, t in ipairs(S.tables) do if t.dirty and t.dirty.guide then t.dirty.pay = t.dirty.sale; t.dirty.guide = nil end end
         for _, g in ipairs(S.guests) do if g.due and g.due.guide then g.due.pay = g.due.sale; g.due.guide = nil end end
         S.tut = #tutOf(S)
-        return true, "가이드를 건너뛰었어요" .. (lost > 0 and (" · 가이드에서 받은 " .. lost .. " G는 사라졌어요") or " · 이제 자유롭게 운영해요"), { lost = lost }
+        local none = {}
+        local topic = "는"   -- (은/는 by the last name: a tool whose p is 이 ends in a consonant)
+        if v2(S) then for _, t in ipairs(C.toolOrder) do if not S.had[t] then none[#none + 1] = C.tools[t].name; topic = C.tools[t].p == "이" and "은" or "는" end end end
+        if not v2(S) then return true, "가이드를 건너뛰었어요" .. (lost > 0 and (" · 가이드에서 받은 " .. lost .. " G는 사라졌어요") or " · 이제 자유롭게 운영해요"), { lost = lost } end
+        return true, "가이드를 건너뛰었어요 · 지금까지 받은 돈과 도구는 그대로예요" .. (#none > 0 and (" · " .. table.concat(none, "·") .. topic .. " 채집 지점을 눌러 사요") or ""), { lost = 0 }
     end
 
     -- What the guide must allow for a command to run (nil = always: follow-ups of a panel, next day, cheats, skipping).
