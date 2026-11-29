@@ -1551,3 +1551,21 @@
 - **HealingForest3D 치트 "다 지은 캠핑장"을 Single 1부에서도(2026-11-29):** 사용자 요청. 새로 쓴 제공 기능 없음. 직접 구현: `FMRules.lua` `cheats.pretty`(1부면 먼저 확장), `FMServer.lua`(`expanded` 결과에 땅 재전송), `FMClient.lua`(치트 창 버튼). 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과. 미확인: 에디터 Play.
 
 - **HealingForest3D 규칙 통합과 엔딩 전 잠금(2026-11-29):** 사용자 요청(프로토타입 확인 뒤 "네, 옮겨줘"). 새로 쓴 제공 기능 없음. 직접 구현: `FMRules.lua`(모든 캠핑장이 넓은 땅 규칙, `locked`로 엔딩 전 건설·나무 베기·꾸미기 잠금 — 테이블·텃밭·버섯 원목은 허용, `Expand`는 잠금 해제), `FMClient.lua`(`A.locked`로 건설 목록·나무 베기 안내, 메인 화면 문구). 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과, 클라이언트 컴파일 통과. 미확인: 에디터 Play, 모바일. 상세는 12번 문서 "규칙 통합".
+
+- **HealingForest3D 나무 한 번에 베기·숲 정렬(2026-11-29):** 사용자 요청. 새로 쓴 제공 기능 없음. 직접 구현: `FMRules.lua`(`saw.big` 99, `genLand` 정렬), 숲 조각 모델 `HF3D_fc_1..16` 다시 굽기(`bake_scene.ps1 -Only forest`, 자체 제작 모델), `FMClient.lua`의 `FOREST` 표와 안내 문구. 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과. 미확인: 에디터 재가져오기와 Play. 상세는 12번 문서.
+
+- **HealingForest3D 숲은 나무만(2026-11-29):** 사용자 요청. 새로 쓴 제공 기능 없음. 직접 구현: `FMRules.lua` `genLand`(숲의 덤불을 나무로), 숲 조각 모델 다시 굽기, `FMClient.lua` `FOREST` 표. 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과. 미확인: 에디터 모습과 Play.
+
+- **HealingForest3D 숲 정렬 취소·나무만 유지(2026-11-29):** 사용자 요청. `FMRules.lua` `genLand` 배치를 정렬 전으로 되돌림(덤불 없이 나무만은 유지), 숲 조각 다시 굽기, `FMClient.lua` `FOREST` 표. 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과.
+
+- **HealingForest3D 가장자리 나무도 베기(2026-11-29):** 사용자 요청. 새로 쓴 제공 기능 없음. 직접 구현: `FMRules.lua`(`V.ring`, `genLand`), 굽기 도구(`LandDump.lua`, `bake_scene.ps1`), 자체 제작 모델 `HF3D_ring_1..10`·`HF3D_fc_1..16` 다시 굽기, `FMClient.lua`(`FOREST`, `A.forestWhole`). 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과. 미확인: 에디터 모습과 Play.
+
+- **HealingForest3D 가장자리 나무 잔디 안으로·바다 쪽은 배경 나무(2026-11-29):** 사용자 요청. 새로 쓴 제공 기능 없음. 직접 구현: 굽기 도구(`bake_scene.ps1`), `FMRules.lua` `V.ring`(69그루), 자체 제작 모델 `HF3D_ring_1..10`·`HF3D_fc_1..16` 다시 굽기, `FMClient.lua` `FOREST`. 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과. 미확인: 에디터 모습과 Play.
+
+- **HealingForest3D 숲 나무 모델 직접 제작(2026-11-29):** 사용자 요청. 제공 리소스 아님 — 자체 제작 모델(`make_trees.ps1`로 만든 둥근 나무·소나무)로 AI 생성 모델의 경량본을 교체. 적용 위치: `Models/Camp3D/tree_round_lite`, `tree_pine_lite`, 숲·가장자리 조각. 상태: 적용, 실행 미검증.
+
+- **HealingForest3D 숲에 세 가지 나무(2026-11-29):** 사용자 요청. 제공 리소스 아님 — 자체 제작 모델 3종(`make_trees.ps1`). Scene에 원본 `HF3D_Sources/HF3D_tree_blob_lite` 추가(Editor MCP `gameframework.instantiate_prefab`, `scene.save` 확인). 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과.
+
+- **HealingForest3D 숲 꾸미기 추천 조합(2026-11-29):** 사용자 선택. 제공 리소스 아님 — 자체 제작 모델 12종(색 변형 나무, 자작나무, 바닥 장식 4종). 참고: Unity 애셋 스토어의 로우폴리 숲 팩들(나이별 크기, 팔레트 변형, 여러 수종) — 참고만 했고 가져오지 않았다. Scene 원본 12개 추가(Editor MCP `gameframework.instantiate_prefab`, `scene.save` 확인). 규칙 `FMRules` `genLand`, 클라이언트 `FMClient` `LANDMODEL`. 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과, 미리보기 그림.
+
+- **HealingForest3D 참나무 숲과 빈터(2026-11-29):** 사용자 선택. 제공 리소스 아님 — 자체 제작 모델 3종(참나무, 어린나무, 고사리). Scene 원본 3개 추가(Editor MCP `gameframework.instantiate_prefab`, `scene.save` 확인). 규칙 `FMRules` `genLand`(빈터, 수종, 장식), 클라이언트 `FMClient`(`LANDMODEL`, 빈터 장식 그리기). 상태: 적용, 실행 미검증. 검증: 규칙 테스트 23 + 23건 통과, 미리보기 그림.

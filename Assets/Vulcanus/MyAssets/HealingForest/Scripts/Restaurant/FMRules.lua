@@ -100,7 +100,9 @@ function this.Create(random)
     local V = {
         -- a building game is passed when every step has a mark of pass or more; the client ends a step after passTime seconds
         pass = 60, passTime = 30,
-        bounds = { x0 = -.92, x1 = .87, y0 = .16, y1 = 1.66 },
+        -- the whole grass land, out to the edge trees (2026-11-29 user: "잔디 땅 영역까지 전부 건물을 세울 수 있도록"): left
+        -- to x0, top to y0 and bottom to y1; the top past campX (above the kitchen and the road in) stays at campY0
+        bounds = { x0 = -1.07, x1 = .87, y0 = -.09, y1 = 1.84, campX = -.04, campY0 = .16 },
         -- beach: x >= beachX; hall: strictly inside the hall box; everything else is forest
         zones = { names = { forest = "숲", hall = "홀", beach = "해변" }, beachX = .68, hall = { x0 = .22, x1 = .68, y0 = .42, y1 = .88 } },
         -- places snap to 32 pixels of the 1280 x 720 picture
@@ -161,7 +163,16 @@ function this.Create(random)
         -- ground tile is not put down within this many pixels (of 1280 x 720) of another tile of its kind
         moodSame = 3, moodStep = 10, moodTip = .02, moodMax = .1, paintGap = 28,
         -- the clearing saw: uses when bought (up with the smithy); a tree of scale over big takes two hits, gap seconds apart
-        saw = { name = "개간 톱", cost = 30, uses = 12, up = 20, big = 1.55, gap = .35 },
+        -- big: a tree drawn larger than this needs two passes. 2026-11-29 (user: "큰 나무 작은 나무 상관없이 무조건 한번에"): no tree
+        -- is that large any more (it was 1.55), so every tree falls in one pass and none carries the "2" mark
+        -- 2026-11-29 (user: "나무 베기는 돈을 많이 쓰되, 많은 나무를 제거할 수 있도록"): one saw is a big purchase that
+        -- clears a wide stretch of forest, 120 G for 60 trees (100 with the smithy). It was 30 G for 12 (20).
+        -- kinds (2026-11-29 user: "톱의 종류에 따라 가격과 벨 수 있는 횟수를 나눠줘"): three saws, the dearer the more trees for
+        -- the money (2.5, 2 and 1.67 G a tree; up = the uses with the smithy). Buying one adds its uses to what is left.
+        -- cost / uses / up of the table itself are the middle saw's: what BuySaw takes when no kind is named.
+        saw = { name = "개간 톱", cost = 120, uses = 38, up = 55, big = 99, gap = .35,
+            kinds = { { id = "small", name = "작은 톱", cost = 30, uses = 9, up = 13 }, { id = "mid", name = "개간 톱", cost = 120, uses = 38, up = 55 },
+                { id = "big", name = "큰 벌목 톱", cost = 300, uses = 105, up = 145 } } },
         -- steps of the building game. solo: saw when the building takes wood (n = min(max, base + per * wood)) and chisel
         -- when it takes stone (same with stone); the workshop's repair uses fix. co: both steps, with their own lengths
         buildSteps = { solo = { "saw", "chisel" }, co = { "coSaw", "coPost" },
@@ -233,11 +244,24 @@ function this.Create(random)
                 invite = { name = "미식가 초대장", cost = 40, qty = 1, rep = 75, note = "오늘 밤 서빙마다 평점 +1" } } },
         -- half width of the room a thing of the land takes (times its scale); 0 = in nobody's way
         landR = { tent = .075, supplies = .05, pot = .055, logA = .05, logB = .05, rock1 = .025, rock2 = .025, rock3 = .035, sign = 0,
-            treeB = .03, treeC = .03, sakuraB = .03, sakuraC = .03, bush = .03, bushL = .045, bushD = .04 },
+            treeA = .03, treeB = .03, treeC = .03, treeD = .03, sakuraB = .03, sakuraC = .03, bush = .03, bushL = .045, bushD = .04 },
         landSeed = 20261121,
         -- the forest is thinner than the prototype's and its trees bigger (2026-11-23: hundreds of trees were too heavy):
         -- dx, dy = the grid's steps (the prototype: .06, .068), tree / bush = how much bigger a forest thing is drawn
-        forest = { dx = .09, dy = .1, tree = 1.5, bush = 1.3 } }
+        -- dx, dy: the step of the forest grid. 2026-11-29 (user, twice: "나무끼리 너무 겹쳐있어. 다시 간격 벌려줘"): .09 x .1 put the
+        -- trees 2.3 - 2.9 world units apart while their crowns are 3.3 - 4.6 wide (a tree model is .7 wide, drawn 4.7 - 6.6 big);
+        -- .12 x .16 is 3.8 apart, so the crowns only touch. gap: how far a ring tree keeps from another tree (world units).
+        -- (2026-11-29, later: the tree model is slimmer now, .54 wide, so "간격을 좀 좁혀줘": .095 x .13 is about 3 apart, gap 3)
+        -- (and with three trees mixed, two of them .77 wide: .11 x .15 is about 3.5 apart, gap 3.5)
+        -- (with the two wide trees only, back to .12 x .16 and gap 3.8)
+        forest = { dx = .12, dy = .16, tree = 1.5, bush = 1.3, gap = 3.8 },
+        -- The trees that stand round the land, { x, y, size (world units), turn, kind (1 round, 2 pine) }, as
+        -- output/tools/models/bake_scene.ps1 -Only far wrote them (ring.lua). They were scenery only; since 2026-11-29
+        -- (user: "잔디 땅에 있는 모든 나무는 제거할 수 있도록") they are part of the land and can be cleared like the forest.
+        -- (2026-11-29, later the same day: pulled in onto the grass, a third of what they stood past the land's edge; the
+        -- trees across the water left the list and stand as dark stand-ins that cannot be cleared, bake_scene.ps1 Ring)
+        -- (none stands in the beach strip: there the sand runs past the land's edge)
+        ring = {{-1.0496,0.6164,5,30,2},{-1.0495,0.7588,5.21,84,2},{-1.0429,1.4365,4.4,219,1},{-1.0425,1.5553,5.71,290,1},{-1.0253,-0.0332,6.2,197,1},{-1.0157,0.4446,5.27,81,1},{-1.0174,0.7585,4.99,169,1},{-1.0214,0.931,5.36,332,2},{-1.0126,1.2506,6.01,232,1},{-1.0133,1.4093,6.22,204,1},{-1.0217,1.6516,5.65,103,1},{-1.0139,1.8092,4.41,287,1},{-0.9137,0.0136,6.28,177,1},{-0.7606,0.0113,5.09,184,2},{-0.7672,1.7814,4.86,30,2},{-0.7501,1.8043,5.42,260,1},{-0.6454,0.0208,5.9,277,1},{-0.6353,1.7767,4.5,314,1},{-0.5026,0.0487,4.28,323,2},{-0.5249,1.8137,5.48,340,2},{-0.4101,0.0237,5.5,208,1},{-0.3851,1.7737,5.98,26,2},{-0.4199,1.8102,4.35,309,2},{-0.2609,0.0025,5.08,238,2},{-0.2535,1.7756,5.05,96,2},{-0.3069,1.811,6.05,16,2},{-0.166,0.0055,4.71,322,2},{-0.1181,0.0477,6.25,32,1},{-0.0271,0.0216,5.02,125,1},{-0.0437,1.8026,4.34,336,2},{0.0831,0.0171,6.21,165,1},{0.0869,1.7765,4.31,71,2},{0.2069,0.0212,4.41,121,2},{0.3636,0.0194,6.09,75,1},{0.3868,1.7701,5.93,341,1},{0.364,1.8155,5.63,256,1},{0.4487,1.8098,5.46,348,1},{0.6155,0,4.57,153,1},{0.5707,0.015,4.73,40,2},{0.6347,1.7729,5.04,279,1},{0.721,0,5.2,307,1},{0.6909,0,5.39,267,1},{0.7397,0,4.65,25,2},{0.7247,1.8031,5.88,191,2},{-0.9289,0.0464,4.53,278,1},{-0.851,0.0508,4.44,259,1},{-0.7592,0.0432,4.42,76,2},{-0.6583,0.0507,5.68,63,2},{-0.5538,0.0433,4.31,93,1},{-0.4561,0.0434,4.56,231,1},{-0.3675,0.0446,3.95,52,1},{-0.2694,0.045,5.67,314,1},{-0.1831,0.0442,4.67,356,2},{-0.0789,0.0499,4.07,39,1},{0.0104,0.0468,5.29,263,1},{0.1029,0.0452,4.1,167,1},{0.1822,0.0439,5.3,17,1},{0.2741,0.0466,5.51,142,1},{0.3906,0.0452,4.8,238,1},{0.4817,0.0464,4.6,212,1},{0.5766,0.0508,4.89,126,2},{0.6606,0.0452,4.22,223,1},{0.7515,0.0464,3.93,333,1},} }
     for _, id in ipairs(V.ped.order) do V.ped.items[id].key = id end
     for _, id in ipairs(V.decOrder) do
         local d = V.dec[id]
@@ -348,21 +372,87 @@ function this.Create(random)
             end
         end
         -- the forest: rows of trees and bushes everywhere outside the camp, but for the road from the hall to the edge
-        local row, gy = 0, .17
-        while wide and gy < 1.75 do
-            local gx = -.9 + (row % 2) * V.forest.dx / 2
+        -- 2026-11-29 (user: "가장자리 쪽에도 나무 채워줘"): the same grid goes one step past the forest on the left, top and bottom,
+        -- so the edge of the land is lined with trees at the forest's spacing: a row along the top edge (above the camp too), a
+        -- column just past the left edge and a row just past the bottom edge. Those are "ring" trees (baked into the ring pieces).
+        local row, gy = -1, .17 - V.forest.dy
+        while wide and gy < 1.83 do
+            -- rows staggered by half a step and every place nudged at random. (2026-11-29: straight rows and columns were
+            -- tried at the user's request and taken back the same day: "정렬은 좀 어색하네. 이전처럼 바꿔줘")
+            local gx = -.9 - V.forest.dx + (row % 2) * V.forest.dx / 2
             while gx < .8 do
-                local x = gx + rr(-.018, .018); local y = gy + rr(-.02, .02)
-                if not ((x > -.04 and y < 1.04) or (math.abs(x - .5) < .085 and y > .95)) then
+                -- the nudge is small (2026-11-29 user: "나무가 너무 겹쳐있진 않고 어느정도 간격은 띄워줘"): it was .018 and .02, which
+                -- let two trees stand 1.5 units apart or less; now no two of the forest are closer than about 2.1
+                local x = gx + rr(-.008, .008); local y = gy + rr(-.009, .009)
+                -- an edge tree keeps off the beach (x .76 and more) and the road; a forest tree off the camp and the road
+                local edge = y < .1 or y >= 1.75 or x < -1
+                local road = math.abs(x - .5) < .085 and y > .95
+                if (edge and x < .76 and not road) or (not edge and not ((x > -.04 and y < 1.04) or road)) then
                     local p = r()
-                    local k = p < .36 and "treeB" or (p < .72 and "treeC" or (p < .87 and "bushD" or "bushL"))
+                    -- trees only (2026-11-29 user: "숲에서 작은 나무는 없애줘"): the bushes that stood at about a quarter of the
+                    -- places are trees now, so the rows stay full; the two kinds of tree keep their even share
+                    -- (later: three trees mixed in equal shares — treeA the heap of leaf lumps, treeB the round cluster, treeC the pine)
+                    -- (2026-11-29, last: the heap of lumps was taken out again — "얘 빼줘" — so two trees are mixed, half and half)
+                    local k = p < .5 and "treeB" or "treeC"
                     local f = r() < .5
                     local tree = k:sub(1, 1) == "t"
-                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = tree and rr(1.25, 1.75) or rr(.9, 1.2), f = f, w = true, g = tree and V.forest.tree or V.forest.bush }
+                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = tree and rr(1.25, 1.75) or rr(.9, 1.2), f = f, w = true, g = tree and V.forest.tree or V.forest.bush, ring = edge or nil }
                 end
                 gx = gx + V.forest.dx
             end
             gy = gy + V.forest.dy; row = row + 1
+        end
+        -- the trees round the land (V.ring): wild trees like the forest's, drawn at their own size (2.5 and 2.7: how big the
+        -- two tree models are drawn, FMClient LANDMODEL). They stand outside V.bounds: nothing is built where they stood.
+        if wide then
+            -- one that would stand within V.forest.gap world units (a land step is 32 across, 23.5 deep) of a tree already
+            -- there, of the forest or of the ring, is left out, so the trees do not grow into each other
+            local gap2 = V.forest.gap * V.forest.gap
+            for _, t in ipairs(V.ring) do
+                local kn = 1 + (#out + t[4]) % 2; local round = kn ~= 2; local clear = true   -- the three trees in turn (the list's own kind is not used any more)
+                for _, o in ipairs(out) do
+                    if o.w then local dx, dy = (o.x - t[1]) * 32, (o.y - t[2]) * 23.5; if dx * dx + dy * dy < gap2 then clear = false; break end end
+                end
+                if clear then
+                    out[#out + 1] = { id = #out + 1, k = kn == 0 and "treeA" or (kn == 1 and "treeB" or "treeC"), x = t[1], y = t[2], s = t[3] / (V.forest.tree * (kn == 0 and 2.6 or (kn == 1 and 2.5 or 2.7))), f = false, w = true, g = V.forest.tree, ring = true }
+                end
+            end
+        end
+        -- The dressed forest (2026-11-29, the user's choice "추천 조합" of the previews in output/art/forest_preview): every wild
+        -- tree of the forest and the ring gets, from draws of its own (so the trees stand where they stood):
+        --   k  the zone's kind: round trees (treeB) and birches (treeD) near the camp, more pines (treeC) toward the edge
+        --   s  a size by the distance from the camp: small next to it, larger out
+        --   c  a shade the game draws as its own model: 1 dark, 2 as made, 3 light; a round tree may be 4 orange or 5 yellow
+        -- and the forest floor gets ground cover (coverBush, coverRock, coverFern; flowers and mushrooms no more): no wild things, they block
+        -- nothing and cannot be cleared; each belongs to its nearest tree (cover = that tree's id) and goes when it is cut.
+        -- (later the same day the user picked the theme preview "참나무 숲과 빈터" — "이런 느낌으로 만들어줘봐" — so the forest is
+        -- the oak forest now (the clearings and trails it had for a while were taken out again: "그냥 이전처럼 덮수룩하게"):
+        -- wide oaks (treeE) with round trees and pines among them, young trees (treeF) at the camp's edge, no birches or
+        -- autumn trees; bushes, rocks and ferns on the floor between the trees (no flowers).
+        -- Cover near a tree belongs to it
+        -- (cover = its id, baked into its piece, gone when it is cut); cover out of reach of any tree belongs to none: it has no g, is
+        -- not baked, and the client stands it by itself (and leaves out what a building or table stands on).)
+        if wide then
+            local rc = lehmer(seed + 3)
+            local function far(x, y)
+                local dx, dy = math.max(-.04 - x, x - 1, 0) * 32, math.max(-y, y - 1.04, 0) * 23.5
+                return math.min(1, math.sqrt(dx * dx + dy * dy) / 13)
+            end
+            local trees = {}
+            for _, o in ipairs(out) do
+                if o.w and o.g then
+                    local d, p, q = far(o.x, o.y), rc(), rc()
+                    if d < .2 and p < .5 and not o.ring then o.k = "treeF"
+                    elseif p < .55 then o.k = "treeE"
+                    elseif p < .85 then o.k = "treeB"
+                    else o.k = "treeC" end
+                    o.s = 1.5 * (.62 + .5 * d) * (.9 + .2 * rc())
+                    o.c = (o.k == "treeB" or o.k == "treeC") and (q < .3 and 1 or (q < .7 and 2 or 3)) or 2
+                    trees[#trees + 1] = o
+                end
+            end
+            -- (no ground cover any more: 2026-11-29 user "바닥의 꽃과 작은 덤불 바위 고사리는 제거해줘": the bushes, rocks and ferns
+            -- that stood between the trees were taken out; FMClient and bake_scene.ps1 still know the kinds)
         end
         return out
     end
@@ -419,7 +509,7 @@ function this.Create(random)
     function api.WhyNot(S, t, x, y, skipId)
         if not v2(S) then return quickWhyNot(S, t, x, y) end
         local B = V.bounds
-        if x < B.x0 or y < B.y0 or y > B.y1 or x > B.x1 then return "땅 밖이에요" end
+        if x < B.x0 or y < B.y0 or y > B.y1 or x > B.x1 or (x > B.campX and y < B.campY0) then return "땅 밖이에요" end
         if V.dec[t] then return nil end
         local tab = t == "table"
         local def = tab and V.tableDef or V.bld[t]
@@ -433,7 +523,8 @@ function this.Create(random)
         if api.Peddler(S) and math.abs(x - K.peddler.x) < K.peddler.w + f[1] and math.abs(y - K.peddler.y) < K.peddler.h + f[2] then return "행상 자리예요" end
         local cut = S.cut or {}
         for _, o in ipairs(api.Land(S)) do
-            local r = (V.landR[o.k] or .03) * o.s * (1 + ((o.g or 1) - 1) * .6)
+            -- ground cover blocks nothing (its tree does, while it stands)
+            local r = o.cover and 0 or (V.landR[o.k] or .03) * o.s * (1 + ((o.g or 1) - 1) * .6)
             local lf = V.landFoot
             if r > 0 and math.abs(o.x - x) < r + f[1] * lf[1] and math.abs(o.y - .02 - y) < f[2] * lf[2] + lf[3] and not cut[key(o.id)] then
                 return o.w and "나무가 있어요 · 도끼로 먼저 치워요" or "다른 물건이 있어요"
@@ -1218,14 +1309,20 @@ function this.Create(random)
     -- Clearing the forest is not gathering: it gives no wood. It needs the clearing saw, one use a tree; a big tree
     -- falls on its second hit, and a tree is hit at most once every saw.gap seconds (the client drags over the trees and
     -- sends one Clear for each one under the finger). c = { id } of api.Land. extra.felled; left: hits still to go.
-    function api.SawMax(S) return has(S, "smithy") and V.saw.up or V.saw.uses end
-    function handlers.BuySaw(S)
+    -- a kind of saw by its id; without one (or with an unknown one) the middle saw, V.saw itself
+    local function sawKind(id) for _, k in ipairs(V.saw.kinds) do if k.id == id then return k end end; return V.saw end
+    function api.SawUses(S, id) local k = sawKind(id); return has(S, "smithy") and k.up or k.uses end
+    function api.SawMax(S) return api.SawUses(S) end
+    -- c.kind: which saw (V.saw.kinds). Its uses are added to what is left of the saw in hand.
+    function handlers.BuySaw(S, c)
         if not v2(S) then return false end
         if locked(S) then return false, "나무 베기는 " .. LOCKSAY end
         if S.open then return false, "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" end
-        if S.coins < V.saw.cost or S.saw >= api.SawMax(S) then return false end
-        S.coins = S.coins - V.saw.cost; S.saw = api.SawMax(S)
-        return true, V.saw.name .. " 준비 · " .. S.saw .. "번 쓸 수 있어요"
+        local kind = type(c) == "table" and c.kind or nil
+        local k = sawKind(kind)
+        if S.coins < k.cost then return false, "돈이 모자라요" end
+        S.coins = S.coins - k.cost; S.saw = (S.saw or 0) + api.SawUses(S, kind)
+        return true, k.name .. " 준비 · " .. S.saw .. "번 쓸 수 있어요"
     end
     function handlers.Clear(S, c)
         if not v2(S) then return false end
@@ -1529,35 +1626,50 @@ function this.Create(random)
     -- seaside buildings down to the lighthouse, paths, lanterns, star lanterns, grass and flowers. S.extra = { props (gate,
     -- stall, blossom tree), wires (string lights) } is dressing the client draws; trees and props in the way are cut.
     local SHOW = {
-        clear = { { -.84, .17, -.02, 1.3 }, { .02, .92, .92, 1.72 }, { -.84, 1.18, .02, 1.72 } },
+        -- the last three: the grass edges the land widened to (2026-11-29): the left strip, the top-left strip and the bottom strip
+        clear = { { -.84, .17, -.02, 1.3 }, { .02, .92, .92, 1.72 }, { -.84, 1.18, .02, 1.72 },
+            { -1.1, -.1, -.84, 1.9 }, { -1.1, -.1, -.02, .17 }, { -1.1, 1.66, .68, 1.9 } },
         build = { { "garden", -.66, .36 }, { "garden", -.44, .36 }, { "herbbed", -.22, .36 }, { "herbbed", -.66, .62 }, { "mushlog", -.44, .62 }, { "mushlog", -.22, .62 },
             { "woodshed", -.66, .9 }, { "well", -.44, .9 }, { "smithy", -.22, .9 }, { "dryrack", -.66, 1.26 }, { "quarry", -.44, 1.26 }, { "garden", -.22, 1.26 },
             { "stage", .15, .66 }, { "bench", .14, .92 }, { "sign", .02, .74 }, { "oven", .63, .94 }, { "bigfire", .25, 1.24 }, { "campfire", .25, 1.6 },
-            { "clambed", .74, .56 }, { "tent", .73, 1.03 }, { "deck", .72, 1.24 }, { "pier", .79, 1.42 }, { "dock", .72, 1.62 }, { "lighthouse", .85, 1.7 } },
+            { "clambed", .74, .56 }, { "tent", .73, 1.03 }, { "deck", .72, 1.24 }, { "pier", .79, 1.42 }, { "dock", .72, 1.62 }, { "lighthouse", .85, 1.7 },
+            { "herbbed", -.66, .04 }, { "woodshed", -.33, .04 }, { "mushlog", -.99, .62 } },
         tables = { { .33, .58 }, { .48, .56 }, { .63, .6 }, { .36, .74 }, { .52, .75 } },
         deco = { { "pot", .22, .8 }, { "pot", .71, .82 }, { "woodpile", .2, .36 }, { "chime", .63, .25 }, { "logbench", .13, 1.24 }, { "logbench", .37, 1.24 }, { "chime", .09, 1.2 },
             { "chime", .41, 1.2 }, { "pot", .04, 1.62 }, { "pot", .46, 1.62 }, { "glowmush", -.33, .62 }, { "glowmush", -.11, .64 }, { "glowmush", -.55, .36 },
-            { "woodpile", -.55, 1.38 }, { "pot", -.11, 1.14 }, { "glowmush", .86, 1.32 } },
+            { "woodpile", -.55, 1.38 }, { "pot", -.11, 1.14 }, { "glowmush", .86, 1.32 },
+            { "woodpile", -.88, .04 }, { "pot", -.5, .05 }, { "pot", -.18, .05 }, { "glowmush", -.1, .02 },
+            { "woodpile", -.99, .3 }, { "glowmush", -.99, .95 }, { "pot", -.99, 1.15 }, { "chime", -.99, 1.4 }, { "logbench", -.99, 1.6 },
+            { "logbench", -.7, 1.79 }, { "logbench", -.3, 1.79 }, { "pot", -.5, 1.78 }, { "pot", -.1, 1.78 }, { "glowmush", .1, 1.8 }, { "woodpile", .52, 1.79 } },
         paths = { { { .22, .98 }, { .04, .99 }, { -.16, 1.06 }, { -.4, 1.07 }, { -.78, 1.08 } }, { { .46, 1.1 }, { .38, 1.14 }, { .25, 1.38 }, { .12, 1.44 } }, { { .25, 1.38 }, { .38, 1.44 }, { .47, 1.46 } },
             { { .54, 1.16 }, { .62, 1.15 }, { .68, 1.13 } }, { { .54, 1.5 }, { .62, 1.52 }, { .66, 1.56 } },
             { { -.78, .49 }, { -.06, .49 } }, { { -.78, .77 }, { -.06, .77 } }, { { -.06, .24 }, { -.06, 1.4 } }, { { -.78, .24 }, { -.78, 1.4 } }, { { -.55, .24 }, { -.55, 1.4 } }, { { -.33, .24 }, { -.33, 1.4 } }, { { -.78, 1.4 }, { -.06, 1.4 } },
             { { .66, .4 }, { .66, 1.12 } }, { { .66, 1.56 }, { .66, 1.68 } }, { { .14, 1.06 }, { .14, .5 }, { .24, .44 } }, { { .04, .99 }, { .04, .4 }, { .14, .36 } },
-            { { .08, 1.24 }, { .25, 1.32 }, { .42, 1.24 } }, { { .08, 1.24 }, { .25, 1.13 }, { .42, 1.24 } } },
-        pathKind = { "stonepath", "stonepath", "stonepath", "stonepath", "stonepath", "path", "path", "path", "path", "path", "path", "path", "sand", "sand", "stonepath", "stonepath", "stonepath", "stonepath" },
+            { { .08, 1.24 }, { .25, 1.32 }, { .42, 1.24 } }, { { .08, 1.24 }, { .25, 1.13 }, { .42, 1.24 } },
+            { { -.06, .24 }, { -.06, .15 }, { -.88, .15 }, { -.88, 1.71 }, { .6, 1.71 } } },
+        pathKind = { "stonepath", "stonepath", "stonepath", "stonepath", "stonepath", "path", "path", "path", "path", "path", "path", "path", "sand", "sand", "stonepath", "stonepath", "stonepath", "stonepath",
+            "stonepath" },
         lamps = { { -.12, 1.0 }, { -.3, 1.03 }, { -.5, 1.03 }, { -.7, 1.04 }, { .12, .98 }, { .18, 1.44 }, { .33, 1.48 }, { .66, 1.4 }, { .66, 1.12 },
             { -.71, .5 }, { -.49, .5 }, { -.27, .5 }, { -.12, .5 }, { -.71, .78 }, { -.49, .78 }, { -.27, .78 }, { -.12, .78 }, { -.71, 1.41 }, { -.49, 1.41 }, { -.27, 1.41 }, { -.12, 1.41 },
-            { .71, .45 }, { .6, .7 }, { .6, .95 }, { .2, .5 }, { .2, .78 }, { .09, .56 }, { .09, .86 }, { .6, 1.62 }, { .22, 1.02 }, { .3, 1.02 } },
-        grass = { { -.84, .3 }, { -.84, .62 }, { -.84, .98 }, { -.84, 1.3 }, { -.62, 1.5 }, { -.3, 1.5 }, { -.02, 1.52 }, { -.12, .3 }, { .06, 1.3 }, { .48, 1.66 }, { .88, 1.0 }, { .6, 1.42 }, { .2, 1.66 }, { .08, .6 }, { .24, .3 } },
-        flowers = { { -.06, .6 }, { -.06, 1.32 }, { .13, 1.64 }, { .38, 1.66 }, { .37, .26 }, { .63, .24 }, { .6, 1.36 }, { -.8, .46 }, { -.8, .98 }, { -.8, 1.46 }, { .22, .86 }, { .72, .84 }, { .25, 1.04 }, { .25, 1.48 }, { -.44, 1.0 }, { -.22, 1.0 }, { -.66, 1.0 } },
+            { .71, .45 }, { .6, .7 }, { .6, .95 }, { .2, .5 }, { .2, .78 }, { .09, .56 }, { .09, .86 }, { .6, 1.62 }, { .22, 1.02 }, { .3, 1.02 },
+            { -.75, .15 }, { -.45, .15 }, { -.15, .15 }, { -.88, .4 }, { -.88, .8 }, { -.88, 1.2 }, { -.88, 1.55 }, { -.7, 1.71 }, { -.4, 1.71 }, { -.1, 1.71 }, { .2, 1.75 } },
+        grass = { { -.84, .3 }, { -.84, .62 }, { -.84, .98 }, { -.84, 1.3 }, { -.62, 1.5 }, { -.3, 1.5 }, { -.02, 1.52 }, { -.12, .3 }, { .06, 1.3 }, { .48, 1.66 }, { .88, 1.0 }, { .6, 1.42 }, { .2, 1.66 }, { .08, .6 }, { .24, .3 },
+            { -1.0, .1 }, { -1.0, 1.0 }, { -1.0, 1.76 }, { -.42, -.04 }, { 0, 1.79 }, { -.6, 1.8 } },
+        flowers = { { -.06, .6 }, { -.06, 1.32 }, { .13, 1.64 }, { .38, 1.66 }, { .37, .26 }, { .63, .24 }, { .6, 1.36 }, { -.8, .46 }, { -.8, .98 }, { -.8, 1.46 }, { .22, .86 }, { .72, .84 }, { .25, 1.04 }, { .25, 1.48 }, { -.44, 1.0 }, { -.22, 1.0 }, { -.66, 1.0 },
+            { -.99, .2 }, { -.99, 1.25 }, { -.22, -.04 }, { -.84, -.05 }, { -.2, 1.8 }, { -.55, 1.81 } },
         stars = { { -.78, .49 }, { -.55, .49 }, { -.33, .49 }, { -.06, .49 }, { -.78, .77 }, { -.55, .77 }, { -.33, .77 }, { -.06, .77 }, { -.78, 1.08 }, { -.55, 1.08 }, { -.33, 1.08 }, { -.06, 1.08 },
             { -.78, 1.4 }, { -.55, 1.4 }, { -.33, 1.4 }, { -.06, 1.4 }, { .04, .4 }, { .14, .5 }, { .04, .99 }, { .25, 1.13 }, { .25, 1.38 }, { .47, 1.46 }, { .68, 1.13 }, { .66, 1.56 },
-            { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .42, .86 }, { .6, .86 }, { .12, 1.62 }, { .38, 1.62 } },
+            { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .42, .86 }, { .6, .86 }, { .12, 1.62 }, { .38, 1.62 },
+            { -.88, .15 }, { -.06, .15 }, { -.88, 1.71 }, { -.06, 1.71 }, { -.5, 1.71 }, { -.88, .95 }, { -.45, .15 } },
         props = { { k = "gate", x = .5, y = 1.2 }, { k = "gate", x = .06, y = 1.0, s = .8 }, { k = "gate", x = .61, y = 1.17, s = .7 },
             { k = "stall", x = .09, y = 1.08 }, { k = "stall", x = .41, y = 1.08, f = true }, { k = "stall", x = .09, y = 1.44 }, { k = "stall", x = .41, y = 1.44, f = true },
             { k = "sakuraC", x = -.06, y = .52, s = 1.5 }, { k = "sakuraB", x = -.06, y = 1.26, s = 1.55, f = true }, { k = "sakuraC", x = .13, y = 1.7, s = 1.4 }, { k = "sakuraB", x = .4, y = 1.72, s = 1.35, f = true },
             { k = "sakuraB", x = .37, y = .2, s = 1.2 }, { k = "sakuraC", x = .63, y = .18, s = 1.15, f = true }, { k = "sakuraC", x = -.8, y = .4, s = 1.5 }, { k = "sakuraB", x = -.8, y = .9, s = 1.6, f = true },
-            { k = "sakuraC", x = -.8, y = 1.4, s = 1.5 }, { k = "sakuraB", x = .6, y = 1.3, s = 1.2, f = true } },
-        wires = { { { .03, 1.02 }, { .47, 1.02 } }, { { .03, 1.5 }, { .47, 1.5 } }, { { .03, 1.02 }, { .03, 1.5 } }, { { .47, 1.02 }, { .47, 1.5 } } } }
+            { k = "sakuraC", x = -.8, y = 1.4, s = 1.5 }, { k = "sakuraB", x = .6, y = 1.3, s = 1.2, f = true },
+            { k = "sakuraC", x = -1.0, y = .06, s = 1.4 }, { k = "sakuraB", x = -.02, y = -.03, s = 1.3, f = true }, { k = "sakuraB", x = -1.0, y = 1.78, s = 1.5, f = true },
+            { k = "sakuraC", x = -.4, y = 1.81, s = 1.3 } },
+        wires = { { { .03, 1.02 }, { .47, 1.02 } }, { { .03, 1.5 }, { .47, 1.5 } }, { { .03, 1.02 }, { .03, 1.5 } }, { { .47, 1.02 }, { .47, 1.5 } },
+            { { -.84, .15 }, { -.1, .15 } }, { { -.84, 1.71 }, { -.1, 1.71 } } } }
     function cheats.pretty(S)
         if not v2(S) then return false end
         -- a camp whose ending has not been seen is unlocked by this, as if it had been (2026-11-29)
