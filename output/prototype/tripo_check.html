@@ -20,7 +20,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px "Malgun Gothic",sa
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-const NAMES = 'smithy,bench,sign,stage,dryrack,woodshed,hammock,mobile,pier,well,cliff_waterfall,oven,dock,post_lantern,chime,herbbed,clambed,quarry,bigfire,lighthouse,tree_round,tree_pine,tree_cherry,bush_round,bush_flower,rock_big,rock_group,stump,cliff_wall,sea_rocks,cliff_block,post_star,post_string,pot,fence,flags,logbench,woodpile,glowmush,swing,fountain,stonelamp,rug,rainbow'.split(',');
+// ?dir=<folder>&names=a,b,c checks another set (default: the 44 models of 2026-11-19)
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir') || 'ai3d_test/tripo';
+const NAMES = Q.get('names') ? Q.get('names').split(',') : 'smithy,bench,sign,stage,dryrack,woodshed,hammock,mobile,pier,well,cliff_waterfall,oven,dock,post_lantern,chime,herbbed,clambed,quarry,bigfire,lighthouse,tree_round,tree_pine,tree_cherry,bush_round,bush_flower,rock_big,rock_group,stump,cliff_wall,sea_rocks,cliff_block,post_star,post_string,pot,fence,flags,logbench,woodpile,glowmush,swing,fountain,stonelamp,rug,rainbow'.split(',');
 // one shared renderer draws each model and copies the picture into that model's cell
 const S = 320, renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(S, S); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-3, 5, 4); scene.add(sun);
@@ -29,7 +31,7 @@ window.modelInfo = info;
 for (const n of NAMES) {
   const cell = document.createElement('div'); cell.className = 'c'; const cv = document.createElement('canvas'); cv.width = cv.height = S; const label = document.createElement('div'); label.textContent = n + ' …';
   cell.append(cv, label); document.getElementById('grid').append(cell);
-  loader.load('ai3d_test/tripo/' + n + '.glb', g => {
+  loader.load(DIR + '/' + n + '.glb', g => {
     const m = g.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()); let tris = 0;
     m.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 });
     m.position.sub(c); scene.add(m); const r = size.length() / 2, d = r / Math.sin(cam.fov * Math.PI / 360);

@@ -463,6 +463,37 @@ if (Want 'flat') {
     Asset 'fx_glow' 'HF3D_fx_glow' '.png' 'alpha' @{ queue = 2470; add = $true; color = 'r: 0, g: 0, b: 0, a: 1'; emit = 'r: 0.9, g: 0.9, b: 0.9, a: 1'; emitMap = $true }
     foreach ($k in 'ok', 'no', 'ring', 'zone', 'grid') { Asset "fx_$k" "HF3D_fx_$k" '.png' 'alpha' @{ queue = 3010 } }
 }
+# a flame (2026-11-29, user: a campfire put down burns): a teardrop of fire on two crossed upright quads (1 wide, 1.4
+# tall, standing on its base), added light like the lamp glow (colour times alpha, black base, emission). The game makes
+# it flicker by scaling it each frame (FMClient A.view3d). AssetBox has no looping fire effect (only one-shot ones).
+if (Want 'flame') {
+    $d = Join-Path $root 'fx_flame'; [void](New-Item -ItemType Directory -Force $d)
+    [void](Meta-Guid $d "folderAsset: yes`nDefaultImporter:`n  externalObjects: {}`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n")
+    $FW = 64; $FH = 128; $im = [Img].GetMethod("New").Invoke($null, @([int]$FW, [int]$FH))   # (::New would be the constructor)
+    function SS([double]$e0, [double]$e1, [double]$x) { $t = [Math]::Max([double]0, [Math]::Min([double]1, [double]($x - $e0) / ($e1 - $e0))); $t * $t * (3 - 2 * $t) }
+    for ($y = 0; $y -lt $FH; $y++) {
+        $t = 1 - ($y + .5) / $FH                                   # 0 at the base, 1 at the tip
+        $hw = .92 * [Math]::Sin([Math]::PI * [Math]::Pow([Math]::Max([double]0, [double]($t - .02) / .98), .62))   # half width of the flame at this height
+        for ($x = 0; $x -lt $FW; $x++) {
+            $u = [Math]::Abs((($x + .5) / $FW) * 2 - 1)
+            $outer = if ($hw -gt .001) { 1 - (SS .7 1 ($u / $hw)) } else { 0 }
+            $core = if ($hw -gt .001) { (1 - (SS .2 .55 ($u / $hw))) * (1 - (SS .45 .8 $t)) } else { 0 }
+            $a = $outer * (.55 + .45 * (1 - $t)) * (SS 0 .08 $t)
+            $r = 255; $g = 110 + 120 * $core + 40 * (1 - $t); $b = 30 + 150 * $core
+            $pa = [Math]::Min([double]1, [double]$a)
+            $im.Set($x, $y, $r * $pa, [Math]::Min([double]255, [double]$g) * $pa, $b * $pa, 255 * $a)
+        }
+    }
+    $im.Save((Join-Path $d 'HF3D_fx_flame.png'), $false)
+    $q = { param($x0, $z0, $x1, $z1) "v $x0 0 $z0`nv $x1 0 $z1`nv $x1 1.4 $z1`nv $x0 1.4 $z0`n" }
+    $obj = "mtllib HF3D_fx_flame.mtl`no HF3D_fx_flame`nusemtl HF3D_fx_flame`n" + (& $q -.5 0 .5 0) + (& $q 0 -.5 0 .5) +
+        "vt 0 0`nvt 1 0`nvt 1 1`nvt 0 1`nvn 0 0 1`n" +
+        "f 1/1/1 2/2/1 3/3/1`nf 1/1/1 3/3/1 4/4/1`nf 3/3/1 2/2/1 1/1/1`nf 4/4/1 3/3/1 1/1/1`n" +
+        "f 5/1/1 6/2/1 7/3/1`nf 5/1/1 7/3/1 8/4/1`nf 7/3/1 6/2/1 5/1/1`nf 8/4/1 7/3/1 5/1/1`n"
+    [IO.File]::WriteAllText((Join-Path $d 'HF3D_fx_flame.obj'), $obj, $utf8)
+    [IO.File]::WriteAllText((Join-Path $d 'HF3D_fx_flame.mtl'), "newmtl HF3D_fx_flame`nKd 1 1 1`nKa 0 0 0`nKs 0 0 0`nmap_Kd HF3D_fx_flame.png`n", $utf8)
+    Asset 'fx_flame' 'HF3D_fx_flame' '.png' 'alpha' @{ queue = 3008; add = $true; color = 'r: 0, g: 0, b: 0, a: 1'; emit = 'r: 1.2, g: 1.1, b: 1, a: 1'; emitMap = $true }
+}
 if (Want 'ruin') {
     $d = Join-Path $root 'workshop_ruin'; [void](New-Item -ItemType Directory -Force $d)
     ((Get-Content (Join-Path $root 'workshop\HF3D_workshop.obj') -Raw) -replace 'HF3D_workshop', 'HF3D_workshop_ruin') | Set-Content (Join-Path $d 'HF3D_workshop_ruin.obj') -Encoding Ascii -NoNewline

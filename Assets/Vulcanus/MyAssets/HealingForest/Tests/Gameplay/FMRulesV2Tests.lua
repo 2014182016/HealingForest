@@ -230,7 +230,7 @@ function this.Create()
             local land = r.Land(S); local tree, props = nil, 0
             for _, o in ipairs(land) do
                 if o.w and not tree and o.x < -.2 and o.y > .3 and o.y < 1.5 then tree = o end
-                if not o.w and o.k ~= "tent" then local why = r.WhyNot(S, r.ZoneAt(o.x, o.y - .02) == "forest" and "herbbed" or (r.ZoneAt(o.x, o.y - .02) == "hall" and "campfire" or "clambed"), o.x, o.y - .02); assert(why); if why == "다른 물건이 있어요" then props = props + 1 end end
+                if not o.w and o.k ~= "tent" and not o.gone then local why = r.WhyNot(S, r.ZoneAt(o.x, o.y - .02) == "forest" and "herbbed" or (r.ZoneAt(o.x, o.y - .02) == "hall" and "campfire" or "clambed"), o.x, o.y - .02); assert(why); if why == "다른 물건이 있어요" then props = props + 1 end end
             end
             eq(r.WhyNot(S, "herbbed", tree.x, tree.y - .02), "나무가 있어요 · 도끼로 먼저 치워요"); assert(props > 0, "no prop blocked a building")
             S.cut = cleared; eq(r.WhyNot(S, "herbbed", tree.x, tree.y - .02), nil); local onSpot = false   -- a gathering spot is taken (which spot is free of the camp's props depends on the land)
@@ -312,9 +312,15 @@ function this.Create()
         end)
         test("6 decorations are bought and put down at once, open by rating, add mood, and mood adds to the tip (three of a kind count)", function()
             local r, S, V = camp(); S.rep = 0; S.repBest = 0
-            eq(#V.decOrder, 22); eq(V.dec.path.cost, 2); eq(V.dec.path.ground, true); eq(V.dec.stonepath.cost, 4); eq(V.dec.grass.ground, true); eq(V.dec.flowers.mood, 1); eq(V.dec.flowers.cost, 3)
+            -- the log bench is gone from the game (2026-11-29 user)
+            eq(#V.decOrder, 22); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
+            eq(r.Command(S, { action = "Place", type = "logbench", x = .5, y = .9 }), false)
+            eq(V.dec.path.cost, 2); eq(V.dec.path.ground, true); eq(V.dec.stonepath.cost, 4); eq(V.dec.grass.ground, nil); eq(V.dec.flowers.mood, 1); eq(V.dec.flowers.cost, 3)
+            -- every decoration has a tab of the decorating window: the ground tiles are the floor, nothing else is (2026-11-29)
+            for _, k in ipairs(V.decOrder) do local d = V.dec[k]; assert(d.kind == "light" or d.kind == "floor" or d.kind == "prop", k); eq(d.kind == "floor", d.ground == true) end
+            eq(V.dec.streetlight.kind, "light"); eq(V.dec.streetlight.name, "둥근 가로등"); eq(V.dec.grass.kind, "prop"); eq(V.dec.grass.name, "낙엽 더미")
             eq(V.dec.sand.ground, true); eq(V.dec.lantern.ground, nil); eq(V.dec.fountain.rep, 120); eq(V.dec.fountain.cost, 60); eq(V.dec.rug.ped, true); eq(V.dec.rainbow.cost, 50); eq(V.dec.chime.name, "풍경")
-            local ok, say, extra = r.Command(S, { action = "Place", type = "pot", x = .5, y = .33 }); assert(ok); eq(say, "화분 놓았어요 · -10 G · 분위기 1"); eq(S.coins, 4990)
+            local ok, say, extra = r.Command(S, { action = "Place", type = "pot", x = .5, y = .33 }); assert(ok); eq(say, "음료 상자 놓았어요 · -10 G · 분위기 1"); eq(S.coins, 4990)
             eq(extra.placed, 1); eq(S.placed[1].type, "pot"); near(S.placed[1].x, .5); near(S.placed[1].y, 7 * 32 / 720); eq(S.placed[1].stock, nil); eq(r.CostOf(S, "pot"), 10)
             ok, say = r.Command(S, { action = "Place", type = "starlamp", x = .4, y = .6 }); eq(ok, false); eq(say, "평점 45에 열려요")
             ok, say = r.Command(S, { action = "Place", type = "pot", x = .9, y = .6 }); eq(ok, false); eq(say, "여기에는 놓을 수 없어요 · 땅 밖이에요")
@@ -327,7 +333,7 @@ function this.Create()
             assert(r.Command(S, { action = "Place", type = "starlamp", x = .6, y = .6 })); eq(r.Mood(S), 10)
             for i = 1, 4 do assert(r.Command(S, { action = "Place", type = "swing", x = .3 + i * .05, y = .7 })) end
             eq(r.Mood(S), 19); near(r.TipBonus(S), .02); assert(r.Command(S, { action = "Place", type = "lantern", x = .3, y = .8 })); eq(r.Mood(S), 20); near(r.TipBonus(S), .04)
-            for _, k in ipairs({ "fountain", "lights", "hammock", "glowmush", "logbench", "flags", "woodpile", "fence" }) do for i = 1, 3 do assert(r.Command(S, { action = "Place", type = k, x = .3 + i * .05, y = .8 })) end end
+            for _, k in ipairs({ "fountain", "lights", "hammock", "glowmush", "flags", "woodpile", "fence" }) do for i = 1, 3 do assert(r.Command(S, { action = "Place", type = k, x = .3 + i * .05, y = .8 })) end end
             assert(r.Mood(S) >= 50); near(r.TipBonus(S), .1)
             -- a 95-mark soup: 28 G and a tip of 25% + 10%p
             local g = seat(r, S); assert(serve(r, S, g, 95)); run(r, S, 4); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 28 + 10)
@@ -338,7 +344,8 @@ function this.Create()
             eq(r.Command(S, { action = "Place", type = "path", x = .3, y = .9 }), false); eq(r.Command(S, { action = "Place", type = "path", x = .31, y = .91 }), false); eq(S.coins, 4998)
             assert(r.Command(S, { action = "Place", type = "path", x = .325, y = .9 })); assert(r.Command(S, { action = "Place", type = "stonepath", x = .3, y = .9 })); eq(S.coins, 4998 - 2 - 4)
             assert(r.Command(S, { action = "Place", type = "flowers", x = .3, y = .9 })); assert(r.Command(S, { action = "Place", type = "sand", x = .3, y = .9 })); assert(r.Command(S, { action = "Place", type = "grass", x = .3, y = .9 }))
-            eq(S.coins, 4998 - 2 - 4 - 3 - 2 - 2); eq(#S.placed, 6); eq(r.Mood(S), 1)
+            -- a pile of leaves (grass) is a prop now (2026-11-29): 8 G, mood 1, it stands on the tiles
+            eq(S.coins, 4998 - 2 - 4 - 3 - 2 - 8); eq(#S.placed, 6); eq(r.Mood(S), 2)
             S.coins = 1; eq(r.Command(S, { action = "Place", type = "path", x = .4, y = .9 }), false); eq(#S.placed, 6)
             eq(r.Command(S, { action = "Place", type = "path", x = .9, y = .9 }), false)
             -- a tile lies under everything: a building may stand on it (2026-11-24 user); a decoration that stands up does not
@@ -371,9 +378,9 @@ function this.Create()
             ok, say = r.Command(S, { action = "Move", id = b.id, x = b.x, y = b.y }); assert(ok); eq(say, "작은 무대 옮겼어요")
             local x, y = spot(r, S, "stage"); assert(r.Command(S, { action = "Move", id = b.id, x = x, y = y })); eq(b.x, x); eq(b.y, y); eq(S.coins, coins)
             ok, say = r.Command(S, { action = "Remove", id = b.id }); assert(ok); eq(say, "작은 무대 해제 · 나무 +2 · 돌 +1"); eq(S.inv.wood, wood + 2); eq(S.inv.stone, stone + 1); eq(S.coins, coins); eq(#S.placed, 0); eq(S.gone.stage, nil)
-            assert(r.Command(S, { action = "Place", type = "logbench", x = .4, y = .9 })); coins = S.coins; local d = S.placed[1]
+            assert(r.Command(S, { action = "Place", type = "flags", x = .4, y = .9 })); coins = S.coins; local d = S.placed[1]
             assert(r.Command(S, { action = "Move", id = d.id, x = -.5, y = 1.2 })); near(d.x, -.5)
-            ok, say = r.Command(S, { action = "Remove", id = d.id }); assert(ok); eq(say, "통나무 벤치 해제 · +12 G"); eq(S.coins, coins + 12)
+            ok, say = r.Command(S, { action = "Remove", id = d.id }); assert(ok); eq(say, "깃발 줄 해제 · +10 G"); eq(S.coins, coins + 10)
             eq(r.Command(S, { action = "Remove", id = d.id }), false); eq(r.Command(S, { action = "Move", id = 77, x = .4, y = .6 }), false)
             -- tables
             ok, say = r.Command(S, { action = "Remove", table = 1 }); eq(ok, false); eq(say, "마지막 테이블은 해제할 수 없어요")
@@ -390,6 +397,31 @@ function this.Create()
             -- at night nothing is moved or taken down
             b = put(r, S, "stage"); S.inv.clam = 9; assert(r.Command(S, { action = "Open" }))
             ok, say = r.Command(S, { action = "Remove", id = b.id }); eq(ok, false); eq(say, "작은 무대 · 서빙할 때마다 평점 +1 · 옮기기와 해제는 낮에 해요")
+        end)
+        test("8 a thing is put down, built or moved at a turn (quarter turns 0..3) that stays in the state; ground tiles do not turn", function()
+            local r, S, V = camp(); S.star = 5
+            -- a decoration: r as sent, anything else made 0..3; a ground tile stays at 0
+            assert(r.Command(S, { action = "Place", type = "flags", x = .4, y = .9, r = 1 })); eq(S.placed[1].r, 1)
+            assert(r.Command(S, { action = "Place", type = "flags", x = .5, y = .9, r = 7 })); eq(S.placed[2].r, 3)
+            assert(r.Command(S, { action = "Place", type = "flags", x = .6, y = .9, r = "x" })); eq(S.placed[3].r, 0)
+            assert(r.Command(S, { action = "Place", type = "flags", x = .2, y = .9 })); eq(S.placed[4].r, 0)
+            assert(r.Command(S, { action = "Place", type = "path", x = -.5, y = 1.0, r = 2 })); eq(S.placed[5].r, 0)
+            -- a building: the turn is kept from ConstructStart to ConstructDone
+            local x, y = spot(r, S, "stage")
+            assert(r.Command(S, { action = "ConstructStart", type = "stage", x = x, y = y, r = 2 })); eq(S.building.r, 2)
+            assert(r.Command(S, { action = "ConstructDone", scores = { 90, 90 } })); local b = S.placed[#S.placed]; eq(b.type, "stage"); eq(b.r, 2)
+            -- moving: a new turn when one is sent, the old one kept when not; in place, only turned
+            assert(r.Command(S, { action = "Move", id = b.id, x = b.x, y = b.y, r = 3 })); eq(b.r, 3)
+            assert(r.Command(S, { action = "Move", id = b.id, x = b.x, y = b.y })); eq(b.r, 3)
+            assert(r.Command(S, { action = "Move", id = S.placed[5].id, x = -.5, y = 1.0, r = 1 })); eq(S.placed[5].r, 0)
+            -- tables
+            x, y = spot(r, S, "table"); assert(r.Command(S, { action = "Place", type = "table", x = x, y = y, r = 1 })); eq(S.tables[2].r, 1)
+            assert(r.Command(S, { action = "Move", table = 2, x = x, y = y, r = 2 })); eq(S.tables[2].r, 2)
+            -- (the turn is part of S.placed / S.tables, which FMServer sends whole to every player of the camp)
+            -- the cookie wagon (dock) stands in the forest now, not on the beach (2026-11-29)
+            eq(V.bld.dock.zone, "forest"); eq(V.bld.dock.name, "쿠키 왜건")
+            eq(r.WhyNot(S, "dock", .78, 1.2), "쿠키 왜건은(는) 숲에만 지을 수 있어요")
+            build(r, S, "dock"); eq(r.ZoneAt(S.placed[#S.placed].x, S.placed[#S.placed].y), "forest")
         end)
         test("9 clearing: the saw costs 30 G for 12 uses (20 with the smithy); a tree is one use, a big one two hits .35 s apart; no wood comes of it", function()
             local r, S, V = camp(); S.cut = {}
@@ -562,6 +594,27 @@ function this.Create()
             eq(#r.Props(S1), #L1); local Q = r.Props(r.New("quick")); eq(Q[1].k, "tent"); eq(#Q > 8 and #Q <= 17, true); eq(#r.Props(r.New("multi")), #L1)
             for _, o in ipairs(Q) do eq(o.x > -.04 and o.y < 1.04, true) end
             S1.cut[tostring(L1[30].id)] = true; eq(#r.Land(S1), #L1)
+        end)
+        test("land: the campfire ring, the lying logs and the woodpile of the start are gone, but every id stays (2026-11-29)", function()
+            local r, S, V = camp()
+            local land = r.Land(S); local gone, forest = 0, 0
+            for i, o in ipairs(land) do
+                eq(o.id, i); if o.g then forest = forest + 1 end
+                eq(o.gone == true, V.landGone[o.k] == true)
+                if o.gone then
+                    gone = gone + 1; eq(o.w, false)
+                    -- it cannot be cleared and is in nobody's way: a building may stand right on it when nothing else is near
+                    eq(r.Command(S, { action = "Clear", id = o.id }), false)
+                    local alone = true
+                    for _, q in ipairs(land) do if q ~= o and not q.w and not q.gone and math.abs(q.x - o.x) < .2 and math.abs(q.y - o.y) < .2 then alone = false end end
+                    local zone = r.ZoneAt(o.x, o.y - .02); local ty = zone == "forest" and "herbbed" or (zone == "hall" and "campfire" or "clambed")
+                    local why = r.WhyNot(S, ty, o.x, o.y - .02)
+                    if alone then assert(why ~= "다른 물건이 있어요", o.k .. " still blocks") end
+                end
+            end
+            eq(gone, 4); eq(forest, 211); eq(land[1].k, "tent"); eq(land[1].gone, nil)
+            -- the one-screen camp leaves them out of its own props the same way
+            for _, o in ipairs(r.Props(r.New("quick"))) do eq(o.gone == true, V.landGone[o.k] == true) end
         end)
         return report
     end

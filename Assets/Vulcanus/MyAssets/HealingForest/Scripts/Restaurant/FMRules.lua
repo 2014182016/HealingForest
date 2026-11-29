@@ -10,7 +10,8 @@
 -- (S.ext, set by handlers.Expand) nothing is built, cleared or decorated, except tables and the gathering buildings the
 -- ending needs (see locked below). The fixed-map rules (mode "quick") stay only for their tests: no mode makes such a camp.
 -- Tests: Tests/Gameplay/FMRulesV2Tests.lua. Static V2 data is C.v2. State fields only a V2 camp has:
---   placed   { { id, type, x, y, stock?, regen? } }  buildings and decorations (stock, regen: a gathering building's spot)
+--   placed   { { id, type, x, y, r?, stock?, regen? } }  buildings and decorations (stock, regen: a gathering building's spot;
+--            r: quarter turns 0..3 the model stands at, 2026-11-29; tables carry it too: tables[i].r)
 --   seq      the last id given in placed
 --   repBest  the best rating ever reached (what is unlocked)
 --   seed     what api.Land(S) draws the forest and the camp's props from (they are not kept in the state)
@@ -128,35 +129,40 @@ function this.Create(random)
             woodshed = { name = "장작 헛간", zone = "forest", node = "wood", game = "chop", rep = 45, wood = 3, stone = 2, cost = 45, max = 2 },
             quarry = { name = "돌무더기 터", zone = "beach", node = "stone", game = "pry", rep = 50, wood = 2, stone = 3, cost = 45, max = 2 },
             campfire = { name = "모닥불 광장", zone = "hall", rep = 0, wood = 2, stone = 2, cost = 20, max = 1, effect = "팁 +10%p" },
-            bench = { name = "대기 벤치", zone = "hall", rep = 20, wood = 3, stone = 0, cost = 30, max = 2, effect = "손님 대기 시간 +8초" },
+            bench = { name = "대기 의자", zone = "hall", rep = 20, wood = 3, stone = 0, cost = 30, max = 2, effect = "손님 대기 시간 +8초" },
             sign = { name = "메뉴 간판", zone = "hall", rep = 30, wood = 2, stone = 1, cost = 35, max = 1, effect = "가장 높은 등급 요리 주문이 늘어요" },
             oven = { name = "야외 화덕", zone = "hall", rep = 55, wood = 2, stone = 4, cost = 90, max = 1, effect = "한 번 조리에 2접시 (재료도 2인분)" },
             stage = { name = "작은 무대", zone = "hall", rep = 75, wood = 5, stone = 2, cost = 120, max = 1, effect = "서빙할 때마다 평점 +1" },
             bigfire = { name = "캠프파이어 큰 광장", zone = "hall", rep = 100, wood = 6, stone = 6, cost = 200, max = 1, effect = "영업 시간 +15초 · 엔딩 장소" },
-            tent = { name = "해변 텐트", zone = "beach", rep = 20, wood = 2, stone = 2, cost = 50, max = 2, effect = "손님이 더 자주 와요" },
+            tent = { name = "해변 요트", zone = "beach", rep = 20, wood = 2, stone = 2, cost = 50, max = 2, effect = "손님이 더 자주 와요" },
             deck = { name = "전망 데크", zone = "beach", rep = 60, wood = 5, stone = 1, cost = 80, max = 1, effect = "테이블 한도 +1" },
-            dock = { name = "선착장", zone = "beach", rep = 70, wood = 4, stone = 3, cost = 100, max = 1, effect = "행상이 매일 와요" },
+            dock = { name = "쿠키 왜건", zone = "forest", rep = 70, wood = 4, stone = 3, cost = 100, max = 1, effect = "행상이 매일 와요" },
             lighthouse = { name = "등대", zone = "beach", rep = 110, wood = 3, stone = 6, cost = 150, max = 1, effect = "늦은 서빙의 평점 감점이 없어요" },
             smithy = { name = "대장간", zone = "forest", rep = 25, wood = 2, stone = 4, cost = 60, max = 1, effect = "새로 사는 도구 내구도 3 → 5회" },
             well = { name = "우물", zone = "forest", rep = 35, wood = 1, stone = 4, cost = 40, max = 1, effect = "허브·당근·버섯 지점마다 하루 채집 +1번" },
             dryrack = { name = "건조대", zone = "forest", rep = 50, wood = 3, stone = 1, cost = 50, max = 1, effect = "마감 때 남은 접시를 하나당 5 G에 넘겨요" } },
         -- decorations: bought and put down at once (no building game). mood counts toward the tip (three of a kind at
-        -- most); ground = a tile painted by dragging; ped = sold by the peddler only
-        decOrder = { "path", "stonepath", "grass", "flowers", "sand", "lantern", "pot", "fence", "flags", "logbench", "woodpile", "glowmush", "hammock", "starlamp",
+        -- most); ground = a tile painted by dragging; ped = sold by the peddler only. kind: the tab of the decorating window
+        -- (light, floor, prop; 2026-11-29). 2026-11-29 models_v4: 풀숲 (grass) is a prop now (a pile of green leaves, no longer a
+        -- ground tile); 빛나는 버섯 -> 석유난로, 별 등 -> 황동 랜턴, 화분 -> 음료 상자 (ids kept, so the rest of the game is unchanged);
+        -- the round street light is new. Costs of grass and the street light: [제안]
+        -- 2026-11-29 (user): 통나무 벤치 (logbench) is gone from the game.
+        decOrder = { "path", "stonepath", "grass", "flowers", "sand", "lantern", "pot", "fence", "flags", "woodpile", "glowmush", "hammock", "starlamp", "streetlight",
             "swing", "lights", "fountain", "chime", "stonelamp", "mobile", "rug", "rainbow" },
         dec = {
-            path = { name = "흙길", cost = 2, rep = 0, mood = 0, ground = true }, stonepath = { name = "돌길", cost = 4, rep = 0, mood = 0, ground = true },
-            grass = { name = "풀숲", cost = 2, rep = 0, mood = 0, ground = true }, flowers = { name = "꽃밭", cost = 3, rep = 0, mood = 1, ground = true },
-            sand = { name = "모래길", cost = 2, rep = 0, mood = 0, ground = true }, lantern = { name = "등불", cost = 15, rep = 0, mood = 1 },
-            pot = { name = "화분", cost = 10, rep = 0, mood = 1 }, fence = { name = "울타리", cost = 10, rep = 0, mood = 1 },
-            flags = { name = "깃발 줄", cost = 20, rep = 5, mood = 2 }, logbench = { name = "통나무 벤치", cost = 25, rep = 10, mood = 2 },
-            woodpile = { name = "장작더미", cost = 15, rep = 10, mood = 1 }, glowmush = { name = "빛나는 버섯", cost = 20, rep = 15, mood = 2 },
-            hammock = { name = "해먹", cost = 30, rep = 30, mood = 2 }, starlamp = { name = "별 등", cost = 30, rep = 45, mood = 3 },
-            swing = { name = "나무 그네", cost = 35, rep = 60, mood = 3 }, lights = { name = "줄전구", cost = 40, rep = 80, mood = 3 },
-            fountain = { name = "작은 분수", cost = 60, rep = 120, mood = 3 },
-            chime = { name = "풍경", cost = 30, rep = 10, mood = 2, ped = true }, stonelamp = { name = "석등", cost = 40, rep = 30, mood = 3, ped = true },
-            mobile = { name = "조개 모빌", cost = 35, rep = 40, mood = 2, ped = true }, rug = { name = "이국 양탄자", cost = 45, rep = 50, mood = 3, ped = true },
-            rainbow = { name = "무지개 깃발", cost = 50, rep = 80, mood = 3, ped = true } },
+            path = { name = "흙길", cost = 2, rep = 0, mood = 0, ground = true, kind = "floor" }, stonepath = { name = "돌길", cost = 4, rep = 0, mood = 0, ground = true, kind = "floor" },
+            grass = { name = "낙엽 더미", cost = 8, rep = 0, mood = 1, kind = "prop" }, flowers = { name = "꽃밭", cost = 3, rep = 0, mood = 1, ground = true, kind = "floor" },
+            sand = { name = "모래길", cost = 2, rep = 0, mood = 0, ground = true, kind = "floor" }, lantern = { name = "등불", cost = 15, rep = 0, mood = 1, kind = "light" },
+            pot = { name = "음료 상자", cost = 10, rep = 0, mood = 1, kind = "prop" }, fence = { name = "울타리", cost = 10, rep = 0, mood = 1, kind = "prop" },
+            flags = { name = "깃발 줄", cost = 20, rep = 5, mood = 2, kind = "prop" },
+            woodpile = { name = "장작더미", cost = 15, rep = 10, mood = 1, kind = "prop" }, glowmush = { name = "석유난로", cost = 20, rep = 15, mood = 2, kind = "prop" },
+            hammock = { name = "해먹", cost = 30, rep = 30, mood = 2, kind = "prop" }, starlamp = { name = "황동 랜턴", cost = 30, rep = 45, mood = 3, kind = "light" },
+            streetlight = { name = "둥근 가로등", cost = 35, rep = 50, mood = 3, kind = "light" },
+            swing = { name = "나무 그네", cost = 35, rep = 60, mood = 3, kind = "prop" }, lights = { name = "줄전구", cost = 40, rep = 80, mood = 3, kind = "light" },
+            fountain = { name = "작은 분수", cost = 60, rep = 120, mood = 3, kind = "prop" },
+            chime = { name = "풍경", cost = 30, rep = 10, mood = 2, ped = true, kind = "prop" }, stonelamp = { name = "석등", cost = 40, rep = 30, mood = 3, ped = true, kind = "light" },
+            mobile = { name = "조개 모빌", cost = 35, rep = 40, mood = 2, ped = true, kind = "prop" }, rug = { name = "이국 양탄자", cost = 45, rep = 50, mood = 3, ped = true, kind = "prop" },
+            rainbow = { name = "무지개 깃발", cost = 50, rep = 80, mood = 3, ped = true, kind = "prop" } },
         -- mood: moodSame of one kind count; every moodStep of mood adds moodTip to the tip, up to moodMax. paintGap: a
         -- ground tile is not put down within this many pixels (of 1280 x 720) of another tile of its kind
         moodSame = 3, moodStep = 10, moodTip = .02, moodMax = .1, paintGap = 28,
@@ -234,6 +240,11 @@ function this.Create(random)
         -- half width of the room a thing of the land takes (times its scale); 0 = in nobody's way
         landR = { tent = .075, supplies = .05, pot = .055, logA = .05, logB = .05, rock1 = .025, rock2 = .025, rock3 = .035, sign = 0,
             treeB = .03, treeC = .03, sakuraB = .03, sakuraC = .03, bush = .03, bushL = .045, bushD = .04 },
+        -- the camp's own things that no longer stand (2026-11-29 user: the campfire ring, the lying logs and the woodpile
+        -- that were there from the start are gone). They are still drawn from the seed in their old order, so every other
+        -- thing of the land keeps its id (S.cut, the forest pieces FOREST.of); such a thing comes with gone = true and
+        -- is in nobody's way, cannot be cleared and is not drawn.
+        landGone = { supplies = true, pot = true, logA = true, logB = true },
         landSeed = 20261121,
         -- the forest is thinner than the prototype's and its trees bigger (2026-11-23: hundreds of trees were too heavy):
         -- dx, dy = the grid's steps (the prototype: .06, .068), tree / bush = how much bigger a forest thing is drawn
@@ -264,6 +275,8 @@ function this.Create(random)
     local function bo(S, k) return S.boost ~= nil and S.boost[k] == S.day end
     local function key(id) return string.format("%d", math.floor(tonumber(id) or 0)) end
     local function num(v) return tonumber(v) or 0 end
+    -- a turn sent by a client: quarter turns 0..3 (anything else counts as its remainder; not a number: 0). 2026-11-29
+    local function turnOf(v) return math.floor(num(v)) % 4 end
     function api.IsV2(S) return v2(S) end
     function api.Has(S, t) return has(S, t) end
     function api.Count(S, t) return count(S, t) end
@@ -342,7 +355,7 @@ function this.Create(random)
                 local x = rr(.03, .86); local y = rr(.17, 1)
                 if free(x, y, k) then
                     local c = k:sub(1, 1)
-                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = 1, f = r() < .5, w = c == "t" or c == "b" }
+                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = 1, f = r() < .5, w = c == "t" or c == "b", gone = V.landGone[k] or nil }
                     break
                 end
             end
@@ -408,7 +421,7 @@ function this.Create(random)
             if not s.need and math.abs(s.x - x) < .07 and math.abs(s.y - y) < .1 then return "채집 지점 자리예요" end
         end
         for _, o in ipairs(api.Props(S)) do
-            if o.k ~= "tent" and math.abs(o.x - x) < .06 and math.abs(o.y - y) < .065 then return "바위나 나무가 있어요" end
+            if o.k ~= "tent" and not o.gone and math.abs(o.x - x) < .06 and math.abs(o.y - y) < .065 then return "바위나 나무가 있어요" end
         end
         for id in pairs(C.blueprints) do
             if id ~= t and S.builds[id] then local p = api.PlotOf(S, id); if math.abs(p.x - x) < .12 and math.abs(p.y - y) < .13 then return "다른 시설과 너무 가까워요" end end
@@ -435,7 +448,7 @@ function this.Create(random)
         for _, o in ipairs(api.Land(S)) do
             local r = (V.landR[o.k] or .03) * o.s * (1 + ((o.g or 1) - 1) * .6)
             local lf = V.landFoot
-            if r > 0 and math.abs(o.x - x) < r + f[1] * lf[1] and math.abs(o.y - .02 - y) < f[2] * lf[2] + lf[3] and not cut[key(o.id)] then
+            if r > 0 and not o.gone and math.abs(o.x - x) < r + f[1] * lf[1] and math.abs(o.y - .02 - y) < f[2] * lf[2] + lf[3] and not cut[key(o.id)] then
                 return o.w and "나무가 있어요 · 도끼로 먼저 치워요" or "다른 물건이 있어요"
             end
         end
@@ -1046,7 +1059,7 @@ function this.Create(random)
 
     -- ---- V2 commands: free building, decorations, tables, moving and taking down, clearing, the peddler ----
     local NIGHT = "밤에는 지을 수 없어요 · 건설은 낮에 해요"
-    -- Place: a table or a decoration is paid and put down at once (no building game). c = { type, x, y }; the place
+    -- Place: a table or a decoration is paid and put down at once (no building game). c = { type, x, y, r }; the place
     -- snaps to the grid. A ground tile (painted by dragging: one Place a tile) is refused without a line where a tile
     -- of its kind already lies. A peddler-only decoration needs the peddler here with it among today's goods.
     function handlers.Place(S, c)
@@ -1071,7 +1084,7 @@ function this.Create(random)
             if why then return false, "여기에는 놓을 수 없어요 · " .. why end
             local cost = api.Free(S) and 0 or api.CostOf(S, "table")
             if S.coins < cost then return false, "돈이 모자라요" end
-            S.coins = S.coins - cost; S.tables[n + 1] = { x = x, y = y }
+            S.coins = S.coins - cost; S.tables[n + 1] = { x = x, y = y, r = turnOf(c.r) }
             return true, "테이블을 놓았어요 · -" .. cost .. " G", { table = n + 1 }
         end
         local why = api.WhyNot(S, t, x, y)
@@ -1085,7 +1098,7 @@ function this.Create(random)
         local cost = api.Free(S) and 0 or d.cost
         if S.coins < cost then return false, "돈이 모자라요" end
         S.coins = S.coins - cost; S.seq = S.seq + 1
-        S.placed[#S.placed + 1] = { id = S.seq, type = t, x = x, y = y }
+        S.placed[#S.placed + 1] = { id = S.seq, type = t, x = x, y = y, r = d.ground and 0 or turnOf(c.r) }
         return true, d.name .. " 놓았어요 · -" .. cost .. " G · 분위기 " .. api.Mood(S), { placed = S.seq }
     end
     -- The building game: the steps a builder plays (with a partner: the two co-op steps) and how long the solo ones are.
@@ -1111,15 +1124,15 @@ function this.Create(random)
         if why then return "여기에는 놓을 수 없어요 · " .. why end
         return nil
     end
-    -- ConstructStart opens the building game of a building at a place: nothing is paid yet. c = { type, x, y, duo }.
-    -- The open try is S.building = { type, x, y, n (steps to pass) }. extra: steps and over (the length of each solo step).
+    -- ConstructStart opens the building game of a building at a place: nothing is paid yet. c = { type, x, y, r, duo }.
+    -- The open try is S.building = { type, x, y, r, n (steps to pass) }. extra: steps and over (the length of each solo step).
     function handlers.ConstructStart(S, c)
         if not v2(S) or not V.bld[c.type] then return false end
         local x, y = api.SnapLand(num(c.x), num(c.y))
         local why = cannotBuild(S, c.type, x, y)
         if why then return false, why end
         local steps, over = stepsOf(V.bld[c.type], false, c.duo == true)
-        S.building = { type = c.type, x = x, y = y, n = #steps }
+        S.building = { type = c.type, x = x, y = y, r = turnOf(c.r), n = #steps }
         return true, nil, { steps = steps, over = over }
     end
     -- FixStart opens the same game for the ruined workshop: S.building = { fix = true, n }.
@@ -1157,7 +1170,7 @@ function this.Create(random)
         if why then S.rev = S.rev + 1; return false, why end
         if not api.Free(S) then S.inv.wood = S.inv.wood - b.wood; S.inv.stone = S.inv.stone - b.stone; S.coins = S.coins - api.CostOf(S, o.type) end
         S.seq = S.seq + 1
-        local p = { id = S.seq, type = o.type, x = o.x, y = o.y }
+        local p = { id = S.seq, type = o.type, x = o.x, y = o.y, r = turnOf(o.r) }
         -- a gathering building put up again on the day one of its kind was taken down starts empty
         if b.node then p.stock = S.gone[o.type] == S.day and 0 or api.SpotMax(S, b.node, true); p.regen = 0 end
         S.placed[#S.placed + 1] = p
@@ -1180,7 +1193,8 @@ function this.Create(random)
         local b = V.bld[t]
         if S.open then return nameOf(t) .. ((b and b.effect) and (" · " .. b.effect) or "") .. " · 옮기기와 해제는 낮에 해요" end
     end
-    -- Move: by day, to any place the thing could be put (itself not counted). Costs nothing.
+    -- Move: by day, to any place the thing could be put (itself not counted). Costs nothing. c.r, when sent: its new turn
+    -- (a ground tile keeps its own; 2026-11-29)
     function handlers.Move(S, c)
         if not v2(S) then return false end
         local it, t, i = itemOf(S, c); if not it then return false end
@@ -1189,6 +1203,7 @@ function this.Create(random)
         local why = api.WhyNot(S, t, x, y, t == "table" and i or it.id)
         if why then return false, "여기에는 놓을 수 없어요 · " .. why end
         it.x = x; it.y = y
+        if c.r ~= nil and not (V.dec[t] and V.dec[t].ground) then it.r = turnOf(c.r) end
         return true, nameOf(t) .. " 옮겼어요"
     end
     -- Remove: by day. A building gives half its wood and stone back and no money, a decoration half its price, a table
@@ -1533,9 +1548,9 @@ function this.Create(random)
         build = { { "garden", -.66, .36 }, { "garden", -.44, .36 }, { "herbbed", -.22, .36 }, { "herbbed", -.66, .62 }, { "mushlog", -.44, .62 }, { "mushlog", -.22, .62 },
             { "woodshed", -.66, .9 }, { "well", -.44, .9 }, { "smithy", -.22, .9 }, { "dryrack", -.66, 1.26 }, { "quarry", -.44, 1.26 }, { "garden", -.22, 1.26 },
             { "stage", .15, .66 }, { "bench", .14, .92 }, { "sign", .02, .74 }, { "oven", .63, .94 }, { "bigfire", .25, 1.24 }, { "campfire", .25, 1.6 },
-            { "clambed", .74, .56 }, { "tent", .73, 1.03 }, { "deck", .72, 1.24 }, { "pier", .79, 1.42 }, { "dock", .72, 1.62 }, { "lighthouse", .85, 1.7 } },
+            { "clambed", .74, .56 }, { "tent", .73, 1.03 }, { "deck", .72, 1.24 }, { "pier", .79, 1.42 }, { "dock", -.5, 1.6 }, { "lighthouse", .85, 1.7 } },
         tables = { { .33, .58 }, { .48, .56 }, { .63, .6 }, { .36, .74 }, { .52, .75 } },
-        deco = { { "pot", .22, .8 }, { "pot", .71, .82 }, { "woodpile", .2, .36 }, { "chime", .63, .25 }, { "logbench", .13, 1.24 }, { "logbench", .37, 1.24 }, { "chime", .09, 1.2 },
+        deco = { { "pot", .22, .8 }, { "pot", .71, .82 }, { "woodpile", .2, .36 }, { "chime", .63, .25 }, { "woodpile", .13, 1.24 }, { "woodpile", .37, 1.24 }, { "chime", .09, 1.2 },
             { "chime", .41, 1.2 }, { "pot", .04, 1.62 }, { "pot", .46, 1.62 }, { "glowmush", -.33, .62 }, { "glowmush", -.11, .64 }, { "glowmush", -.55, .36 },
             { "woodpile", -.55, 1.38 }, { "pot", -.11, 1.14 }, { "glowmush", .86, 1.32 } },
         paths = { { { .22, .98 }, { .04, .99 }, { -.16, 1.06 }, { -.4, 1.07 }, { -.78, 1.08 } }, { { .46, 1.1 }, { .38, 1.14 }, { .25, 1.38 }, { .12, 1.44 } }, { { .25, 1.38 }, { .38, 1.44 }, { .47, 1.46 } },
@@ -1587,7 +1602,7 @@ function this.Create(random)
         local s = 7 * 9301 + 49297
         local function rr() s = s * 16807 % 2147483647; return s / 2147483647 end
         local function patch(k, c, n, sp) for _ = 1, n do local a, d = rr() * 6.28, math.sqrt(rr()) * sp; put(k, c[1] + math.cos(a) * d, c[2] + math.sin(a) * d * 1.3) end end
-        for _, c in ipairs(SHOW.grass) do patch("grass", c, 6, .045) end
+        for _, c in ipairs(SHOW.grass) do patch("grass", c, 1, .02) end   -- a pile of leaves is a prop now (2026-11-29): one a spot
         for _, c in ipairs(SHOW.flowers) do patch("flowers", c, 5, .035) end
         for _, p in ipairs(SHOW.lamps) do put("lantern", p[1] + .012, p[2] + .035) end
         for _, p in ipairs(SHOW.stars) do put("starlamp", p[1] + .028, p[2] + .03) end
@@ -1600,7 +1615,7 @@ function this.Create(random)
         local n = 0
         for _, o in ipairs(api.Land(S)) do
             local gone = false
-            if o.k ~= "tent" then
+            if o.k ~= "tent" and not o.gone then
                 if o.w then for _, r in ipairs(SHOW.clear) do if o.x > r[1] and o.x < r[3] and o.y > r[2] and o.y < r[4] then gone = true end end end
                 if not gone then for _, p in ipairs(S.placed) do
                     local f = V.dec[p.type] and V.foot.dec or V.foot.bld
