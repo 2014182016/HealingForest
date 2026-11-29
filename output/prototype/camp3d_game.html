@@ -1463,21 +1463,27 @@ function useSpot(s){if(panel||!sheet.hidden)return;
 // bought at the workshop with CLR uses. In clearing mode the player drags over the trees: every tree or bush that touches
 // open ground and is under the finger falls, one use each (a big tree takes two passes). The screen scrolls when the
 // finger is held near an edge. Only a tree that touches open ground falls, so the camp grows outward into the forest.
-const CLR={name:'개간 톱',cost:30,uses:12,up:20};
+const CLR={name:'개간 톱',cost:120,uses:65,up:100,kinds:[{id:'small',name:'작은 톱',cost:30,uses:15,up:24},{id:'mid',name:'개간 톱',cost:120,uses:65,up:100},{id:'big',name:'큰 벌목 톱',cost:300,uses:190,up:280}]}; // 2026-11-29: a big purchase that clears a wide stretch (was 30 G for 12, 20 with the smithy)
 const clrMax=()=>has('smithy')?CLR.up:CLR.uses,sawLeft=()=>CH.saw||place&&place.cheat?99:(S.saw||0);
 function startClear(){if(panel||!sheet.hidden&&!sheet.querySelector('[data-clr]')||place)return;if(S.open)return say('밤에는 나무를 치울 수 없어요 · 낮에 해요');if(locked())return say('나무 베기는 '+LOCKSAY);if(!guideOk('clear'))return;
-  if(sawLeft()<=0)return sawSheet();closeSheet();place={mode:'clear',n:0,fx:[]};btnOpen.hidden=true;say("치울 나무 위를 끌어요 · 큰 나무(2)는 두 번 지나가야 넘어가요")}
+  if(sawLeft()<=0)return sawSheet();closeSheet();place={mode:'clear',n:0,fx:[]};btnOpen.hidden=true;say("치울 나무 위를 끌어요 · 지나간 나무는 바로 넘어가요")}
 function sawSheet(){reopen=sawSheet;const n=S.saw||0;
-  openSheet(`<h2>${CLR.name}</h2><p>숲의 나무와 덤불을 끌어서 치우는 도구예요. 한 그루에 한 번씩 닳고(큰 나무는 두 번), 다 닳으면 다시 사야 해요. 치운 나무는 자재가 되지 않아요. 대장간이 있으면 ${CLR.up}번까지 버텨요. 가진 돈 ${S.coins} G</p>`+
-    rowH(CLR.name,n>0?'남은 횟수 '+n+' / '+Math.max(n,clrMax()):'없어요 · 사면 '+clrMax()+'번 쓸 수 있어요',n>=clrMax()?'':`<button data-saw="1" ${S.coins>=CLR.cost?'':'disabled'}>${n>0?'충전':'사기'} ${CLR.cost} G</button>`)+
+  openSheet(`<h2>${CLR.name}</h2><p>숲의 나무와 덤불을 끌어서 치우는 도구예요. 한 그루에 한 번씩 닳고, 다 닳으면 다시 사야 해요. 치운 나무는 자재가 되지 않아요. 톱마다 값과 벨 수 있는 횟수가 다르고, 대장간이 있으면 더 오래 버텨요. 가진 돈 ${S.coins} G</p>`+
+    sawRows()+
     (sawLeft()>0?'<button data-clr="1">나무 치우러 가기</button>':'')+'<button class="ghost" data-x="1">닫기</button>')}
-function buySaw(){if(locked()||S.open||S.coins<CLR.cost||(S.saw||0)>=clrMax())return;S.coins-=CLR.cost;S.saw=clrMax();tone(880,.1,'triangle');say(CLR.name+' 준비 · '+S.saw+'번 쓸 수 있어요')}
+// Three kinds of saw (2026-11-29 user: "톱의 종류에 따라 가격과 벨 수 있는 횟수를 나눠줘"): the dearer the more trees for the money
+// (CLR.kinds; up = the uses with the smithy). Buying one adds its uses to what is left of the saw in hand.
+const sawUses=k=>has('smithy')?k.up:k.uses;
+function sawRows(){const n=S.saw||0;let h=`<p>톱 · ${n>0?'남은 횟수 '+n+'번':'지금은 없어요'} · 사면 횟수가 더해져요</p>`;
+  for(const k of CLR.kinds)h+=rowH(k.name+' · '+k.cost+' G','나무 '+sawUses(k)+'그루를 벨 수 있어요',`<button data-saw="${k.id}" ${S.coins>=k.cost?'':'disabled'}>사기</button>`);return h}
+function buySaw(id){const k=CLR.kinds.find(o=>o.id===id)||CLR.kinds[1];if(locked()||S.open||S.coins<k.cost)return;S.coins-=k.cost;S.saw=(S.saw||0)+sawUses(k);tone(880,.1,'triangle');say(k.name+' 준비 · '+S.saw+'번 쓸 수 있어요')}
 // one point of the drag: the tree under it falls if it can (a tree is hit at most once every 0.35 s, so a big one needs two passes)
 function clearAt(wx,wy){const o=pickWild(wx,wy),p=place;if(!o||now-(o.hit||-9)<.35)return;
   const warn=t=>{if(now-(p.warn||-9)>1.4){p.warn=now;say(t)}};
   if(!p.cheat&&!clearable(o))return warn('열린 땅과 맞닿은 나무부터 치울 수 있어요');
   if(sawLeft()<=0)return warn(CLR.name+'이(가) 다 닳았어요 · 목공소에서 다시 사요');
-  if(!CH.saw&&!p.cheat)S.saw--;o.hit=now;o.hp=p.cheat?0:(o.hp||(o.s>1.55?2:1))-1;
+  if(!CH.saw&&!p.cheat)S.saw--;o.hit=now;o.hp=0; // every tree, big or small, falls in one pass (2026-11-29 user: "큰 나무 작은 나무 상관없이 무조건 한번에")
+ 
   if(o.hp>0){tone(300,.07,'triangle',.05);p.fx.push({x:o.x,y:o.y-.04,t:now,c:'#e0c08a'});return}
   OBJS().splice(OBJS().indexOf(o),1);WILD=null;S.did.clear=1;p.n++;p.fx.push({x:o.x,y:o.y-.04,t:now,c:'#6fbf4a'});tone(520+Math.min(p.n,8)*30,.07,'triangle',.06);
   if(sawLeft()<=0)warn(CLR.name+'이(가) 다 닳았어요 · 목공소에서 다시 사요')}
@@ -1505,7 +1511,7 @@ function shopSheetV2(){let h;
   if(!S.builds.workshop){const ok=S.inv.wood>=3&&S.inv.stone>=2;
     h=`<h2>무너진 목공소</h2><p>나무 3개와 돌 2개로 고치면 캠핑장에 건물을 지을 수 있어요. 고치기 게임을 통과해야 고쳐져요. (가진 나무 ${S.inv.wood} · 돌 ${S.inv.stone})</p><button data-fix="1" ${ok?'':'disabled'}>고치기</button>`}
   else h=`<h2>목공소</h2><p>건물은 화면의 건설 버튼으로 지어요. 여기서는 도구를 사요. 지은 것을 옮기거나 해제하려면 옮기기 · 해제를 눌러요. 가진 돈 ${S.coins} G</p><button data-bld="gather">건설 목록 열기</button><button class="ghost" data-pick="1">옮기기 · 해제</button>`;
-  const sn=S.saw||0;if(!locked())h+=rowH(CLR.name+" · 숲의 나무 치우기",sn>0?"남은 횟수 "+sn+" / "+Math.max(sn,clrMax())+" · 나무 베기 버튼으로 끌어서 치워요":"없어요 · 사면 "+clrMax()+"번 쓸 수 있어요",sn>=clrMax()?"":`<button data-saw="1" ${S.coins>=CLR.cost?"":"disabled"}>${sn>0?"충전":"사기"} ${CLR.cost} G</button>`);
+  if(!locked())h+=sawRows();
   reopen=shopSheet;openSheet(h+toolRows()+'<button class="ghost" data-x="1">닫기</button>')}
 // The build list: gathering buildings, facilities, decorations. A thing whose rating has not been reached is listed greyed out.
 let bldTab='gather';
@@ -1581,7 +1587,7 @@ sheet.addEventListener('click',e=>{const d=e.target.dataset;if(!e.target.matches
     const lost=Math.min(S.coins,S.gcoins||0);S.coins-=lost;S.gcoins=0;
     for(const o of Object.values(S.dirty).concat(guests.map(g=>g.due).filter(Boolean)))if(o.guide){o.pay=o.sale;o.guide=false}
     S.tut=TUT.length;closeSheet();say('가이드를 건너뛰었어요'+(lost?' · 가이드에서 받은 '+lost+' G는 사라졌어요':' · 이제 자유롭게 운영해요'))}
-  else if(d.saw){buySaw();reopen()}else if(d.clr)startClear();
+  else if(d.saw){buySaw(d.saw);reopen()}else if(d.clr)startClear();
   else if(d.cook)cook(d.cook);else if(d.ped)buyPed(d.ped);else if(d.tool){buyTool(d.tool);reopen()}
   else if(d.fix){closeSheet();if(Q()){S.inv.wood-=3;S.inv.stone-=2;S.builds.workshop=true;tone(784,.15,'triangle');say('목공소 수리 완료!')}else buildGame({fix:1})}else if(d.retry){closeSheet();buildGame(lastBuild)}
   else if(d.bld||d.tab)buildSheet(d.bld||d.tab);else if(d.new)startNew(d.new);
@@ -1714,7 +1720,8 @@ function drawClear(){const bx=W-92,p=place;
   p.fx=p.fx.filter(f=>now-f.t<.6);for(const f of p.fx){const a=(now-f.t)/.6,q=R3.proj(f.x,f.y,2.4),k=q[2];for(let i=0;i<7;i++){const an=i*.9+f.x*40,r=(20+70*a)*k;ctx.globalAlpha=1-a;ctx.fillStyle=f.c;ctx.beginPath();ctx.ellipse(q[0]+Math.cos(an)*r,q[1]+Math.sin(an)*r*.6+(-40*a+120*a*a)*k,6*k,3.5*k,an,0,7);ctx.fill()}}
   ctx.globalAlpha=1;
   // a big tree (2) needs two passes: its number floats over it
-  for(const o of OBJS())if(o.w&&(o.hp||(o.s>1.55?2:1))>1){const q=R3.proj(o.x,o.y,(o.s||1)*1.6);if(q[3]||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;ctx.globalAlpha=.9;pill(q[0]-11,q[1]-9,22,18,'#5a3a22');text('2',q[0],q[1],13,'#fff3d6','center');ctx.globalAlpha=1}
+  for(const o of OBJS())if(false&&o.w){ // no tree needs two passes any more, so none carries the "2" mark
+   const q=R3.proj(o.x,o.y,(o.s||1)*1.6);if(q[3]||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;ctx.globalAlpha=.9;pill(q[0]-11,q[1]-9,22,18,'#5a3a22');text('2',q[0],q[1],13,'#fff3d6','center');ctx.globalAlpha=1}
   ctx.fillStyle='#e0452a';ctx.beginPath();ctx.arc(bx-113,H-66,40,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx-127,H-80);ctx.lineTo(bx-99,H-52);ctx.moveTo(bx-99,H-80);ctx.lineTo(bx-127,H-52);ctx.stroke();
   const n=sawLeft();pill(W/2-330,72,660,40,n>0?'#22382cee':'#7a2a1eee');
   text(n>0?'나무 위를 끌어서 치워요 · '+CLR.name+' '+(CH.saw||p.cheat?'무한':n+'번')+' 남음 · 치운 나무 '+p.n+'그루':CLR.name+'이(가) 다 닳았어요 · 목공소에서 다시 사요',W/2,93,20,'#fff3d6','center')}
@@ -1843,9 +1850,10 @@ function genObjsRaw(){const out=[{k:'tent',x:.499,y:.212,f:0,fx:1}],rnd=(a,b)=>a
     &&!(Math.abs(WORK.x-x)<.13&&Math.abs(WORK.y+.02-y)<.14)&&!(Math.abs(PED.x-x)<.1&&Math.abs(PED.y-y)<.1)&&!BASE_SPOTS.some(s=>Math.abs(s.x-x)<.07&&Math.abs(s.y-y)<.1)
     &&!out.some(o=>Math.abs(o.x-x)<.06&&Math.abs(o.y-y)<.065);
   for(const k of BASE_SET)for(let t=0;t<400;t++){const x=rnd(.03,.86),y=rnd(.17,1);if(free(x,y,k)){const wild=k[0]==='t'||k[0]==='b';out.push({k,x,y,f:Math.random()<.5?1:0,fx:1,w:wild?1:0});break}}
-  for(let r=0,gy=.17;gy<1.75;gy+=.068,r++)for(let gx=-.9+(r%2)*.03;gx<.8;gx+=.06){const x=gx+rnd(-.018,.018),y=gy+rnd(-.02,.02);
+  // rows staggered and every place nudged at random (straight rows were tried on 2026-11-29 and taken back the same day: "정렬은 좀 어색하네")
+  for(let r=0,gy=.17;gy<1.75;gy+=.068,r++)for(let gx=-.9+(r%2)*.03;gx<.8;gx+=.06){const x=gx+rnd(-.008,.008),y=gy+rnd(-.009,.009); /* a small nudge only (2026-11-29): the trees keep some room between them */ 
     if(inBase(x,y)||Math.abs(x-.5)<.085&&y>.95)continue;
-    const p=Math.random(),k=p<.36?'treeB':p<.72?'treeC':p<.87?'bushD':'bushL';out.push({k,x,y,f:Math.random()<.5?1:0,fx:1,w:1,s:k[0]==='t'?rnd(1.25,1.75):rnd(.9,1.2)})}
+    const p=Math.random(),k=p<.5?'treeB':'treeC'; /* trees only (2026-11-29): the forest's bushes are trees now */ out.push({k,x,y,f:Math.random()<.5?1:0,fx:1,w:1,s:k[0]==='t'?rnd(1.25,1.75):rnd(.9,1.2)})}
   return out}
 function OBJS(){return S.objs||(S.objs=genObjs())}
 // Which trees can be cleared: one that touches open ground on at least one side (or stands in the open camp). The trees

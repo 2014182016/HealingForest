@@ -385,10 +385,11 @@ function this.Command(payload)
             if d < bd and free(x, y) then bx, by, bd = x, y, d end
         end end
         if not bx then
-            local x = -.9
-            while x < .87 and not bx do
-                local y = math.floor(.2 / dy + .5) * dy
-                while y < 1.6 and not bx do if free(x, y) then bx, by = x, y end; y = y + dy end
+            -- the whole grass land (FMRules V.bounds: x -1.07..0.88, y -0.09..1.84)
+            local x = -1.05
+            while x < .885 and not bx do
+                local y = math.floor(-.08 / dy + .5) * dy
+                while y < 1.84 and not bx do if free(x, y) then bx, by = x, y end; y = y + dy end
                 x = x + dx
             end
         end

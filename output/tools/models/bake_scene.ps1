@@ -211,27 +211,73 @@ public static class Bake {
       m.Tube(px, 0, pz, px, 1.3 * s, pz, .28 * s, .2 * s, 5, trunk);
       double h = .28 + rng.Next() * .06, l = .2 + rng.Next() * .08, r, g, b; M.Hsl(h, .5, l, out r, out g, out b); m.Ball(px, 1.9 * s, pz, 1.15 * s, 1.15 * s * .9, 1.15 * s, rng.Next() * 6, m.Col(r * 255, g * 255, b * 255));
       M.Hsl(h, .5, l + .04, out r, out g, out b); m.Ball(px + .2 * s, 2.9 * s, pz - .1, 1.15 * s * .68, 1.15 * s * .64, 1.15 * s * .68, rng.Next() * 6, m.Col(r * 255, g * 255, b * 255)); }
+    { var sea = new StringBuilder(); foreach (var q in Seas) sea.Append(M.N(Math.Round(q[0], 3)) + " " + M.N(Math.Round(q[1], 3)) + "\n"); File.WriteAllText(Path.Combine(Path.GetDirectoryName(ringLua), "sea.txt"), sea.ToString(), new UTF8Encoding(false)); }
     m.Save(outDir, "HF3D_farforest", true); File.WriteAllText(ringLua, "-- the forest's near ring: { x, y (land), size, turn (degrees), kind (1 round, 2 pine) }\nlocal RING = {" + near.ToString() + "}\n", new UTF8Encoding(false));
     return "far trees " + nf + " tris " + m.Tris + ", ring trees " + nn + " (left out as never seen: ring " + ringHidden + ", far " + (HiddenN - ringHidden) + ")"; }
   public static List<double[]> Rings = new List<double[]>(); public static Dictionary<string, Mesh> Lites = new Dictionary<string, Mesh>();
-  static string Ring(double px, double pz, double s, double rot, Rng rng) { int kind = rng.Next() < .62 ? 1 : 2; Rings.Add(new[] { px, pz, Math.Round(s, 2), (int)(rot * 180 / Math.PI), kind }); return "{" + M.N(Math.Round((px - X0) / MAPW, 4)) + "," + M.N(Math.Round((pz - Z0) / MAPD, 4)) + "," + M.N(Math.Round(s, 2)) + "," + (int)(rot * 180 / Math.PI) + "," + kind + "},"; }
+  // 2026-11-29 (user): the trees round the land can be cleared, so (1) they are pulled in onto the grass (it ends 3 units past the
+  // land; what a tree stood past the land's edge is cut to a third, 1.6 units at most), and (2) those across the water (x past the
+  // land's right edge) are no ring trees any more: they are kept in Seas and baked as dark stand-in trees like the far forest's,
+  // which cannot be cleared (Chunks).
+  public static List<double[]> Seas = new List<double[]>();
+  static double Pull(double o) { return o <= .3 ? o : Math.Min(1.6, .3 + (o - .3) * .3); }
+  static string Ring(double px, double pz, double s, double rot, Rng rng) { int kind = rng.Next() < .62 ? 1 : 2;
+    double ox = px, oz = pz; if (px > MAPW / 2) { Seas.Add(new[] { px, pz }); return ""; }
+    { double L = WX(-1), T = Z0 + ((px > WX(-.95) && px < WX(.95)) ? 1.6 : 0), Bz = WZ(1.75); if (px < L) px = L - Pull(L - px); if (pz < T) pz = T - Pull(T - pz); if (pz > Bz) pz = Bz + Pull(pz - Bz); }
+    // no tree on the beach (2026-11-29 user: "나무가 해변에 있으면 안돼"): the sand runs past the land's top and bottom edges, so a tree pulled in there
+    // (or one of the top edge row) would stand on it. One that came from beyond the cove's ends goes back there as a dark stand-in; the others are left out.
+    if (px > SandX(pz) - 1.5) { if (oz < COVEZ0 || oz > COVEZ1) Seas.Add(new[] { ox, oz }); return ""; }
+    Rings.Add(new[] { px, pz, Math.Round(s, 2), (int)(rot * 180 / Math.PI), kind }); return "{" + M.N(Math.Round((px - X0) / MAPW, 4)) + "," + M.N(Math.Round((pz - Z0) / MAPD, 4)) + "," + M.N(Math.Round(s, 2)) + "," + (int)(rot * 180 / Math.PI) + "," + kind + "},"; }
   // ---- the forest as a few ready-made pieces (2026-11-23: a tree an Entity was too heavy). The near ring's trees, never
   // touched by the game, in squares of 28 units (HF3D_ring_<n>); the land's forest (land.txt, FMRules Land) in cells of
   // cx x cy of the land (HF3D_fc_<n>). The game hides a cell's piece and stands its trees one by one once one of them is cut. ----
-  public static string Chunks(string landTxt, string outDir, string lua, double cx, double cy) { var inv = CultureInfo.InvariantCulture; var sb = new StringBuilder();
+  public static string Chunks(string landTxt, string outDir, string lua, double cx, double cy, int ringTarget, int chunkTarget) { var inv = CultureInfo.InvariantCulture; var sb = new StringBuilder();
     var rk = new Dictionary<long, Mesh>(); var rl = new List<Mesh>();
-    foreach (var r in Rings) { long key = (long)Math.Floor(r[0] / 28 + 100) * 1000 + (long)Math.Floor(r[1] / 28 + 100); Mesh m; if (!rk.TryGetValue(key, out m)) { m = new Mesh(); m.fmt = "0.###"; m.nfmt = "0.##"; rk[key] = m; rl.Add(m); }
-      m.Add(Lites[r[4] == 1 ? "HF3D_tree_round_lite" : "HF3D_tree_pine_lite"], r[0], r[1], r[2], 180 + r[3]); }
-    for (int i = 0; i < rl.Count; i++) { rl[i].Save(outDir, "HF3D_ring_" + (i + 1), true); sb.Append("ring " + (i + 1) + " tris " + rl[i].Tris + "\n"); }
-    var model = new Dictionary<string, object[]> { { "treeB", new object[] { "HF3D_tree_round_lite", 2.5 } }, { "treeC", new object[] { "HF3D_tree_pine_lite", 2.7 } }, { "bush", new object[] { "HF3D_bush_round_lite", 1.0 } },
-      { "bushD", new object[] { "HF3D_bush_round_lite", 1.25 } }, { "bushL", new object[] { "HF3D_bush_flower_lite", 1.35 } } };
+    // (2026-11-29) the trees round the land are land things too now (land.txt lines that end in "ring", FMRules V.ring): they are
+    // still baked as the pieces HF3D_ring_<n>, in squares of 28 units, with the turn and size the game stands a single tree with
+    var rof = new Dictionary<int, int>();
+    // the kinds of the land (FMRules genLand) with their shades (kind + c, 2026-11-29) and the ground cover: the model and how big
+    // it is drawn (FMClient LANDMODEL keeps the same table)
+    var model = new Dictionary<string, object[]> { { "treeA", new object[] { "HF3D_tree_blob_lite", 2.6 } }, { "treeB", new object[] { "HF3D_tree_round_lite", 2.5 } }, { "treeC", new object[] { "HF3D_tree_pine_lite", 2.7 } }, { "bush", new object[] { "HF3D_bush_round_lite", 1.0 } },
+      { "bushD", new object[] { "HF3D_bush_round_lite", 1.25 } }, { "bushL", new object[] { "HF3D_bush_flower_lite", 1.35 } },
+      { "treeB1", new object[] { "HF3D_tree_round_d_lite", 2.5 } }, { "treeB2", new object[] { "HF3D_tree_round_lite", 2.5 } }, { "treeB3", new object[] { "HF3D_tree_round_l_lite", 2.5 } },
+      { "treeB4", new object[] { "HF3D_tree_round_ao_lite", 2.5 } }, { "treeB5", new object[] { "HF3D_tree_round_ay_lite", 2.5 } },
+      { "treeC1", new object[] { "HF3D_tree_pine_d_lite", 2.7 } }, { "treeC2", new object[] { "HF3D_tree_pine_lite", 2.7 } }, { "treeC3", new object[] { "HF3D_tree_pine_l_lite", 2.7 } },
+      { "treeD2", new object[] { "HF3D_tree_birch_lite", 2.7 } }, { "treeD3", new object[] { "HF3D_tree_birch_l_lite", 2.7 } },
+      { "coverBush", new object[] { "HF3D_cover_bush_lite", 1.2 } }, { "coverRock", new object[] { "HF3D_cover_rock_lite", 1.1 } }, { "coverMush", new object[] { "HF3D_cover_mush_lite", 1.8 } }, { "coverFlower", new object[] { "HF3D_cover_flower_lite", 1.6 } },
+      { "treeE2", new object[] { "HF3D_tree_oak_lite", 2.933 } }, { "treeF2", new object[] { "HF3D_tree_sapling_lite", 2.267 } }, { "coverFern", new object[] { "HF3D_cover_fern_lite", 1.25 } } };
     var fk = new Dictionary<long, int>(); var fl = new List<Mesh>(); var of = new SortedDictionary<int, int>(); int n = 0, maxId = 0;
-    foreach (var line in File.ReadLines(landTxt)) { var p = line.Split(' '); if (p.Length < 7 || p[0] != "L") continue; int id = int.Parse(p[1]); double x = double.Parse(p[3], inv), y = double.Parse(p[4], inv), s = double.Parse(p[5], inv), g = double.Parse(p[6], inv);
-      object[] md; if (!model.TryGetValue(p[2], out md)) continue; long key = (long)Math.Floor((x + 1) / cx) * 1000 + (long)Math.Floor(y / cy); int ix; if (!fk.TryGetValue(key, out ix)) { ix = fl.Count; fk[key] = ix; fl.Add(new Mesh { fmt = "0.###", nfmt = "0.##" }); }
+    // trees first; a ground cover thing ("own <tree id>") goes into the piece of its tree, so the two are hidden and stood together
+    var rows = new List<string[]>(); foreach (var line in File.ReadLines(landTxt)) { var p = line.Trim().Split(' '); if (p.Length >= 7 && p[0] == "L" && Array.IndexOf(p, "free") < 0) rows.Add(p); }
+    foreach (int pass in new[] { 0, 1 }) foreach (var p in rows) { int oi = Array.IndexOf(p, "own"); if ((oi >= 0) != (pass == 1)) continue;
+      int id = int.Parse(p[1]); double x = double.Parse(p[3], inv), y = double.Parse(p[4], inv), s = double.Parse(p[5], inv), g = double.Parse(p[6], inv);
+      object[] md; if (!model.TryGetValue(p[2], out md)) continue;
+      int own = oi >= 0 ? int.Parse(p[oi + 1]) : 0; int c;
+      if (Array.IndexOf(p, "ring") >= 0 || (own > 0 && rof.ContainsKey(own))) { Mesh rm;
+        if (own > 0) rm = rl[rof[own] - 1];
+        else { double wx = WX(x), wz = WZ(y); long rkey = (long)Math.Floor(wx / 28 + 100) * 1000 + (long)Math.Floor(wz / 28 + 100); if (!rk.TryGetValue(rkey, out rm)) { rm = new Mesh(); rm.fmt = "0.###"; rm.nfmt = "0.##"; rk[rkey] = rm; rl.Add(rm); } }
+        rm.Add(Lites[(string)md[0]], WX(x), WZ(y), s * g * (double)md[1], 180 + id * 47 % 360); rof[id] = rl.IndexOf(rm) + 1; n++; maxId = Math.Max(maxId, id); continue; }
+      int ix;
+      if (own > 0 && of.TryGetValue(own, out c)) ix = c - 1;
+      else { long key = (long)Math.Floor((x + 1) / cx) * 1000 + (long)Math.Floor(y / cy); if (!fk.TryGetValue(key, out ix)) { ix = fl.Count; fk[key] = ix; fl.Add(new Mesh { fmt = "0.###", nfmt = "0.##" }); } }
       fl[ix].Add(Lites[(string)md[0]], WX(x), WZ(y), s * g * (double)md[1], 180 + id * 47 % 360); of[id] = ix + 1; n++; maxId = Math.Max(maxId, id); }
+    // the trees across the water (sea.txt, written by -Only far): dark stand-in trees like the far forest's, in pieces of their own that
+    // no land thing belongs to, so they always stand. The Scene has ringTarget ring pieces: these fill the ones the land's ring leaves.
+    { string seaTxt = Path.Combine(Path.GetDirectoryName(landTxt), "sea.txt"); var sea = new List<double[]>();
+      if (File.Exists(seaTxt)) foreach (var line in File.ReadLines(seaTxt)) { var p = line.Split(' '); if (p.Length >= 2) sea.Add(new[] { double.Parse(p[0], inv), double.Parse(p[1], inv) }); }
+      sea.Sort((a, b) => a[1].CompareTo(b[1])); int groups = Math.Max(1, ringTarget - rl.Count), first = rl.Count; var srng = new Rng(23);
+      for (int i = 0; i < sea.Count; i++) { int gi = first + i * groups / sea.Count; while (rl.Count <= gi) { var nm = new Mesh(); nm.fmt = "0.###"; nm.nfmt = "0.##"; rl.Add(nm); }
+        var m = rl[gi]; double px = sea[i][0], pz = sea[i][1], s = 1.8 + srng.Next() * .8; int trunk = m.Col(0x5a, 0x3e, 0x24);
+        m.Tube(px, 0, pz, px, 1.3 * s, pz, .28 * s, .2 * s, 5, trunk);
+        double h = .28 + srng.Next() * .06, lt = .2 + srng.Next() * .08, r, g, b; M.Hsl(h, .5, lt, out r, out g, out b); m.Ball(px, 1.9 * s, pz, 1.15 * s, 1.15 * s * .9, 1.15 * s, srng.Next() * 6, m.Col(r * 255, g * 255, b * 255));
+        M.Hsl(h, .5, lt + .04, out r, out g, out b); m.Ball(px + .2 * s, 2.9 * s, pz - .1, 1.15 * s * .68, 1.15 * s * .64, 1.15 * s * .68, srng.Next() * 6, m.Col(r * 255, g * 255, b * 255)); }
+      sb.Append("sea trees " + sea.Count + " in " + (rl.Count - first) + " pieces\n"); }
+    for (int i = 0; i < rl.Count; i++) { rl[i].Save(outDir, "HF3D_ring_" + (i + 1), true); sb.Append("ring " + (i + 1) + " tris " + rl[i].Tris + "\n"); }
+    // the Scene has chunkTarget forest pieces: an empty one stands for a cell with nothing in it (2026-11-29: the oak forest's trails left one empty)
+    while (fl.Count < chunkTarget) { var em = new Mesh { fmt = "0.###", nfmt = "0.##" }; em.Add(Lites["HF3D_cover_rock_lite"], X0 - 40, Z0 - 40, .001, 0); fl.Add(em); }   // (a speck far off the land, so the piece has a mesh to import)
     for (int i = 0; i < fl.Count; i++) { fl[i].Save(outDir, "HF3D_fc_" + (i + 1), true); sb.Append("fc " + (i + 1) + " tris " + fl[i].Tris + "\n"); }
-    var l = new StringBuilder("-- the forest's ready-made pieces (bake_scene.ps1 -Only forest): n = forest things, chunks = pieces HF3D_fc_<i>, rings = pieces\n-- HF3D_ring_<i> of the forest round the land, of[land id] = the piece a thing is part of (0: none)\nlocal FOREST = { n = " + n + ", chunks = " + fl.Count + ", rings = " + rl.Count + ", of = {");
-    for (int id = 1; id <= maxId; id++) { int c; l.Append(of.TryGetValue(id, out c) ? c : 0); if (id < maxId) l.Append(','); }
+    var l = new StringBuilder("-- the forest's ready-made pieces (bake_scene.ps1 -Only forest): n = forest things, chunks = pieces HF3D_fc_<i>, rings = pieces\n-- HF3D_ring_<i> of the trees round the land, of[land id] = the piece a thing is part of (1..chunks: HF3D_fc_, chunks + 1..chunks + rings: HF3D_ring_, 0: none)\nlocal FOREST = { n = " + n + ", chunks = " + fl.Count + ", rings = " + rl.Count + ", of = {");
+    for (int id = 1; id <= maxId; id++) { int c; l.Append(of.TryGetValue(id, out c) ? c : (rof.TryGetValue(id, out c) ? fl.Count + c : 0)); if (id < maxId) l.Append(','); }
     File.WriteAllText(lua, l.ToString() + "} }\n", new UTF8Encoding(false)); return sb.ToString() + "rings " + rl.Count + " chunks " + fl.Count + " things " + n; }
 
   // ---- wild flowers over the open ground, in patches of one or two colours ----
@@ -412,7 +458,7 @@ if (Want 'ground') {
     Asset 'tile_plot' 'HF3D_tile_plot' '.png' 'alpha' @{ queue = 2450 }
 }
 # the forest's pieces need the ring's list (far) and the lighter models (lite) of the same run
-if ((Want 'forest') -and $Only) { $Only = @($Only) + 'far' + 'lite' }
+if ((Want 'forest') -and $Only) { $Only = @($Only) + 'lite' }
 if (Want 'far') { [Bake]::Forest($scene, (Join-Path $here 'ring.lua')); Asset 'scene' 'HF3D_farforest' '.png' 'flat' @{} }
 if (Want 'flowers') { [Bake]::Flowers($scene); Asset 'scene' 'HF3D_flowers' '.png' 'flat' @{} }
 if (Want 'wires') {
@@ -421,12 +467,12 @@ if (Want 'wires') {
     Asset 'scene' 'HF3D_bulbs_on' '.png' 'flat' @{ emit = 'r: 3, g: 2.2, b: 1.1, a: 1' }
 }
 if (Want 'lite') {
-    foreach ($r in @(@('tree_round', 1500, $false), @('tree_pine', 1500, $false), @('bush_round', 1600, $true), @('bush_flower', 1600, $true), @('rock_big', 1800, $false), @('rock_group', 1800, $false))) {
+    foreach ($r in @(@('tree_round', 1500, $false), @('tree_blob', 1500, $false), @('tree_pine', 1500, $false), @('tree_round_d', 1500, $false), @('tree_round_l', 1500, $false), @('tree_round_ao', 1500, $false), @('tree_round_ay', 1500, $false), @('tree_pine_d', 1500, $false), @('tree_pine_l', 1500, $false), @('tree_birch', 1500, $false), @('tree_birch_l', 1500, $false), @('cover_bush', 1500, $false), @('cover_rock', 1500, $false), @('cover_mush', 1500, $false), @('cover_flower', 1500, $false), @('tree_oak', 1500, $false), @('tree_sapling', 1500, $false), @('cover_fern', 1500, $false), @('bush_round', 1600, $true), @('bush_flower', 1600, $true), @('rock_big', 1800, $false), @('rock_group', 1800, $false))) {
         $id = $r[0]
         # the trees: the prototype's own lighter mesh (proto/export_trees.js), not one made here (2026-11-24, by request)
         $pt = Join-Path $here "proto\$id.txt"
         $lo = Join-Path $root "${id}_lite\HF3D_${id}_lite.obj"
-        if (($id -like 'tree_*') -and (Test-Path $pt)) { [Bake]::Proto($pt, (Join-Path $root "${id}_lite"), "HF3D_${id}_lite") }
+        if ((($id -like 'tree_*') -or ($id -like 'cover_*')) -and (Test-Path $pt)) { [Bake]::Proto($pt, (Join-Path $root "${id}_lite"), "HF3D_${id}_lite") }
         # the bushes and rocks already made are kept as they are (made again, their pictures of now would change them)
         elseif ((Test-Path $lo) -and -not $env:HF3D_REMAKE_LITE) { [Bake]::Load($lo, (Join-Path $root "${id}_lite\HF3D_${id}_lite.png"), "HF3D_${id}_lite"); continue }
         else { [Bake]::Lite((Join-Path $root "$id\HF3D_$id.obj"), (Join-Path $root "$id\HF3D_$id.jpg"), (Join-Path $root "${id}_lite"), "HF3D_${id}_lite", $r[1], $r[2]) }
@@ -442,8 +488,11 @@ if (Want 'sakura') {
 }
 if (Want 'forest') {
     $fd = Join-Path $root 'forest'
+    # how many ring pieces the Scene has (their .meta files stay when the pieces are made again)
+    $ringTarget = @(Get-ChildItem $fd -Filter 'HF3D_ring_*.obj.meta' -ErrorAction SilentlyContinue).Count
+    $chunkTarget = @(Get-ChildItem $fd -Filter 'HF3D_fc_*.obj.meta' -ErrorAction SilentlyContinue).Count
     if (Test-Path $fd) { Get-ChildItem $fd -File | Where-Object { $_.Name -notlike '*.meta' } | Remove-Item }
-    $out = [Bake]::Chunks((Join-Path $here 'land.txt'), $fd, (Join-Path $here 'forest.lua'), .4, .45); $out
+    $out = [Bake]::Chunks((Join-Path $here 'land.txt'), $fd, (Join-Path $here 'forest.lua'), .4, .45, $ringTarget, $chunkTarget); $out
     foreach ($m in [regex]::Matches($out, '(?m)^(ring|fc) (\d+) ')) { Asset 'forest' ("HF3D_" + $m.Groups[1].Value + "_" + $m.Groups[2].Value) '.png' 'flat' @{} }
 }
 if (Want 'water') {
