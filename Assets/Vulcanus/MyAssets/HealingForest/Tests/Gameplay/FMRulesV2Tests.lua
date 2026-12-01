@@ -81,12 +81,33 @@ function this.Create()
             eq(V.guidePay, r.Config.tools.axe.cost + r.Config.tools.pick.cost)
             eq(V.tutText[1], "낮에는 재료를 모아요 · 조개 아이콘을 눌러요"); eq(V.tutText[6], "영업 마감을 눌러 오늘 영업을 끝내요")
             eq(V.tutText[7], "번 돈으로 도구를 사요 · 나무와 돌 아이콘을 눌러 도끼와 곡괭이를 사요"); eq(V.tutText[10], "목공소를 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요")
-            eq(S.tut, 0); eq(r.TutOn(S), true); eq(r.TutOn(r.New("multi")), false); eq(r.New("multi").tut, 10)
+            eq(S.tut, 0); eq(r.TutOn(S), true); eq(r.TutOn(r.New("multi")), true); eq(r.New("multi").tut, 0); eq(r.TutSteps(r.New("multi")), 7); eq(r.TutSteps(S), 10)
             -- the old camps are untouched
             local Q = r.New("quick"); eq(Q.tools.spear, 0); eq(Q.placed, nil); eq(Q.nodes.carrot, 2); eq(r.Config.tutSteps, 11)
             -- 2026-11-29: a Single camp as a player starts it has no tools (its guide has them bought); a room of two has all three
             local P = r.New("single"); eq(P.tools.spear, 0); eq(P.tools.axe, 0); eq(P.tools.pick, 0); eq(P.had.axe, false)
             local M = r.New("multi"); eq(M.tools.spear, 3); eq(M.tools.axe, 3); eq(M.tools.pick, 3)
+        end)
+        test("1 a room of two has its own 7-step guide (2026-12-01): the shared night, then a free second table; cooking together gives one plate", function()
+            local r = f.FMRules.Create(seeded(7)); local S = r.New("multi"); local V = r.Config.v2
+            eq(V.co.tutSteps, 7); eq(#V.co.tutText, 7); eq(#V.co.tutAllow, 7); eq(S.builds.workshop, true); eq(S.tools.axe, 3)
+            -- only the step's own doing goes through
+            local ok, say = r.Command(S, { action = "Open" }); eq(ok, false); eq(say, r.Config.guideSay)
+            assert(r.Command(S, { action = "Gather", node = "clam", score = 0, hits = 0, duo = true })); eq(S.tut, 1); eq(S.inv.clam >= 4, true)
+            assert(r.Command(S, { action = "Open" })); eq(S.tut, 2)
+            local clams = S.inv.clam
+            assert(r.Command(S, { action = "Cook", recipe = "soup", duo = true })); eq(S.cooking.n, 1); eq(S.inv.clam, clams - 2)
+            assert(r.Command(S, { action = "CookDone", score = 80, duo = true })); eq(#S.plates, 1); eq(S.tut, 3)
+            local g; for _ = 1, 400 do r.Tick(S, .25); g = S.guests[1]; if g and g.state == "sit" then break end end
+            assert(g and g.state == "sit"); eq(g.dish, "soup")
+            assert(r.Command(S, { action = "Serve", guest = g.id })); assert(r.Command(S, { action = "Deliver", guest = g.id })); eq(S.tut, 4)
+            for _ = 1, 400 do r.Tick(S, .25); if S.tables[1].dirty then break end end
+            assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.tut, 5); eq(S.coins, V.guidePay)
+            assert(r.Command(S, { action = "Close" })); eq(S.tut, 6)
+            for _ = 1, 400 do r.Tick(S, .25); if not S.open then break end end
+            eq(S.open, false); eq(r.CostOf(S, "table"), 0); eq(r.GuidePass(S, "table"), true); eq(r.GuidePass(S, "gather", "wood"), false)
+            -- skipping ends it for both
+            assert(r.Command(S, { action = "SkipGuide" })); eq(S.tut, 7); eq(r.TutOn(S), false)
         end)
         test("1 the guide hands out no tools: they are bought with what its night paid; skipping keeps the gold and the tools so far", function()
             local r = f.FMRules.Create(seeded(7)); local S = r.New("single")

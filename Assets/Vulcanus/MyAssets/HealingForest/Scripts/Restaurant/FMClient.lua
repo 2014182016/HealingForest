@@ -261,31 +261,59 @@ function A.tone(f, d, kind, vol)
     if src then pcall(function() src.pitch = clamp(f / 520, .5, 2.2); src.volume = clamp((vol or .1) * 6, .15, .8); src:Play() end) end
 end
 function A.say(t) V.toast = { t = t, untilAt = now + 2.6 } end
--- ---- background music (the prototype's BGM: day "햇살 마당" and night "별빛 캠프"). The prototype makes them live from the sound card;
--- here they are the same tunes rendered from its own code into two loops (Audio/BGM/HF_Bgm_Day.wav, HF_Bgm_Night.wav), each
--- on a Scene source of its own (HF_BgmDay, HF_BgmNight, looping). Both play all the time and cross-fade over about two
--- seconds when the night opens and closes; quieter under a mini-game; off with the sound or the cheat switch (V.bgmOff).
-local BGMV = { day = 0, night = 0 }
+-- ---- background music. Every tune was made for this game and is rendered to a loop of its own, each on a Scene source
+-- of its own (looping, started silent, mixed here by volume). Off with the sound or the cheat switch (V.bgmOff).
+--   main screen  HF_BgmMenu   "숲의 아침"      (2026-12-01, user: "메인화면에서의 브금 바꿔줘", then "힐링 느낌으로 다시
+--                                               만들어줘"; output/tools/sfx/make_bgm_menu.pl)
+--   the fireworks' (2026-12-01, user: "이런 느낌으로 인게임 배경음부터 각 미니게임의 bgm 모두 바꿔줘"; make_bgm_set.pl);
+--   the camp's two in the manner of the first day and night tunes (user: "기존 햇살 마당과 비슷한 느낌으로", "기존 별빛
+--   캠프와 비슷한 느낌으로") and the three kinds of work, each with the sounds of its own work (user: "채집 / 건설 / 조리에
+--   대한 bgm은 분위기에 맞게 다시 만들어줘"), all five by make_bgm_camp.pl:
+--   day          HF_BgmDay    "햇살 마당"      night        HF_BgmNight  "별빛 캠프"
+--   gathering    HF_BgmGather "숲길 소풍"      building     HF_BgmBuild  "나무 망치"
+--   cooking      HF_BgmCook   "보글보글 부엌"  fireworks    HF_BgmFire   "별빛 불꽃"
+-- The camp's tune follows the main screen, day and night, cross-fading over about two seconds. A mini-game brings in the
+-- tune of its kind from its beginning (told by the step's background picture) and the camp's tune falls silent under
+-- it. A Scene without a tune's source goes on as before: the day tune on the main screen, the camp's tune, quieter,
+-- under a mini-game.
+local BGMV = { day = 0, night = 0, menu = 0, gather = 0, build = 0, cook = 0, fire = 0 }
+A.bgmNames = { day = "HF_BgmDay", night = "HF_BgmNight", menu = "HF_BgmMenu", gather = "HF_BgmGather", build = "HF_BgmBuild", cook = "HF_BgmCook", fire = "HF_BgmFire" }
+A.bgmOf = { bg_bench = "build", bg_camp = "fire", bg_board = "cook", bg_grate = "cook", bg_pot = "cook", bg_pan = "cook", bg_rice = "cook" }
+-- how loud each tune plays. The files all peak alike, but a tune that is plucked and struck has little sound between
+-- its notes while one of held soft tones is full all the time, so each gets what brings it level with the rest (set from
+-- the files' mean levels); a tune not named here (the main screen, the fireworks) plays at .4.
+A.bgmVol = { day = .9, night = .55, gather = .6, build = .6, cook = .9 }
 function A.music(dt)
     if BGMV.src == nil then
         BGMV.src = false
         pcall(function()
             local s = {}
-            for k, name in pairs({ day = "HF_BgmDay", night = "HF_BgmNight" }) do
+            for k, name in pairs(A.bgmNames) do
                 local e = this.serviceApi.world:Find(name, typeof(sg.WorldObject))
                 if e then local found, a = e:GetComponentByType(typeof(sg.AudioSource)); if found and a then s[k] = a end end
             end
-            if s.day and s.night then BGMV.src = s; s.day.volume = 0; s.night.volume = 0; s.day:Play(); s.night:Play() end
+            if s.day and s.night then BGMV.src = s; for _, a in pairs(s) do a.volume = 0; a:Play() end end
         end)
     end
     local s = BGMV.src; if not s then return end
     local on = V.sound and not V.bgmOff
-    local night = S ~= nil and (S.open == true)
-    local k = min(1, dt / .7)
-    BGMV.day = BGMV.day + (((on and not night) and 1 or 0) - BGMV.day) * k
-    BGMV.night = BGMV.night + (((on and night) and 1 or 0) - BGMV.night) * k
-    local vol = .55 * (V.panel and .55 or 1)
-    pcall(function() s.day.volume = BGMV.day * vol; s.night.volume = BGMV.night * vol end)
+    local base = (S == nil and s.menu ~= nil) and "menu" or ((S ~= nil and S.open == true) and "night" or "day")
+    -- the tune of the mini-game on the screen (every step that is not building, cooking or the fireworks is gathering)
+    local p = V.panel; local game = (p and p.d) and (A.bgmOf[p.d.bg] or "gather") or nil
+    if game and not s[game] then game = nil end
+    if game ~= BGMV.game then
+        BGMV.game = game
+        if game and BGMV[game] < .02 then pcall(function() s[game]:Play() end) end   -- from its beginning
+    end
+    local k = min(1, dt / (game and .35 or .7))
+    pcall(function()
+        for key, a in pairs(s) do
+            local want = 0
+            if on then if key == game then want = 1 elseif key == base and not game then want = V.panel and .55 or 1 end end
+            BGMV[key] = BGMV[key] + (want - BGMV[key]) * k
+            a.volume = BGMV[key] * (A.bgmVol[key] or .4)
+        end
+    end)
 end
 -- ---- a sound of its own for every mini-game (2026-11-15, prototype SFX / SND). The 24 sounds are files made for this
 -- game (output/tools/sfx/make_sfx.pl renders them; Audio/SFX/HF_Mini_<name>.wav), each on a Scene effect source of its
@@ -299,7 +327,7 @@ local SND = { spear = { "splash", 1 }, clamRub = { "sand", 1 }, clamTap = { "cla
     shakePan = { "sizzle", 1 }, boilSoup = { "bubble", 1 }, cutCarrot = { "cut", 1 }, rollCarrot = { "sizzle", 1.3 }, skewer = { "poke", 1 },
     grillSkewers = { "sizzle", .8 }, layer = { "thud", 1.25 }, pot = { "steam", 1 }, mallow = { "puff", 1 }, coSpear = { "splash", .8 },
     coClam = { "clack", 1.25 }, coHerb = { "rustle", 1.3 }, coChop = { "chop", .85 }, coPry = { "crack", .8 }, coCarrot = { "pluck", .75 },
-    coMush = { "snap", 1.3 }, coSaw = { "saw", .8 }, coPost = { "thud", .8 }, coTossFish = { "whoosh", 1 }, coTossClam = { "plop", 1 },
+    coMush = { "snap", 1.3 }, coSaw = { "saw", .8 }, coPost = { "thud", .8 }, coCutFish = { "slice", 1 }, coTossClam = { "plop", 1 },
     coTossCarrot = { "cut", 1.25 }, coTossMush = { "poke", 1.3 }, coGrillFish = { "sizzle", 1.12 }, coGrillCarrot = { "brush", 1 },
     coGrillSkewer = { "brush", 1.3 }, coFry = { "stirfry", 1 }, coLid = { "clink", 1 } }
 -- the AudioSource of a Scene effect entity, looked up once (false when the Scene has none)
@@ -433,23 +461,24 @@ local STEPS = {
     pot = { bg = "bg_rice", title = "솥밥 뜸 들이기", hint = "누르고 있으면 김이 빠져요 · 바늘을 초록 띠 안에 둬요", kind = "hover", smooth = true, n = 10, band = .075, obj = "lid", size = 330 },
     mallow = { bg = "bg_camp", title = "마시멜로 굽기", hint = "위로 빠르게 튕겨 뒤집어요", kind = "swipe", judge = "power", dir = "up", per = 1, obj = "mallow", size = 260, pos = { .5, .42 } },
     fireworks = { bg = "bg_camp", title = "별빛 불꽃놀이", hint = "불을 붙이고, 쏘아 올리고, 꼭대기에서 터뜨려요", kind = "fw", n = 3, dur = 1.1, zone = .12 },
-    coSpear = { bg = "bg_fish", title = "몰이 낚시", hint = "동료가 그림자를 몰면 얕은 물에서 잡아요", shadow = true, kind = "flush", n = 3, life = 1.05, obj = "fish", src = "fish", size = 170, tool = "spear", roles = { "잡기", "몰기" } },
-    coClam = { bg = "bg_clam", title = "모래 들춰 조개 줍기", hint = "동료가 모래를 들고 있는 동안 조개를 톡!", kind = "lift", n = 4, life = 4, obj = "clam", roles = { "조개 줍기", "모래 들기" },
+    coSpear = { bg = "bg_fish", title = "몰이 낚시", hint = "동료가 그림자를 몰면 얕은 물에서 잡아요", hint2 = "내 쪽 물의 그림자를 톡 쳐서 친구 쪽 얕은 물로 몰아요",shadow = true, kind = "flush", n = 3, life = 1.05, obj = "fish", src = "fish", size = 170, tool = "spear", roles = { "잡기", "몰기" } },
+    coClam = { bg = "bg_clam", title = "모래 들춰 조개 줍기", hint = "동료가 모래를 들고 있는 동안 조개를 톡!", hint2 = "모래를 꾹 눌러 들고 있으면 친구가 조개를 주워요 · 힘이 빠지면 뗐다가 다시 눌러요",kind = "lift", n = 4, life = 4, obj = "clam", roles = { "조개 줍기", "모래 들기" },
         spots = { { .14, .5 }, { .28, .68 }, { .4, .46 } } },
-    coHerb = { bg = "bg_herb", title = "털어 주면 받기", hint = "동료가 덤불을 털면 바구니를 끌어 잎을 받아요", kind = "rain", n = 3, life = 1.3, obj = "leaf", roles = { "바구니로 받기", "덤불 털기" } },
+    coHerb = { bg = "bg_herb", title = "털어 주면 받기", hint = "동료가 덤불을 털면 바구니를 끌어 잎을 받아요", hint2 = "덤불을 톡 쳐서 털어 주면 친구가 바구니로 받아요",kind = "rain", n = 3, life = 1.3, obj = "leaf", roles = { "바구니로 받기", "덤불 털기" } },
     coChop = { bg = "bg_tree", title = "맞도끼질", hint = "번갈아 찍어요 · 꾹 눌렀다가 초록에서 떼요", kind = "coCharge", duo = true, n = 4, dur = 1, zone = .1, obj = "trunk", size = 300, roles = { "번갈아 찍기", "번갈아 찍기" } },
-    coPry = { bg = "bg_rock", title = "바위 함께 깨기", hint = "왼쪽 금은 내가, 오른쪽 금은 동료가 톡!", kind = "coSweep", duo = true, n = 2, passes = 2, speed = .42, obj = "rock", size = 330, roles = { "왼쪽 금", "오른쪽 금" } },
+    coPry = { bg = "bg_rock", title = "바위 함께 깨기", hint = "왼쪽 금은 내가, 오른쪽 금은 동료가 톡!", hint2 = "오른쪽 금은 내가, 왼쪽 금은 친구가 톡!",kind = "coSweep", duo = true, n = 2, passes = 2, speed = .42, obj = "rock", size = 330, roles = { "왼쪽 금", "오른쪽 금" } },
     coCarrot = { bg = "bg_garden", title = "왕당근 함께 뽑기", hint = "하나, 둘, 셋에 둘이 동시에 톡!", kind = "sync", n = 2, obj = "carrot", size = 300, roles = { "셋에 당기기", "셋에 당기기" } },
-    coMush = { bg = "bg_mush", title = "보고 따라 꺾기", hint = "동료가 꺾은 방향을 기억했다가 그대로 꺾어요", kind = "echo", n = 2, len = 3, show = .7, obj = "mushroom", size = 240, roles = { "따라 꺾기", "먼저 꺾기" } },
+    coMush = { bg = "bg_mush", title = "보고 따라 꺾기", hint = "동료가 꺾은 방향을 기억했다가 그대로 꺾어요", hint2 = "먼저 세 방향으로 꺾어 보여 주면 친구가 기억해서 따라 꺾어요",kind = "echo", n = 2, len = 3, show = .7, obj = "mushroom", size = 240, roles = { "따라 꺾기", "먼저 꺾기" } },
     coSaw = { bg = "bg_bench", title = "둘이 켜는 톱", hint = "내 차례에 내 쪽으로 당겨요 · 밀면 걸려요", kind = "alt", dir = "pull", n = 8, obj = "log", size = 620, tool = "saw", roles = { "왼쪽으로 당기기", "오른쪽으로 당기기" } },
-    coPost = { bg = "bg_bench", title = "주춧돌 내려놓기", hint = "동료가 돌을 옮기면, 표시 위에서 톡 내려놓아요", kind = "drop", n = 3, obj = "block", roles = { "내려놓기", "돌 옮기기" } },
-    coTossFish = { bg = "bg_board", title = "손질해서 넘기기", hint = "던지는 쪽은 받기 좋게, 받는 쪽은 팬을 밑에", kind = "toss", n = 2, obj = "fish", size = 120, catcher = "pan" },
+    coPost = { bg = "bg_bench", title = "주춧돌 내려놓기", hint = "동료가 돌을 옮기면, 표시 위에서 톡 내려놓아요", hint2 = "돌을 좌우로 끌어 표시 위로 옮기면 친구가 톡 내려놓아요",kind = "drop", n = 3, obj = "block", roles = { "내려놓기", "돌 옮기기" } },
+    -- (2026-12-01, user: "허브생선요리를 다른 게임으로 바꿔줘": the throwing game coTossFish gave way to taking turns with the knife)
+    coCutFish = { bg = "bg_board", title = "번갈아 칼집 내기", hint = "내 차례에 아래로 쓱 그어 칼집을 내요 · 차례가 아니면 칼이 걸려요", kind = "alt", dir = "down", n = 6, obj = "cookfish", size = 520, tool = "knife", roles = { "번갈아 썰기", "번갈아 썰기" } },
     coTossClam = { bg = "bg_pot", title = "조개 헹궈 주고받기", hint = "조개가 내 그릇에 닿는 순간 톡 쳐서 넘겨요", kind = "rally", n = 6, dur = 1.05, obj = "clam", size = 100, roles = { "받아치기", "받아치기" } },
     coTossCarrot = { bg = "bg_board", title = "박자 맞춰 썰고 담기", hint = "내 줄의 당근이 고리에 닿을 때 톡!", kind = "beat", n = 8, gap = .6, travel = 1.4, obj = "carrot", roles = { "박자에 썰기", "박자에 담기" } },
-    coTossMush = { bg = "bg_board", title = "꼬치 높이에 맞춰 꿰기", hint = "동료의 꼬치와 높이가 같은 버섯을 톡!", kind = "pick", n = 2, rows = { .34, .54, .74 }, obj = "mushroom", size = 110, roles = { "버섯 고르기", "꼬치 들기" } },
+    coTossMush = { bg = "bg_board", title = "꼬치 높이에 맞춰 꿰기", hint = "동료의 꼬치와 높이가 같은 버섯을 톡!", hint2 = "꼬치를 위아래로 끌어 높이를 정하면 친구가 같은 높이의 버섯을 골라요",kind = "pick", n = 2, rows = { .34, .54, .74 }, obj = "mushroom", size = 110, roles = { "버섯 고르기", "꼬치 들기" } },
     coGrillFish = { bg = "bg_pan", title = "불 맞춰 굽기", hint = "부채질로 불을 초록에 두고, 다 익으면 뒤집어요", kind = "fire", dur = 2.4, obj = "cookfish", size = 460 },
-    coGrillCarrot = { bg = "bg_grate", title = "돌려 가며 굽기", hint = "덜 익은 밝은 부분이 위로 올 때 톡!", kind = "spit", n = 5, w = 2.1, obj = "carrot", size = 230, roles = { "양념 바르기", "돌리기" } },
-    coGrillSkewer = { bg = "bg_grate", title = "양념 바르고 뒤집기", hint = "번호 순서대로 재빨리 양념을 바르면 동료가 뒤집어요", kind = "relay", n = 3, rows = { .36, .53, .7 }, obj = "mushroom", size = 100, roles = { "양념 바르기", "뒤집기" } },
+    coGrillCarrot = { bg = "bg_grate", title = "돌려 가며 굽기", hint = "덜 익은 밝은 부분이 위로 올 때 톡!", hint2 = "톡톡 눌러 석쇠를 계속 돌려 주면 친구가 양념을 발라요",kind = "spit", n = 5, w = 2.1, obj = "carrot", size = 230, roles = { "양념 바르기", "돌리기" } },
+    coGrillSkewer = { bg = "bg_grate", title = "양념 바르고 뒤집기", hint = "번호 순서대로 재빨리 양념을 바르면 동료가 뒤집어요", hint2 = "친구가 양념을 다 바르면 위로 튕겨 뒤집어요",kind = "relay", n = 3, rows = { .36, .53, .7 }, obj = "mushroom", size = 100, roles = { "양념 바르기", "뒤집기" } },
     coFry = { bg = "bg_grate", title = "둘이 저어 볶기", hint = "노란 점의 빠르기에 맞춰 둥글게 저어요", kind = "whirl", n = 8, lo = 2, hi = 4.2, obj = "pan", size = 440, roles = { "왼쪽 젓기", "오른쪽 젓기" } },
     coLid = { bg = "bg_pot", title = "솥뚜껑 수평으로 들기", hint = "둘이 꾹 눌러 올리되, 기울지 않게 높이를 맞춰요", kind = "level", n = 14, band = .1, obj = "lid", size = 330, roles = { "왼쪽 들기", "오른쪽 들기" } } }
 local GAMES = { spear = { steps = { "spear" }, co = { "coSpear" } }, clam = { steps = { "clamRub", "clamTap" }, co = { "coClam" } }, herb = { steps = { "herb" }, co = { "coHerb" } },
@@ -515,21 +544,33 @@ function A.co(to, ev, fields)
     local m = fields or {}; m.to = to; m.ev = ev
     this.scriptObject:CallServer(this.Server, "Co", json.encode(m))
 end
+-- Sides (2026-12-01, user: "항상 왼쪽에서 플레이하게 돼. 왼쪽인지 오른쪽인지 랜덤하게 해줘"): who opens the panel is still the
+-- host (np.host: it judges and moves the panel on), but the half it plays is drawn by lot for every panel. np.role is
+-- the half this player has, "me" = the left one, "pal" = the right one; the friend has the other.
 function A.myRole() return NET.panel and NET.panel.role or "me" end
-function A.isGuest() return NET.panel ~= nil and NET.panel.role == "pal" end
+function A.onRight() return A.myRole() == "pal" end
+function A.isGuest() return NET.panel ~= nil and not NET.panel.host end
+-- the step's hint as the player on this half reads it (hint2: the right half's own wording, where the two differ)
+function A.hint(d) return (NET.panel and A.onRight() and d.hint2) or d.hint end
 -- true while this side must not move the panel on by itself (the guest follows the host; the host waits for a yes)
-function A.netHold() local np = NET.panel; return np ~= nil and (np.role == "pal" or np.state == "wait") end
-function A.netSay(ev, f) local np = NET.panel; if np and np.role == "me" and np.state == "on" then A.co(np.peer, ev, f) end end
+function A.netHold() local np = NET.panel; return np ~= nil and (not np.host or np.state == "wait") end
+function A.netSay(ev, f) local np = NET.panel; if np and np.host and np.state == "on" then A.co(np.peer, ev, f) end end
 function A.netEnd() NET.panel = nil; NETRNG.s = nil; NET.mv = {}; NET.pend = {} end
 -- the friend dropped out of a shared panel: the host goes on with the otter bot, the guest's panel closes
 function A.netAlone(why)
     local np = NET.panel; if not np then return end
     A.netEnd()
     local p = V.panel
-    if np.role == "me" then
+    if np.host then
         A.co(np.peer, "quit")
         if not p then return end
         V.mode = "bot"
+        -- the otter only plays the right half: a host who had the right one starts this step again on the left
+        if np.role == "pal" then
+            if p.phase ~= "result" then P.next() end
+            A.say(why or "친구가 빠져서 수달 동료와 이 단계를 다시 해요 · 이제 왼쪽이 내 자리예요")
+            return
+        end
         for pid, s in pairs(p.ptrs) do if s.who == "pal" then p.ptrs[pid] = nil end end
         A.say(why or "친구가 빠져서 수달 동료가 이어서 해요")
     elseif p then
@@ -573,9 +614,10 @@ function A.netInvite(m)
     if okSteps then for _, id in ipairs(m.steps) do if not STEPS[id] then okSteps = false end end end
     if not okSteps or not S or not C or V.panel or V.place or V.lock or V.demo then A.co(m.from, "busy"); return end
     A.closeSheet(); cat.path = nil; cat.after = nil; V.mode = "two"
-    P.start(m.steps, function() end, nil, nil, { from = m.from, seed = tonumber(m.seed) or 1 })
+    local side = m.side == "me" and "me" or "pal"
+    P.start(m.steps, function() end, nil, nil, { from = m.from, seed = tonumber(m.seed) or 1, side = side })
     A.co(m.from, "ok")
-    A.say("친구가 협동 미니게임에 불렀어요 · 오른쪽을 맡아요")
+    A.say("친구가 협동 미니게임에 불렀어요 · 이번엔 " .. (side == "me" and "왼쪽" or "오른쪽") .. "이 내 자리예요")
 end
 function A.netEvent(m)
     local ev = m.ev
@@ -584,14 +626,14 @@ function A.netEvent(m)
     if not np or m.from ~= np.peer then return end
     local p = V.panel
     if ev == "ok" then
-        if np.role == "me" and np.state == "wait" then np.state = "on"; if p then p.pt = now end end
+        if np.host and np.state == "wait" then np.state = "on"; if p then p.pt = now end end
         return
     end
     if ev == "busy" or ev == "leave" then A.netAlone(ev == "busy" and "친구가 바빠서 수달 동료와 함께 해요" or nil); return end
     if not p then return end
     if ev == "in" then
         if p.phase == "play" then P.pointer(m.k, tonumber(m.x) or 0, tonumber(m.y) or 0, "r" .. tostring(m.p), np.role == "me" and "pal" or "me", true) end
-    elseif np.role ~= "pal" then return
+    elseif np.host then return
     elseif ev == "play" then if p.phase == "intro" then p.phase = "play"; p.pt = now end
     elseif ev == "end" then
         if p.phase ~= "result" then p.phase = "play"; NET.force = true; P.endStep(p); NET.force = nil end
@@ -607,11 +649,13 @@ function P.start(steps, done, reward, quit, guest)
     -- pass = { min, time } for a building game (V.nextPass): each step must reach min within time seconds
     V.panel = { steps = steps, i = 1, scores = {}, hits = 0, over = V.nextOver, pass = V.nextPass, done = done, reward = reward, quit = quit, t = 0, shake = 0, freeze = 0, red = -9, px = W / 2, py = H / 2 }
     if guest then
-        NET.panel = { role = "pal", peer = guest.from, state = "on", seed = guest.seed }
+        NET.panel = { role = guest.side or "pal", host = false, peer = guest.from, state = "on", seed = guest.seed }
     elseif V.mode == "two" and A.online() and not V.demo then
         local peer = next(peers)
-        NET.panel = { role = "me", peer = peer, state = "wait", at = V.real or 0, seed = math.random(1, 2147483000) }
-        A.co(peer, "invite", { seed = NET.panel.seed, steps = steps })
+        -- the host's half is drawn by lot; the invite tells the friend the other one
+        local mine = math.random() < .5 and "me" or "pal"
+        NET.panel = { role = mine, host = true, peer = peer, state = "wait", at = V.real or 0, seed = math.random(1, 2147483000) }
+        A.co(peer, "invite", { seed = NET.panel.seed, steps = steps, side = mine == "me" and "pal" or "me" })
     end
     P.next()
 end
@@ -650,7 +694,7 @@ end
 function P.close()
     local p = V.panel; V.panel = nil
     local np = NET.panel
-    if np then A.co(np.peer, np.role == "me" and "quit" or "leave"); A.netEnd() end
+    if np then A.co(np.peer, np.host and "quit" or "leave"); A.netEnd() end
     if p and p.quit then p.quit() end
     A.say((p and p.pass) and "그만뒀어요 · 잃은 것은 없어요" or ((p and p.quit) and "그만뒀어요 · 쓴 기회와 재료는 돌아오지 않아요" or "그만뒀어요"))
 end
@@ -1413,7 +1457,7 @@ function KIND.alt.stroke(p, k, d, who)
     local gap = p.t - k.ready; local q = gap < 0 and 60 or (gap <= .3 and 100 or (gap <= .6 and 80 or (gap <= 1.1 and 55 or 35)))
     if k.first then A.tone(440, .07) else P.mark(p, q, x, H * .42, who, q <= 35 and "늦었어요" or (gap < 0 and "성급해요" or nil)) end
     k.first = false; k.c = k.c + 1; k.turn = who == "me" and "pal" or "me"; k.ready = p.t + rnd(.12, .5); k.tgt = who == "me" and -1 or 1; k.hit = p.t; k.bot = nil
-    chips(p, W / 2, H * .5, 2, 300, -420, -160, .5, .9)
+    if d.tool ~= "knife" then chips(p, W / 2, H * .5, 2, 300, -420, -160, .5, .9) end   -- (wood chips: not off a fish)
     if k.c >= d.n then P.endStep(p) end
 end
 function KIND.alt.move(p, k, d, s, x, y)
@@ -1433,7 +1477,13 @@ function KIND.alt.prog(p, k, d) return k.c .. " / " .. d.n end
 function KIND.alt.roles(p, k, d) return d.roles end
 function KIND.alt.draw(p, k, d)
     local t = p.t; local cx, cy = W / 2, H * .52; local kick = max(0, 1 - (t - k.hit) * 6)
-    if d.dir == "down" then
+    if d.tool == "knife" then
+        -- the fish on the board: a cut for every stroke, from the head to the tail; the knife of whoever cut last comes down
+        G.spr(d.obj, cx, cy, d.size)
+        for i = 1, k.c do local x = W * (.38 + .24 * (i - .5) / d.n); G.line(x + 8, H * .41, x - 8, H * .63, "#fff3d6", 5) end
+        G.spr("knife", cx - 250, cy - 150 + (k.tgt == -1 and kick * 70 or 0), 240, true, k.tgt == -1 and kick * 20 or 0)
+        G.spr("knife", cx + 250, cy - 150 + (k.tgt == 1 and kick * 70 or 0), 240, false, k.tgt == 1 and -kick * 20 or 0)
+    elseif d.dir == "down" then
         G.spr(d.obj, cx, cy, d.size); local n = k.c / d.n
         if n > 0 then G.shape("tri", cx - 80 + 40 * n, cy + 15 * n + 4, 80 * n, 30 * n + 8, "#3a2414"); G.shape("tri", cx + 80 - 40 * n, cy + 15 * n + 4, 80 * n, 30 * n + 8, "#3a2414", 90) end
         G.spr("axe", cx - 210, cy - 60, 230, false, k.tgt == -1 and 70 - kick * 40 or 20); G.spr("axe", cx + 210, cy - 60, 230, true, k.tgt == 1 and -70 + kick * 40 or -20)
@@ -1502,11 +1552,16 @@ function KIND.toss.prog(p, k, d) return (k.round * d.n + k.i) .. " / " .. d.n * 
 function KIND.toss.roles(p, k) if k.round > 0 then return { "던지기", "받기" } end; return { "받기", "던지기" } end
 function KIND.toss.draw(p, k, d)
     local t = p.t; local th = KIND.toss.thrower(k); local c = th == "me" and "pal" or "me"; local hx, hy = KIND.toss.home(th); local py = H * .7
-    if d.catcher == "skewer" then G.spr("skewer", k.pan[c], py, 40) else G.spr("pan", k.pan[c], py, 150) end
+    -- With a friend each screen shows only its own half of the guessing (2026-12-01, user: "던지기 시 UI를 통해 상대의
+    -- 위치가 동기화돼. 다 보이면 재미가 없기 때문에 그러한 내용은 제거해줘"): the thrower does not see where the friend's
+    -- pan waits until the throw is in the air, and the catcher does not see the friend's aim before it flies.
+    local blind = NET.panel ~= nil and c ~= A.myRole() and not k.fly
+    if blind then G.outlined("?", zoneX(c), py, 64, "#ffffffaa")
+    elseif d.catcher == "skewer" then G.spr("skewer", k.pan[c], py, 40) else G.spr("pan", k.pan[c], py, 150) end
     if not k.fly and t >= k.next then
         G.spr(d.obj, hx, hy + sin(t * 6) * 4, d.size)
         local s
-        for _, q in pairs(p.ptrs) do if q.role == "throw" then s = q end end
+        for _, q in pairs(p.ptrs) do if q.role == "throw" and not q.remote then s = q end end
         if s then
             local pull, lx = KIND.toss.aim(k, s, s.x)
             if pull > 20 then
@@ -1519,7 +1574,7 @@ function KIND.toss.draw(p, k, d)
         local f = k.fly; local u = (t - f.t0) / .8; local x, y = f.sx + (f.lx - f.sx) * u, f.sy + (py - f.sy) * u - sin(u * pi) * 260
         G.ringE(f.lx, py + 10, 56 * (1.6 - .6 * u), 18 * (1.6 - .6 * u), "#ffd84a"); G.spr(d.obj, x, y, d.size, false, u * 540)
     end
-    if t - k.banner < 1.2 and k.round > 0 then G.pill(W / 2 - 250, H * .3 - 34, 500, 68, "#22382cee"); G.text("역할 교대! 이번엔 내가 던져요", W / 2, H * .3, 28, "#ffd84a", "center") end
+    if t - k.banner < 1.2 and k.round > 0 then G.pill(W / 2 - 250, H * .3 - 34, 500, 68, "#22382cee"); G.text((NET.panel and A.onRight()) and "역할 교대! 이번엔 내가 받아요" or "역할 교대! 이번엔 내가 던져요", W / 2, H * .3, 28, "#ffd84a", "center") end
 end
 
 KIND.fire = {}
@@ -1572,7 +1627,7 @@ function KIND.fire.draw(p, k, d)
     G.rr(bx - 5, by - 5, 46, bh + 10, "#0007"); G.rect(bx, by, 36, m(.8) - by, "#ff8a78"); G.rect(bx, m(.8), 36, m(.55) - m(.8), "#7be06a"); G.rect(bx, m(.55), 36, by + bh - m(.55), "#d9cdb0")
     G.rect(bx - 8, m(k.f) - 4, 52, 8, "#ffffff"); G.text("불", bx + 18, by - 24, 22, "#ffffff", "center")
     if t - k.puff < .25 then G.circ(zoneX(fa) + (fa == "me" and 1 or -1) * (t - k.puff) * 500, cy + 90, 30 + (t - k.puff) * 120, "#ffffff77") end
-    if k.round > 0 and t - k.flip < 1.1 then G.pill(W / 2 - 250, H * .3 - 34, 500, 68, "#22382cee"); G.text("역할 교대! 이번엔 내가 부채질", W / 2, H * .3, 28, "#ffd84a", "center") end
+    if k.round > 0 and t - k.flip < 1.1 then G.pill(W / 2 - 250, H * .3 - 34, 500, 68, "#22382cee"); G.text((NET.panel and A.onRight()) and "역할 교대! 이번엔 내가 뒤집어요" or "역할 교대! 이번엔 내가 부채질", W / 2, H * .3, 28, "#ffd84a", "center") end
 end
 
 -- charge (wood, 2026-11-15): hold to raise the axe, let go inside the green band. The band sits somewhere new for every
@@ -2135,7 +2190,7 @@ function KIND.drop.draw(p, k, d)
     local bx = k.fallAt ~= nil and k.fx or k.x; local by = H * .32 + (gy - 40 - H * .32) * f * f
     if f == 0 then G.line(bx, 112, bx, by - 50, "#5a3a22", 5) end
     G.spr(d.obj, bx, by, 110)
-    G.text(V.mode == "two" and "동료가 옮기고, 나는 표시 위에서 톡!" or "돌이 표시 위에 올 때 톡!", W / 2, H * .9, 22, "#ffffff", "center")
+    G.text((NET.panel and A.onRight()) and "돌을 좌우로 끌어 표시 위에 맞춰 줘요" or (V.mode == "two" and "동료가 옮기고, 나는 표시 위에서 톡!" or "돌이 표시 위에 올 때 톡!"), W / 2, H * .9, 22, "#ffffff", "center")
 end
 
 -- level (co-op, pot lid): both hold to raise their own side; the lid must stay level on the way up, or the soup spills
@@ -2230,8 +2285,9 @@ function KIND.echo.draw(p, k, d)
         G.circ(xm, y, 38, c)
         if done then G.arrow(k.pat[i], xm, y, 44, "#3a2718") end
     end
-    local say = "본 순서대로 꺾어요!"
-    if k.phase == "pal" then say = V.mode == "two" and "동료가 세 번 꺾어요" or "동료가 꺾는 방향을 잘 봐요" elseif k.phase == "show" then say = "기억해요!" end
+    local right = NET.panel ~= nil and A.onRight()
+    local say = right and "친구가 따라 꺾는 중이에요" or "본 순서대로 꺾어요!"
+    if k.phase == "pal" then say = right and "내 차례! 세 방향으로 꺾어요" or (V.mode == "two" and "동료가 세 번 꺾어요" or "동료가 꺾는 방향을 잘 봐요") elseif k.phase == "show" then say = right and "친구가 기억하는 중이에요" or "기억해요!" end
     G.text(say, W / 2, H * .9, 24, "#ffd84a", "center")
 end
 
@@ -2473,8 +2529,9 @@ function KIND.relay.draw(p, k, d)
         end
     end
     G.circ(px, H * .55, on and (70 + 5 * sin(t * 10)) or 56, on and "#ffd84a" or "#0005"); G.arrow(2, px, H * .55, on and 64 or 46, on and "#3a2718" or "#ffffff88")
-    local say = "번호 순서대로 양념을 톡톡톡"
-    if on then say = V.mode == "two" and "동료: 위로 튕겨 뒤집어요" or "동료가 뒤집어요" end
+    local right = NET.panel ~= nil and A.onRight()
+    local say = right and "친구가 양념을 바르는 중이에요" or "번호 순서대로 양념을 톡톡톡"
+    if on then say = right and "지금! 위로 튕겨 뒤집어요" or (V.mode == "two" and "동료: 위로 튕겨 뒤집어요" or "동료가 뒤집어요") end
     G.text(say, W / 2, H * .9, 22, "#ffffff", "center")
 end
 
@@ -2544,7 +2601,7 @@ function P.pointer(kind, x, y, id, who, remote)
     if not remote then A.netInput(kind, x, y, id) end
     local s = p.ptrs[id]
     if kind == "down" then
-        s = { who = who or (NET.panel and NET.panel.role) or ((V.mode == "two" and x > W / 2) and "pal" or "me"), x0 = x, y0 = y, x = x, y = y, lx = x, ly = y, t0 = p.t, path = { { x, y } } }
+        s = { who = who or (NET.panel and NET.panel.role) or ((V.mode == "two" and x > W / 2) and "pal" or "me"), x0 = x, y0 = y, x = x, y = y, lx = x, ly = y, t0 = p.t, path = { { x, y } }, remote = remote }
         p.ptrs[id] = s
         if s.who == "me" then p.px = x; p.py = y end
         if K.down then K.down(p, p.k, d, s, x, y) end
@@ -2576,8 +2633,17 @@ end
 function P.draw()
     local p = V.panel; local d = p.d; local K = KIND[d.kind]; local duo = K.roles ~= nil
     G.full(d.bg)
-    if duo then G.rect(W / 2, 0, W / 2, H, "#2f6d8f22"); G.dash(W / 2, 110, W / 2, H, "#ffffff66", 4) end
+    -- Whose half is whose (2026-12-01, user: "나와 친구가 어느쪽에서 플레이해야 하는지 명확하지 않아"): my half is clear
+    -- with a yellow frame and a yellow name plate, the partner's is tinted blue; the start screen points at my half.
+    -- (Two on one screen, V.mode "two" without a friend online, share both halves: nothing is marked as mine.)
+    local right = A.onRight(); local own = duo and (NET.panel ~= nil or V.mode ~= "two")
+    local partner = NET.panel and "친구" or (V.mode == "bot" and "수달 동료" or "옆 사람")
+    if duo then G.rect(right and 0 or W / 2, 0, W / 2, H, "#2f6d8f22"); G.dash(W / 2, 110, W / 2, H, "#ffffff66", 4) end
     K.draw(p, p.k, d)
+    if own then
+        local x0 = right and W / 2 or 0
+        G.rect(x0, 110, W / 2, 5, "#ffd84a"); G.rect(x0, H - 5, W / 2, 5, "#ffd84a"); G.rect(x0, 110, 5, H - 110, "#ffd84a"); G.rect(x0 + W / 2 - 5, 110, 5, H - 110, "#ffd84a")
+    end
     local keep = {}
     for _, o in ipairs(p.shows) do
         local a = p.t - o.t
@@ -2587,7 +2653,8 @@ function P.draw()
     -- finger trail, tool in hand, particles, grade pop-ups
     for _, s in pairs(p.ptrs) do
         local n = #s.path
-        for j = max(1, n - 5), n do G.circ(s.path[j][1], s.path[j][2], 6, "#ffffff55") end
+        -- (the friend's finger is not shown in the throwing game: it would give the aim and the pan away)
+        if not (s.remote and d.kind == "toss") then for j = max(1, n - 5), n do G.circ(s.path[j][1], s.path[j][2], 6, "#ffffff55") end end
     end
     if d.tool and d.kind ~= "taps" and not duo and d.tool ~= "saw" and d.tool ~= "can" and held(p) then
         G.spr(d.tool, p.px + 50, p.py + 40, d.tool == "knife" and 260 or (d.tool == "skewer" and 40 or 180), false, d.tool == "axe" and 35 or 0)
@@ -2621,7 +2688,7 @@ function P.draw()
         G.rr(W / 2 - 330, 18, 660, 84, "#fff3d6")
         -- no "1 / 2" step count before the title (user 2026-11-27); the result card still names the next step
         G.text(d.title .. "  ·  " .. K.prog(p, p.k, d), W / 2, 46, 28, "#3a2718", "center")
-        G.text(d.hint, W / 2, 80, 19, "#8a6540", "center")
+        G.text(A.hint(d), W / 2, 80, 19, "#8a6540", "center")
     end
     local function mine(who) local t = {}; for _, a in ipairs(p.marks) do if (who and a.who == who) or (not who and (V.mode ~= "bot" or a.who ~= "pal")) then t[#t + 1] = a.q end end; return t end
     if p.reward and p.phase == "play" then
@@ -2637,16 +2704,23 @@ function P.draw()
     end
     if duo then
         local r = K.roles(p, p.k, d)
-        for i, a in ipairs({ { "cat", A.isGuest() and "친구" or "나", r[1], 150, "#fff3d6" }, { "otter", A.isGuest() and "나" or (NET.panel and "친구" or (V.mode == "bot" and "수달 동료" or "옆 사람")), r[2], W - 150, "#cfeeff" } }) do
-            G.pill(a[4] - 134, H - 64, 268, 52, "#22382ce6"); G.spr(a[1], a[4] - 104, H - 40, 50); G.text(a[2] .. " · " .. a[3], a[4] - 72, H - 37, 19, a[5], "left", 200)
+        for i, a in ipairs({ { "cat", right and partner or "나", r[1], 150, "#fff3d6" }, { NET.panel and "cat" or "otter", right and "나" or partner, r[2], W - 150, "#cfeeff" } }) do
+            local mine = own and (i == 2) == right
+            G.pill(a[4] - 134, H - 64, 268, 52, mine and "#ffd84a" or "#22382ce6"); G.spr(a[1], a[4] - 104, H - 40, 50); G.text(a[2] .. " · " .. a[3], a[4] - 72, H - 37, 19, mine and "#3a2718" or a[5], "left", 200)
         end
     end
     if p.phase == "intro" then
         local top = d.kind == "fw" and 0 or 110
-        G.rect(0, top, W, H - top, "#0008"); G.outlined(d.title, W / 2, H * .4, 64, "#fff3d6"); G.outlined(d.hint, W / 2, H * .52, 28, "#ffffff")
+        G.rect(0, top, W, H - top, "#0008"); G.outlined(d.title, W / 2, H * .4, 64, "#fff3d6"); G.outlined(A.hint(d), W / 2, H * .52, 28, "#ffffff")
+        if own then
+            -- the start screen says which half is mine, with an arrow down onto it
+            local mx, ox = right and W * .75 or W * .25, right and W * .25 or W * .75
+            G.outlined("내 자리 · " .. (right and "오른쪽" or "왼쪽"), mx, 148, 40, "#ffd84a"); G.arrow(3, mx, 200 + sin(now * 7) * 6, 44, "#ffd84a")
+            G.outlined(partner .. " 자리", ox, 148, 26, "#ffffffcc")
+        end
         if duo then
-            local r = K.roles(p, p.k, d)
-            G.outlined((A.isGuest() and "친구: " or "나: ") .. r[1] .. "   ·   " .. (A.isGuest() and "나: " or (NET.panel and "친구: " or "동료: ")) .. r[2] .. ((d.kind == "toss" or d.kind == "fire") and "   (중간에 역할 교대)" or ""), W / 2, H * .62, 26, "#ffd84a")
+            local r = K.roles(p, p.k, d); local pal = NET.panel and "친구" or "동료"
+            G.outlined((right and pal or "나") .. "(왼쪽): " .. r[1] .. "   ·   " .. (right and "나" or pal) .. "(오른쪽): " .. r[2] .. ((d.kind == "toss" or d.kind == "fire") and "   (중간에 역할 교대)" or ""), W / 2, H * .62, 26, "#ffd84a")
             if NET.panel and NET.panel.state == "wait" then G.outlined("친구를 부르는 중…", W / 2, H * .7, 22, "#ffffff") end
             if A.isGuest() then G.outlined("친구가 시작하면 함께 시작해요", W / 2, H * .7, 22, "#ffffff") end
         end
@@ -2672,7 +2746,8 @@ function P.draw()
             if duo then
                 local function f(w) local m = mine(w); return #m > 0 and tostring(floor(avg(m) + .5)) or "–" end
                 local team = mine("team")
-                G.text((A.isGuest() and "친구 " or "나 ") .. f("me") .. "  ·  " .. (A.isGuest() and "나 " or (NET.panel and "친구 " or "동료 ")) .. f("pal") .. (#team > 0 and ("  ·  호흡 " .. f("team")) or ""), W / 2, H / 2 + 80, 22, "#8a6540", "center")
+                local pal = NET.panel and "친구 " or "동료 "
+                G.text((right and pal or "나 ") .. f("me") .. "  ·  " .. (right and "나 " or pal) .. f("pal") .. (#team > 0 and ("  ·  호흡 " .. f("team")) or ""), W / 2, H / 2 + 80, 22, "#8a6540", "center")
             elseif p.pass and p.score < p.pass.min then G.text("자재와 돈은 그대로예요", W / 2, H / 2 + 80, 22, "#8a6540", "center")
             else G.text(p.i < #p.steps and ("다음: " .. STEPS[p.steps[p.i + 1]].title) or "완성!", W / 2, H / 2 + 80, 22, "#8a6540", "center") end
             if Rw then
@@ -3013,6 +3088,9 @@ function A.useCfg()
     if not C0 then return end
     if A.v2() and C0.v2 then
         local own = { plots = { workshop = C0.plots.workshop }, blueprints = {}, blueprintOrder = {} }
+        -- a room of two has a guide of its own (FMRules V.co, 2026-12-01): its length, wording and what each step allows
+        local co = V.gm == "multi" and C0.v2.co or nil
+        if co then own.tutSteps = co.tutSteps; own.tutText = co.tutText; own.tutAllow = co.tutAllow end
         C = setmetatable(own, { __index = function(_, k) local v = C0.v2[k]; if v ~= nil then return v end; return C0[k] end })
     else C = C0 end
 end
@@ -3633,11 +3711,12 @@ function A.cook(id)
         V.lock = false
         if not res.ok then A.sayResult(res); if V.sheet then A.cookSheet() end; return end
         A.closeSheet()
-        local r = C.recipes[id]; local duo = A.coop()
+        -- one game, one plate, alone or with a partner (2026-12-01); only the oven's second portion (res.portions) is two
+        local r = C.recipes[id]; local two = (tonumber(res.portions) or 1) > 1
         P.start(pick(r), function(score)
-            A.send("CookDone", { score = score, duo = duo }, A.sayResult); A.home()
+            A.send("CookDone", { score = score }, A.sayResult); A.home()
         end, function(score)
-            return { icon = r.icon, text = "품질 " .. floor(score + .5) .. (duo and " · 2접시" or ""),
+            return { icon = r.icon, text = "품질 " .. floor(score + .5) .. (two and " · 2접시" or ""),
                 note = "팁 " .. (score >= 90 and "+25%" or (score >= 80 and "+15%" or (score >= 60 and "+5%" or "없음"))) .. " · 평점 " .. (A.repOf(score) >= 0 and "+" or "") .. A.repOf(score) .. " (55점 아래면 평점이 깎여요)" }
         end, function() A.send("CookQuit", {}) end)
     end)
@@ -4371,6 +4450,7 @@ function A.guideAt(step)
         if step == 1 then return .875, .64 elseif step == 2 or step == 6 then return .915, .9 elseif step == 3 then return .5, .25
         elseif step == 4 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
         elseif step == 5 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end
+        elseif step >= 7 and V.gm == "multi" then return .198, .2   -- the co-op guide ends at the workshop (second table)
         elseif step == 7 then if not S.had.axe then return .06, .3 end; return .845, .76
         elseif step == 8 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
         elseif step == 9 or step == 10 then return .198, .2 end
@@ -4824,7 +4904,7 @@ end
 local B = { i = 0, j = 0, wait = 0, stage = "play", at = 0,
     list = { "spear", "clamRub", "clamTap", "herb", "chop", "pry", "water", "pull", "twist", "saw", "chisel", "cutFish", "shakePan", "boilSoup", "cutCarrot",
         "rollCarrot", "skewer", "grillSkewers", "layer", "pot", "mallow", "fireworks", "coSpear", "coClam", "coHerb", "coChop", "coPry", "coCarrot", "coMush", "coSaw", "coPost",
-        "coTossFish", "coTossClam", "coTossCarrot", "coTossMush", "coGrillFish", "coGrillCarrot", "coGrillSkewer", "coFry", "coLid" } }
+        "coCutFish", "coTossClam", "coTossCarrot", "coTossMush", "coGrillFish", "coGrillCarrot", "coGrillSkewer", "coFry", "coLid" } }
 function B.log(s) this.scriptObject:Log("[FM_DEMO] " .. s) end
 function B.up(x, y) if B.held and V.panel then B.held = false; P.pointer("up", x or B.x, y or B.y, 99) end; B.held = false end
 function B.down(x, y) if not V.panel then return end; if B.held then B.up() end; B.held = true; B.x = x; B.y = y; P.pointer("down", x, y, 99) end
@@ -5586,7 +5666,7 @@ end
 -- 4-digit code. V.menu (from the server): mode -> true or the room code, where there is a camp to continue.
 local MODES = {
     { gm = "single", name = "Single Play", tag = "엔딩 뒤 나무 베기·건설·꾸미기", desc = "낮에는 채집, 밤에는 요리와 서빙. 별 다섯 엔딩을 보면 나무 베기·건설·꾸미기가 열려요." },
-    { gm = "multi", name = "Multi Play", tag = "2인 협동 · 방 코드", desc = "방 코드로 만난 친구와 Single과 같은 규칙으로, 가이드 없이. 미니게임은 둘이 함께해요." } }
+    { gm = "multi", name = "Multi Play", tag = "2인 협동 · 방 코드", desc = "방 코드로 만난 친구와 Single과 같은 규칙으로, 둘이 하는 가이드와 함께. 미니게임은 둘이 함께해요." } }
 function A.enter(gm, how, code)
     if V.entering and now - V.entering < 2 then return end
     V.entering = now

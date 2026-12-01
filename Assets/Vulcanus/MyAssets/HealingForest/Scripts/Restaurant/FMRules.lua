@@ -40,7 +40,7 @@ function this.Create(random)
         -- steps: one-player panel steps; co: the steps used instead when a partner plays (client only reads these)
         recipeOrder = { "fish", "soup", "carrot", "skewer", "rice" },
         recipes = {
-            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 1 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coTossFish", "coGrillFish" } },
+            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 1 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coCutFish", "coGrillFish" } },
             soup = { name = "조개 수프", needs = { clam = 1 }, price = 28, star = 1, icon = "soup", steps = { "boilSoup" }, co = { "coTossClam" } },
             carrot = { name = "허브 당근구이", needs = { carrot = 1, herb = 1 }, price = 36, star = 2, icon = "carrot", steps = { "cutCarrot", "rollCarrot" }, co = { "coTossCarrot", "coGrillCarrot" } },
             skewer = { name = "버섯꼬치", needs = { mush = 2, herb = 1 }, price = 50, star = 3, icon = "mush", steps = { "skewer", "grillSkewers" }, co = { "coTossMush", "coGrillSkewer" } },
@@ -215,9 +215,20 @@ function this.Create(random)
         tutEnd = "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 작살은 생선 아이콘을 눌러 사요 · 채집 건물을 지으면 더 많이 모을 수 있어요",
         -- a dish served in the guide pays guidePay; a guide gathering gives at least guideMin (otherwise 1)
         guidePay = 50, guideMin = { wood = 3, stone = 2, clam = 4 },
+        -- the guide of a room of two (2026-12-01, user: "협동게임에서도 가이드가 노출되도록 해줘. 가이드는 협동게임에 맞춰서
+        -- 새로 만들어줘"): the room starts with its tools and a mended workshop, so its guide is the shared day and night
+        -- (clams, open, one dish cooked together, serve, clean, close) and a second table from the workshop. The same
+        -- fixed pay, big gathering and free table as the single guide; either player's doing moves it on for both.
+        co = { tutSteps = 7,
+            tutAllow = { { "gather:clam" }, { "open" }, { "cook" }, { "serve", "cook" }, { "clean", "cook", "serve" }, { "close", "cook", "serve", "clean" }, { "workshop", "table" } },
+            tutText = { "둘이 함께 꾸리는 캠핑장이에요 · 조개 아이콘을 누르면 친구도 같은 미니게임에 불려 와요",
+                "영업 시작을 눌러 밤으로 넘어가요 · 누가 눌러도 둘 다 넘어가요", "조리대를 눌러 조개 수프를 함께 만들어요 · 화면의 노란 쪽이 내 자리예요",
+                "한 사람이 손님의 말풍선을 눌러 갖다줘요", "손님이 떠난 자리를 누구든 눌러 치워요 · 번 돈은 같이 써요",
+                "영업 마감을 눌러 오늘 영업을 끝내요", "목공소를 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요" },
+            tutEnd = "가이드 끝! 낮에는 나눠서 모으고 밤에는 함께 요리해요 · 미니게임은 누른 사람이 친구를 불러요 · 자리는 그때마다 바뀌어요" },
         -- dishes take more of what a day brings in plenty; a star asks for its dish served once with a mark of q or more
         recipes = {
-            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 2 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coTossFish", "coGrillFish" } },
+            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 2 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coCutFish", "coGrillFish" } },
             soup = { name = "조개 수프", needs = { clam = 2 }, price = 28, star = 1, icon = "soup", steps = { "boilSoup" }, co = { "coTossClam" } },
             carrot = { name = "허브 당근구이", needs = { carrot = 2, herb = 1 }, price = 36, star = 2, icon = "carrot", steps = { "cutCarrot", "rollCarrot" }, co = { "coTossCarrot", "coGrillCarrot" } },
             skewer = { name = "버섯꼬치", needs = { mush = 2, herb = 2 }, price = 50, star = 3, icon = "mush", steps = { "skewer", "grillSkewers" }, co = { "coTossMush", "coGrillSkewer" } },
@@ -658,7 +669,10 @@ function this.Create(random)
         function(S) return S.builds.workshop or (S.had.axe and S.had.pick) end,
         function(S) return S.builds.workshop or (S.inv.wood >= V.fix.wood and S.inv.stone >= V.fix.stone) end,
         function(S) return S.builds.workshop end, function(S) return #S.tables > 1 end }
-    local function tutOf(S) return v2(S) and tutV2 or tutSteps end
+    -- a room of two has a guide of its own (V.co): the night of the single guide, then the second table
+    local tutCo = { tutV2[1], tutV2[2], tutV2[3], tutV2[4], tutV2[5], tutV2[6], tutV2[10] }
+    local function coGuide(S) return v2(S) and S.gm == "multi" end
+    local function tutOf(S) if coGuide(S) then return tutCo end; return v2(S) and tutV2 or tutSteps end
     function api.TutSteps(S) return #tutOf(S) end
     function api.UsesLeft(S, node)
         if v2(S) then return api.DayCap(S, node) - (S.used[node] or 0) end
@@ -667,7 +681,7 @@ function this.Create(random)
     function api.GuidePass(S, kind, id)
         if S.tut >= #tutOf(S) then return true end
         if kind == "gather" and S.gdone[id] then return false end
-        for _, a in ipairs((v2(S) and V.tutAllow or C.tutAllow)[S.tut + 1]) do if a == kind or a == kind .. ":" .. tostring(id) then return true end end
+        for _, a in ipairs((coGuide(S) and V.co.tutAllow or (v2(S) and V.tutAllow or C.tutAllow))[S.tut + 1]) do if a == kind or a == kind .. ":" .. tostring(id) then return true end end
         return false
     end
     -- V2: the tools are bought with the gold the guide's night paid (2026-11-29); skipping keeps the gold and the tools
@@ -675,7 +689,7 @@ function this.Create(random)
     local function advanceTut(S)
         local moved, steps = false, tutOf(S)
         while S.tut < #steps and steps[S.tut + 1](S) do S.tut = S.tut + 1; moved = true end
-        if moved and S.tut >= #steps then S.say = v2(S) and V.tutEnd or "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요" end
+        if moved and S.tut >= #steps then S.say = coGuide(S) and V.co.tutEnd or v2(S) and V.tutEnd or "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요" end
         return moved
     end
     function api.TutOn(S) return S.tut < #tutOf(S) end
@@ -808,14 +822,15 @@ function this.Create(random)
         for k, n in pairs(C.nodeMax) do S.nodes[k] = n end
         if v2(S) then
             -- V2 state (see the header): carrots and mushrooms have no spot of their own, and the forest is drawn from seed.
-            -- A Single camp starts with no tools: its guide has them bought with what its night paid. A room of two (no guide)
-            -- and a camp that starts past its ending (ext: tests and test Scenes) have the three tools from day 1.
+            -- A Single camp starts with no tools: its guide has them bought with what its night paid. A room of two (its
+            -- guide buys nothing) and a camp that starts past its ending (ext: tests and test Scenes) have the three tools
+            -- from day 1.
             local kit = (S.gm == "multi" or ext == true) and V.toolUses or 0
             S.tools = { spear = kit, axe = kit, pick = kit }; S.had = { spear = kit > 0, axe = kit > 0, pick = kit > 0 }
             widen(S)
             if ext == true then S.ext = true end
-            -- a room of two has no guide, and its workshop is already mended
-            if S.gm == "multi" then S.tut = #tutV2; S.builds.workshop = true end
+            -- a room of two starts with its workshop mended; its guide is the co-op one (V.co, 2026-12-01)
+            if S.gm == "multi" then S.builds.workshop = true end
         end
         return S
     end
@@ -1090,11 +1105,12 @@ function this.Create(random)
         if not api.CanMake(S, c.recipe) then return false, "재료가 모자라요" end
         for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n end
         if v2(S) then
-            -- V2: the oven cooks a second portion at once, out of a second set of ingredients (not with a partner, who
-            -- already brings a second plate). The pan is { dish, n }: n plates when it is done.
-            local two = c.duo ~= true and has(S, "oven") and api.CanMake(S, c.recipe)
+            -- V2: the oven cooks a second portion at once, out of a second set of ingredients. A partner brings no plate
+            -- of their own (2026-12-01, user: "요리는 항상 게임 한번당 1개만 생성하게 해줘"): one game, one set of
+            -- ingredients, one plate, alone or together. The pan is { dish, n }: n plates when it is done.
+            local two = has(S, "oven") and api.CanMake(S, c.recipe)
             if two then for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n end end
-            S.cooking = { dish = c.recipe, n = (two or c.duo == true) and 2 or 1 }
+            S.cooking = { dish = c.recipe, n = two and 2 or 1 }
             return true, nil, { portions = S.cooking.n }
         end
         S.cooking = c.recipe
@@ -1104,8 +1120,8 @@ function this.Create(random)
         local id = S.cooking; if not id then return false, "조리 중인 요리가 없어요" end
         S.cooking = nil; S.did.cook = true
         local score = clamp(tonumber(c.score) or 0, 0, 100)
-        local n = c.duo == true and 2 or 1
-        if type(id) == "table" then n = math.max(n, id.n); id = id.dish end
+        local n = 1
+        if type(id) == "table" then n = id.n; id = id.dish end
         for _ = 1, n do S.plates[#S.plates + 1] = { dish = id, q = score } end
         return true, RC(S)[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
     end
@@ -1547,7 +1563,7 @@ function this.Create(random)
     function handlers.Expand(S)
         if not v2(S) or S.ext or not S.ended then return false end
         if S.open then return false end
-        S.ext = true; S.tut = #tutV2
+        S.ext = true; S.tut = #tutOf(S)
         if S.ped then S.ped.keys = nil end   -- the peddler's decorations are for sale from now on
         return true, "이제 나무 베기·건설·꾸미기가 모두 열렸어요", { expanded = true }
     end
