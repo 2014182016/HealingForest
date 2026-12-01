@@ -20,6 +20,7 @@ this.TexBg2 = __EX_VARIABLE__.asset.texture2D()
 this.TexBg3 = __EX_VARIABLE__.asset.texture2D()
 this.TexS1 = __EX_VARIABLE__.asset.texture2D()
 this.TexS2 = __EX_VARIABLE__.asset.texture2D()
+this.TexChar = __EX_VARIABLE__.asset.texture2D()
 
 local W, H = 1280, 720
 local sin, cos, floor, ceil, max, min, abs, sqrt, pi = math.sin, math.cos, math.floor, math.ceil, math.max, math.min, math.abs, math.sqrt, math.pi
@@ -100,6 +101,40 @@ local R = {
     ending_1 = { 4, 0.00024, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_prep = { 4, 0.3335, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_sky = { 4, 0.66675, 0.28609, 0.33276, 0.28497, 1.77734 },
     ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 },
     title_bg = { 4, 0.66675, 0.00037, 0.33276, 0.28497, 1.77734 } }
+-- the character screen's icons (2026-12-01, texture 7 = TexChar, UI/FixedMap/fm_char.png): items from Tripo pictures,
+-- faces from the Pspsps face textures. Written by output/tools/sprites/char_atlas.ps1 (char_atlas_rects.txt).
+for k, v in pairs({
+    ci_hat_hiking = { 7, 0.00098, 0.87598, 0.12305, 0.12305, 1 },
+    ci_glasses_red = { 7, 0.12598, 0.87598, 0.12305, 0.12305, 1 },
+    ci_hat_straw = { 7, 0.25098, 0.87598, 0.12305, 0.12305, 1 },
+    ci_hat_chef = { 7, 0.37598, 0.87598, 0.12305, 0.12305, 1 },
+    ci_hat_beanie = { 7, 0.50098, 0.87598, 0.12305, 0.12305, 1 },
+    ci_glasses_round = { 7, 0.62598, 0.87598, 0.12305, 0.12305, 1 },
+    ci_glasses_sun = { 7, 0.75098, 0.87598, 0.12305, 0.12305, 1 },
+    ci_glasses_heart = { 7, 0.87598, 0.87598, 0.12305, 0.12305, 1 },
+    ci_cloth_apron = { 7, 0.00098, 0.75098, 0.12305, 0.12305, 1 },
+    ci_cloth_scarf = { 7, 0.12598, 0.75098, 0.12305, 0.12305, 1 },
+    ci_cloth_vest = { 7, 0.25098, 0.75098, 0.12305, 0.12305, 1 },
+    ci_body_bag = { 7, 0.37598, 0.75098, 0.12305, 0.12305, 1 },
+    ci_bag_backpack = { 7, 0.50098, 0.75098, 0.12305, 0.12305, 1 },
+    ci_tool_pan = { 7, 0.62598, 0.75098, 0.12305, 0.12305, 1 },
+    ci_tool_spade = { 7, 0.75098, 0.75098, 0.12305, 0.12305, 1 },
+    ci_tool_baton = { 7, 0.87598, 0.75098, 0.12305, 0.12305, 1 },
+    ci_tool_whirligig = { 7, 0.00098, 0.62598, 0.12305, 0.12305, 1 },
+    ci_tool_fish = { 7, 0.12598, 0.62598, 0.12305, 0.12305, 1 },
+    ci_tool_meat = { 7, 0.25098, 0.62598, 0.12305, 0.12305, 1 },
+    ci_grill = { 7, 0.37598, 0.62598, 0.12305, 0.12305, 1 },
+    ci_face_03 = { 7, 0.50098, 0.62598, 0.12305, 0.12305, 1 },
+    ci_face_04 = { 7, 0.62598, 0.62598, 0.12305, 0.12305, 1 },
+    ci_face_06 = { 7, 0.75098, 0.62598, 0.12305, 0.12305, 1 },
+    ci_face_08 = { 7, 0.87598, 0.62598, 0.12305, 0.12305, 1 },
+    ci_face_11 = { 7, 0.00098, 0.50098, 0.12305, 0.12305, 1 },
+    ci_face_13 = { 7, 0.12598, 0.50098, 0.12305, 0.12305, 1 },
+    ci_face_14 = { 7, 0.25098, 0.50098, 0.12305, 0.12305, 1 },
+    ci_face_15 = { 7, 0.37598, 0.50098, 0.12305, 0.12305, 1 },
+    ci_face_20 = { 7, 0.50098, 0.50098, 0.12305, 0.12305, 1 },
+    ci_face_22 = { 7, 0.62598, 0.50098, 0.12305, 0.12305, 1 }
+}) do R[k] = v end
 local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
 local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
 local TOOLSPR = { spear = { "spear", 40, 40 }, axe = { "axe", 30, 20 }, pick = { "p_pickaxe", 36, 0 } }
@@ -2796,12 +2831,40 @@ function A.coverUnder(o)
     for _, t in ipairs(S.tables or {}) do if abs(t.x - o.x) < .06 and abs(t.y - o.y) < .07 then return true end end
     return false
 end
+-- how far to draw o off its spot so it does not stand inside other (in land units; eased, so it slides aside)
+A.CAT_S, A.GUEST_S = 1.25, 1.05   -- Chibi cat 1.68 high -> 2.1 like the old cat; the penguin rig about 1.8
+A.COUNTER, A.COUNTER_YAW, A.COUNTER_S = "grill", 90, .8   -- the grill 2.5 high as made, .8 of it beside the 2.1 cat
+function A.sepOf(o, other)
+    local R = .05
+    local dx, dy = (o.x - other.x) * 32, (o.y - other.y) * 23.5
+    local d = math.sqrt(dx * dx + dy * dy) / 32
+    local tx, ty = 0, 0
+    if d < R then
+        if d < 1e-4 then dx, dy = 1, .3 end
+        local n = math.sqrt(dx * dx + dy * dy); tx, ty = dx / n * (R - d), dy / n * (R - d) * 32 / 23.5
+    end
+    o.sx = (o.sx or 0) + (tx - (o.sx or 0)) * min(1, (V.fxStep or .016) * 6)
+    o.sy = (o.sy or 0) + (ty - (o.sy or 0)) * min(1, (V.fxStep or .016) * 6)
+    return o.sx, o.sy
+end
 function A.view3d()
     local it = {}
     local function add(key, model, x, y, h, yaw, s) local o = { key = key, model = model, x = x, y = y, h = h or 0, yaw = yaw or 0, s = s or 1 }; it[#it + 1] = o; return o end
-    local function walker(key, model, o, moving, s, sit)
-        local hop = moving and abs(sin(now * pi * 5)) * .18 or 0
-        add(key, model, o.x, o.y, hop, (moving and not sit) and -55 * (o.face or 1) or 0, s)
+    -- a character (2026-12-01: the animated Pspsps cats and penguin guests): it faces the way it walks (eased), plays a
+    -- state of its Animator (anim) or sets the penguin's isRun, wears its accessories (acc); ox / oy move only the
+    -- picture (two cats standing on one spot are drawn side by side, A.sepOf)
+    local function walker(key, model, o, moving, s, opt)
+        opt = opt or {}
+        local hd = V.head[key]; if not hd then hd = { x = o.x, y = o.y, yaw = opt.yaw0 or 0 }; V.head[key] = hd end
+        local mx, my = o.x - hd.x, o.y - hd.y
+        if mx * mx + my * my > 1e-9 then
+            local want = math.deg(math.atan(-mx * 32, my * 23.5)); local d = (want - hd.yaw + 180) % 360 - 180
+            hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 12)
+        end
+        hd.x, hd.y = o.x, o.y
+        local e = add(key, model, o.x + (opt.ox or 0), o.y + (opt.oy or 0), 0, hd.yaw, s)
+        e.anim = opt.anim; e.flag = opt.flag; e.on = opt.on; e.acc = opt.acc or ""
+        return e
     end
     R3.wide = A.freeCam()
     -- only what the camera can see is handed over: a thing is in sight when it stands inside the piece of ground the
@@ -2819,6 +2882,7 @@ function A.view3d()
     R3.noWheel = (V.panel or V.sheet) and true or false
     -- the evening: the lamps come on one by one after opening (openT), the light turns through dusk to night (nightK)
     local dt = clamp(now - (V.fxAt or now), 0, .1); V.fxAt = now
+    V.fxStep = dt; V.head = V.head or {}
     V.openT = clamp((V.openT or 0) + (S.open and dt or -dt * 1.6), 0, 3)
     V.nightK = clamp((V.nightK or 0) + (S.open and dt or -dt) / 2.6, 0, 1)
     if R3.Night then R3.Night(V.nightK) end
@@ -2912,7 +2976,11 @@ function A.view3d()
             glow(pl.x, pl.y, GLOWS[id] or .4)
         end
     end
-    add("counter", "counter", .5, .365, 0, 0, .7)   -- smaller than the prototype's: it hid the cook standing behind it
+    -- smaller than the prototype's: it hid the cook standing behind it; 2026-12-01 (user: "조리대 가리는 거 수정") also low:
+    -- as wide as before, a little over half as high, so the cat behind it shows from the chest up
+    -- 2026-12-01 (user: "조리대 대신 추천하는 가구는 바비큐 그릴로"): the cooking station is a kettle BBQ grill (Tripo model
+    -- HF3D_grill), turned a quarter so its open lid stands to the side and the cook behind it is seen over the kettle
+    add("counter", A.COUNTER, .5, .365, 0, A.COUNTER_YAW, A.COUNTER_S)
     if A.peddler() then add("market", "market", C.peddler.x, C.peddler.y); glow(C.peddler.x, C.peddler.y, .8) end
     for i, t in ipairs(S.tables) do
         if not (V.place and (V.place.i == i or V.place.table == i)) then local tm = A.modelOf("table"); add("t" .. i, tm[1], t.x, t.y, 0, (t.r or 0) * 90, tm[2]); if V.openT > 0 then glow(t.x, t.y, .5 * lit(i * 4)) end end
@@ -2972,14 +3040,31 @@ function A.view3d()
         for _, q in ipairs(S.placed or {}) do ring(q.x, q.y, q.type) end
         for _, t in ipairs(S.tables) do ring(t.x, t.y, "table") end
     end
+    -- guests: the provided penguin in eight looks (tint and hat, HF3D_guest_0..7), chosen by the guest's number;
+    -- walking runs the penguin's own run (isRun), sitting and eating stand idle
     for _, g in ipairs(S.guests) do
         local v = V.gv[g.id]
-        if v then local sit = g.state == "sit" or g.state == "eat"; walker("g" .. g.id, "penguin", v, not sit, 1, sit) end
+        if v then
+            local sit = g.state == "sit" or g.state == "eat"
+            walker("g" .. g.id, "guest_" .. ((g.id * 5 + 3) % 8), v, not sit, A.GUEST_S, { flag = "isRun", on = not sit, yaw0 = 180 })
+        end
     end
-    walker("cat", "cat", cat, cat.path ~= nil, 1)
-    -- the virtual partner walks along only when no real friend is here (online Duo shows the friend instead)
-    if A.coop() and not A.online() then walker("pal", "cat", pal, cat.path ~= nil, .8) end
-    for id, o in pairs(peers) do walker("p" .. tostring(id), "cat", o, o.walking, .92) end
+    -- the cat's state: walking, busy at a mini-game or a window (MakeA), standing (IdleA)
+    local function catAnim(walking) if walking then return CH.dash and "Run" or "Walk" end; if V.panel then return "MakeA" end; return "IdleA" end
+    walker("cat", A.lookModel(V.look), cat, cat.path ~= nil, A.CAT_S, { anim = catAnim(cat.path ~= nil), acc = A.lookAcc(V.look) })
+    -- the virtual partner walks along only when no real friend is here (online Duo shows the friend instead): another
+    -- cat, a little smaller, in the colour five along from the player's
+    if A.coop() and not A.online() then
+        local pl = { c = ((V.look and V.look.c or 0) + 5) % 10 }
+        local ox, oy = A.sepOf(pal, cat)
+        walker("pal", A.lookModel(pl), pal, cat.path ~= nil, A.CAT_S * .85, { anim = cat.path and "Walk" or "IdleA", ox = ox, oy = oy })
+    end
+    -- the friend's cat in its own look; drawn beside this player's cat when the two stand on one spot (2026-12-01 user:
+    -- "멀티에서 두 캐릭터가 겹쳐있는 문제": both start on the server's one spawn point and go to the same stations)
+    for id, o in pairs(peers) do
+        local ox, oy = A.sepOf(o, cat)
+        walker("p" .. tostring(id), A.lookModel(o.look), o, o.walking, A.CAT_S, { anim = o.walking and "Walk" or "IdleA", acc = A.lookAcc(o.look) or "", ox = ox, oy = oy })
+    end
     -- the lamps' heads: a small bright core and a wider soft ring where the light comes from, as strong as the evening
     -- (the prototype's points). Each stands out along the line to the camera (h[6] world units: up by the camera's
     -- height angle, toward it by the rest), so the lamp's own opaque glass does not hide it.
@@ -4697,6 +4782,7 @@ function A.netPeers(list, me)
             local o = peers[q.id]
             if not o then o = { x = q.x or .44, y = q.y or .31, face = q.face or 1 }; peers[q.id] = o end
             o.tx = q.x or o.x; o.ty = q.y or o.y; o.carry = q.carry == true
+            if q.look ~= o.lookS then o.lookS = q.look; o.look = A.lookParse(q.look) end
         end
     end
     for id in pairs(peers) do if not seen[id] then peers[id] = nil end end
@@ -4773,6 +4859,12 @@ function this.Snapshot(payload, resultPayload)
         end
     end
     if m.pl then A.netPeers(m.pl, m.me) end
+    -- the player's own cat as the server keeps it (FMServer LOOKS): taken when nothing was chosen here yet; a choice
+    -- made here that the server does not hold (a restarted server, a pick before the saved one came back) is sent again
+    if m.me then
+        if m.look and not V.lookChosen then V.look = A.lookParse(m.look); V.lookSent = m.look; V.lookAsked = true; this.scriptObject:Log("[FM] LOOK from server " .. tostring(m.look))
+        elseif V.lookChosen and V.look and m.look ~= A.lookStr(V.look) then A.lookSend() end
+    end
     -- someone replaced the camp (start over / load): drop this player's errand and open panel too
     if m.epoch then
         if V.epoch and V.epoch ~= m.epoch and C then A.cheatClean() end
@@ -5523,7 +5615,7 @@ end
 
 function A.setup()
     V.setup = true
-    G.tex = { this.TexMap, this.TexBg1, this.TexBg2, this.TexBg3, this.TexS1, this.TexS2 }
+    G.tex = { this.TexMap, this.TexBg1, this.TexBg2, this.TexBg3, this.TexS1, this.TexS2, this.TexChar }
     G.template = this.Root and this.Root:GetChild(0) or nil
     if G.template then G.template:SetActive(false) end
     -- This Scene's older island HUD and the engine's move controls stay out of the way: the camp is one screen.
@@ -5538,6 +5630,12 @@ function A.setup()
     pcall(function() if this.serviceApi.world:Find("FM_Demo_end", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoEnd = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_deco", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoDeco = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_light", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLight = true end end)
+    -- the wardrobe (Scene marker FM_Demo_ward, 2026-12-01): opens on the main screen and changes the cat every 3 s
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_ward", typeof(sg.WorldObject)) ~= nil then V.ward = true; V.demoWard = 0 end end)
+    -- one item at a time on the cat, from the front and from the side (Scene marker FM_Demo_fit, 2026-12-01)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_fit", typeof(sg.WorldObject)) ~= nil then V.ward = true; V.demoFit = 0 end end)
+    -- the eight penguin guests in a row on the main screen (Scene marker FM_Demo_guests, 2026-12-01)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_guests", typeof(sg.WorldObject)) ~= nil then V.demoGuests = true; V.ward = true end end)
     this.scriptObject:Log("[FM] client setup template=" .. tostring(G.template ~= nil) .. " textures=" .. tostring(this.TexMap ~= nil and this.TexS1 ~= nil and this.TexS2 ~= nil))
 end
 -- The Scene marker FM_Mark switches the one-screen game on. Without it this script hides its stage and the island game
@@ -5555,6 +5653,165 @@ end
 local MODES = {
     { gm = "single", name = "Single Play", tag = "엔딩 뒤 나무 베기·건설·꾸미기", desc = "낮에는 채집, 밤에는 요리와 서빙. 별 다섯 엔딩을 보면 나무 베기·건설·꾸미기가 열려요." },
     { gm = "multi", name = "Multi Play", tag = "2인 협동 · 방 코드", desc = "방 코드로 만난 친구와 Single과 같은 규칙으로, 가이드 없이. 미니게임은 둘이 함께해요." } }
+-- the third word of the main screen opens the wardrobe (A.drawWardrobe), not a camp
+MODES[3] = { gm = "ward", name = "Customize", tag = "캐릭터 꾸미기" }
+-- ---- the player's cat (2026-12-01, user: "여러 캐릭터 중 고를 수 있도록 · Pspsps Cat 애셋 · Chibi_Cat_00~09 · 꾸미기"):
+-- one of the ten provided Chibi cats (models chibi_00 .. chibi_09, output/tools/models/make_character_prefabs.ps1) and
+-- what it wears, one choice per slot. The accessories are the asset's own (Hiking hat, red flower, the bread bag and the
+-- hand tools); glasses and clothes are to come from Tripo (char_acc.csv). A look travels as a short string
+-- "c|hat|body|tool" (FMServer Look: kept per player, saved in the DataStore when the platform allows, shown to the friend
+-- in Multi). Chosen on the main screen (꾸미기) for Single and Multi alike. ----
+-- (2026-12-01, second pass) The character screen follows the Higgsfield concept output/art/charcreate/charcreate_concept_1.png:
+-- the cat on a wooden stage at the left with turn arrows and the ten fur colours under it; at the right a card with the
+-- tabs 전체 · 표정 · 모자 · 안경 · 옷 · 가방 · 도구 over a 4 x 3 grid of item slots, a random button and the start button.
+-- No locks. Faces are the Pspsps face textures (prefab face pieces face_XX); the Tripo items (hats, glasses, clothes,
+-- backpack, output/art/char_acc) appear once their models are on the cats (A.LOOK.ready). A look travels as
+-- "c|face|hat|glasses|cloth|bag|tool".
+A.LOOK = {
+    cats = { { "하양", "#f2f2ee", "#dcdcd6" }, { "크림", "#d8c4a2", "#c2ab8a" }, { "치즈", "#df9a62", "#c97c48" }, { "고등어", "#9a8664", "#6e5f46" },
+        { "복숭아", "#ead6d2", "#d2c0b4" }, { "회색", "#d4c6c4", "#ada092" }, { "삼색", "#f0ece4", "#d9874a" }, { "까망", "#444040", "#2e2430" },
+        { "턱시도", "#2e2430", "#e6e6e6" }, { "은빛", "#e6f2f2", "#cfd6de" } },
+    keys = { "face", "hat", "glasses", "cloth", "bag", "tool" },
+    tabs = { { key = "all", name = "전체" }, { key = "face", name = "표정", icon = "ci_face_06" }, { key = "hat", name = "모자", icon = "ci_hat_straw" },
+        { key = "glasses", name = "안경", icon = "ci_glasses_round" }, { key = "cloth", name = "옷", icon = "ci_cloth_apron" },
+        { key = "bag", name = "가방", icon = "ci_bag_backpack" }, { key = "tool", name = "도구", icon = "ci_tool_pan" } },
+    items = {
+        face = { { "03", "기본" }, { "04", "신남" }, { "06", "활짝" }, { "08", "찡긋" }, { "11", "냥" }, { "13", "반함" }, { "14", "해맑음" }, { "15", "메롱" }, { "20", "새침" }, { "22", "장난" } },
+        hat = { { "hat_hiking", "등산 모자" }, { "hat_straw", "밀짚모자" }, { "hat_chef", "셰프 모자" }, { "hat_beanie", "털모자" } },
+        glasses = { { "glasses_red", "빨간 안경" }, { "glasses_round", "동그란 안경" }, { "glasses_sun", "선글라스" }, { "glasses_heart", "하트 안경" } },
+        cloth = { { "cloth_apron_basic", "기본 앞치마" }, { "cloth_apron", "앞치마" }, { "cloth_scarf", "스카프" }, { "cloth_vest", "조끼" } },
+        bag = { { "body_bag", "빵 가방" }, { "bag_backpack", "캠핑 배낭" } },
+        tool = { { "tool_pan", "프라이팬" }, { "tool_spade", "삽" }, { "tool_baton", "나무 방망이" }, { "tool_whirligig", "바람개비" }, { "tool_fish", "말린 생선" }, { "tool_meat", "고기" } } },
+    -- the items on the cat models now (make_character_prefabs.ps1 + char_acc.csv); the rest stay off the screen
+    ready = { hat_hiking = true, glasses_red = true, body_bag = true, tool_pan = true, tool_spade = true, tool_baton = true, tool_whirligig = true, tool_fish = true, tool_meat = true,
+        hat_straw = true, hat_chef = true, hat_beanie = true, glasses_round = true, glasses_sun = true, glasses_heart = true,
+        cloth_apron_basic = true, cloth_apron = true, cloth_scarf = true, cloth_vest = true, bag_backpack = true } }
+function A.lookParse(s)
+    -- a new cat wears the basic apron (2026-12-01 user: "기본 앞치마도 추가해줘", "기존에는 앞치마를 안입고있었어?"); "-" in a
+    -- saved look is a slot chosen empty, so taking the apron off stays off
+    local l = { c = 0, face = "03", hat = "", glasses = "", cloth = "cloth_apron_basic", bag = "", tool = "" }
+    if type(s) ~= "string" then return l end
+    local f = {}; for part in (s .. "|"):gmatch("([^|]*)|") do f[#f + 1] = part end
+    l.c = clamp(floor(tonumber(f[1]) or 0), 0, 9)
+    for i, k in ipairs(A.LOOK.keys) do local v = f[i + 1]; if v == "-" then l[k] = "" elseif v and v ~= "" then l[k] = v end end
+    return l
+end
+function A.lookStr(l)
+    local t = { tostring(l.c or 0) }
+    for _, k in ipairs(A.LOOK.keys) do t[#t + 1] = (l[k] and l[k] ~= "") and l[k] or "-" end
+    return table.concat(t, "|")
+end
+function A.lookModel(l) l = l or V.look or A.lookParse(nil); return string.format("chibi_%02d", l.c or 0) end
+-- what the cat wears, for FMView3D (child Entities acc_<id> and face_XX of the cat model)
+function A.lookAcc(l)
+    l = l or V.look or A.lookParse(nil)
+    local t = { "face_" .. ((l.face and l.face ~= "") and l.face or "03") }
+    for _, k in ipairs(A.LOOK.keys) do if k ~= "face" and l[k] and l[k] ~= "" and A.LOOK.ready[l[k]] then t[#t + 1] = l[k] end end
+    return table.concat(t, ",")
+end
+-- tell the server (it keeps the look and shows it to the friend); sent when chosen and once after every connection
+function A.lookSend()
+    if not this.Server or not V.look then return end
+    V.lookSent = A.lookStr(V.look)
+    pcall(function() this.scriptObject:CallServer(this.Server, "Look", V.lookSent) end)
+end
+-- the slots of a tab: { key, id, name } (the face and single-category tabs begin with 없음, except faces)
+function A.wardItems(tab)
+    local L = {}
+    local keys = tab == "all" and { "hat", "glasses", "cloth", "bag", "tool" } or { tab }
+    for _, k in ipairs(keys) do
+        if tab ~= "all" and k ~= "face" then L[#L + 1] = { k, "", "없음" } end
+        for _, o in ipairs(A.LOOK.items[k]) do if k == "face" or A.LOOK.ready[o[1]] then L[#L + 1] = { k, o[1], o[2] } end end
+    end
+    return L
+end
+function A.wardTabs()
+    local T = {}
+    for _, t in ipairs(A.LOOK.tabs) do if t.key == "all" or t.key == "face" or #A.wardItems(t.key) > 1 then T[#T + 1] = t end end
+    return T
+end
+function A.lookPick(k, id)
+    local l = V.look
+    if k == "face" then l.face = id elseif l[k] == id then l[k] = "" else l[k] = id end
+    V.lookChosen = true; A.lookSend()
+end
+function A.lookRandom()
+    local l = V.look
+    l.c = math.random(0, 9)
+    for _, k in ipairs(A.LOOK.keys) do
+        local L = {}; for _, it in ipairs(A.wardItems(k)) do L[#L + 1] = it[2] end
+        if #L > 0 then l[k] = L[math.random(1, #L)] end
+    end
+    V.lookChosen = true; A.lookSend()
+end
+-- the character screen (main screen, before the modes on a first visit)
+function A.drawWardrobe()
+    local l = V.look
+    A.hoverShow(false)
+    V.wardTab = V.wardTab or "all"; V.wardPage = V.wardPage or 1
+    -- left: the stage is the 3D camp (A.drawMenu puts the cat on a round wooden floor); turn arrows and the fur colours
+    if not V.wardFirst then G.button(22, 18, 60, 52, "<", function() V.ward = nil end, true, "ghost", 0, 26) end
+    for i, d in ipairs({ { 96, -1 }, { 520, 1 } }) do
+        local x, y = d[1], 420
+        G.circ(x, y + 3, 32, "#b55f1e"); G.circ(x, y, 32, "#e8873a"); G.arrow(d[2] < 0 and 0 or 1, x, y, 30, "#fff3d6")
+        V.buttons[#V.buttons + 1] = { x = x - 34, y = y - 34, w = 68, h = 68, on = true, layer = 0, fn = function() V.wardYaw = (V.wardYaw or 0) + d[2] * 45 end }
+    end
+    for i, c in ipairs(A.LOOK.cats) do
+        local col, row = (i - 1) % 5, floor((i - 1) / 5)
+        local cx, cy = 308 - 2 * 96 + col * 96, 560 + row * 82
+        if l.c == i - 1 then G.circ(cx, cy, 36, "#e8873a") end
+        G.circ(cx, cy, 31, "#5a3a22"); G.circ(cx, cy, 28, c[2]); G.circ(cx + 10, cy + 10, 12, c[3])
+        V.buttons[#V.buttons + 1] = { x = cx - 36, y = cy - 36, w = 72, h = 72, on = true, layer = 0, fn = function() l.c = i - 1; V.lookChosen = true; A.lookSend() end }
+    end
+    G.pill(308 - 120, 650, 240, 30, "#22382cbb"); G.text(A.LOOK.cats[(l.c or 0) + 1][1] .. " 고양이", 308, 665, 16, "#fff3d6", "center", 240)
+    -- right: the card
+    local px, py, pw, ph = 616, 22, 560, 676   -- (the game's menu button stays in the top right corner)
+    G.rr(px - 6, py - 6, pw + 12, ph + 12, "#5a3a22"); G.rr(px, py, pw, ph, "#8a5a32"); G.rr(px + 14, py + 92, pw - 28, ph - 106, "#fff3d6")
+    local tabs = A.wardTabs()
+    local tw = (pw - 28) / #tabs
+    for i, t in ipairs(tabs) do
+        local cx, cy = px + 14 + tw * (i - .5), py + 50
+        local on = V.wardTab == t.key
+        G.circ(cx, cy + 3, 33, "#3a2718"); G.circ(cx, cy, 33, on and "#e8873a" or "#f6e2b3")
+        if t.icon then
+            if t.key == "face" then G.circ(cx, cy, 24, A.LOOK.cats[(l.c or 0) + 1][2]) end
+            G.spr(t.icon, cx, cy - 4, 44)
+        else G.shape("star", cx, cy - 4, 34, 34, on and "#fff3d6" or "#e8873a") end
+        G.text(t.name, cx, cy + 25, 13, on and "#fff3d6" or "#5a3a22", "center", tw)
+        V.buttons[#V.buttons + 1] = { x = cx - 36, y = cy - 36, w = 72, h = 72, on = true, layer = 0, fn = function() V.wardTab = t.key; V.wardPage = 1 end }
+    end
+    local items = A.wardItems(V.wardTab)
+    local pages = max(1, ceil(#items / 12)); V.wardPage = clamp(V.wardPage, 1, pages)
+    local S0, gap = 118, 12
+    local gx, gy = px + (pw - (4 * S0 + 3 * gap)) / 2, py + 112
+    for j = 1, 12 do
+        local it = items[(V.wardPage - 1) * 12 + j]
+        if not it then break end
+        local col, row = (j - 1) % 4, floor((j - 1) / 4)
+        local x, y = gx + col * (S0 + gap), gy + row * (S0 + gap)
+        local k, id = it[1], it[2]
+        local on = (k == "face" and (l.face or "03") == id) or (k ~= "face" and (l[k] or "") == id and (id ~= "" or V.wardTab ~= "all"))
+        G.rr(x - 4, y - 4, S0 + 8, S0 + 8, on and "#e8873a" or "#d8c09a"); G.rr(x, y, S0, S0, on and "#fff8e6" or "#f6e2b3")
+        if k == "face" then G.circ(x + S0 / 2, y + 54, 40, A.LOOK.cats[(l.c or 0) + 1][2]); G.spr("ci_face_" .. id, x + S0 / 2, y + 54, 74)
+        elseif id ~= "" then G.spr("ci_" .. id, x + S0 / 2, y + 54, 92)
+        else G.circ(x + S0 / 2, y + 54, 30, "#d8c09a"); G.line(x + S0 / 2 - 18, y + 36, x + S0 / 2 + 18, y + 72, "#b39a78", 6) end
+        G.text(it[3], x + S0 / 2, y + S0 - 16, 14, "#3a2718", "center", S0 - 6)
+        if on and id ~= "" then G.circ(x + S0 - 16, y + 16, 14, "#5fae3f"); G.text("✓", x + S0 - 16, y + 16, 16, "#ffffff", "center", 28) end
+        V.buttons[#V.buttons + 1] = { x = x, y = y, w = S0, h = S0, on = true, layer = 0, fn = function() A.lookPick(k, id) end }
+    end
+    if pages > 1 then
+        local cy = gy + 3 * (S0 + gap) + 8
+        G.button(px + pw / 2 - 130, cy, 70, 40, "<", function() V.wardPage = V.wardPage - 1 end, V.wardPage > 1, "dark", 0, 20)
+        G.text(V.wardPage .. " / " .. pages, px + pw / 2, cy + 20, 18, "#5a3a22", "center", 100)
+        G.button(px + pw / 2 + 60, cy, 70, 40, ">", function() V.wardPage = V.wardPage + 1 end, V.wardPage < pages, "dark", 0, 20)
+    end
+    local by = py + ph - 84
+    G.button(px + 40, by, 110, 64, "랜덤", A.lookRandom, true, nil, 0, 20)
+    G.button(px + 166, by, pw - 206, 64, V.wardFirst and "게임 시작" or "완료", function()
+        V.ward = nil; V.wardFirst = nil
+        if not V.lookChosen then V.lookChosen = true; A.lookSend() end
+    end, true, "ember", 0, 26)
+end
 function A.enter(gm, how, code)
     if V.entering and now - V.entering < 2 then return end
     V.entering = now
@@ -5699,18 +5956,51 @@ function A.drawTitleMenu()
             G.alpha = 1
         end
         V.buttons[#V.buttons + 1] = { x = W / 2 - 190, y = 318 + (i - 1) * 84 - 40, w = 380, h = 80, on = true, layer = 0, hold = m.gm, fn = function()
-            if m.gm == "duo" or m.gm == "multi" then V.sub = { gm = m.gm, name = m.name, code = "" } else A.enter(m.gm, "own") end
+            if m.gm == "ward" then V.ward = true elseif m.gm == "duo" or m.gm == "multi" then V.sub = { gm = m.gm, name = m.name, code = "" } else A.enter(m.gm, "own") end
         end }
     end
 end
 function A.drawMenu()
     -- behind the buttons the camp stands empty and the view drifts a little
+    V.look = V.look or A.lookParse(nil)
+    -- the first visit (2026-12-01 user: "처음 게임 시작할때 캐릭터부터 고르고 진행"): no cat chosen here and none kept by the
+    -- server a moment after the main screen came up -> the wardrobe opens before the modes
+    V.menuAt = V.menuAt or now
+    if not V.lookAsked and not V.lookChosen and now - V.menuAt > 1.5 and not V.demo and not V.demoGm then V.ward = true; V.lookAsked = true; V.wardFirst = true; this.scriptObject:Log("[FM] LOOK first visit: character screen") end
     if R3 then
-        R3.Look(.5 + sin(now * .12) * .03, .5, 1); if R3.Face then R3.Face(0) end
+        -- the character screen: the view close and low, the cat (bigger) on a round wooden floor in the left half of the
+        -- screen; the arrows turn it in steps (V.wardYaw, eased), a slow sway on top
+        if V.ward then R3.Look(.585, .40, 1.6) else R3.Look(.5 + sin(now * .12) * .03, .5, 1) end
+        V.wardYawE = (V.wardYawE or 0) + ((V.wardYaw or 0) - (V.wardYawE or 0)) * .15
+        if R3.Face then R3.Face(0, V.ward and 24 or nil) end   -- low, nearly from the side, on the character screen
         R3.noWheel = true; A.forestWhole()
-        pcall(R3.Sync, { { key = "workshop", model = "workshop", x = .198, y = .2 }, { key = "counter", model = "counter", x = .5, y = .365, s = .7 },
-            { key = "t1", model = "table", x = .485, y = .64 }, { key = "cat", model = "cat", x = .44, y = .47, h = abs(sin(now * 2)) * .05 } })
+        local items = { { key = "workshop", model = "workshop", x = .198, y = .2 }, { key = "counter", model = A.COUNTER, x = .5, y = .365, s = A.COUNTER_S, yaw = A.COUNTER_YAW },
+            not V.ward and { key = "t1", model = "table", x = .485, y = .64 } or { key = "t1", model = "table", x = .485, y = 3 },
+            { key = "cat", model = A.lookModel(), x = .44, y = .47, h = V.ward and .14 or 0, s = A.CAT_S * (V.ward and 1.25 or 1), yaw = V.ward and (V.wardYawE + (V.demoFit and 0 or sin(now * .7) * 12)) or 0, anim = V.ward and (V.fitAnim or "IdleA") or "Hi", acc = V.fitAcc or A.lookAcc() },
+            -- the stage: the camp's round log table pressed flat into a wooden floor
+            V.ward and { key = "stage", model = "table", x = .44, y = .452, s = .16, sx = 2.2, sz = 2.2 } or nil }
+        if V.demoGuests then for i = 0, 7 do items[#items + 1] = { key = "dg" .. i, model = "guest_" .. i, x = .36 + i * .05, y = .62, s = A.GUEST_S, yaw = 0 } end end
+        pcall(R3.Sync, items)
     end
+    -- each new item worn together with the asset's own piece it is placed by (2026-12-01 user: "기준을 원래 있던 모델링
+    -- (등산모자, 빨간안경, 앞치마)을 기준으로"): hats over the hiking hat, glasses over the red glasses, body items with
+    -- the apron; front, side and walking
+    if V.demoFit and now - V.demoFit > 2.5 then
+        V.demoFit = now; V.demoFitN = (V.demoFitN or 0) + 1
+        local FIT = { "body_bag", "hat_hiking,hat_straw", "hat_hiking,hat_chef", "hat_hiking,hat_beanie", "glasses_red,glasses_round", "glasses_red,glasses_sun",
+            "glasses_red,glasses_heart", "cloth_apron,cloth_apron_basic", "cloth_apron,cloth_vest", "cloth_apron,cloth_scarf", "cloth_apron,bag_backpack" }
+        local VIEWS = { { 0, "IdleA", "front" }, { 90, "IdleA", "side" }, { 30, "Walk", "walk" } }
+        local i = floor((V.demoFitN - 1) / 3) % #FIT + 1; local v = VIEWS[(V.demoFitN - 1) % 3 + 1]
+        V.look = A.lookParse("2"); V.lookChosen = true; V.fitAcc = "face_03," .. FIT[i]; V.fitAnim = v[2]
+        V.wardYaw = v[1]; V.wardYawE = v[1]; V.fitName = FIT[i] .. " " .. v[3]
+        this.scriptObject:Log("[FM] FIT " .. V.demoFitN .. " " .. V.fitName)
+    end
+    if V.demoWard and now - V.demoWard > 3 then
+        V.demoWard = now; V.demoWardN = (V.demoWardN or 0) + 1
+        local tabs = A.wardTabs(); V.wardTab = tabs[(V.demoWardN % #tabs) + 1].key; A.lookRandom()
+        this.scriptObject:Log("[FM] WARD look=" .. A.lookStr(V.look))
+    end
+    if V.ward then A.drawWardrobe(); if V.fitName then G.pill(330, 40, 300, 40, "#22382cee"); G.text(V.fitName, 480, 60, 22, "#fff3d6", "center", 300) end; return end
     A.drawTitleArt()
     local sub = V.sub
     if not sub then

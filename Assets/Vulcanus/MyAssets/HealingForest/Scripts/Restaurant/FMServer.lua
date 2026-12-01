@@ -34,6 +34,22 @@ local players = {}
 local lasts = {}
 -- away[id] = { room, slot }: where a dropped player was (the app was in the background), given back when they return
 local away = {}
+-- LOOKS[id] = "c|hat|body|tool": the cat each player chose (2026-12-01, FMClient A.LOOK), kept while the server runs and
+-- saved in the DataStore "hf_look_v1" under "look_<player id>" when the platform allows it (docs: DataStoreService
+-- GetDataStore, DataStore GetAsync / SetAsync; in the editor's Test Play the store may answer with an error, then the
+-- look lasts for the session only)
+local LOOKS = {}
+local lookStore = nil
+local function validLook(s) return type(s) == "string" and #s < 120 and s:match("^%d[|%w_%-]*$") ~= nil and select(2, s:gsub("|", "")) <= 8 end
+local function lookKey(id) return ("look_" .. tostring(id)):gsub("[^%w_%-]", "_"):sub(1, 50) end
+local function store()
+    if lookStore == nil then
+        lookStore = false
+        pcall(function() local svc = this.serviceApi.dataStoreService; if svc then lookStore = svc:GetDataStore("hf_look_v1") or false end end)
+    end
+    return lookStore or nil
+end
+local function lookField(id) return LOOKS[id] and (',"look":' .. json.encode(LOOKS[id])) or "" end
 local joined, epochs = 0, 0
 local clock = 0
 local BEAT, DROP = 1, 10
@@ -74,7 +90,7 @@ end
 local function peerList(key)
     local list = {}
     for id, p in pairs(players) do
-        if p.room == key then list[#list + 1] = { id = tostring(id), n = p.n, x = p.x, y = p.y, face = p.face, carry = p.carry } end
+        if p.room == key then list[#list + 1] = { id = tostring(id), n = p.n, x = p.x, y = p.y, face = p.face, carry = p.carry, look = LOOKS[id] } end
     end
     table.sort(list, function(a, b) return a.n < b.n end)
     return list
@@ -146,7 +162,7 @@ local function pushRoom(room, result, callerId, cfgFor)
                 if not room.land then local okL, land = pcall(rules.Props or rules.Land, room.S); room.land = okL and land or {} end
                 if room.land and #room.land > 0 then cfg = cfg .. ',"land":' .. json.encode(room.land) end
             end
-            local payload = head .. ',"me":' .. json.encode(tostring(id)) .. ',"pl":' .. json.encode(peers) .. cfg .. '}'
+            local payload = head .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. ',"pl":' .. json.encode(peers) .. cfg .. '}'
             local mine = (callerId ~= nil and id == callerId)
             sendSnapshot(id, payload, mine and json.encode(result or {}) or sharedText)
         end
@@ -173,7 +189,7 @@ local function pushMenu(id, result, withCfg)
         end
         demo = ',"n":' .. tostring(pl.n) .. ',"open":' .. json.encode(open)
     end
-    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. demo .. cfg .. '}', json.encode(result or {}))
+    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. demo .. cfg .. '}', json.encode(result or {}))
 end
 
 -- positions only, to the rest of the mover's room
@@ -193,6 +209,22 @@ local function join(p)
         local was = away[p.id]; away[p.id] = nil
         if was and rooms[was.room] and members(was.room) < CAP[rooms[was.room].gm] then pl.room = was.room; pl.slot = was.slot or {} end
         this.scriptObject:Log("[FM] player joined " .. tostring(p.id))
+        if LOOKS[p.id] == nil then
+            local st, id = store(), p.id
+            if st then
+                pcall(function()
+                    st:GetAsync(lookKey(id), function(code, message, value)
+                        if code ~= 1 or not validLook(value) or LOOKS[id] ~= nil then return end
+                        LOOKS[id] = value
+                        this.scriptObject:Log("[FM] LOOK loaded " .. tostring(id) .. " " .. value)
+                        if players[id] and this.Client then
+                            callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. lookField(id) .. '}', '{}')
+                            pushPeers(id, players[id].room)
+                        end
+                    end)
+                end)
+            end
+        end
     end
     pl.seen = clock
     return pl
@@ -217,6 +249,21 @@ function this.Hello()
     local pl = join(p)
     local room = pl.room and rooms[pl.room] or nil
     if room then pushRoom(room, { hello = true }, id, id) else pl.room = nil; pushMenu(id, { hello = true }, true) end
+end
+
+-- payload: "c|hat|body|tool" (FMClient A.lookStr): the player's cat; kept, saved, shown to the rest of the room
+__SERVER_CALL__(this, sg.Type.string)
+function this.Look(payload)
+    local p = this.callerPlayer
+    if not p or not validLook(payload) then return end
+    local id = p.id
+    local pl = players[id] or join(p)
+    pl.seen = clock
+    if LOOKS[id] == payload then return end
+    LOOKS[id] = payload
+    local st = store()
+    if st then pcall(function() st:SetAsync(lookKey(id), payload, function(code, message) if code ~= 1 then this.scriptObject:Log("[FM] look not saved " .. tostring(code) .. " " .. tostring(message)) end end) end) end
+    if pl.room then pushPeers(nil, pl.room) end
 end
 
 -- payload: json { x, y, face, carry } (one string, the same argument type as Command)

@@ -152,7 +152,55 @@ function M.Water(dt)
     end
 end
 
+-- ---- animated characters (2026-12-01): the Pspsps cats (HF3D_chibi_*) and the penguin guests (HF3D_guest_*) carry an
+-- Animator on their root (make_character_prefabs.ps1). An item may ask for a state (it.anim: Animator:Play by state
+-- name, only when it changes), a Bool parameter (it.flag = name, it.on = value: the penguin's isRun) and accessories
+-- (it.acc: "id,id,..."; the child Entities acc_<id> of the clone are switched on, every other one of ACC off).
+-- Docs: Animator Play / SetBool, WorldObject GetComponentByType, GameEntity Find (searches descendant Entities). ----
+-- accessories (child Entities acc_<id>) and faces (face_XX, 2026-12-01: one copy of the body renderer per face)
+M.ACC = { "hat_hiking", "glasses_red", "tool_pan", "tool_spade", "tool_baton", "tool_whirligig", "tool_fish", "tool_meat", "body_bag",
+    "hat_straw", "hat_chef", "hat_beanie", "glasses_round", "glasses_sun", "glasses_heart", "cloth_apron", "cloth_apron_basic", "cloth_scarf", "cloth_vest", "bag_backpack",
+    "face_03", "face_04", "face_06", "face_08", "face_11", "face_13", "face_14", "face_15", "face_20", "face_22" }
+local function animOf(p)
+    if p.an == nil then
+        p.an = false
+        local ok, found, comp = pcall(function() return p.e:GetComponentByType(typeof(sg.Animator)) end)
+        if ok and found and comp then p.an = comp elseif not M.animErr then M.animErr = true; log("no Animator on " .. p.model .. " " .. tostring(found)) end
+    end
+    return p.an or nil
+end
+local accCache = setmetatable({}, { __mode = "k" })   -- clone -> { id -> child Entity or false }
+local function animate(p, it)
+    if it.anim and p.st ~= it.anim then
+        local a = animOf(p)
+        if a then local ok, why = pcall(function() a:Play(it.anim) end); if not ok and not M.playErr then M.playErr = true; log("Play " .. it.anim .. ": " .. tostring(why)) end end
+        p.st = it.anim
+    end
+    if it.flag and p.fl ~= tostring(it.on) then
+        local a = animOf(p)
+        if a then pcall(function() a:SetBool(it.flag, it.on == true) end) end
+        p.fl = tostring(it.on)
+    end
+    local want = it.acc or ""
+    if p.acc ~= want and (it.acc or p.acc) then
+        local list = accCache[p.e]; if not list then list = {}; accCache[p.e] = list end
+        local on = {}; for id in want:gmatch("[^,]+") do on[id] = true end
+        for _, id in ipairs(M.ACC) do
+            local c = list[id]
+            if c == nil then
+                local nm = id:match("^face_") and id or ("acc_" .. id)
+                local ok, found = pcall(function() return p.e:Find(nm) end)
+                c = (ok and found) or false; list[id] = c
+                if not c and on[id] and not M.accErr then M.accErr = true; log("no " .. nm .. " under " .. p.model) end
+            end
+            if c then pcall(function() c:SetActive(on[id] == true) end) end
+        end
+        p.acc = want
+    end
+end
+
 local function place(p, it)
+    if it.anim or it.flag or it.acc or p.acc then animate(p, it) end
     local x, y, h, yaw, s = it.x, it.y, it.h or 0, it.yaw or 0, it.s or 1
     local sx, sz, tilt = it.sx or s, it.sz or s, it.tilt or 0
     if p.x ~= x or p.y ~= y or p.h ~= h then p.e.position = M.World(x, y, h); p.x, p.y, p.h = x, y, h end
