@@ -724,6 +724,58 @@ function this.Create()
             -- the one-screen camp leaves them out of its own props the same way
             for _, o in ipairs(r.Props(r.New("quick"))) do eq(o.gone == true, o.id > 1 and o.id <= 17 and V.landGone[o.k] == true) end
         end)
+        -- 2026-12-02: the saved camp of the main screen's 새 게임 / 이어하기 / 같이하기
+        test("a saved camp is cut into pieces and put together again, and a changed piece is refused", function()
+            local r = f.FMRules.Create(seeded(3))
+            local text = string.rep("가나다abc{}[]\"", 700)
+            local head, parts = r.SavePack(text, 1, 1000)
+            eq(#parts, math.ceil(#text / 1000)); eq(r.SaveHead(head).slot, 1); eq(r.SaveHead(head).n, #parts); eq(r.SaveHead(head).bytes, #text)
+            eq(r.SaveJoin(head, parts), text)
+            local one, p1 = r.SavePack("{}", 0, 6000); eq(#p1, 1); eq(r.SaveJoin(one, p1), "{}")
+            local bad = {}; for i, p in ipairs(parts) do bad[i] = p end; bad[2] = bad[2]:sub(1, -2) .. "x"
+            eq(r.SaveJoin(head, bad), nil)
+            bad[2] = nil; eq(r.SaveJoin(head, bad), nil)
+            eq(r.SaveHead("hello"), nil); eq(r.SaveHead(nil), nil); eq(r.SaveJoin("2|0|1|5|1", { "abcde" }), nil)
+        end)
+        test("a saved camp comes back as it was, without guests or open panels", function()
+            local r, S = camp("single", 5)
+            S.coins = 321; S.day = 4; S.star = 3; S.guests = { { id = 1 } }; S.gathering = { node = "clam" }; S.say = "x"; S.ui = { a = 1 }
+            local okJ, json = pcall(require, "cjson")
+            local T = S
+            if okJ and json then
+                T = json.decode(json.encode(S))
+                local function ints(t) for k, v in pairs(t) do if type(v) == "table" then ints(v) elseif math.type(v) == "float" and v == math.floor(v) then t[k] = math.tointeger(v) end end; return t end
+                ints(T)
+            end
+            T.riceToday = nil   -- a field the save did not have yet
+            local rev = T.rev
+            local B = r.Restore(T)
+            assert(B ~= nil, "not restored")
+            eq(B.coins, 321); eq(B.day, 4); eq(B.star, 3); eq(B.gm, "single"); eq(#B.guests, 0); eq(B.gathering, nil); eq(B.say, nil); eq(B.ui, nil)
+            eq(B.riceToday, 0); eq(B.tut, r.Config.v2.tutSteps); eq(B.rev, rev + 1); eq(B.ext, true)
+            -- it plays on
+            run(r, B, 3); eq(r.Command(B, { action = "ToggleOpen" }) ~= nil, true)
+            eq(r.Restore({ v = 1 }), nil); eq(r.Restore("x"), nil); eq(r.Restore({ v = 2, inv = {}, tables = {} }), nil)
+        end)
+        test("같이하기 opens the owner's camp to two and gives it back as a camp of one", function()
+            local r = f.FMRules.Create(seeded(9)); local V = r.Config.v2
+            -- past its guide: past the other guide too, nothing given
+            local S = r.New("single"); S.tut = V.tutSteps; S.coins = 77
+            r.Convert(S, "multi"); eq(S.gm, "multi"); eq(S.tut, V.co.tutSteps); eq(r.TutOn(S), false); eq(S.coins, 77); eq(S.tools.axe, 0)
+            r.Convert(S, "single"); eq(S.gm, "single"); eq(S.tut, V.tutSteps); eq(r.TutOn(S), false)
+            -- in its guide: the same step of the shared night, with what a new room of two starts with
+            local G = r.New("single"); G.tut = 3
+            r.Convert(G, "multi"); eq(G.tut, 3); eq(G.tools.spear, V.toolUses); eq(G.had.pick, true); eq(G.builds.workshop, true); eq(r.TutOn(G), true)
+            -- late in the single guide: the room of two's last step (the second table)
+            local L = r.New("single"); L.tut = 8
+            r.Convert(L, "multi"); eq(L.tut, 6); eq(r.TutOn(L), true)
+            -- back alone: the steps the room of two skipped pass by themselves up to the second table
+            r.Convert(L, "single"); eq(L.gm, "single"); eq(L.tut, 9); eq(r.TutOn(L), true)
+            -- the same mode: untouched
+            local rev = L.rev; r.Convert(L, "single"); eq(L.rev, rev)
+            -- Restore converts too
+            local M = r.Restore(r.New("multi"), "single"); eq(M.gm, "single")
+        end)
         return report
     end
     return api

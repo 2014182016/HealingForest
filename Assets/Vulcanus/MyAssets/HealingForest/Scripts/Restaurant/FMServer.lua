@@ -16,7 +16,17 @@
 -- be continued) instead of a state.
 -- "Co" carries a shared co-op mini-game panel between two clients of one room; the server only relays it.
 -- A player who sends nothing for DROP seconds is dropped (the client sends Move or Hello at least every 2 s); the
--- rooms stay. Not saved between sessions (the prototype has no save either).
+-- rooms stay.
+-- 2026-12-02 (main screen 새 게임 · 이어하기 · 같이하기): every player has ONE saved camp (CAMPS, DataStore "hf_camp_v1").
+--   Enter { gm = "single", how = "new", sure }  : a new camp in place of the saved one. With a saved camp and no "sure" the
+--                                                 reply is { ok = false, need = "confirm" } (the client asks first).
+--   Enter { gm = "single", how = "continue" }   : the saved camp. Without one: { ok = false, need = "none" }.
+--   Enter { gm = "multi", how = "create" }      : a room of two on the maker's saved camp (a new camp when there is none).
+--   Enter { gm = "multi", how = "join", code }  : a friend's room. The camp is the owner's: only the owner's is saved.
+-- A room made this way has an owner. It is saved when the owner leaves, every SAVE_EVERY seconds while it changes and when
+-- the owner is dropped. When the owner leaves, the friend is sent to the main screen too ({ closed = true }) and the room
+-- is gone; a dropped owner (app in the background) is waited for HOST_WAIT seconds.
+-- The test Scenes (c.demo, test builds) keep the old rooms that are never saved, so a bot cannot write over a real camp.
 ---@class FMServer: MetaTables
 ---@type FMServer: MetaTables
 local this = __CREATOR__.new()
@@ -35,7 +45,10 @@ local lasts = {}
 -- away[id] = { room, slot }: where a dropped player was (the app was in the background), given back when they return
 local away = {}
 -- LOOKS[id] = "c|hat|body|tool": the cat each player chose (2026-12-01, FMClient A.LOOK), kept while the server runs and
--- saved in the DataStore "hf_look_v1" under "look_<player id>" when the platform allows it (docs: DataStoreService
+-- saved in the DataStore "hf_look_v1" under "look_<account>" (2026-12-02: the account, Player.userId; it was the
+-- connection id, which is not the same player in the next session) and, since 2026-12-02, inside the owner's saved camp
+-- too (its field "look": "저장되는 데이터에 커스터마이징한 캐릭터가 같이 저장"). A player with no cat here and none saved is
+-- asked to make one before a room of two (Enter replies { need = "look" }). (docs: DataStoreService
 -- GetDataStore, DataStore GetAsync / SetAsync; in the editor's Test Play the store may answer with an error, then the
 -- look lasts for the session only)
 local LOOKS = {}
@@ -50,6 +63,53 @@ local function store()
     return lookStore or nil
 end
 local function lookField(id) return LOOKS[id] and (',"look":' .. json.encode(LOOKS[id])) or "" end
+-- CAMPS[uid] = { state = "loading" | "ok" | "none" | "err", text, day, star, slot, wait = { fn }, asked, writing, again }
+-- uid: the account (Player.userId), the same in every session; players and rooms are keyed by the connection (Player.id)
+local CAMPS = {}
+local campStore = nil
+local SAVE_EVERY, HOST_WAIT, LOAD_WAIT, WRITE_WAIT, CHUNK = 45, 30, 8, 20, 6000
+local closeRoom, pushMenu
+-- ---- who may cheat (2026-12-02, user: "실제 게임에서도 치트를 쓰고 싶긴 한데, 일반 사용자한텐 노출되게 하고 싶지 않아") ----
+-- The cheat window and the test ways in (c.demo, c.ext, "auto") are for making the game. In the Creator Editor everyone
+-- has them (docs: PlatformService.isEditor, the running process). In the real game only the accounts listed here
+-- (Player.userId as text) have them: their snapshots carry "adm": true, which shows the 치트 button on that client, and
+-- the server refuses every cheat command of anyone else, whatever their client sends.
+-- The list is the project's DataTable "CheatUsers" (설정 → 데이터테이블; Gameplay/Tables/CheatUsers.csv, 2026-12-02
+-- user: "치트가 허용되는 계정에 대해 테이블로 빼줘"): one row per account, its ID the account number; Name and Note are
+-- for people. To let one more person cheat in the real game, add a row there. Read once the service gives the sheet
+-- (docs: DataTableService.GetSheet -> found, sheet; DataTableSheet.GetIdList); a table that cannot be read lists nobody.
+local CHEAT_USERS, cheatTries = nil, 0
+local function cheatUsers()
+    if CHEAT_USERS then return CHEAT_USERS end
+    local list, n, read = {}, 0, false
+    local okT, why = pcall(function()
+        local svc = this.serviceApi.dataTableService
+        if not svc then return end
+        local found, sheet = svc:GetSheet("CheatUsers")
+        if not found or not sheet then return end
+        for _, rowId in ipairs(sheet:GetIdList()) do
+            local uid = tostring(rowId):gsub("%s", "")
+            if uid ~= "" then list[uid] = true; n = n + 1 end
+        end
+        read = true
+    end)
+    cheatTries = cheatTries + 1
+    if read then CHEAT_USERS = list; this.scriptObject:Log("[FM] cheats: table CheatUsers accounts=" .. n); return list end
+    -- not there (yet): asked again a few times, then nobody is listed for this run
+    if cheatTries >= 20 then CHEAT_USERS = {}; this.scriptObject:Log("[FM] cheats: table CheatUsers not read " .. tostring(okT and "no sheet" or why)) end
+    return list
+end
+local editorRun = nil
+local function inEditor()
+    if editorRun == nil then
+        local ok, v = pcall(function() local pf = this.serviceApi.platformService; return pf and pf.isEditor end)
+        if ok and v ~= nil then editorRun = v == true; this.scriptObject:Log("[FM] cheats: editor=" .. tostring(editorRun)) end
+    end
+    return editorRun == true
+end
+local function listed(pl) return pl ~= nil and pl.uid ~= nil and cheatUsers()[pl.uid] == true end
+local function mayCheat(pl) return rules ~= nil and rules.Config.cheats == true and pl ~= nil and (listed(pl) or inEditor()) end
+local function admField(pl) return (listed(pl) and rules.Config.cheats == true) and ',"adm":true' or "" end
 local joined, epochs = 0, 0
 local clock = 0
 local BEAT, DROP = 1, 10
@@ -79,9 +139,9 @@ local function members(key)
     for _, p in pairs(players) do if p.room == key then n = n + 1 end end
     return n
 end
-local function newRoom(key, gm, code, ext)
+local function newRoom(key, gm, code, ext, S)
     epochs = epochs + 1
-    local room = { key = key, gm = gm, code = code, S = rules.New(gm, ext), epoch = epochs, beat = 0 }
+    local room = { key = key, gm = gm, code = code, S = S or rules.New(gm, ext), epoch = epochs, beat = 0 }
     rooms[key] = room
     this.scriptObject:Log("[FM] room made " .. key)
     return room
@@ -134,6 +194,134 @@ local function sendSnapshot(id, payload, result)
     callOwner(id, "Snapshot", '{"parts":"' .. sends .. '"}', result)
 end
 
+-- ---- the saved camps ----
+local function uidOf(p)
+    local uid
+    pcall(function() uid = p.userId end)
+    if uid == nil or tostring(uid) == "" or tostring(uid) == "0" then uid = p.id end
+    return (tostring(uid):gsub("[^%w_%-]", "_"):sub(1, 30))
+end
+local function campKeys(uid, slot, i) if slot == nil then return "c_" .. uid end; return "c_" .. uid .. "_" .. slot .. "_" .. i end
+local function cstore()
+    if campStore == nil then
+        campStore = false
+        pcall(function() local svc = this.serviceApi.dataStoreService; if svc then campStore = svc:GetDataStore("hf_camp_v1") or false end end)
+    end
+    return campStore or nil
+end
+-- (CRProfileGateway, runtime-observed 2026-10: these two codes are the store's "no such key")
+local function absent(code) return tonumber(code) == 110703 or tonumber(code) == 110704 end
+local function campDone(uid, entry, state)
+    if entry.state ~= "loading" then return end
+    entry.state = state
+    local wait = entry.wait or {}; entry.wait = nil
+    this.scriptObject:Log("[FM] CAMP load " .. uid .. " " .. state .. (entry.text and (" bytes=" .. #entry.text .. " day=" .. tostring(entry.day)) or "") .. (entry.why and (" why=" .. tostring(entry.why)) or ""))
+    for _, fn in ipairs(wait) do local ok, why = pcall(fn, entry); if not ok then this.scriptObject:Log("[FM] CAMP_ERROR " .. tostring(why)) end end
+end
+local function campText(entry, text)
+    entry.text = text
+    local okD, T = pcall(json.decode, text)
+    if okD and type(T) == "table" then
+        entry.day = math.floor(tonumber(T.day) or 1); entry.star = math.floor(tonumber(T.star) or 1)
+        entry.look = validLook(T.look) and T.look or nil
+    end
+end
+-- the cat saved with the player's camp is the player's cat when none is known here yet
+local function adoptLook(id, entry)
+    if LOOKS[id] == nil and entry and entry.state == "ok" and entry.look then
+        LOOKS[id] = entry.look
+        this.scriptObject:Log("[FM] LOOK from the saved camp " .. tostring(id) .. " " .. entry.look)
+    end
+end
+-- fn(entry) once the player's saved camp is known (at once when it already is)
+local function loadCamp(uid, fn)
+    local entry = CAMPS[uid]
+    if entry and (entry.state == "ok" or entry.state == "none") then fn(entry); return end
+    if entry and entry.state == "loading" then entry.wait[#entry.wait + 1] = fn; return end
+    entry = entry or {}; CAMPS[uid] = entry
+    entry.state = "loading"; entry.wait = { fn }; entry.asked = clock; entry.why = nil
+    local st = cstore()
+    if not st then entry.why = "no store"; campDone(uid, entry, "err"); return end
+    local token = {}; entry.token = token
+    local okCall, why = pcall(function()
+        st:GetAsync(campKeys(uid), function(code, message, value)
+            if entry.token ~= token or entry.state ~= "loading" or entry.head then return end
+            if absent(code) then campDone(uid, entry, "none"); return end
+            local h = code == 1 and rules.SaveHead(value) or nil
+            if not h then entry.why = "head " .. tostring(code) .. " " .. tostring(message); campDone(uid, entry, "err"); return end
+            entry.head = h
+            local parts, got = {}, 0
+            for i = 1, h.n do
+                st:GetAsync(campKeys(uid, h.slot, i), function(c2, m2, v2)
+                    if entry.token ~= token or entry.state ~= "loading" or parts[i] ~= nil then return end
+                    if c2 ~= 1 or type(v2) ~= "string" then entry.head = nil; entry.why = "piece " .. i .. " " .. tostring(c2) .. " " .. tostring(m2); campDone(uid, entry, "err"); return end
+                    parts[i] = v2; got = got + 1
+                    if got < h.n then return end
+                    entry.head = nil
+                    local text = rules.SaveJoin(h, parts)
+                    if not text then entry.why = "pieces do not match the head"; campDone(uid, entry, "err"); return end
+                    entry.slot = h.slot; campText(entry, text); campDone(uid, entry, "ok")
+                end)
+            end
+        end)
+    end)
+    if not okCall then entry.why = tostring(why); campDone(uid, entry, "err") end
+end
+-- the pieces go to the slot not in use, then the head names that slot: a write that stops half-way leaves the old camp
+local function writeCamp(uid, entry)
+    local st = cstore()
+    if not st or not entry.text then return end
+    if entry.writing and clock - entry.writing < WRITE_WAIT then entry.again = true; return end
+    entry.writing = clock; entry.again = nil
+    local text = entry.text
+    local slot = (entry.slot == 0) and 1 or 0
+    local head, parts = rules.SavePack(text, slot, CHUNK)
+    local token = {}; entry.wtoken = token
+    local left, failed = #parts, false
+    local function fail(what, code, message)
+        if failed or entry.wtoken ~= token then return end
+        failed = true; entry.writing = nil
+        this.scriptObject:Log("[FM] CAMP save FAILED " .. uid .. " " .. what .. " " .. tostring(code) .. " " .. tostring(message))
+    end
+    local okCall, why = pcall(function()
+        for i, part in ipairs(parts) do
+            st:SetAsync(campKeys(uid, slot, i), part, function(code, message, value)
+                if entry.wtoken ~= token or failed then return end
+                if code ~= 1 or value ~= part then fail("piece " .. i, code, message); return end
+                left = left - 1
+                if left > 0 then return end
+                st:SetAsync(campKeys(uid), head, function(c2, m2, v2)
+                    if entry.wtoken ~= token or failed then return end
+                    if c2 ~= 1 or v2 ~= head then fail("head", c2, m2); return end
+                    entry.slot = slot; entry.writing = nil
+                    this.scriptObject:Log("[FM] CAMP saved " .. uid .. " bytes=" .. #text .. " pieces=" .. #parts .. " slot=" .. slot)
+                    if entry.again then writeCamp(uid, entry) end
+                end)
+            end)
+        end
+    end)
+    if not okCall then fail("call", why, "") end
+end
+-- the room's camp as its owner's saved camp: kept here at once (so 이어하기 finds it in this session whatever the store
+-- answers) and written to the store
+local function saveRoom(room, why)
+    if not room or not room.uid or room.nosave then return end
+    local S = room.S
+    -- the owner's cat goes into the saved text with the camp
+    local ui = S.ui; S.ui = nil; S.look = LOOKS[room.owner]
+    local okE, text = pcall(json.encode, S)
+    S.ui = ui; S.look = nil
+    if not okE then this.scriptObject:Log("[FM] CAMP_ERROR encode " .. tostring(text)); return end
+    room.savedRev = S.rev; room.savedAt = clock
+    local entry = CAMPS[room.uid] or {}; CAMPS[room.uid] = entry
+    if entry.state == "loading" then entry.token = nil; entry.head = nil end
+    if entry.text == text and entry.state == "ok" then return end
+    entry.text = text; entry.day = S.day; entry.star = S.star; entry.look = LOOKS[room.owner]
+    if entry.state == "loading" then campDone(room.uid, entry, "ok") else entry.state = "ok" end
+    this.scriptObject:Log("[FM] CAMP keep " .. room.uid .. " why=" .. tostring(why) .. " bytes=" .. #text .. " day=" .. tostring(S.day))
+    writeCamp(room.uid, entry)
+end
+
 -- One snapshot of a room to its members. The player who sent the command (callerId) gets its result (reply id, line
 -- to show); the others get only the shared fields of it. cfgFor: the player who also needs the rules' config.
 local function pushRoom(room, result, callerId, cfgFor)
@@ -162,7 +350,7 @@ local function pushRoom(room, result, callerId, cfgFor)
                 if not room.land then local okL, land = pcall(rules.Props or rules.Land, room.S); room.land = okL and land or {} end
                 if room.land and #room.land > 0 then cfg = cfg .. ',"land":' .. json.encode(room.land) end
             end
-            local payload = head .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. ',"pl":' .. json.encode(peers) .. cfg .. '}'
+            local payload = head .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. admField(p) .. ',"pl":' .. json.encode(peers) .. cfg .. '}'
             local mine = (callerId ~= nil and id == callerId)
             sendSnapshot(id, payload, mine and json.encode(result or {}) or sharedText)
         end
@@ -170,26 +358,31 @@ local function pushRoom(room, result, callerId, cfgFor)
 end
 
 -- The main screen of one player: which modes have a room of theirs to continue (and its code).
-local function pushMenu(id, result, withCfg)
+function pushMenu(id, result, withCfg)
     local pl = players[id]; if not pl or not this.Client then return end
-    local menu = {}
-    for gm in pairs(CAP) do
-        local room = pl.last[gm] and rooms[pl.last[gm]] or nil
-        if room and (CAP[gm] == 1 or members(room.key) < CAP[gm]) then menu[gm] = room.code or true end
+    -- menu.save: the player's saved camp, { day, star } (shown under 이어하기), false when there is none, "?" while it is not
+    -- known yet (asked for here; the main screen is sent again when the answer comes)
+    local menu = { save = "?" }
+    local entry = pl.uid and CAMPS[pl.uid] or nil
+    adoptLook(id, entry)
+    if entry and entry.state == "ok" then menu.save = { day = entry.day or 1, star = entry.star or 1 }
+    elseif entry and entry.state == "none" then menu.save = false
+    elseif pl.uid and not (entry and (entry.state == "loading" or (entry.state == "err" and clock - (entry.asked or 0) < 20))) then
+        loadCamp(pl.uid, function() local q = players[id]; if q and not q.room then pushMenu(id) end end)
     end
     local cfg = withCfg and (',"cfg":' .. json.encode(rules.Config)) or ""
     -- test builds only (the Scene markers FM_Demo_duo / FM_Demo_multi, 2026-11-24): the self-test of a second client
     -- has no friend to tell it the code, so the main screen also lists the code of an open friends' room of each mode
     -- and the join order ("n"; the first player makes the room). The code is then typed on the same number pad.
     local demo = ""
-    if rules.Config.cheats then
+    if mayCheat(pl) then
         local open = {}
         for _, r in pairs(rooms) do
             if r.code and CAP[r.gm] > 1 and not open[r.gm] then local m = members(r.key); if m > 0 and m < CAP[r.gm] then open[r.gm] = r.code end end
         end
         demo = ',"n":' .. tostring(pl.n) .. ',"open":' .. json.encode(open)
     end
-    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. demo .. cfg .. '}', json.encode(result or {}))
+    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. admField(pl) .. demo .. cfg .. '}', json.encode(result or {}))
 end
 
 -- positions only, to the rest of the mover's room
@@ -204,16 +397,19 @@ local function join(p)
     if not pl then
         joined = joined + 1
         lasts[p.id] = lasts[p.id] or {}
-        pl = { n = joined, x = .44, y = .31, face = 1, carry = false, slot = {}, last = lasts[p.id] }
+        pl = { n = joined, x = .44, y = .31, face = 1, carry = false, slot = {}, last = lasts[p.id], uid = uidOf(p) }
         players[p.id] = pl
         local was = away[p.id]; away[p.id] = nil
-        if was and rooms[was.room] and members(was.room) < CAP[rooms[was.room].gm] then pl.room = was.room; pl.slot = was.slot or {} end
+        if was and rooms[was.room] and members(was.room) < CAP[rooms[was.room].gm] then
+            pl.room = was.room; pl.slot = was.slot or {}
+            if rooms[was.room].owner == p.id then rooms[was.room].hostGone = nil end
+        end
         this.scriptObject:Log("[FM] player joined " .. tostring(p.id))
         if LOOKS[p.id] == nil then
             local st, id = store(), p.id
             if st then
                 pcall(function()
-                    st:GetAsync(lookKey(id), function(code, message, value)
+                    st:GetAsync(lookKey(pl.uid), function(code, message, value)
                         if code ~= 1 or not validLook(value) or LOOKS[id] ~= nil then return end
                         LOOKS[id] = value
                         this.scriptObject:Log("[FM] LOOK loaded " .. tostring(id) .. " " .. value)
@@ -239,6 +435,40 @@ function this.OnStart()
     local okW, w = pcall(function() return this.serviceApi.world:Find("HF3D_World", typeof(sg.WorldObject)) end)
     if okW and w then pcall(function() w:SetActive(false) end) end
     this.scriptObject:Log("[FM] server world copy off=" .. tostring(okW and w ~= nil))
+    -- a player who left the game for good (docs: PlayerService.OnPlayerLeave, Server): no waiting for the DROP seconds
+    pcall(function()
+        local ps = this.serviceApi.playerService
+        if ps then this.leaveEvent = ps.OnPlayerLeave; this.leaveEvent:AddListener(this.OnLeft) end
+    end)
+    this.scriptObject:Log("[FM] leave event=" .. tostring(this.leaveEvent ~= nil))
+end
+
+-- The room is over: saved as its owner's camp, everyone still in it is shown the main screen (line: what they are told).
+function closeRoom(room, why, line)
+    if not room or rooms[room.key] ~= room then return end
+    saveRoom(room, why)
+    rooms[room.key] = nil
+    for id, a in pairs(away) do if a.room == room.key then away[id] = nil end end
+    this.scriptObject:Log("[FM] room closed " .. room.key .. " why=" .. tostring(why))
+    for id, pl in pairs(players) do
+        if pl.room == room.key then
+            pl.room = nil; pl.slot = {}
+            pushMenu(id, { closed = true, say = line })
+        end
+    end
+end
+
+function this.OnLeft(player)
+    local id; pcall(function() id = player.id end)
+    if id == nil then return end
+    local pl = players[id]
+    local key = pl and pl.room or (away[id] and away[id].room) or nil
+    players[id] = nil; away[id] = nil
+    this.scriptObject:Log("[FM] player left " .. tostring(id))
+    local room = key and rooms[key] or nil
+    if not room then return end
+    if room.owner == id then closeRoom(room, "owner left", "방 주인이 게임을 끝내서 메인 화면으로 돌아왔어요")
+    elseif room.uid then pushRoom(room, { say = "친구가 나갔어요", shared = true }) end
 end
 
 __SERVER_CALL__(this)
@@ -262,7 +492,7 @@ function this.Look(payload)
     if LOOKS[id] == payload then return end
     LOOKS[id] = payload
     local st = store()
-    if st then pcall(function() st:SetAsync(lookKey(id), payload, function(code, message) if code ~= 1 then this.scriptObject:Log("[FM] look not saved " .. tostring(code) .. " " .. tostring(message)) end end) end) end
+    if st then pcall(function() st:SetAsync(lookKey(pl.uid), payload, function(code, message) if code ~= 1 then this.scriptObject:Log("[FM] look not saved " .. tostring(code) .. " " .. tostring(message)) end end) end) end
     if pl.room then pushPeers(nil, pl.room) end
 end
 
@@ -316,6 +546,59 @@ local function slotIn(S, pl) for _, k in ipairs(SLOTS) do S[k] = pl.slot[k] end 
 local function slotOut(S, pl) for _, k in ipairs(SLOTS) do pl.slot[k] = S[k]; S[k] = nil end end
 local function clearSlots(key) for _, pl in pairs(players) do if pl.room == key then pl.slot = {} end end end
 
+-- An owner's room on the saved camp (2026-12-02). entry: CAMPS[uid], known. Returns ok, line or reply fields, room.
+local function enterOwn(id, pl, c, entry)
+    local gm, how = c.gm, c.how
+    local S, line
+    if gm == "single" and how == "new" then
+        -- 새 게임: the saved camp is thrown away, after the player said so
+        if entry.state ~= "none" and c.sure ~= true then
+            if entry.state == "ok" then return false, { need = "confirm", day = entry.day, star = entry.star } end
+            return false, { need = "unsure" }
+        end
+        -- (c.ask: the client only asked whether it may; the cat is made first, then it comes back sure)
+        if c.ask == true and c.sure ~= true then return false, { need = "look" } end
+    elseif gm == "single" then
+        -- 이어하기
+        if entry.state == "none" then return false, { need = "none" } end
+        if entry.state ~= "ok" then return false, "저장된 캠핑장을 확인하지 못했어요 · 잠시 뒤 다시 눌러 주세요" end
+    end
+    if entry.state == "ok" and not (gm == "single" and how == "new") then
+        local okD, T = pcall(function() return ints(json.decode(entry.text)) end)
+        S = okD and rules.Restore(T, gm) or nil
+        if S then S.look = nil end
+        if not S then
+            this.scriptObject:Log("[FM] CAMP_ERROR unreadable " .. tostring(pl.uid))
+            if gm == "single" then return false, { need = "broken" } end
+            return false, "저장된 캠핑장을 읽지 못했어요 · 새 게임으로 시작해 주세요"
+        end
+    end
+    -- the camp left behind by an earlier room of this player (dropped, or a test room) is over
+    local old = rooms["single:" .. tostring(id)]
+    if old and members(old.key) == 0 then rooms[old.key] = nil end
+    local key, code = "single:" .. tostring(id), nil
+    if gm == "multi" then
+        for _ = 1, 50 do
+            code = tostring(random(1000, 9999))
+            if not rooms[gm .. ":" .. code] then break end
+            code = nil
+        end
+        if not code then return false, "방을 만들지 못했어요 · 다시 눌러 주세요" end
+        key = gm .. ":" .. code
+        if not S then line = entry.state == "none" and "저장된 캠핑장이 없어 새 캠핑장으로 시작해요" or "저장된 캠핑장을 확인하지 못해 새 캠핑장으로 시작해요 · 이번 방은 저장되지 않아요" end
+    end
+    local room = newRoom(key, gm, code, false, S)
+    room.owner = id; room.uid = pl.uid
+    -- a room of two started while the saved camp could not be read must not write over it
+    if gm == "multi" and not S and entry.state ~= "none" then room.nosave = true end
+    room.land = nil
+    pl.room = room.key; pl.slot = {}
+    pl.x, pl.y, pl.face, pl.carry = .44, .31, 1, false
+    this.scriptObject:Log("[FM] room entered " .. room.key .. " by " .. tostring(id) .. " how=" .. tostring(how) .. " saved=" .. tostring(S ~= nil) .. " day=" .. tostring(room.S.day))
+    saveRoom(room, how)
+    return true, line, room
+end
+
 -- Enter a room from the main screen. Returns ok, line to show.
 local function enter(id, pl, c)
     local gm = c.gm
@@ -325,8 +608,8 @@ local function enter(id, pl, c)
     if CAP[gm] == 1 then
         local key = gm .. ":" .. tostring(id)
         -- test builds only (c.ext, sent by the test Scenes): a new camp that starts as the expansion
-        room = rooms[key] or newRoom(key, gm, nil, (c.ext == true and rules.Config.cheats) and true or false)
-    elseif how == "auto" and rules.Config.cheats then
+        room = rooms[key] or newRoom(key, gm, nil, (c.ext == true and mayCheat(pl)) and true or false)
+    elseif how == "auto" and mayCheat(pl) then
         -- test builds only (the Scene markers FM_Demo_duo / FM_Demo_multi): the first open room of the mode, or a new one
         for _, r in pairs(rooms) do if r.gm == gm and members(r.key) < CAP[gm] then room = r; break end end
         if not room then local code = tostring(random(1000, 9999)); room = newRoom(gm .. ":" .. code, gm, code) end
@@ -368,6 +651,34 @@ function this.Command(payload)
     ints(c)
     if c.action == "Enter" then
         if pl.room then return end
+        local demo = c.demo == true and mayCheat(pl)
+        local own = not demo and ((c.gm == "single" and (c.how == "new" or c.how == "continue")) or (c.gm == "multi" and c.how == "create"))
+        local friend = not demo and c.gm == "multi" and c.how == "join"
+        if own or friend then
+            -- the saved camp is asked of the store first (answered at once when it is known already)
+            if pl.entering and clock - pl.entering < LOAD_WAIT + 1 then return end
+            pl.entering = clock
+            loadCamp(pl.uid, function(entry)
+                local q = players[id]
+                if q ~= pl or pl.room or not pl.entering then return end
+                pl.entering = nil
+                -- a room of two is entered with a cat: the one made here, else the one saved with the player's own camp,
+                -- else the player makes one first
+                adoptLook(id, entry)
+                if c.gm == "multi" and LOOKS[id] == nil then pushMenu(id, { id = c.id, ok = false, need = "look" }); return end
+                local ok, say, room
+                if friend then ok, say, room = enter(id, pl, c) else ok, say, room = enterOwn(id, pl, c, entry) end
+                if not ok then
+                    local r = type(say) == "table" and say or { say = say }
+                    r.id = c.id; r.ok = false
+                    pushMenu(id, r); return
+                end
+                pushRoom(room, { id = c.id, ok = true, entered = true, say = say }, id, id)
+            end)
+            return
+        end
+        -- the test Scenes' rooms (never saved)
+        if not demo then pushMenu(id, { id = c.id, ok = false, say = "들어가지 못했어요" }); return end
         local ok, say, room = enter(id, pl, c)
         if not ok then pushMenu(id, { id = c.id, ok = false, say = say }); return end
         pushRoom(room, { id = c.id, ok = true, entered = true }, id, id)
@@ -377,9 +688,21 @@ function this.Command(payload)
     if not room then pl.room = nil; pushMenu(id, { id = c.id, ok = false }); return end
     if c.action == "Leave" then
         pl.room = nil; pl.slot = {}
+        -- the owner ends the game for the friend too; the camp is saved as the owner's
+        if room.owner == id then
+            saveRoom(room, "leave")
+            pushMenu(id, { id = c.id, ok = true, left = true })
+            closeRoom(room, "owner left", "방 주인이 게임을 끝내서 메인 화면으로 돌아왔어요")
+            return
+        end
         pushMenu(id, { id = c.id, ok = true, left = true })
-        pushRoom(room)
+        pushRoom(room, room.uid and { say = "친구가 나갔어요", shared = true } or nil)
         return
+    end
+    -- the cheat window's commands: only for those who may (see CHEAT_USERS)
+    if (c.action == "Cheat" or c.action == "Reset" or c.action == "CheatSave" or c.action == "CheatLoad") and not mayCheat(pl) then
+        this.scriptObject:Log("[FM] cheat refused " .. tostring(c.action) .. " from " .. tostring(pl.uid))
+        pushRoom(room, { id = c.id, ok = false }, id); return
     end
     if c.action == "Reset" then
         -- starting the camp over is a test tool of the cheat window only: refused where cheats are off
@@ -471,10 +794,22 @@ function this.OnUpdate(deltaTime)
     local touched = {}
     for id, pl in pairs(players) do
         if clock - (pl.seen or clock) > DROP then
-            if pl.room then touched[pl.room] = true; away[id] = { room = pl.room, slot = pl.slot } end
+            if pl.room then
+                touched[pl.room] = true; away[id] = { room = pl.room, slot = pl.slot }
+                local room = rooms[pl.room]
+                if room and room.owner == id then room.hostGone = clock; saveRoom(room, "owner dropped") end
+            end
             players[id] = nil
             this.scriptObject:Log("[FM] player dropped " .. tostring(id))
         end
+    end
+    -- a room whose owner has been gone too long is over (the friend goes to the main screen)
+    for _, room in pairs(rooms) do
+        if room.owner and room.hostGone and clock - room.hostGone > HOST_WAIT then closeRoom(room, "owner gone", "방 주인의 연결이 끊겨 메인 화면으로 돌아왔어요") end
+    end
+    -- a saved camp the store never answered about
+    for uid, entry in pairs(CAMPS) do
+        if entry.state == "loading" and clock - (entry.asked or clock) > LOAD_WAIT then entry.token = nil; entry.head = nil; entry.why = "no answer"; campDone(uid, entry, "err") end
     end
     local busy = {}
     for _, pl in pairs(players) do if pl.room then busy[pl.room] = true end end
@@ -485,6 +820,11 @@ function this.OnUpdate(deltaTime)
             local okT, changed = withSlots(room, function() return rules.Tick(S, dt) end)
             if not okT then changed = false end
             room.beat = room.beat + dt
+            if room.uid and not room.nosave and S.rev ~= room.savedRev and (clock - (room.savedAt or 0) > SAVE_EVERY or S.day ~= room.savedDay) then
+                room.savedDay = S.day; saveRoom(room, "auto")
+            end
+            if room.hostGone and not room.hostSaid then room.hostSaid = true; S.say = "방 주인의 연결을 기다리고 있어요" end
+            if not room.hostGone then room.hostSaid = nil end
             if changed or touched[key] or room.beat >= BEAT then
                 local result
                 if S.say then result = { say = S.say, shared = true }; S.say = nil end
@@ -495,5 +835,6 @@ function this.OnUpdate(deltaTime)
 end
 
 function this.OnDestroy()
+    if this.leaveEvent then pcall(function() this.leaveEvent:RemoveListener(this.OnLeft) end); this.leaveEvent = nil end
     rooms = {}; players = {}; lasts = {}; away = {}
 end

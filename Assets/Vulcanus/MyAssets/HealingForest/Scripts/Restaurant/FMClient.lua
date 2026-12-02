@@ -4601,7 +4601,10 @@ function A.isEditor()
     end
     return V.editor == true
 end
-function A.cheatsShown() return C.cheats and A.isEditor() end
+-- 2026-12-02 (user: "실제 게임에서도 치트를 쓰고 싶긴 한데, 일반 사용자한텐 노출되게 하고 싶지 않아"): also in the real game
+-- for the accounts the server lists (FMServer CHEAT_USERS: its snapshots carry "adm"). Nobody else sees the button, and
+-- the server refuses their cheat commands anyway.
+function A.cheatsShown() return C.cheats and (A.isEditor() or V.adm == true) end
 function A.cheatSay(r) if r and r.say then A.say("치트 · " .. r.say) end; A.cheatRefresh() end
 function A.cheatLocal(text) A.say("치트 · " .. text); A.cheatRefresh() end
 function A.cheat(op, fields) local c = fields or {}; c.op = op; A.send("Cheat", c, A.cheatSay) end
@@ -4961,7 +4964,7 @@ function this.Snapshot(payload, resultPayload)
     end
     if m.s then
         if V.menu and R3 then R3.Look(.5, .5, 1) end
-        S = ints(m.s); V.menu = nil; V.code = m.code; V.sub = nil
+        S = ints(m.s); V.menu = nil; V.code = m.code; V.sub = nil; V.ask = nil
         A.hoverShow(false)
         -- the rules' numbers follow the mode and, in Single, whether the camp has been widened (the expansion)
         local ext = S.ext == true
@@ -4970,6 +4973,7 @@ function this.Snapshot(payload, resultPayload)
             V.ext = ext; A.useCfg()
         end
     end
+    if m.s or m.menu then V.adm = m.adm == true end
     if m.pl then A.netPeers(m.pl, m.me) end
     -- the player's own cat as the server keeps it (FMServer LOOKS): taken when nothing was chosen here yet; a choice
     -- made here that the server does not hold (a restarted server, a pick before the saved one came back) is sent again
@@ -4984,6 +4988,13 @@ function this.Snapshot(payload, resultPayload)
     end
     local ok2, r = pcall(json.decode, resultPayload or "{}")
     if not ok2 or type(r) ~= "table" then return end
+    -- the room is over (FMServer closeRoom: its owner left): told in a window on the main screen
+    if r.closed then
+        V.sub = nil; V.entering = nil
+        V.ask = { title = "게임이 끝났어요", lines = { r.say or "방이 닫혀 메인 화면으로 돌아왔어요", "캠핑장은 방 주인의 것으로 저장돼요" }, yes = "확인" }
+        this.scriptObject:Log("[FM] room closed: " .. tostring(r.say))
+        return
+    end
     local pnd = r.id and V.pending[r.id] or nil
     if pnd then
         V.pending[r.id] = nil
@@ -5762,11 +5773,16 @@ end
 -- ---- main screen (2026-11-22, HealingForest3D): the four modes of the prototype, chosen by button. Quick and Single
 -- open the player's own camp; Duo and Multi are rooms shared with friends: one makes the room and tells the others its
 -- 4-digit code. V.menu (from the server): mode -> true or the room code, where there is a camp to continue.
+-- 2026-12-02 (user: "메인화면 · 새 게임 / 이어하기 / 같이하기"): the words are what to do with the player's ONE saved camp
+-- (FMServer CAMPS): 새 게임 starts a new camp in its place (asked first when there is one), 이어하기 goes on with it (told
+-- first when there is none, then a new camp), 같이하기 opens it to a friend by room code or goes into a friend's room.
+-- V.menu.save (from the server): { day, star } of the saved camp, false when there is none, "?" while it is not known.
 local MODES = {
-    { gm = "single", name = "Single Play", tag = "엔딩 뒤 나무 베기·건설·꾸미기", desc = "낮에는 채집, 밤에는 요리와 서빙. 별 다섯 엔딩을 보면 나무 베기·건설·꾸미기가 열려요." },
-    { gm = "multi", name = "Multi Play", tag = "2인 협동 · 방 코드", desc = "방 코드로 만난 친구와 Single과 같은 규칙으로, 둘이 하는 가이드와 함께. 미니게임은 둘이 함께해요." } }
--- the third word of the main screen opens the wardrobe (A.drawWardrobe), not a camp
-MODES[3] = { gm = "ward", name = "Customize", tag = "캐릭터 꾸미기" }
+    { gm = "new", name = "새 게임" }, { gm = "continue", name = "이어하기" }, { gm = "multi", name = "같이하기" } }
+-- (2026-12-02, later: "꾸미기는 메인화면에서 제거하고, 새 게임 시 캐릭터를 꾸밀 수 있도록") The wardrobe (A.drawWardrobe) is
+-- no word of its own any more. It opens on the way into a camp (V.wardGo = { label, fn }: its last button goes on):
+-- always before a new game, and before a room of two for a player who has no cat yet (the server says so:
+-- Enter replies { need = "look" }; a cat made before, or saved with the player's own camp, is used as it is).
 -- ---- the player's cat (2026-12-01, user: "여러 캐릭터 중 고를 수 있도록 · Pspsps Cat 애셋 · Chibi_Cat_00~09 · 꾸미기"):
 -- one of the ten provided Chibi cats (models chibi_00 .. chibi_09, output/tools/models/make_character_prefabs.ps1) and
 -- what it wears, one choice per slot. The accessories are the asset's own (Hiking hat, red flower, the bread bag and the
@@ -5862,7 +5878,7 @@ function A.drawWardrobe()
     A.hoverShow(false)
     V.wardTab = V.wardTab or "all"; V.wardPage = V.wardPage or 1
     -- left: the stage is the 3D camp (A.drawMenu puts the cat on a round wooden floor); turn arrows and the fur colours
-    if not V.wardFirst then G.button(22, 18, 60, 52, "<", function() V.ward = nil end, true, "ghost", 0, 26) end
+    G.button(22, 18, 60, 52, "<", function() V.ward = nil; V.wardGo = nil end, true, "ghost", 0, 26)
     for i, d in ipairs({ { 96, -1 }, { 520, 1 } }) do
         local x, y = d[1], 420
         G.circ(x, y + 3, 32, "#b55f1e"); G.circ(x, y, 32, "#e8873a"); G.arrow(d[2] < 0 and 0 or 1, x, y, 30, "#fff3d6")
@@ -5919,19 +5935,67 @@ function A.drawWardrobe()
     end
     local by = py + ph - 84
     G.button(px + 40, by, 110, 64, "랜덤", A.lookRandom, true, nil, 0, 20)
-    G.button(px + 166, by, pw - 206, 64, V.wardFirst and "게임 시작" or "완료", function()
-        V.ward = nil; V.wardFirst = nil
-        if not V.lookChosen then V.lookChosen = true; A.lookSend() end
+    G.button(px + 166, by, pw - 206, 64, V.wardGo and V.wardGo.label or "완료", function()
+        local go = V.wardGo
+        V.ward = nil; V.wardGo = nil
+        -- the cat goes to the server before the camp is asked for (the calls arrive in order)
+        V.lookChosen = true; A.lookSend()
+        if go and go.fn then go.fn() end
     end, true, "ember", 0, 26)
 end
-function A.enter(gm, how, code)
+function A.saveLine(o) return floor(tonumber(o.day) or 1) .. "일차 · 별 " .. floor(tonumber(o.star) or 1) .. "개" end
+-- The message window of the main screen (V.ask = { title, lines, yes, no, fn }): one or two buttons; "yes" runs fn.
+function A.drawAsk()
+    local q = V.ask
+    A.hoverShow(false)
+    G.rect(0, 0, W, H, "#16261caa")
+    local pw, ph = 660, 300
+    local px, py = W / 2 - pw / 2, H / 2 - ph / 2
+    G.rr(px - 5, py - 5, pw + 10, ph + 10, "#5a3a22"); G.rr(px, py, pw, ph, "#fff3d6")
+    G.text(q.title, W / 2, py + 54, 34, "#b5532a", "center", pw - 40)
+    for i, line in ipairs(q.lines) do G.text(line, W / 2, py + 116 + (i - 1) * 36, 21, i == 1 and "#3a2718" or "#8a6540", "center", pw - 40) end
+    local by = py + ph - 90
+    local function yes() local fn = q.fn; V.ask = nil; if fn then fn() end end
+    if q.no then
+        G.button(px + 40, by, 230, 60, q.no, function() V.ask = nil end, true, "ghost", 0, 22)
+        G.button(px + pw - 40 - 320, by, 320, 60, q.yes, yes, true, "ember", 0, 22)
+    else G.button(W / 2 - 160, by, 320, 60, q.yes, yes, true, "ember", 0, 22) end
+end
+function A.enter(gm, how, code, sure)
     if V.entering and now - V.entering < 2 then return end
     V.entering = now
     -- ext: the test Scenes' Single camp starts as the expansion (the server takes it in test builds only)
     -- (the whole-game bot FM_Demo_end plays a Single camp as a player meets it: locked until the ending, 2026-11-29)
-    A.send("Enter", { gm = gm, how = how, code = code, ext = (gm == "single" and V.demo and V.demoGm == "single" and not V.demoEnd) and true or nil }, function(r)
+    -- demo: the test Scenes play in rooms that are never saved (a bot must not write over the player's saved camp)
+    local demo = (V.demo or V.demoGm) and true or nil
+    -- ask: 새 게임 only asks first (is there a saved camp to throw away?); the cat is made, then it is sent again, sure
+    local ask = (gm == "single" and how == "new" and not sure and not demo) and true or nil
+    A.send("Enter", { gm = gm, how = how, code = code, sure = sure, ask = ask, demo = demo, ext = (gm == "single" and V.demo and V.demoGm == "single" and not V.demoEnd) and true or nil }, function(r)
         V.entering = nil
-        if r and r.ok == false then A.say(r.say or "들어가지 못했어요") end
+        if not r then return end
+        if r.ok ~= false then if r.say then A.say(r.say) end; return end
+        -- a new game begins at the character screen
+        local function fresh()
+            V.ward = true; V.wardTab = "all"; V.wardPage = 1; V.sub = nil
+            V.wardGo = { label = "게임 시작", fn = function() A.enter("single", "new", nil, true) end }
+        end
+        if r.need == "look" and gm == "single" then fresh()
+        elseif r.need == "look" then
+            -- a room of two, and no cat yet: made first, then the same way in again
+            V.ward = true; V.wardTab = "all"; V.wardPage = 1
+            V.wardGo = { label = how == "create" and "방 만들기" or "방 들어가기", fn = function() A.enter(gm, how, code) end }
+            A.say("함께 할 캐릭터를 먼저 꾸며 주세요")
+        elseif r.need == "confirm" then
+            -- 새 게임 with a saved camp
+            V.ask = { title = "새 게임", lines = { "저장된 캠핑장이 있어요 · " .. A.saveLine(r), "새로 시작하면 저장된 캠핑장은 지워져요" }, yes = "지우고 새로 시작", no = "취소", fn = fresh }
+        elseif r.need == "unsure" then
+            V.ask = { title = "새 게임", lines = { "저장된 캠핑장이 있는지 확인하지 못했어요", "새로 시작하면 저장된 캠핑장이 있어도 지워져요" }, yes = "그래도 새로 시작", no = "취소", fn = fresh }
+        elseif r.need == "none" then
+            -- 이어하기 without a saved camp
+            V.ask = { title = "이어하기", lines = { "저장된 캠핑장이 없어요", "새 게임으로 시작해요" }, yes = "새 게임 시작", no = "취소", fn = fresh }
+        elseif r.need == "broken" then
+            V.ask = { title = "이어하기", lines = { "저장된 캠핑장을 읽지 못했어요", "새 게임으로 시작할까요?" }, yes = "새 게임 시작", no = "취소", fn = fresh }
+        else A.say(r.say or "들어가지 못했어요") end
     end)
 end
 -- The party self-test (Scene markers FM_Demo_duo / FM_Demo_multi, 2026-11-24): the first player makes a room with
@@ -6020,7 +6084,7 @@ end
 function A.hoverShow(on)
     if V.hovOn == on then return end
     V.hovOn = on
-    for i = 1, 4 do local e = A.hoverList()[i]; if e then pcall(function() e:SetActive(on) end) end end
+    for i = 1, 4 do local e = A.hoverList()[i]; if e then pcall(function() e:SetActive(on and i <= 3) end) end end   -- (three words since 2026-12-02)
 end
 function A.drawTitleMenu()
     local ty = 112 + sin(now * 1.1) * 3
@@ -6058,18 +6122,26 @@ function A.drawTitleMenu()
     end
     for i, m in ipairs(MODES) do
         local k = (K[i] or 0) + ((V.hot == m.gm and 1 or 0) - (K[i] or 0)) * .45; K[i] = k
-        local y = 318 + (i - 1) * 84 + sin(now * 2 - i * .9) * 2.5; local size = floor(50 + 30 * k + .5)
+        local y = 318 + (i - 1) * 84 + sin(now * 2 - i * .9) * 2.5; local size = floor(50 + 26 * k + .5)
         for _, o in ipairs(A.titleRim) do G.text(m.name, W / 2 + o[1] * .75, y + o[2] * .75 + 3, size, "#2a1a0e", "center", 640) end
         G.text(m.name, W / 2, y, size, k > .4 and "#ffd84a" or "#fff3d6", "center", 640)
         if k > .08 then
-            local d = 40 + #m.name * 21 + sin(now * 9) * 5; G.alpha = k
+            local d = 54 + ulen(m.name) * 38 + sin(now * 9) * 5; G.alpha = k
             G.shape("star", W / 2 - d, y + 2, 30, 30, "#2a1a0e", now * 60); G.shape("star", W / 2 + d, y + 2, 30, 30, "#2a1a0e", -now * 60)
             G.shape("star", W / 2 - d, y, 24, 24, "#ffd84a", now * 60); G.shape("star", W / 2 + d, y, 24, 24, "#ffd84a", -now * 60)
             G.alpha = 1
         end
         V.buttons[#V.buttons + 1] = { x = W / 2 - 190, y = 318 + (i - 1) * 84 - 40, w = 380, h = 80, on = true, layer = 0, hold = m.gm, fn = function()
-            if m.gm == "ward" then V.ward = true elseif m.gm == "duo" or m.gm == "multi" then V.sub = { gm = m.gm, name = m.name, code = "" } else A.enter(m.gm, "own") end
+            if m.gm == "multi" then V.sub = { gm = "multi", name = m.name, code = "" }
+            elseif m.gm == "new" then A.enter("single", "new")
+            else A.enter("single", "continue") end
         end }
+        -- beside 이어하기: the saved camp, small
+        if m.gm == "continue" and V.menu and type(V.menu.save) == "table" then
+            local sx = W / 2 + 120 + 44 * k
+            for _, o in ipairs(A.titleRim) do G.text(A.saveLine(V.menu.save), sx + o[1] * .4, y + 8 + o[2] * .4, 17, "#2a1a0e", "left", 220) end
+            G.text(A.saveLine(V.menu.save), sx, y + 8, 17, "#fff3d6", "left", 220)
+        end
     end
 end
 function A.drawMenu()
@@ -6078,7 +6150,7 @@ function A.drawMenu()
     -- the first visit (2026-12-01 user: "처음 게임 시작할때 캐릭터부터 고르고 진행"): no cat chosen here and none kept by the
     -- server a moment after the main screen came up -> the wardrobe opens before the modes
     V.menuAt = V.menuAt or now
-    if not V.lookAsked and not V.lookChosen and now - V.menuAt > 1.5 and not V.demo and not V.demoGm then V.ward = true; V.lookAsked = true; V.wardFirst = true; this.scriptObject:Log("[FM] LOOK first visit: character screen") end
+    -- (2026-12-02: no longer on the first visit; the character screen now opens on the way into a new game, see MODES)
     if R3 then
         -- the character screen: the view close and low, the cat (bigger) on a round wooden floor in the left half of the
         -- screen; the arrows turn it in steps (V.wardYaw, eased), a slow sway on top
@@ -6112,6 +6184,7 @@ function A.drawMenu()
         local tabs = A.wardTabs(); V.wardTab = tabs[(V.demoWardN % #tabs) + 1].key; A.lookRandom()
         this.scriptObject:Log("[FM] WARD look=" .. A.lookStr(V.look))
     end
+    if V.ask then A.drawTitleArt(); A.drawAsk(); return end
     if V.ward then A.drawWardrobe(); if V.fitName then G.pill(330, 40, 300, 40, "#22382cee"); G.text(V.fitName, 480, 60, 22, "#fff3d6", "center", 300) end; return end
     A.drawTitleArt()
     local sub = V.sub
@@ -6123,28 +6196,33 @@ function A.drawMenu()
     -- 깔끔하게 만들어줘"): one panel with the mode's name on top and two cards side by side, "새 방" on the left (make a room,
     -- go on with the last one) and "친구 방 들어가기" on the right (the four code slots over a 3 x 4 key pad); 뒤로 sits in
     -- the panel's top left. It was one column: two buttons, the slots and a big key pad stacked, a small 뒤로 at the foot.
-    local has = V.menu[sub.gm]
     A.hoverShow(false)
     G.rect(0, 0, W, H, "#16261caa")
     local px, py, pw, ph = W / 2 - 420, 92, 840, 548
     G.rr(px - 5, py - 5, pw + 10, ph + 10, "#5a3a22"); G.rr(px, py, pw, ph, "#fff3d6")
     G.button(px + 18, py + 18, 92, 38, "뒤로", function() V.sub = nil end, true, "ghost", 0, 16)
     G.text(sub.name, W / 2, py + 44, 40, "#b5532a", "center", 500)
-    G.text("친구와 한 캠핑장을 함께 꾸려요 · 2명", W / 2, py + 82, 16, "#8a6540", "center", 600)
+    G.text("방 주인의 캠핑장을 둘이 함께 꾸려요 · 진행은 방 주인의 캠핑장에 저장돼요", W / 2, py + 82, 16, "#8a6540", "center", 700)
     local cw, ch, cy0 = 384, 410, py + 112
     local lx, rx = px + 24, px + pw - 24 - cw
     -- left card: a new room, or the last one
     G.rr(lx, cy0, cw, ch, "#f6e2b3")
-    G.text("새 방", lx + cw / 2, cy0 + 40, 24, "#3a2718", "center", cw)
+    -- (2026-12-02: the room is the maker's saved camp, gone on with; the maker is its owner)
+    G.text("내 캠핑장으로 방 만들기", lx + cw / 2, cy0 + 40, 24, "#3a2718", "center", cw)
     G.text("방을 만들면 코드 4자리가 생겨요", lx + cw / 2, cy0 + 78, 15, "#8a6540", "center", cw - 30)
     G.text("친구에게 알려 주면 함께 할 수 있어요", lx + cw / 2, cy0 + 100, 15, "#8a6540", "center", cw - 30)
     G.button(lx + 32, cy0 + 140, cw - 64, 64, "방 만들기", function() A.enter(sub.gm, "create") end, true, "ember", 0, 24)
-    if type(has) == "string" then
-        G.text("마지막으로 한 방", lx + cw / 2, cy0 + 252, 15, "#8a6540", "center", cw - 30)
-        G.button(lx + 32, cy0 + 274, cw - 64, 56, "이어 하기 · " .. has, function() A.enter(sub.gm, "resume") end, true, nil, 0, 21)
-    elseif has ~= nil then
-        G.button(lx + 32, cy0 + 274, cw - 64, 56, "이어 하기", function() A.enter(sub.gm, "resume") end, true, nil, 0, 21)
-    else G.text("이어 할 방은 아직 없어요", lx + cw / 2, cy0 + 300, 15, "#b39a78", "center", cw - 30) end
+    local save = V.menu and V.menu.save
+    G.rr(lx + 32, cy0 + 236, cw - 64, 68, "#fff3d6")
+    if type(save) == "table" then
+        G.text("저장된 내 캠핑장을 이어서 해요", lx + cw / 2, cy0 + 257, 15, "#8a6540", "center", cw - 70)
+        G.text(A.saveLine(save), lx + cw / 2, cy0 + 282, 18, "#3a2718", "center", cw - 70)
+    elseif save == false then
+        G.text("저장된 캠핑장이 없어요", lx + cw / 2, cy0 + 257, 15, "#8a6540", "center", cw - 70)
+        G.text("새 캠핑장으로 시작해요", lx + cw / 2, cy0 + 282, 18, "#3a2718", "center", cw - 70)
+    else G.text("저장된 캠핑장을 확인하고 있어요", lx + cw / 2, cy0 + 270, 15, "#8a6540", "center", cw - 70) end
+    G.text("방 주인이 게임을 끝내면", lx + cw / 2, cy0 + 344, 15, "#b5532a", "center", cw - 30)
+    G.text("친구도 함께 메인 화면으로 돌아가요", lx + cw / 2, cy0 + 366, 15, "#b5532a", "center", cw - 30)
     -- right card: a friend's room by its code
     G.rr(rx, cy0, cw, ch, "#f6e2b3")
     G.text("친구 방 들어가기", rx + cw / 2, cy0 + 40, 24, "#3a2718", "center", cw)

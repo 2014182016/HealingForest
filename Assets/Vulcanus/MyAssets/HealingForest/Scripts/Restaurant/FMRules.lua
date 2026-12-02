@@ -835,6 +835,72 @@ function this.Create(random)
         return S
     end
 
+    -- ---- The saved camp (2026-12-02, main screen 새 게임 · 이어하기 · 같이하기). One camp per player is kept between
+    -- sessions (FMServer, DataStore "hf_camp_v1"); 같이하기 opens the room owner's saved camp to a friend.
+    -- Convert: the same camp played alone ("single") or by two ("multi"). Only the guide differs between the two: a camp
+    -- still in its guide moves to the other guide's step of the same night (the first six steps are shared), and a room
+    -- of two gets what a new room of two starts with (the three tools, the workshop mended), because its guide buys nothing.
+    function api.Convert(S, gm)
+        gm = gm == "multi" and "multi" or "single"
+        if not v2(S) or S.gm == gm then return S end
+        local done = S.tut >= #tutOf(S)
+        S.gm = gm
+        if done then S.tut = #tutOf(S)
+        else
+            S.tut = math.min(S.tut, 6)
+            if gm == "multi" then
+                for _, t in ipairs({ "spear", "axe", "pick" }) do if not S.had[t] then S.tools[t] = V.toolUses; S.had[t] = true end end
+                S.builds.workshop = true
+            end
+            local say = S.say; advanceTut(S); S.say = say
+        end
+        S.rev = (S.rev or 0) + 1
+        return S
+    end
+    -- Restore: a camp read back from its saved text (json; whole numbers already made integers). Guests and open panels
+    -- are not kept (as the cheat window's 불러오기); a field the rules have gained since the save takes a new camp's value.
+    -- nil when the text is not a camp of these rules.
+    function api.Restore(S, gm)
+        if type(S) ~= "table" or S.v ~= 2 or type(S.inv) ~= "table" or type(S.tables) ~= "table" or type(S.tut) ~= "number" or type(S.day) ~= "number" then return nil end
+        if S.gm ~= "multi" then S.gm = "single" end
+        local base = api.New(S.gm, S.ext == true)
+        for k, v in pairs(base) do if S[k] == nil then S[k] = v end end
+        for _, k in ipairs({ "inv", "nodes", "tools", "had" }) do
+            if type(S[k]) ~= "table" then S[k] = base[k] else for name, v in pairs(base[k]) do if S[k][name] == nil then S[k][name] = v end end end
+        end
+        S.guests = {}; S.say = nil; S.ui = nil; S.gathering = nil; S.cooking = nil; S.building = nil
+        S.rev = (S.rev or 0) + 1
+        return api.Convert(S, gm or S.gm)
+    end
+    -- The saved text goes into the store in pieces (one value's size limit is not documented): a head
+    -- "2|slot|pieces|bytes|sum" and the pieces. SavePack cuts, SaveHead reads a head, SaveJoin puts the pieces together
+    -- and checks them against the head (nil when something is missing or changed).
+    local function sumOf(text)
+        local s = 0
+        for i = 1, #text do s = (s * 31 + text:byte(i)) % 2147483647 end
+        return s
+    end
+    function api.SavePack(text, slot, chunk)
+        local parts, i, n = {}, 1, #text
+        chunk = math.max(1, math.floor(chunk or 6000))
+        while i <= n do parts[#parts + 1] = text:sub(i, i + chunk - 1); i = i + chunk end
+        return table.concat({ "2", tostring(slot), tostring(#parts), tostring(n), tostring(sumOf(text)) }, "|"), parts
+    end
+    function api.SaveHead(head)
+        if type(head) ~= "string" then return nil end
+        local slot, n, bytes, sum = head:match("^2|(%d+)|(%d+)|(%d+)|(%d+)$")
+        if not slot then return nil end
+        return { slot = math.tointeger(tonumber(slot)), n = math.tointeger(tonumber(n)), bytes = math.tointeger(tonumber(bytes)), sum = math.tointeger(tonumber(sum)) }
+    end
+    function api.SaveJoin(head, parts)
+        local h = type(head) == "table" and head or api.SaveHead(head)
+        if not h or type(parts) ~= "table" then return nil end
+        for i = 1, h.n do if type(parts[i]) ~= "string" then return nil end end
+        local text = table.concat(parts, "", 1, h.n)
+        if #text ~= h.bytes or sumOf(text) ~= h.sum or h.bytes == 0 then return nil end
+        return text
+    end
+
     -- nil when nothing can be ordered (see api.Menu)
     local function pickDish(S)
         local open, top = api.Menu(S), 0
