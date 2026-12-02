@@ -56,6 +56,11 @@ function this.Create()
                     if key ~= "CheatUsers" or real == "notable" then return false, nil end
                     return true, { GetIdList = function() return { "250705589", " 777 " } end }
                 end },
+                inGameProductsService = {
+                    RegisterPurchasedCallback = function(_, fn) store.buy = fn end,
+                    GetPurchaseHistory = function(_, id, pid, cb) store.asked = (store.asked or 0) + 1; later(function()
+                        if store.shopErr then cb(5, "no") else cb(1, "ok", id, { productId = pid, purchased = (store.bought or {})[pid] == true }) end end) end },
+                leaderboardService = { SetData = function(_, id, list, cb) store.ranks = store.ranks or {}; table.insert(store.ranks, { id = id, v = list[1], n = #list }); cb(id, true, "OK") end },
                 playerService = { OnPlayerLeave = { AddListener = function(_, fn) leaveFn = fn end, RemoveListener = function() end } } }
             T.OnStart()
             local X = { T = T, logs = logs, seq = 0 }
@@ -325,6 +330,115 @@ function this.Create()
             local Y = server(newStore()); Y.hello(P1); Y.flush()
             assert(Y.log("tables: read none"), "no line about the tables")
             r, m = Y.reply(P1, Y.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })); eq(m.s.ui.shift, 75)
+        end)
+
+        test("a settled day sends the owner's best sales to the ranking once; a cheated camp is not sent", function()
+            local function seed(change)
+                local store = newStore(); local R = f.FMRules.Create()
+                local S = R.New("single"); S.best = 77; S.settle = { day = 1, shift = 40, guests = 2, thrown = 0 }
+                if change then change(S) end
+                local head, parts = R.SavePack(json.encode(S), "0", 6000)
+                store.data["c_1001"] = head
+                for i, t in ipairs(parts) do store.data["c_1001_0_" .. i] = t end
+                local X = server(store); X.hello(P1); X.flush()
+                local r = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "single", how = "continue" })); eq(r.ok, true)
+                return X, store
+            end
+            local X, store = seed(); X.run(3, { P1 })
+            eq(#store.ranks, 1); eq(store.ranks[1].id, 11); eq(store.ranks[1].v, 77); eq(store.ranks[1].n, 1)
+            X.cmd(P1, { action = "NextDay" }); X.run(2, { P1 }); eq(#store.ranks, 1)
+            X, store = seed(function(S) S.cheated = true end); X.run(2, { P1 }); eq(store.ranks, nil)
+            X, store = seed(function(S) S.best = 0 end); X.run(2, { P1 }); eq(store.ranks, nil)
+            -- cheating marks the camp, and the mark is saved with it
+            X, store = seed(function(S) S.settle = nil end)
+            X.cmd(P1, { action = "Cheat", op = "lumber" }); X.cmd(P1, { action = "Leave" })
+            local _, m = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "single", how = "continue" })); eq(m.s.cheated, true)
+        end)
+        -- 2026-12-02: settings and the player's own record
+        test("settings are saved per account and come back in the next session; nonsense is refused", function()
+            local store = newStore(); local X = server(store); X.hello(P1); X.flush()
+            local m = X.last(P1); eq(m.set, nil)
+            local function prefs(Z, p, s) Z.as(p); Z.T.Prefs(s) end
+            for _, bad in ipairs({ "101|0", "x|1", "5", "-1|5", "1|2|3", "" }) do prefs(X, P1, bad) end
+            X.run(5, { P1 }); eq(store.data["set_1001"], nil)
+            local n = store.writes; prefs(X, P1, "0|35"); prefs(X, P1, "70|35"); X.run(5, { P1 })
+            eq(store.data["set_1001"], "70|35"); eq(store.writes, n + 1)
+            local Y = server(store); Y.hello(P1); Y.flush(); Y.hello(P1); m = Y.last(P1); eq(m.set, "70|35")
+            Y.hello(P2); Y.flush(); m = Y.last(P2); eq(m.set, nil)
+            -- changed and left at once: still saved; changed before the saved one was read: the change stays
+            prefs(Y, P1, "100|0"); Y.left(P1); Y.flush(); eq(store.data["set_1001"], "100|0")
+            local Z = server(store); Z.hello(P1); prefs(Z, P1, "35|35"); Z.run(5, { P1 }); eq(store.data["set_1001"], "35|35")
+        end)
+        test("the record keeps the best over all camps, counts a camp once, and is not written when it could not be read or after cheats", function()
+            local R = f.FMRules.Create()
+            local function put(store, change)
+                local S = R.New("single"); change(S)
+                local head, parts = R.SavePack(json.encode(S), "0", 6000)
+                store.data["c_1001"] = head
+                for i, t in ipairs(parts) do store.data["c_1001_0_" .. i] = t end
+            end
+            local function play(store, how)
+                local X = server(store); X.hello(P1); X.flush()
+                local r = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "single", how = how or "continue", sure = true })); eq(r.ok, true)
+                X.run(1, { P1 }); return X
+            end
+            local function ask(X) X.run(2, { P1 }); X.as(P1); X.T.Record(); return X.last(P1).rec end
+            local store = newStore()
+            put(store, function(S) S.best = 90; S.day = 4; S.star = 3; S.served = { soup = 5, fish = 2 } end)
+            -- an old camp (no id) is recorded, and only once however often it is played
+            local X = play(store); X.cmd(P1, { action = "Leave" }); X = play(store)
+            local r = ask(X); eq(r.state, "ok"); eq(r.best, 90); eq(r.served, 7); eq(r.day, 4); eq(r.star, 3); eq(r.ends, 0)
+            -- a new game: nothing is lost, the new camp adds to it
+            X.cmd(P1, { action = "Leave" }); X = play(store, "new"); r = ask(X); eq(r.best, 90); eq(r.served, 7); eq(r.day, 4)
+            X.cmd(P1, { action = "Leave" })
+            local h = R.SaveHead(store.data["c_1001"]); local t = {}; for i = 1, h.n do t[i] = store.data["c_1001_" .. h.slot .. "_" .. i] end
+            local saved = json.decode(R.SaveJoin(h, t))
+            assert(saved.campId and saved.campId ~= "old", "new camp without an id")
+            put(store, function(S) S.campId = saved.campId; S.best = 40; S.served = { soup = 3 }; S.star = 5; S.ended = true end)
+            X = play(store); r = ask(X); eq(r.best, 90); eq(r.served, 10); eq(r.star, 5); eq(r.ends, 1)
+            local n = store.data["rec_1001"]; X.run(100, { P1 }); eq(store.data["rec_1001"], n)
+            -- a cheated camp adds nothing
+            put(store, function(S) S.campId = "c"; S.best = 999; S.cheated = true end); X = play(store); r = ask(X); eq(r.best, 90)
+            -- a player without a record
+            local Y = server(newStore()); Y.hello(P2); Y.flush(); Y.as(P2); Y.T.Record(); r = Y.last(P2).rec; eq(r.state, "ok"); eq(r.best, 0)
+            -- broken record: left alone, and said to be unreadable
+            store.data["rec_1001"] = "broken"; put(store, function(S) S.campId = "d"; S.best = 5 end)
+            X = play(store); r = ask(X); eq(r.state, "err"); eq(store.data["rec_1001"], "broken")
+        end)
+        -- 2026-12-02: the gem shop
+        test("gem shop: what was bought is asked of the platform, only the owner's bought things are put down, unbought wear is taken off", function()
+            local store = newStore()
+            store.sheets = { Products = { hat_flower = { ProductId = "p1", Kind = "cat", Name = "꽃" }, camp_bush = { ProductId = "p2", Kind = "camp", Name = "덤불" }, camp_rocks = { ProductId = "-", Kind = "camp", Name = "바위" } } }
+            local X = server(store, "real"); X.hello(P1); X.flush()
+            local m = X.last(P1); eq(m.shop.camp_bush.own, false); eq(m.shop.camp_bush.pid, "p2"); eq(m.shop.camp_rocks.pid, ""); eq(store.asked, 2)
+            -- unbought wear is taken off, free wear stays
+            X.look(P1, "3|06|hat_flower|-|cloth_apron|-|tool_pan"); X.hello(P1); m = X.last(P1); eq(m.look, "3|06|-|-|cloth_apron|-|tool_pan")
+            X.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })
+            X.cmd(P1, { action = "SkipGuide" })
+            local put = { action = "Place", type = "camp_bush", x = .5, y = .9, gem = true }
+            local r = X.reply(P1, X.cmd(P1, put)); eq(r.ok, false); assert(r.say:find("보석 상점"), r.say)
+            -- a failed purchase gives nothing, a good one does (twice is once), another player gets nothing
+            store.buy(7, "no", 11, "p2"); r = X.reply(P1, X.cmd(P1, put)); eq(r.ok, false); assert(r.say:find("보석 상점"))
+            store.buy(1, "ok", 11, "p2"); store.buy(1, "ok", 11, "p2"); m = X.last(P1); eq(m.shop.camp_bush.own, true); eq(m.shop.hat_flower.own, false)
+            r = X.reply(P1, X.cmd(P1, put)); assert(not (r.say or ""):find("보석 상점"), r.say)
+            X.hello(P2); X.flush(); m = X.last(P2); eq(m.shop.camp_bush.own, false)
+            r = X.reply(P1, X.cmd(P1, { action = "CheatShop" })); eq(r.ok, false)
+            -- the next session: the history brings it back
+            store.bought = { p1 = true, p2 = true }
+            local Y = server(store, "real"); Y.hello(P1); Y.flush(); m = Y.last(P1); eq(m.shop.camp_bush.own, true); eq(m.shop.hat_flower.own, true)
+            Y.look(P1, "3|06|hat_flower|-|cloth_apron|-|tool_pan"); Y.hello(P1); m = Y.last(P1); eq(m.look, "3|06|hat_flower|-|cloth_apron|-|tool_pan")
+            -- a failed history: asked again after a while only
+            store.shopErr = true; store.asked = 0
+            local Z = server(store, "real"); Z.hello(P1); Z.flush(); Z.hello(P1); Z.flush(); eq(store.asked, 2)
+            store.shopErr = nil; Z.run(31, { P1 }); Z.hello(P1); Z.flush(); m = Z.last(P1); eq(m.shop.camp_bush.own, true)
+        end)
+        test("gem shop: the rules put a bought decoration down for free, before the ending, without mood", function()
+            local R = f.FMRules.Create(); local S = R.New("single"); S.builds.workshop = true; S.tut = 99
+            local before, coins = R.Mood(S), S.coins
+            eq(R.Locked(S, "camp_bush"), false); eq(R.Locked(S, "fence"), true)
+            local ok, say = R.Command(S, { action = "Place", type = "camp_bush", x = .5, y = .9 }); eq(ok, false)
+            ok, say = R.Command(S, { action = "Place", type = "camp_bush", x = .5, y = .9, gem = true }); assert(ok, tostring(say))
+            eq(R.Mood(S), before); eq(S.coins, coins)
         end)
         return report
     end

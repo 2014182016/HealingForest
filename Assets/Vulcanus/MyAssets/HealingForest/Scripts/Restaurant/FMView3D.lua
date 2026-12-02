@@ -159,7 +159,7 @@ end
 -- Docs: Animator Play / SetBool, WorldObject GetComponentByType, GameEntity Find (searches descendant Entities). ----
 -- accessories (child Entities acc_<id>) and faces (face_XX, 2026-12-01: one copy of the body renderer per face)
 M.ACC = { "hat_hiking", "glasses_red", "tool_pan", "tool_spade", "tool_baton", "tool_whirligig", "tool_fish", "tool_meat", "body_bag",
-    "hat_straw", "hat_chef", "hat_beanie", "glasses_round", "glasses_sun", "glasses_heart", "cloth_apron", "cloth_apron_basic", "cloth_scarf", "cloth_vest", "bag_backpack",
+    "hat_straw", "hat_chef", "hat_beanie", "glasses_round", "glasses_sun", "glasses_heart", "cloth_apron", "cloth_apron_basic", "cloth_scarf", "cloth_vest", "bag_backpack", "hat_butterfly", "hat_flower", "hat_mushroom",
     "face_03", "face_04", "face_06", "face_08", "face_11", "face_13", "face_14", "face_15", "face_20", "face_22" }
 local function animOf(p)
     if p.an == nil then

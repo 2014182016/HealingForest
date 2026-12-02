@@ -15,12 +15,21 @@ MonoBehaviour:
   _authoringDisplayName: 
   _dataContainer:
     _usingVariables:
-    - rid: 7416964061813277342
-    - rid: 7416964061813277343
+    - rid: 6269752908359926567
+    - rid: 6269752908359926568
   references:
     version: 2
     RefIds:
-    - rid: 7416964061813277342
+    - rid: 6269752908359926567
+      type: {class: V_Boolean, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
+      data:
+        Scope: 1
+        IsSystemValue: 1
+        ValueKey: isSpawnCharacter
+        IsSync: 1
+        FromScript: 0
+        _value: 1
+    - rid: 6269752908359926568
       type: {class: V_CustomProperties, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
       data:
         Scope: 1
@@ -32,12 +41,3 @@ MonoBehaviour:
           _usingVariables: []
         _subDataContainer:
           _usingVariables: []
-    - rid: 7416964061813277343
-      type: {class: V_Boolean, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
-      data:
-        Scope: 1
-        IsSystemValue: 1
-        ValueKey: isSpawnCharacter
-        IsSync: 1
-        FromScript: 0
-        _value: 1

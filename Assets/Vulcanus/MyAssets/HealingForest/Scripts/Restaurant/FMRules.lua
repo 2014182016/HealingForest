@@ -166,7 +166,7 @@ function this.Create(random, tables)
         -- the round street light is new. Costs of grass and the street light: [제안]
         -- 2026-11-29 (user): 통나무 벤치 (logbench) is gone from the game.
         decOrder = { "path", "stonepath", "grass", "flowers", "sand", "lantern", "pot", "fence", "flags", "woodpile", "glowmush", "hammock", "starlamp", "streetlight",
-            "swing", "lights", "fountain", "chime", "stonelamp", "mobile", "rug", "rainbow" },
+            "swing", "lights", "fountain", "chime", "stonelamp", "mobile", "rug", "rainbow", "camp_cherry", "camp_bush", "camp_rocks" },
         dec = {
             path = { name = "흙길", cost = 2, rep = 0, mood = 0, ground = true, kind = "floor" }, stonepath = { name = "돌길", cost = 4, rep = 0, mood = 0, ground = true, kind = "floor" },
             grass = { name = "낙엽 더미", cost = 8, rep = 0, mood = 1, kind = "prop" }, flowers = { name = "꽃밭", cost = 3, rep = 0, mood = 1, ground = true, kind = "floor" },
@@ -180,7 +180,11 @@ function this.Create(random, tables)
             fountain = { name = "작은 분수", cost = 60, rep = 120, mood = 3, kind = "prop" },
             chime = { name = "풍경", cost = 30, rep = 10, mood = 2, ped = true, kind = "prop" }, stonelamp = { name = "석등", cost = 40, rep = 30, mood = 3, ped = true, kind = "light" },
             mobile = { name = "조개 모빌", cost = 35, rep = 40, mood = 2, ped = true, kind = "prop" }, rug = { name = "이국 양탄자", cost = 45, rep = 50, mood = 3, ped = true, kind = "prop" },
-            rainbow = { name = "무지개 깃발", cost = 50, rep = 80, mood = 3, ped = true, kind = "prop" } },
+            rainbow = { name = "무지개 깃발", cost = 50, rep = 80, mood = 3, ped = true, kind = "prop" },
+            -- sold in the gem shop (In-Game Products, 2026-12-02): bought once, then free to put down, open before the
+            -- ending, mood 0 (looks only). The server sets c.gem on Place when the camp's owner has bought it.
+            camp_cherry = { name = "벚나무", cost = 0, rep = 0, mood = 0, gem = true, kind = "gem" }, camp_bush = { name = "꽃덤불", cost = 0, rep = 0, mood = 0, gem = true, kind = "gem" },
+            camp_rocks = { name = "바위 장식", cost = 0, rep = 0, mood = 0, gem = true, kind = "gem" } },
         -- mood: moodSame of one kind count; every moodStep of mood adds moodTip to the tip, up to moodMax. paintGap: a
         -- ground tile is not put down within this many pixels (of 1280 x 720) of another tile of its kind
         moodSame = 3, moodStep = 10, moodTip = .02, moodMax = .1, paintGap = 28,
@@ -447,7 +451,7 @@ function this.Create(random, tables)
                 local d = V.dec[id]
                 if not d then note("Decor." .. tostring(id) .. "?") else
                     local w = "Decor." .. id
-                    set(d, "cost", row, "Cost", w, 0, true); set(d, "rep", row, "Rep", w, 0, true); set(d, "mood", row, "Mood", w, 0, true)
+                    if d.gem then note(w .. " (gem shop)") else set(d, "cost", row, "Cost", w, 0, true); set(d, "rep", row, "Rep", w, 0, true); set(d, "mood", row, "Mood", w, 0, true) end
                 end
             end
         end
@@ -554,7 +558,7 @@ function this.Create(random, tables)
     local LOCKSAY = "별 다섯 엔딩을 본 뒤에 열려요"
     local function locked(S, t)
         if S.ext or not v2(S) then return false end
-        if t == "table" then return false end
+        if t == "table" or (t and V.dec[t] and V.dec[t].gem) then return false end
         local b = t and V.bld[t]
         return not (b and b.node and V.nodeMax[b.node] == nil)
     end
@@ -1490,6 +1494,7 @@ function this.Create(random, tables)
         local t = c.type; local d = V.dec[t]
         if t ~= "table" and not d then return false end
         if d and locked(S, t) then return false, d.name .. " · " .. LOCKSAY end
+        if d and d.gem and c.gem ~= true then return false, "방 주인이 보석 상점에서 산 장식만 놓을 수 있어요" end
         if S.open then return false, NIGHT end
         if d and d.ped then
             if not api.Peddler(S) then return false end
@@ -1522,7 +1527,7 @@ function this.Create(random, tables)
         if S.coins < cost then return false, "돈이 모자라요" end
         S.coins = S.coins - cost; S.seq = S.seq + 1
         S.placed[#S.placed + 1] = { id = S.seq, type = t, x = x, y = y, r = d.ground and 0 or turnOf(c.r) }
-        return true, d.name .. " 놓았어요 · -" .. cost .. " G · 분위기 " .. api.Mood(S), { placed = S.seq }
+        return true, d.name .. " 놓았어요" .. (d.gem and "" or (" · -" .. cost .. " G · 분위기 " .. api.Mood(S))), { placed = S.seq }
     end
     -- The building game: the steps a builder plays (with a partner: the two co-op steps) and how long the solo ones are.
     local function stepsOf(b, fix, duo)

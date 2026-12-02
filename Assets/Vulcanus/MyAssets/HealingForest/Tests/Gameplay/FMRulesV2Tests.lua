@@ -390,11 +390,11 @@ function this.Create()
         test("6 decorations are bought and put down at once, open by rating, add mood, and mood adds to the tip (three of a kind count)", function()
             local r, S, V = camp(); S.rep = 0; S.repBest = 0
             -- the log bench is gone from the game (2026-11-29 user)
-            eq(#V.decOrder, 22); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
+            eq(#V.decOrder, 25); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
             eq(r.Command(S, { action = "Place", type = "logbench", x = .5, y = .9 }), false)
             eq(V.dec.path.cost, 2); eq(V.dec.path.ground, true); eq(V.dec.stonepath.cost, 4); eq(V.dec.grass.ground, nil); eq(V.dec.flowers.mood, 1); eq(V.dec.flowers.cost, 3)
             -- every decoration has a tab of the decorating window: the ground tiles are the floor, nothing else is (2026-11-29)
-            for _, k in ipairs(V.decOrder) do local d = V.dec[k]; assert(d.kind == "light" or d.kind == "floor" or d.kind == "prop", k); eq(d.kind == "floor", d.ground == true) end
+            for _, k in ipairs(V.decOrder) do local d = V.dec[k]; assert(d.kind == "light" or d.kind == "floor" or d.kind == "prop" or (d.gem and d.kind == "gem"), k); eq(d.kind == "floor", d.ground == true) end
             eq(V.dec.streetlight.kind, "light"); eq(V.dec.streetlight.name, "둥근 가로등"); eq(V.dec.grass.kind, "prop"); eq(V.dec.grass.name, "낙엽 더미")
             eq(V.dec.sand.ground, true); eq(V.dec.lantern.ground, nil); eq(V.dec.fountain.rep, 120); eq(V.dec.fountain.cost, 60); eq(V.dec.rug.ped, true); eq(V.dec.rainbow.cost, 50); eq(V.dec.chime.name, "풍경")
             local ok, say, extra = r.Command(S, { action = "Place", type = "pot", x = .5, y = .33 }); assert(ok); eq(say, "음료 상자 놓았어요 · -10 G · 분위기 1"); eq(S.coins, 4990)
