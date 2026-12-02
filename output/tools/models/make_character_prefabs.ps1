@@ -24,7 +24,7 @@ $out = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\Models\Characters
 New-Item -ItemType Directory -Force $out | Out-Null
 $utf8 = New-Object Text.UTF8Encoding($false)
 $WO = '{fileID: -418092222, guid: 8ac59772327e27a41b98b1bc5f1c9381, type: 3}'   # WorldObject (same as HF3D_cat)
-$CTRL = '{fileID: 9100000, guid: 8dd566a99c4e7d74ba1ca826f54d1b9c, type: 2}'   # Pspsps Animations Check.controller
+$CTRL = '{fileID: 9100000, guid: f16fca2a0ec03a02380019264acb2d09, type: 2}'   # Pspsps Animations Check.controller
 
 # ---- tiny Unity YAML reader: a list of documents { cls, id, head, body } ----
 function Read-Docs([string]$path) {

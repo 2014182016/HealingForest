@@ -281,7 +281,8 @@ end
 
 -- ---- sound: the Scene's effect sources, re-pitched (the prototype plays plain tones) ----
 function A.tone(f, d, kind, vol)
-    if not V.sound or now - V.soundAt < .04 then return end
+    if not V.sound or (V.sfxK or 1) <= 0 or now - V.soundAt < .04 then return end
+    vol = (vol or .1) * (V.sfxK or 1)
     V.soundAt = now
     local name = (kind == "sawtooth" or kind == "square") and "CR_SfxChop" or (kind == "triangle" and f >= 700 and "CR_SfxComplete" or "CR_SfxPickup")
     local src = V.sounds[name]
@@ -331,7 +332,7 @@ function A.music(dt)
         end)
     end
     local s = BGMV.src; if not s then return end
-    local on = V.sound and not V.bgmOff
+    local on = V.sound and not V.bgmOff and (V.bgmK or 1) > 0
     local base = (S == nil and s.menu ~= nil) and "menu" or ((S ~= nil and S.open == true) and "night" or "day")
     -- the tune of the mini-game on the screen (every step that is not building, cooking or the fireworks is gathering)
     local p = V.panel; local game = (p and p.d) and (A.bgmOf[p.d.bg] or "gather") or nil
@@ -346,7 +347,7 @@ function A.music(dt)
             local want = 0
             if on then if key == game then want = 1 elseif key == base and not game then want = V.panel and .55 or 1 end end
             BGMV[key] = BGMV[key] + (want - BGMV[key]) * k
-            a.volume = BGMV[key] * (A.bgmVol[key] or .4)
+            a.volume = BGMV[key] * (A.bgmVol[key] or .4) * (V.bgmK or 1)
         end
     end)
 end
@@ -381,11 +382,12 @@ end
 -- plays a named sound; k shifts the pitch, v the loudness. False when nothing was played (the plain tone is used then).
 function A.sfx(name, k, v)
     local s = SOUND[name]
-    if not s or not V.sound or now - V.soundAt < .04 then return false end
+    if not s or not V.sound or (V.sfxK or 1) <= 0 or now - V.soundAt < .04 then return false end
+    v = (v or 1) * (V.sfxK or 1)
     local src = A.source(s[1])
     if not src then return false end
     V.soundAt = now
-    pcall(function() src.pitch = clamp(s[2] * (k or 1), .4, 2.6); src.volume = clamp(s[3] * (v or 1), .1, 1); src:Play() end)
+    pcall(function() src.pitch = clamp(s[2] * (k or 1), .4, 2.6); src.volume = clamp(s[3] * (v or 1), .03, 1); src:Play() end)
     return true
 end
 -- the sound of a judged action in the step being played
@@ -2942,6 +2944,19 @@ function A.view3d()
             hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 12)
         end
         hd.x, hd.y = o.x, o.y
+        -- (2026-12-02 user: "채집을 하고 자리로 돌아오면 카메라를 바라보도록", "주변을 둘러보는 Idle 애니메이션") A cat that
+        -- has come to a stop (opt.rest: standing, no mini-game or window) turns to the camera, wherever the view has been
+        -- turned to (R3.yaw), and after a few seconds of standing begins to look around: the Animator's bool "look"
+        -- lays the clip HF3D_LookAround (neck and head only) over its idle (make_cat_look_anim.pl).
+        if moving or opt.rest == false or not hd.still then hd.still = now end
+        local stood = now - (hd.still or now)
+        if opt.rest ~= nil then
+            if opt.rest and stood > .25 then
+                local d = ((R3.yaw or 0) - hd.yaw + 180) % 360 - 180
+                hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 7)
+            end
+            opt.flag = "look"; opt.on = opt.rest and stood > 3
+        end
         local e = add(key, model, o.x + (opt.ox or 0), o.y + (opt.oy or 0), 0, hd.yaw, s)
         e.anim = opt.anim; e.flag = opt.flag; e.on = opt.on; e.acc = opt.acc or ""
         return e
@@ -3131,7 +3146,7 @@ function A.view3d()
     end
     -- the cat's state: walking, busy at a mini-game or a window (MakeA), standing (IdleA)
     local function catAnim(walking) if walking then return CH.dash and "Run" or "Walk" end; if V.panel then return "MakeA" end; return "IdleA" end
-    walker("cat", A.lookModel(V.look), cat, cat.path ~= nil, A.CAT_S, { anim = catAnim(cat.path ~= nil), acc = A.lookAcc(V.look) })
+    walker("cat", A.lookModel(V.look), cat, cat.path ~= nil, A.CAT_S, { anim = catAnim(cat.path ~= nil), acc = A.lookAcc(V.look), rest = cat.path == nil and not V.panel })
     -- the virtual partner walks along only when no real friend is here (online Duo shows the friend instead): another
     -- cat, a little smaller, in the colour five along from the player's
     if A.coop() and not A.online() then
@@ -3143,7 +3158,7 @@ function A.view3d()
     -- "멀티에서 두 캐릭터가 겹쳐있는 문제": both start on the server's one spawn point and go to the same stations)
     for id, o in pairs(peers) do
         local ox, oy = A.sepOf(o, cat)
-        walker("p" .. tostring(id), A.lookModel(o.look), o, o.walking, A.CAT_S, { anim = o.walking and "Walk" or "IdleA", acc = A.lookAcc(o.look) or "", ox = ox, oy = oy })
+        walker("p" .. tostring(id), A.lookModel(o.look), o, o.walking, A.CAT_S, { anim = o.walking and "Walk" or "IdleA", acc = A.lookAcc(o.look) or "", ox = ox, oy = oy, rest = not o.walking })
     end
     -- the lamps' heads: a small bright core and a wider soft ring where the light comes from, as strong as the evening
     -- (the prototype's points). Each stands out along the line to the camera (h[6] world units: up by the camera's
@@ -3765,6 +3780,33 @@ function A.walkTo(x, y, after) cat.path = { x = x, y = y }; cat.after = after en
 function A.home() A.walkTo(C.home.x, C.home.y) end
 function A.openSheet(title, items, reopen) V.sheet = { title = title, items = items }; V.reopen = reopen end
 function A.closeSheet() V.sheet = nil; V.reopen = nil end
+-- ---- the settings window (2026-12-02): loudness of the music and of the effects, each 끔 · 작게 · 보통 · 크게 (V.bgmK,
+-- V.sfxK: 0 .. 1, kept for this visit), and the player's account number at the foot (Player.userId; the number the
+-- project's DataTable CheatUsers lists accounts by). ----
+A.LOUD = { { "끔", 0 }, { "작게", .35 }, { "보통", .7 }, { "크게", 1 } }
+function A.accountId()
+    if not V.uid then
+        pcall(function()
+            local me = this.serviceApi.playerService.localPlayer
+            if me and me.userId ~= nil then V.uid = tostring(me.userId) end
+        end)
+    end
+    return V.uid
+end
+function A.settingsSheet()
+    local items = {}
+    local function loud(label, key)
+        local cur, btns = V[key] or 1, {}
+        for i, o in ipairs(A.LOUD) do
+            btns[i] = { o[1], function() V[key] = o[2]; A.settingsSheet(); if key == "sfxK" then A.tone(660, .08) end end, true, math.abs(cur - o[2]) < .01 and "ember" or "ghost" }
+        end
+        items[#items + 1] = { row = label, btns = btns }
+    end
+    loud("배경음", "bgmK"); loud("효과음", "sfxK")
+    items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
+    items[#items + 1] = { p = "계정 아이디  " .. (A.accountId() or "확인하는 중이에요") }
+    A.openSheet("환경설정", items, A.settingsSheet)
+end
 function A.again(r) A.sayResult(r); if V.sheet and V.reopen then V.reopen() end end
 function A.toolRows(items)
     for _, t in ipairs(C.toolOrder) do
@@ -4403,7 +4445,11 @@ function A.drawMap()
     if A.cheatsShown() then
         local sp = S.cheat and S.cheat.speed or 1
         G.button(612, 16, 76, 40, sp == 1 and "치트" or (sp == 0 and "치트 정지" or ("치트 " .. sp .. "x")), A.cheatSheet, true, sp == 1 and "dark" or "ember", 0, 15)
-    else G.button(612, 16, 76, 40, V.sound and "소리 켬" or "소리 끔", function() V.sound = not V.sound end, true, "dark", 0, 15) end
+    end
+    -- 2026-12-02 (user: "\"소리 끔\" 옵션이 표시되는 대신 환경설정 창을 열어 거기에서 BGM, 효과음 등의 설정"): the sound switch
+    -- that stood here for everyone without the cheat button is now 설정, which opens the settings window; with the cheat
+    -- button it stands to its right
+    G.button(A.cheatsShown() and 696 or 612, 16, 76, 40, "설정", A.settingsSheet, true, "dark", 0, 15)
     if not V.sheet and not V.place and not V.clear then
         -- in the guide the button is off unless opening is the step, and reads "close" at the step that closes the shift
         local canClose = S.open and not S.closing and ((A.guideOn() and A.pass("close")) or (A.v2() and not A.guideOn()))
