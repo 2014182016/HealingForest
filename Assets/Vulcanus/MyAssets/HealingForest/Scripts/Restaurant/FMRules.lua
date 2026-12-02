@@ -29,7 +29,7 @@
 ---@type FMRules: MetaTables
 local this = __CREATOR__.new()
 function this.GetClassName() return "FMRules" end
-function this.Create(random)
+function this.Create(random, tables)
     local api = {}
     local rnd = random or math.random
     local function clamp(v, a, b) return math.max(a, math.min(b, v)) end
@@ -310,6 +310,237 @@ function this.Create(random)
         -- trees across the water left the list and stand as dark stand-ins that cannot be cleared, bake_scene.ps1 Ring)
         -- (none stands in the beach strip: there the sand runs past the land's edge)
         ring = {{-1.0496,0.6164,5,30,2},{-1.0495,0.7588,5.21,84,2},{-1.0429,1.4365,4.4,219,1},{-1.0425,1.5553,5.71,290,1},{-1.0253,-0.0332,6.2,197,1},{-1.0157,0.4446,5.27,81,1},{-1.0174,0.7585,4.99,169,1},{-1.0214,0.931,5.36,332,2},{-1.0126,1.2506,6.01,232,1},{-1.0133,1.4093,6.22,204,1},{-1.0217,1.6516,5.65,103,1},{-1.0139,1.8092,4.41,287,1},{-0.9137,0.0136,6.28,177,1},{-0.7606,0.0113,5.09,184,2},{-0.7672,1.7814,4.86,30,2},{-0.7501,1.8043,5.42,260,1},{-0.6454,0.0208,5.9,277,1},{-0.6353,1.7767,4.5,314,1},{-0.5026,0.0487,4.28,323,2},{-0.5249,1.8137,5.48,340,2},{-0.4101,0.0237,5.5,208,1},{-0.3851,1.7737,5.98,26,2},{-0.4199,1.8102,4.35,309,2},{-0.2609,0.0025,5.08,238,2},{-0.2535,1.7756,5.05,96,2},{-0.3069,1.811,6.05,16,2},{-0.166,0.0055,4.71,322,2},{-0.1181,0.0477,6.25,32,1},{-0.0271,0.0216,5.02,125,1},{-0.0437,1.8026,4.34,336,2},{0.0831,0.0171,6.21,165,1},{0.0869,1.7765,4.31,71,2},{0.2069,0.0212,4.41,121,2},{0.3636,0.0194,6.09,75,1},{0.3868,1.7701,5.93,341,1},{0.364,1.8155,5.63,256,1},{0.4487,1.8098,5.46,348,1},{0.6155,0,4.57,153,1},{0.5707,0.015,4.73,40,2},{0.6347,1.7729,5.04,279,1},{0.721,0,5.2,307,1},{0.6909,0,5.39,267,1},{0.7397,0,4.65,25,2},{0.7247,1.8031,5.88,191,2},{-0.9289,0.0464,4.53,278,1},{-0.851,0.0508,4.44,259,1},{-0.7592,0.0432,4.42,76,2},{-0.6583,0.0507,5.68,63,2},{-0.5538,0.0433,4.31,93,1},{-0.4561,0.0434,4.56,231,1},{-0.3675,0.0446,3.95,52,1},{-0.2694,0.045,5.67,314,1},{-0.1831,0.0442,4.67,356,2},{-0.0789,0.0499,4.07,39,1},{0.0104,0.0468,5.29,263,1},{0.1029,0.0452,4.1,167,1},{0.1822,0.0439,5.3,17,1},{0.2741,0.0466,5.51,142,1},{0.3906,0.0452,4.8,238,1},{0.4817,0.0464,4.6,212,1},{0.5766,0.0508,4.89,126,2},{0.6606,0.0452,4.22,223,1},{0.7515,0.0464,3.93,333,1},} }
+    -- ===== balance tables (2026-12-02, user: "게임의 밸런스 전체를 테이블로 제어할 수 있도록 ... 종류에 따라 나뉘는게") =====
+    -- The numbers above are the defaults. The project's DataTables (설정 → 데이터테이블, Gameplay/Tables/*.csv) are laid
+    -- over them once, here: FMServer reads the sheets and hands them in as
+    --   tables = { [table name] = { rows = { [row ID] = { [column] = value } } } }
+    -- (no engine API in this file, so the tests hand in plain tables). One table per kind:
+    --   Recipes    row = dish: Price, Star, and how many of Fish / Clam / Herb / Carrot / Mush / Rice a plate takes
+    --   Stars      row = the star reached (2..5): Rep, Dish, Quality (its best mark), Sales (best night)
+    --   Gathering  row = ingredient: SpotTries (the spot always there), BuildingTries (a gathering building's spot),
+    --              Amount (fish, clam: the most one panel gives; the others: what it gives, +-1 by the mark), GuideMin
+    --   Tools      row = spear, axe, pick, sawSmall, sawMid, sawBig: Cost, Uses, UsesSmithy
+    --   Buildings  row = building: Rep, Wood, Stone, Cost, Max
+    --   Decor      row = decoration: Cost, Rep, Mood
+    --   Peddler    row = rice and the peddler's goods: Cost, Qty, Rep
+    --   General    row = one number (column Value): see map below
+    --   Minigame   row = "<step>.<field>" or "star.<name>" (column Value): the client's mini-games, see FMClient P.useMini
+    -- Only numbers of what exists are changed: a row whose ID is not known, an empty cell and a value that is no number
+    -- or out of range leave the default as it is and are listed in api.TableNotes (the server logs them). A table that
+    -- is not handed in changes nothing. The lines that name a number (a building's effect, a peddler's note) are written
+    -- from the numbers afterwards, so they cannot say something else than the table.
+    -- Numbers that stood in the formulas until now: the campfire's tip, a fast serving, the stage and the invitation,
+    -- and the steps of RepOf and TipRate (repAt[i] or more gives repBy[i], under the last one repBy[#repAt + 1])
+    V.tipCampfire = .1; V.fastAt = .5; V.fastRep = 2; V.stageRep = 1; V.inviteRep = 1
+    V.repAt = { 90, 75, 55, 40, 25 }; V.repBy = { 12, 10, 7, -2, -5, -8 }
+    V.tipAt = { 90, 80, 60 }; V.tipBy = { .25, .15, .05 }
+    -- uses of a new tool, and with the smithy (one pair for every tool until the table Tools said otherwise)
+    V.toolU = {}
+    for _, t in ipairs(C.toolOrder) do V.toolU[t] = { n = V.toolUses, up = V.toolUsesUp } end
+    api.TableNotes = {}; api.TablesRead = {}
+    do
+        local notes = api.TableNotes
+        local function note(s) if #notes < 40 then notes[#notes + 1] = s end end
+        -- a cell as a number (a sheet may give text); whole values become integers so a line prints "40", not "40.0"
+        local function num(v)
+            if type(v) == "string" then v = tonumber((v:gsub("%s", ""))) end
+            if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then return nil end
+            if math.type and v == math.floor(v) then v = math.tointeger(v) or v end
+            return v
+        end
+        local function rows(name)
+            local t = type(tables) == "table" and tables[name] or nil
+            if type(t) ~= "table" or type(t.rows) ~= "table" then return nil end
+            api.TablesRead[#api.TablesRead + 1] = name
+            return t.rows
+        end
+        -- dst[key] = the number in row[col], when it is one, lo or more and (whole) has no fraction
+        local function set(dst, key, row, col, where, lo, whole)
+            local raw = row[col]
+            if raw == nil or raw == "" then return end
+            local v = num(raw)
+            if v == nil or v < (lo or 0) or (whole and v ~= math.floor(v)) then note(where .. "." .. col .. "=" .. tostring(raw)); return end
+            dst[key] = v
+        end
+        local function cap(s) return s:sub(1, 1):upper() .. s:sub(2) end
+
+        local R = rows("Recipes")
+        if R then
+            for id, row in pairs(R) do
+                local r = V.recipes[id]
+                if not r then note("Recipes." .. tostring(id) .. "?") else
+                    local w = "Recipes." .. id
+                    set(r, "price", row, "Price", w, 0, true); set(r, "star", row, "Star", w, 1, true)
+                    -- the ingredients are taken as a whole: every column that is there, 0 = not in the dish
+                    local needs, any, bad = {}, false, false
+                    for _, it in ipairs(C.items) do
+                        local raw = row[cap(it)]
+                        if raw ~= nil and raw ~= "" then
+                            local v = num(raw)
+                            if v == nil or v < 0 or v ~= math.floor(v) then bad = true; note(w .. "." .. cap(it) .. "=" .. tostring(raw))
+                            elseif v > 0 then needs[it] = v; any = true end
+                        end
+                    end
+                    if any and not bad then r.needs = needs end
+                end
+            end
+        end
+        local St = rows("Stars")
+        if St then
+            for _, g in ipairs(V.stars) do
+                local row = St[tostring(g.star)]
+                if row then
+                    local w = "Stars." .. g.star
+                    set(g, "rep", row, "Rep", w, 0); set(g, "q", row, "Quality", w, 0); set(g, "shift", row, "Sales", w, 0)
+                    local d = row.Dish
+                    if d ~= nil and d ~= "" then if V.recipes[d] then g.dish = d else note(w .. ".Dish=" .. tostring(d)) end end
+                end
+            end
+        end
+        local Ga = rows("Gathering")
+        if Ga then
+            for id, row in pairs(Ga) do
+                local def = C.gather[id]
+                if not def then note("Gathering." .. tostring(id) .. "?") else
+                    local w = "Gathering." .. id
+                    -- carrots and mushrooms have no spot of their own (and must not get one: see locked below)
+                    if V.nodeMax[id] ~= nil then set(V.nodeMax, id, row, "SpotTries", w, 0, true) end
+                    set(V.bmax, id, row, "BuildingTries", w, 0, true)
+                    set(def, def.per == "hit" and "max" or "n", row, "Amount", w, 1, true)
+                    set(V.guideMin, id, row, "GuideMin", w, 1, true)
+                end
+            end
+        end
+        local To = rows("Tools")
+        if To then
+            for _, t in ipairs(C.toolOrder) do
+                local row = To[t]
+                if row then
+                    local w = "Tools." .. t
+                    set(C.tools[t], "cost", row, "Cost", w, 0, true); set(V.toolU[t], "n", row, "Uses", w, 1, true); set(V.toolU[t], "up", row, "UsesSmithy", w, 1, true)
+                end
+            end
+            for _, k in ipairs(V.saw.kinds) do
+                local row = To["saw" .. cap(k.id)]
+                if row then
+                    local w = "Tools.saw" .. cap(k.id)
+                    set(k, "cost", row, "Cost", w, 0, true); set(k, "uses", row, "Uses", w, 1, true); set(k, "up", row, "UsesSmithy", w, 1, true)
+                end
+            end
+            -- the saw bought without a kind is the middle one
+            for _, k in ipairs(V.saw.kinds) do if k.id == "mid" then V.saw.cost, V.saw.uses, V.saw.up = k.cost, k.uses, k.up end end
+        end
+        local Bu = rows("Buildings")
+        if Bu then
+            for id, row in pairs(Bu) do
+                local b = V.bld[id]
+                if not b then note("Buildings." .. tostring(id) .. "?") else
+                    local w = "Buildings." .. id
+                    set(b, "rep", row, "Rep", w, 0, true); set(b, "wood", row, "Wood", w, 0, true); set(b, "stone", row, "Stone", w, 0, true)
+                    set(b, "cost", row, "Cost", w, 0, true); set(b, "max", row, "Max", w, 0, true)
+                end
+            end
+        end
+        local De = rows("Decor")
+        if De then
+            for id, row in pairs(De) do
+                local d = V.dec[id]
+                if not d then note("Decor." .. tostring(id) .. "?") else
+                    local w = "Decor." .. id
+                    set(d, "cost", row, "Cost", w, 0, true); set(d, "rep", row, "Rep", w, 0, true); set(d, "mood", row, "Mood", w, 0, true)
+                end
+            end
+        end
+        local Pe = rows("Peddler")
+        if Pe then
+            for id, row in pairs(Pe) do
+                local o = id == "rice" and V.ped.rice or V.ped.items[id]
+                if not o then note("Peddler." .. tostring(id) .. "?") else
+                    local w = "Peddler." .. id
+                    set(o, "cost", row, "Cost", w, 0, true); set(o, "qty", row, "Qty", w, 0, true); set(o, "rep", row, "Rep", w, 0, true)
+                end
+            end
+        end
+        local Ge = rows("General")
+        if Ge then
+            -- row ID = { where it goes, its key, the least it may be, true = whole numbers only, a second place it goes }
+            local map = {
+                -- the night
+                shift = { V, "shift", 1 }, shiftBigfire = { V, "shiftBigfire" }, shiftBoost = { V, "shiftBoost" },
+                wait = { V, "wait", 1 }, waitBench = { V, "waitBench" }, waitBoost = { V, "waitBoost" }, closingWait = { C, "closingWait" },
+                gap = { V, "gap", .5 }, gapTent = { V, "gapTent", .5 }, gapTent2 = { V, "gapTent2", .5 }, gapBoost = { V, "gapBoost" }, gapWait = { V, "gapWait" },
+                eat = { C, "eat" }, comeTimeout = { C, "comeTimeout", 1 }, closeAfter = { V, "closeAfter" }, signWeight = { V, "signWeight" },
+                -- pay and rating
+                tipAt1 = { V.tipAt, 1 }, tipAt2 = { V.tipAt, 2 }, tipAt3 = { V.tipAt, 3 }, tip1 = { V.tipBy, 1 }, tip2 = { V.tipBy, 2 }, tip3 = { V.tipBy, 3 },
+                tipCampfire = { V, "tipCampfire" }, tipBoost = { V, "tipBoost" },
+                moodSame = { V, "moodSame", 0, true }, moodStep = { V, "moodStep", 1 }, moodTip = { V, "moodTip" }, moodMax = { V, "moodMax" },
+                dryPay = { V, "dryPay", 0, true },
+                repAt1 = { V.repAt, 1 }, repAt2 = { V.repAt, 2 }, repAt3 = { V.repAt, 3 }, repAt4 = { V.repAt, 4 }, repAt5 = { V.repAt, 5 },
+                rep1 = { V.repBy, 1, -1000, true }, rep2 = { V.repBy, 2, -1000, true }, rep3 = { V.repBy, 3, -1000, true },
+                rep4 = { V.repBy, 4, -1000, true }, rep5 = { V.repBy, 5, -1000, true }, rep6 = { V.repBy, 6, -1000, true },
+                fastAt = { V, "fastAt" }, fastRep = { V, "fastRep", 0, true }, lateAt = { C, "lateAt" }, lateRep = { C, "lateRep", 0, true },
+                leaveRep = { C, "leaveRep", 0, true }, stageRep = { V, "stageRep", 0, true }, inviteRep = { V, "inviteRep", 0, true },
+                -- gathering
+                gatherGood = { C, "gatherGood" }, gatherPoor = { C, "gatherPoor" }, dayExtra = { V, "dayExtra", 0, true }, wellPlus = { V, "wellPlus", 0, true },
+                -- building and tables
+                pass = { V, "pass" }, passTime = { V, "passTime", 1 }, fixWood = { V.fix, "wood", 0, true }, fixStone = { V.fix, "stone", 0, true },
+                tableMax = { V, "tableMax", 1, true, C },
+                tableCost2 = { V.tableCost, 2, 0, true }, tableCost3 = { V.tableCost, 3, 0, true }, tableCost4 = { V.tableCost, 4, 0, true },
+                tableCost5 = { V.tableCost, 5, 0, true }, tableCost6 = { V.tableCost, 6, 0, true },
+                -- the peddler
+                pedShow = { V.ped, "show", 0, true }, pedDecQty = { V.ped, "decQty", 0, true }, sturdyUses = { V.ped, "sturdyUses", 1, true },
+                vegRepCarrot = { V.ped.vegRep, "carrot", 0, true }, vegRepMush = { V.ped.vegRep, "mush", 0, true },
+                -- the guide
+                guidePay = { V, "guidePay", 0, true }, guideGuests = { V, "guideGuests", 1, true } }
+            local repAt, repBy, tipAt, tipBy = {}, {}, {}, {}
+            for i, v in ipairs(V.repAt) do repAt[i] = v end; for i, v in ipairs(V.repBy) do repBy[i] = v end
+            for i, v in ipairs(V.tipAt) do tipAt[i] = v end; for i, v in ipairs(V.tipBy) do tipBy[i] = v end
+            for id, row in pairs(Ge) do
+                local m = map[id]
+                if not m then note("General." .. tostring(id) .. "?") else
+                    local raw = row.Value
+                    local v = num(raw)
+                    if v == nil or v < (m[3] or 0) or (m[4] and v ~= math.floor(v)) then note("General." .. id .. "=" .. tostring(raw))
+                    else m[1][m[2]] = v; if m[5] then m[5][m[2]] = v end end
+                end
+            end
+            -- the steps must go down (90, 75, ...): otherwise the first one would hide the rest
+            local function falling(a) for i = 2, #a do if a[i] >= a[i - 1] then return false end end; return true end
+            if not falling(V.repAt) then note("General.repAt1..5 must go down"); for i = 1, #repAt do V.repAt[i] = repAt[i] end; for i = 1, #repBy do V.repBy[i] = repBy[i] end end
+            if not falling(V.tipAt) then note("General.tipAt1..3 must go down"); for i = 1, #tipAt do V.tipAt[i] = tipAt[i] end; for i = 1, #tipBy do V.tipBy[i] = tipBy[i] end end
+        end
+        -- Minigame: the mini-games are the client's (FMClient STEPS and P.lv), so the rules only hand the numbers on in
+        -- Config.mini = { ["<step>.<field>" | "star.<name>"] = number }; the client takes what it knows
+        local Mi = rows("Minigame")
+        if Mi then
+            C.mini = {}
+            for id, row in pairs(Mi) do
+                local v = num(row.Value)
+                if v == nil then note("Minigame." .. tostring(id) .. "=" .. tostring(row.Value)) else C.mini[tostring(id)] = v end
+            end
+        end
+
+        -- the lines that name a number, written from the numbers
+        local function f(v) return tostring(num(v) or v) end
+        local function pct(v) return f(round(v * 1000) / 10) end
+        local same = true
+        for _, t in ipairs(C.toolOrder) do if V.toolU[t].n ~= V.toolU[C.toolOrder[1]].n or V.toolU[t].up ~= V.toolU[C.toolOrder[1]].up then same = false end end
+        V.toolUses, V.toolUsesUp = V.toolU[C.toolOrder[1]].n, V.toolU[C.toolOrder[1]].up
+        V.bld.campfire.effect = "팁 +" .. pct(V.tipCampfire) .. "%p"
+        V.bld.bench.effect = "손님 대기 시간 +" .. f(V.waitBench) .. "초"
+        V.bld.stage.effect = "서빙할 때마다 평점 +" .. f(V.stageRep)
+        V.bld.bigfire.effect = "영업 시간 +" .. f(V.shiftBigfire) .. "초"
+        V.bld.smithy.effect = same and ("새로 사는 도구 내구도 " .. f(V.toolUses) .. " → " .. f(V.toolUsesUp) .. "회") or "새로 사는 도구를 더 오래 써요"
+        V.bld.well.effect = "허브·당근·버섯 지점마다 하루 채집 +" .. f(V.wellPlus) .. "번"
+        V.bld.dryrack.effect = "마감 때 남은 접시를 하나당 " .. f(V.dryPay) .. " G에 넘겨요"
+        local I = V.ped.items
+        I.sturdy.note = f(V.ped.sturdyUses) .. "번 쓸 수 있어요"
+        I.spice.note = "오늘 밤 팁 +" .. pct(V.tipBoost) .. "%p"
+        I.tea.note = "오늘 밤 손님 대기 시간 +" .. f(V.waitBoost) .. "초"
+        I.flyer.note = "오늘 밤 손님이 " .. f(V.gapBoost) .. "초 더 자주 와요"
+        I.flantern.note = "오늘 밤 영업 시간 +" .. f(V.shiftBoost) .. "초"
+        I.invite.note = "오늘 밤 서빙마다 평점 +" .. f(V.inviteRep)
+    end
     for _, id in ipairs(V.ped.order) do V.ped.items[id].key = id end
     for _, id in ipairs(V.decOrder) do
         local d = V.dec[id]
@@ -356,10 +587,10 @@ function this.Create(random)
         return m
     end
     -- what the camp adds to every tip: the campfire, the mood of its decorations, tonight's spice
-    function api.TipBonus(S) return (has(S, "campfire") and .1 or 0) + math.min(V.moodMax, math.floor(api.Mood(S) / V.moodStep) * V.moodTip) + (bo(S, "tip") and V.tipBoost or 0) end
+    function api.TipBonus(S) return (has(S, "campfire") and V.tipCampfire or 0) + math.min(V.moodMax, math.floor(api.Mood(S) / V.moodStep) * V.moodTip) + (bo(S, "tip") and V.tipBoost or 0) end
     function api.ShiftNow(S) return V.shift + (has(S, "bigfire") and V.shiftBigfire or 0) + (bo(S, "shift") and V.shiftBoost or 0) end
     function api.WaitNow(S) return V.wait + V.waitBench * count(S, "bench") + (bo(S, "wait") and V.waitBoost or 0) end
-    function api.GapNow(S) local n = count(S, "tent"); return (n >= 2 and V.gapTent2 or (n == 1 and V.gapTent or V.gap)) - (bo(S, "gap") and V.gapBoost or 0) end
+    function api.GapNow(S) local n = count(S, "tent"); return math.max(.5, (n >= 2 and V.gapTent2 or (n == 1 and V.gapTent or V.gap)) - (bo(S, "gap") and V.gapBoost or 0)) end
     function api.RegenTime(S, node) return (V.wellNodes[node] and has(S, "well")) and V.regenWell or V.regen end
     -- how much one spot of node holds (bld: a gathering building's spot, otherwise the base spot; 0 when there is none).
     -- The well adds wellPlus to every herb, carrot and mushroom spot (2026-11-27: with spots full every morning, faster
@@ -605,7 +836,7 @@ function this.Create(random)
     local function pedToday(S)
         local d, I = S.day, V.ped.items
         local food = V.ped.food[d % 3 + 1]
-        local veg = ((S.repBest or 0) >= 40 and d % 4 < 2) and "mush" or "carrot"
+        local veg = ((S.repBest or 0) >= V.ped.vegRep.mush and d % 4 < 2) and "mush" or "carrot"
         local tool = C.toolOrder[d % 3 + 1]
         local open = {}
         local function add(id, rep) if (rep or I[id].rep) <= (S.repBest or 0) then open[#open + 1] = id end end
@@ -695,7 +926,7 @@ function this.Create(random)
     function api.TutOn(S) return S.tut < #tutOf(S) end
 
     function api.ToolMax(S, tool)
-        if v2(S) then return has(S, "smithy") and V.toolUsesUp or V.toolUses end
+        if v2(S) then local u = V.toolU[tool] or { n = V.toolUses, up = V.toolUsesUp }; return has(S, "smithy") and u.up or u.n end
         return S.tier[tool] and C.toolUsesUp or C.toolUses
     end
     -- Cheat flags (test tools, see handlers.Cheat below) live in S.cheat; a camp nobody cheated in has none.
@@ -790,11 +1021,15 @@ function this.Create(random)
         return menu
     end
     -- what a served dish does to the rating: a good one raises it, a poor one lowers it
-    function api.RepOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or (q >= 40 and -2 or (q >= 25 and -5 or -8)))) end
-    function api.TipRate(S, q) return (q >= 90 and .25 or (q >= 80 and .15 or (q >= 60 and .05 or 0))) + (v2(S) and api.TipBonus(S) or (S.builds.campfire and .1 or 0)) end
+    function api.RepOf(q) for i = 1, #V.repAt do if q >= V.repAt[i] then return V.repBy[i] end end; return V.repBy[#V.repAt + 1] end
+    function api.TipRate(S, q)
+        local base = 0
+        for i = 1, #V.tipAt do if q >= V.tipAt[i] then base = V.tipBy[i]; break end end
+        return base + (v2(S) and api.TipBonus(S) or (S.builds.campfire and V.tipCampfire or 0))
+    end
     function api.GatherAmount(S, node, score, hits, duo)
         local g = C.gather[node]; local tool = C.toolOf[node]
-        local n = g.per == "hit" and math.max(1, math.min(3, hits or 0)) or (g.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0)))
+        local n = g.per == "hit" and math.max(1, math.min(g.max or 3, hits or 0)) or (g.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0)))
         -- V2: no sturdier tools; today's big basket adds one, and a guide try gives at least what the guide needs next
         if v2(S) then return math.max(api.TutOn(S) and (V.guideMin[node] or 1) or 0, n + (duo and 1 or 0) + (S.basket == S.day and 1 or 0)) end
         return n + (duo and 1 or 0) + ((tool and S.tier[tool]) and 1 or 0)
@@ -825,8 +1060,9 @@ function this.Create(random)
             -- A Single camp starts with no tools: its guide has them bought with what its night paid. A room of two (its
             -- guide buys nothing) and a camp that starts past its ending (ext: tests and test Scenes) have the three tools
             -- from day 1.
-            local kit = (S.gm == "multi" or ext == true) and V.toolUses or 0
-            S.tools = { spear = kit, axe = kit, pick = kit }; S.had = { spear = kit > 0, axe = kit > 0, pick = kit > 0 }
+            local kit = S.gm == "multi" or ext == true
+            S.tools = {}; S.had = {}
+            for _, t in ipairs(C.toolOrder) do S.tools[t] = kit and V.toolU[t].n or 0; S.had[t] = kit end
             widen(S)
             if ext == true then S.ext = true end
             -- a room of two starts with its workshop mended; its guide is the co-op one (V.co, 2026-12-01)
@@ -849,7 +1085,7 @@ function this.Create(random)
         else
             S.tut = math.min(S.tut, 6)
             if gm == "multi" then
-                for _, t in ipairs({ "spear", "axe", "pick" }) do if not S.had[t] then S.tools[t] = V.toolUses; S.had[t] = true end end
+                for _, t in ipairs({ "spear", "axe", "pick" }) do if not S.had[t] then S.tools[t] = V.toolU[t].n; S.had[t] = true end end
                 S.builds.workshop = true
             end
             local say = S.say; advanceTut(S); S.say = say
@@ -1118,7 +1354,7 @@ function this.Create(random)
         local g = S.gathering; S.gathering = nil
         local node, def = g.node, C.gather[g.node]
         local score = clamp(tonumber(c.score) or 0, 0, 100); local duo = c.duo == true
-        local n = (def.per == "hit" and math.max(1, math.min(3, math.floor(tonumber(c.hits) or 0))) or (def.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0))))
+        local n = (def.per == "hit" and math.max(1, math.min(def.max or 3, math.floor(tonumber(c.hits) or 0))) or (def.n + (score >= C.gatherGood and 1 or (score < C.gatherPoor and -1 or 0))))
             + (duo and 1 or 0) + (g.big and 1 or 0)
         n = math.max(g.guide and (V.guideMin[node] or 1) or 0, n)
         S.inv[node] = S.inv[node] + n; S.did[node] = true; if S.tot then S.tot.gathered = S.tot.gathered + n end
@@ -1217,20 +1453,20 @@ function this.Create(random)
         local guidePay = two and V.guidePay or C.guidePay
         local pay = guide and guidePay or sale
         local left = g.wait / g.wait0
-        local fast, late = left > .5, left < C.lateAt
+        local fast, late = left > V.fastAt, left < C.lateAt
         -- V2: the lighthouse takes the late penalty away; the stage and tonight's invitation add one each; the best mark
         -- of each dish is kept for the stars
         local more = 0
         if two then
             if has(S, "lighthouse") then late = false end
-            more = (has(S, "stage") and 1 or 0) + (bo(S, "rep") and 1 or 0)
+            more = (has(S, "stage") and V.stageRep or 0) + (bo(S, "rep") and V.inviteRep or 0)
             S.topq[plate.dish] = math.max(S.topq[plate.dish] or 0, plate.q)
         end
-        local rep = api.RepOf(plate.q) + (fast and 2 or 0) - (late and C.lateRep or 0) + more
+        local rep = api.RepOf(plate.q) + (fast and V.fastRep or 0) - (late and C.lateRep or 0) + more
         S.rep = math.max(0, S.rep + rep); S.did.serve = true
         S.served[plate.dish] = (S.served[plate.dish] or 0) + 1
         g.state = "eat"; g.t = 0; g.q = plate.q; g.due = { pay = pay, dish = plate.dish, sale = sale, guide = guide or nil }
-        return true, r.name .. " 서빙 · 평점 " .. (rep >= 0 and "+" or "") .. rep .. (fast and " · 빠른 서빙 +2" or (late and (" · 늦은 서빙 -" .. C.lateRep) or ""))
+        return true, r.name .. " 서빙 · 평점 " .. (rep >= 0 and "+" or "") .. rep .. (fast and (" · 빠른 서빙 +" .. V.fastRep) or (late and (" · 늦은 서빙 -" .. C.lateRep) or ""))
             .. (more > 0 and (" · 무대·초대장 +" .. more) or "")
             .. (rep < 0 and " · 손님이 실망했어요" or "") .. (guide and (" · 가이드 보상 " .. guidePay .. " G") or "") .. " · 다 먹으면 자리를 치워요"
     end

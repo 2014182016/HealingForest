@@ -1,0 +1,24 @@
+﻿ID,Name,Cost,Rep,Mood,Note
+,String,Int,Int,Int,String
+path,흙길,2,0,0,Cost=가격 / Rep=해금 평점 / Mood=분위기 점수(팁에 반영)
+stonepath,돌길,4,0,0,-
+grass,낙엽 더미,8,0,1,-
+flowers,꽃밭,3,0,1,-
+sand,모래길,2,0,0,-
+lantern,등불,15,0,1,-
+pot,음료 상자,10,0,1,-
+fence,울타리,10,0,1,-
+flags,깃발 줄,20,5,2,-
+woodpile,장작더미,15,10,1,-
+glowmush,석유난로,20,15,2,-
+hammock,해먹,30,30,2,-
+starlamp,황동 랜턴,30,45,3,-
+streetlight,둥근 가로등,35,50,3,-
+swing,나무 그네,35,60,3,-
+lights,줄전구,40,80,3,-
+fountain,작은 분수,60,120,3,-
+chime,풍경,30,10,2,행상 전용
+stonelamp,석등,40,30,3,행상 전용
+mobile,조개 모빌,35,40,2,행상 전용
+rug,이국 양탄자,45,50,3,행상 전용
+rainbow,무지개 깃발,50,80,3,행상 전용

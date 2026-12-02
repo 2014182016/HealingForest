@@ -1,0 +1,8 @@
+﻿ID,Name,Cost,Uses,UsesSmithy,Note
+,String,Int,Int,Int,String
+spear,작살,20,3,5,Cost=가격 / Uses=새로 샀을 때 사용 횟수 / UsesSmithy=대장간이 있을 때 사용 횟수
+axe,도끼,25,3,5,-
+pick,곡괭이,25,3,5,-
+sawSmall,작은 톱,30,9,13,톱은 Uses만큼 나무를 벨 수 있음
+sawMid,개간 톱,120,38,55,-
+sawBig,큰 벌목 톱,300,105,145,-

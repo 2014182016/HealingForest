@@ -1,0 +1,9 @@
+﻿ID,Name,SpotTries,BuildingTries,Amount,GuideMin,Note
+,String,Int,Int,Int,Int,String
+fish,생선,2,2,3,1,SpotTries=기본 지점 하루 횟수 / BuildingTries=채집 건물 한 곳의 하루 횟수 / Amount=한 번에 잡는 최대 마리 수
+clam,조개,2,2,3,4,Amount=한 번에 줍는 최대 개수 / GuideMin=가이드 중 최소 수확량
+herb,허브,2,2,2,1,Amount=기본 수확량(솜씨에 따라 +1 또는 -1)
+wood,나무,2,2,2,3,-
+stone,돌,2,2,2,2,-
+carrot,당근,0,2,2,1,전용 지점이 없어 SpotTries는 쓰이지 않음(텃밭에서만 채집)
+mush,버섯,0,2,2,1,전용 지점이 없어 SpotTries는 쓰이지 않음(버섯 원목에서만 채집)

@@ -1,0 +1,106 @@
+﻿ID,Name,Value,Note
+,String,String,String
+spear.n,작살 낚시,3,횟수(개수)
+spear.speed,작살 낚시,330,움직이는 빠르기
+spear.size,작살 낚시,190,누르는 대상 크기
+clamRub.need,모래 쓸어 내기,1500,채워야 하는 양
+clamRub.par,모래 쓸어 내기,1.5,기준 시간(초) - 이보다 빠르면 높은 점수
+clamTap.n,조개 줍기,2,횟수(개수)
+clamTap.life,조개 줍기,1.25,대상이 머무는 시간(초)
+clamTap.size,조개 줍기,160,누르는 대상 크기
+herb.n,허브 따기,5,횟수(개수)
+herb.life,허브 따기,0.9,대상이 머무는 시간(초)
+herb.size,허브 따기,150,누르는 대상 크기
+chop.n,도끼질,3,횟수(개수)
+chop.dur,도끼질,1,한 번에 걸리는 시간(초)
+chop.zone,도끼질,0.1,성공 구간 너비(전체 대비 비율)
+pry.n,바위 깨기,3,횟수(개수)
+pry.speed,바위 깨기,0.42,움직이는 빠르기
+pry.passes,바위 깨기,2,지나가는 횟수
+water.fillT,당근 물주기,0.7,가득 차는 시간(초)
+pull.n,당근 줄다리기,2,횟수(개수)
+pull.need,당근 줄다리기,300,채워야 하는 양
+twist.n,버섯 꺾어 따기,2,횟수(개수)
+twist.len,버섯 꺾어 따기,4,길이(순서 게임은 화살표 개수)
+saw.n,판자 켜기,8,횟수(개수)
+saw.len,판자 켜기,300,길이(순서 게임은 화살표 개수)
+saw.min,판자 켜기,90,인정되는 최소 길이
+saw.stall,판자 켜기,1.3,멈춘 것으로 보는 시간(초)
+chisel.n,돌 다듬기,3,횟수(개수)
+chisel.life,돌 다듬기,1.1,대상이 머무는 시간(초)
+chisel.size,돌 다듬기,90,누르는 대상 크기
+shakePan.n,생선 굽기,9,횟수(개수)
+shakePan.amp,생선 굽기,250,흔들리는 폭
+shakePan.w,생선 굽기,1.7,흔들림·회전 빠르기
+shakePan.tol,생선 굽기,40,허용 오차
+boilSoup.n,조개 수프 끓이기,6,횟수(개수)
+boilSoup.life,조개 수프 끓이기,1.7,대상이 머무는 시간(초)
+boilSoup.need,조개 수프 끓이기,460,채워야 하는 양
+cutCarrot.par,당근 밀어 썰기,1.8,기준 시간(초) - 이보다 빠르면 높은 점수
+rollCarrot.n,당근 석쇠구이,3,횟수(개수)
+rollCarrot.dur,당근 석쇠구이,1.7,한 번에 걸리는 시간(초)
+skewer.n,구불구불 꼬치 꿰기,2,횟수(개수)
+grillSkewers.dur,꼬치 여러 개 굽기,1.8,한 번에 걸리는 시간(초)
+pot.n,솥밥 뜸 들이기,10,횟수(개수)
+pot.band,솥밥 뜸 들이기,0.075,허용 띠 너비(비율)
+mallow.per,마시멜로 굽기,1,한 번에 넘어가는 양
+fireworks.n,별빛 불꽃놀이,3,횟수(개수)
+fireworks.dur,별빛 불꽃놀이,1.1,한 번에 걸리는 시간(초)
+fireworks.zone,별빛 불꽃놀이,0.12,성공 구간 너비(전체 대비 비율)
+coSpear.n,몰이 낚시,3,횟수(개수)
+coSpear.life,몰이 낚시,1.05,대상이 머무는 시간(초)
+coClam.n,모래 들춰 조개 줍기,4,횟수(개수)
+coClam.life,모래 들춰 조개 줍기,4,대상이 머무는 시간(초)
+coHerb.n,털어 주면 받기,3,횟수(개수)
+coHerb.life,털어 주면 받기,1.3,대상이 머무는 시간(초)
+coChop.n,맞도끼질,4,횟수(개수)
+coChop.dur,맞도끼질,1,한 번에 걸리는 시간(초)
+coChop.zone,맞도끼질,0.1,성공 구간 너비(전체 대비 비율)
+coPry.n,바위 함께 깨기,2,횟수(개수)
+coPry.speed,바위 함께 깨기,0.42,움직이는 빠르기
+coPry.passes,바위 함께 깨기,2,지나가는 횟수
+coCarrot.n,왕당근 함께 뽑기,2,횟수(개수)
+coMush.n,보고 따라 꺾기,2,횟수(개수)
+coMush.len,보고 따라 꺾기,3,길이(순서 게임은 화살표 개수)
+coMush.show,보고 따라 꺾기,0.7,보여 주는 시간(초)
+coSaw.n,둘이 켜는 톱,8,횟수(개수)
+coPost.n,주춧돌 내려놓기,3,횟수(개수)
+coCutFish.n,번갈아 칼집 내기,6,횟수(개수)
+coTossClam.n,조개 헹궈 주고받기,6,횟수(개수)
+coTossClam.dur,조개 헹궈 주고받기,1.05,한 번에 걸리는 시간(초)
+coTossCarrot.n,박자 맞춰 썰고 담기,8,횟수(개수)
+coTossCarrot.gap,박자 맞춰 썰고 담기,0.6,박자 간격(초)
+coTossCarrot.travel,박자 맞춰 썰고 담기,1.4,대상이 이동하는 시간(초)
+coTossMush.n,꼬치 높이에 맞춰 꿰기,2,횟수(개수)
+coGrillFish.dur,불 맞춰 굽기,2.4,한 번에 걸리는 시간(초)
+coGrillCarrot.n,돌려 가며 굽기,5,횟수(개수)
+coGrillCarrot.w,돌려 가며 굽기,2.1,흔들림·회전 빠르기
+coGrillSkewer.n,양념 바르고 뒤집기,3,횟수(개수)
+coFry.n,둘이 저어 볶기,8,횟수(개수)
+coFry.lo,둘이 저어 볶기,2,가장 느린 빠르기
+coFry.hi,둘이 저어 볶기,4.2,가장 빠른 빠르기
+coLid.n,솥뚜껑 수평으로 들기,14,횟수(개수)
+coLid.band,솥뚜껑 수평으로 들기,0.1,허용 띠 너비(비율)
+star.tapsSpeed,별 등급 난이도,0.55,움직이는 대상 누르기: 별 5에서 빠르기 +55%
+star.tapsSize,별 등급 난이도,0.32,움직이는 대상 누르기: 별 5에서 대상 크기 -32%
+star.tapsLife,별 등급 난이도,0.22,나타나는 대상 누르기: 별 5에서 머무는 시간 -22%
+star.swipeTight,별 등급 난이도,0.7,긋기: 별 5에서 선 판정이 70% 더 엄격
+star.swipePow,별 등급 난이도,0.3,튕기기: 별 5에서 필요한 힘 +30%
+star.tugEz,별 등급 난이도,0.2,줄다리기: 별 5에서 쉬운 구간 -20%
+star.placeFit,별 등급 난이도,0.35,올려놓기: 별 5에서 맞는 범위 -35%
+star.shakeLen,별 등급 난이도,0.15,톱질: 별 5에서 길이 +15%
+star.shakeFast,별 등급 난이도,0.2,톱질: 별 5에서 빠르기 기준 -20%
+star.followW,별 등급 난이도,0.25,따라가기: 별 5에서 흔들림 빠르기 +25%
+star.followTol,별 등급 난이도,0.15,따라가기: 별 5에서 허용 오차 -15%
+star.rubPar,별 등급 난이도,0.18,문지르기: 별 5에서 기준 시간 -18%
+star.rubNeed,별 등급 난이도,0.12,문지르기: 별 5에서 필요한 양 +12%
+star.rubFill,별 등급 난이도,0.3,물주기: 별 5에서 차는 시간 -30%
+star.seqLen,별 등급 난이도,2,순서 꺾기: 별 5에서 늘어나는 화살표 개수
+star.timingDur,별 등급 난이도,0.28,타이밍·여러 개 굽기·불 맞추기: 별 5에서 한 번의 시간 -28%
+star.hoverBand,별 등급 난이도,0.3,뜸 들이기: 별 5에서 허용 띠 -30%
+star.stirLife,별 등급 난이도,0.1,젓기: 별 5에서 머무는 시간 -10%
+star.stirNeed,별 등급 난이도,0.12,젓기: 별 5에서 필요한 양 +12%
+star.flushLife,별 등급 난이도,0.25,몰이 낚시: 별 5에서 머무는 시간 -25%
+star.chargeDur,별 등급 난이도,0.25,힘 모으기: 별 5에서 한 번의 시간 -25%
+star.chargeZone,별 등급 난이도,0.3,힘 모으기: 별 5에서 성공 구간 -30%
+star.sweepSpeed,별 등급 난이도,0.45,금 맞추기: 별 5에서 빠르기 +45%

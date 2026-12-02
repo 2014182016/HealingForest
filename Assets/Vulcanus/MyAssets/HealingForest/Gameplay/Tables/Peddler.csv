@@ -1,0 +1,16 @@
+﻿ID,Name,Cost,Qty,Rep,Note
+,String,Int,Int,Int,String
+rice,쌀 한 자루,8,6,0,Cost=가격 / Qty=하루 판매 수량 / Rep=해금 평점
+food,오늘의 재료(생선·조개·허브),14,2,0,-
+veg,오늘의 채소(당근·버섯),16,2,15,해금 평점은 General의 vegRepCarrot·vegRepMush를 씀
+woodp,나무 묶음,20,1,0,-
+stonep,돌 묶음,20,1,0,-
+whet,숫돌,15,2,10,-
+sturdy,튼튼한 도구,45,1,30,사용 횟수는 General의 sturdyUses
+fert,비료,15,2,20,-
+basket,큰 바구니,30,1,50,-
+spice,향신료,25,1,5,효과 크기는 General의 tipBoost
+tea,따뜻한 차,20,1,10,효과 크기는 General의 waitBoost
+flyer,홍보 전단,20,1,25,효과 크기는 General의 gapBoost
+flantern,축제 등불,35,1,45,효과 크기는 General의 shiftBoost
+invite,미식가 초대장,40,1,75,효과 크기는 General의 inviteRep

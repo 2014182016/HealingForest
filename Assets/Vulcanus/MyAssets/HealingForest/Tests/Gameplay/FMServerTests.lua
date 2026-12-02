@@ -47,6 +47,12 @@ function this.Create()
                 platformService = { isEditor = not real },
                 -- the project's DataTable "CheatUsers": one row per account that may cheat in the real game
                 dataTableService = { GetSheet = function(_, key)
+                    -- store.sheets: balance tables of this project, { [key] = { [row ID] = { [column] = value } } }
+                    local rows = store.sheets and store.sheets[key]
+                    if rows then
+                        return true, { GetIdList = function() local l = {}; for id in pairs(rows) do l[#l + 1] = id end; table.sort(l); return l end,
+                            GetRecord = function(_, id) return rows[id] ~= nil, rows[id] end }
+                    end
                     if key ~= "CheatUsers" or real == "notable" then return false, nil end
                     return true, { GetIdList = function() return { "250705589", " 777 " } end }
                 end },
@@ -304,6 +310,21 @@ function this.Create()
             local Y = server(newStore()); Y.hello(P1); Y.flush()
             r, m = Y.reply(P1, Y.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })); eq(m.adm, nil)
             r, m = Y.reply(P1, Y.cmd(P1, { action = "Cheat", op = "lumber" })); eq(r.ok, true); eq(m.s.inv.wood, 10)
+        end)
+        -- 2026-12-02: the numbers of the game are the project's DataTables, read when the rules are made
+        test("the balance tables are read from the project's DataTables and reach the camp; what cannot be read keeps its default", function()
+            local store = newStore()
+            store.sheets = { General = { shift = { Value = "90" }, wait = { Value = "abc" } }, Recipes = { [" soup "] = { Price = 33 } } }
+            local X = server(store); X.hello(P1); X.flush()
+            assert(X.log("tables: read Recipes=1 General=2"), "tables not read")
+            assert(X.log("not read %(default numbers%): Stars Gathering Tools Buildings Decor Peddler"), "missing tables not named")
+            assert(X.log("refused: General%.wait=abc"), "refused value not named")
+            local r, m = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })); eq(r.ok, true)
+            eq(m.s.ui.shift, 90); eq(m.cfg.v2.recipes.soup.price, 33); eq(m.cfg.v2.wait, 45)
+            -- no such tables: the rules' own numbers
+            local Y = server(newStore()); Y.hello(P1); Y.flush()
+            assert(Y.log("tables: read none"), "no line about the tables")
+            r, m = Y.reply(P1, Y.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })); eq(m.s.ui.shift, 75)
         end)
         return report
     end

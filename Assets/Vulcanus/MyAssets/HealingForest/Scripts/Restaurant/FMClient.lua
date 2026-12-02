@@ -531,25 +531,57 @@ end
 local function zoneX(who) return who == "me" and W * .25 or W * .75 end
 local function held(p) return next(p.ptrs) ~= nil end
 -- Every step gets harder as the camp's star rating rises: L runs from 0 at star 1 to 1 at star 5.
+-- P.lv: how much each kind changes at star 5 (a part of 1; seqLen: arrows more). These and the numbers of STEPS are the
+-- defaults: the project's DataTable "Minigame" (Gameplay/Tables/Minigame.csv, 2026-12-02 user: "미니게임 난이도 수치도
+-- 이어서 테이블로") is laid over them when the server's Config comes (P.useMini). Its rows are "<step>.<field>" (a
+-- number of that step in STEPS) and "star.<name>" (a field of P.lv), the number in column Value.
+P.lv = { tapsSpeed = .55, tapsSize = .32, tapsLife = .22, swipeTight = .7, swipePow = .3, tugEz = .2, placeFit = .35, shakeLen = .15, shakeFast = .2,
+    followW = .25, followTol = .15, rubPar = .18, rubNeed = .12, rubFill = .3, seqLen = 2, timingDur = .28, hoverBand = .3, stirLife = .1, stirNeed = .12,
+    flushLife = .25, chargeDur = .25, chargeZone = .3, sweepSpeed = .45 }
+-- the most a field of P.lv may be (the others .9: they are taken off 1)
+P.lvMax = { tapsSpeed = 3, swipeTight = 3, swipePow = 3, shakeLen = 3, followW = 3, rubNeed = 3, stirNeed = 3, sweepSpeed = 3, seqLen = 6 }
+function P.useMini(t)
+    if type(t) ~= "table" then return end
+    local n, bad = 0, {}
+    for id, v in pairs(t) do
+        local a, b = tostring(id):match("^([%w_]+)%.([%w_]+)$")
+        local ok = false
+        if type(v) == "number" and a then
+            if a == "star" then
+                if P.lv[b] ~= nil and v >= 0 and v <= (P.lvMax[b] or .9) then P.lv[b] = v; ok = true end
+            else
+                -- a count stays a whole number; everything is more than nothing
+                local st = STEPS[a]; local old = st and st[b]
+                if type(old) == "number" and v > 0 and ((b ~= "n" and b ~= "passes" and b ~= "len") or v == floor(v)) then st[b] = v; ok = true end
+            end
+        end
+        if ok then n = n + 1 elseif #bad < 20 then bad[#bad + 1] = tostring(id) .. "=" .. tostring(v) end
+    end
+    if P.miniSaid ~= n .. "/" .. #bad then
+        P.miniSaid = n .. "/" .. #bad
+        this.scriptObject:Log("[FM] tables: Minigame values=" .. n .. (#bad > 0 and (" | refused: " .. table.concat(bad, ", ")) or ""))
+    end
+end
 function P.tune(base)
     local L = ((CH.level > 0 and CH.level or S.star) - 1) / 4; local d = {}
     for k, v in pairs(base) do d[k] = v end
     local function m(k, f) if d[k] ~= nil then d[k] = d[k] * f end end
+    local v = P.lv
     d.L = L
-    if d.kind == "taps" then if d.mode == "move" then m("speed", 1 + .55 * L); m("size", 1 - .32 * L) else m("life", 1 - .22 * L) end end
-    if d.kind == "swipe" then d.tight = 1 + .7 * L; d.pow = 1 + .3 * L end
-    if d.kind == "tug" then d.ez = 1 - .2 * L end
-    if d.kind == "place" then d.fit = 1 - .35 * L end
-    if d.kind == "shake" then m("len", 1 + .15 * L); m("fast", 1 - .2 * L) end
-    if d.kind == "follow" then m("w", 1 + .25 * L); m("tol", 1 - .15 * L) end
-    if d.kind == "rub" then m("par", 1 - .18 * L); m("need", 1 + .12 * L); m("fillT", 1 - .3 * L) end
-    if d.kind == "seq" then d.len = d.len + floor(2 * L + .5) end
-    if d.kind == "timing" or d.kind == "juggle" or d.kind == "fire" then m("dur", 1 - .28 * L) end
-    if d.kind == "hover" then m("band", 1 - .3 * L) end
-    if d.kind == "stir" then m("life", 1 - .1 * L); m("need", 1 + .12 * L) end
-    if d.kind == "flush" then m("life", 1 - .25 * L) end
-    if d.kind == "charge" or d.kind == "coCharge" then m("dur", 1 - .25 * L); m("zone", 1 - .3 * L) end
-    if d.kind == "sweep" or d.kind == "coSweep" then m("speed", 1 + .45 * L) end
+    if d.kind == "taps" then if d.mode == "move" then m("speed", 1 + v.tapsSpeed * L); m("size", 1 - v.tapsSize * L) else m("life", 1 - v.tapsLife * L) end end
+    if d.kind == "swipe" then d.tight = 1 + v.swipeTight * L; d.pow = 1 + v.swipePow * L end
+    if d.kind == "tug" then d.ez = 1 - v.tugEz * L end
+    if d.kind == "place" then d.fit = 1 - v.placeFit * L end
+    if d.kind == "shake" then m("len", 1 + v.shakeLen * L); m("fast", 1 - v.shakeFast * L) end
+    if d.kind == "follow" then m("w", 1 + v.followW * L); m("tol", 1 - v.followTol * L) end
+    if d.kind == "rub" then m("par", 1 - v.rubPar * L); m("need", 1 + v.rubNeed * L); m("fillT", 1 - v.rubFill * L) end
+    if d.kind == "seq" then d.len = d.len + floor(v.seqLen * L + .5) end
+    if d.kind == "timing" or d.kind == "juggle" or d.kind == "fire" then m("dur", 1 - v.timingDur * L) end
+    if d.kind == "hover" then m("band", 1 - v.hoverBand * L) end
+    if d.kind == "stir" then m("life", 1 - v.stirLife * L); m("need", 1 + v.stirNeed * L) end
+    if d.kind == "flush" then m("life", 1 - v.flushLife * L) end
+    if d.kind == "charge" or d.kind == "coCharge" then m("dur", 1 - v.chargeDur * L); m("zone", 1 - v.chargeZone * L) end
+    if d.kind == "sweep" or d.kind == "coSweep" then m("speed", 1 + v.sweepSpeed * L) end
     return d
 end
 -- vary: a layout that used to be the same every time is shifted a little each time the step starts
@@ -3186,6 +3218,7 @@ local C0 = nil
 function A.v2() return V.gm == "single" or V.gm == "multi" end   -- every camp plays the wide-land rules (2026-11-29)
 function A.useCfg()
     if not C0 then return end
+    P.useMini(C0.mini)
     if A.v2() and C0.v2 then
         local own = { plots = { workshop = C0.plots.workshop }, blueprints = {}, blueprintOrder = {} }
         -- a room of two has a guide of its own (FMRules V.co, 2026-12-01): its length, wording and what each step allows

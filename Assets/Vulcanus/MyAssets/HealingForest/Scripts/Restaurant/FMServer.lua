@@ -126,11 +126,52 @@ local function ints(t)
     return t
 end
 
+-- ---- balance tables (2026-12-02, user: "게임의 밸런스 전체를 테이블로 제어할 수 있도록 ... 종류에 따라 나뉘는게") ----
+-- The numbers of the game are the project's DataTables (설정 → 데이터테이블; Gameplay/Tables/<name>.csv), one per kind.
+-- They are read once, when the rules are made, and handed to FMRules.Create as plain Lua tables (what each table and
+-- column is: FMRules, "balance tables"). The rules keep their own numbers for whatever is not there, so a table that
+-- cannot be read changes nothing; the log line "[FM] tables:" says which were read and which values were refused.
+-- The numbers reach the clients with the rest of Config. A changed CSV counts from the next start of the server
+-- (docs: DataTableService.GetSheet -> found, sheet; DataTableSheet.GetIdList, GetRecord -> ok, row; the sheet is cached
+-- while the game runs).
+local BALANCE = { names = { "Recipes", "Stars", "Gathering", "Tools", "Buildings", "Decor", "Peddler", "General", "Minigame" }, tries = 0 }
+local function readTables()
+    local svc
+    pcall(function() svc = this.serviceApi.dataTableService end)
+    if not svc then return nil end
+    local out, got, miss = {}, {}, {}
+    for _, name in ipairs(BALANCE.names) do
+        local rows, n = {}, 0
+        pcall(function()
+            local found, sheet = svc:GetSheet(name)
+            if not found or not sheet then return end
+            for _, rowId in ipairs(sheet:GetIdList() or {}) do
+                local okR, rec = sheet:GetRecord(rowId)
+                local id = tostring(rowId):gsub("%s", "")
+                if okR and type(rec) == "table" and id ~= "" then
+                    -- the sheet's own row is cached and shared: the rules get a copy
+                    local row = {}
+                    for k, v in pairs(rec) do row[k] = v end
+                    rows[id] = row; n = n + 1
+                end
+            end
+        end)
+        if n > 0 then out[name] = { rows = rows }; got[#got + 1] = name .. "=" .. n else miss[#miss + 1] = name end
+    end
+    return out, got, miss
+end
+
 local function ready()
     if rules then return true end
     local lua = this.Rules and this.Rules:GetLua()
     if not lua or not lua.Create then return false end
-    rules = lua.Create()
+    -- the table service may not be there in the first moments: asked again a few times, then the rules' own numbers
+    local tabs, got, miss = readTables()
+    if tabs == nil and BALANCE.tries < 20 then BALANCE.tries = BALANCE.tries + 1; return false end
+    rules = lua.Create(nil, tabs)
+    this.scriptObject:Log("[FM] tables: read " .. (got and #got > 0 and table.concat(got, " ") or "none")
+        .. ((miss and #miss > 0) and (" | not read (default numbers): " .. table.concat(miss, " ")) or "")
+        .. ((rules.TableNotes and #rules.TableNotes > 0) and (" | refused: " .. table.concat(rules.TableNotes, ", ")) or ""))
     return true
 end
 
