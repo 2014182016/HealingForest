@@ -18,6 +18,12 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8766", "-Root", "output/prototype"],
       "port": 8766
+    },
+    {
+      "name": "camp3d-bot",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8769", "-Root", "output/prototype"],
+      "port": 8769
     }
   ]
 }

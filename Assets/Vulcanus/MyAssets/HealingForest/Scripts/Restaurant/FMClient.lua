@@ -5805,6 +5805,8 @@ function A.setup()
     pcall(function() if this.serviceApi.world:Find("FM_Demo_fit", typeof(sg.WorldObject)) ~= nil then V.ward = true; V.demoFit = 0 end end)
     -- the eight penguin guests in a row on the main screen (Scene marker FM_Demo_guests, 2026-12-01)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_guests", typeof(sg.WorldObject)) ~= nil then V.demoGuests = true; V.ward = true end end)
+    -- a neighbour model beside the cat on the main screen, going through the cat's moves (Scene marker FM_Demo_nb, 2026-12-07)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_nb", typeof(sg.WorldObject)) ~= nil then V.demoNb = 0; V.ward = true end end)
     this.scriptObject:Log("[FM] client setup template=" .. tostring(G.template ~= nil) .. " textures=" .. tostring(this.TexMap ~= nil and this.TexS1 ~= nil and this.TexS2 ~= nil))
 end
 -- The Scene marker FM_Mark switches the one-screen game on. Without it this script hides its stage and the island game
@@ -6210,6 +6212,13 @@ function A.drawMenu()
             -- the stage: the camp's round log table pressed flat into a wooden floor
             V.ward and { key = "stage", model = "table", x = .44, y = .452, s = .16, sx = 2.2, sz = 2.2 } or nil }
         if V.demoGuests then for i = 0, 7 do items[#items + 1] = { key = "dg" .. i, model = "guest_" .. i, x = .36 + i * .05, y = .62, s = A.GUEST_S, yaw = 0 } end end
+        if V.demoNb then
+            local NBA = { "IdleA", "DigA", "MakeA", "Hi", "Walk", "DigB", "Shoot", "Victory", "Sit", "Swiming" }
+            local st = NBA[floor(now / 3) % #NBA + 1]
+            if V.demoNbSt ~= st then V.demoNbSt = st; this.scriptObject:Log("[FM] NB anim=" .. st) end
+            items[#items + 1] = { key = "nb", model = "nb_rabbit", x = .545, y = .5, s = V.demoNbS or 3.4, yaw = sin(now * .4) * 30, anim = st }
+            items[#items + 1] = { key = "nb2", model = "nb_otter", x = .42, y = .52, s = V.demoNbS2 or 2.6, yaw = sin(now * .4 + 1) * 30, anim = st }
+        end
         pcall(R3.Sync, items)
     end
     -- each new item worn together with the asset's own piece it is placed by (2026-12-01 user: "기준을 원래 있던 모델링

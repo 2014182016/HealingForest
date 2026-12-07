@@ -11,6 +11,7 @@ $dst = Join-Path $src 'mobile'
 if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
 New-Item -ItemType Directory -Force (Join-Path $dst 'ai3d_test\models'), (Join-Path $dst 'ai3d_test\tripo'), (Join-Path $dst 'ai3d_test\v2') | Out-Null
 Copy-Item (Join-Path $src 'camp3d_game.html') (Join-Path $dst 'index.html')
+foreach ($f in 'v2bot_measure.js', 'watch_bot.js') { Copy-Item (Join-Path $src $f) (Join-Path $dst $f) } # the Watch Bot button loads these next to the page
 Copy-Item (Join-Path $src 'ai3d_test\ground.jpg') (Join-Path $dst 'ai3d_test\ground.jpg')
 Copy-Item -Recurse (Join-Path $src 'ai3d_test\v2\a') (Join-Path $dst 'ai3d_test\v2\a')
 Copy-Item -Recurse (Join-Path $src 'ai3d_test\v2\sfx') (Join-Path $dst 'ai3d_test\v2\sfx')

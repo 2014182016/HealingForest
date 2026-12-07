@@ -162,3 +162,24 @@ Desktop.ini
 
 # phone build of the 3D prototype (output/tools/make_mobile_build.ps1), regenerated, ~51 MB
 output/prototype/mobile/
+
+# Windows folder settings files
+desktop.ini
+desktop.ini.meta
+
+# local working pictures and models (intermediate outputs of output/tools scripts and model/picture generation; kept on disk, not shared)
+output/art/cut/
+output/art/ending/old/
+output/art/models/
+output/art/props/
+output/art/props_v2/
+output/art/props_v3/
+output/art/props_v4/
+output/art/restyle/
+output/art/scenery/
+output/art/views/
+output/art/char_acc/cut_*.png
+output/art/char_acc/_atlas_preview.png
+output/art/neighbors/*_fbx/
+output/fonts/
+output/prototype/ai3d_test/

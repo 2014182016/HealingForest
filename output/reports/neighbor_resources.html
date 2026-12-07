@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이웃 작업 정리 · 필요한 리소스</title>
+<style>
+:root{--bg:#fbf8f2;--ink:#2d2a26;--sub:#6d665c;--line:#e4ddd0;--card:#fff;--acc:#3f7a52;--warn:#b0602a;--tag:#efe9dd}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1b19;--ink:#ece7de;--sub:#a59e92;--line:#3a3732;--card:#252320;--acc:#7fbf8f;--warn:#e09a62;--tag:#302d29}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:40px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:24px 0 8px}
+.meta{color:var(--sub);font-size:13px;margin-bottom:20px}
+p,li{margin:6px 0}
+.tbl{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--tag);font-weight:600;white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:var(--tag);margin:1px 2px 1px 0;white-space:nowrap}
+.have{color:var(--acc);font-weight:600}
+.need{color:var(--warn);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);padding:12px 16px;margin:14px 0;border-radius:4px}
+.box.warn{border-left-color:var(--warn)}
+code{font-size:13px;background:var(--tag);padding:0 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>이웃 작업 정리 · 필요한 리소스</h1>
+<div class="meta">2026-12-06 · 대상: 프로토타입 <code>camp3d_game.html</code>(아티팩트) · 재미스미스(Unity) 이식 전</div>
+
+<div class="box">
+<b>한 줄 요약</b> — 이웃 8명이 미니게임을 하나씩 대신 맡게 됐고, 첫 화면부터 "빈 칸 8개를 이웃으로 채우기"라는 목표가 보입니다. 수달은 4일차에 입주합니다.
+이웃이 일하는 모습을 보여 주려면 <b>이웃 캐릭터 모델 5~8개, 일 소품 6~8개, 일 동작 6종 정도</b>가 필요합니다.
+재사용할 수 있는 것은 고양이 동작 50개, 너구리·부엉이 제공 모델, 요리사 모자·앞치마·그릴·가방입니다.
+</div>
+
+<h2>1. 이번 작업 정리</h2>
+
+<h3>1-1. 관전 봇 (치트 없이 처음부터 엔딩까지)</h3>
+<ul>
+<li>새 게임을 Single로 시작해 이웃 8명이 모두 입주하는 엔딩까지 진행합니다. 치트는 쓰지 않고 실제 터치 입력만 넣습니다.</li>
+<li>미니게임 21종을 손가락 표시로 직접 풉니다. 별 1개와 별 5개 난이도 모두 63~100점을 받았습니다.</li>
+<li>여는 방법: 메뉴 <b>Watch Bot</b> 또는 주소 끝에 <code>?bot=1</code>. 화면 위 상황판에 날짜·별·이웃·"이웃이 대신" 횟수가 나옵니다.</li>
+<li>파일: <code>output/prototype/watch_bot.js</code>(새로 만듦), <code>v2bot_measure.js</code>(손 입력·엔딩까지 진행 추가).</li>
+</ul>
+
+<h3>1-2. 이웃이 미니게임을 대신 맡기 (반복 작업 줄이기)</h3>
+<p>입주한 이웃은 하루에 한 번씩 자기 일을 대신합니다. 대신한 일은 88점으로 처리하고, 도구는 필요 없고 닳지도 않습니다. 맡는 일은 매일 아침 새로 셉니다.</p>
+<div class="tbl"><table>
+<tr><th>이웃</th><th>대신 맡는 일</th><th>방식</th></tr>
+<tr><td>수달</td><td>작살 낚시</td><td>채집 지점을 누르면 바로 얻음</td></tr>
+<tr><td>토끼</td><td>허브·당근 따기</td><td>채집 지점을 누르면 바로 얻음</td></tr>
+<tr><td>곰</td><td>도끼질·바위 깨기·건설 게임</td><td>채집은 바로 얻고, 건설은 게임 없이 완성</td></tr>
+<tr><td>너구리</td><td>조개 캐기</td><td>채집 지점을 누르면 바로 얻음</td></tr>
+<tr><td>부엉이</td><td>버섯 따기</td><td>채집 지점을 누르면 바로 얻음</td></tr>
+<tr><td>고양이</td><td>요리</td><td>요리 게임 없이 완성</td></tr>
+<tr><td>여우</td><td>밤에 빈자리 치우기</td><td>손님이 떠나고 1.2초 뒤 자동으로 치움</td></tr>
+<tr><td>다람쥐</td><td>아침 심부름</td><td>다음 날 아침에 자동 처리</td></tr>
+</table></div>
+
+<h3>1-3. 목표를 처음부터 보여 주기 (스토리 + 가이드)</h3>
+<ul>
+<li>가이드 첫 단계가 <b>"할머니의 수첩을 읽어요"</b>입니다. 이야기, 닫힌 빈 칸 8개 지도, "목표 · 빈 칸을 모두 채우기 / 이웃 0 / 8"을 보여 준 뒤 "모닥불 피우기"로 시작합니다.</li>
+<li>화면에 <b>수첩 · 이웃 n / 8</b> 버튼이 계속 떠 있습니다. 가이드 마지막 단계에서 수첩을 열어 첫 이웃 후보를 확인합니다.</li>
+<li>여행자 카드에 "정착하면 ○○을 맡아 줘요"가 나옵니다. 정산 창에는 그날 이웃이 대신한 일이 나옵니다.</li>
+</ul>
+
+<h3>1-4. 수달이 일찍 입주</h3>
+<ul>
+<li>섬 확장 전에도 수달이 입주합니다. 확장 전에는 "배에서 지내요"라고 나옵니다. 첫 입주 장면 문구는 "이제 작살 낚시는 수달이 맡아요…"입니다.</li>
+<li>관전 봇 기준으로 <b>4일차</b>에 입주했습니다.</li>
+</ul>
+
+<h3>1-5. 바뀌기 전과 후 (관전 봇, 치트 0)</h3>
+<div class="tbl"><table>
+<tr><th>항목</th><th class="num">전 (3회)</th><th class="num">후 (2회)</th></tr>
+<tr><td>엔딩까지 일수</td><td class="num">22일</td><td class="num">20~21일</td></tr>
+<tr><td>플레이 시간(봇 기준)</td><td class="num">약 72분</td><td class="num">약 50~53분</td></tr>
+<tr><td>직접 한 미니게임</td><td class="num">503회</td><td class="num">273~288회</td></tr>
+<tr><td>이웃이 대신한 횟수</td><td class="num">—</td><td class="num">137~139회</td></tr>
+<tr><td>별 5개 도달</td><td class="num">7일차</td><td class="num">7일차</td></tr>
+<tr><td>첫 이웃 입주</td><td class="num">늦음</td><td class="num">4일차(수달)</td></tr>
+</table></div>
+<p>직접 하는 미니게임이 약 45% 줄었습니다. 별 성장 속도는 그대로입니다.</p>
+
+<h3>1-6. 바뀐 파일</h3>
+<ul>
+<li><code>output/prototype/camp3d_game.html</code>: 대신 맡기, 수첩 이야기, 가이드 단계, 수달 조기 입주, 저장 데이터 변환.</li>
+<li><code>output/prototype/watch_bot.js</code>(새로 만듦), <code>output/prototype/v2bot_measure.js</code></li>
+<li><code>output/tools/make_mobile_build.ps1</code>(봇 파일 복사), <code>.claude/launch.json</code>(<code>camp3d-bot</code>, 포트 8769)</li>
+<li>문서: <code>docs/superpowers/specs/2026-12-06-neighbor-settlement-design.md</code> 16.4·16.5, <code>Project_sources/12-CAMPING_RESTAURANT_DESIGN.md</code></li>
+</ul>
+
+<h3>1-7. 남은 일</h3>
+<ul>
+<li>"직접 하기" 선택지가 없습니다. 이웃이 맡은 일은 항상 대신하기 때문에, 직접 해서 높은 점수를 받고 싶은 사람은 고를 수 없습니다.</li>
+<li>대신하면 항상 88점입니다. 경제 균형은 다시 확인하지 않았습니다.</li>
+<li>버섯 통나무 자리가 없을 때 멈추는 문제가 남아 있습니다(이번 작업 전부터 있던 문제).</li>
+<li>재미스미스(Lua) 이식 전입니다. 실제 휴대폰과 사람 플레이로는 확인하지 않았습니다. 커밋하지 않았습니다.</li>
+</ul>
+
+<h2>2. 지금 가진 리소스</h2>
+<div class="tbl"><table>
+<tr><th>종류</th><th>있는 것</th><th>비고</th></tr>
+<tr><td>캐릭터 (프로토타입 3D)</td><td><span class="have">고양이(플레이어), 펭귄(손님)</span></td><td>이웃은 수달·토끼가 상자, 나머지 6명이 펭귄에 이름표. 집은 장작 창고 모델을 빌려 씀</td></tr>
+<tr><td>캐릭터 (2D)</td><td><span class="have">수달·토끼 서 있기/앉기 그림</span></td><td><code>ai3d_test/v2/a/otter.png</code>, <code>rabbit.png</code></td></tr>
+<tr><td>캐릭터 (Unity)</td><td><span class="have">Pspsps 고양이(Humanoid), Party_Penguin, Pet_Cat</span></td><td>Pet_Cat은 Idle 동작 1개</td></tr>
+<tr><td>제공 동물 (AssetBox)</td><td><span class="have">Pet Raccoon, Pet Owl</span>, Pet Cat·Puppy·Duck·Sheep</td><td>소품 분류. 리깅·걷기·작업 동작은 확인하지 못함</td></tr>
+<tr><td>동작 (Unity, Humanoid)</td><td><span class="have">Pspsps 50개</span></td><td>DigA·DigB(땅 파기), Make_A·Make_B(만들기), ATK1~3·NormalATK·Shoot(휘두르기·찌르기), Swiming, Walk·Run, Sit, Hi, Victory, Bow, Sleep 등</td></tr>
+<tr><td>동작 (Unity, 펭귄)</td><td>Party_Penguin 9개</td><td>Action_Interaction, Run, Wait, Jump 등. 일 동작으로 쓰기는 부족</td></tr>
+<tr><td>동작 (프로토타입)</td><td>없음</td><td>three.js 쪽은 뼈대 동작을 재생하지 않음. 지금은 코드로 통통 튀는 연출만 함</td></tr>
+<tr><td>캐릭터 장비</td><td><span class="have">요리사 모자, 밀짚모자, 비니, 앞치마 2종, 조끼, 스카프, 안경 3종, 가방, 그릴</span></td><td><code>output/art/models_char/</code></td></tr>
+<tr><td>제공 일 소품 (AssetBox)</td><td><span class="have">Spear Wood, Shovel, FishingRod 01~04, Bucket Metal, Tray, Sack Tied, Kettle</span></td><td>목록과 썸네일만 확인. 가져오지는 않음</td></tr>
+</table></div>
+
+<h2>3. 이웃별로 필요한 리소스</h2>
+<p><span class="have">초록</span> = 있어서 재사용, <span class="need">주황</span> = 새로 만들어야 함.</p>
+<div class="tbl"><table>
+<tr><th>이웃 · 일</th><th>캐릭터 모델</th><th>일 소품</th><th>일 동작 (재사용 후보)</th></tr>
+<tr><td><b>수달</b><br>작살 낚시</td>
+<td><span class="need">새로</span> (지금 상자)</td>
+<td><span class="have">Spear Wood</span>(제공) 또는 <span class="need">작살</span>, <span class="need">물고기 바구니</span></td>
+<td>작살 찌르기: <span class="have">Shoot·NormalATK·ATK1</span><br>헤엄: <span class="have">Swiming</span></td></tr>
+<tr><td><b>토끼</b><br>허브·당근 (농사)</td>
+<td><span class="need">새로</span> (지금 상자)</td>
+<td><span class="have">밀짚모자</span>, <span class="need">물뿌리개</span>, <span class="need">호미</span>, <span class="need">채소 바구니</span></td>
+<td>캐기: <span class="have">DigA·DigB</span><br>물 주기: <span class="have">Make_A</span>(근사)</td></tr>
+<tr><td><b>곰</b><br>도끼질·바위 깨기·건설</td>
+<td><span class="need">새로</span></td>
+<td><span class="need">도끼</span>, <span class="need">곡괭이</span>, <span class="need">망치</span></td>
+<td>휘두르기: <span class="have">ATK1~3</span><br>못 박기: <span class="have">Make_B</span></td></tr>
+<tr><td><b>너구리</b><br>조개 캐기</td>
+<td><span class="have">Pet Raccoon</span>(제공, 리깅 미확인) 또는 <span class="need">새로</span></td>
+<td><span class="have">Shovel</span>·<span class="have">Bucket Metal</span>(제공)</td>
+<td>캐기: <span class="have">DigA·DigB</span></td></tr>
+<tr><td><b>부엉이</b><br>버섯 따기</td>
+<td><span class="have">Pet Owl</span>(제공, 리깅 미확인) 또는 <span class="need">새로</span></td>
+<td><span class="need">버섯 바구니</span>, <span class="need">등불</span>(밤 분위기)</td>
+<td>줍기: <span class="have">DigB·Make_A</span></td></tr>
+<tr><td><b>고양이</b><br>요리</td>
+<td><span class="have">Pspsps 고양이</span>(색만 다르게) 또는 <span class="have">Pet_Cat</span></td>
+<td><span class="have">요리사 모자·앞치마·그릴</span>, <span class="need">프라이팬</span></td>
+<td>요리: <span class="have">Make_A·Make_B</span></td></tr>
+<tr><td><b>여우</b><br>밤에 치우기</td>
+<td><span class="need">새로</span></td>
+<td><span class="need">빗자루</span>, <span class="have">Tray</span>(제공)</td>
+<td>쓸기·닦기: <span class="have">Make_A</span>(근사) 또는 <span class="need">새로</span></td></tr>
+<tr><td><b>다람쥐</b><br>아침 심부름</td>
+<td><span class="need">새로</span></td>
+<td><span class="have">가방</span>, <span class="have">Sack Tied</span>(제공)</td>
+<td>뛰어가기: <span class="have">Run</span>, 인사: <span class="have">Hi·Victory</span></td></tr>
+</table></div>
+<p>모든 이웃이 같이 쓰는 동작: 서 있기(Idle), 걷기(Walk), 앉기(Sit, 손님일 때), 기뻐하기(Victory), 인사(Hi), 자기(Sleep, 밤). 모두 Pspsps에 있습니다.</p>
+<p>같이 필요한 것: <span class="need">이웃 집 모델</span>(지금은 장작 창고를 빌려 씀). 이웃마다 색이나 장식만 다르게 하면 1~2개로 충분합니다.</p>
+
+<h2>4. 만드는 방법 제안</h2>
+<div class="box">
+<b>추천: 두 발로 서는 동물을 Humanoid로 리깅해 Pspsps 동작을 그대로 씁니다.</b><br>
+Pspsps 동작 50개는 Humanoid 동작이라, 새 이웃도 Humanoid 뼈대이면 그대로 옮겨 쓸 수 있습니다(Unity 리타깃).
+그러면 일 동작을 새로 만들 필요가 거의 없습니다. 플레이어 고양이와 키·체형을 맞추면 같은 장비(모자·가방)도 씌울 수 있습니다.
+</div>
+<ol>
+<li><b>그림 먼저</b> — Tripo로 이웃별 그림을 만들어 보여 드립니다. 밝은 회색 배경, 고양이와 같은 두 발 체형, 손에 소품 없이 만듭니다. 승인 전에는 3D를 만들지 않습니다.</li>
+<li><b>3D 생성</b> — 승인한 그림만 3D로 만듭니다(Tripo H3.1, 또는 Meshy).</li>
+<li><b>리깅</b> — 자동 리깅(Tripo 리깅 또는 Mixamo 방식) 후 Unity에서 Humanoid로 설정합니다. 짧은 꼬리·큰 머리 체형에서 자동 리깅이 잘 되는지는 <b>미확인</b>입니다. 첫 1마리로 먼저 시험합니다.</li>
+<li><b>소품</b> — 제공 소품(Spear Wood·Shovel·Bucket·Tray)을 먼저 쓰고, 없는 것(도끼·곡괭이·망치·물뿌리개·빗자루·프라이팬)만 새로 만듭니다. 손 뼈대에 붙입니다.</li>
+<li><b>보여 주는 곳</b> — 일터 앞에 서서 일 동작을 반복하고, 이웃이 대신할 때 그 이웃이 일하는 장면을 잠깐 보여 줍니다.</li>
+</ol>
+
+<div class="box warn">
+<b>프로토타입(아티팩트)과 재미스미스의 차이</b><br>
+· 프로토타입은 지금 뼈대 동작을 재생하지 않습니다. 동작을 넣으려면 GLB에 동작을 같이 굽고 three.js에서 재생하는 코드를 새로 넣어야 합니다. 간단한 대안은 모델은 바꾸고, 동작은 지금처럼 코드로 몸 흔들기 + 소품 휘두르기입니다.<br>
+· 재미스미스는 Humanoid 동작을 쓸 수 있습니다. 다만 이웃 시스템 자체가 아직 Lua로 옮겨지지 않았습니다.<br>
+· 제공 Pet Raccoon·Pet Owl은 네 발 소품 모델이라, 리깅이 없으면 Pspsps 동작을 쓸 수 없습니다. 가져와서 확인해야 합니다(<b>미확인</b>).
+</div>
+
+<h2>5. 크레딧 예상 (Tripo)</h2>
+<p>기준: 그림 10, 3D 30 (H3.1). 12-01 기준 남은 크레딧 약 380. 리깅 비용은 <b>미확인</b>이라 빼고 계산했습니다. 그림을 다시 뽑으면 더 듭니다.</p>
+<div class="tbl"><table>
+<tr><th>안</th><th>만드는 것</th><th class="num">예상</th></tr>
+<tr><td>A. 전부 새로</td><td>이웃 8 + 소품 6</td><td class="num">14 × 40 = 560</td></tr>
+<tr><td>B. 재사용 최대 (추천)</td><td>이웃 5(수달·토끼·곰·여우·다람쥐) + 소품 4(도끼·곡괭이·물뿌리개·빗자루)<br>고양이 = Pspsps, 너구리·부엉이 = 제공 모델 확인 후 결정, 망치·프라이팬은 다음에</td><td class="num">9 × 40 = 360</td></tr>
+<tr><td>C. 먼저 둘만</td><td>수달 + 토끼 + 소품 2(작살 또는 Spear Wood, 물뿌리개)</td><td class="num">2~4 × 40 = 80~160</td></tr>
+</table></div>
+<p>제안 순서: <b>C로 수달·토끼를 먼저 만들어 리깅·동작까지 한 번 끝까지 확인</b>합니다. 결과가 괜찮으면 B의 나머지로 넓힙니다. 수달·토끼는 지금 상자로 나오고, 첫 이웃이라 가장 자주 보입니다.</p>
+
+</main>
+</body>
+</html>
