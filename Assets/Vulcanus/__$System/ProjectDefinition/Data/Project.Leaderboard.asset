@@ -13,29 +13,33 @@ MonoBehaviour:
   m_Name: Project.Leaderboard
   m_EditorClassIdentifier: 
   _authoringDisplayName: 
-  leaderboardId: 
+  leaderboardId: 250705590-20261202-110525
   title:
     LocStringDatas:
     - LocKey: 10
-      LocString: 
-    LocalText: 
+      LocString: "\uD558\uB8E8 \uB9E4\uCD9C \uB7AD\uD0B9"
+    LocalText: "\uD558\uB8E8 \uB9E4\uCD9C \uB7AD\uD0B9"
   description:
     LocStringDatas:
     - LocKey: 10
-      LocString: 
-    LocalText: 
+      LocString: "\uD558\uB8E8 \uB3D9\uC548 \uAC00\uC7A5 \uB9CE\uC774 \uBC88 \uCEA0\uD551\uC7A5\uC740
+        \uC5B4\uB514\uC77C\uAE4C\uC694? \uB0B4 \uCD5C\uACE0 \uAE30\uB85D\uC5D0 \uB3C4\uC804\uD574
+        \uBCF4\uC138\uC694!"
+    LocalText: "\uD558\uB8E8 \uB3D9\uC548 \uAC00\uC7A5 \uB9CE\uC774 \uBC88 \uCEA0\uD551\uC7A5\uC740
+      \uC5B4\uB514\uC77C\uAE4C\uC694? \uB0B4 \uCD5C\uACE0 \uAE30\uB85D\uC5D0 \uB3C4\uC804\uD574
+      \uBCF4\uC138\uC694!"
   mainScore:
     scoreName:
       LocStringDatas:
       - LocKey: 10
-        LocString: 
-      LocalText: 
-    scoreType: 0
-    updateType: 0
+        LocString: "\uD558\uB8E8 \uCD5C\uACE0 \uB9E4\uCD9C (G)"
+      LocalText: "\uD558\uB8E8 \uCD5C\uACE0 \uB9E4\uCD9C (G)"
+    scoreType: 1
+    updateType: 1
     orderType: 0
   subScores: []
   liftSign: 0
   renewalCycle: 0
   renewalDay: 0
-  renewalWeek: 0
+  renewalWeek: 6
   renewalTime: 0

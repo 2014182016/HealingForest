@@ -97,6 +97,13 @@ local R = {
     rr2 = { 6, 0.74805, 0.375, 0.25, 0.125, 2 }, rr4 = { 6, 0.33301, 0.05811, 0.25, 0.0625, 4 }, rr = { 6, 0.12891, 0.22461, 0.125, 0.125, 1 },
     saw = { 6, 0.25586, 0.23242, 0.16406, 0.11719, 1.4 }, skewer = { 6, 0.65234, 0.02734, 0.2002, 0.02246, 8.91304 }, spear = { 5, 0.40381, 0.62305, 0.125, 0.375, 0.33333 },
     sprout = { 6, 0.61426, 0.12891, 0.07813, 0.09375, 0.83333 }, star = { 6, 0.81152, 0.05811, 0.0625, 0.0625, 1 }, tri = { 6, 0.26855, 0.05811, 0.0625, 0.0625, 1 },
+    -- 2026-12-02: the glossy rating star in full colour (gstar = earned, gstar0 = not yet), pasted into the free top
+    -- right of fm_s1.png at (996, 4) and (1260, 4), 256 px each; not in fm_atlas_rects.txt (see fm_atlas.ps1)
+    gstar = { 5, 0.48633, 0.87305, 0.125, 0.125, 1 }, gstar0 = { 5, 0.61523, 0.87305, 0.125, 0.125, 1 },
+    gem = { 5, 0.75195, 0.87305, 0.125, 0.125, 1 }, -- the gem shop's gem at (1540, 4), drawn by output/tools/sprites/gem_icon.ps1
+    -- the round HUD buttons at (996, 268), (1260, 268), (1540, 268) and (996, 536), drawn by output/tools/sprites/hud_icons.ps1
+    chat = { 5, 0.48633, 0.74414, 0.125, 0.125, 1 }, hudset = { 5, 0.61523, 0.74414, 0.125, 0.125, 1 }, hudcheat = { 5, 0.75195, 0.74414, 0.125, 0.125, 1 },
+    hudbook = { 5, 0.48633, 0.61328, 0.125, 0.125, 1 },
     trunk = { 5, 0.00195, 0.06201, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 },
     ending_1 = { 4, 0.00024, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_prep = { 4, 0.3335, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_sky = { 4, 0.66675, 0.28609, 0.33276, 0.28497, 1.77734 },
     ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 },
@@ -267,7 +274,7 @@ function G.dish(id, x, y, s) if DISH[id] then G.spr(DISH[id], x, y, s * 1.08) el
 function G.full(name) local r = R[name] or R.map; G.put(r[1], r[2], r[3], r[4], r[5], W / 2, H / 2, W, H, 0, 1, 1, 1, 1) end
 function G.arrow(dir, x, y, size, color) G.shape("arrow", x, y, size, size, color, ({ 180, 0, -90, 90 })[dir + 1]) end
 function G.stars(x, y, size, on, total, gap)
-    for i = 0, total - 1 do G.shape("star", x + i * gap, y, size, size, i < on and "#f2b21c" or "#d9cdb0") end
+    for i = 0, total - 1 do G.spr(i < on and "gstar" or "gstar0", x + i * gap, y, size * 1.15) end
 end
 -- a button: drawn now, and tappable until the next frame (layer 1 = on a sheet)
 function G.button(x, y, w, h, label, fn, enabled, style, layer, size)
@@ -531,25 +538,57 @@ end
 local function zoneX(who) return who == "me" and W * .25 or W * .75 end
 local function held(p) return next(p.ptrs) ~= nil end
 -- Every step gets harder as the camp's star rating rises: L runs from 0 at star 1 to 1 at star 5.
+-- P.lv: how much each kind changes at star 5 (a part of 1; seqLen: arrows more). These and the numbers of STEPS are the
+-- defaults: the project's DataTable "Minigame" (Gameplay/Tables/Minigame.csv, 2026-12-02 user: "미니게임 난이도 수치도
+-- 이어서 테이블로") is laid over them when the server's Config comes (P.useMini). Its rows are "<step>.<field>" (a
+-- number of that step in STEPS) and "star.<name>" (a field of P.lv), the number in column Value.
+P.lv = { tapsSpeed = .55, tapsSize = .32, tapsLife = .22, swipeTight = .7, swipePow = .3, tugEz = .2, placeFit = .35, shakeLen = .15, shakeFast = .2,
+    followW = .25, followTol = .15, rubPar = .18, rubNeed = .12, rubFill = .3, seqLen = 2, timingDur = .28, hoverBand = .3, stirLife = .1, stirNeed = .12,
+    flushLife = .25, chargeDur = .25, chargeZone = .3, sweepSpeed = .45 }
+-- the most a field of P.lv may be (the others .9: they are taken off 1)
+P.lvMax = { tapsSpeed = 3, swipeTight = 3, swipePow = 3, shakeLen = 3, followW = 3, rubNeed = 3, stirNeed = 3, sweepSpeed = 3, seqLen = 6 }
+function P.useMini(t)
+    if type(t) ~= "table" then return end
+    local n, bad = 0, {}
+    for id, v in pairs(t) do
+        local a, b = tostring(id):match("^([%w_]+)%.([%w_]+)$")
+        local ok = false
+        if type(v) == "number" and a then
+            if a == "star" then
+                if P.lv[b] ~= nil and v >= 0 and v <= (P.lvMax[b] or .9) then P.lv[b] = v; ok = true end
+            else
+                -- a count stays a whole number; everything is more than nothing
+                local st = STEPS[a]; local old = st and st[b]
+                if type(old) == "number" and v > 0 and ((b ~= "n" and b ~= "passes" and b ~= "len") or v == floor(v)) then st[b] = v; ok = true end
+            end
+        end
+        if ok then n = n + 1 elseif #bad < 20 then bad[#bad + 1] = tostring(id) .. "=" .. tostring(v) end
+    end
+    if P.miniSaid ~= n .. "/" .. #bad then
+        P.miniSaid = n .. "/" .. #bad
+        this.scriptObject:Log("[FM] tables: Minigame values=" .. n .. (#bad > 0 and (" | refused: " .. table.concat(bad, ", ")) or ""))
+    end
+end
 function P.tune(base)
     local L = ((CH.level > 0 and CH.level or S.star) - 1) / 4; local d = {}
     for k, v in pairs(base) do d[k] = v end
     local function m(k, f) if d[k] ~= nil then d[k] = d[k] * f end end
+    local v = P.lv
     d.L = L
-    if d.kind == "taps" then if d.mode == "move" then m("speed", 1 + .55 * L); m("size", 1 - .32 * L) else m("life", 1 - .22 * L) end end
-    if d.kind == "swipe" then d.tight = 1 + .7 * L; d.pow = 1 + .3 * L end
-    if d.kind == "tug" then d.ez = 1 - .2 * L end
-    if d.kind == "place" then d.fit = 1 - .35 * L end
-    if d.kind == "shake" then m("len", 1 + .15 * L); m("fast", 1 - .2 * L) end
-    if d.kind == "follow" then m("w", 1 + .25 * L); m("tol", 1 - .15 * L) end
-    if d.kind == "rub" then m("par", 1 - .18 * L); m("need", 1 + .12 * L); m("fillT", 1 - .3 * L) end
-    if d.kind == "seq" then d.len = d.len + floor(2 * L + .5) end
-    if d.kind == "timing" or d.kind == "juggle" or d.kind == "fire" then m("dur", 1 - .28 * L) end
-    if d.kind == "hover" then m("band", 1 - .3 * L) end
-    if d.kind == "stir" then m("life", 1 - .1 * L); m("need", 1 + .12 * L) end
-    if d.kind == "flush" then m("life", 1 - .25 * L) end
-    if d.kind == "charge" or d.kind == "coCharge" then m("dur", 1 - .25 * L); m("zone", 1 - .3 * L) end
-    if d.kind == "sweep" or d.kind == "coSweep" then m("speed", 1 + .45 * L) end
+    if d.kind == "taps" then if d.mode == "move" then m("speed", 1 + v.tapsSpeed * L); m("size", 1 - v.tapsSize * L) else m("life", 1 - v.tapsLife * L) end end
+    if d.kind == "swipe" then d.tight = 1 + v.swipeTight * L; d.pow = 1 + v.swipePow * L end
+    if d.kind == "tug" then d.ez = 1 - v.tugEz * L end
+    if d.kind == "place" then d.fit = 1 - v.placeFit * L end
+    if d.kind == "shake" then m("len", 1 + v.shakeLen * L); m("fast", 1 - v.shakeFast * L) end
+    if d.kind == "follow" then m("w", 1 + v.followW * L); m("tol", 1 - v.followTol * L) end
+    if d.kind == "rub" then m("par", 1 - v.rubPar * L); m("need", 1 + v.rubNeed * L); m("fillT", 1 - v.rubFill * L) end
+    if d.kind == "seq" then d.len = d.len + floor(v.seqLen * L + .5) end
+    if d.kind == "timing" or d.kind == "juggle" or d.kind == "fire" then m("dur", 1 - v.timingDur * L) end
+    if d.kind == "hover" then m("band", 1 - v.hoverBand * L) end
+    if d.kind == "stir" then m("life", 1 - v.stirLife * L); m("need", 1 + v.stirNeed * L) end
+    if d.kind == "flush" then m("life", 1 - v.flushLife * L) end
+    if d.kind == "charge" or d.kind == "coCharge" then m("dur", 1 - v.chargeDur * L); m("zone", 1 - v.chargeZone * L) end
+    if d.kind == "sweep" or d.kind == "coSweep" then m("speed", 1 + v.sweepSpeed * L) end
     return d
 end
 -- vary: a layout that used to be the same every time is shifted a little each time the step starts
@@ -2880,7 +2919,7 @@ function A.footOf(t) local F = C.foot or FOOT0; if t == nil or t == "table" then
 function A.wide() return V.gm == "single" or V.gm == "multi" end; function A.freeCam() return A.wide() end
 -- Until the ending has been seen nothing is built, cleared or decorated, except tables and the gathering buildings of an
 -- ingredient with no spot of its own (FMRules locked, 2026-11-29). t: what is to be put down; none: clearing.
-function A.locked(t) if not S or S.ext then return false end; if t == "table" then return false end; local b = t and C.bld and C.bld[t]; return not (b and b.node and C.nodeMax and C.nodeMax[b.node] == nil) end
+function A.locked(t) if not S or S.ext then return false end; if t == "table" or (t and C.dec and C.dec[t] and C.dec[t].gem) then return false end; local b = t and C.bld and C.bld[t]; return not (b and b.node and C.nodeMax and C.nodeMax[b.node] == nil) end
 -- (older note on the camera)   -- Single looks around freely from the start (2026-11-29 user: "single 모드에서 카메라 변환은 가능하게"): drag, zoom out and the view following the cat, with the wide land's limits; Multi keeps the one-screen view
 -- Which pieces of the forest stand whole: a piece one of whose trees or bushes was cut is hidden, and what is left of it
 -- stands one by one. nil when this camp has no such forest (the one-screen camp, or a land the pieces were not made from).
@@ -3186,6 +3225,7 @@ local C0 = nil
 function A.v2() return V.gm == "single" or V.gm == "multi" end   -- every camp plays the wide-land rules (2026-11-29)
 function A.useCfg()
     if not C0 then return end
+    P.useMini(C0.mini)
     if A.v2() and C0.v2 then
         local own = { plots = { workshop = C0.plots.workshop }, blueprints = {}, blueprintOrder = {} }
         -- a room of two has a guide of its own (FMRules V.co, 2026-12-01): its length, wording and what each step allows
@@ -3228,6 +3268,7 @@ end
 local PUTMODEL = { campfire = { "bigfire", .74 }, lantern = { "post_lantern", 1 }, starlamp = { "brasslantern", 1 }, lights = { "bulbline", 1 }, deck = { "stage", .9 },
     glowmush = { "stove", 1 }, pot = { "crate", 1 }, grass = { "leafpile", 1 }, bench = { "chair", 1 }, dock = { "cart", 1 },
     tent = { "yacht", 1 }, table = { "logtable", 1 }, streetlight = { "streetlight", 1 },
+    camp_cherry = { "tree_cherry", 2.5 }, camp_bush = { "bush_flower_lite", 1.35 }, camp_rocks = { "rock_group_lite", 1.3 },
     path = { "tile_path", 1 }, stonepath = { "tile_stonepath", 1 }, flowers = { "tile_flowers", 1 }, sand = { "tile_sand", 1 } }
 function A.modelOf(t) return PUTMODEL[t] or { t, 1 } end
 function A.nameOf(t) if t == "table" then return "테이블" end; local d = C.bld and (C.bld[t] or C.dec[t]); if not d and C.blueprints then d = C.blueprints[t] end; return d and d.name or t end
@@ -3250,7 +3291,7 @@ end
 -- The window keeps one size whatever the tab (2026-11-29 user: "건설 창 크기가 항목 수에 따라 달라져"): SHEET_ROWS rows a
 -- page, an empty place where a page has fewer, the rest on further pages (이전 / 다음; the page of each tab: V.pages).
 local ZONETABS = { { "hall", "홀" }, { "beach", "해변" }, { "forest", "숲" } }
-local DECOTABS = { { "light", "조명" }, { "floor", "바닥" }, { "prop", "소품" } }
+local DECOTABS = { { "light", "조명" }, { "floor", "바닥" }, { "prop", "소품" }, { "gem", "보석" } }
 local SHEET_ROWS = 5
 function A.subTabs(tab)
     if tab == 3 then return DECOTABS end
@@ -3289,10 +3330,10 @@ function A.buildSheet(tab, sub, page)
     if tab == 3 then
         for _, t in ipairs(C.decOrder) do
             local d = C.dec[t]
-            if not d.ped and (d.kind or "prop") == sub then
+            if not d.ped and (d.kind or "prop") == sub and (not d.gem or A.owns(t)) then
                 local late = A.locked(t); local open = u.open[t] == true and not late; local cost = u.cost[t] or d.cost or 0; local n = 0
                 for _, q in ipairs(S.placed or {}) do if q.type == t then n = n + 1 end end
-                rows[#rows + 1] = { row = d.name, small = open and (cost .. " G · 분위기 +" .. (d.mood or 0) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
+                rows[#rows + 1] = { row = d.name, small = open and ((d.gem and "보석 상점에서 샀어요" or (cost .. " G · 분위기 +" .. (d.mood or 0))) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
                     btns = { { "놓기", function() A.closeSheet(); A.putStart(t) end, open and A.pass("build") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
             end
         end
@@ -3317,7 +3358,7 @@ function A.buildSheet(tab, sub, page)
         end
         note = "건물은 건설 게임을 통과해야 지어져요. 통과한 뒤에 자재와 돈을 내요. 나무가 있는 칸은 도끼로 먼저 치워요."
     end
-    if #rows == 0 then rows[1] = { row = "여기에 놓을 것이 없어요" } end
+    if #rows == 0 then rows[1] = { row = sub == "gem" and "메인 화면의 보석 상점에서 사면 여기에 나와요" or "여기에 놓을 것이 없어요" } end
     local pages = max(1, ceil(#rows / SHEET_ROWS)); local pg = clamp(V.pages[pk] or 1, 1, pages); V.pages[pk] = pg
     for i = (pg - 1) * SHEET_ROWS + 1, pg * SHEET_ROWS do items[#items + 1] = rows[i] or { blank = true, h = 56 } end
     items[#items + 1] = { p = note, h = 44 }
@@ -3577,6 +3618,7 @@ function A.pressV2(x, y)
     local t = best.type; local b = C.bld[t]; local dd = C.dec[t]
     local info
     if kind == "table" then info = "손님 한 명이 앉는 자리예요."
+    elseif dd and dd.gem then info = "보석 상점에서 산 장식"
     elseif dd then info = "꾸미기 · 분위기 +" .. (dd.mood or 0)
     elseif b and b.node then info = C.itemName[b.node] .. " 채집 지점 · 남은 재고 " .. (best.stock or 0) .. " / " .. tostring(A.spotMax(b.node, true))
     else info = (b and b.effect) or "" end
@@ -3593,9 +3635,10 @@ function A.removeSheet(it, kind)
     local t = it.type; local b = C.bld[t]; local dd = C.dec[t]
     local back, warn
     if kind == "table" then back = "돌려받는 것이 없어요"; warn = "손님 자리가 하나 줄어요."
-    elseif dd then back = floor((dd.cost or 0) / 2) .. " G"; warn = "분위기가 " .. (dd.mood or 0) .. " 줄어요."
-    else back = "나무 " .. floor(b.wood / 2) .. " · 돌 " .. floor(b.stone / 2) .. " (돈은 돌려받지 않아요)"; warn = b.node and (C.itemName[b.node] .. " 채집 지점과 남은 재고가 사라져요.") or ("효과(" .. (b.effect or "") .. ")가 바로 사라져요.") end
-    local items = { { row = "돌려받는 것", small = back }, { p = warn .. (b and " 다시 지으려면 자재와 돈을 다시 내고 건설 게임을 다시 통과해야 해요." or " 다시 놓으려면 다시 사야 해요.") } }
+    elseif dd then back = floor((dd.cost or 0) / 2) .. " G"; warn = "분위기가 " .. (dd.mood or 0) .. " 줄어요." end
+    if dd and dd.gem then back = "없어요"; warn = "언제든 공짜로 다시 놓을 수 있어요."
+    elseif not dd and kind ~= "table" then back = "나무 " .. floor(b.wood / 2) .. " · 돌 " .. floor(b.stone / 2) .. " (돈은 돌려받지 않아요)"; warn = b.node and (C.itemName[b.node] .. " 채집 지점과 남은 재고가 사라져요.") or ("효과(" .. (b.effect or "") .. ")가 바로 사라져요.") end
+    local items = { { row = "돌려받는 것", small = back }, { p = warn .. (b and " 다시 지으려면 자재와 돈을 다시 내고 건설 게임을 다시 통과해야 해요." or ((dd and dd.gem) and "" or " 다시 놓으려면 다시 사야 해요.")) } }
     items[3] = { btn = "해제하기", fn = function() A.closeSheet(); A.send("Remove", { id = it.id, table = it.table }, A.sayResult) end }
     items[4] = { btn = "취소", fn = A.closeSheet, ghost = true }
     A.openSheet(A.nameOf(t) .. "을(를) 해제할까요?", items)
@@ -3781,7 +3824,7 @@ function A.home() A.walkTo(C.home.x, C.home.y) end
 function A.openSheet(title, items, reopen) V.sheet = { title = title, items = items }; V.reopen = reopen end
 function A.closeSheet() V.sheet = nil; V.reopen = nil end
 -- ---- the settings window (2026-12-02): loudness of the music and of the effects, each 끔 · 작게 · 보통 · 크게 (V.bgmK,
--- V.sfxK: 0 .. 1, kept for this visit), and the player's account number at the foot (Player.userId; the number the
+-- V.sfxK: 0 .. 1, saved per account by FMServer Prefs), and the player's account number at the foot (Player.userId; the number the
 -- project's DataTable CheatUsers lists accounts by). ----
 A.LOUD = { { "끔", 0 }, { "작게", .35 }, { "보통", .7 }, { "크게", 1 } }
 function A.accountId()
@@ -3793,16 +3836,55 @@ function A.accountId()
     end
     return V.uid
 end
+function A.setStr() return string.format("%d|%d", floor((V.bgmK or 1) * 100 + .5), floor((V.sfxK or 1) * 100 + .5)) end
+function A.setSend() if this.Server then pcall(function() this.scriptObject:CallServer(this.Server, "Prefs", A.setStr()) end) end end
+-- the settings the server keeps: taken unless they were changed here in this visit (then the server is told again)
+function A.setTake(s)
+    if V.setChosen then if s ~= A.setStr() then A.setSend() end; return end
+    local a, b = tostring(s):match("^(%d+)|(%d+)$")
+    if a then V.bgmK = clamp(tonumber(a) / 100, 0, 1); V.sfxK = clamp(tonumber(b) / 100, 0, 1) end
+end
+-- the player's own record over all their camps (FMServer Record): V.rec = { state, best, day, star, served, ends }
+function A.openRecord()
+    V.recAt = now
+    if this.Server then pcall(function() this.scriptObject:CallServer(this.Server, "Record") end) end
+    A.recordSheet()
+end
+function A.recordSheet()
+    local r, items = V.rec, { { p = "새 게임을 시작해도 남는 내 기록이에요." } }
+    if r and r.best then
+        items[#items + 1] = { row = "하루 최고 매출", right = r.best .. " G" }
+        items[#items + 1] = { row = "지금까지 서빙한 요리", right = r.served .. "접시" }
+        items[#items + 1] = { row = "가장 오래 운영한 캠핑장", right = r.day .. "일차" }
+        items[#items + 1] = { row = "가장 많이 받은 별", right = r.star .. "개" }
+        items[#items + 1] = { row = "엔딩을 본 캠핑장", right = r.ends .. "곳" }
+    elseif (r and r.state == "err") or now - (V.recAt or now) > 9 then items[#items + 1] = { p = "지금은 기록을 불러올 수 없어요. 나중에 다시 열어 주세요." }
+    else items[#items + 1] = { p = "기록을 불러오는 중이에요…" } end
+    if V.gm == "multi" then items[#items + 1] = { p = "같이하기에서는 방 주인의 기록에 쌓여요." } end
+    if S and (S.cheated or S.cheat) then items[#items + 1] = { p = "치트를 쓴 캠핑장은 기록하지 않아요." } end
+    items[#items + 1] = { btn = "돌아가기", fn = A.settingsSheet, ghost = true }
+    A.openSheet("내 기록", items, A.recordSheet); V.sheet.record = true
+end
+-- back to the main screen (2026-12-02 user): asked first; only by day, since guests are not kept in a saved camp
+function A.leaveSheet()
+    local items = { { p = "메인 화면으로 돌아갈까요?" } }
+    if V.gm == "multi" then items[#items + 1] = { p = "방 주인이 나가면 친구도 함께 메인 화면으로 돌아가요." } end
+    items[#items + 1] = { btn = "메인 화면으로", fn = function() A.closeSheet(); A.leave() end }
+    items[#items + 1] = { btn = "취소", fn = A.settingsSheet, ghost = true }
+    A.openSheet("메인 화면", items)
+end
 function A.settingsSheet()
     local items = {}
     local function loud(label, key)
         local cur, btns = V[key] or 1, {}
         for i, o in ipairs(A.LOUD) do
-            btns[i] = { o[1], function() V[key] = o[2]; A.settingsSheet(); if key == "sfxK" then A.tone(660, .08) end end, true, math.abs(cur - o[2]) < .01 and "ember" or "ghost" }
+            btns[i] = { o[1], function() V[key] = o[2]; V.setChosen = true; A.setSend(); A.settingsSheet(); if key == "sfxK" then A.tone(660, .08) end end, true, math.abs(cur - o[2]) < .01 and "ember" or "ghost" }
         end
         items[#items + 1] = { row = label, btns = btns }
     end
     loud("배경음", "bgmK"); loud("효과음", "sfxK")
+    if A.feat("Record") then items[#items + 1] = { btn = "내 기록 보기", fn = A.openRecord } end
+    if A.feat("GoMain") then items[#items + 1] = { btn = S.open and "메인 화면으로 (낮에만)" or "메인 화면으로", fn = A.leaveSheet, enabled = not S.open } end
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     items[#items + 1] = { p = "계정 아이디  " .. (A.accountId() or "확인하는 중이에요") }
     A.openSheet("환경설정", items, A.settingsSheet)
@@ -4105,19 +4187,202 @@ function A.starSheet()
         items[4] = { btn = "★" .. g.star .. " 받기", fn = A.claim, enabled = a and b and c and not S.open and A.pass("star") }
         if S.open then items[5] = { p = "평점은 영업을 마감한 뒤에 올릴 수 있어요." } end
     end
+    if A.feat("Ranking") then items[#items + 1] = { btn = "하루 매출 랭킹", fn = function() A.openRank("star") end, enabled = true } end
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     A.openSheet("캠핑장 평판 ★" .. S.star, items, A.starSheet)
 end
+-- ---- the sales ranking (2026-12-02, prototype rankSheet): the best single day's sales of every camp's owner, from the
+-- platform's LeaderboardService (the server sends the scores, FMServer submitRank). GetInfo first (it clears the
+-- service's own copy of my rank), GetData in a later frame: the service refuses a request inside another's callback.
+-- V.rk = { state = "info" | "wait" | "busy" | "ok" | "err", at, rows, me }; only the latest request's answer counts ----
+A.RANK_WAIT = 10
+function A.rankAsk()
+    local old = V.rk
+    if old and (old.state == "info" or old.state == "wait" or old.state == "busy") then return end
+    local q = { state = "info", at = now, rows = old and old.rows, me = old and old.me }
+    V.rk = q; V.rkAt = nil
+    local ok, why = pcall(function()
+        this.serviceApi.leaderboardService:GetInfo(function(code, message)
+            if V.rk ~= q or q.state ~= "info" then return end
+            if code == 1 then q.state = "wait" else A.rankEnd(q, "err", "info " .. tostring(code) .. " " .. tostring(message)) end
+        end)
+    end)
+    if not ok then A.rankEnd(q, "err", why) end
+end
+function A.rankEnd(q, state, why)
+    q.state = state
+    if why then this.scriptObject:Log("[FM] RANK " .. tostring(why)) end
+    q.fresh = true   -- the open window is written again in the next frame (A.rankTick)
+end
+function A.rankTick()
+    if V.rkAt and now >= V.rkAt then V.rkAt = nil; A.rankAsk() end
+    local q = V.rk; if not q then return end
+    if q.state == "wait" then
+        q.state = "busy"
+        local ok, why = pcall(function()
+            this.serviceApi.leaderboardService:GetData(0, 1, 5, function(code, message, data)
+                if V.rk ~= q or q.state ~= "busy" then return end
+                if code ~= 1 or data == nil then A.rankEnd(q, "err", "data " .. tostring(code) .. " " .. tostring(message)); return end
+                local function row(r) return { rank = tonumber(r.rank) or 0, name = tostring(r.name or ""), v = floor((r.scores and tonumber(r.scores[1])) or 0) } end
+                local okR, whyR = pcall(function()
+                    local rows = {}
+                    for i, r in ipairs(data.list or {}) do if i <= 5 then rows[i] = row(r) end end
+                    q.rows = rows; q.me = data.userData and row(data.userData) or nil
+                end)
+                A.rankEnd(q, okR and "ok" or "err", not okR and whyR or nil)
+            end)
+        end)
+        if not ok then A.rankEnd(q, "err", why) end
+    elseif (q.state == "info" or q.state == "busy") and now - q.at > A.RANK_WAIT then A.rankEnd(q, "err", "no answer") end
+    if q.fresh then
+        q.fresh = nil
+        if V.sheet and V.sheet.rank then A.rankSheet(V.sheet.rank)
+        elseif V.sheet and V.sheet.settle and S.settle then A.settleSheet() end
+    end
+end
+-- ---- the gem shop (2026-12-02): ZammySmith In-Game Products. V.shop[key] = { pid, kind, name, own } from the server
+-- (FMServer shop.field); prices and whether a product is sold come from the platform (GetProducts). Buying opens the
+-- platform's own confirmation window; a cancel or too few gems gives no answer, so nothing here waits for one. A thing
+-- is the player's only when the server says so. ----
+A.SHOP_ORDER = { "hat_butterfly", "hat_flower", "hat_mushroom", "camp_cherry", "camp_bush", "camp_rocks" }
+A.SHOP_NOTE = { hat_butterfly = "고양이 머리에 앉는 나비", hat_flower = "고양이 머리에 얹는 꽃", hat_mushroom = "고양이 머리에 얹는 버섯",
+    camp_cherry = "캠핑장에 심는 분홍 나무", camp_bush = "길가에 놓는 꽃덤불", camp_rocks = "어디에나 놓는 바위" }
+function A.owns(key) local o = V.shop and V.shop[key]; return o ~= nil and o.own == true end
+function A.gemLoad()
+    local q = { at = now, state = "wait" }; V.shopQ = q
+    local ok, why = pcall(function()
+        this.serviceApi.inGameProductsService:GetProducts(function(code, message, products)
+            if V.shopQ ~= q then return end
+            q.fresh = true
+            if code ~= 1 or products == nil then q.state = "err"; this.scriptObject:Log("[FM] SHOP products " .. tostring(code) .. " " .. tostring(message)); return end
+            local okR, whyR = pcall(function()
+                local list = {}
+                for _, o in ipairs(products) do if o.IsActive and not o.IsDeleted then list[tostring(o.ProductId)] = { price = tostring(o.Price) } end end
+                q.list = list
+            end)
+            q.state = okR and "ok" or "err"
+            if not okR then this.scriptObject:Log("[FM] SHOP products " .. tostring(whyR)) end
+        end)
+    end)
+    if not ok then q.state = "err"; this.scriptObject:Log("[FM] SHOP products " .. tostring(why)) end
+end
+function A.gemTick()
+    local q = V.shopQ
+    if q and q.state == "wait" and now - q.at > A.RANK_WAIT then q.state = "err"; q.fresh = true end
+    if V.shopBuyAt and now > V.shopBuyAt then V.shopBuyAt = nil; if q then q.fresh = true end end
+    if q and q.fresh then q.fresh = nil; if V.sheet and V.sheet.shop then A.gemSheet() end end
+end
+-- The player's gems (2026-12-02 user): the platform gives no number to read, so its own currency display (top right
+-- corner, LoadShop / CloseShop) stands there while the gem shop is open. A buy loads it anew (the platform may answer with
+-- an amount up to about a minute old). CloseShop does not stop a load that is under way, so it is asked for again for a
+-- while after the shop has closed; a load that failed or never answered is tried again, three times at most.
+function A.purse()
+    if not A.enabled() then return end
+    local want, u = V.shopMenu == true, V.purse or {}
+    V.purse = u
+    local svc = this.serviceApi.inGameProductsService
+    if svc == nil then return end
+    if not want then
+        if u.open then u.open = nil; u.shutTill = now + 10; u.shutAt = 0 end
+        if u.shutTill and now >= u.shutAt then
+            u.shutAt = now + 1; if now > u.shutTill then u.shutTill = nil end
+            svc:CloseShop()
+        end
+        return
+    end
+    if not u.open then u.open = true; u.shutTill = nil; u.tries = 0; u.state = nil; u.at = 0 end
+    if u.again and now >= u.again then u.again = nil; svc:CloseShop(); u.tries = 0; u.state = nil; u.at = now + .3 end
+    if u.state == "wait" and now > u.at + 8 then u.state = nil end
+    if u.state == nil and u.tries < 3 and now >= u.at then
+        u.state = "wait"; u.at = now; u.tries = u.tries + 1
+        local n = (u.n or 0) + 1; u.n = n
+        svc:LoadShop(function(code, message)
+            this.scriptObject:Log("[FM] SHOP purse code=" .. tostring(code) .. " " .. tostring(message))
+            if u.n ~= n then return end
+            if code == 1 then u.state = "ok" else u.state = nil; u.at = now + 3 end
+        end)
+    end
+end
+function A.gemBuy(key, pid)
+    V.shopBuyAt = now + 3; V.shopSay = nil
+    local ok, why = pcall(function()
+        this.serviceApi.inGameProductsService:PurchaseProduct(pid, function(code, message)
+            this.scriptObject:Log("[FM] SHOP buy " .. key .. " code=" .. tostring(code) .. " " .. tostring(message))
+            if code == 1 then
+                V.shopSay = "구매했어요. 잠시 뒤 '가지고 있어요'로 바뀌어요."
+                if V.purse then V.purse.again = now + 1 end
+                if this.Server then pcall(function() this.scriptObject:CallServer(this.Server, "ShopCheck") end) end
+            else V.shopSay = "구매하지 못했어요. 잠시 뒤 다시 해 주세요." end
+            if V.shopQ then V.shopQ.fresh = true end
+        end)
+    end)
+    if not ok then V.shopSay = "지금은 살 수 없어요."; this.scriptObject:Log("[FM] SHOP buy " .. tostring(why)) end
+    A.gemSheet()
+end
+function A.gemSheet()
+    local q = V.shopQ or { state = "wait" }
+    V.shopTab = V.shopTab or "cat"
+    local function tab(k, label) return { label, function() V.shopTab = k; A.gemSheet() end, true, V.shopTab == k and "ember" or "ghost" } end
+    local items = { { row = "종류", btns = { tab("cat", "고양이 옷"), tab("camp", "캠핑장 장식") } } }
+    for _, key in ipairs(A.SHOP_ORDER) do
+        local o = V.shop and V.shop[key]
+        if o and o.kind == V.shopTab then
+            local sold = q.list and o.pid and o.pid ~= "" and q.list[o.pid] or nil
+            local row = { row = o.name, small = A.SHOP_NOTE[key] or "" }
+            if o.own then row.right = "가지고 있어요"
+            elseif sold then row.btns = { { "보석 " .. sold.price, function() A.gemBuy(key, o.pid) end, V.shopBuyAt == nil } }
+            elseif q.state == "wait" and o.pid ~= "" then row.right = "불러오는 중…"
+            else row.right = "준비 중이에요" end
+            items[#items + 1] = row
+        end
+    end
+    if V.shopSay then items[#items + 1] = { p = V.shopSay } end
+    if q.state == "err" then items[#items + 1] = { p = "지금은 상점을 불러올 수 없어요. 나중에 다시 열어 주세요." } end
+    items[#items + 1] = { btn = "닫기", ghost = true, fn = function() V.shopMenu = nil; V.shopSay = nil; A.closeSheet() end }
+    A.openSheet("보석 상점", items); V.sheet.shop = true
+end
+-- from: "settle" | "star" | "menu", the window to go back to (the settlement holds 다음 날; "menu" is the main screen)
+function A.rankSheet(from)
+    local q = V.rk or { state = "info" }
+    local items = { { p = "하루 동안 가장 많이 번 기록으로 순위를 매겨요." } }
+    if q.state == "err" then items[#items + 1] = { p = "지금은 순위를 불러올 수 없어요. 나중에 다시 열어 주세요." }
+    elseif q.state ~= "ok" then items[#items + 1] = { p = "순위를 불러오는 중이에요…" }
+    else
+        local top = false
+        for _, r in ipairs(q.rows) do
+            -- the rows carry no account: mine is the one with my rank, name and score
+            local mine = not top and q.me ~= nil and r.rank == q.me.rank and r.name == q.me.name and r.v == q.me.v
+            if mine then top = true end
+            items[#items + 1] = { row = r.rank .. "위   " .. r.name, right = r.v .. " G", bg = mine and "#ffe08a" or nil }
+        end
+        if #q.rows == 0 then items[#items + 1] = { p = "아직 순위에 오른 사람이 없어요." } end
+        if q.me and not top then items[#items + 1] = { row = q.me.rank .. "위   " .. q.me.name, small = "내 순위", right = q.me.v .. " G", bg = "#ffe08a" }
+        elseif not q.me then items[#items + 1] = { p = "아직 내 기록이 없어요. 밤 영업을 정산하면 순위에 올라요." } end
+    end
+    if V.gm == "multi" then items[#items + 1] = { p = "같이하기에서 번 돈은 방 주인의 기록으로 올라가요." } end
+    if S and (S.cheated or S.cheat) then items[#items + 1] = { p = "치트를 쓴 캠핑장은 순위에 올리지 않아요." } end
+    items[#items + 1] = { btn = "돌아가기", ghost = true, fn = function()
+        if from == "menu" then V.rankMenu = nil; A.closeSheet() elseif from == "settle" and S.settle then A.settleSheet() elseif from == "star" then A.starSheet() else A.closeSheet() end
+    end }
+    A.openSheet("하루 매출 랭킹", items); V.sheet.rank = from
+end
+function A.openRank(from) A.rankAsk(); A.rankSheet(from) end
 function A.settleSheet()
     local st = S.settle; local items = {}
     items[1] = { row = "오늘 매출 " .. st.shift .. " G · 손님 " .. st.guests .. "명" }
     items[2] = { row = "식당 금고 " .. S.coins .. " G · 평점 " .. S.rep }
+    -- my rank: asked for a moment after the settlement, so the server's score has gone out first
+    if V.rkFor ~= st.day then V.rkFor = st.day; V.rkAt = now + 1.5; V.rk = V.rk and V.rk.state ~= "ok" and V.rk.state ~= "err" and V.rk or nil end
+    local q = V.rk
+    local rank = not q and "확인하는 중" or (q.state == "ok" and (q.me and (q.me.rank .. "위") or "기록 없음")) or (q.state == "err" and "불러올 수 없음") or "확인하는 중"
+    if A.feat("Ranking") then items[3] = { row = "하루 매출 랭킹 · " .. rank, small = (st.shift > 0 and st.shift >= S.best) and "오늘이 최고 기록이에요!" or ("이 캠핑장 최고 기록 " .. S.best .. " G"),
+        btns = { { "랭킹 보기", function() A.openRank("settle") end, true } } } end
     if A.canClaim() then items[#items + 1] = { row = "★" .. (S.star + 1) .. " 조건을 모두 채웠어요!", small = "왼쪽 위 별을 누르면 평점이 올라요", star = true } end
     if (st.thrown or 0) > 0 then items[#items + 1] = { row = "남은 요리 " .. st.thrown .. "접시는 버렸어요", small = "요리는 다음 날까지 둘 수 없어요" } end
     items[#items + 1] = { p = A.v2() and "채집 지점은 다음 날 아침에 다시 가득 차요. 더 모으려면 채집 건물을 지어요."
         or ("채집 지점은 " .. C.regen .. "초마다 한 번씩 다시 차요. 하루에 모을 수 있는 횟수는 다음 날 아침에 새로 받아요.") }
     items[#items + 1] = { btn = "다음 날", fn = function() A.send("NextDay", {}, function(r) A.closeSheet(); V.settleShown = nil; A.sayResult(r) end) end }
-    A.openSheet(st.day .. "일차 정산", items); V.settleShown = true
+    A.openSheet(st.day .. "일차 정산", items); V.sheet.settle = true; V.settleShown = true
 end
 function A.useSpot(s)
     if V.panel or V.sheet or V.lock then return end
@@ -4218,7 +4483,8 @@ function A.tickLocal(dt)
     end
     if V.later and now >= V.later.t then A.say(V.later.say); V.later = nil end
     if S.settle and not V.settleShown and not V.panel and not V.sheet and not cat.path and not V.lock then A.settleSheet() end
-    if not S.settle then V.settleShown = nil end
+    if not S.settle then V.settleShown = nil; V.rkFor = nil end
+    A.rankTick()
     -- a finger held near the edge while placing or clearing moves the view on (the prototype's edge), turned with the camera
     if V.edge and R3 and R3.Look and ((V.clear and V.clear.down) or (V.place and V.place.v2 and V.place.down)) then
         local yw = math.rad(R3.yaw or 0); local cyw, syw = cos(yw), sin(yw); local k = 9 * dt / (R3.zoom or 1)
@@ -4408,7 +4674,7 @@ function A.drawMap()
         end
     end
     -- HUD
-    G.pill(16, 14, 300, 48, "#fff3d6"); G.stars(40, 38, 30, S.star, 5, 34); G.text(S.rep .. "점", 216, 40, 20, "#5a3a22", "left", 90)
+    G.pill(16, 14, 300, 48, "#fff3d6"); G.stars(42, 38, 32, S.star, 5, 34); G.text(S.rep .. "점", 216, 40, 20, "#5a3a22", "left", 90)
     if A.canClaim() then
         local bob = sin(now * 6) * 4
         G.alpha = .6 + .4 * sin(now * 8); G.ringE(166, 38, 158, 32, "#ffd84a"); G.alpha = 1
@@ -4442,14 +4708,28 @@ function A.drawMap()
     -- the cheat button took the sound button's place (user request 2026-11-14); sound is now a switch inside the cheat sheet.
     -- 2026-11-29 (user: "치트 버튼은 요일과 함께 붙게 해줘. 그리고 치트 버튼은 에디터에서만 보이도록 해줘"): it sits right of the
     -- day's pill and only in the Creator Editor; elsewhere the same place holds the sound switch, so sound stays reachable
+    -- 2026-12-02 (user): cheat, settings and chat are round icons of one look, side by side; a yellow rim means it is on
+    local ix = 644
+    local function icon(name, on, fn)
+        local x, y = ix, 38; ix = ix + 66
+        G.spr(name, x, y + 3, 56, false, 0, .35, "#000000")
+        if on then G.circ(x, y, 30, "#ffd84a") end
+        G.spr(name, x, y, 56)
+        V.buttons[#V.buttons + 1] = { x = x - 28, y = y - 28, w = 56, h = 60, on = true, layer = 0, fn = fn }
+        return x
+    end
     if A.cheatsShown() then
         local sp = S.cheat and S.cheat.speed or 1
-        G.button(612, 16, 76, 40, sp == 1 and "치트" or (sp == 0 and "치트 정지" or ("치트 " .. sp .. "x")), A.cheatSheet, true, sp == 1 and "dark" or "ember", 0, 15)
+        local x = icon("hudcheat", sp ~= 1, A.cheatSheet)
+        -- the speed of time, when it is not the usual one
+        if sp ~= 1 then G.pill(x - 24, 56, 48, 22, "#54308c"); G.text(sp == 0 and "정지" or (sp .. "x"), x, 67, 14, "#ffffff", "center", 48) end
     end
     -- 2026-12-02 (user: "\"소리 끔\" 옵션이 표시되는 대신 환경설정 창을 열어 거기에서 BGM, 효과음 등의 설정"): the sound switch
     -- that stood here for everyone without the cheat button is now 설정, which opens the settings window; with the cheat
     -- button it stands to its right
-    G.button(A.cheatsShown() and 696 or 612, 16, 76, 40, "설정", A.settingsSheet, true, "dark", 0, 15)
+    if A.feat("Settings") then icon("hudset", false, A.settingsSheet) end
+    -- the chat window opens and closes with this speech bubble (2026-12-02 user), only in 같이하기
+    if V.gm == "multi" and A.feat("Chat") then icon("chat", V.chatWant == true, function() V.chatWant = not V.chatWant end) end
     if not V.sheet and not V.place and not V.clear then
         -- in the guide the button is off unless opening is the step, and reads "close" at the step that closes the shift
         local canClose = S.open and not S.closing and ((A.guideOn() and A.pass("close")) or (A.v2() and not A.guideOn()))
@@ -4457,7 +4737,12 @@ function A.drawMap()
         G.button(W - 196, H - 78, 170, 52, label, A.toggleOpen, S.open or A.pass("open"), "ember", 0, 22)
         -- (the 나무 베기 and 건설 buttons that stood here moved into the workshop's sheet, 2026-11-29: A.shopSheetV2)
         -- the recipes, day and night, guide or not (2026-11-29)
-        G.button(W - 326, H - 78, 120, 52, "레시피", A.recipeSheet, true, "dark", 0, 20)
+        -- (a round icon like the ones at the top since 2026-12-02)
+        if A.feat("Recipe") then
+            local x, y = W - 240, H - 52
+            G.spr("hudbook", x, y + 3, 64, false, 0, .35, "#000000"); G.spr("hudbook", x, y, 64)
+            V.buttons[#V.buttons + 1] = { x = x - 32, y = y - 32, w = 64, h = 68, on = true, layer = 0, fn = A.recipeSheet }
+        end
     end
 end
 -- the height of each item of a sheet and the sheet's own (before it is shrunk to fit the screen)
@@ -4486,14 +4771,15 @@ function A.drawSheet()
         if it.blank then
         elseif it.p then G.text(it.p, x + pad, cy + h / 2, 15 * max(.85, f), "#3a2718", "left", w - 2 * pad, h)
         elseif it.row then
-            G.rr(x + pad, cy, w - 2 * pad, h, "#f6e2b3")
+            G.rr(x + pad, cy, w - 2 * pad, h, it.bg or "#f6e2b3")
+            if it.right then G.text(it.right, x + w - pad - 14, cy + h / 2, 17 * max(.85, f), "#3a2718", "right", 160) end
             local bx = x + w - pad - 10
             for j = #(it.btns or {}), 1, -1 do
                 local b = it.btns[j]; local bw = max(84, ulen(b[1]) * 13 + 26)
                 bx = bx - bw; G.button(bx, cy + h / 2 - 19 * f, bw, 34 * f, b[1], b[2], b[3], b[4], 1, 16 * max(.85, f)); bx = bx - 8
             end
             if it.check then G.shape("check", x + w - pad - 30, cy + h / 2, 28, 28, "#5fae3f") end
-            if it.star then G.shape("star", x + w - pad - 30, cy + h / 2, 30, 30, "#f2b21c") end
+            if it.star then G.spr("gstar", x + w - pad - 30, cy + h / 2, 36) end
             -- icon: a dish's picture at the left of its row (the recipes and the counter, 2026-11-29); dim: not open yet
             local tx = x + pad + 12
             if it.icon then
@@ -4650,7 +4936,33 @@ end
 -- 2026-12-02 (user: "실제 게임에서도 치트를 쓰고 싶긴 한데, 일반 사용자한텐 노출되게 하고 싶지 않아"): also in the real game
 -- for the accounts the server lists (FMServer CHEAT_USERS: its snapshots carry "adm"). Nobody else sees the button, and
 -- the server refuses their cheat commands anyway.
-function A.cheatsShown() return C.cheats and (A.isEditor() or V.adm == true) end
+function A.cheatsShown() return C.cheats and (A.isEditor() or V.adm == true) and A.feat("Cheat") end
+-- the features table (2026-12-02 user): Gameplay/Tables/Features.csv, On = 0 hides a feature's buttons. Read on this client
+-- (docs: DataTableService.GetSheet -> found, sheet; GetIdList, GetRecord -> ok, row), once; a table or a row that cannot be
+-- read leaves the feature on. A read that failed is tried again every second, ten times at most.
+function A.feat(id)
+    if not V.feats and (V.featTries or 0) < 10 and now >= (V.featAt or 0) then
+        V.featTries = (V.featTries or 0) + 1; V.featAt = now + 1
+        local ok, why = pcall(function()
+            local found, sheet = this.serviceApi.dataTableService:GetSheet("Features")
+            if not found or not sheet then return end
+            local l, off = {}, {}
+            for _, key in ipairs(sheet:GetIdList() or {}) do
+                local okR, rec = sheet:GetRecord(key)
+                local id2 = tostring(key):gsub("%s", "")
+                if okR and rec then
+                    local v = tostring(rec.On):gsub("%s", ""):lower()
+                    l[id2] = not (v == "0" or v == "false" or v == "off")
+                    if not l[id2] then off[#off + 1] = id2 end
+                end
+            end
+            V.feats = l
+            this.scriptObject:Log("[FM] FEATURES off: " .. (#off > 0 and table.concat(off, ", ") or "none"))
+        end)
+        if not ok then this.scriptObject:Log("[FM] FEATURES " .. tostring(why)) end
+    end
+    return not (V.feats and V.feats[id] == false)
+end
 function A.cheatSay(r) if r and r.say then A.say("치트 · " .. r.say) end; A.cheatRefresh() end
 function A.cheatLocal(text) A.say("치트 · " .. text); A.cheatRefresh() end
 function A.cheat(op, fields) local c = fields or {}; c.op = op; A.send("Cheat", c, A.cheatSay) end
@@ -4726,6 +5038,7 @@ function A.cheatSheet()
             -- the prototype's building cheats (Single / Multi camp)
             local function pretty() A.send("Cheat", { op = "pretty" }, function(r) A.cheatSay(r); if r.ok and r.look and R3 then R3.Look(r.look[1], r.look[2]); R3.Clamp() end end) end
             add({ row = "숲·건설", btns = { { "나무 전부 치우기", srv("trees") }, { "개간 톱 채우기", srv("sawFill") }, { "꾸미기 지우기", srv("clearDecor") }, { "다 지은 캠핑장", pretty } } })
+            add({ row = "보석 상점", btns = { { "모두 갖기 (시험용)", function() A.send("CheatShop", {}, A.cheatSay) end } } })
             add(flag("건설·꾸미기 공짜", "bfree"))
             add(flag("건설 게임 건너뛰기", "bskip"))
         end
@@ -5010,6 +5323,7 @@ function this.Snapshot(payload, resultPayload)
     end
     if m.s then
         if V.menu and R3 then R3.Look(.5, .5, 1) end
+        if V.rankMenu or V.shopMenu then V.rankMenu = nil; V.shopMenu = nil; V.sheet = nil end
         S = ints(m.s); V.menu = nil; V.code = m.code; V.sub = nil; V.ask = nil
         A.hoverShow(false)
         -- the rules' numbers follow the mode and, in Single, whether the camp has been widened (the expansion)
@@ -5020,6 +5334,14 @@ function this.Snapshot(payload, resultPayload)
         end
     end
     if m.s or m.menu then V.adm = m.adm == true end
+    if m.set then A.setTake(m.set) end
+    if m.rec then
+        -- the numbers come as floats; a failed read keeps what was shown before
+        local old = V.rec; V.rec = ints(m.rec)
+        if not V.rec.best and old and old.best then V.rec = old end
+        if V.sheet and V.sheet.record then A.recordSheet() end
+    end
+    if m.shop then V.shop = m.shop; if V.shopQ then V.shopQ.fresh = true end end
     if m.pl then A.netPeers(m.pl, m.me) end
     -- the player's own cat as the server keeps it (FMServer LOOKS): taken when nothing was chosen here yet; a choice
     -- made here that the server does not hold (a restarted server, a pick before the saved one came back) is sent again
@@ -5827,6 +6149,7 @@ end
 -- V.menu.save (from the server): { day, star } of the saved camp, false when there is none, "?" while it is not known.
 local MODES = {
     { gm = "new", name = "새 게임" }, { gm = "continue", name = "이어하기" }, { gm = "multi", name = "같이하기" } }
+function A.modes() return A.feat("Multi") and MODES or { MODES[1], MODES[2] } end
 -- (2026-12-02, later: "꾸미기는 메인화면에서 제거하고, 새 게임 시 캐릭터를 꾸밀 수 있도록") The wardrobe (A.drawWardrobe) is
 -- no word of its own any more. It opens on the way into a camp (V.wardGo = { label, fn }: its last button goes on):
 -- always before a new game, and before a room of two for a player who has no cat yet (the server says so:
@@ -5853,7 +6176,8 @@ A.LOOK = {
         { key = "bag", name = "가방", icon = "ci_bag_backpack" }, { key = "tool", name = "도구", icon = "ci_tool_pan" } },
     items = {
         face = { { "03", "기본" }, { "04", "신남" }, { "06", "활짝" }, { "08", "찡긋" }, { "11", "냥" }, { "13", "반함" }, { "14", "해맑음" }, { "15", "메롱" }, { "20", "새침" }, { "22", "장난" } },
-        hat = { { "hat_hiking", "등산 모자" }, { "hat_straw", "밀짚모자" }, { "hat_chef", "셰프 모자" }, { "hat_beanie", "털모자" } },
+        hat = { { "hat_hiking", "등산 모자" }, { "hat_straw", "밀짚모자" }, { "hat_chef", "셰프 모자" }, { "hat_beanie", "털모자" },
+            { "hat_butterfly", "나비 장식", gem = true }, { "hat_flower", "꽃 장식", gem = true }, { "hat_mushroom", "버섯 장식", gem = true } },
         glasses = { { "glasses_red", "빨간 안경" }, { "glasses_round", "동그란 안경" }, { "glasses_sun", "선글라스" }, { "glasses_heart", "하트 안경" } },
         cloth = { { "cloth_apron_basic", "기본 앞치마" }, { "cloth_apron", "앞치마" }, { "cloth_scarf", "스카프" }, { "cloth_vest", "조끼" } },
         bag = { { "body_bag", "빵 가방" }, { "bag_backpack", "캠핑 배낭" } },
@@ -5861,7 +6185,12 @@ A.LOOK = {
     -- the items on the cat models now (make_character_prefabs.ps1 + char_acc.csv); the rest stay off the screen
     ready = { hat_hiking = true, glasses_red = true, body_bag = true, tool_pan = true, tool_spade = true, tool_baton = true, tool_whirligig = true, tool_fish = true, tool_meat = true,
         hat_straw = true, hat_chef = true, hat_beanie = true, glasses_round = true, glasses_sun = true, glasses_heart = true,
-        cloth_apron_basic = true, cloth_apron = true, cloth_scarf = true, cloth_vest = true, bag_backpack = true } }
+        cloth_apron_basic = true, cloth_apron = true, cloth_scarf = true, cloth_vest = true, bag_backpack = true, hat_butterfly = true, hat_flower = true, hat_mushroom = true } }
+-- the gem shop's wearables have no icon in the sheet: drawn here (id -> function)
+A.GEMICON = {
+    hat_butterfly = function(x, y) G.ell(x - 18, y - 8, 20, 22, "#f2a33c"); G.ell(x + 18, y - 8, 20, 22, "#f2a33c"); G.ell(x - 13, y + 18, 13, 14, "#e8873a"); G.ell(x + 13, y + 18, 13, 14, "#e8873a"); G.line(x, y - 24, x, y + 26, "#3a2718", 6) end,
+    hat_flower = function(x, y) G.line(x, y, x, y + 40, "#5fae3f", 7); for i = 0, 4 do local a = i * 1.2566; G.circ(x + sin(a) * 17, y - 8 - math.cos(a) * 17, 13, "#f08cae") end; G.circ(x, y - 8, 11, "#ffd84a") end,
+    hat_mushroom = function(x, y) G.rr(x - 12, y, 24, 36, "#fff3d6"); G.ell(x, y - 4, 36, 24, "#d9483a"); G.circ(x - 14, y - 8, 6, "#fff3d6"); G.circ(x + 12, y - 12, 7, "#fff3d6") end }
 function A.lookParse(s)
     -- a new cat wears the basic apron (2026-12-01 user: "기본 앞치마도 추가해줘", "기존에는 앞치마를 안입고있었어?"); "-" in a
     -- saved look is a slot chosen empty, so taking the apron off stays off
@@ -5897,7 +6226,7 @@ function A.wardItems(tab)
     local keys = tab == "all" and { "hat", "glasses", "cloth", "bag", "tool" } or { tab }
     for _, k in ipairs(keys) do
         if tab ~= "all" and k ~= "face" then L[#L + 1] = { k, "", "없음" } end
-        for _, o in ipairs(A.LOOK.items[k]) do if k == "face" or A.LOOK.ready[o[1]] then L[#L + 1] = { k, o[1], o[2] } end end
+        for _, o in ipairs(A.LOOK.items[k]) do if (k == "face" or A.LOOK.ready[o[1]]) and (not o.gem or A.owns(o[1])) then L[#L + 1] = { k, o[1], o[2] } end end
     end
     return L
 end
@@ -5969,6 +6298,7 @@ function A.drawWardrobe()
         local on = (k == "face" and (l.face or "03") == id) or (k ~= "face" and (l[k] or "") == id and (id ~= "" or V.wardTab ~= "all"))
         G.rr(x - 4, y - 4, S0 + 8, S0 + 8, on and "#e8873a" or "#d8c09a"); G.rr(x, y, S0, S0, on and "#fff8e6" or "#f6e2b3")
         if k == "face" then G.circ(x + S0 / 2, y + 54, 40, A.LOOK.cats[(l.c or 0) + 1][2]); G.spr("ci_face_" .. id, x + S0 / 2, y + 54, 74)
+        elseif A.GEMICON[id] then A.GEMICON[id](x + S0 / 2, y + 50)
         elseif id ~= "" then G.spr("ci_" .. id, x + S0 / 2, y + 54, 92)
         else G.circ(x + S0 / 2, y + 54, 30, "#d8c09a"); G.line(x + S0 / 2 - 18, y + 36, x + S0 / 2 + 18, y + 72, "#b39a78", 6) end
         G.text(it[3], x + S0 / 2, y + S0 - 16, 14, "#3a2718", "center", S0 - 6)
@@ -6148,7 +6478,7 @@ function A.drawTitleMenu()
     A.hoverShow(true)
     if not V.hotOn then
         local k0 = (G.k and G.k > 0) and G.k or 1; local hov = nil
-        for i, m in ipairs(MODES) do
+        for i, m in ipairs(A.modes()) do
             local e = A.hoverList()[i]
             if e then
                 local ok, sx = pcall(function()
@@ -6168,7 +6498,7 @@ function A.drawTitleMenu()
         end
         V.hot = hov
     end
-    for i, m in ipairs(MODES) do
+    for i, m in ipairs(A.modes()) do
         local k = (K[i] or 0) + ((V.hot == m.gm and 1 or 0) - (K[i] or 0)) * .45; K[i] = k
         local y = 318 + (i - 1) * 84 + sin(now * 2 - i * .9) * 2.5; local size = floor(50 + 26 * k + .5)
         for _, o in ipairs(A.titleRim) do G.text(m.name, W / 2 + o[1] * .75, y + o[2] * .75 + 3, size, "#2a1a0e", "center", 640) end
@@ -6244,7 +6574,36 @@ function A.drawMenu()
     A.drawTitleArt()
     local sub = V.sub
     if not sub then
+        -- the ranking over the main screen (2026-12-02). The server's main-screen message, sent every few seconds, clears
+        -- V.sheet, so V.rankMenu keeps it open; the words behind are not drawn and cannot be pressed
+        if V.rankMenu then
+            A.hoverShow(false); A.rankTick()
+            if not V.sheet then A.rankSheet("menu") end
+            A.drawSheet(); return
+        end
+        if V.shopMenu then
+            A.hoverShow(false); A.gemTick()
+            if not V.sheet then A.gemSheet() end
+            A.drawSheet(); return
+        end
         A.drawTitleMenu()
+        -- the gem shop: a gem beside the star, with its name under it (2026-12-02)
+        local ranked = A.feat("Ranking")
+        if A.feat("GemShop") then
+            local gx, gy = ranked and W - 180 or W - 74, H - 92
+            G.spr("gem", gx, gy + 3, 74, false, 0, .4, "#000000"); G.spr("gem", gx, gy, 74)
+            for _, o in ipairs(A.titleRim) do G.text("보석 상점", gx + o[1] * .35, H - 39 + o[2] * .35, 16, "#2a1a0e", "center", 106) end
+            G.text("보석 상점", gx, H - 39, 16, "#fff3d6", "center", 106)
+            V.buttons[#V.buttons + 1] = { x = gx - 51, y = gy - 44, w = 102, h = 112, on = true, layer = 0, fn = function() V.shopMenu = true; V.shopSay = nil; A.gemLoad(); A.gemSheet() end }
+        end
+        -- the ranking: a star in the bottom right corner with its name under it (2026-12-02)
+        if ranked then
+            local rx, ry = W - 74, H - 92
+            G.spr("gstar", rx, ry + 3, 86, false, 0, .4, "#000000"); G.spr("gstar", rx, ry, 86)
+            for _, o in ipairs(A.titleRim) do G.text("매출 랭킹", rx + o[1] * .35, H - 39 + o[2] * .35, 16, "#2a1a0e", "center", 106) end
+            G.text("매출 랭킹", rx, H - 39, 16, "#fff3d6", "center", 106)
+            V.buttons[#V.buttons + 1] = { x = rx - 51, y = ry - 44, w = 102, h = 112, on = true, layer = 0, fn = function() V.rankMenu = true; A.openRank("menu") end }
+        end
         return
     end
     -- Multi: make a room, go back into the last one, or type a friend's code. 2026-11-29 (user: "Multi Play 시 나오는 UI를
@@ -6363,6 +6722,8 @@ function A.frame(dt)
         V.expandAt = now
         A.send("Expand", {}, function(r) if r and r.ok then cat.path = nil; A.sayResult(r); A.expandSheet() end end)
     end
+    -- the record window is waiting and no answer came: say so
+    if V.sheet and V.sheet.record and V.recAt and not (V.rec and V.rec.best) and now - V.recAt > 9 then V.sheet.record = true; A.recordSheet(); V.recAt = nil end
     -- the ending sheet opened before the review reached the client: open it again with the review
     if V.endingOpen and S.ui and S.ui.review then
         V.endingOpen = nil; if V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤" then A.endingSheet() end
@@ -6372,8 +6733,11 @@ function A.frame(dt)
     if V.credits and not V.panel then A.drawCredits() end
     local toast = V.toast
     if toast and now < toast.untilAt and not (V.panel and V.panel.phase ~= "play") then
-        local w = ulen(toast.t) * 19 + 50
-        G.pill(W / 2 - w / 2, H - 128, w, 44, "#22382cee"); G.text(toast.t, W / 2, H - 105, 22, "#fff3d6", "center", w)
+        if A.campShown() then A.toastLow(toast.t)
+        else
+            local w = ulen(toast.t) * 19 + 50
+            G.pill(W / 2 - w / 2, H - 128, w, 44, "#22382cee"); G.text(toast.t, W / 2, H - 105, 22, "#fff3d6", "center", w)
+        end
     end
     G.finish()
 end
@@ -6397,6 +6761,55 @@ local function hideMe()
     if ch.IsModelVisible == false then V.meHidden = ch end   -- (a model not ready yet keeps it true: tried again next frame)
 end
 
+-- The platform's chat window (ChatService) is shown only in 같이하기 (V.gm "multi"), while the camp itself is on the
+-- screen, by day or by night (2026-12-02 user): not on the main screens, alone (a new game or 이어하기), in a
+-- mini-game, or in the ending (pictures, sheet, fireworks, credits).
+-- Showing is asked once; hiding again every second, since a window made late would miss the first request.
+-- Since the same day it also waits for the speech bubble button (V.chatWant): closed at first, and after leaving the room.
+function A.campShown()
+    if not S or not C or V.panel or V.cut or V.credits then return false end
+    return not (V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤")
+end
+function A.chatShown() return V.gm == "multi" and V.chatWant == true and A.campShown() end
+-- The message while the camp is on the screen, alone or together (2026-12-02 user): the chat of 같이하기 stands at the
+-- bottom middle and covered it, so it goes under the chat, into the gap between the ingredients and the 레시피 button;
+-- long words take smaller letters, then two lines. Alone it stands in the same place.
+function A.toastLow(t)
+    local n = 0
+    for _, k in ipairs(C.items) do if S.inv[k] > 0 or k == "fish" or k == "clam" or k == "herb" or k == "wood" or k == "stone" then n = n + 1 end end
+    local x0, x1 = 14 + n * 74 + 22, W - 336
+    local room = x1 - x0 - 32
+    local size, lines
+    for _, sz in ipairs({ 22, 18, 16, 14, 12 }) do
+        size = sz; lines = {}; local cur = ""
+        for word in t:gmatch("%S+") do
+            local try = cur == "" and word or (cur .. " " .. word)
+            if cur ~= "" and ulen(try) * sz * .87 > room then lines[#lines + 1] = cur; cur = word else cur = try end
+        end
+        lines[#lines + 1] = cur
+        if #lines == 1 or (#lines == 2 and sz <= 18) then break end
+    end
+    local w = 0
+    for _, l in ipairs(lines) do w = max(w, ulen(l) * size * .87) end
+    w = min(w + 32, x1 - x0)
+    local h = #lines == 1 and 44 or (#lines * (size + 5) + 12)
+    local cx, y = (x0 + x1) / 2, H - 12 - h
+    G.pill(cx - w / 2, y, w, h, "#22382cee")
+    for i, l in ipairs(lines) do G.text(l, cx, y + h / 2 + (i - (#lines + 1) / 2) * (size + 5) + 1, size, "#fff3d6", "center", x1 - x0) end
+end
+function A.chat(dt)
+    if not A.enabled() then return end
+    if V.gm ~= "multi" then V.chatWant = nil end
+    local show = A.chatShown()
+    V.chatT = (V.chatT or 0) + dt
+    if V.chatOn == show and (show or V.chatT < 1) then return end
+    V.chatT = 0
+    local chat = this.serviceApi.chatService
+    if chat == nil then return end
+    chat:SetChatUIVisible(show)
+    if V.chatOn ~= show then V.chatOn = show; this.scriptObject:Log("[FM] CHAT " .. (show and "show" or "hide")) end
+end
+
 ---@param deltaTime number
 function this.OnUpdate(deltaTime)
     local dt = min(.05, deltaTime or 0)
@@ -6404,6 +6817,8 @@ function this.OnUpdate(deltaTime)
     if not this.Root or not ui then return end
     local ok, why = pcall(A.frame, dt)
     pcall(A.music, dt)
+    pcall(A.chat, dt)
+    pcall(A.purse)
     if not ok and V.errors ~= why then V.errors = why; this.scriptObject:Log("[FM] FRAME_ERROR " .. tostring(why)) end
 end
 

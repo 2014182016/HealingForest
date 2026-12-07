@@ -100,7 +100,7 @@ $extra = Join-Path $PSScriptRoot 'char_acc.csv'
 if (Test-Path $extra) {
     foreach ($r in (Import-Csv $extra)) {
         if (-not (Test-Path (Join-Path $root $r.prefab))) { Write-Host "skip $($r.id): no $($r.prefab)"; continue }
-        $ACC += @{ id = $r.id; path = $r.prefab; socket = $r.socket; mpos = $r.mpos; mrot = $r.mrot }
+        $ACC += @{ id = $r.id; path = $r.prefab; socket = $r.socket; mpos = $r.mpos; mrot = $r.mrot; scale = $r.scale }
     }
 }
 function AccInfo($a) {

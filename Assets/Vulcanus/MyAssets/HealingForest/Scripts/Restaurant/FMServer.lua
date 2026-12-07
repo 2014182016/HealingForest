@@ -111,7 +111,94 @@ local function listed(pl) return pl ~= nil and pl.uid ~= nil and cheatUsers()[pl
 local function mayCheat(pl) return rules ~= nil and rules.Config.cheats == true and pl ~= nil and (listed(pl) or inEditor()) end
 local function admField(pl) return (listed(pl) and rules.Config.cheats == true) and ',"adm":true' or "" end
 local joined, epochs = 0, 0
+-- ---- the gem shop (2026-12-02, user: "고양이 옷이나 캠핑장 장식을 해당 Product로"): ZammySmith In-Game Products of type Pass ----
+-- The table "Products" (Gameplay/Tables/Products.csv) names them: ID = what it is in the game (a wearable of FMClient
+-- A.LOOK or a decoration with gem = true of FMRules), ProductId = the platform's number ("-" while not registered).
+-- What a player owns is the platform's purchase history, nothing of ours is saved: OWN[connection id][key] = true / false,
+-- nil while not known (docs: InGameProductsService RegisterPurchasedCallback, GetPurchaseHistory; the history may never
+-- answer, so an unanswered request is not sent again). shop.ask[id][key] = "wait", or the time of a failed answer.
+local shop = { own = {}, ask = {}, tries = 0, RETRY = 30 }
 local clock = 0
+local pushShop
+function shop.list()
+    if shop.rows then return shop.rows end
+    local rows, n, read = {}, 0, false
+    pcall(function()
+        local found, sheet = this.serviceApi.dataTableService:GetSheet("Products")
+        if not found or not sheet then return end
+        for _, rowId in ipairs(sheet:GetIdList() or {}) do
+            local okR, rec = sheet:GetRecord(rowId)
+            local key = tostring(rowId):gsub("%s", "")
+            if okR and rec and key ~= "" then
+                local pid = tostring(rec.ProductId or ""):gsub("%s", "")
+                if pid == "-" then pid = "" end
+                rows[key] = { pid = pid, kind = tostring(rec.Kind or ""), name = tostring(rec.Name or key) }; n = n + 1
+                if pid ~= "" then rows[key].on = true end
+            end
+        end
+        read = true
+    end)
+    shop.tries = shop.tries + 1
+    if read or shop.tries >= 20 then
+        shop.rows = rows
+        this.scriptObject:Log("[FM] shop: products " .. n .. (read and "" or " (table not read)"))
+    end
+    return rows
+end
+function shop.has(id, key) return shop.own[id] ~= nil and shop.own[id][key] == true end
+-- ask the platform what this player has bought (fresh: ask again for what was not bought before)
+function shop.check(id, fresh)
+    local svc; pcall(function() svc = this.serviceApi.inGameProductsService end)
+    if not svc then return end
+    local own, ask = shop.own[id] or {}, shop.ask[id] or {}
+    shop.own[id] = own; shop.ask[id] = ask
+    for key, o in pairs(shop.list()) do
+        local a = ask[key]
+        if o.on and own[key] ~= true and a ~= "wait" and (own[key] == nil or fresh) and (type(a) ~= "number" or clock - a > shop.RETRY) then
+            ask[key] = "wait"
+            local okC, why = pcall(function()
+                svc:GetPurchaseHistory(id, o.pid, function(code, message, playerId, history)
+                    if shop.ask[id] ~= ask then return end
+                    if code ~= 1 or history == nil then
+                        ask[key] = clock
+                        this.scriptObject:Log("[FM] shop: history " .. key .. " " .. tostring(code) .. " " .. tostring(message)); return
+                    end
+                    ask[key] = nil
+                    if own[key] == true then return end
+                    own[key] = history.purchased == true
+                    if own[key] then pushShop(id) end
+                end)
+            end)
+            if not okC then ask[key] = clock; this.scriptObject:Log("[FM] shop: history " .. key .. " " .. tostring(why)) end
+        end
+    end
+end
+-- a purchase the platform reports (a Pass: having it twice is having it once)
+function shop.bought(code, message, playerId, productId)
+    this.scriptObject:Log("[FM] shop: purchase code=" .. tostring(code) .. " player=" .. tostring(playerId) .. " product=" .. tostring(productId) .. " " .. tostring(message))
+    if code ~= 1 then return end
+    for key, o in pairs(shop.list()) do
+        if o.on and o.pid == tostring(productId) then
+            shop.own[playerId] = shop.own[playerId] or {}
+            shop.own[playerId][key] = true
+            pushShop(playerId)
+        end
+    end
+end
+-- the shop for one client: every product, and what this player has
+function shop.field(id)
+    local l = {}
+    for key, o in pairs(shop.list()) do l[key] = { pid = o.pid, kind = o.kind, name = o.name, own = shop.has(id, key) } end
+    return next(l) and (',"shop":' .. json.encode(l)) or ""
+end
+-- a look without the shop's wearables this player is known not to have (not known yet: left as it is)
+function shop.look(id, s)
+    local own, rows = shop.own[id] or {}, shop.list()
+    return (s:gsub("[^|]+", function(part)
+        local o = rows[part]
+        if o and (own[part] == false or (not o.on and own[part] ~= true)) then return "-" end
+    end))
+end
 local BEAT, DROP = 1, 10
 local SLOTS = { "gathering", "cooking", "building" }
 local CAP = { single = 1, multi = 2 }
@@ -126,11 +213,52 @@ local function ints(t)
     return t
 end
 
+-- ---- balance tables (2026-12-02, user: "게임의 밸런스 전체를 테이블로 제어할 수 있도록 ... 종류에 따라 나뉘는게") ----
+-- The numbers of the game are the project's DataTables (설정 → 데이터테이블; Gameplay/Tables/<name>.csv), one per kind.
+-- They are read once, when the rules are made, and handed to FMRules.Create as plain Lua tables (what each table and
+-- column is: FMRules, "balance tables"). The rules keep their own numbers for whatever is not there, so a table that
+-- cannot be read changes nothing; the log line "[FM] tables:" says which were read and which values were refused.
+-- The numbers reach the clients with the rest of Config. A changed CSV counts from the next start of the server
+-- (docs: DataTableService.GetSheet -> found, sheet; DataTableSheet.GetIdList, GetRecord -> ok, row; the sheet is cached
+-- while the game runs).
+local BALANCE = { names = { "Recipes", "Stars", "Gathering", "Tools", "Buildings", "Decor", "Peddler", "General", "Minigame" }, tries = 0 }
+local function readTables()
+    local svc
+    pcall(function() svc = this.serviceApi.dataTableService end)
+    if not svc then return nil end
+    local out, got, miss = {}, {}, {}
+    for _, name in ipairs(BALANCE.names) do
+        local rows, n = {}, 0
+        pcall(function()
+            local found, sheet = svc:GetSheet(name)
+            if not found or not sheet then return end
+            for _, rowId in ipairs(sheet:GetIdList() or {}) do
+                local okR, rec = sheet:GetRecord(rowId)
+                local id = tostring(rowId):gsub("%s", "")
+                if okR and type(rec) == "table" and id ~= "" then
+                    -- the sheet's own row is cached and shared: the rules get a copy
+                    local row = {}
+                    for k, v in pairs(rec) do row[k] = v end
+                    rows[id] = row; n = n + 1
+                end
+            end
+        end)
+        if n > 0 then out[name] = { rows = rows }; got[#got + 1] = name .. "=" .. n else miss[#miss + 1] = name end
+    end
+    return out, got, miss
+end
+
 local function ready()
     if rules then return true end
     local lua = this.Rules and this.Rules:GetLua()
     if not lua or not lua.Create then return false end
-    rules = lua.Create()
+    -- the table service may not be there in the first moments: asked again a few times, then the rules' own numbers
+    local tabs, got, miss = readTables()
+    if tabs == nil and BALANCE.tries < 20 then BALANCE.tries = BALANCE.tries + 1; return false end
+    rules = lua.Create(nil, tabs)
+    this.scriptObject:Log("[FM] tables: read " .. (got and #got > 0 and table.concat(got, " ") or "none")
+        .. ((miss and #miss > 0) and (" | not read (default numbers): " .. table.concat(miss, " ")) or "")
+        .. ((rules.TableNotes and #rules.TableNotes > 0) and (" | refused: " .. table.concat(rules.TableNotes, ", ")) or ""))
     return true
 end
 
@@ -302,11 +430,142 @@ local function writeCamp(uid, entry)
     end)
     if not okCall then fail("call", why, "") end
 end
+-- ---- what belongs to the player and not to the camp (2026-12-02): DataStore "hf_player_v1", two keys per account.
+-- "set_<uid>" = "bgm|sfx" (loudness, 0 .. 100): written a moment after the last change.
+-- "rec_<uid>" = "1|best|day|star|past|now|ends|end|camp": best day's sales, longest camp, most stars, dishes served in
+-- earlier camps and in this one, endings seen in earlier camps and in this one (0/1), and which camp "this one" is
+-- (S.campId, saved with the camp). Everything is a highest value or is counted per camp, so writing the same camp again
+-- adds nothing. Never written before it has been read (a failed read must not wipe it). A cheated camp is not recorded.
+local rec = { of = {}, set = {}, RETRY = 30, WAIT = 2, TRIES = 3 }
+function rec.store()
+    if rec.ds == nil then
+        rec.ds = false
+        pcall(function() local svc = this.serviceApi.dataStoreService; if svc then rec.ds = svc:GetDataStore("hf_player_v1") or false end end)
+    end
+    return rec.ds or nil
+end
+function rec.newId()
+    local t = 0; pcall(function() t = os.time() end)
+    return tostring(math.floor(t)) .. "_" .. tostring(random(100000, 999999))
+end
+rec.KEYS = { "best", "day", "star", "past", "now", "ends", "fin" }
+function rec.parse(s)
+    if type(s) ~= "string" then return nil end
+    local f = {}; for part in s:gmatch("[^|]+") do f[#f + 1] = part end
+    if #f ~= #rec.KEYS + 2 or f[1] ~= "1" then return nil end
+    local r = { camp = f[#f] }
+    for i, k in ipairs(rec.KEYS) do local v = f[i + 1]; if not v:match("^%d+$") then return nil end; r[k] = math.floor(tonumber(v)) end
+    return r
+end
+function rec.text(r)
+    local t = { "1" }
+    for _, k in ipairs(rec.KEYS) do t[#t + 1] = string.format("%d", r[k]) end
+    t[#t + 1] = r.camp
+    return table.concat(t, "|")
+end
+function rec.push(uid)
+    local e = rec.of[uid]
+    if not e or not this.Client then return end
+    local o, r = { state = e.state }, e.r
+    if r then o.best = r.best; o.day = r.day; o.star = r.star; o.served = r.past + r.now; o.ends = r.ends + r.fin end
+    for id, pl in pairs(players) do
+        if pl.uid == uid and pl.recAsk then
+            if e.state ~= "loading" then pl.recAsk = nil end
+            callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. ',"rec":' .. json.encode(o) .. '}', "{}")
+        end
+    end
+end
+function rec.done(uid, e, state, why)
+    if rec.of[uid] ~= e or e.state ~= "loading" then return end
+    e.state = state
+    this.scriptObject:Log("[FM] REC load " .. uid .. " " .. state .. (why and (" " .. tostring(why)) or ""))
+    if state == "ok" then for _, room in pairs(rooms) do if room.uid == uid then rec.room(room) end end end
+    rec.push(uid)
+end
+function rec.load(uid)
+    local e = { state = "loading", asked = clock }; rec.of[uid] = e
+    local st = rec.store()
+    if not st then rec.done(uid, e, "err", "no store"); return end
+    local okCall, why = pcall(function()
+        st:GetAsync("rec_" .. uid, function(code, message, value)
+            if rec.of[uid] ~= e or e.state ~= "loading" then return end
+            if absent(code) then
+                e.r = { best = 0, day = 0, star = 0, past = 0, now = 0, ends = 0, fin = 0, camp = "-" }
+                rec.done(uid, e, "ok", "(new)"); return
+            end
+            e.r = code == 1 and rec.parse(value) or nil
+            if e.r then e.sent = value; rec.done(uid, e, "ok") else rec.done(uid, e, "err", tostring(code) .. " " .. tostring(message)) end
+        end)
+    end)
+    if not okCall then rec.done(uid, e, "err", why) end
+end
+-- the room's camp into its owner's record
+function rec.room(room)
+    local S, uid = room.S, room.uid
+    if not uid or room.nosave or not S.campId or S.cheated or S.cheat then return end
+    local e = rec.of[uid]
+    if not e or (e.state == "err" and clock - e.asked > rec.RETRY) then rec.load(uid); return end
+    if e.state ~= "ok" then return end
+    local r, served = e.r, 0
+    for _, n in pairs(S.served or {}) do served = served + (tonumber(n) or 0) end
+    if r.camp ~= S.campId then r.past = r.past + r.now; r.ends = r.ends + r.fin; r.now = 0; r.fin = 0; r.camp = S.campId end
+    r.best = math.max(r.best, math.floor(S.best or 0)); r.day = math.max(r.day, math.floor(S.day or 1)); r.star = math.max(r.star, math.floor(S.star or 1))
+    r.now = math.max(r.now, math.floor(served)); if S.ended then r.fin = 1 end
+    local text, st = rec.text(r), rec.store()
+    if text == e.sent or not st then return end
+    e.sent = text
+    pcall(function()
+        st:SetAsync("rec_" .. uid, text, function(code, message, value)
+            if code == 1 and value == text then return end
+            if e.sent == text then e.sent = nil end   -- sent again at the next save
+            this.scriptObject:Log("[FM] REC save FAILED " .. uid .. " " .. tostring(code) .. " " .. tostring(message))
+        end)
+    end)
+end
+function rec.validSet(s)
+    if type(s) ~= "string" then return false end
+    local a, b = s:match("^(%d%d?%d?)|(%d%d?%d?)$")
+    return a ~= nil and tonumber(a) <= 100 and tonumber(b) <= 100
+end
+function rec.setField(uid) local o = uid and rec.set[uid]; return o and (',"set":' .. json.encode(o.text)) or "" end
+function rec.flushSet(uid)
+    local o, st = rec.set[uid], rec.store()
+    if not o or not o.at or not st then return end
+    o.at = nil
+    local text = o.text
+    pcall(function()
+        st:SetAsync("set_" .. uid, text, function(code, message)
+            if code == 1 then return end
+            this.scriptObject:Log("[FM] SET save FAILED " .. uid .. " " .. tostring(code) .. " " .. tostring(message))
+            o.tries = (o.tries or 0) + 1
+            if rec.set[uid] == o and o.text == text and o.tries < rec.TRIES then o.at = clock + rec.RETRY end
+        end)
+    end)
+end
+-- a player joins: both are read again (they may have played on another server since)
+function rec.join(id, uid)
+    rec.load(uid)
+    local old, st = rec.set[uid], rec.store()
+    if not st or (old and old.at) then return end
+    pcall(function()
+        st:GetAsync("set_" .. uid, function(code, message, value)
+            if code ~= 1 or not rec.validSet(value) or rec.set[uid] ~= old then return end
+            rec.set[uid] = { text = value }
+            if players[id] and this.Client then callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. rec.setField(uid) .. '}', "{}") end
+        end)
+    end)
+end
+function rec.tick()
+    for uid, o in pairs(rec.set) do if o.at and clock >= o.at then rec.flushSet(uid) end end
+    for uid, e in pairs(rec.of) do if e.state == "loading" and clock - e.asked > LOAD_WAIT then rec.done(uid, e, "err", "no answer") end end
+end
 -- the room's camp as its owner's saved camp: kept here at once (so 이어하기 finds it in this session whatever the store
 -- answers) and written to the store
 local function saveRoom(room, why)
     if not room or not room.uid or room.nosave then return end
     local S = room.S
+    S.campId = S.campId or rec.newId()
+    rec.room(room)
     -- the owner's cat goes into the saved text with the camp
     local ui = S.ui; S.ui = nil; S.look = LOOKS[room.owner]
     local okE, text = pcall(json.encode, S)
@@ -382,7 +641,8 @@ function pushMenu(id, result, withCfg)
         end
         demo = ',"n":' .. tostring(pl.n) .. ',"open":' .. json.encode(open)
     end
-    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. admField(pl) .. demo .. cfg .. '}', json.encode(result or {}))
+    shop.check(id)
+    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. rec.setField(pl.uid) .. shop.field(id) .. admField(pl) .. demo .. cfg .. '}', json.encode(result or {}))
 end
 
 -- positions only, to the rest of the mover's room
@@ -390,6 +650,10 @@ local function pushPeers(exceptId, key)
     if not this.Client or not key then return end
     local text = json.encode({ pl = peerList(key) })
     for id, p in pairs(players) do if id ~= exceptId and p.room == key then callOwner(id, "Peers", text) end end
+end
+
+function pushShop(id)
+    if players[id] and this.Client then callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. lookField(id) .. shop.field(id) .. '}', "{}") end
 end
 
 local function join(p)
@@ -405,6 +669,7 @@ local function join(p)
             if rooms[was.room].owner == p.id then rooms[was.room].hostGone = nil end
         end
         this.scriptObject:Log("[FM] player joined " .. tostring(p.id))
+        rec.join(p.id, pl.uid)
         if LOOKS[p.id] == nil then
             local st, id = store(), p.id
             if st then
@@ -441,6 +706,13 @@ function this.OnStart()
         if ps then this.leaveEvent = ps.OnPlayerLeave; this.leaveEvent:AddListener(this.OnLeft) end
     end)
     this.scriptObject:Log("[FM] leave event=" .. tostring(this.leaveEvent ~= nil))
+    local okP, whyP = pcall(function()
+        this.serviceApi.inGameProductsService:RegisterPurchasedCallback(function(code, message, playerId, productId)
+            local okB, whyB = pcall(shop.bought, code, message, playerId, productId)
+            if not okB then this.scriptObject:Log("[FM] shop: SHOP_ERROR " .. tostring(whyB)) end
+        end)
+    end)
+    this.scriptObject:Log("[FM] shop: purchase callback=" .. tostring(okP) .. (okP and "" or (" " .. tostring(whyP))))
 end
 
 -- The room is over: saved as its owner's camp, everyone still in it is shown the main screen (line: what they are told).
@@ -464,6 +736,8 @@ function this.OnLeft(player)
     local pl = players[id]
     local key = pl and pl.room or (away[id] and away[id].room) or nil
     players[id] = nil; away[id] = nil
+    shop.own[id] = nil; shop.ask[id] = nil
+    if pl and pl.uid then rec.flushSet(pl.uid) end
     this.scriptObject:Log("[FM] player left " .. tostring(id))
     local room = key and rooms[key] or nil
     if not room then return end
@@ -478,7 +752,10 @@ function this.Hello()
     local id = p.id
     local pl = join(p)
     local room = pl.room and rooms[pl.room] or nil
-    if room then pushRoom(room, { hello = true }, id, id) else pl.room = nil; pushMenu(id, { hello = true }, true) end
+    if room then
+        pushRoom(room, { hello = true }, id, id)
+        if rec.set[pl.uid] then callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. rec.setField(pl.uid) .. '}', "{}") end
+    else pl.room = nil; pushMenu(id, { hello = true }, true) end
 end
 
 -- payload: "c|hat|body|tool" (FMClient A.lookStr): the player's cat; kept, saved, shown to the rest of the room
@@ -489,11 +766,52 @@ function this.Look(payload)
     local id = p.id
     local pl = players[id] or join(p)
     pl.seen = clock
+    payload = shop.look(id, payload)
     if LOOKS[id] == payload then return end
     LOOKS[id] = payload
     local st = store()
     if st then pcall(function() st:SetAsync(lookKey(pl.uid), payload, function(code, message) if code ~= 1 then this.scriptObject:Log("[FM] look not saved " .. tostring(code) .. " " .. tostring(message)) end end) end) end
     if pl.room then pushPeers(nil, pl.room) end
+end
+
+-- payload: "bgm|sfx" (FMClient A.setStr): the player's loudness settings, kept and saved
+__SERVER_CALL__(this, sg.Type.string)
+function this.Prefs(payload)
+    local p = this.callerPlayer
+    if not p or not ready() or not rec.validSet(payload) then return end
+    local pl = players[p.id] or join(p)
+    pl.seen = clock
+    local o = rec.set[pl.uid]
+    if o and o.text == payload then return end
+    rec.set[pl.uid] = { text = payload, at = clock + rec.WAIT }
+end
+
+-- the player opened the record window: the record as it is now (at most once a second)
+__SERVER_CALL__(this)
+function this.Record()
+    local p = this.callerPlayer
+    if not p or not ready() then return end
+    local pl = players[p.id] or join(p)
+    pl.seen = clock
+    if pl.recAt and clock - pl.recAt < 1 then return end
+    pl.recAt = clock; pl.recAsk = true
+    local e = rec.of[pl.uid]
+    if not e or (e.state == "err" and clock - e.asked > 5) then rec.load(pl.uid) end
+    local room = pl.room and rooms[pl.room] or nil
+    if room and room.owner == p.id then rec.room(room) end
+    rec.push(pl.uid)
+end
+
+-- the client saw its own purchase succeed: what it had not bought before is asked again (at most every 5 seconds)
+__SERVER_CALL__(this)
+function this.ShopCheck()
+    local p = this.callerPlayer
+    if not p or not ready() then return end
+    local pl = players[p.id] or join(p)
+    pl.seen = clock
+    if pl.shopAt and clock - pl.shopAt < 5 then return end
+    pl.shopAt = clock
+    shop.check(p.id, true)
 end
 
 -- payload: json { x, y, face, carry } (one string, the same argument type as Command)
@@ -566,7 +884,8 @@ local function enterOwn(id, pl, c, entry)
     if entry.state == "ok" and not (gm == "single" and how == "new") then
         local okD, T = pcall(function() return ints(json.decode(entry.text)) end)
         S = okD and rules.Restore(T, gm) or nil
-        if S then S.look = nil end
+        -- (a camp saved before there were records has no id yet: "old", always the same)
+        if S then S.look = nil; S.campId = S.campId or "old" end
         if not S then
             this.scriptObject:Log("[FM] CAMP_ERROR unreadable " .. tostring(pl.uid))
             if gm == "single" then return false, { need = "broken" } end
@@ -700,9 +1019,18 @@ function this.Command(payload)
         return
     end
     -- the cheat window's commands: only for those who may (see CHEAT_USERS)
-    if (c.action == "Cheat" or c.action == "Reset" or c.action == "CheatSave" or c.action == "CheatLoad") and not mayCheat(pl) then
+    if (c.action == "CheatShop" or c.action == "Cheat" or c.action == "Reset" or c.action == "CheatSave" or c.action == "CheatLoad") and not mayCheat(pl) then
         this.scriptObject:Log("[FM] cheat refused " .. tostring(c.action) .. " from " .. tostring(pl.uid))
         pushRoom(room, { id = c.id, ok = false }, id); return
+    end
+    -- test tool: own everything of the gem shop until the game is left (nothing is bought)
+    if c.action == "CheatShop" then
+        shop.own[id] = shop.own[id] or {}
+        for key in pairs(shop.list()) do shop.own[id][key] = true end
+        room.S.cheated = true
+        pushShop(id)
+        pushRoom(room, { id = c.id, ok = true, say = "보석 상점 물건을 모두 가졌어요 (나가면 사라져요)" }, id)
+        return
     end
     if c.action == "Reset" then
         -- starting the camp over is a test tool of the cheat window only: refused where cheats are off
@@ -725,7 +1053,7 @@ function this.Command(payload)
         else
             local okLoad, S = pcall(function() return ints(json.decode(room.saved)) end)
             if not okLoad or type(S) ~= "table" then pushRoom(room, { id = c.id, ok = false, say = "저장한 상태를 읽지 못했어요" }, id); return end
-            S.guests = {}; S.rev = (room.S.rev or 0) + 1
+            S.guests = {}; S.rev = (room.S.rev or 0) + 1; S.cheated = true
             for _, k in ipairs(SLOTS) do S[k] = nil end
             epochs = epochs + 1
             room.S = S; room.epoch = epochs; clearSlots(room.key)
@@ -770,6 +1098,9 @@ function this.Command(payload)
     -- blueprint, a placed thing, a tree) travels as c.ref and is handed to the rules as c.id.
     local seq = c.id
     c.id = c.ref; c.ref = nil
+    -- a decoration of the gem shop belongs to the camp's owner: only what the owner has bought (never what a client says)
+    c.gem = nil
+    if c.action == "Place" then c.gem = shop.has(room.owner or id, c.type) end
     slotIn(S, pl)
     local okRun, ok, say, extra = pcall(rules.Command, S, c)
     slotOut(S, pl)
@@ -778,12 +1109,36 @@ function this.Command(payload)
         pushRoom(room, { id = seq, ok = false }, id)
         return
     end
+    -- a cheated camp stays out of the sales ranking for good (saved with the camp)
+    if c.action == "Cheat" and ok == true then S.cheated = true end
     local result = { id = seq, action = c.action, ok = ok == true, say = say }
     -- Single's expansion: the camp now stands on the wide land, which every member is sent again
     -- (also when a cheat widened it: the rules say so with extra.expanded)
     if ok == true and (c.action == "Expand" or (type(extra) == "table" and extra.expanded)) then room.land = nil; room.landAll = true end
     if type(extra) == "table" then for k, v in pairs(extra) do result[k] = v end end
     pushRoom(room, result, id)
+end
+
+-- The sales ranking (2026-12-02): when a day is settled the owner's best day's sales (S.best) goes to the platform's
+-- leaderboard, once a settlement. The best and not the day's own: a poor day must not lower the record, whatever the
+-- leaderboard does with a second score. Only the owner of a saved room is ranked; a camp somebody cheated in is not.
+-- A call without an answer is not sent again (docs: SetData may end without a callback); the next settlement sends anew.
+local function submitRank(room)
+    local S = room.S
+    if not S.settle then room.rankDay = nil; return end
+    if not room.uid or room.nosave or room.rankDay == S.settle.day or S.cheated or S.cheat or (S.best or 0) <= 0 then return end
+    local pl = players[room.owner]
+    if not pl or pl.room ~= room.key then return end
+    room.rankDay = S.settle.day
+    local best = math.floor(S.best)
+    local ok, why = pcall(function()
+        local svc = this.serviceApi.leaderboardService
+        if not svc then error("no service") end
+        svc:SetData(room.owner, { best }, function(_, success, message)
+            pcall(function() this.scriptObject:Log("[FM] RANK sent=" .. tostring(best) .. " success=" .. tostring(success) .. " " .. tostring(message)) end)
+        end)
+    end)
+    if not ok then this.scriptObject:Log("[FM] RANK not sent " .. tostring(why)) end
 end
 
 ---@param deltaTime number
@@ -807,6 +1162,7 @@ function this.OnUpdate(deltaTime)
     for _, room in pairs(rooms) do
         if room.owner and room.hostGone and clock - room.hostGone > HOST_WAIT then closeRoom(room, "owner gone", "방 주인의 연결이 끊겨 메인 화면으로 돌아왔어요") end
     end
+    rec.tick()
     -- a saved camp the store never answered about
     for uid, entry in pairs(CAMPS) do
         if entry.state == "loading" and clock - (entry.asked or clock) > LOAD_WAIT then entry.token = nil; entry.head = nil; entry.why = "no answer"; campDone(uid, entry, "err") end
@@ -819,6 +1175,7 @@ function this.OnUpdate(deltaTime)
             local S = room.S
             local okT, changed = withSlots(room, function() return rules.Tick(S, dt) end)
             if not okT then changed = false end
+            submitRank(room)
             room.beat = room.beat + dt
             if room.uid and not room.nosave and S.rev ~= room.savedRev and (clock - (room.savedAt or 0) > SAVE_EVERY or S.day ~= room.savedDay) then
                 room.savedDay = S.day; saveRoom(room, "auto")

@@ -121,6 +121,42 @@ Shape 'star' 128 128 { param($gfx, $b, $w, $h)
     $pts = @(); for ($i = 0; $i -lt 10; $i++) { $r = if ($i % 2) { 26 } else { 60 }; $a = -[math]::PI / 2 + $i * [math]::PI / 5
         $pts += New-Object System.Drawing.PointF ([single](64 + $r * [math]::Cos($a))), ([single](66 + $r * [math]::Sin($a))) }
     $gfx.FillPolygon($b, $pts) }
+# 2026-12-02 (user's picture): the rating star in full colour, not a white mask: chubby, round tips, brown outline,
+# orange rim, yellow face, two white glints. 'gstar' = earned, 'gstar0' = not yet (beige, no glints). Drawn untinted.
+function StarPath([single]$cx, [single]$cy, [single]$rad) {
+    $pts = @(); for ($i = 0; $i -lt 10; $i++) { $q = if ($i % 2) { $rad * 0.6 } else { $rad }; $ang = -[math]::PI / 2 + $i * [math]::PI / 5
+        $pts += , @(($cx + $q * [math]::Cos($ang)), ($cy + $q * [math]::Sin($ang))) }
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    for ($i = 0; $i -lt 10; $i++) {
+        $v = $pts[$i]; $a = $pts[($i + 9) % 10]; $b = $pts[($i + 1) % 10]; $t = if ($i % 2) { $rad * 0.07 } else { $rad * 0.29 }   # how far from the corner the curve starts
+        $la = [math]::Sqrt(($a[0] - $v[0]) * ($a[0] - $v[0]) + ($a[1] - $v[1]) * ($a[1] - $v[1])); $lb = [math]::Sqrt(($b[0] - $v[0]) * ($b[0] - $v[0]) + ($b[1] - $v[1]) * ($b[1] - $v[1]))
+        $x1 = $v[0] + ($a[0] - $v[0]) / $la * $t; $y1 = $v[1] + ($a[1] - $v[1]) / $la * $t; $x2 = $v[0] + ($b[0] - $v[0]) / $lb * $t; $y2 = $v[1] + ($b[1] - $v[1]) / $lb * $t
+        $path.AddBezier([single]$x1, [single]$y1, [single]($x1 + ($v[0] - $x1) * 0.6), [single]($y1 + ($v[1] - $y1) * 0.6), [single]($x2 + ($v[0] - $x2) * 0.6), [single]($y2 + ($v[1] - $y2) * 0.6), [single]$x2, [single]$y2)
+    }
+    $path.CloseFigure(); return $path
+}
+function GlossStar([string]$name, [bool]$on) {
+    Shape $name 256 256 { param($gfx, $b, $w, $h)
+        $col = { param($s) [System.Drawing.ColorTranslator]::FromHtml($s) }; $cx = 128; $cy = 137; $R = 102
+        $grad = { param($top, $bot, $y0, $y1) New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.PointF 0, $y0), (New-Object System.Drawing.PointF 0, $y1), (& $col $top), (& $col $bot) }
+        $p = StarPath $cx $cy $R
+        $pen = New-Object System.Drawing.Pen (& $col $(if ($on) { '#8a5312' } else { '#a89a7c' })), ($R * 0.3); $pen.LineJoin = 'Round'; $gfx.DrawPath($pen, $p); $pen.Dispose()
+        $br = if ($on) { & $grad '#ffc02e' '#ee861a' ($cy - $R - 2) ($cy + $R + 2) } else { & $grad '#e3d8bc' '#cfc3a4' ($cy - $R - 2) ($cy + $R + 2) }; $gfx.FillPath($br, $p); $br.Dispose(); $p.Dispose()
+        $r2 = $R * 0.74; $c2 = $cy - $R * 0.03; $p = StarPath $cx $c2 $r2
+        $br = if ($on) { & $grad '#fff27a' '#fbb42a' ($c2 - $r2 - 2) ($c2 + $r2 + 2) } else { & $grad '#f1e9d4' '#dfd4b8' ($c2 - $r2 - 2) ($c2 + $r2 + 2) }; $gfx.FillPath($br, $p); $br.Dispose(); $p.Dispose()
+        if ($on) {
+            $wb = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(217, 255, 255, 255))
+            foreach ($g in @(@(-0.2, -0.3, 0.09, 0.2, 25.8), @(0.36, -0.13, 0.15, 0.045, 14.3))) {
+                $st = $gfx.Save(); $gfx.TranslateTransform([single]($cx + $R * $g[0]), [single]($cy + $R * $g[1])); $gfx.RotateTransform([single]$g[4])
+                $gfx.FillEllipse($wb, [single](-$R * $g[2]), [single](-$R * $g[3]), [single](2 * $R * $g[2]), [single](2 * $R * $g[3])); $gfx.Restore($st) }
+            $wb.Dispose() }
+    }.GetNewClosure()
+}
+# NOT packed yet: with these two (256 px each) the shelf packing spills into a third texture (fm_s3), and FMClient has
+# slots for two (TexS1, TexS2; 7 = TexChar). On 2026-12-02 the two pictures were pasted by hand into the free top right of
+# the existing fm_s1.png at (996, 4) and (1260, 4) and their rectangles written straight into FMClient.lua's R table
+# (gstar, gstar0), so fm_atlas_rects.txt does not list them. A full re-pack loses them: make room first, then uncomment.
+# GlossStar 'gstar' $true; GlossStar 'gstar0' $false
 Shape 'check' 128 128 { param($gfx, $b, $w, $h) $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 20; $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
     $gfx.DrawLines($pen, @((New-Object System.Drawing.PointF 20, 66), (New-Object System.Drawing.PointF 52, 98), (New-Object System.Drawing.PointF 108, 30))); $pen.Dispose() }
 # shelf packing, tallest first, across as many textures as needed

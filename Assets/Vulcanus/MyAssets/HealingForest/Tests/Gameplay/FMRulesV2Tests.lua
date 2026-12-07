@@ -390,11 +390,11 @@ function this.Create()
         test("6 decorations are bought and put down at once, open by rating, add mood, and mood adds to the tip (three of a kind count)", function()
             local r, S, V = camp(); S.rep = 0; S.repBest = 0
             -- the log bench is gone from the game (2026-11-29 user)
-            eq(#V.decOrder, 22); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
+            eq(#V.decOrder, 25); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
             eq(r.Command(S, { action = "Place", type = "logbench", x = .5, y = .9 }), false)
             eq(V.dec.path.cost, 2); eq(V.dec.path.ground, true); eq(V.dec.stonepath.cost, 4); eq(V.dec.grass.ground, nil); eq(V.dec.flowers.mood, 1); eq(V.dec.flowers.cost, 3)
             -- every decoration has a tab of the decorating window: the ground tiles are the floor, nothing else is (2026-11-29)
-            for _, k in ipairs(V.decOrder) do local d = V.dec[k]; assert(d.kind == "light" or d.kind == "floor" or d.kind == "prop", k); eq(d.kind == "floor", d.ground == true) end
+            for _, k in ipairs(V.decOrder) do local d = V.dec[k]; assert(d.kind == "light" or d.kind == "floor" or d.kind == "prop" or (d.gem and d.kind == "gem"), k); eq(d.kind == "floor", d.ground == true) end
             eq(V.dec.streetlight.kind, "light"); eq(V.dec.streetlight.name, "둥근 가로등"); eq(V.dec.grass.kind, "prop"); eq(V.dec.grass.name, "낙엽 더미")
             eq(V.dec.sand.ground, true); eq(V.dec.lantern.ground, nil); eq(V.dec.fountain.rep, 120); eq(V.dec.fountain.cost, 60); eq(V.dec.rug.ped, true); eq(V.dec.rainbow.cost, 50); eq(V.dec.chime.name, "풍경")
             local ok, say, extra = r.Command(S, { action = "Place", type = "pot", x = .5, y = .33 }); assert(ok); eq(say, "음료 상자 놓았어요 · -10 G · 분위기 1"); eq(S.coins, 4990)
@@ -775,6 +775,62 @@ function this.Create()
             local rev = L.rev; r.Convert(L, "single"); eq(L.rev, rev)
             -- Restore converts too
             local M = r.Restore(r.New("multi"), "single"); eq(M.gm, "single")
+        end)
+        -- 2026-12-02: the numbers of the game come from the project's DataTables (FMRules, "balance tables"); FMServer
+        -- hands them in as { [table] = { rows = { [row ID] = { [column] = value } } } }
+        test("balance tables: a table's numbers replace the defaults, kind by kind, and the lines follow them", function()
+            local T = {
+                Recipes = { rows = { soup = { Price = 33, Star = 1, Clam = 3, Fish = 0 }, nodish = { Price = 1 } } },
+                Stars = { rows = { ["2"] = { Rep = 20, Dish = "soup", Quality = 70, Sales = 50 } } },
+                Gathering = { rows = { herb = { SpotTries = 4, BuildingTries = 3, Amount = 5 }, fish = { Amount = 2 }, carrot = { SpotTries = 9 } } },
+                Tools = { rows = { axe = { Cost = 11, Uses = 6, UsesSmithy = 9 }, sawMid = { Cost = 99, Uses = 40, UsesSmithy = 60 } } },
+                Buildings = { rows = { bench = { Rep = 1, Wood = 1, Stone = 1, Cost = 7, Max = 4 } } },
+                Decor = { rows = { lantern = { Cost = 9, Rep = 2, Mood = 4 }, chime = { Cost = 31 } } },
+                Peddler = { rows = { rice = { Cost = 5, Qty = 3 }, spice = { Cost = 26 } } },
+                General = { rows = { shift = { Value = "90" }, waitBench = { Value = 12 }, tipCampfire = { Value = "0.2" }, rep1 = { Value = "20" }, repAt1 = { Value = 95 },
+                    tableCost2 = { Value = 35 }, fastRep = { Value = 3 }, tableMax = { Value = 4 }, tip1 = { Value = "0.5" } } },
+                Minigame = { rows = { ["spear.speed"] = { Value = "400" }, ["star.tapsSpeed"] = { Value = 0.6 }, ["herb.n"] = { Value = "many" } } } }
+            local r = f.FMRules.Create(seeded(7), T); local C = r.Config; local V = C.v2
+            eq(#r.TablesRead, 9); eq(#r.TableNotes, 2)
+            local noted = table.concat(r.TableNotes, " "); assert(noted:find("Recipes.nodish?", 1, true) and noted:find("Minigame.herb.n=many", 1, true), noted)
+            -- the mini-games are the client's: their numbers only pass through
+            eq(C.mini["spear.speed"], 400); eq(C.mini["star.tapsSpeed"], .6); eq(C.mini["herb.n"], nil)
+            eq(V.recipes.soup.price, 33); eq(V.recipes.soup.needs.clam, 3); eq(V.recipes.soup.needs.fish, nil); eq(V.recipes.fish.price, 40)
+            eq(V.stars[1].rep, 20); eq(V.stars[1].dish, "soup"); eq(V.stars[1].q, 70); eq(V.stars[1].shift, 50); eq(V.stars[2].rep, 40)
+            -- carrots have no spot of their own and get none from a table
+            eq(V.nodeMax.herb, 4); eq(V.bmax.herb, 3); eq(C.gather.herb.n, 5); eq(C.gather.fish.max, 2); eq(V.nodeMax.carrot, nil)
+            eq(C.tools.axe.cost, 11); eq(V.toolU.axe.n, 6); eq(V.toolU.axe.up, 9); eq(V.toolU.pick.n, 3)
+            eq(V.saw.cost, 99); eq(V.saw.kinds[2].uses, 40); eq(V.saw.up, 60); eq(V.saw.kinds[1].cost, 30)
+            eq(V.bld.bench.cost, 7); eq(V.bld.bench.max, 4); eq(V.dec.lantern.mood, 4)
+            -- a peddler-only decoration is sold at the price of the table Decor
+            eq(V.ped.items.chime.cost, 31)
+            eq(V.ped.rice.cost, 5); eq(V.ped.rice.qty, 3); eq(V.ped.items.spice.cost, 26); eq(V.ped.items.spice.rep, 5)
+            eq(V.shift, 90); eq(V.tableCost[2], 35); eq(V.tableMax, 4); eq(C.tableMax, 4)
+            eq(V.bld.bench.effect, "손님 대기 시간 +12초"); eq(V.bld.campfire.effect, "팁 +20%p"); eq(V.bld.smithy.effect, "새로 사는 도구를 더 오래 써요")
+            -- the formulas use them
+            eq(r.RepOf(96), 20); eq(r.RepOf(92), 10); eq(r.RepOf(10), -8)
+            local S = r.New("multi"); eq(S.tools.axe, 6); eq(S.tools.spear, 3); eq(r.ShiftNow(S), 90); eq(r.ToolMax(S, "axe"), 6)
+            near(r.TipRate(S, 95), .5); near(r.TipRate(S, 85), .15)
+            eq(r.GatherAmount(S, "fish", 100, 3), 2)
+            S.placed[#S.placed + 1] = { id = 900, type = "campfire", x = 9, y = 9 }; near(r.TipRate(S, 85), .35)
+            S.placed[#S.placed + 1] = { id = 901, type = "smithy", x = 9, y = 9 }; eq(r.ToolMax(S, "axe"), 9); eq(r.ToolMax(S, "pick"), 5)
+        end)
+        test("balance tables: a value that is no number, out of range or out of order keeps the default and is noted; no table, no change", function()
+            local r = f.FMRules.Create(seeded(7), {
+                General = { rows = { shift = { Value = "abc" }, gap = { Value = 0 }, moodSame = { Value = 1.5 }, repAt2 = { Value = 99 }, nokey = { Value = 1 } } },
+                Recipes = { rows = { soup = { Price = -1, Clam = "x" } } }, Stars = { rows = { ["3"] = { Dish = "pizza", Rep = "" } } }, Tools = "no table" })
+            local V = r.Config.v2
+            eq(V.shift, 75); eq(V.gap, 6.5); eq(V.moodSame, 3); eq(V.repAt[2], 75); eq(V.recipes.soup.price, 28); eq(V.recipes.soup.needs.clam, 2)
+            eq(V.stars[2].dish, "carrot"); eq(V.stars[2].rep, 40)
+            eq(#r.TablesRead, 3); eq(#r.TableNotes, 8)
+            local d = f.FMRules.Create(seeded(7)); local D = d.Config.v2
+            eq(#d.TablesRead, 0); eq(#d.TableNotes, 0); eq(d.Config.mini, nil)
+            eq(D.bld.campfire.effect, "팁 +10%p"); eq(D.bld.bench.effect, "손님 대기 시간 +8초"); eq(D.bld.stage.effect, "서빙할 때마다 평점 +1")
+            eq(D.bld.bigfire.effect, "영업 시간 +15초"); eq(D.bld.smithy.effect, "새로 사는 도구 내구도 3 → 5회")
+            eq(D.bld.well.effect, "허브·당근·버섯 지점마다 하루 채집 +1번"); eq(D.bld.dryrack.effect, "마감 때 남은 접시를 하나당 5 G에 넘겨요")
+            eq(D.ped.items.sturdy.note, "8번 쓸 수 있어요"); eq(D.ped.items.spice.note, "오늘 밤 팁 +5%p"); eq(D.ped.items.tea.note, "오늘 밤 손님 대기 시간 +10초")
+            eq(D.ped.items.flyer.note, "오늘 밤 손님이 1초 더 자주 와요"); eq(D.ped.items.flantern.note, "오늘 밤 영업 시간 +10초"); eq(D.ped.items.invite.note, "오늘 밤 서빙마다 평점 +1")
+            eq(d.RepOf(90), 12); eq(d.RepOf(89), 10); eq(d.RepOf(55), 7); eq(d.RepOf(54), -2); eq(d.RepOf(39), -5); eq(d.RepOf(24), -8)
         end)
         return report
     end
