@@ -327,7 +327,7 @@ function this.Create(random, tables)
             rock1 = true, rock2 = true, rock3 = true },
         landSeed = 20261121,
         -- which make of the land this is (the trees and their ids): a saved camp of another make has its settled zones cleared again (syncV2)
-        landV = 2,
+        landV = 3,   -- (3: 2026-12-09, the forest stood again zone by zone)
         -- the forest is thinner than the prototype's and its trees bigger (2026-11-23: hundreds of trees were too heavy):
         -- dx, dy = the grid's steps (the prototype: .06, .068), tree / bush = how much bigger a forest thing is drawn
         -- dx, dy: the step of the forest grid. 2026-11-29 (user, twice: "나무끼리 너무 겹쳐있어. 다시 간격 벌려줘"): .09 x .1 put the
@@ -336,7 +336,18 @@ function this.Create(random, tables)
         -- (2026-11-29, later: the tree model is slimmer now, .54 wide, so "간격을 좀 좁혀줘": .095 x .13 is about 3 apart, gap 3)
         -- (and with three trees mixed, two of them .77 wide: .11 x .15 is about 3.5 apart, gap 3.5)
         -- (with the two wide trees only, back to .12 x .16 and gap 3.8)
-        forest = { dx = .12, dy = .16, tree = 1.5, bush = 1.3, gap = 3.8 },
+        -- 2026-12-09 (user: "나무 다시 예쁘게 배치해줄래 · 이제는 영역별로 나무가 없어지기 때문에 각자 한 묶음으로", then "게임에
+        -- 적용"): the prototype's forestTrees on this grid. jx, jy = how far a tree is nudged off its place in the rows
+        -- (it was .008, .009: the rows showed); near = no two forest trees closer than this (world units), a tree that
+        -- would be is nudged a quarter as far; glade = where a slow noise (gf waves a land unit) runs under this no tree
+        -- stands, off the land's edge rows; pine = how much of a zone's forest is pine groves (the rest oak and round
+        -- groves), by zone: pines to the north and the deep west, oaks and round trees by the road and the south.
+        forest = { dx = .12, dy = .16, tree = 1.5, bush = 1.3, gap = 3.8, jx = .03, jy = .036, near = 2.8, glade = 0, gf = 5,   -- (glade 0: no glades, the same day — user: "숲 나무의 빈 부분 다 채워줘")
+            -- fill (2026-12-09, user with a picture of grass showing between the trees: "아직 빈 공간이 보이는데?"): the rows
+            -- leave a hole between every three trees, and small trees do not close it. Wherever no tree stands within
+            -- this many world units a small tree is added (fillOff: not this near the camp, in land units x, y), so no ground shows.
+            fill = 2.0, fillOff = { .07, .1 },
+            pine = { north = .28, south = .15, west = .22, spring = .36, cape = .4, swest = .18, deep = .42 } },
         -- The trees that stand round the land, { x, y, size (world units), turn, kind (1 round, 2 pine) }, as
         -- output/tools/models/bake_scene.ps1 -Only far wrote them (ring.lua). They were scenery only; since 2026-11-29
         -- (user: "잔디 땅에 있는 모든 나무는 제거할 수 있도록") they are part of the land and can be cleared like the forest.
@@ -682,6 +693,37 @@ function this.Create(random, tables)
         -- 2026-11-29 (user: "가장자리 쪽에도 나무 채워줘"): the same grid goes one step past the forest on the left, top and bottom,
         -- so the edge of the land is lined with trees at the forest's spacing: a row along the top edge (above the camp too), a
         -- column just past the left edge and a row just past the bottom edge. Those are "ring" trees (baked into the ring pieces).
+        local F = V.forest
+        local function vn(x, y, f, k)   -- a smooth noise, 0..1, the prototype's
+            x = x * f; y = y * f
+            local xi, yi = math.floor(x), math.floor(y); local u, v = x - xi, y - yi
+            local function h(a, b) local t = math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return t - math.floor(t) end
+            local su, sv = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+            return (h(xi, yi) * (1 - su) + h(xi + 1, yi) * su) * (1 - sv) + (h(xi, yi + 1) * (1 - su) + h(xi + 1, yi + 1) * su) * sv
+        end
+        local function zoneAt(x, y)
+            for _, id in ipairs(V.nbOrder) do local q = V.nb[id].r; if x >= q[1] and x < q[3] and y >= q[2] and y < q[4] then return id end end
+            return nil
+        end
+        -- where the tree of the grid place (gx, gy) stands: nudged well out of line, but never onto another tree
+        local function spot(gx, gy, f)
+            local x, y = gx + f(-F.jx, F.jx), gy + f(-F.jy, F.jy)
+            -- a tree in the row or column next to the camp keeps its place (the camp's ground stays as free as it was)
+            if math.max(-.04 - gx, 0) < F.dx and math.max(gy - 1.04, .1 - gy, 0) < F.dy then
+                local qx, qy = (x - gx) * .25, (y - gy) * .25   -- a quarter of the nudge, and only away from the camp
+                if gx < -.04 then qx = -math.abs(qx) - .003 end
+                if gy > 1.04 then qy = math.abs(qy) + .003 elseif gy < .1 then qy = -math.abs(qy) - .003 end
+                return gx + qx, gy + qy
+            end
+            for _, o in ipairs(out) do
+                if o.w and o.g then
+                    local dx, dy = (o.x - x) * 32, (o.y - y) * 23.5
+                    if dx * dx + dy * dy < F.near * F.near then return gx + (x - gx) * .25, gy + (y - gy) * .25 end
+                end
+            end
+            return x, y
+        end
+        local function glade(x, y) return vn(x, y, F.gf, 1) < F.glade end
         local row, gy = -1, .17 - V.forest.dy
         while wide and gy < 1.83 do
             -- rows staggered by half a step and every place nudged at random. (2026-11-29: straight rows and columns were
@@ -690,11 +732,12 @@ function this.Create(random, tables)
             while gx < .8 do
                 -- the nudge is small (2026-11-29 user: "나무가 너무 겹쳐있진 않고 어느정도 간격은 띄워줘"): it was .018 and .02, which
                 -- let two trees stand 1.5 units apart or less; now no two of the forest are closer than about 2.1
-                local x = gx + rr(-.008, .008); local y = gy + rr(-.009, .009)
+                -- (2026-12-09: nudged further, spot; the forest inside the edge rows has small glades)
+                local x, y = spot(gx, gy, rr)
                 -- an edge tree keeps off the beach (x .76 and more) and the road; a forest tree off the camp and the road
                 local edge = y < .1 or y >= 1.75 or x < -1
                 local road = math.abs(x - .5) < .085 and y > .95
-                if (edge and x < .76 and not road) or (not edge and not ((x > -.04 and y < 1.04) or road)) then
+                if (edge and x < .76 and not road) or (not edge and not ((x > -.04 and y < 1.04) or road) and not glade(x, y)) then
                     local p = r()
                     -- trees only (2026-11-29 user: "숲에서 작은 나무는 없애줘"): the bushes that stood at about a quarter of the
                     -- places are trees now, so the rows stay full; the two kinds of tree keep their even share
@@ -719,9 +762,12 @@ function this.Create(random, tables)
             while ny > -.8 do
                 local gx = -.9 - V.forest.dx + (nrow % 2) * V.forest.dx / 2
                 while gx < (ny < B.capeY and B.xCape or .74) do
-                    local x = gx + rq(-.008, .008); local y = ny + rq(-.009, .009)
+                    local x, y = spot(gx, ny, rq)
                     local k = rn() < .5 and "treeB" or "treeC"
-                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = rq(1.25, 1.75), f = rn() < .5, w = true, g = V.forest.tree, ring = (y < B.y0 or x < -1) or nil }
+                    local edge = y < B.y0 or x < -1
+                    if edge or not glade(x, y) then
+                        out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = rq(1.25, 1.75), f = rn() < .5, w = true, g = V.forest.tree, ring = edge or nil }
+                    end
                     gx = gx + V.forest.dx
                 end
                 ny = ny - V.forest.dy; nrow = nrow + 1
@@ -740,6 +786,42 @@ function this.Create(random, tables)
                 end
                 if clear then
                     out[#out + 1] = { id = #out + 1, k = kn == 0 and "treeA" or (kn == 1 and "treeB" or "treeC"), x = t[1], y = t[2], s = t[3] / (V.forest.tree * (kn == 0 and 2.6 or (kn == 1 and 2.5 or 2.7))), f = false, w = true, g = V.forest.tree, ring = true }
+                end
+            end
+        end
+        -- the fill trees (V.forest.fill): the widest holes first, each new one counted when the next is looked at
+        if wide and F.fill then
+            local B, pts, cand = V.bounds, {}, {}
+            for _, o in ipairs(out) do if o.w and o.g then pts[#pts + 1] = { o.x * 32, o.y * 23.5 } end end
+            local function nearest2(wx, wy, from)
+                local m = 1e9
+                for i = from or 1, #pts do local dx, dy = pts[i][1] - wx, pts[i][2] - wy; local d = dx * dx + dy * dy; if d < m then m = d end end
+                return m
+            end
+            local f2 = F.fill * F.fill
+            local yi = 0
+            while -.8 + yi * F.dy / 4 < 1.83 do
+                local y = -.8 + yi * F.dy / 4; local xi = 0
+                local lim = y < .1 and (y < B.capeY and B.xCape or .74) or .78
+                while -1.02 + xi * F.dx / 4 < lim do
+                    local x = -1.02 + xi * F.dx / 4
+                    local camp = x > -.04 - F.fillOff[1] and y > .1 - F.fillOff[2] and y < 1.04 + F.fillOff[2]
+                    local road = math.abs(x - .5) < .115 and y > .95
+                    if not camp and not road and zoneAt(x, y) then
+                        local d = nearest2(x * 32, y * 23.5)
+                        if d > f2 then cand[#cand + 1] = { x, y, d } end
+                    end
+                    xi = xi + 1
+                end
+                yi = yi + 1
+            end
+            table.sort(cand, function(a, b) if a[3] > b[3] then return true elseif a[3] < b[3] then return false end; if a[2] < b[2] then return true elseif a[2] > b[2] then return false end; return a[1] < b[1] end)
+            local first = #pts + 1
+            for _, c in ipairs(cand) do
+                if nearest2(c[1] * 32, c[2] * 23.5, first) > f2 then
+                    pts[#pts + 1] = { c[1] * 32, c[2] * 23.5 }
+                    out[#out + 1] = { id = #out + 1, k = "treeB", x = c[1], y = c[2], s = 1, f = (#out % 2) == 0, w = true, g = V.forest.tree, fill = true,
+                        ring = (c[1] < -1 or c[2] < -.71 or c[2] > 1.76) or nil }   -- (past the land's edge: one of the trees round the land)
                 end
             end
         end
@@ -767,11 +849,21 @@ function this.Create(random, tables)
             for _, o in ipairs(out) do
                 if o.w and o.g then
                     local d, p, q = far(o.x, o.y), rc(), rc()
-                    if d < .2 and p < .5 and not o.ring then o.k = "treeF"
-                    elseif p < .55 then o.k = "treeE"
-                    elseif p < .85 then o.k = "treeB"
-                    else o.k = "treeC" end
+                    -- 2026-12-09: groves, not an even mix: pines where one slow noise runs high (how high it must run is
+                    -- the zone's lean, V.forest.pine), oaks and round trees by a second one; young trees at the camp's edge as before
+                    local b1, b2 = (rc() - .5) * .3, (rc() - .5) * .3
+                    local lean = F.pine[zoneAt(o.x, o.y) or ""] or .25
+                    -- (every tree right beside the camp is a young one now, not every other: small trees along the camp's edge, and its edge strip stays free to build on)
+                    if d < .2 and not o.ring then o.k = "treeF"
+                    elseif vn(o.x, o.y, 5, 2) + b1 > 1 - lean then o.k = "treeC"
+                    elseif vn(o.x, o.y, 4, 3) + b2 > .5 then o.k = "treeE"
+                    else o.k = "treeB" end
                     o.s = 1.5 * (.62 + .5 * d) * (.9 + .2 * rc())
+                    -- a fill tree is a small one: a young tree or a pine (both light to draw), now and then a small round tree
+                    if o.fill then
+                        if p < .15 then o.k = "treeB" elseif p < .15 + .25 + .5 * lean then o.k = "treeC" else o.k = "treeF" end
+                        o.s = (o.k == "treeF" and 1.25 or .85) * (.9 + .2 * q)
+                    end
                     o.c = (o.k == "treeB" or o.k == "treeC") and (q < .3 and 1 or (q < .7 and 2 or 3)) or 2
                     trees[#trees + 1] = o
                 end

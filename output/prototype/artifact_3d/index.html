@@ -495,6 +495,29 @@ function northTrees(){let s=20261207;const rnd=(a,b)=>a+(s=s*16807%2147483647)/2
   for(let r=0,gy=-.75;gy<.15;gy+=.068,r++)for(let gx=-.9+(r%2)*.03;gx<(gy<LAND.capeY?1.34:.74);gx+=.06){const x=gx+rnd(-.008,.008),y=gy+rnd(-.009,.009);
     if(x>-.04&&y>.08)continue;out.push({k:rnd(0,1)<.5?'treeB':'treeC',x,y,f:rnd(0,1)<.5?1:0,fx:1,w:1,s:rnd(1.25,1.75),plot:plotAt(x,y)})}
   return out}
+// 2026-12-09 (user: "나무 다시 예쁘게 배치해줄래 · 이제는 영역별로 나무가 없어지기 때문에 각자 한 묶음으로"): the forest
+// round the base, zone by zone. Every tree lies in one zone (a zone's trees go together, and the 3D view draws a zone's
+// trees as one batch, syncWild). Staggered rows nudged well out of line, no glades (they were tried and filled in the same day), pine
+// groves and round-tree groves from a second noise (each zone leans its own way: pines to the north and deep west, round
+// trees by the road and the south), bigger trees in the thick of it and small ones along the base's edge.
+// Always the same trees, whatever the mode, so a shared village agrees on them.
+const FOREST={north:{pine:.45,glade:.22},south:{pine:.3,glade:.2},west:{pine:.4,glade:.22},spring:{pine:.62,glade:.2},cape:{pine:.7,glade:.22},swest:{pine:.35,glade:.26},deep:{pine:.75,glade:.2}};
+function forestTrees(){let s=20261209;const rnd=(a,b)=>a+(s=s*16807%2147483647)/2147483647*(b-a),out=[];
+  const vn=(x,y,f,k)=>{x*=f;y*=f;const xi=Math.floor(x),yi=Math.floor(y),u=x-xi,v=y-yi,h=(a,b)=>{const t=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return t-Math.floor(t)},su=u*u*(3-2*u),sv=v*v*(3-2*v);
+    return(h(xi,yi)*(1-su)+h(xi+1,yi)*su)*(1-sv)+(h(xi,yi+1)*(1-su)+h(xi+1,yi+1)*su)*sv};
+  for(let r=0,gy=-.75;gy<1.75;gy+=.066,r++)for(let gx=-.9+(r%2)*.031;gx<1.34;gx+=.062){const x=gx+rnd(-.017,.017),y=gy+rnd(-.017,.017),a=rnd(0,1),b=rnd(-.18,.18),c=rnd(-.08,.08);
+    if(x>=(y<LAND.capeY?1.34:y<.15?.74:.8)||x>-.04&&y>.08&&y<1.04||Math.abs(x-.5)<.085&&y>.95)continue;   // the land's edge, the base, the guests' road
+    const z=zoneOfPt(x,y);if(!z)continue;const F=FOREST[z.id];
+    if(0&&vn(x,y,8,1)<F.glade)continue;   // a glade (none since the same day, user: "ì² ëë¬´ì ë¹ ë¶ë¶ ë¤ ì±ìì¤")
+    const k=vn(x,y,5,2)+F.pine-.5+b>.5?'treeC':'treeB';
+    const dx=Math.max(-.04-x,0,x-.87),dy=Math.max(.08-y,0,y-1.04),d=Math.hypot(dx,dy);   // how far from the base
+    out.push({k,x,y,f:a<.5?1:0,fx:1,w:1,s:+((1.15+.65*vn(x,y,5,3)+c)*(d<.1?.78+2.2*d:1)).toFixed(3),plot:plotAt(x,y)})}
+  return out}
+// a camp saved before 2026-12-09 gets the new forest: where its own trees still stand. A zone it has opened stays open and
+// ground it has cleared stays clear (a new tree is kept only beside an old one of its zone).
+const isForest=o=>o.w&&!(o.x>-.04&&o.y>.08&&o.y<1.04);
+function forestSwap(O){const old=O.filter(isForest),zid=o=>(zoneOfPt(o.x,o.y)||{}).id;for(const o of old)o.z=zid(o);
+  return O.filter(o=>!isForest(o)).concat(forestTrees().filter(t=>{const z=zid(t);return old.some(o=>o.z===z&&Math.abs(o.x-t.x)<.05&&Math.abs(o.y-t.y)<.055)}))}
 const WORK={x:.198,y:.2};
 // gathering buildings: each one is a gathering spot of its own (node = what it gives, game = its mini-game)
 // facilities: an effect while it stands. spr = a painted picture, emo = a stand-in until one is painted.
@@ -853,7 +876,7 @@ function freshV2(){const seen={};for(const k in UNL)if(!UNL[k].rep)seen[k]=1;
   return{v:3,tables:[{x:TABLE_START[0].x,y:TABLE_START[0].y}],dirty:{},did:{},tut:0,day:1,coins:0,open:false,star:1,rep:0,repBest:0,served:{},best:0,shift:0,guestsToday:0,ended:false,
   inv:{fish:0,clam:0,herb:0,carrot:0,mush:0,rice:0,wood:0,stone:0},regen:{},used:{},gdone:{},builds:{},
   tools:{spear:3,axe:3,pick:3},had:{spear:1,axe:1,pick:1}, // the three tools are handed out on day 1: the workshop is mended before the first sale
-  nodes:Object.assign({},NODE_MAX),plates:[],placed:[],seq:0,gone:{},seen,ped:{day:0,b:{}},boost:{},basket:0,land2:1,nb:{stay:[{id:"otter",dish:0}],home:{},nextI:1,done:false,seen:{},cut:{},help:{},firstSeen:false}}}
+  nodes:Object.assign({},NODE_MAX),plates:[],placed:[],seq:0,gone:{},seen,ped:{day:0,b:{}},boost:{},basket:0,land2:1,land3:1,land4:1,nb:{stay:[{id:"otter",dish:0}],home:{},nextI:1,done:false,seen:{},cut:{},help:{},firstSeen:false}}}
 let S=fresh();
 const cat={x:HOME.x,y:HOME.y,path:null,then:null,face:1,carry:false},pal={x:HOME.x+.06,y:HOME.y+.02,face:1};
 let guests=[],panel=null,toast=null,lastSpawn=0,now=0,busyUntil=0,dryTold=false,openedAt=0; // dryTold: the "out of ingredients" note was shown this night
@@ -2271,11 +2294,8 @@ function genObjsRaw(){const out=[{k:'tent',x:.499,y:.212,f:0,fx:1}],rnd=(a,b)=>a
     &&!(Math.abs(WORK.x-x)<.13&&Math.abs(WORK.y+.02-y)<.14)&&!(Math.abs(PED.x-x)<.1&&Math.abs(PED.y-y)<.1)&&!BASE_SPOTS.some(s=>Math.abs(s.x-x)<.07&&Math.abs(s.y-y)<.1)
     &&!out.some(o=>Math.abs(o.x-x)<.06&&Math.abs(o.y-y)<.065);
   for(const k of BASE_SET)for(let t=0;t<400;t++){const x=rnd(.03,.86),y=rnd(.17,1);if(free(x,y,k)){const wild=k[0]==='t'||k[0]==='b';out.push({k,x,y,f:Math.random()<.5?1:0,fx:1,w:wild?1:0});break}}
-  // rows staggered and every place nudged at random (straight rows were tried on 2026-11-29 and taken back the same day: "정렬은 좀 어색하네")
-  for(let r=0,gy=.17;gy<1.75;gy+=.068,r++)for(let gx=-.9+(r%2)*.03;gx<.8;gx+=.06){const x=gx+rnd(-.008,.008),y=gy+rnd(-.009,.009); /* a small nudge only (2026-11-29): the trees keep some room between them */ 
-    if(inBase(x,y)||Math.abs(x-.5)<.085&&y>.95)continue;
-    const p=Math.random(),k=p<.5?'treeB':'treeC'; /* trees only (2026-11-29): the forest's bushes are trees now */ out.push({k,x,y,f:Math.random()<.5?1:0,fx:1,w:1,s:k[0]==='t'?rnd(1.25,1.75):rnd(.9,1.2),plot:plotAt(x,y)})}
-  out.push(...northTrees()); // 2026-12-07: the forest north of the base (added after the old rows, so those stay where they were)
+  // the forest round the base (2026-12-09: forestTrees; the rows that were made here and northTrees are how older camps were made)
+  out.push(...forestTrees());
   return out}
 function OBJS(){return S.objs||(S.objs=genObjs())}
 // Which trees can be cleared: one that touches open ground on at least one side (or stands in the open camp). The trees
@@ -2531,7 +2551,7 @@ function cheatTick(){if(CH.nodes&&!S.open)refillAll();
   if(CH.tools)for(const t in TOOLS){S.had[t]=1;S.tools[t]=toolMax(t)}}
 function buildNow(id){S.builds[id]=true}
 // put a whole saved state in place: guests, open windows and the cat's errand are dropped
-function applyState(s,mode){if(s.v!==3)s=fresh();WILD=null;ZST=null;endingGate=false;S=s;rules();if(S.objs&&!S.land2)S.objs.push(...northTrees());S.land2=1; /* a camp saved before 2026-12-07 gets the forest north of the base */ if(S.story==null&&!Q()){S.story=S.tut>0||!!S.ext;if(S.tut>0)S.tut=S.tut>=TUT.length-2?TUT.length:S.tut+1}nbFix();S.used=S.used||{};S.gdone=S.gdone||{};S.boost=S.boost||{};S.gone=S.gone||{};S.seen=S.seen||{};S.ped=S.ped||{day:0,b:{}};sel=null;lastBuild=null;for(const i in S.dirty)delete S.dirty[i].busy;guests=[];place=null;placeDown=false;panel=null;btnClose.hidden=true;
+function applyState(s,mode){if(s.v!==3)s=fresh();WILD=null;ZST=null;endingGate=false;S=s;rules();if(S.objs&&!S.land2)S.objs.push(...northTrees());S.land2=1; /* a camp saved before 2026-12-07 gets the forest north of the base */ if(S.objs&&!S.land3)S.objs=forestSwap(S.objs);else if(S.objs&&!S.land4){const zs=new Set(S.objs.filter(isForest).map(o=>(zoneOfPt(o.x,o.y)||{}).id));S.objs=S.objs.filter(o=>!isForest(o)).concat(forestTrees().filter(t=>zs.has(zoneOfPt(t.x,t.y).id)))} /* a camp of the few hours the forest had glades: every zone still closed stands full again */ S.land3=S.land4=1; if(S.story==null&&!Q()){S.story=S.tut>0||!!S.ext;if(S.tut>0)S.tut=S.tut>=TUT.length-2?TUT.length:S.tut+1}nbFix();S.used=S.used||{};S.gdone=S.gdone||{};S.boost=S.boost||{};S.gone=S.gone||{};S.seen=S.seen||{};S.ped=S.ped||{day:0,b:{}};sel=null;lastBuild=null;for(const i in S.dirty)delete S.dirty[i].busy;guests=[];place=null;placeDown=false;panel=null;btnClose.hidden=true;
   Object.assign(cat,{x:HOME.x,y:HOME.y,path:null,then:null,carry:false});closeSheet();btnOpen.textContent=S.open?(S.closing?'마감 중':'영업 중'):'영업 시작';if(mode&&mode!==MODE)setMode(mode)}
 function playStep(id){if(panel&&panel.free){panel=null;btnClose.hidden=true} // picking another practice game swaps it in
   if(!idle())return'열려 있는 창이나 미니게임을 먼저 끝내요';
@@ -3013,7 +3033,7 @@ function maxSet(k,v){if(k==='work'){if(v)S.builds.workshop=true}else if(k==='end
 const isHost=()=>[...NET.peers.values()].every(p=>NET.cid<p.cid);
 function rebase(gone){for(const t of S.tables)if(!t.tid)t.tid=t===S.tables[0]&&S.tables.length===1?'t0':NET.cid+'-'+(++NET.tseq);
   nbase={led:ledger(),max:maxes(),placed:new Map(S.placed.map(p=>[p.id,p.x+','+p.y])),tables:new Map(S.tables.map(t=>[t.tid,t.x+','+t.y])),
-    keys:new Set(OBJS().map(treeKey)),nObjs:OBJS().length,gone:new Set(gone||[]),nbj:JSON.stringify(nbWire())}}
+    keys:new Set(OBJS().map(treeKey)),nObjs:OBJS().length,gone:new Set([...(gone||[]),...(GM==='multi'?(()=>{const h=new Set(OBJS().map(treeKey));return genObjs().map(treeKey).filter(k=>!h.has(k))})():[])]),nbj:JSON.stringify(nbWire())}}
 NET.tseq=0;
 async function netOpen(){if(NET.tx!==null)return NET.tx;let room=null,db=null,user=null;
   try{if(window.claude&&claude.use)[room,db,user]=await Promise.all([claude.use('room'),claude.use('db'),claude.use('user')])}catch(e){}
@@ -3416,7 +3436,7 @@ function syncWild() { const O = OBJS(), key = O.length + ':' + (O === wildKey?.o
   for (const c of wild.children.slice()) { wild.remove(c); c.dispose?.() } wildList = [];
   const groups = {}, base = [];
   for (const o of O) { const w = WILD3[o.k]; if (!w) { base.push(o); continue } const s = (o.s || 1) * w[1], m = models[w[0]]; if (!m) continue;
-    const key = w[0] + '|' + Math.floor(o.x / .34) + '|' + Math.floor(o.y / .34); (groups[key] ||= []).push(o);
+    const key = w[0] + '|' + ((zoneOfPt(o.x, o.y) || {}).id || 'base'); (groups[key] ||= []).push(o);   // 2026-12-09: a zone's trees are one batch (they go together)
     const sz = m.size; wildList.push({ o, box: new THREE.Box3(new THREE.Vector3(WX(o.x) - sz.x * s * .42, 0, WZ(o.y) - sz.z * s * .42), new THREE.Vector3(WX(o.x) + sz.x * s * .42, sz.y * s, WZ(o.y) + sz.z * s * .42)) }) }
   for (const key in groups) { const id = key.split('|')[0], w = Object.values(WILD3).find(v => v[0] === id); instances(wild, id, groups[key].map(o => { const r = hash(o.x * 91 + o.y * 37);
       return { x: WX(o.x), z: WZ(o.y), s: (o.s || 1) * (WILD3[o.k] || w)[1], rot: r * 6.283, tint: .88 + .12 * hash(r * 13) } }), true, true) }
