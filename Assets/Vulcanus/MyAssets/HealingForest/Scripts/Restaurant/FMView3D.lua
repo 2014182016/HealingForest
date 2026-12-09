@@ -79,8 +79,9 @@ function M.Clamp()
     end
     M.zoom = clamp(M.zoom, .6, 1.6)
     local m = .42 / M.zoom
+    -- (2026-12-07: the land goes on north of the camp to y -.75, so the view goes up there too; bake_scene.ps1 Cams keeps the same limits)
     M.fx = clamp(M.fx, -1 + m, .78)
-    M.fy = clamp(M.fy, math.min(.5, .8 * m), math.max(.9, 1.75 - .8 * m))
+    M.fy = clamp(M.fy, math.min(.5, -.75 + .8 * m), math.max(.9, 1.75 - .8 * m))
 end
 -- drag: the ground point taken hold of stays under the finger (sx, sy: real screen pixels)
 function M.PanStart(sx, sy) local gx, gy = M.Ground(sx, sy); M.grab = gx and { gx, gy } or nil end

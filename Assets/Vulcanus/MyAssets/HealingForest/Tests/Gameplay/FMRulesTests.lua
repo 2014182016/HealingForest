@@ -449,7 +449,7 @@ function this.Create()
             -- after it everything is open, and the camp is as it was
             E.ended = true; E.star = 5
             local okE, _, ex = r.Command(E, { action = "Expand" })
-            eq(okE, true); eq(ex.expanded, true); eq(E.coins, 500); eq(r.Locked(E, "well"), false); eq(r.Locked(E), false); eq(r.Command(E, { action = "BuySaw" }), true)
+            eq(okE, true); eq(ex.expanded, true); eq(E.coins, 500); eq(r.Locked(E, "well"), false); eq(r.Locked(E), false)
             eq(r.Command(E, { action = "Expand" }), false)
             -- the cheat "다 지은 캠핑장" unlocks a camp whose ending has not been seen
             local P = r.New("single"); local okP, _, exP = r.Command(P, { action = "Cheat", op = "pretty" })

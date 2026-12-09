@@ -103,7 +103,8 @@ local R = {
     gem = { 5, 0.75195, 0.87305, 0.125, 0.125, 1 }, -- the gem shop's gem at (1540, 4), drawn by output/tools/sprites/gem_icon.ps1
     -- the round HUD buttons at (996, 268), (1260, 268), (1540, 268) and (996, 536), drawn by output/tools/sprites/hud_icons.ps1
     chat = { 5, 0.48633, 0.74414, 0.125, 0.125, 1 }, hudset = { 5, 0.61523, 0.74414, 0.125, 0.125, 1 }, hudcheat = { 5, 0.75195, 0.74414, 0.125, 0.125, 1 },
-    hudbook = { 5, 0.48633, 0.61328, 0.125, 0.125, 1 },
+    hudbook = { 5, 0.48633, 0.61328, 0.125, 0.125, 1 }, hudnb = { 5, 0.61523, 0.61328, 0.125, 0.125, 1 }, hudbuild = { 5, 0.75195, 0.61328, 0.125, 0.125, 1 },
+    recipebook = { 5, 0.83789, 0.45508, 0.125, 0.125, 1 },   -- at (1716, 860): the counter's open book by day, without a plate   -- hudnb at (1260, 536): the neighbour book (2026-12-09)
     trunk = { 5, 0.00195, 0.06201, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 },
     ending_1 = { 4, 0.00024, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_prep = { 4, 0.3335, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_sky = { 4, 0.66675, 0.28609, 0.33276, 0.28497, 1.77734 },
     ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 },
@@ -2892,7 +2893,7 @@ local SCENERY = { { "cliff_waterfall", 26.8, 0, 90, 1 }, { "cliff_wall", 27.2, -
 -- The forest stands as ready-made pieces, not a tree an Entity (output/tools/models/bake_scene.ps1 -Only forest): n = the
 -- forest things of the land, chunks = pieces HF3D_fc_<i> in the Scene, of[land id] = the piece a thing is part of (0: none).
 -- The trees round the land (HF3D_ring_<i>) are pieces of the same kind since 2026-11-29: they can be cleared too (of: numbered after the forest pieces).
-local FOREST = { n = 137, chunks = 16, rings = 10, of = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,18,18,18,18,18,18,18,18,19,19,17,1,1,1,2,2,2,3,3,1,1,1,2,2,2,2,3,17,4,4,4,5,5,5,6,6,4,4,4,4,5,5,5,6,20,4,4,4,5,5,5,6,6,7,7,7,7,8,8,8,9,20,7,7,7,8,8,8,9,9,9,9,10,11,11,7,7,7,7,8,8,8,9,9,9,10,10,10,11,20,12,12,12,13,13,13,14,14,14,14,15,15,16,16,12,12,12,12,13,13,13,14,14,14,15,15,16,16,21,21,21,21,21,21,22,22,22,22,22,22,22,23} }
+local FOREST = { n = 227, chunks = 27, rings = 11, of = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,28,28,28,28,28,29,29,29,29,29,29,29,29,30,30,28,1,1,1,2,2,2,3,3,1,1,1,2,2,2,2,3,28,4,4,4,5,5,5,6,6,4,4,4,4,5,5,5,6,31,4,4,4,5,5,5,6,6,7,7,7,7,8,8,8,9,31,7,7,7,8,8,8,9,9,9,9,10,11,11,7,7,7,7,8,8,8,9,9,9,10,10,10,11,31,12,12,12,13,13,13,14,14,14,14,15,15,16,16,12,12,12,12,13,13,13,14,14,14,15,15,16,16,32,32,32,32,32,32,33,33,33,33,33,33,33,34,28,17,17,17,18,18,18,19,19,19,19,20,20,20,21,17,17,17,17,18,18,18,19,19,19,20,20,20,20,21,28,22,22,22,23,23,23,24,24,24,24,25,25,25,26,26,26,27,27,27,22,22,22,23,23,23,23,24,24,24,25,25,25,25,26,26,26,27,27,35,35,35,35,35,35,36,36,36,36,36,36,36,37,37,37,37,37,37,37,34} }
 local BULBS = {{0.2884,0.4711,2.34},{0.3149,0.4672,2.22},{0.3413,0.4633,2.14},{0.3678,0.4594,2.1},{0.3942,0.4556,2.1},{0.4207,0.4517,2.14},{0.4471,0.4478,2.22},{0.4736,0.4439,2.34},{0.5291,0.4439,2.34},{0.5582,0.4478,2.22},{0.5873,0.4517,2.14},{0.6164,0.4556,2.1},{0.6456,0.4594,2.1},{0.6747,0.4633,2.14},{0.7038,0.4672,2.22},{0.7329,0.4711,2.34},{0.3056,0.79,2.34},{0.3661,0.79,2.22},{0.4267,0.79,2.14},{0.4872,0.79,2.1},{0.5478,0.79,2.1},{0.6083,0.79,2.14},{0.6689,0.79,2.22},{0.7294,0.79,2.34},}
 -- how strongly a thing glows in the evening (prototype GLOW3, as one pool of light on the ground)
 local GLOWS = { lantern = 1, starlamp = 1, streetlight = 1, stonelamp = .8, lights = .7, glowmush = .8, campfire = 1.4, bigfire = 1.7, oven = 1, lighthouse = 1.4, smithy = .9, stage = .8, dock = .6, bench = .5 }
@@ -3062,6 +3063,13 @@ function A.view3d()
             if lm and not (S.cut and (S.cut[tostring(o.id)] or (o.cover and S.cut[tostring(o.cover)]))) and not (whole and whole[FOREST.of[o.id] or 0]) and near(o.x, o.y) and not (o.cover == 0 and A.coverUnder(o)) then
                 add("o" .. o.id, lm[1], o.x, o.y, o.k == "coverPath" and (GROUNDH.path + (o.id % 3) * .002) or 0, o.r or ((o.w or o.cover) and (o.id * 47 % 360) or (o.f and 180 or 0)), (o.s or 1) * (o.g or 1) * lm[2])
             end
+        end
+    end
+    -- neighbours' houses (FMRules S.nb, 2026-12-07): one in every zone whose neighbour has moved in, the provided prop
+    -- "Store" (C.nbHouse: its model and size), its front toward the camera like every building
+    if S.nb and C.nbHouse then
+        for id, h in pairs(S.nb) do
+            if type(h) == "table" and h.x and near(h.x, h.y, .2) then add("nb" .. tostring(id), C.nbHouse.model, h.x, h.y, 0, 0, C.nbHouse.s) end
         end
     end
     -- the showcase's festival dressing (S.extra, cheat "다 지은 캠핑장"): gates, market stalls, blossom trees and string-light
@@ -3372,7 +3380,7 @@ function A.putStart(t, ref)
     local x, y = .5, .6
     if ref then x, y = ref.x, ref.y elseif R3 then x, y = R3.fx, R3.fy + .08 end
     V.place = { v2 = true, type = t, id = ref and ref.id or nil, table = ref and ref.table or nil, free = ref and ref.free or nil, r = (ref and tonumber(ref.r)) or 0 }
-    V.clear = nil; V.edge = nil
+    V.edge = nil
     A.putAt(x, y)
     local p = V.place
     if ref and (ref.id or ref.table) then if R3 then R3.Look(p.x, p.y - .08); R3.Clamp() end; return end
@@ -3643,56 +3651,84 @@ function A.removeSheet(it, kind)
     items[4] = { btn = "취소", fn = A.closeSheet, ghost = true }
     A.openSheet(A.nameOf(t) .. "을(를) 해제할까요?", items)
 end
--- ---- clearing the forest (the prototype's startClear / clearAt / drawClear): the 나무 베기 button opens clearing mode
--- when the clearing saw has uses left (else its window). The finger drags over the trees: every tree or bush under it
--- is sent to the server (Clear) at most once every saw.gap seconds; a big tree falls on its second pass. The red
--- button ends it. V.clear = { n (felled), fx (leaves), sent[land id] = time, down, sx, sy (the finger), warn } ----
-function A.startClear()
-    if V.panel or V.sheet or V.place or V.clear then return end
-    if S.open then A.say("밤에는 나무를 치울 수 없어요 · 낮에 해요"); return end
-    if A.locked() then A.say("나무 베기는 별 다섯 엔딩을 본 뒤에 열려요"); return end
-    if not A.passOr("clear") then return end
-    if (S.saw or 0) <= 0 then A.sawSheet(); return end
-    V.clear = { n = 0, fx = {}, sent = {} }
-    A.say("치울 나무 위를 끌어요 · 지나간 나무는 바로 넘어가요")
-end
--- one row for each kind of saw (FMRules V.saw.kinds, 2026-11-29): its price and how many trees it fells (more with the
--- smithy). Buying one adds its uses to what is left.
-function A.sawRows(items)
-    local sw = C.saw; local n = S.saw or 0; local smith = false
-    for _, q in ipairs(S.placed or {}) do if q.type == "smithy" then smith = true end end
-    items[#items + 1] = { p = "톱 · " .. (n > 0 and ("남은 횟수 " .. n .. "번") or "지금은 없어요") .. " · 사면 횟수가 더해져요" }
-    for _, k in ipairs(sw.kinds or { sw }) do
-        local uses = smith and k.up or k.uses
-        items[#items + 1] = { row = k.name .. " · " .. k.cost .. " G", small = "나무 " .. uses .. "그루를 벨 수 있어요",
-            btns = { { "사기", function() A.send("BuySaw", { kind = k.id }, A.again) end, S.coins >= k.cost and A.pass("clear") } } }
+-- ---- neighbours (FMRules V.nb). The forest is not cut tree by tree; it lies in zones, each kept for one neighbour.
+-- 2026-12-09 (user: "영역을 클릭하면 왼쪽에 그 영역에 대한 조건을 보여주고 왼쪽 하단 버튼은 영역 구매 · 텐트 UI와 다음
+-- 여행자는 없애 · 구매 버튼만", "재미스미스 게임에도 똑같이"): the neighbour book, as the prototype's. The round
+-- notebook icon at the top, or a tap on a tree, opens it: on the right a map of the seven zones (a cell a zone, laid out as the
+-- land lies), on the left the zone that was tapped — whose place it is, what it asks (best rating, money; a check when
+-- met) and one button that buys it (Party: the neighbour moves in at once, FMRules nbArrive). The land and the houses
+-- are drawn from S.cut and S.nb. S.ui.nb[id] = { open, home, tonight, why } says what each zone shows. ----
+-- where each zone's cell lies on the map: column, row, rows it spans (4 columns x 3 rows; the camp and the beach are not zones)
+local NB_CELL = { deep = { 0, 0, 3 }, spring = { 1, 0, 1 }, west = { 1, 1, 1 }, swest = { 1, 2, 1 }, north = { 2, 0, 1 }, south = { 2, 2, 1 }, cape = { 3, 0, 1 } }
+function A.nbDraw(x, y, w, h, f)
+    local ui = (S.ui and S.ui.nb) or {}
+    local sel = V.nbSel; local z = C.nb[sel]; local n = ui[sel] or {}
+    local lw, gap = 236, 6
+    local ts = max(.85, f)
+    -- the left card: the zone that was tapped
+    G.rrs(x, y, lw, h, "#f6e2b3", 14)
+    G.text(z.name, x + 12, y + 20 * f, 20 * ts, "#3a2718", "left", lw - 24)
+    G.text(z.who .. " 이웃의 자리", x + 12, y + 44 * f, 13 * ts, "#8a6540", "left", lw - 24)
+    local rows
+    if n.home then rows = { { true, "집터", "정착했어요" } }
+    else rows = { { (S.repBest or 0) >= z.rep, "최고 평점 " .. z.rep, (S.repBest or 0) .. " / " .. z.rep }, { S.coins >= z.cost, "정착 비용 " .. z.cost .. " G", "가진 돈 " .. S.coins .. " G" } } end
+    local ry = y + 62 * f
+    for _, r in ipairs(rows) do
+        G.rr(x + 8, ry, lw - 16, 34 * f, r[1] and "#e3ecd2" or "#fff3c9")
+        if r[1] then G.shape("check", x + 24, ry + 17 * f, 18, 18, "#5fae3f") else G.circ(x + 24, ry + 17 * f, 6, "#e8873a") end
+        G.text(r[2], x + 40, ry + 17 * f, 14 * ts, "#3a2718", "left", 120)
+        G.text(r[3], x + lw - 16, ry + 17 * f, 12 * ts, "#8a6540", "right", 90)
+        ry = ry + 40 * f
+    end
+    local note
+    if n.home then note = z.who .. " 이웃이 살고 있어요 · " .. z.name .. " 구역이 열려 있어요"
+    else
+        note = "사면 " .. z.who .. " 이웃이 바로 정착해요 · " .. z.name .. "의 나무가 모두 물러나고 집이 한 채 들어서요"
+        if S.open then note = note .. " · 구역은 낮에 살 수 있어요" elseif n.tonight then note = note .. " · " .. (n.why or "") end
+    end
+    local by = y + h - 50 * f
+    G.text(note, x + 12, (ry + by) / 2, 13 * ts, "#8a6540", "left", lw - 24, max(20, by - ry - 6))
+    if n.home then
+        G.button(x + 8, by, lw - 16, 42 * f, "집 보러 가기", function() A.closeSheet(); if R3 and R3.Look then R3.Look(z.look[1], z.look[2]); R3.Clamp() end end, R3 ~= nil, nil, 1, 17 * ts)
+    else
+        G.button(x + 8, by, lw - 16, 42 * f, z.cost .. " G에 구매", function() A.send("Party", { zone = sel }, A.again) end, n.why == nil and not S.open and A.pass("clear"), nil, 1, 17 * ts)
+    end
+    -- the map: a cell a zone; the tapped one has an ember rim
+    local mx, mw = x + lw + 10, w - lw - 10
+    local cw, ch = (mw - 3 * gap) / 4, (h - 2 * gap) / 3
+    local function cell(c, r, span, color) local cx, cy, hh = mx + c * (cw + gap), y + r * (ch + gap), span * ch + (span - 1) * gap; G.rrs(cx, cy, cw, hh, color, 10); return cx, cy, hh end
+    do local cx, cy, hh = cell(2, 1, 1, "#ecd9b0"); G.text("캠핑 식당", cx + cw / 2, cy + hh / 2, 13 * ts, "#5a3a22", "center", cw - 8) end
+    do local cx, cy, hh = cell(3, 1, 2, "#bfe0ea"); G.text("해변", cx + cw / 2, cy + hh / 2, 13 * ts, "#3a5a66", "center", cw - 8) end
+    for _, id in ipairs(C.nbOrder or {}) do
+        local q, c, m = C.nb[id], NB_CELL[id], ui[id] or {}
+        if q and c then
+            local cx, cy, hh = mx + c[1] * (cw + gap), y + c[2] * (ch + gap), c[3] * ch + (c[3] - 1) * gap
+            if id == sel then G.rrs(cx - 3, cy - 3, cw + 6, hh + 6, "#e8873a", 12) end
+            G.rrs(cx, cy, cw, hh, m.home and "#5fae3f" or "#2f5a3a", 10)
+            local mid = cy + hh / 2
+            G.text(q.who .. (m.home and "의 집" or "의 자리"), cx + cw / 2, mid - 30 * f, 11 * ts, "#dfeede", "center", cw - 8)
+            G.text(q.name, cx + cw / 2, mid, 14 * ts, "#ffffff", "center", cw - 8, 34 * f)
+            G.text(m.home and "정착" or ("평점 " .. q.rep .. " · " .. q.cost .. " G"), cx + cw / 2, mid + 30 * f, 11 * ts, "#dfeede", "center", cw - 6)
+            V.buttons[#V.buttons + 1] = { x = cx, y = cy, w = cw, h = hh, fn = function() A.nbSheet(id) end, on = true, layer = 1 }
+        end
     end
 end
-function A.sawSheet()
-    local sw = C.saw; local n = S.saw or 0
-    local items = { { p = "숲의 나무를 끌어서 치우는 도구예요. 한 그루에 한 번씩 닳고, 다 닳으면 다시 사야 해요. 치운 나무는 자재가 되지 않아요. 톱마다 값과 벨 수 있는 횟수가 다르고, 대장간이 있으면 더 오래 버텨요. 가진 돈 " .. S.coins .. " G" } }
-    A.sawRows(items)
-    if n > 0 then items[#items + 1] = { btn = "나무 치우러 가기", fn = function() A.closeSheet(); A.startClear() end } end
-    items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
-    A.openSheet(sw.name, items, A.sawSheet)
-end
-function A.endClear()
-    local c = V.clear; V.clear = nil; V.edge = nil
-    if c then A.say("나무 치우기 끝 · " .. c.n .. "그루 치웠어요") end
-end
-function A.clearPointer(kind, x, y)
-    local c = V.clear; local bx = W - 92
-    if kind == "up" then c.down = false; V.edge = nil; return end
-    if kind == "down" then
-        if hypot(x - (bx - 113), y - (H - 66)) < 48 then A.endClear(); return end
-        c.down = true
+-- sel: the zone to show (a tapped cell); without it the one shown last, and at first the cheapest zone still for sale
+function A.nbSheet(sel)
+    if V.panel or V.place then return end
+    local ui = (S.ui and S.ui.nb) or {}
+    if type(sel) == "string" and C.nb[sel] then V.nbSel = sel end
+    if not (V.nbSel and C.nb[V.nbSel]) then
+        V.nbSel = nil
+        for _, id in ipairs(C.nbOrder or {}) do if not (ui[id] and ui[id].home) then V.nbSel = id; break end end   -- nbOrder runs from the cheapest
+        V.nbSel = V.nbSel or (C.nbOrder or {})[1]
     end
-    if not c.down then return end
-    c.sx, c.sy = x, y
-    A.setEdge(x, y)
-    A.clearAt(x, y)
+    if not V.nbSel then return end
+    local items = { { p = "구역을 누르면 왼쪽에 그 구역의 조건이 보여요 · 가진 돈 " .. S.coins .. " G · 최고 평점 " .. (S.repBest or 0) },
+        { h = 330, draw = A.nbDraw }, { btn = "닫기", fn = A.closeSheet, ghost = true } }
+    A.openSheet("이웃 수첩", items, function() A.nbSheet() end)
 end
--- one point of the drag: the tree or bush nearest under it is hit
+
 -- the wild tree or bush nearest under a point of the screen (nil when none is within reach)
 function A.treeAt(x, y)
     if not V.land or not A.v2() then return nil end
@@ -3705,74 +3741,6 @@ function A.treeAt(x, y)
     end
     return best
 end
-function A.clearAt(x, y)
-    local c = V.clear; if not c or not V.land then return end
-    local gap = (C.saw and C.saw.gap) or .35
-    local best, bd = nil, 46
-    for _, o in ipairs(V.land) do
-        if o.w and not (S.cut and S.cut[tostring(o.id)]) and now - (c.sent[o.id] or -9) > gap + .01 then
-            local qx, qy = A.px(o.x, o.y, 1.2 * (o.s or 1) * (o.g or 1)); local d = hypot(x - qx, y - qy)
-            if d < bd then bd = d; best = o end
-        end
-    end
-    if not best then return end
-    local worn = C.saw.name .. "이(가) 다 닳았어요 · 목공소에서 다시 사요"
-    local function warn(t) local q = V.clear; if q and now - (q.warn or -9) > 1.4 then q.warn = now; A.say(t) end end
-    if (S.saw or 0) <= 0 then warn(worn); return end
-    c.sent[best.id] = now
-    local o = best
-    A.send("Clear", { id = o.id }, function(r)
-        local q = V.clear
-        if not r.ok then if r.say then warn(r.say) end; return end
-        if r.felled then
-            if q then q.n = q.n + 1; q.fx[#q.fx + 1] = { x = o.x, y = o.y, t = now, c = "#6fbf4a" } end
-            A.tone(520 + min(q and q.n or 1, 8) * 30, .07, "triangle", .06)
-        else
-            if q then q.fx[#q.fx + 1] = { x = o.x, y = o.y, t = now, c = "#e0c08a" } end
-            A.tone(300, .07, "triangle", .05)
-        end
-        if r.say then warn(r.say) end
-    end)
-end
--- clearing mode: leaves fly off the trees that fall, a 2 floats over every big tree not hit yet, the red button ends it
-function A.drawClear()
-    local c = V.clear; if not c then return end
-    local bx = W - 92
-    local keep = {}
-    for _, f in ipairs(c.fx) do
-        local a = (now - f.t) / .6
-        if a < 1 then
-            keep[#keep + 1] = f
-            local qx, qy = A.px(f.x, f.y, 2.4)
-            local al = string.format("%02x", floor((1 - a) * 255))
-            for i = 0, 6 do
-                local an = i * .9 + f.x * 40; local r = 20 + 70 * a
-                G.ell(qx + cos(an) * r, qy + sin(an) * r * .6 + (-40 * a + 120 * a * a), 6, 3.5, f.c .. al)
-            end
-        end
-    end
-    c.fx = keep
-    if V.land and R3 then
-        local big = (C.saw and C.saw.big) or 1.55
-        for _, o in ipairs(V.land) do
-            local k = tostring(o.id)
-            if o.w and (o.s or 1) > big and not (S.cut and S.cut[k]) and not (S.hit and S.hit[k]) then
-                local h = 2.2 * (o.s or 1) * (o.g or 1)
-                local s = R3.Screen(R3.World(o.x, o.y, h))
-                if (s.z or 1) > 0 then
-                    local qx, qy = A.px(o.x, o.y, h)
-                    if qx > -20 and qx < W + 20 and qy > -20 and qy < H + 20 then
-                        G.pill(qx - 11, qy - 9, 22, 18, "#5a3a22e6"); G.text("2", qx, qy, 13, "#fff3d6", "center", 22)
-                    end
-                end
-            end
-        end
-    end
-    G.circ(bx - 113, H - 66, 40, "#e0452a"); G.line(bx - 127, H - 80, bx - 99, H - 52, "#ffffff", 9); G.line(bx - 99, H - 80, bx - 127, H - 52, "#ffffff", 9)
-    local n = S.saw or 0
-    G.pill(W / 2 - 330, 72, 660, 40, n > 0 and "#22382cee" or "#7a2a1eee")
-    G.text(n > 0 and ("나무 위를 끌어서 치워요 · " .. C.saw.name .. " " .. n .. "번 남음 · 치운 나무 " .. c.n .. "그루") or (C.saw.name .. "이(가) 다 닳았어요 · 목공소에서 다시 사요"), W / 2, 93, 20, "#fff3d6", "center", 660)
-end
 function A.shopSheetV2()
     local items = {}; local title
     if not S.builds.workshop then
@@ -3784,15 +3752,12 @@ function A.shopSheetV2()
         -- the bottom of the screen are gone. The guide's table step opens the build list on its table tab.
         title = "목공소"
         local tableStep = A.guideOn() and A.pass("table")
-        items[1] = { p = "여기서 건물을 짓고, 나무를 베고, 도구를 사요. 가진 돈 " .. S.coins .. " G" }
+        items[1] = { p = "여기서 건물을 짓고 도구를 사요. 가진 돈 " .. S.coins .. " G" }
         items[2] = { btn = tableStep and "테이블 놓기" or "건설", fn = function() A.closeSheet(); A.buildSheet(tableStep and 2 or (V.tab or 1), tableStep and "hall" or nil) end, enabled = not A.guideOn() or tableStep }
-        items[#items + 1] = { btn = "나무 베기", fn = function() A.closeSheet(); A.startClear() end, enabled = not A.guideOn() and not A.locked() }
+        -- (the 이웃 수첩 button that stood here is gone, 2026-12-09 user: "목공소에서 이웃수첩은 빼줘"; the round icon at the top opens the book)
         -- what was put down is moved or taken down only from here (2026-11-23 user request; tapping it does nothing)
         items[#items + 1] = { btn = "옮기기 · 해제", fn = function() A.closeSheet(); V.place = { v2 = true, pick = true }; A.say("옮기거나 해제할 것을 눌러요") end, enabled = not A.guideOn(), ghost = true }
     end
-    -- the clearing saw is sold here, mended or not (the prototype's shopSheetV2)
-    -- (not before the ending: clearing is locked until then)
-    if not A.locked() then A.sawRows(items) end
     items[#items + 1] = { p = "도구 · 쓸 때마다 닳아요." }
     A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     A.openSheet(title, items, A.shopSheetV2)
@@ -4023,7 +3988,7 @@ end
 function A.expandSheet()
     A.openSheet("확장 · 숲으로 넓어지는 캠핑장", {
         { p = "별 다섯 캠핑장이 됐어요. 모은 돈과 재료, 도구, 테이블, 시설은 그대로 두고 같은 캠핑장에서 이어 가요." },
-        { row = "개간", small = "목공소에서 톱을 사서 나무 베기로 둘레의 나무를 치우면 땅이 넓어져요" },
+        { row = "이웃", small = "화면 위쪽 수첩 버튼의 이웃 수첩에서 구역을 사면 이웃이 바로 정착해 그 구역의 숲이 열리고 집이 들어서요" },
         { row = "건설", small = "목공소의 건설에서 건물을 골라 원하는 자리에 지어요 · 평점이 오르면 새 건물이 열려요" },
         { row = "꾸미기", small = "건설 창의 꾸미기에서 골라 놓아요 · 분위기가 오르면 팁이 늘어요" },
         { p = "나머지 규칙은 그대로예요." },
@@ -4485,13 +4450,12 @@ function A.tickLocal(dt)
     if S.settle and not V.settleShown and not V.panel and not V.sheet and not cat.path and not V.lock then A.settleSheet() end
     if not S.settle then V.settleShown = nil; V.rkFor = nil end
     A.rankTick()
-    -- a finger held near the edge while placing or clearing moves the view on (the prototype's edge), turned with the camera
-    if V.edge and R3 and R3.Look and ((V.clear and V.clear.down) or (V.place and V.place.v2 and V.place.down)) then
+    -- a finger held near the edge while placing moves the view on (the prototype's edge), turned with the camera
+    if V.edge and R3 and R3.Look and (V.place and V.place.v2 and V.place.down) then
         local yw = math.rad(R3.yaw or 0); local cyw, syw = cos(yw), sin(yw); local k = 9 * dt / (R3.zoom or 1)
         local ex, ey = V.edge[1], -V.edge[2]
         R3.Look(R3.fx + (ex * cyw + ey * syw) * k / 32, R3.fy + (ex * syw - ey * cyw) * k / 23.5); R3.Clamp()
-        if V.clear and V.clear.sx then A.clearAt(V.clear.sx, V.clear.sy)
-        elseif V.place and V.place.v2 and not V.place.pick then local lx, ly = A.landAt(0, 0); if lx then A.putAt(lx, ly) end end
+        if V.place and V.place.v2 and not V.place.pick then local lx, ly = A.landAt(0, 0); if lx then A.putAt(lx, ly) end end
     end
 end
 
@@ -4640,13 +4604,20 @@ function A.drawMap()
         end
     end
     -- spots the guide's current step does not allow: greyed out, still, without badges
+    -- 2026-12-09 (user: "낮의 조리대 UI는 레시피를 확인할 수 있도록 활성화한다음 그림을 바꿔줘"): by day the counter is not
+    -- greyed out any more. It shows the recipe book's round picture at full strength, since a tap on it by day opens the
+    -- recipes (A.useSpot), in the guide too.
     for _, s in ipairs(A.spots()) do
-        if A.spotOn(s) and not (A.spotLive(s) and A.pass(s.sheet or "gather", s.node)) then
+        if A.spotOn(s) and s.sheet == "cook" and not S.open then
+            local gx, gy = A.spotAt(s); local pulse = 1 + .04 * sin(now * 3 + s.x * 9)
+            -- (user, same day: "채집이나 목공소와 비슷한 느낌의 UI로"): the white circle of every spot, the book inside it
+            G.circ(gx, gy, 36 * pulse, "#ffffff"); G.spr("recipebook", gx, gy, 56 * pulse)
+        elseif A.spotOn(s) and not (A.spotLive(s) and A.pass(s.sheet or "gather", s.node)) then
             local gx, gy = A.spotAt(s); G.alpha = .3; G.circ(gx, gy, 36, "#b9b09a"); G.icon(s.icon, gx, gy, 60); G.alpha = 1
         end
     end
     for _, s in ipairs(A.spots()) do
-        if A.spotOn(s) and A.spotLive(s) and A.pass(s.sheet or "gather", s.node) then
+        if A.spotOn(s) and A.spotLive(s) and A.pass(s.sheet or "gather", s.node) and not (s.sheet == "cook" and not S.open) then
             local x, y = A.spotAt(s); local pulse = 1 + .04 * sin(now * 3 + s.x * 9)
             local tl = s.node and C.toolOf[s.node] or nil
             local empty = (s.id == "cook" and not A.canCook()) or (s.node ~= nil and (A.stock(s) <= 0 or (tl ~= nil and S.tools[tl] <= 0) or A.usesLeft(s.node) <= 0))
@@ -4711,38 +4682,39 @@ function A.drawMap()
     -- 2026-12-02 (user): cheat, settings and chat are round icons of one look, side by side; a yellow rim means it is on
     local ix = 644
     local function icon(name, on, fn)
-        local x, y = ix, 38; ix = ix + 66
+        local x, y = ix, 38; ix = ix + 62
         G.spr(name, x, y + 3, 56, false, 0, .35, "#000000")
         if on then G.circ(x, y, 30, "#ffd84a") end
         G.spr(name, x, y, 56)
         V.buttons[#V.buttons + 1] = { x = x - 28, y = y - 28, w = 56, h = 60, on = true, layer = 0, fn = fn }
         return x
     end
+    -- 2026-12-09 (user: "레시피 버튼 UI는 없애주고 · 위쪽 버튼의 배치는 수첩 - 설정 - 치트 순으로"): the neighbour book's icon
+    -- (a ring notebook; A.nbSheet, the window in which a zone is bought and its neighbour moves in; the only way in
+    -- since the workshop's button went) comes first, then 설정, then the cheat button. The recipes' icon is gone: the recipes
+    -- open at the cooking counter by day. The book does not open over a window or while a thing is being put down.
+    if A.v2() and not A.guideOn() then icon("hudnb", false, function() if not V.sheet and not V.place and not V.panel then A.nbSheet() end end) end
+    -- 2026-12-09 (user: "수첩 옆에 건설 버튼도 추가해줘"): the build window (the workshop's 건설 button opens the same one;
+    -- A.buildSheet says so itself at night or before the workshop is mended), on the tab it was left on
+    if A.v2() and not A.guideOn() then icon("hudbuild", false, function() if not V.sheet and not V.place and not V.panel then A.buildSheet(V.tab or 1) end end) end
+    -- 2026-12-02 (user: "\"소리 끔\" 옵션이 표시되는 대신 환경설정 창을 열어 거기에서 BGM, 효과음 등의 설정"): 설정 opens the
+    -- settings window
+    if A.feat("Settings") then icon("hudset", false, A.settingsSheet) end
     if A.cheatsShown() then
         local sp = S.cheat and S.cheat.speed or 1
         local x = icon("hudcheat", sp ~= 1, A.cheatSheet)
         -- the speed of time, when it is not the usual one
         if sp ~= 1 then G.pill(x - 24, 56, 48, 22, "#54308c"); G.text(sp == 0 and "정지" or (sp .. "x"), x, 67, 14, "#ffffff", "center", 48) end
     end
-    -- 2026-12-02 (user: "\"소리 끔\" 옵션이 표시되는 대신 환경설정 창을 열어 거기에서 BGM, 효과음 등의 설정"): the sound switch
-    -- that stood here for everyone without the cheat button is now 설정, which opens the settings window; with the cheat
-    -- button it stands to its right
-    if A.feat("Settings") then icon("hudset", false, A.settingsSheet) end
     -- the chat window opens and closes with this speech bubble (2026-12-02 user), only in 같이하기
     if V.gm == "multi" and A.feat("Chat") then icon("chat", V.chatWant == true, function() V.chatWant = not V.chatWant end) end
-    if not V.sheet and not V.place and not V.clear then
+    if not V.sheet and not V.place then
         -- in the guide the button is off unless opening is the step, and reads "close" at the step that closes the shift
         local canClose = S.open and not S.closing and ((A.guideOn() and A.pass("close")) or (A.v2() and not A.guideOn()))
         local label = S.open and (S.closing and "마감 중" or (canClose and "영업 마감" or "영업 중")) or "영업 시작"
         G.button(W - 196, H - 78, 170, 52, label, A.toggleOpen, S.open or A.pass("open"), "ember", 0, 22)
         -- (the 나무 베기 and 건설 buttons that stood here moved into the workshop's sheet, 2026-11-29: A.shopSheetV2)
-        -- the recipes, day and night, guide or not (2026-11-29)
-        -- (a round icon like the ones at the top since 2026-12-02)
-        if A.feat("Recipe") then
-            local x, y = W - 240, H - 52
-            G.spr("hudbook", x, y + 3, 64, false, 0, .35, "#000000"); G.spr("hudbook", x, y, 64)
-            V.buttons[#V.buttons + 1] = { x = x - 32, y = y - 32, w = 64, h = 68, on = true, layer = 0, fn = A.recipeSheet }
-        end
+        -- (the recipes' icon that stood here is in the row of round icons at the top since 2026-12-09)
     end
 end
 -- the height of each item of a sheet and the sheet's own (before it is shrunk to fit the screen)
@@ -4769,6 +4741,7 @@ function A.drawSheet()
     for i, it in ipairs(sh.items) do
         local h = hs[i] * f
         if it.blank then
+        elseif it.draw then it.draw(x + pad, cy, w - 2 * pad, h, f)   -- an item that draws itself (the neighbour book's card and map)
         elseif it.p then G.text(it.p, x + pad, cy + h / 2, 15 * max(.85, f), "#3a2718", "left", w - 2 * pad, h)
         elseif it.row then
             G.rr(x + pad, cy, w - 2 * pad, h, it.bg or "#f6e2b3")
@@ -5037,7 +5010,7 @@ function A.cheatSheet()
         if A.v2() then
             -- the prototype's building cheats (Single / Multi camp)
             local function pretty() A.send("Cheat", { op = "pretty" }, function(r) A.cheatSay(r); if r.ok and r.look and R3 then R3.Look(r.look[1], r.look[2]); R3.Clamp() end end) end
-            add({ row = "숲·건설", btns = { { "나무 전부 치우기", srv("trees") }, { "개간 톱 채우기", srv("sawFill") }, { "꾸미기 지우기", srv("clearDecor") }, { "다 지은 캠핑장", pretty } } })
+            add({ row = "숲·건설", btns = { { "이웃 모두 정착", srv("trees") }, { "꾸미기 지우기", srv("clearDecor") }, { "다 지은 캠핑장", pretty } } })
             add({ row = "보석 상점", btns = { { "모두 갖기 (시험용)", function() A.send("CheatShop", {}, A.cheatSay) end } } })
             add(flag("건설·꾸미기 공짜", "bfree"))
             add(flag("건설 게임 건너뛰기", "bskip"))
@@ -5142,13 +5115,12 @@ function A.pointer(kind, x, y, id)
         return
     end
     if V.place and not (V.place.v2 and V.place.pick) then A.placePointer(kind, x, y); return end
-    if V.clear then A.clearPointer(kind, x, y); return end
     if R3 and V.raw then
         V.touch = V.touch or {}
         if kind == "up" then
             V.touch[id] = nil; V.pinch = nil; V.twist = nil
             -- a tap on a tree of the forest (no drag) opens clearing, as the prototype's tapLand does
-            if V.pan and V.pan.id == id then local tr = not V.pan.moved and V.pan.tree; V.pan = nil; if tr and not S.open and not A.guideOn() and not V.place then A.startClear() end end
+            if V.pan and V.pan.id == id then local tr = not V.pan.moved and V.pan.tree; V.pan = nil; if tr and not S.open and not A.guideOn() and not V.place and not V.sheet then A.nbSheet() end end
         elseif kind == "move" then
             local tp = V.touch[id]; if tp then tp.x, tp.y = x, y end
             local a, b; for _, q in pairs(V.touch) do if not a then a = q elseif not b then b = q end end
@@ -5316,7 +5288,7 @@ function this.Snapshot(payload, resultPayload)
     if m.land then local l = {}; for _, o in ipairs(ints(m.land)) do if not o.gone then l[#l + 1] = o end end; V.land = l elseif m.cfg and m.s then V.land = nil end
     if m.menu then
         if S and C then A.cheatClean() end
-        S = nil; V.land = nil; V.pan = nil; V.clear = nil; V.menu = m.menu; V.gm = nil; if C0 then C = C0 end; V.code = nil; V.sheet = nil; V.epoch = nil; V.netAuto = nil
+        S = nil; V.land = nil; V.pan = nil; V.menu = m.menu; V.gm = nil; if C0 then C = C0 end; V.code = nil; V.sheet = nil; V.epoch = nil; V.netAuto = nil
         -- test builds only: the join order and the open friends' rooms, for the party self-test (A.demoParty)
         V.menuN = m.n; V.menuOpen = m.open
         for id in pairs(peers) do peers[id] = nil end
@@ -5588,13 +5560,10 @@ function B.scriptV2()
         { function() V.mode = "solo"; A.buildGame("FixStart", {}) end, function() return V.panel ~= nil or S.builds.workshop == true end, "the repair game opens" },
         { nil, function() return S.builds.workshop == true and not V.panel end, "the workshop is mended by passing its game" },
         { function() A.buildSheet(1) end, function() return now - B.at > 5 end, "the build window shows" },
-        { function() A.closeSheet(); A.send("BuySaw", {}) end, function() return (S.saw or 0) > 0 end, "the saw is bought" },
-        -- the forest is thick: a patch is cleared first (a big tree takes two cuts, .35 s apart)
+        { function() A.closeSheet(); A.cheat("trees") end, function() return S.nb ~= nil and next(S.nb) ~= nil end, "the neighbours move in and the forest opens" },
+        -- a forest point on the snap grid with no camp prop near it, where the herb bed goes
         { nil, function()
-            if now - (B.ct or 0) < .4 then return false end
-            B.ct = now
             if not B.at2 then
-                -- a forest point on the snap grid with no camp prop (they cannot be cleared) near it
                 for gy = 16, 30 do for gx = -8, 6 do
                     local x, y = gx * .025, gy * (32 / 720); local okp = not (x > .2 and y < .9)
                     for _, o in ipairs(V.land or {}) do if not o.w and hypot(o.x - x, (o.y - y) * .5625) < .16 then okp = false end end
@@ -5603,14 +5572,8 @@ function B.scriptV2()
                 B.at2 = B.at2 or { -.2, 1.2 }
                 B.log("building point " .. B.at2[1] .. ", " .. B.at2[2])
             end
-            local best, bd = nil, .1
-            for _, o in ipairs(V.land or {}) do
-                if o.w and not (S.cut and S.cut[tostring(o.id)]) and abs(o.x - B.at2[1]) < .16 and abs(o.y - B.at2[2]) < .19 then best = o end
-            end
-            if not best then return true end
-            if (S.saw or 0) <= 0 then A.send("BuySaw", {}) else A.send("Clear", { id = best.id }) end
-            return false
-        end, "a patch of forest is cleared" },
+            return true
+        end, "a building point is chosen" },
         { function() B.pi = 0; A.putStart("herbbed") end, function() local x, y = B.at2[1], B.at2[2]; return B.seek({ { x, y }, { x + .025, y }, { x - .025, y }, { x, y + .0445 }, { x, y - .0445 } }) end, "a place for the herb bed is found" },
         { function() A.putDone() end, function() return V.panel ~= nil or #(S.placed or {}) >= 1 end, "the building game opens" },
         { nil, function() return #(S.placed or {}) >= 1 and not V.panel and not cat.path end, "the herb bed stands" },
@@ -5879,27 +5842,14 @@ function B.endSum()
     return "day " .. S.day .. " star " .. S.star .. " rep " .. S.rep .. " best " .. S.best .. " coins " .. S.coins .. " | " .. table.concat(t, " ")
         .. " | topq " .. table.concat(q, ",") .. " | " .. table.concat(b, ",") .. " | tables " .. #S.tables .. " | " .. floor(now - E.t0) .. " s"
 end
--- a point of the thing's zone with no camp prop near it (they cannot be cleared), few trees and near the hall
+-- no room for a thing: the first zone that can be bought now is bought (2026-12-09: at once; before, a welcome party) (2026-12-07; trees were
+-- cut with the saw here before). The zone opens at once; the thing is tried again on the next step.
 function B.endClearAt(t)
-    local E = B.E
-    local z = C.bld[t].zone; local best, bd
-    for gy = 6, 36 do for gx = -34, 15 do
-        local x, y = gx * .025, gy * (32 / 720)
-        local zn = x >= .68 and "beach" or ((x > (y >= .88 and -.01 or .22) and x < .68 and y > .42 and y < 1.72) and "hall" or "forest")
-        if zn == z and x > -1.05 and x < .85 and y > -.07 and y < 1.82 and not (x > -.04 and y < .2) and not (abs(x - .5) < .1 and y > .85) then
-            local ok, trees = true, 0
-            for _, o in ipairs(V.land or {}) do
-                if not (S.cut and S.cut[tostring(o.id)]) and abs(o.x - x) < .16 and abs(o.y - y) < .19 then if o.w then trees = trees + 1 else ok = false end end
-            end
-            for _, p in ipairs(S.placed or {}) do if abs(p.x - x) < .2 and abs(p.y - y) < .24 then ok = false end end
-            for _, tb in ipairs(S.tables) do if abs(tb.x - x) < .17 and abs(tb.y - y) < .17 then ok = false end end
-            for _, s in ipairs(A.spots()) do if abs(s.x - x) < .14 and abs(s.y - y) < .16 then ok = false end end
-            if ok then local d = trees * .04 + hypot(x - .45, (y - .62) * .6); if not bd or d < bd then best, bd = { x, y }, d end end
-        end
-    end end
-    if not best then B.endLog("nowhere to clear for " .. t); return false end
-    E.clear = { x = best[1], y = best[2], t = t, n = 0 }; B.endLog("clearing for " .. t .. " at " .. string.format("%.3f,%.3f", best[1], best[2]))
-    return true
+    for _, id in ipairs(C.nbOrder or {}) do
+        local n = S.ui and S.ui.nb and S.ui.nb[id]
+        if n and not n.home and not n.tonight and n.why == nil then A.send("Party", { zone = id }); B.endLog("welcome party for " .. id .. " (no room for " .. t .. ")"); return true end
+    end
+    B.endLog("no neighbour to welcome for " .. t); return false
 end
 function B.endDay()
     local E = B.E
@@ -5913,22 +5863,6 @@ function B.endDay()
             A.putDone(); E.wait = now + 1.5; E.last = now
         elseif now - (E.placeAt or now) > 6 then V.place = nil; B.endLog("no room for " .. tostring(p.type)); E.noroom = p.type end
         return
-    end
-    if E.clear then
-        local c = E.clear
-        if now - (E.ct or 0) < .45 then return end
-        E.ct = now; c.n = c.n + 1
-        local tree
-        for _, o in ipairs(V.land or {}) do if o.w and not (S.cut and S.cut[tostring(o.id)]) and abs(o.x - c.x) < .16 and abs(o.y - c.y) < .19 then tree = o; break end end
-        if not tree or c.n > 80 then
-            E.clear = nil; if R3 then R3.Look(c.x, c.y, 1) end
-            A.putStart(c.t); E.placeAt = now; E.wait = now + .5; E.last = now; return
-        end
-        if (S.saw or 0) <= 0 then
-            if S.coins < C.saw.cost then E.clear = nil; B.endLog("no coins for the saw"); return end
-            A.send("BuySaw", {})
-        else A.send("Clear", { id = tree.id }) end
-        E.last = now; return
     end
     if ui.canClaim and A.pass("star") then A.claim(); E.wait = now + 2; E.last = now; return end
     for _, t in ipairs(C.toolOrder) do
@@ -5978,7 +5912,7 @@ function B.endDay()
             if E.noroom == pick then
                 E.noroom = nil; E.roomN[pick] = (E.roomN[pick] or 0) + 1
                 if E.roomN[pick] > 3 then E.skip[pick] = true; B.endLog("giving up on " .. pick); return end
-                if S.ext and B.endClearAt(pick) then return end   -- (trees are cut only after the ending)
+                if B.endClearAt(pick) then return end   -- (a zone is bought: it opens at once)
                 E.skip[pick] = true; return
             end
             -- a try whose place vanished at once (no free ground: the server's Free found none) counts; the third clears trees
@@ -6705,7 +6639,7 @@ function A.frame(dt)
     end
     if R3 then local ok3, why3 = pcall(A.view3d); if not ok3 and V.err3 ~= why3 then V.err3 = why3; this.scriptObject:Log("[FM] VIEW3D_ERROR " .. tostring(why3)) end end
     NETRNG.vis = 1
-    if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawClear(); A.drawGuide() end
+    if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawGuide() end
     NETRNG.vis = 0
     if CH.dbg and C.cheats then A.drawDebug() end
     -- Single: the ending is over (its pictures, sheet, fireworks and credits are all closed): the expansion begins

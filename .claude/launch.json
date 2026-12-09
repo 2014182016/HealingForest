@@ -14,6 +14,12 @@
       "port": 8767
     },
     {
+      "name": "datastore-viewer",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8768", "-Root", "output/tools/datastore_viewer"],
+      "port": 8768
+    },
+    {
       "name": "camp3d-test",
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "output/tools/serve_static.ps1", "-Port", "8766", "-Root", "output/prototype"],

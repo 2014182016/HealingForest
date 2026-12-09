@@ -3,11 +3,11 @@
 -- ServerScriptObject FM_Rules holds this script as a factory; FMServer calls Create() once and keeps one state per player.
 -- The numbers are the prototype's (the "20-minute" balance). Mini-game marks (0..100) come from the client.
 --
--- HealingForestV2 (2026-11-22, port of output/prototype/camp3d_game.html): the wide-land rules (day: gathering, clearing,
+-- HealingForestV2 (2026-11-22, port of output/prototype/camp3d_game.html): the wide-land rules (day: gathering,
 -- building; night: cooking and serving).
 -- One set of rules since 2026-11-29 (user: "Single과 Multi의 규칙은 합쳐줘", prototype first, then here): every camp of
 -- the game, "single" or "multi" (a room of two, no guide), plays the wide-land rules. Until its ending has been seen
--- (S.ext, set by handlers.Expand) nothing is built, cleared or decorated, except tables and the gathering buildings the
+-- (S.ext, set by handlers.Expand) nothing is built or decorated, except tables and the gathering buildings the
 -- ending needs (see locked below). The fixed-map rules (mode "quick") stay only for their tests: no mode makes such a camp.
 -- Tests: Tests/Gameplay/FMRulesV2Tests.lua. Static V2 data is C.v2. State fields only a V2 camp has:
 --   placed   { { id, type, x, y, r?, stock?, regen? } }  buildings and decorations (stock, regen: a gathering building's spot;
@@ -15,8 +15,8 @@
 --   seq      the last id given in placed
 --   repBest  the best rating ever reached (what is unlocked)
 --   seed     what api.Land(S) draws the forest and the camp's props from (they are not kept in the state)
---   cut      { ["<land id>"] = true }  trees and bushes cleared;  hit { ["<land id>"] = S.now of the first hit on a big tree }
---   saw      uses left on the clearing saw
+--   cut      { ["<land id>"] = true }  trees gone: every tree of a zone goes when its neighbour moves in (2026-12-07; before, cut with a saw)
+--   nb       { [zone id] = { x, y, day } }  neighbours living here and where their house stands;  party = zone id welcomed tonight
 --   gone     { [building type] = day a gathering building of it was taken down }
 --   ped      { day, rb, b = { [key] = bought today }, keys = today's goods ("rice" first), food, veg, tool }
 --   boost    { tip | wait | gap | shift | rep = day bought }  the peddler's "tonight only" goods;  basket = day bought
@@ -105,7 +105,10 @@ function this.Create(random, tables)
         -- to x0, top to y0 and bottom to y1; the top past campX (above the kitchen and the road in) stays at campY0
         -- x1 .87 -> .88 (2026-11-29): on the 0.025 grid the beach then takes two rows of buildings (x .7 and .875, like the
         -- clam spot at .875), 12 instead of 7
-        bounds = { x0 = -1.07, x1 = .88, y0 = -.09, y1 = 1.84, campX = -.04, campY0 = .16 },
+        -- 2026-12-07 (user: "북쪽 땅 굽기"): the land goes on north of the camp, as the prototype's (LAND): top y0 -.09 -> -.71;
+        -- the right edge is xCape above capeY (the cape, north of the head of the cove), xNorth from there down to northY
+        -- (beside the cove's sand), x1 below. The strip above the kitchen (campX, campY0) is land like the rest now.
+        bounds = { x0 = -1.07, x1 = .88, y0 = -.71, y1 = 1.84, capeY = -.44, xCape = 1.3, northY = .15, xNorth = .76 },
         -- (2026-11-29: the plots kept free for the garden and the mushroom log before the ending, V.keep, are gone at the
         -- user's word "건설 시 조건은 없애줘"; with the rocks of the start gone (landGone) the forest's open ground
         -- holds a garden and a log wherever the first one stands, FMRulesV2Tests)
@@ -188,17 +191,42 @@ function this.Create(random, tables)
         -- mood: moodSame of one kind count; every moodStep of mood adds moodTip to the tip, up to moodMax. paintGap: a
         -- ground tile is not put down within this many pixels (of 1280 x 720) of another tile of its kind
         moodSame = 3, moodStep = 10, moodTip = .02, moodMax = .1, paintGap = 28,
-        -- the clearing saw: uses when bought (up with the smithy); a tree of scale over big takes two hits, gap seconds apart
-        -- big: a tree drawn larger than this needs two passes. 2026-11-29 (user: "큰 나무 작은 나무 상관없이 무조건 한번에"): no tree
-        -- is that large any more (it was 1.55), so every tree falls in one pass and none carries the "2" mark
-        -- 2026-11-29 (user: "나무 베기는 돈을 많이 쓰되, 많은 나무를 제거할 수 있도록"): one saw is a big purchase that
-        -- clears a wide stretch of forest, 120 G for 60 trees (100 with the smithy). It was 30 G for 12 (20).
-        -- kinds (2026-11-29 user: "톱의 종류에 따라 가격과 벨 수 있는 횟수를 나눠줘"): three saws, the dearer the more trees for
-        -- the money (2.5, 2 and 1.67 G a tree; up = the uses with the smithy). Buying one adds its uses to what is left.
-        -- cost / uses / up of the table itself are the middle saw's: what BuySaw takes when no kind is named.
-        saw = { name = "개간 톱", cost = 120, uses = 38, up = 55, big = 99, gap = .35,
-            kinds = { { id = "small", name = "작은 톱", cost = 30, uses = 9, up = 13 }, { id = "mid", name = "개간 톱", cost = 120, uses = 38, up = 55 },
-                { id = "big", name = "큰 벌목 톱", cost = 300, uses = 105, up = 145 } } },
+        -- Neighbours (2026-12-07, user: "조건에 따라 구역을 넓히게", "평점과 G로", "환영잔치를 연 후에 이웃이 정착하면
+        -- 영역은 자동적으로 생겨야해. 그리고 나무베기는 없애줘", "이웃이 추가되면 자동적으로 집과 영역을"): the forest
+        -- round the camp is no longer cut tree by tree with a saw (the saw, BuySaw and Clear are gone). It lies in zones,
+        -- each kept for one neighbour. By day a welcome party is set for one of them (Party: best rating rep, cost G, and
+        -- one of need already open); when that night is settled and the next day begins the neighbour moves in: every
+        -- tree of the zone goes and a house stands at the first of the zone's house places nothing built stands on.
+        -- r = { x0, y0, x1, y1 } of the land (reaching past V.bounds so the trees round the land go with their zone);
+        -- look = where the view goes to show the zone.
+        -- 2026-12-07 (user: "북쪽 땅 굽기"): the ground and the far forest were baked again with land north of the camp
+        -- (bake_scene.ps1 NORTHZ, CAPEZ, CAPEX), so the prototype's three northern zones are here too: 북쪽 숲 (the trees
+        -- along the camp's top edge are its trees now), 북서 샘터 숲 and 북쪽 뒷숲과 곶. Numbers as the prototype's ZONES.
+        -- 2026-12-09 (user: "각 이웃들을 순서대로가 아닌 별개로 구역을 구매", "각 영역별로 정착할 수 있는 이웃은 정해져
+        -- 있도록", "재미스미스 게임에도 똑같이"): a zone is bought, not welcomed. Party (the command kept its name) takes the
+        -- money by day and the zone's own neighbour moves in at once; there is no night to wait for, no "one a day" and
+        -- no zone that has to be open first (need is gone). What a zone asks is its best rating and its money only.
+        nbOrder = { "north", "south", "west", "spring", "cape", "swest", "deep" },
+        nb = {
+            north = { name = "북쪽 숲", who = "숲지기", r = { -.04, -.46, 1.4, .15 }, rep = 20, cost = 150, look = { .35, -.1 },
+                house = { { .3, -.2 }, { .5, -.2 }, { .1, -.3 } } },
+            south = { name = "남쪽 들머리", who = "길잡이", r = { -.04, 1.04, 1.3, 2.2 }, rep = 30, cost = 200, look = { .4, 1.45 },
+                house = { { .3, 1.75 }, { .12, 1.75 }, { .68, 1.75 } } },
+            west = { name = "서쪽 앞숲", who = "나무꾼", r = { -.5, 0, -.04, 1.04 }, rep = 45, cost = 300, look = { -.27, .5 },
+                house = { { -.16, .14 }, { -.4, .14 }, { -.28, .5 } } },
+            spring = { name = "북서 샘터 숲", who = "샘지기", r = { -.5, -1.2, -.04, 0 }, rep = 60, cost = 400, look = { -.27, -.3 },
+                house = { { -.28, -.3 }, { -.4, -.5 }, { -.16, -.55 } } },
+            cape = { name = "북쪽 뒷숲과 곶", who = "등대지기", r = { -.04, -1.2, 1.6, -.46 }, rep = 75, cost = 500, look = { .6, -.5 },
+                house = { { .9, -.58 }, { .6, -.58 }, { .3, -.6 } } },
+            swest = { name = "남서 숲", who = "농부", r = { -.5, 1.04, -.04, 2.2 }, rep = 90, cost = 600, look = { -.27, 1.45 },
+                house = { { -.24, 1.58 }, { -.4, 1.75 }, { -.14, 1.3 } } },
+            deep = { name = "서쪽 깊은 숲", who = "약초꾼", r = { -1.4, -1.2, -.5, 2.2 }, rep = 110, cost = 800, look = { -.75, .9 },
+                house = { { -.86, 1.22 }, { -.86, .5 }, { -.7, 1.7 } } } },
+        -- a neighbour's house: the provided prop "Store" (AssetBox, Prop_Architecture; 11.3 wide, 7.35 high, 11 deep as
+        -- made) at s of its size, and the ground it takes (half width and half depth, like a building's)
+        nbHouse = { model = "Store", s = .42, foot = { .08, .1 } },
+        -- what one unused pass of the old clearing saw is worth: a camp saved with a saw in hand gets it back in coins
+        sawBack = 3,
         -- steps of the building game. solo: saw when the building takes wood (n = min(max, base + per * wood)) and chisel
         -- when it takes stone (same with stone); the workshop's repair uses fix. co: both steps, with their own lengths
         buildSteps = { solo = { "saw", "chisel" }, co = { "coSaw", "coPost" },
@@ -298,6 +326,8 @@ function this.Create(random, tables)
         landGone = { supplies = true, pot = true, logA = true, logB = true, bush = true, bushD = true, bushL = true, treeB = true, treeC = true,
             rock1 = true, rock2 = true, rock3 = true },
         landSeed = 20261121,
+        -- which make of the land this is (the trees and their ids): a saved camp of another make has its settled zones cleared again (syncV2)
+        landV = 2,
         -- the forest is thinner than the prototype's and its trees bigger (2026-11-23: hundreds of trees were too heavy):
         -- dx, dy = the grid's steps (the prototype: .06, .068), tree / bush = how much bigger a forest thing is drawn
         -- dx, dy: the step of the forest grid. 2026-11-29 (user, twice: "나무끼리 너무 겹쳐있어. 다시 간격 벌려줘"): .09 x .1 put the
@@ -313,7 +343,7 @@ function this.Create(random, tables)
         -- (2026-11-29, later the same day: pulled in onto the grass, a third of what they stood past the land's edge; the
         -- trees across the water left the list and stand as dark stand-ins that cannot be cleared, bake_scene.ps1 Ring)
         -- (none stands in the beach strip: there the sand runs past the land's edge)
-        ring = {{-1.0496,0.6164,5,30,2},{-1.0495,0.7588,5.21,84,2},{-1.0429,1.4365,4.4,219,1},{-1.0425,1.5553,5.71,290,1},{-1.0253,-0.0332,6.2,197,1},{-1.0157,0.4446,5.27,81,1},{-1.0174,0.7585,4.99,169,1},{-1.0214,0.931,5.36,332,2},{-1.0126,1.2506,6.01,232,1},{-1.0133,1.4093,6.22,204,1},{-1.0217,1.6516,5.65,103,1},{-1.0139,1.8092,4.41,287,1},{-0.9137,0.0136,6.28,177,1},{-0.7606,0.0113,5.09,184,2},{-0.7672,1.7814,4.86,30,2},{-0.7501,1.8043,5.42,260,1},{-0.6454,0.0208,5.9,277,1},{-0.6353,1.7767,4.5,314,1},{-0.5026,0.0487,4.28,323,2},{-0.5249,1.8137,5.48,340,2},{-0.4101,0.0237,5.5,208,1},{-0.3851,1.7737,5.98,26,2},{-0.4199,1.8102,4.35,309,2},{-0.2609,0.0025,5.08,238,2},{-0.2535,1.7756,5.05,96,2},{-0.3069,1.811,6.05,16,2},{-0.166,0.0055,4.71,322,2},{-0.1181,0.0477,6.25,32,1},{-0.0271,0.0216,5.02,125,1},{-0.0437,1.8026,4.34,336,2},{0.0831,0.0171,6.21,165,1},{0.0869,1.7765,4.31,71,2},{0.2069,0.0212,4.41,121,2},{0.3636,0.0194,6.09,75,1},{0.3868,1.7701,5.93,341,1},{0.364,1.8155,5.63,256,1},{0.4487,1.8098,5.46,348,1},{0.6155,0,4.57,153,1},{0.5707,0.015,4.73,40,2},{0.6347,1.7729,5.04,279,1},{0.721,0,5.2,307,1},{0.6909,0,5.39,267,1},{0.7397,0,4.65,25,2},{0.7247,1.8031,5.88,191,2},{-0.9289,0.0464,4.53,278,1},{-0.851,0.0508,4.44,259,1},{-0.7592,0.0432,4.42,76,2},{-0.6583,0.0507,5.68,63,2},{-0.5538,0.0433,4.31,93,1},{-0.4561,0.0434,4.56,231,1},{-0.3675,0.0446,3.95,52,1},{-0.2694,0.045,5.67,314,1},{-0.1831,0.0442,4.67,356,2},{-0.0789,0.0499,4.07,39,1},{0.0104,0.0468,5.29,263,1},{0.1029,0.0452,4.1,167,1},{0.1822,0.0439,5.3,17,1},{0.2741,0.0466,5.51,142,1},{0.3906,0.0452,4.8,238,1},{0.4817,0.0464,4.6,212,1},{0.5766,0.0508,4.89,126,2},{0.6606,0.0452,4.22,223,1},{0.7515,0.0464,3.93,333,1},} }
+        ring = {{-1.0435,-0.7083,5.29,168,1},{-1.0496,-0.1549,5,30,2},{-1.0495,-0.0124,5.21,84,2},{-1.0429,0.6652,4.4,219,1},{-1.0425,0.784,5.71,290,1},{-1.0415,1.1973,6.3,288,1},{-1.049,1.2952,6.2,299,2},{-1.0414,1.6894,5.63,183,1},{-1.0419,1.8056,5.09,291,1},{-1.0229,-0.7984,4.57,206,2},{-1.0231,-0.65,6.29,278,1},{-1.014,-0.3783,5.32,92,1},{-1.0217,0.0291,5.65,103,1},{-1.0139,0.295,4.41,287,1},{-1.0253,0.7842,4.27,200,2},{-1.0182,1.0176,6.28,177,1},{-1.0198,1.3198,5.24,224,1},{-1.0143,1.5151,4.45,226,1},{-1.0127,1.6551,5.82,134,1},{-1.0166,1.781,5.27,331,1},{-0.8856,-0.7928,5.09,184,2},{-0.8731,1.7903,4.96,65,2},{-0.7519,-0.7864,4.53,75,2},{-0.7745,1.775,5.27,214,1},{-0.6611,-0.7993,6.07,99,1},{-0.6601,1.8046,5.5,208,1},{-0.5195,-0.7862,4.91,166,1},{-0.531,1.7953,5.99,235,2},{-0.3675,-0.7894,5.7,102,1},{-0.4188,1.7996,6.14,29,1},{-0.2542,-0.7866,6.22,96,1},{-0.3064,1.7901,6.14,78,2},{-0.12,-0.8002,4.79,109,1},{-0.152,1.7925,4.58,296,2},{-0.0228,-0.7812,5.17,212,2},{-0.0415,1.7838,5.59,353,1},{0.1242,-0.7854,4.95,179,2},{0.114,1.7884,5.63,256,1},{0.203,-0.7929,5.87,59,2},{0.2214,1.7989,4.64,22,1},{0.3411,-0.7854,5.73,197,1},{0.346,1.7838,5.2,307,1},{0.4534,-0.8079,5.39,259,1},{0.4397,1.7887,4.34,171,1},{0.5826,-0.7998,5.72,229,1},{0.5983,1.7765,5.39,163,2},{0.7006,-0.7822,5.61,288,2},{0.7214,1.7976,5.71,290,1},{0.7594,1.8181,4.51,94,1},{0.8251,-0.8045,5.09,57,1},{0.8424,1.7891,5.43,224,1},{0.8276,1.8181,5.86,325,1},{0.9611,-0.8,4.47,267,1},{1.0996,-0.8036,4.58,93,1},{1.2017,-0.8077,6.02,338,2},{1.3176,-0.7803,5.41,327,1},} }
     -- ===== balance tables (2026-12-02, user: "게임의 밸런스 전체를 테이블로 제어할 수 있도록 ... 종류에 따라 나뉘는게") =====
     -- The numbers above are the defaults. The project's DataTables (설정 → 데이터테이블, Gameplay/Tables/*.csv) are laid
     -- over them once, here: FMServer reads the sheets and hands them in as
@@ -424,15 +454,6 @@ function this.Create(random, tables)
                     set(C.tools[t], "cost", row, "Cost", w, 0, true); set(V.toolU[t], "n", row, "Uses", w, 1, true); set(V.toolU[t], "up", row, "UsesSmithy", w, 1, true)
                 end
             end
-            for _, k in ipairs(V.saw.kinds) do
-                local row = To["saw" .. cap(k.id)]
-                if row then
-                    local w = "Tools.saw" .. cap(k.id)
-                    set(k, "cost", row, "Cost", w, 0, true); set(k, "uses", row, "Uses", w, 1, true); set(k, "up", row, "UsesSmithy", w, 1, true)
-                end
-            end
-            -- the saw bought without a kind is the middle one
-            for _, k in ipairs(V.saw.kinds) do if k.id == "mid" then V.saw.cost, V.saw.uses, V.saw.up = k.cost, k.uses, k.up end end
         end
         local Bu = rows("Buildings")
         if Bu then
@@ -688,6 +709,24 @@ function this.Create(random, tables)
             end
             gy = gy + V.forest.dy; row = row + 1
         end
+        -- the forest north of the camp (2026-12-07, "북쪽 땅 굽기"): the same grid going on upward from the camp's top row,
+        -- four rows on the land and a fifth just past its top edge; from the row above the head of the cove (capeY) they
+        -- run on east over the cape. Draws of their own, after the forest's, so the forest stands where it stood.
+        if wide then
+            local rn = lehmer(seed + 7); local B = V.bounds
+            local function rq(a, b) return a + rn() * (b - a) end
+            local nrow, ny = 0, .17 - 2 * V.forest.dy
+            while ny > -.8 do
+                local gx = -.9 - V.forest.dx + (nrow % 2) * V.forest.dx / 2
+                while gx < (ny < B.capeY and B.xCape or .74) do
+                    local x = gx + rq(-.008, .008); local y = ny + rq(-.009, .009)
+                    local k = rn() < .5 and "treeB" or "treeC"
+                    out[#out + 1] = { id = #out + 1, k = k, x = x, y = y, s = rq(1.25, 1.75), f = rn() < .5, w = true, g = V.forest.tree, ring = (y < B.y0 or x < -1) or nil }
+                    gx = gx + V.forest.dx
+                end
+                ny = ny - V.forest.dy; nrow = nrow + 1
+            end
+        end
         -- the trees round the land (V.ring): wild trees like the forest's, drawn at their own size (2.5 and 2.7: how big the
         -- two tree models are drawn, FMClient LANDMODEL). They stand outside V.bounds: nothing is built where they stood.
         if wide then
@@ -762,6 +801,22 @@ function this.Create(random, tables)
         return props
     end
 
+    -- ---- Neighbours' zones (V.nb). The zone a land point lies in (nil: the camp itself, or outside every zone). ----
+    local function nbAt(x, y)
+        for _, id in ipairs(V.nbOrder) do local r = V.nb[id].r; if x >= r[1] and x < r[3] and y >= r[2] and y < r[4] then return id end end
+        return nil
+    end
+    function api.NbAt(x, y) return nbAt(x, y) end
+    -- A zone is open once its neighbour lives there. A zone in which no tree stands any more is open too: a camp saved
+    -- when trees were still cut with the saw keeps the ground it cleared (its neighbour can still be welcomed, for the house).
+    local function nbOpen(S, id)
+        if S.nb and S.nb[id] then return true end
+        local cut = S.cut or {}
+        for _, o in ipairs(api.Land(S)) do if o.w and not cut[key(o.id)] and nbAt(o.x, o.y) == id then return false end end
+        return true
+    end
+    function api.NbOpen(S, id) return nbOpen(S, id) end
+
     -- Can a thing of this type stand at x, y? nil when it can, otherwise the line that says why not. On the land, in its
     -- zone, off the kitchen, the workshop, the road and the peddler's place, clear of trees and the camp's props, of what
     -- is built, of tables and of the gathering spots. A decoration may stand anywhere on the land. skipId: the thing
@@ -795,7 +850,10 @@ function this.Create(random, tables)
     function api.WhyNot(S, t, x, y, skipId)
         if not v2(S) then return quickWhyNot(S, t, x, y) end
         local B = V.bounds
-        if x < B.x0 or y < B.y0 or y > B.y1 or x > B.x1 or (x > B.campX and y < B.campY0) then return "땅 밖이에요" end
+        if x < B.x0 or y < B.y0 or y > B.y1 or x > (y < B.capeY and B.xCape or (y < B.northY and B.xNorth or B.x1)) then return "땅 밖이에요" end
+        -- a zone whose neighbour has not moved in is not the camp's ground yet: nothing is put there, a decoration neither
+        local zid = nbAt(x, y)
+        if zid and not nbOpen(S, zid) then return V.nb[zid].who .. " 이웃이 정착하면 열리는 땅이에요" end
         if V.dec[t] then return nil end
         local tab = t == "table"
         local def = tab and V.tableDef or V.bld[t]
@@ -807,13 +865,16 @@ function this.Create(random, tables)
         if math.abs(x - K.workshop.x) < K.workshop.w + f[1] and math.abs(y - K.workshop.y) < K.workshop.h + f[2] then return "목공소 자리예요" end
         if math.abs(x - K.road.x) < K.road.w + f[1] and y > K.road.y0 then return "손님이 오는 길이에요" end
         if api.Peddler(S) and math.abs(x - K.peddler.x) < K.peddler.w + f[1] and math.abs(y - K.peddler.y) < K.peddler.h + f[2] then return "행상 자리예요" end
+        for _, h in pairs(S.nb or {}) do
+            if type(h) == "table" and math.abs(x - h.x) < f[1] + V.nbHouse.foot[1] and math.abs(y - h.y) < f[2] + V.nbHouse.foot[2] then return "이웃의 집이에요" end
+        end
         local cut = S.cut or {}
         for _, o in ipairs(api.Land(S)) do
             -- ground cover blocks nothing (its tree does, while it stands)
             local r = o.cover and 0 or (V.landR[o.k] or .03) * o.s * (1 + ((o.g or 1) - 1) * .6)
             local lf = V.landFoot
             if r > 0 and not o.gone and math.abs(o.x - x) < r + f[1] * lf[1] and math.abs(o.y - .02 - y) < f[2] * lf[2] + lf[3] and not cut[key(o.id)] then
-                return o.w and "나무가 있어요 · 도끼로 먼저 치워요" or "다른 물건이 있어요"
+                return o.w and "나무가 있어요" or "다른 물건이 있어요"
             end
         end
         -- a ground tile (path, sand, grass, flowers) is under everything: a building or a table may stand on it
@@ -1042,7 +1103,7 @@ function this.Create(random, tables)
     -- what the wide-land rules keep in the state, on top of the fixed-map state
     local function widen(S)
         S.nodes = {}; for k, n in pairs(V.nodeMax) do S.nodes[k] = n end
-        S.placed = {}; S.seq = 0; S.repBest = S.rep or 0; S.saw = 0; S.cut = {}; S.hit = {}; S.gone = {}; S.boost = {}; S.basket = 0; S.tot = { left = 0, earned = 0, gathered = 0 }
+        S.placed = {}; S.seq = 0; S.repBest = S.rep or 0; S.cut = {}; S.nb = {}; S.gone = {}; S.boost = {}; S.basket = 0; S.tot = { left = 0, earned = 0, gathered = 0 }
         S.ped = { day = 0, b = {} }; S.topq = S.topq or {}; S.ordered = S.ordered or {}
         S.seed = V.landSeed   -- every camp has the same forest (2026-11-23): its trees are drawn as a few ready-made pieces of forest, not one by one
     end
@@ -1189,6 +1250,18 @@ function this.Create(random, tables)
     -- again. Also keeps today's peddler goods in step. True when something changed.
     local function syncV2(S)
         local changed = false
+        -- a camp saved before 2026-12-07 may still hold the clearing saw: what was left of it comes back as coins, once
+        if S.saw then
+            if S.saw > 0 then local back = S.saw * V.sawBack; S.coins = S.coins + back; S.say = "나무 베기가 없어졌어요 · 쓰지 않은 톱 값 " .. back .. " G를 돌려받았어요" end
+            S.saw = nil; S.hit = nil; changed = true
+        end
+        -- a zone whose neighbour lives there has no tree: when the land's trees change (2026-12-07: the north forest and
+        -- a new ring were added, so the ring's ids moved) a saved camp's settled zones are cleared again
+        if S.nb and next(S.nb) and S.landV ~= V.landV then
+            S.cut = S.cut or {}
+            for _, o in ipairs(api.Land(S)) do if o.w then local z = nbAt(o.x, o.y); if z and S.nb[z] then S.cut[key(o.id)] = true end end end
+            S.landV = V.landV; changed = true
+        end
         if S.rep > S.repBest then
             local was, names = S.repBest, {}
             S.repBest = S.rep; changed = true
@@ -1658,37 +1731,46 @@ function this.Create(random, tables)
         if b.node then S.gone[t] = S.day end
         return true, b.name .. " 해제 · 나무 +" .. w .. " · 돌 +" .. st
     end
-    -- Clearing the forest is not gathering: it gives no wood. It needs the clearing saw, one use a tree; a big tree
-    -- falls on its second hit, and a tree is hit at most once every saw.gap seconds (the client drags over the trees and
-    -- sends one Clear for each one under the finger). c = { id } of api.Land. extra.felled; left: hits still to go.
-    -- a kind of saw by its id; without one (or with an unknown one) the middle saw, V.saw itself
-    local function sawKind(id) for _, k in ipairs(V.saw.kinds) do if k.id == id then return k end end; return V.saw end
-    function api.SawUses(S, id) local k = sawKind(id); return has(S, "smithy") and k.up or k.uses end
-    function api.SawMax(S) return api.SawUses(S) end
-    -- c.kind: which saw (V.saw.kinds). Its uses are added to what is left of the saw in hand.
-    function handlers.BuySaw(S, c)
-        if not v2(S) then return false end
-        if locked(S) then return false, "나무 베기는 " .. LOCKSAY end
-        if S.open then return false, "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" end
-        local kind = type(c) == "table" and c.kind or nil
-        local k = sawKind(kind)
-        if S.coins < k.cost then return false, "돈이 모자라요" end
-        S.coins = S.coins - k.cost; S.saw = (S.saw or 0) + api.SawUses(S, kind)
-        return true, k.name .. " 준비 · " .. S.saw .. "번 쓸 수 있어요"
+    -- ---- Neighbours (V.nb): a zone is bought and its neighbour moves in at once (2026-12-09; before, a welcome party
+    -- and a night's wait). Clearing with a saw is gone. ----
+    -- nil when the zone id can be bought now, otherwise the line that says why not
+    function api.NbWhy(S, id)
+        local z = id and V.nb[id]; if not z then return "없는 구역이에요" end
+        if S.nb and S.nb[id] then return z.who .. " 이웃이 이미 살고 있어요" end
+        if S.party == id then return "오늘 밤 영업을 마치면 정착해요" end   -- a camp saved with a welcome party set
+        if (S.repBest or 0) < z.rep then return "최고 평점 " .. z.rep .. "이 필요해요" end
+        if not api.Free(S) and S.coins < z.cost then return "돈이 모자라요 · " .. z.cost .. " G가 필요해요" end
+        return nil
     end
-    function handlers.Clear(S, c)
+    -- The neighbour of zone id moves in: the zone's trees go and the house stands at the first of its places that
+    -- nothing built and no table stands on (a decoration is not in its way). Returns the line that says so ("" for no zone).
+    local function nbArrive(S, id)
+        local z = id and V.nb[id]; if not z then return "" end
+        S.nb = S.nb or {}; S.cut = S.cut or {}
+        for _, o in ipairs(api.Land(S)) do if o.w and nbAt(o.x, o.y) == id then S.cut[key(o.id)] = true end end
+        local f, g, t, at = V.nbHouse.foot, V.foot.bld, V.foot.table, nil
+        for _, h in ipairs(z.house) do
+            local free = true
+            for _, p in ipairs(S.placed or {}) do
+                if not V.dec[p.type] and math.abs(p.x - h[1]) < f[1] + g[1] and math.abs(p.y - h[2]) < f[2] + g[2] then free = false; break end
+            end
+            for _, tb in ipairs(S.tables or {}) do if math.abs(tb.x - h[1]) < f[1] + t[1] and math.abs(tb.y - h[2]) < f[2] + t[2] then free = false end end
+            if free then at = h; break end
+        end
+        at = at or z.house[1]
+        S.nb[id] = { x = at[1], y = at[2], day = S.day }
+        return " · " .. z.who .. " 이웃이 정착해 " .. z.name .. " 구역이 생겼어요 · 집도 한 채 들어섰어요"
+    end
+    -- Party: c.zone = the zone that is bought. By day; the money is paid and the neighbour moves in now, in any order.
+    function handlers.Party(S, c)
         if not v2(S) then return false end
-        if locked(S) then return false, "나무 베기는 " .. LOCKSAY end
-        if S.open then return false, "밤에는 나무를 치울 수 없어요 · 낮에 해요" end
-        local k = key(c.id); local o = api.Land(S)[tonumber(k)]
-        if not o or not o.w or S.cut[k] then return false end
-        if S.hit[k] and S.now - S.hit[k] < V.saw.gap then return false end
-        local worn = V.saw.name .. "이(가) 다 닳았어요 · 목공소에서 다시 사요"
-        if S.saw <= 0 then return false, worn end
-        S.saw = S.saw - 1
-        if o.s > V.saw.big and not S.hit[k] then S.hit[k] = S.now; return true, nil, { felled = false, left = 1 } end
-        S.hit[k] = nil; S.cut[k] = true; S.did.clear = true
-        return true, S.saw <= 0 and worn or nil, { felled = true, left = 0 }
+        if S.open then return false, "구역은 낮에 살 수 있어요" end
+        local id = type(c) == "table" and c.zone or nil
+        local why = api.NbWhy(S, id); if why then return false, why end
+        local z = V.nb[id]
+        if not api.Free(S) then S.coins = S.coins - z.cost end
+        S.did.clear = true; nbArrive(S, id)
+        return true, z.who .. " 이웃이 정착했어요 · " .. z.name .. " 구역의 나무가 물러나고 집이 들어섰어요"
     end
     -- BuyPed: one of today's goods of the peddler, by day. c = { key }. A decoration is not bought here: extra.place
     -- names it and the client puts it down with Place (which takes the money).
@@ -1847,7 +1929,9 @@ function this.Create(random, tables)
             -- evening before would otherwise make the morning a wait for regrowth
             for _, k in ipairs(V.nodeOrder) do S.nodes[k] = api.SpotMax(S, k); S.regen[k] = 0 end
             for _, p in ipairs(S.placed) do local b = V.bld[p.type]; if b and b.node then p.stock = api.SpotMax(S, b.node, true); p.regen = 0 end end
-            pedSync(S); return true, S.day .. "일차 낮이에요 · 채집하고 지어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
+            -- the neighbour welcomed last night moves in with the morning
+            local was = S.party; S.party = nil; local moved = nbArrive(S, was)   -- only a camp saved with a party set
+            pedSync(S); return true, S.day .. "일차 낮이에요 · 채집하고 지어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "") .. moved
         end
         return true, S.day .. "일차 아침이에요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
     end
@@ -1872,7 +1956,7 @@ function this.Create(random, tables)
         if S.open then return false end
         S.ext = true; S.tut = #tutOf(S)
         if S.ped then S.ped.keys = nil end   -- the peddler's decorations are for sale from now on
-        return true, "이제 나무 베기·건설·꾸미기가 모두 열렸어요", { expanded = true }
+        return true, "이제 건설·꾸미기가 모두 열렸어요", { expanded = true }
     end
     local function allTables(S) S.tables = {}; for i, t in ipairs(C.tableStart) do S.tables[i] = { x = t.x, y = t.y } end end
     local cheats = {}
@@ -1935,7 +2019,7 @@ function this.Create(random, tables)
     function cheats.day(S)
         if S.open then return false, "영업을 마친 뒤에 넘길 수 있어요" end
         S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
-        return true, S.day .. "일차로 넘겼어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "")
+        return true, S.day .. "일차로 넘겼어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "") .. (v2(S) and (function() local was = S.party; S.party = nil; return nbArrive(S, was) end)() or "")
     end
     function cheats.guest(S)
         if not S.open or S.closing then return false, "영업 중에만 부를 수 있어요" end
@@ -1955,17 +2039,17 @@ function this.Create(random, tables)
         return true, "주문에 맞춰 95점 접시 " .. n .. "개를 조리대에 올렸어요"
     end
     function cheats.refill(S) fillNodes(S); S.used = {}; return true, "채집 지점을 모두 채우고 오늘 횟수도 되돌렸어요" end
-    -- V2 (the prototype's cheats): every tree and bush of the forest cleared, the clearing saw full, decorations taken
+    -- V2 (the prototype's cheats): every neighbour moved in (all zones open), decorations taken
     -- away (ground tiles stay). bfree: building, mending and decorating cost nothing (api.Free).
     function api.Free(S) return S.cheat ~= nil and S.cheat.bfree == true end
     function cheats.trees(S)
         if not v2(S) then return false end
+        -- every neighbour who has not moved in yet does so now (2026-12-07: trees go with their zone, not one by one)
         local n = 0
-        for _, o in ipairs(api.Land(S)) do local k = key(o.id); if o.w and not S.cut[k] then S.cut[k] = true; n = n + 1 end end
-        S.hit = {}
-        return true, "숲의 나무 " .. n .. "그루를 치웠어요"
+        for _, id in ipairs(V.nbOrder) do if not (S.nb and S.nb[id]) then nbArrive(S, id); n = n + 1 end end
+        S.party = nil
+        return true, "이웃 " .. n .. "집이 정착해 모든 구역이 열렸어요"
     end
-    function cheats.sawFill(S) if not v2(S) then return false end; S.saw = api.SawMax(S); return true, V.saw.name .. " " .. S.saw .. "번으로 채웠어요" end
     function cheats.clearDecor(S)
         if not v2(S) then return false end
         local keep, n = {}, 0
@@ -1977,49 +2061,72 @@ function this.Create(random, tables)
     -- a lantern-lit night market. Farms in a clearing on the left, a ring of stalls round the big campfire south of the hall,
     -- seaside buildings down to the lighthouse, paths, lanterns, star lanterns, grass and flowers. S.extra = { props (gate,
     -- stall, blossom tree), wires (string lights) } is dressing the client draws; trees and props in the way are cut.
+    -- 2026-12-09 (user: "영역이 확장된 것을 기준으로 다 지은 캠핑장 다시 꾸며줘", "재미스미스 게임에도 똑같이"): laid out again for
+    -- the land that reaches north, as the prototype's (artifact_3d SHOW). All seven zones are open, so the camp is a
+    -- village: the hall, the night market and the beach stay, the farms spread over the west, north and spring zones
+    -- round the neighbours' houses (house: where each stands here), a road joins every house, a forest walk loops
+    -- through the deep north to the cape, and blossom trees line the far edges. The ring path of the widened edges stays.
     local SHOW = {
-        -- the last three: the grass edges the land widened to (2026-11-29): the left strip, the top-left strip and the bottom strip
         clear = { { -.84, .17, -.02, 1.3 }, { .02, .92, .92, 1.72 }, { -.84, 1.18, .02, 1.72 },
             { -1.1, -.1, -.84, 1.9 }, { -1.1, -.1, -.02, .17 }, { -1.1, 1.66, .68, 1.9 } },
-        build = { { "garden", -.66, .36 }, { "garden", -.44, .36 }, { "herbbed", -.22, .36 }, { "herbbed", -.66, .62 }, { "mushlog", -.44, .62 }, { "mushlog", -.22, .62 },
-            { "woodshed", -.66, .9 }, { "well", -.44, .9 }, { "smithy", -.22, .9 }, { "dryrack", -.66, 1.26 }, { "quarry", -.44, 1.26 }, { "garden", -.22, 1.26 },
+        house = { north = { .35, -.27 }, south = { .6, 1.74 }, west = { -.27, .58 }, spring = { -.27, -.4 }, cape = { .95, -.6 }, swest = { -.27, 1.42 }, deep = { -.75, .58 } },
+        build = { { "garden", -.4, .3 }, { "garden", -.16, .3 }, { "garden", -.4, .92 }, { "herbbed", -.16, .92 },
+            { "smithy", -.76, .3 }, { "woodshed", -.76, .94 }, { "quarry", -.99, .62 }, { "dock", -.75, 1.3 },
+            { "herbbed", .44, 0 }, { "herbbed", .62, 0 }, { "mushlog", .08, -.36 }, { "mushlog", .6, -.36 },
+            { "well", -.2, -.02 }, { "mushlog", -.42, -.02 }, { "dryrack", .5, -.6 },
             { "stage", .15, .66 }, { "bench", .14, .92 }, { "sign", .02, .74 }, { "oven", .63, .94 }, { "bigfire", .25, 1.24 }, { "campfire", .25, 1.6 },
-            { "clambed", .74, .56 }, { "tent", .73, 1.03 }, { "deck", .72, 1.24 }, { "pier", .79, 1.42 }, { "dock", -.5, 1.6 }, { "lighthouse", .85, 1.7 },
-            { "herbbed", -.66, .04 }, { "woodshed", -.33, .04 }, { "mushlog", -.99, .62 } },
+            { "clambed", .76, .52 }, { "tent", .79, .76 }, { "deck", .79, 1.0 }, { "pier", .79, 1.3 }, { "lighthouse", .85, 1.7 } },
         tables = { { .33, .58 }, { .48, .56 }, { .63, .6 }, { .36, .74 }, { .52, .75 } },
-        deco = { { "pot", .22, .8 }, { "pot", .71, .82 }, { "woodpile", .2, .36 }, { "chime", .63, .25 }, { "woodpile", .13, 1.24 }, { "woodpile", .37, 1.24 }, { "chime", .09, 1.2 },
-            { "chime", .41, 1.2 }, { "pot", .04, 1.62 }, { "pot", .46, 1.62 }, { "glowmush", -.33, .62 }, { "glowmush", -.11, .64 }, { "glowmush", -.55, .36 },
-            { "woodpile", -.55, 1.38 }, { "pot", -.11, 1.14 }, { "glowmush", .86, 1.32 },
-            { "woodpile", -.88, .04 }, { "pot", -.5, .05 }, { "pot", -.18, .05 }, { "glowmush", -.1, .02 },
+        deco = { { "pot", .22, .8 }, { "pot", .7, .9 }, { "woodpile", .2, .36 }, { "chime", .63, .25 }, { "woodpile", .13, 1.24 }, { "woodpile", .37, 1.24 }, { "chime", .09, 1.2 },
+            { "chime", .41, 1.2 }, { "pot", .04, 1.62 }, { "pot", .46, 1.62 }, { "glowmush", .86, 1.32 }, { "woodpile", -.64, .98 },
+            { "glowmush", -.7, -.45 }, { "glowmush", -.62, -.56 }, { "glowmush", -.4, -.56 }, { "glowmush", -.84, -.12 }, { "glowmush", -.68, .06 },
+            { "woodpile", 1.16, -.56 }, { "glowmush", 1.24, -.62 }, { "chime", .3, -.02 }, { "pot", -.3, -.16 },
             { "woodpile", -.99, .3 }, { "glowmush", -.99, .95 }, { "pot", -.99, 1.15 }, { "chime", -.99, 1.4 }, { "woodpile", -.99, 1.6 },
-            { "woodpile", -.7, 1.79 }, { "woodpile", -.3, 1.79 }, { "pot", -.5, 1.78 }, { "pot", -.1, 1.78 }, { "glowmush", .1, 1.8 }, { "woodpile", .52, 1.79 } },
-        paths = { { { .22, .98 }, { .04, .99 }, { -.16, 1.06 }, { -.4, 1.07 }, { -.78, 1.08 } }, { { .46, 1.1 }, { .38, 1.14 }, { .25, 1.38 }, { .12, 1.44 } }, { { .25, 1.38 }, { .38, 1.44 }, { .47, 1.46 } },
+            { "woodpile", -.7, 1.79 }, { "woodpile", -.3, 1.79 }, { "pot", -.5, 1.78 }, { "pot", -.1, 1.78 }, { "glowmush", .1, 1.8 } },
+        -- stone for the main ways, earth for the village roads and the forest walk, sand for the beach and the cape
+        paths = { { { .22, .98 }, { .04, .99 }, { -.16, 1.06 }, { -.4, 1.07 }, { -.56, 1.08 }, { -.88, 1.08 } }, { { .46, 1.1 }, { .38, 1.14 }, { .25, 1.38 }, { .12, 1.44 } }, { { .25, 1.38 }, { .38, 1.44 }, { .47, 1.46 } },
             { { .54, 1.16 }, { .62, 1.15 }, { .68, 1.13 } }, { { .54, 1.5 }, { .62, 1.52 }, { .66, 1.56 } },
-            { { -.78, .49 }, { -.06, .49 } }, { { -.78, .77 }, { -.06, .77 } }, { { -.06, .24 }, { -.06, 1.4 } }, { { -.78, .24 }, { -.78, 1.4 } }, { { -.55, .24 }, { -.55, 1.4 } }, { { -.33, .24 }, { -.33, 1.4 } }, { { -.78, 1.4 }, { -.06, 1.4 } },
-            { { .66, .4 }, { .66, 1.12 } }, { { .66, 1.56 }, { .66, 1.68 } }, { { .14, 1.06 }, { .14, .5 }, { .24, .44 } }, { { .04, .99 }, { .04, .4 }, { .14, .36 } },
+            { { -.88, .7 }, { -.06, .7 } }, { { -.56, -.22 }, { -.56, 1.56 } }, { { -.06, -.12 }, { -.06, 1.56 } }, { { -.88, 1.56 }, { -.06, 1.56 }, { .04, 1.5 } }, { { -.56, -.22 }, { -.2, -.22 }, { -.06, -.12 } },
+            { { .14, .36 }, { .24, .16 }, { .24, -.12 } }, { { -.06, -.12 }, { .68, -.12 } }, { { .68, -.12 }, { .7, -.3 }, { .72, -.47 } }, { { .2, -.47 }, { 1.22, -.47 } },
+            { { .66, .4 }, { .66, 1.12 } }, { { .66, 1.56 }, { .66, 1.64 } }, { { .14, 1.06 }, { .14, .5 }, { .24, .44 } }, { { .04, .99 }, { .04, .4 }, { .14, .36 } },
             { { .08, 1.24 }, { .25, 1.32 }, { .42, 1.24 } }, { { .08, 1.24 }, { .25, 1.13 }, { .42, 1.24 } },
-            { { -.06, .24 }, { -.06, .15 }, { -.88, .15 }, { -.88, 1.71 }, { .6, 1.71 } } },
-        pathKind = { "stonepath", "stonepath", "stonepath", "stonepath", "stonepath", "path", "path", "path", "path", "path", "path", "path", "sand", "sand", "stonepath", "stonepath", "stonepath", "stonepath",
-            "stonepath" },
+            { { -.56, -.22 }, { -.76, -.3 }, { -.76, -.6 }, { -.3, -.63 }, { .2, -.47 } },
+            { { -.06, .15 }, { -.88, .15 }, { -.88, 1.71 }, { .44, 1.71 } } },
+        pathKind = { "stonepath", "stonepath", "stonepath", "stonepath", "stonepath", "path", "path", "path", "path", "path", "stonepath", "path", "path", "sand", "sand", "sand", "stonepath", "stonepath", "stonepath", "stonepath",
+            "path", "stonepath" },
         lamps = { { -.12, 1.0 }, { -.3, 1.03 }, { -.5, 1.03 }, { -.7, 1.04 }, { .12, .98 }, { .18, 1.44 }, { .33, 1.48 }, { .66, 1.4 }, { .66, 1.12 },
-            { -.71, .5 }, { -.49, .5 }, { -.27, .5 }, { -.12, .5 }, { -.71, .78 }, { -.49, .78 }, { -.27, .78 }, { -.12, .78 }, { -.71, 1.41 }, { -.49, 1.41 }, { -.27, 1.41 }, { -.12, 1.41 },
-            { .71, .45 }, { .6, .7 }, { .6, .95 }, { .2, .5 }, { .2, .78 }, { .09, .56 }, { .09, .86 }, { .6, 1.62 }, { .22, 1.02 }, { .3, 1.02 },
-            { -.75, .15 }, { -.45, .15 }, { -.15, .15 }, { -.88, .4 }, { -.88, .8 }, { -.88, 1.2 }, { -.88, 1.55 }, { -.7, 1.71 }, { -.4, 1.71 }, { -.1, 1.71 }, { .2, 1.75 } },
-        grass = { { -.84, .3 }, { -.84, .62 }, { -.84, .98 }, { -.84, 1.3 }, { -.62, 1.5 }, { -.3, 1.5 }, { -.02, 1.52 }, { -.12, .3 }, { .06, 1.3 }, { .48, 1.66 }, { .88, 1.0 }, { .6, 1.42 }, { .2, 1.66 }, { .08, .6 }, { .24, .3 },
-            { -1.0, .1 }, { -1.0, 1.0 }, { -1.0, 1.76 }, { -.42, -.04 }, { 0, 1.79 }, { -.6, 1.8 } },
-        flowers = { { -.06, .6 }, { -.06, 1.32 }, { .13, 1.64 }, { .38, 1.66 }, { .37, .26 }, { .63, .24 }, { .6, 1.36 }, { -.8, .46 }, { -.8, .98 }, { -.8, 1.46 }, { .22, .86 }, { .72, .84 }, { .25, 1.04 }, { .25, 1.48 }, { -.44, 1.0 }, { -.22, 1.0 }, { -.66, 1.0 },
-            { -.99, .2 }, { -.99, 1.25 }, { -.22, -.04 }, { -.84, -.05 }, { -.2, 1.8 }, { -.55, 1.81 } },
-        stars = { { -.78, .49 }, { -.55, .49 }, { -.33, .49 }, { -.06, .49 }, { -.78, .77 }, { -.55, .77 }, { -.33, .77 }, { -.06, .77 }, { -.78, 1.08 }, { -.55, 1.08 }, { -.33, 1.08 }, { -.06, 1.08 },
-            { -.78, 1.4 }, { -.55, 1.4 }, { -.33, 1.4 }, { -.06, 1.4 }, { .04, .4 }, { .14, .5 }, { .04, .99 }, { .25, 1.13 }, { .25, 1.38 }, { .47, 1.46 }, { .68, 1.13 }, { .66, 1.56 },
+            { .71, .45 }, { .6, .7 }, { .6, .95 }, { .2, .5 }, { .2, .78 }, { .09, .56 }, { .09, .86 }, { .22, 1.02 }, { .3, 1.02 },
+            { .24, .04 }, { .08, -.13 }, { .4, -.13 }, { .7, -.3 }, { .4, -.48 }, { .8, -.48 }, { 1.16, -.48 },
+            { -.2, -.23 }, { -.4, -.23 }, { -.56, -.05 }, { -.56, .2 }, { -.56, .9 },
+            { -.84, .7 }, { -.42, .7 }, { -.14, .7 }, { -.06, .05 }, { -.06, .3 },
+            { -.84, 1.56 }, { -.42, 1.56 }, { -.14, 1.56 }, { -.76, -.45 }, { -.55, -.62 }, { -.1, -.56 },
+            { -.75, .15 }, { -.45, .15 }, { -.15, .15 }, { -.88, .4 }, { -.88, .8 }, { -.88, 1.2 }, { -.7, 1.71 }, { -.4, 1.71 }, { -.1, 1.71 }, { .2, 1.75 } },
+        grass = { { -.02, 1.52 }, { .06, 1.3 }, { .48, 1.66 }, { .88, 1.0 }, { .6, 1.42 }, { .2, 1.66 }, { .08, .6 }, { .24, .3 },
+            { .1, -.25 }, { .6, -.24 }, { .5, -.4 }, { 0, -.4 }, { -.14, -.5 }, { -.42, -.5 }, { -.4, -.34 }, { -.8, -.2 }, { -.66, -.48 }, { -.84, .1 }, { -.66, -.05 },
+            { .3, -.6 }, { .7, -.6 }, { 1.14, -.63 }, { .02, -.6 }, { -.28, .3 }, { -.28, .92 }, { -.46, .5 }, { -.64, 1.3 }, { -.14, 1.3 }, { -.44, 1.3 },
+            { -1.0, .1 }, { -1.0, 1.0 }, { -1.0, 1.76 }, { 0, 1.79 }, { -.6, 1.8 } },
+        flowers = { { -.06, .6 }, { -.06, 1.32 }, { .13, 1.64 }, { .38, 1.66 }, { .37, .26 }, { .63, .24 }, { .6, 1.36 }, { .22, .86 }, { .72, .84 }, { .25, 1.04 }, { .25, 1.48 }, { -.44, 1.0 }, { -.22, 1.0 }, { -.66, 1.0 },
+            { .2, -.3 }, { .34, -.02 }, { -.14, -.36 }, { -.28, -.56 }, { .8, -.62 }, { -.64, .56 }, { -.42, 1.5 }, { -.14, .56 },
+            { -.99, .2 }, { -.99, 1.25 }, { -.2, 1.8 }, { -.55, 1.81 } },
+        stars = { { .04, .4 }, { .14, .5 }, { .04, .99 }, { .25, 1.13 }, { .25, 1.38 }, { .47, 1.46 }, { .68, 1.13 }, { .66, 1.56 },
             { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .42, .86 }, { .6, .86 }, { .12, 1.62 }, { .38, 1.62 },
-            { -.88, .15 }, { -.06, .15 }, { -.88, 1.71 }, { -.06, 1.71 }, { -.5, 1.71 }, { -.88, .95 }, { -.45, .15 } },
-        props = { { k = "gate", x = .5, y = 1.2 }, { k = "gate", x = .06, y = 1.0, s = .8 }, { k = "gate", x = .61, y = 1.17, s = .7 },
+            { -.56, -.22 }, { -.06, -.12 }, { .24, -.12 }, { .68, -.12 }, { .72, -.47 }, { .2, -.47 }, { 1.18, -.5 }, { -.56, .7 }, { -.06, .7 }, { -.56, 1.08 }, { -.06, 1.08 },
+            { -.56, 1.56 }, { -.06, 1.56 }, { -.76, -.6 }, { .24, .16 },
+            { -.88, .15 }, { -.06, .15 }, { -.88, 1.71 }, { -.06, 1.71 }, { -.5, 1.71 }, { -.88, .95 }, { -.88, .7 }, { -.88, 1.56 } },
+        props = { { k = "gate", x = .5, y = 1.2 }, { k = "gate", x = .06, y = 1.0, s = .8 }, { k = "gate", x = .61, y = 1.17, s = .7 }, { k = "gate", x = .24, y = .12, s = .8 },
             { k = "stall", x = .09, y = 1.08 }, { k = "stall", x = .41, y = 1.08, f = true }, { k = "stall", x = .09, y = 1.44 }, { k = "stall", x = .41, y = 1.44, f = true },
             { k = "sakuraC", x = -.06, y = .52, s = 1.5 }, { k = "sakuraB", x = -.06, y = 1.26, s = 1.55, f = true }, { k = "sakuraC", x = .13, y = 1.7, s = 1.4 }, { k = "sakuraB", x = .4, y = 1.72, s = 1.35, f = true },
-            { k = "sakuraB", x = .37, y = .2, s = 1.2 }, { k = "sakuraC", x = .63, y = .18, s = 1.15, f = true }, { k = "sakuraC", x = -.8, y = .4, s = 1.5 }, { k = "sakuraB", x = -.8, y = .9, s = 1.6, f = true },
-            { k = "sakuraC", x = -.8, y = 1.4, s = 1.5 }, { k = "sakuraB", x = .6, y = 1.3, s = 1.2, f = true },
-            { k = "sakuraC", x = -1.0, y = .06, s = 1.4 }, { k = "sakuraB", x = -.02, y = -.03, s = 1.3, f = true }, { k = "sakuraB", x = -1.0, y = 1.78, s = 1.5, f = true },
-            { k = "sakuraC", x = -.4, y = 1.81, s = 1.3 } },
+            { k = "sakuraB", x = .37, y = .2, s = 1.2 }, { k = "sakuraC", x = .63, y = .18, s = 1.15, f = true },
+            { k = "sakuraC", x = -.98, y = .5, s = 1.5 }, { k = "sakuraB", x = -.98, y = .78, s = 1.6, f = true }, { k = "sakuraC", x = -.98, y = 1.28, s = 1.5 },
+            -- the far edges: blossom trees behind the northern land and down the west side
+            { k = "sakuraC", x = -.96, y = -.68, s = 1.55 }, { k = "sakuraB", x = -.64, y = -.7, s = 1.45, f = true }, { k = "sakuraC", x = -.44, y = -.69, s = 1.5 }, { k = "sakuraB", x = -.22, y = -.7, s = 1.4, f = true },
+            { k = "sakuraC", x = 0, y = -.69, s = 1.5 }, { k = "sakuraB", x = .2, y = -.7, s = 1.45, f = true }, { k = "sakuraC", x = .42, y = -.69, s = 1.4 }, { k = "sakuraB", x = .62, y = -.7, s = 1.5, f = true },
+            { k = "sakuraC", x = .84, y = -.7, s = 1.35 }, { k = "sakuraB", x = 1.06, y = -.7, s = 1.4, f = true }, { k = "sakuraC", x = 1.26, y = -.6, s = 1.3 },
+            { k = "sakuraB", x = -1.0, y = -.5, s = 1.5 }, { k = "sakuraC", x = -1.0, y = -.3, s = 1.55, f = true }, { k = "sakuraB", x = -1.0, y = -.08, s = 1.5 }, { k = "sakuraC", x = -1.0, y = .06, s = 1.4 },
+            -- the grove of the forest walk, and trees by the meadow and the spring
+            { k = "sakuraC", x = -.66, y = -.4, s = 1.4 }, { k = "sakuraB", x = -.82, y = -.36, s = 1.3, f = true }, { k = "sakuraB", x = -.68, y = -.14, s = 1.35 }, { k = "sakuraC", x = -.78, y = .02, s = 1.4, f = true },
+            { k = "sakuraB", x = .02, y = -.2, s = 1.3 }, { k = "sakuraC", x = -.46, y = -.44, s = 1.3, f = true }, { k = "sakuraB", x = -.1, y = -.46, s = 1.25 }, { k = "sakuraC", x = .1, y = -.56, s = 1.25, f = true },
+            { k = "sakuraB", x = -1.0, y = 1.78, s = 1.5, f = true }, { k = "sakuraC", x = -.4, y = 1.81, s = 1.3 } },
         wires = { { { .03, 1.02 }, { .47, 1.02 } }, { { .03, 1.5 }, { .47, 1.5 } }, { { .03, 1.02 }, { .03, 1.5 } }, { { .47, 1.02 }, { .47, 1.5 } },
             { { -.84, .15 }, { -.1, .15 } }, { { -.84, 1.71 }, { -.1, 1.71 } } } }
     function cheats.pretty(S)
@@ -2030,7 +2137,7 @@ function this.Create(random, tables)
         if widened then S.ext = true; if S.ped then S.ped.keys = nil end end
         if not hallIdle(S) then return false, "낮에 손님과 치울 자리가 없을 때 할 수 있어요" end
         S.tut = #tutOf(S); S.star = 5; S.rep = math.max(S.rep, 150); S.repBest = math.max(S.repBest or 0, 150); S.builds.workshop = true; S.ended = true
-        fillTools(S); S.saw = api.SawMax(S); S.coins = math.max(S.coins, 1000)
+        fillTools(S); S.coins = math.max(S.coins, 1000)
         for _, k in ipairs({ "fish", "clam", "herb", "carrot", "mush", "rice" }) do S.inv[k] = math.max(S.inv[k] or 0, 8) end
         S.inv.wood = math.max(S.inv.wood, 30); S.inv.stone = math.max(S.inv.stone, 30)
         S.placed = {}; S.tables = {}
@@ -2075,7 +2182,12 @@ function this.Create(random, tables)
             end
             if gone then S.cut[key(o.id)] = true; n = n + 1 end
         end
-        S.hit = {}
+        -- every neighbour lives here already: each house takes the first of its places the showcase left free
+        for _, id in ipairs(V.nbOrder) do
+            if not (S.nb and S.nb[id]) then nbArrive(S, id) end
+            local h = SHOW.house[id]; if h then S.nb[id].x = h[1]; S.nb[id].y = h[2] end   -- where the layout keeps the house's ground
+        end
+        S.party = nil
         return true, "다 지은 캠핑장 · 건물 " .. #SHOW.build .. "채 · 꾸미기 " .. #SHOW.deco .. "개 · 테이블 " .. #SHOW.tables .. "개 · 노점·문·벚나무 " .. #SHOW.props .. "개", { look = { .3, 1.1 }, expanded = widened or nil }
     end
     local flagNames = { peddler = "행상 매일 오기", patient = "손님 무한 대기", nodes = "채집 무제한", tools = "도구 안 닳음",
@@ -2138,7 +2250,7 @@ function this.Create(random, tables)
         UpTool = "workshop", Fix = "workshop", BuyTable = "workshop", MoveTable = "workshop", BuildStart = "workshop", Build = "workshop",
         -- V2 (the guide lets none of "build", "clear" and "peddler" through: they open when it ends)
         FixStart = "workshop", ConstructStart = "build", Construct = "build", Place = "build", Move = "build", Remove = "build",
-        BuySaw = "clear", Clear = "clear", BuyPed = "peddler" }
+        Party = "clear", BuyPed = "peddler" }
     function api.Need(c)
         local a = c.action
         if a == "Gather" or a == "GatherStart" then return "gather", c.node end
@@ -2168,7 +2280,7 @@ function this.Create(random, tables)
             { served >= 20 and (t.left or 0) == 0 and 3 or 0, "한 명도 돌려보내지 않은 다정한 캠프지기", "기다리다 돌아간 손님이 한 명도 없었어요" },
             { S.day <= 6 and 2.6 or 0, "번개처럼 별을 모은 캠프지기", S.day .. "일 만에 별 다섯 개를 모았어요" },
             { decor >= 8 and 1 + decor / 10 or 0, "캠핑장을 꾸민 감성 장인", "꾸미기 " .. decor .. "개로 캠핑장을 물들였어요" },
-            { cut >= 25 and 1 + cut / 40 or 0, "숲을 일군 개척자", "나무 " .. cut .. "그루를 베어 자리를 넓혔어요" },
+            { cut >= 25 and 1 + cut / 40 or 0, "숲을 일군 개척자", "숲 " .. cut .. "그루만큼 캠핑장을 넓혔어요" },
             { perfect >= 3 and 1.2 + perfect / 5 or 0, "완벽을 굽는 요리사", perfect .. "가지 요리를 거의 완벽하게 냈어요" },
             { (t.gathered or 0) >= 150 and 1 + (t.gathered or 0) / 300 or 0, "부지런한 채집가", "재료를 " .. (t.gathered or 0) .. "개나 모았어요" },
             { built >= 12 and 1 + built / 20 or 0, "마을을 세운 건축가", "시설 " .. built .. "곳을 지었어요" },
@@ -2183,7 +2295,7 @@ function this.Create(random, tables)
     -- into S.ui before every snapshot, so the client mirrors none of the V2 formulas.
     function api.View(S)
         if not v2(S) then return nil end
-        local u = { tableCap = api.TableCap(S), peddler = api.Peddler(S), canClaim = api.CanClaim(S), canCook = api.CanCook(S), sawMax = api.SawMax(S),
+        local u = { tableCap = api.TableCap(S), peddler = api.Peddler(S), canClaim = api.CanClaim(S), canCook = api.CanCook(S),
             shift = api.ShiftNow(S), mood = api.Mood(S), uses = {}, regen = {}, toolMax = {}, make = {}, cost = {}, open = {}, count = {}, ped = {} }
         for _, k in ipairs(C.nodeOrder) do u.uses[k] = api.UsesLeft(S, k); u.regen[k] = api.RegenTime(S, k) end
         -- what one spot holds: base spot, a gathering building's (the well adds to herb, carrot, mushroom)
@@ -2194,6 +2306,10 @@ function this.Create(random, tables)
         for _, t in ipairs(V.decOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t) end
         u.cost.table = api.CostOf(S, "table") or 0
         if u.peddler then u.ped = api.PedList(S) end
+        -- neighbours: for every zone whether it is open, whether its neighbour lives there, whether the party is tonight,
+        -- and why a party cannot be set now (nil: it can)
+        u.nb = {}
+        for _, id in ipairs(V.nbOrder) do u.nb[id] = { open = nbOpen(S, id), home = (S.nb ~= nil and S.nb[id] ~= nil), tonight = S.party == id, why = api.NbWhy(S, id) } end
         if S.ended then u.review = api.Review(S) end
         return u
     end

@@ -102,7 +102,9 @@ public static class Bake {
   static double WX(double x) { return X0 + MAPW * x; } static double WZ(double y) { return Z0 + MAPD * y; }
   static readonly double COVEX0 = 8, COVEX1 = 28, COVEZ0 = -(MAPD / 2 + 7.5), COVEZ1 = Z0 + MAPD * 1.75 + 6;
   static double SandX(double z) { return 11.45 + .14 * Math.Min(z, MAPD / 2); }
-  static bool InLand(double x, double z, double m) { return (x >= WX(-1) - m && x <= MAPW / 2 + m && z >= Z0 + (x > WX(-.95) && x < WX(.95) ? 1.6 : 0) - m && z <= WZ(1.75) + m) || (x >= SandX(z) - .6 - m && x <= COVEX1 + .6 + m && z >= COVEZ0 - m && z <= COVEZ1 + m); }
+  // 2026-12-07: the land goes on north of the camp to NORTHZ, and past CAPEZ (above the head of the cove) it runs east to CAPEX (the prototype's NORTH)
+  static readonly double NORTHZ = Z0 + MAPD * -.75, CAPEZ = Z0 + MAPD * -.44, CAPEX = 27; static double LandX1(double z) { return z < CAPEZ ? CAPEX : MAPW / 2; }
+  static bool InLand(double x, double z, double m) { return (x >= WX(-1) - m && x <= LandX1(z - m) + m && z >= NORTHZ - m && z <= WZ(1.75) + m) || (x >= SandX(z) - .6 - m && x <= COVEX1 + .6 + m && z >= COVEZ0 - m && z <= COVEZ1 + m); }
   static void Srgb(double r, double g, double b, double[] o) { o[0] = M.Lin(r); o[1] = M.Lin(g); o[2] = M.Lin(b); }
   class Rng { long s; public Rng(long seed) { s = seed; } public double Next() { s = s * 16807 % 2147483647; return s / 2147483647.0; } }
 
@@ -110,16 +112,16 @@ public static class Bake {
   public static string Ground(string groundJpg, string outDir, double x0, double x1, double z0, double z1, int ppu, int nx, int nz) {
     var paint = Img.Load(groundJpg); int W = (int)Math.Round((x1 - x0) * ppu), H = (int)Math.Round((z1 - z0) * ppu); var buf = new float[W * H * 3];
     double t = 1.3, PI = Math.PI, hz = MAPD / 2; var under = new double[3]; Srgb(44, 79, 38, under);
-    double lx0 = WX(-1) - 3, lx1 = MAPW / 2 + 1, lz0 = Z0 - 3, lz1 = WZ(1.75) + 3;
+    double lx0 = WX(-1) - 3, lx1 = CAPEX + 3, lz0 = NORTHZ - 3, lz1 = WZ(1.75) + 3;
     Parallel.For(0, H, j => { var c = new double[4]; var a = new double[3]; var b = new double[3]; var sand = new double[3]; var w = new double[3];
       for (int i = 0; i < W; i++) { double px = x0 + (i + .5) / ppu, pz = z0 + (j + .5) / ppu; double r = under[0], g = under[1], bl = under[2];
         // the wide land: the painting's clean grass, mirrored tile after tile, fading into the forest floor past its edge
         if (px >= lx0 && px <= lx1 && pz >= lz0 && pz <= lz1) { double twx = .43 * 32, twz = .62 * MAPD, qx = (px + 3.7) / twx, qz = (pz + 1.3) / twz, fx = M.Fr(qx), fz = M.Fr(qz);
           double mx = ((long)Math.Floor(qx) & 1) == 1 ? 1 - fx : fx, mz = ((long)Math.Floor(qz) & 1) == 1 ? 1 - fz : fz; paint.Sample(.35 + .43 * mx, .02 + .62 * mz, c);
-          double k = .94 + .1 * M.Fbm(px * .35, pz * .35), o = Math.Max(Math.Max(WX(-1) - px, px - 16), Math.Max(Z0 - pz, pz - WZ(1.75))), e = M.Ss(-.5, 2.5, o + (M.Fbm(px * .6, pz * .6) - .5) * 1.5) * .8;
+          double k = .94 + .1 * M.Fbm(px * .35, pz * .35), o = Math.Max(Math.Max(WX(-1) - px, px - LandX1(pz)), Math.Max(NORTHZ - pz, pz - WZ(1.75))), e = M.Ss(-.5, 2.5, o + (M.Fbm(px * .6, pz * .6) - .5) * 1.5) * .8;
           r = M.Mix(c[0] * k, under[0], e); g = M.Mix(c[1] * k, under[1], e); bl = M.Mix(c[2] * k, under[2], e); }
         // the painting over the old one-screen camp, its left and lower edges fading out raggedly
-        if (px >= -16 && px <= 16 && pz >= -hz && pz <= hz) { paint.Sample((px + 16) / 32, (pz + hz) / MAPD, c); double e = Math.Min(px + 16, hz - pz), al = M.Ss(.2, 2.6, e + (M.Fbm(px * .8, pz * .8) - .5) * 1.4);
+        if (px >= -16 && px <= 16 && pz >= -hz && pz <= hz) { paint.Sample((px + 16) / 32, (pz + hz) / MAPD, c); double e = Math.Min(Math.Min(px + 16, hz - pz), pz + hz + Math.Max(0, px - 8) * 3) /* the top edge fades too, not over the beach (2026-12-07) */, al = M.Ss(.2, 2.6, e + (M.Fbm(px * .8, pz * .8) - .5) * 1.4);
           r = M.Mix(r, c[0], al); g = M.Mix(g, c[1], al); bl = M.Mix(bl, c[2], al); }
         // the shore: wet and dry sand, the water with its ripples and foam (one still moment of the prototype's shader)
         if (px >= COVEX0 && px <= COVEX1 + 1 && pz >= COVEZ0 && pz <= COVEZ1) { double wob = (M.Fbm(pz * .45, 1.7) - .5) * .6, zc = Math.Min(pz, hz);
@@ -182,7 +184,7 @@ public static class Bake {
   // its crown, falls inside one of those frustums. Fog and what stands in front are not counted (a tree kept may still be hidden).
   static List<double[]> cams;
   static void Cams() { cams = new List<double[]>(); double hf = 17.5 * Math.PI / 180, half = MAPD * Math.Sin(50 * Math.PI / 180) / 2;
-    foreach (double zoom in new[] { .6, .75, .9, 1.1, 1.3, 1.6 }) { double m = .42 / zoom, d = half / Math.Tan(hf) / zoom, fy0 = Math.Min(.5, .8 * m), fy1 = Math.Max(.9, 1.75 - .8 * m);
+    foreach (double zoom in new[] { .6, .75, .9, 1.1, 1.3, 1.6 }) { double m = .42 / zoom, d = half / Math.Tan(hf) / zoom, fy0 = Math.Min(.5, -.75 + .8 * m), fy1 = Math.Max(.9, 1.75 - .8 * m);
       for (int ix = 0; ix <= 8; ix++) for (int iy = 0; iy <= 8; iy++) { double fx = -1 + m + (.78 - (-1 + m)) * ix / 8, fy = fy0 + (fy1 - fy0) * iy / 8;
         int ymax = 360; int.TryParse(Environment.GetEnvironmentVariable("HF3D_VIEW_YAW") ?? "180", out ymax);
         foreach (double el in new[] { 44.0, 51, 58, 64 }) for (int yd = -ymax; yd <= ymax; yd += 5) { double e = el * Math.PI / 180, yw = yd * Math.PI / 180;
@@ -200,12 +202,13 @@ public static class Bake {
       if (Math.Abs(sx) <= zz * th + rad * 1.2 && Math.Abs(sy) <= zz * tv + rad * 1.2) { SeenN++; return true; } }
     HiddenN++; return false; }
   public static string Forest(string outDir, string ringLua) { var rng = new Rng(11); var near = new StringBuilder(); int nn = 0; SeenN = 0; HiddenN = 0;
-    for (double x = WX(-1) - 6; x < COVEX1 + 8; x += 4) for (double z = COVEZ0 - 8; z < COVEZ1 + 8; z += 4) { double px = x + rng.Next() * 2.4, pz = z + rng.Next() * 2.4;
+    for (double x = WX(-1) - 6; x < COVEX1 + 8; x += 4) for (double z = NORTHZ - 8; z < COVEZ1 + 8; z += 4) { double px = x + rng.Next() * 2.4, pz = z + rng.Next() * 2.4;
       if (!InLand(px, pz, .6) && InLand(px, pz, 4.6)) { double s = 4.2 + rng.Next() * 2.1, rot = rng.Next() * 6.28; rng.Next(); if (Seen(px, pz, s * 1.7, s * .55)) { near.Append(Ring(px, pz, s, rot, rng)); nn++; } else rng.Next(); } }
-    for (double x = WX(-.95); x < WX(.86); x += 3) { double px = x + rng.Next() * 1, pz = Z0 + .2 + rng.Next() * .8, s = 3.9 + rng.Next() * 1.8, rot = rng.Next() * 6.28; rng.Next(); if (Seen(px, pz, s * 1.7, s * .55)) { near.Append(Ring(px, pz, s, rot, rng)); nn++; } else rng.Next(); }
+    // (2026-12-07: the row along the top of the camp is gone: the land goes on north there, and its trees are the north zone's)
+    for (double x = WX(-.95); x < WX(-.95) /* was WX(.86) */; x += 3) { double px = x + rng.Next() * 1, pz = Z0 + .2 + rng.Next() * .8, s = 3.9 + rng.Next() * 1.8, rot = rng.Next() * 6.28; rng.Next(); if (Seen(px, pz, s * 1.7, s * .55)) { near.Append(Ring(px, pz, s, rot, rng)); nn++; } else rng.Next(); }
     int ringHidden = HiddenN;
     var m = new Mesh(); int trunk = m.Col(0x5a, 0x3e, 0x24), nf = 0;
-    for (double x = -110; x < 70; x += 4.6) for (double z = -60; z < 80; z += 4.6) { double px = x + rng.Next() * 3.2, pz = z + rng.Next() * 3.2;
+    for (double x = -110; x < 70; x += 4.6) for (double z = -78; z < 80; z += 4.6) { double px = x + rng.Next() * 3.2, pz = z + rng.Next() * 3.2;
       if (InLand(px, pz, 4.6) || !InLand(px, pz, 32)) continue; /* a belt 32 units deep: further out the camera never looks (tilt 44 degrees or more) */ double s = 1.8 + rng.Next() * .8;
       if (!Seen(px, pz, 3.7 * s, 1.15 * s)) { rng.Next(); rng.Next(); rng.Next(); rng.Next(); continue; } nf++; /* the four draws a kept tree takes, so the kept ones stay where they were */
       m.Tube(px, 0, pz, px, 1.3 * s, pz, .28 * s, .2 * s, 5, trunk);
@@ -222,11 +225,11 @@ public static class Bake {
   public static List<double[]> Seas = new List<double[]>();
   static double Pull(double o) { return o <= .3 ? o : Math.Min(1.6, .3 + (o - .3) * .3); }
   static string Ring(double px, double pz, double s, double rot, Rng rng) { int kind = rng.Next() < .62 ? 1 : 2;
-    double ox = px, oz = pz; if (px > MAPW / 2) { Seas.Add(new[] { px, pz }); return ""; }
-    { double L = WX(-1), T = Z0 + ((px > WX(-.95) && px < WX(.95)) ? 1.6 : 0), Bz = WZ(1.75); if (px < L) px = L - Pull(L - px); if (pz < T) pz = T - Pull(T - pz); if (pz > Bz) pz = Bz + Pull(pz - Bz); }
+    double ox = px, oz = pz; if (px > LandX1(pz)) { Seas.Add(new[] { px, pz }); return ""; }
+    { double L = WX(-1), T = NORTHZ, Bz = WZ(1.75), Rx = CAPEX; if (px < L) px = L - Pull(L - px); if (px > Rx) px = Rx; if (pz < T) pz = T - Pull(T - pz); if (pz > Bz) pz = Bz + Pull(pz - Bz); }
     // no tree on the beach (2026-11-29 user: "나무가 해변에 있으면 안돼"): the sand runs past the land's top and bottom edges, so a tree pulled in there
     // (or one of the top edge row) would stand on it. One that came from beyond the cove's ends goes back there as a dark stand-in; the others are left out.
-    if (px > SandX(pz) - 1.5) { if (oz < COVEZ0 || oz > COVEZ1) Seas.Add(new[] { ox, oz }); return ""; }
+    if (pz > CAPEZ && px > SandX(pz) - 1.5) { if (oz < COVEZ0 || oz > COVEZ1) Seas.Add(new[] { ox, oz }); return ""; }
     Rings.Add(new[] { px, pz, Math.Round(s, 2), (int)(rot * 180 / Math.PI), kind }); return "{" + M.N(Math.Round((px - X0) / MAPW, 4)) + "," + M.N(Math.Round((pz - Z0) / MAPD, 4)) + "," + M.N(Math.Round(s, 2)) + "," + (int)(rot * 180 / Math.PI) + "," + kind + "},"; }
   // ---- the forest as a few ready-made pieces (2026-11-23: a tree an Entity was too heavy). The near ring's trees, never
   // touched by the game, in squares of 28 units (HF3D_ring_<n>); the land's forest (land.txt, FMRules Land) in cells of
@@ -450,7 +453,8 @@ function Asset([string]$id, [string]$name, [string]$ext, [string]$kind, [hashtab
 $scene = Join-Path $root 'scene'
 if (Want 'ground') {
     [void](New-Item -ItemType Directory -Force (Join-Path $root 'tile_plot'))
-    [Bake]::Ground((Join-Path $proto 'ground.jpg'), (Join-Path $root 'ground2'), -52, 30, -20, 36, 40, 2, 2)
+    $gj = Join-Path $proto 'ground.jpg'; if (-not (Test-Path $gj)) { $gj = Join-Path $repo 'output/prototype/HealingForestV2/a/ground.jpg' }   # the same painting, where this PC keeps it
+    [Bake]::Ground($gj, (Join-Path $root 'ground2'), -52, 30, -36, 36, 40, 2, 2)   # z0 -20 -> -36 (2026-12-07: the land north of the camp)
     foreach ($t in '00', '10', '01', '11') { Asset 'ground2' "HF3D_ground_$t" '.jpg' 'ground' @{} }
     # the bare earth under a building: 5.76 x (the patch's own shape) units
     $pl = [Drawing.Image]::FromFile((Join-Path $root 'tile_plot\HF3D_tile_plot.png')); $ratio = $pl.Height / $pl.Width; $pl.Dispose()

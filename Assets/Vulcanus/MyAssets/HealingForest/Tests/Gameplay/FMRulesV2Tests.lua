@@ -75,7 +75,7 @@ function this.Create()
         test("1 a single camp starts with the three tools (3 uses each), no forest state in S, and its own 10-step guide", function()
             local r = f.FMRules.Create(seeded(7)); local S = r.New("single", true); local V = r.Config.v2
             eq(S.tools.spear, 3); eq(S.tools.axe, 3); eq(S.tools.pick, 3); eq(S.had.spear, true); eq(S.had.axe, true); eq(S.had.pick, true)
-            eq(#S.placed, 0); eq(S.seq, 0); eq(S.repBest, 0); eq(S.saw, 0); eq(next(S.cut), nil); eq(S.objs, nil)
+            eq(#S.placed, 0); eq(S.seq, 0); eq(S.repBest, 0); eq(S.saw, nil); eq(next(S.nb), nil); eq(next(S.cut), nil); eq(S.objs, nil)
             eq(S.nodes.fish, 2); eq(S.nodes.clam, 2); eq(S.nodes.herb, 2); eq(S.nodes.wood, 2); eq(S.nodes.stone, 2); eq(S.nodes.carrot, nil); eq(S.nodes.mush, nil)
             eq(V.tutSteps, 10); eq(#V.tutText, 10); eq(#V.tutAllow, 10); eq(V.guidePay, 50); eq(V.guideMin.wood, 3); eq(V.guideMin.stone, 2); eq(V.guideMin.clam, 4); eq(V.guideGuests, 1)
             eq(V.guidePay, r.Config.tools.axe.cost + r.Config.tools.pick.cost)
@@ -199,7 +199,7 @@ function this.Create()
             ok, say = r.Command(S, { action = "Place", type = "pot", x = .1, y = .6 }); eq(ok, false); eq(say, "밤에는 지을 수 없어요 · 건설은 낮에 해요")
             ok, say = r.Command(S, { action = "Move", table = 1, x = .4, y = .7 }); eq(ok, false); eq(say, "테이블 · 옮기기와 해제는 낮에 해요")
             ok, say = r.Command(S, { action = "Remove", table = 1 }); eq(ok, false)
-            ok, say = r.Command(S, { action = "Clear", id = 40 }); eq(ok, false); eq(say, "밤에는 나무를 치울 수 없어요 · 낮에 해요")
+            ok, say = r.Command(S, { action = "Party", zone = "south" }); eq(ok, false); eq(say, "구역은 낮에 살 수 있어요")
             ok, say = r.Command(S, { action = "BuyPed", key = "rice" }); eq(ok, false); eq(say, "밤에는 행상에게서 살 수 없어요")
             eq(r.Command(S, { action = "UpTool", tool = "axe" }), false)
             run(r, S, 50); eq(S.nodes.herb, 1); eq(S.open, true); eq(S.closing, false)
@@ -289,27 +289,28 @@ function this.Create()
             eq(V.buildSteps.chiselN.base, 2); eq(V.buildSteps.chiselN.per, 1); eq(V.buildSteps.chiselN.max, 6); eq(V.buildSteps.sawN.fix, 6); eq(V.buildSteps.chiselN.fix, 3)
         end)
         test("4 where a thing may stand: the land, its zone, the kitchen, the workshop, the road, the peddler, trees, props, others, spots", function()
-            local r, S, V = camp(); local cleared = S.cut; S.cut = {}
+            local r, S, V = camp(); local cleared = S.cut
             eq(r.ZoneAt(.7, .5), "beach"); eq(r.ZoneAt(.5, .5), "hall"); eq(r.ZoneAt(.5, .3), "forest"); eq(r.ZoneAt(.1, .5), "forest"); eq(r.ZoneAt(-.5, 1.5), "forest")
             eq(r.ZoneAt(.4, 1.3), "hall"); eq(r.ZoneAt(.4, 1.78), "forest")   -- the hall reaches down to 1.72 (2026-11-29)
             local sx, sy = r.SnapLand(.5126, .6401); near(sx, .525); near(sy, 14 * 32 / 720); near(V.snap.dx, 32 / 1280); near(V.snap.dy, 32 / 720)
             -- the land is the whole grass (2026-11-29): out to x -1.07 and y -0.09..1.84, the top above the kitchen kept at 0.16
-            eq(r.WhyNot(S, "herbbed", -1.08, .5), "땅 밖이에요"); eq(r.WhyNot(S, "herbbed", .1, .15), "땅 밖이에요"); eq(r.WhyNot(S, "pot", .89, .5), "땅 밖이에요"); eq(r.WhyNot(S, "pot", .1, 1.85), "땅 밖이에요")
-            eq(r.WhyNot(S, "pot", -.5, -.1), "땅 밖이에요"); eq(r.WhyNot(S, "pot", -1.0, .5), nil); eq(r.WhyNot(S, "pot", -.5, -.05), nil); eq(r.WhyNot(S, "pot", .1, 1.8), nil)
+            eq(r.WhyNot(S, "herbbed", -1.08, .5), "땅 밖이에요"); eq(r.WhyNot(S, "herbbed", .8, .1), "땅 밖이에요"); eq(r.WhyNot(S, "pot", .1, .1), nil); eq(r.WhyNot(S, "pot", 1.2, -.5), nil); eq(r.WhyNot(S, "pot", 1.2, -.4), "땅 밖이에요"); eq(r.WhyNot(S, "pot", 1.31, -.5), "땅 밖이에요"); eq(r.WhyNot(S, "pot", .89, .5), "땅 밖이에요"); eq(r.WhyNot(S, "pot", .1, 1.85), "땅 밖이에요")
+            eq(r.WhyNot(S, "pot", -.5, -.72), "땅 밖이에요"); eq(r.WhyNot(S, "pot", -.5, -.7), nil); eq(r.WhyNot(S, "pot", -1.0, .5), nil); eq(r.WhyNot(S, "pot", -.5, -.05), nil); eq(r.WhyNot(S, "pot", .1, 1.8), nil)
             eq(r.WhyNot(S, "herbbed", .5, .6), "허브 화단은(는) 숲에만 지을 수 있어요"); eq(r.WhyNot(S, "clambed", .5, .6), "조개밭은(는) 해변에만 지을 수 있어요")
             eq(r.WhyNot(S, "table", .1, .6), "테이블은(는) 홀에만 지을 수 있어요"); eq(r.WhyNot(S, "campfire", .75, .6), "모닥불 광장은(는) 홀에만 지을 수 있어요")
             eq(r.WhyNot(S, "campfire", .5, .44), "조리대 자리예요"); eq(r.WhyNot(S, "table", .5, .44), "조리대 자리예요")
             eq(r.WhyNot(S, "herbbed", .2, .2), "목공소 자리예요"); eq(r.WhyNot(S, "campfire", .5, .95), "손님이 오는 길이에요")
             assert(r.WhyNot(S, "clambed", .75, .3) ~= "행상 자리예요"); S.day = 2; eq(r.WhyNot(S, "clambed", .75, .3), "행상 자리예요"); S.day = 1
             eq(r.WhyNot(S, "campfire", .485, .64), "테이블과 겹쳐요"); eq(r.WhyNot(S, "table", .485, .64), "테이블과 겹쳐요"); eq(r.WhyNot(S, "table", .485, .64, 1), nil)
-            -- trees of the forest and the props of the camp
+            -- trees of the forest and the props of the camp (the forest stands again: its zones are not open, 2026-12-07)
+            S.cut = {}
             local land = r.Land(S); local tree, props = nil, 0
             for _, o in ipairs(land) do
                 if o.w and not tree and o.x < -.2 and o.x > -.9 and o.y > .3 and o.y < 1.5 then tree = o end   -- (inside the bounds: the outermost column stands on their edge)
                 if not o.w and not o.cover and not o.gone and o.k ~= "tent" then local why = r.WhyNot(S, r.ZoneAt(o.x, o.y - .02) == "forest" and "herbbed" or (r.ZoneAt(o.x, o.y - .02) == "hall" and "campfire" or "clambed"), o.x, o.y - .02); assert(why); if why == "다른 물건이 있어요" then props = props + 1 end end
             end
             -- (every prop still standing blocks; since 2026-11-29 the start's rocks are gone too, so there may be none left)
-            eq(r.WhyNot(S, "herbbed", tree.x, tree.y - .02), "나무가 있어요 · 도끼로 먼저 치워요")
+            assert(r.WhyNot(S, "herbbed", tree.x, tree.y - .02):find("이웃이 정착하면 열리는 땅이에요", 1, true))   -- (2026-12-07: a tree stands only in a zone not open yet)
             S.cut = cleared; eq(r.WhyNot(S, "herbbed", tree.x, tree.y - .02), nil); local onSpot = false   -- a gathering spot is taken (which spot is free of the camp's props depends on the land)
             for _, sp in ipairs(V.spots) do for _, ty in ipairs({ "herbbed", "campfire", "clambed" }) do if r.WhyNot(S, ty, sp.x, sp.y) == "채집 지점이에요" then onSpot = true end end end
             eq(onSpot, true)
@@ -319,7 +320,7 @@ function this.Create()
             eq(r.WhyNot(S, "garden", p.x, p.y), "다른 것과 겹쳐요"); eq(r.WhyNot(S, "garden", p.x + .16, p.y + .19), "다른 것과 겹쳐요"); eq(r.WhyNot(S, "herbbed", p.x, p.y, p.id), nil)
             local ok, say = r.Command(S, { action = "ConstructStart", type = "garden", x = p.x, y = p.y }); eq(ok, false); eq(say, "여기에는 놓을 수 없어요 · 다른 것과 겹쳐요")
             near(V.foot.dec[1], .032); near(V.foot.dec[2], .04); near(V.foot.table[1], .06); near(V.foot.table[2], .05); near(V.foot.bld[1], .085); near(V.foot.bld[2], .1)
-            near(V.bounds.x0, -1.07); near(V.bounds.x1, .88); near(V.bounds.y0, -.09); near(V.bounds.y1, 1.84); near(V.bounds.campX, -.04); near(V.bounds.campY0, .16)
+            near(V.bounds.x0, -1.07); near(V.bounds.x1, .88); near(V.bounds.y0, -.71); near(V.bounds.y1, 1.84); near(V.bounds.capeY, -.44); near(V.bounds.xCape, 1.3); near(V.bounds.northY, .15); near(V.bounds.xNorth, .76)
         end)
         test("5 hall buildings: bench +8 s of patience each, sign, oven 2 plates, stage +1 rating, big fire +15 s, campfire tip +10%p", function()
             local r, S = camp()
@@ -500,42 +501,56 @@ function this.Create()
             eq(r.WhyNot(S, "dock", .78, 1.2), "쿠키 왜건은(는) 숲에만 지을 수 있어요")
             build(r, S, "dock"); eq(r.ZoneAt(S.placed[#S.placed].x, S.placed[#S.placed].y), "forest")
         end)
-        test("9 clearing: the saw costs 120 G for 38 uses (55 with the smithy); every tree is one use and one pass; no wood comes of it", function()
-            local r, S, V = camp(); S.cut = {}
-            eq(V.saw.name, "개간 톱"); eq(V.saw.cost, 120); eq(V.saw.uses, 38); eq(V.saw.up, 55)
-            local land = r.Land(S); local small, big, prop
+        test("9 neighbours: a zone is bought by day (best rating and G), in any order; its neighbour moves in at once, the zone's trees go and a house stands; no saw", function()
+            local r, S, V = camp(); S.cut = {}; S.coins = 1000; S.rep = 0; S.repBest = 40
+            eq(V.saw, nil); eq(r.Command(S, { action = "BuySaw" }), false); eq(r.Command(S, { action = "Clear", id = 40 }), false); eq(S.saw, nil)
+            eq(#V.nbOrder, 7); eq(V.nb.north.rep, 20); eq(V.nb.north.cost, 150); eq(V.nb.spring.cost, 400); eq(V.nb.cape.cost, 500); eq(V.nb.cape.need, nil); eq(V.nb.deep.need, nil); eq(V.nb.south.rep, 30); eq(V.nb.south.cost, 200); eq(V.nb.west.cost, 300); eq(V.nb.swest.cost, 600); eq(V.nb.deep.cost, 800)
+            local land = r.Land(S); local n = { north = 0, south = 0, west = 0, spring = 0, cape = 0, swest = 0, deep = 0 }; local tree
             for _, o in ipairs(land) do
-                if o.w and o.s <= 1.55 and not small then small = o end
-                if o.w and o.s > 1.55 and not big then big = o end
-                if not o.w and not prop then prop = o end
+                local z = o.w and r.NbAt(o.x, o.y)
+                if z then n[z] = n[z] + 1; if z == "south" and not tree and o.x > .1 and o.x < .4 and o.y > 1.1 and o.y < 1.6 then tree = o end end
             end
-            local ok, say = r.Command(S, { action = "Clear", id = small.id }); eq(ok, false); eq(say, "개간 톱이(가) 다 닳았어요 · 목공소에서 다시 사요")
-            ok, say = r.Command(S, { action = "BuySaw" }); assert(ok); eq(say, "개간 톱 준비 · 38번 쓸 수 있어요"); eq(S.saw, 38); eq(S.coins, 4880)
-            local wood = S.inv.wood; local extra
-            ok, say, extra = r.Command(S, { action = "Clear", id = small.id }); assert(ok); eq(extra.felled, true); eq(S.saw, 37); eq(S.cut[tostring(small.id)], true); eq(S.inv.wood, wood); eq(S.did.clear, true)
-            eq(r.Command(S, { action = "Clear", id = small.id }), false); eq(S.saw, 37); eq(r.Command(S, { action = "Clear", id = prop.id }), false); eq(r.Command(S, { action = "Clear", id = 99999 }), false)
-            -- the land list itself never changes; the place is free once the trees over it are cut
-            eq(#r.Land(S), #land); eq(r.Land(S)[small.id].k, small.k)
-            -- 2026-11-29: a big tree falls in one pass too, for one use of the saw (it used to take two, .35 s apart)
-            ok, say, extra = r.Command(S, { action = "Clear", id = big.id }); assert(ok); eq(extra.felled, true); eq(extra.left, 0); eq(S.saw, 36); eq(S.cut[tostring(big.id)], true); eq(S.hit[tostring(big.id)], nil)
-            eq(r.Command(S, { action = "Clear", id = big.id }), false); eq(S.saw, 36)
-            -- a cut tree no longer blocks a building
-            local t
-            for _, o in ipairs(land) do if o.w and o.x < -.3 and o.y > .5 and o.y < 1.4 and r.WhyNot(S, "herbbed", o.x, o.y - .02) == "나무가 있어요 · 도끼로 먼저 치워요" then t = o; break end end
-            for _, o in ipairs(land) do if o.w and math.abs(o.x - t.x) < .3 and math.abs(o.y - t.y) < .3 then S.cut[tostring(o.id)] = true end end
-            eq(r.WhyNot(S, "herbbed", t.x, t.y - .02), nil)
-            -- worn out on its last use; the smithy makes a new one last 20
-            S.saw = 1; local last
-            for _, o in ipairs(land) do if o.w and o.s <= 1.55 and not S.cut[tostring(o.id)] then last = o; break end end
-            ok, say = r.Command(S, { action = "Clear", id = last.id }); assert(ok); eq(S.saw, 0); eq(say, "개간 톱이(가) 다 닳았어요 · 목공소에서 다시 사요")
-            put(r, S, "smithy"); assert(r.Command(S, { action = "BuySaw" })); eq(S.saw, 55)
-            -- 2026-11-29: three kinds of saw, each with its price and uses; buying one adds its uses to what is left
-            local K = V.saw.kinds; eq(#K, 3); eq(K[1].id, "small"); eq(K[1].cost, 30); eq(K[1].uses, 9); eq(K[2].id, "mid"); eq(K[2].cost, 120); eq(K[3].id, "big"); eq(K[3].cost, 300); eq(K[3].uses, 105)
-            local r2, S2 = camp(); S2.saw = 0; S2.coins = 500
-            ok, say = r2.Command(S2, { action = "BuySaw", kind = "small" }); assert(ok); eq(S2.saw, 9); eq(S2.coins, 470); eq(say, "작은 톱 준비 · 9번 쓸 수 있어요")
-            ok = r2.Command(S2, { action = "BuySaw", kind = "big" }); assert(ok); eq(S2.saw, 114); eq(S2.coins, 170)
-            ok, say = r2.Command(S2, { action = "BuySaw", kind = "big" }); eq(ok, false); eq(say, "돈이 모자라요"); eq(S2.saw, 114)
-            ok = r2.Command(S2, { action = "BuySaw", kind = "mid" }); assert(ok); eq(S2.saw, 152); eq(S2.coins, 50); eq(r2.SawUses(S2, "big"), 105); put(r2, S2, "smithy"); eq(r2.SawUses(S2, "big"), 145); eq(r2.SawUses(S2, "small"), 13)
+            assert(n.south > 5 and n.west > 5 and n.swest > 5 and n.deep > 5, "trees in every zone")
+            eq(r.NbAt(.5, .5), nil); eq(r.NbOpen(S, "south"), false)
+            -- a zone whose neighbour has not moved in takes nothing, a decoration neither
+            eq(r.WhyNot(S, "lantern", tree.x, tree.y - .02), "길잡이 이웃이 정착하면 열리는 땅이에요")
+            -- the conditions: the best rating and the money, nothing else (any zone, in any order, more than one a day)
+            eq(r.NbWhy(S, "west"), "최고 평점 45이 필요해요"); S.repBest = 200
+            eq(r.NbWhy(S, "swest"), nil); eq(r.NbWhy(S, "deep"), nil); eq(r.NbWhy(S, "cape"), nil)
+            S.coins = 150; local ok, say = r.Command(S, { action = "Party", zone = "south" }); eq(ok, false); eq(say, "돈이 모자라요 · 200 G가 필요해요"); eq(S.coins, 150)
+            eq(r.Command(S, { action = "Party", zone = "nowhere" }), false); eq(r.Command(S, { action = "Party" }), false)
+            S.coins = 1000; ok, say = r.Command(S, { action = "Party", zone = "south" }); assert(ok, tostring(say)); eq(S.coins, 800); eq(S.party, nil); eq(S.did.clear, true)
+            eq(say, "길잡이 이웃이 정착했어요 · 남쪽 들머리 구역의 나무가 물러나고 집이 들어섰어요")
+            -- the neighbour lives there at once: the zone's trees are gone and the house stands
+            local u = r.View(S); eq(u.nb.south.tonight, false); eq(u.nb.west.why, nil)
+            eq(r.NbOpen(S, "south"), true); eq(S.nb.south.day, S.day); eq(S.nb.south.x, V.nb.south.house[1][1]); eq(S.nb.south.y, V.nb.south.house[1][2])
+            local cut = 0; for _ in pairs(S.cut) do cut = cut + 1 end
+            eq(cut, n.south); eq(S.cut[tostring(tree.id)], true); eq(#r.Land(S), #land); eq(r.NbOpen(S, "west"), false)
+            eq(r.WhyNot(S, "lantern", tree.x, tree.y - .02), nil)
+            -- the house takes its ground
+            eq(r.WhyNot(S, "herbbed", S.nb.south.x, S.nb.south.y), "이웃의 집이에요")
+            u = r.View(S); eq(u.nb.south.home, true); eq(u.nb.south.open, true); eq(u.nb.south.why, "길잡이 이웃이 이미 살고 있어요"); eq(u.nb.swest.why, nil)
+            -- a second zone the same day, far from the first
+            S.coins = 800; assert(r.Command(S, { action = "Party", zone = "deep" })); eq(S.coins, 0); eq(r.NbOpen(S, "deep"), true); eq(S.nb.deep.day, S.day)
+            -- a new day opens nothing by itself
+            S.settle = { day = S.day }; assert(r.Command(S, { action = "NextDay" })); eq(r.NbOpen(S, "west"), false); eq(S.nb.west, nil)
+            -- at night no party is set
+            S.open = true; ok, say = r.Command(S, { action = "Party", zone = "west" }); eq(ok, false); eq(say, "구역은 낮에 살 수 있어요"); S.open = false
+            -- the house stands at its next place when something built stands on the first
+            local r2, S2, V2 = camp(); S2.cut = {}; local h = V2.nb.west.house
+            S2.seq = S2.seq + 1; S2.placed[#S2.placed + 1] = { id = S2.seq, type = "well", x = h[1][1], y = h[1][2] }
+            assert(r2.Command(S2, { action = "Party", zone = "west" }))
+            eq(S2.nb.west.x, h[2][1]); eq(S2.nb.west.y, h[2][2])
+            -- the cheat moves every neighbour in at once
+            ok, say = r2.Command(S2, { action = "Cheat", op = "trees" }); assert(ok); eq(say, "이웃 6집이 정착해 모든 구역이 열렸어요")
+            for _, id in ipairs(V2.nbOrder) do assert(S2.nb[id], id); eq(r2.NbOpen(S2, id), true) end; eq(S2.party, nil)
+            -- a camp saved with a welcome party set: that neighbour still moves in with the next day
+            local r4, S4 = camp(); S4.cut = {}; S4.party = "west"; eq(r4.NbWhy(S4, "west"), "오늘 밤 영업을 마치면 정착해요")
+            S4.settle = { day = S4.day }; assert(r4.Command(S4, { action = "NextDay" })); eq(r4.NbOpen(S4, "west"), true); eq(S4.party, nil)
+            -- a camp saved when trees were cut with the saw: the ground it cleared stays open without a neighbour, and what
+            -- was left of the saw comes back as coins (3 G a pass)
+            local r3, S3 = camp(); eq(r3.NbOpen(S3, "deep"), true); eq(S3.nb.deep, nil); S3.saw = 10; S3.hit = {}; local c0 = S3.coins
+            assert(r3.Command(S3, { action = "Party", zone = "south" })); eq(S3.coins, c0 - 200 + 30); eq(S3.saw, nil); eq(S3.hit, nil)
         end)
         test("10 the peddler comes every other day (daily with the dock) with rice and four day-picked goods the rating has opened", function()
             local r, S, V = camp(); S.rep = 0; S.repBest = 0
@@ -670,14 +685,14 @@ function this.Create()
                     assert(not (o.x > -.04 and o.y < 1.04 and o.y > -.02), "cover in the camp"); assert(o.k:sub(1, 5) == "cover")
                 else
                 local tree = o.k:sub(1, 1) == "t" and o.k ~= "tent" or o.k:sub(1, 1) == "b"; eq(o.w, tree)
-                eq(type(o.f), "boolean"); assert(o.ring or (o.x > -1 and o.x < .9 and o.y > .14 and o.y < 1.78), o.k .. " off the land")
+                eq(type(o.f), "boolean"); assert(o.ring or (o.x > -1 and o.x < 1.34 and o.y > -.72 and o.y < 1.78), o.k .. " off the land")
                 -- a forest tree has a shade (c 1-3, a round one 4-5 too); sizes run from small at the camp to large out (.84 - 1.85)
                 if o.g then assert(o.c and o.c >= 1 and o.c <= 5 and (o.c <= 3 or o.k == "treeB"), "shade"); if o.c >= 4 then autumn = autumn + 1 end; assert(o.s >= .83 and o.s <= 1.86, "size " .. o.s) end
                 -- a tree of the ring stands outside the land: wild, a tree
                 -- (past the land's left, top or bottom edge, but on the grass that ends 3 units out: 2.2 units at most (the grid row past the bottom edge), and never across the water)
-                if o.ring then ring = ring + 1; assert(o.w and tree, "ring tree"); eq(o.g, 1.5); assert(o.x < -1 or o.y < .07 or o.y > 1.75, "a ring tree on the land")
-                    assert(o.x > -1 - 2.2 / 32 and o.x <= 1 and o.y > -2.2 / 23.4 and o.y < 1.75 + 2.2 / 23.4, "a ring tree off the grass " .. o.x .. " " .. o.y)
-                elseif o.x > -.04 and o.y < 1.04 then base = base + 1; eq(o.g, nil) else assert(o.w); eq(o.g, o.k:sub(1, 1) == "t" and 1.5 or 1.3) end
+                if o.ring then ring = ring + 1; assert(o.w and tree, "ring tree"); eq(o.g, 1.5); assert(o.x < -1 or (o.y > -.03 and o.y < .07) or o.y > 1.75 or o.y < -.7, "a ring tree on the land")
+                    assert(o.x > -1 - 2.2 / 32 and o.x <= 1.35 and o.y > -.75 - 2.2 / 23.4 and o.y < 1.75 + 2.2 / 23.4, "a ring tree off the grass " .. o.x .. " " .. o.y)
+                elseif o.x > -.04 and o.y > .1 and o.y < 1.04 then base = base + 1; eq(o.g, nil) else assert(o.w); eq(o.g, o.k:sub(1, 1) == "t" and 1.5 or 1.3) end
                 -- the road from the hall down to the edge stays open
                 assert(o.ring or not (math.abs(o.x - .5) < .06 and o.y > .95), "a tree on the road")
                 end
@@ -685,13 +700,9 @@ function this.Create()
             -- 2026-11-29: the forest is trees only (the few bushes left are the camp's own): round trees, pines and birches
             -- 2026-11-29, the oak forest: mostly oaks (treeE), round trees and pines among them, young trees (treeF) by the camp, no birch
             assert(base <= 17 + 40); assert(kinds.treeA == nil and kinds.treeD == nil and kinds.treeE > 30 and kinds.treeB > 10 and kinds.treeC > 5 and (kinds.treeF or 0) > 0 and kinds.bushD <= 3 and kinds.bushL <= 3, "kinds " .. kinds.treeE .. " " .. kinds.treeB .. " " .. kinds.treeC); eq(kinds.tent, 1); eq(kinds.supplies, 1); eq(kinds.pot, 1); eq(kinds.logA, 1)
-            assert(wild > 90 and wild < 400, "wild " .. wild); eq(ring, 34); eq(cover, 0); eq(autumn, 0); eq(free, 0)
+            assert(wild > 90 and wild < 400, "wild " .. wild); eq(ring, 57); eq(cover, 0); eq(autumn, 0); eq(free, 0)
             -- no tree of the ring stands in the beach strip (the sand runs past the land's top and bottom edges there)
-            for _, o in ipairs(A) do if o.ring then assert(o.x < .78, "a ring tree on the beach " .. o.x) end end
-            -- a tree of the ring is cleared like any other
-            do local rt; for _, o in ipairs(A) do if o.ring then rt = o; break end end
-                local C = r.New("single", true); C.saw = 3; C.tut = r.Config.v2.tutSteps
-                local okR, _, exR = r.Command(C, { action = "Clear", id = rt.id }); eq(okR, true); eq(exR.felled, true); eq(C.cut[tostring(rt.id)], true); eq(C.saw, 2) end
+            for _, o in ipairs(A) do if o.ring then assert(o.x < .86 or o.y < -.44, "a ring tree on the beach " .. o.x) end end
             -- every camp has the same forest (it is drawn as ready-made pieces); the same state always gives the same land, and math.random is not used
             local S1, S2 = r.New("single", true), r.New("single", true); eq(S1.seed, S2.seed); eq(S1.seed, M.seed)
             local L1, L1b, L2 = r.Land(S1), r.Land(S1), r.Land(S2); eq(#L1, #L1b); local same = true
@@ -712,7 +723,6 @@ function this.Create()
                 if o.gone then
                     gone = gone + 1
                     -- it cannot be cleared and is in nobody's way: a building may stand right on it when nothing else is near
-                    eq(r.Command(S, { action = "Clear", id = o.id }), false)
                     local alone = true
                     for _, q in ipairs(land) do if q ~= o and not q.w and not q.gone and math.abs(q.x - o.x) < .2 and math.abs(q.y - o.y) < .2 then alone = false end end
                     local zone = r.ZoneAt(o.x, o.y - .02); local ty = zone == "forest" and "herbbed" or (zone == "hall" and "campfire" or "clambed")
@@ -720,7 +730,7 @@ function this.Create()
                     if alone then assert(why ~= "다른 물건이 있어요", o.k .. " still blocks") end
                 end
             end
-            eq(gone, 16); eq(forest, 137); eq(land[1].k, "tent"); eq(land[1].gone, nil)
+            eq(gone, 16); eq(forest, 227); eq(land[1].k, "tent"); eq(land[1].gone, nil)
             -- the one-screen camp leaves them out of its own props the same way
             for _, o in ipairs(r.Props(r.New("quick"))) do eq(o.gone == true, o.id > 1 and o.id <= 17 and V.landGone[o.k] == true) end
         end)
@@ -800,7 +810,6 @@ function this.Create()
             -- carrots have no spot of their own and get none from a table
             eq(V.nodeMax.herb, 4); eq(V.bmax.herb, 3); eq(C.gather.herb.n, 5); eq(C.gather.fish.max, 2); eq(V.nodeMax.carrot, nil)
             eq(C.tools.axe.cost, 11); eq(V.toolU.axe.n, 6); eq(V.toolU.axe.up, 9); eq(V.toolU.pick.n, 3)
-            eq(V.saw.cost, 99); eq(V.saw.kinds[2].uses, 40); eq(V.saw.up, 60); eq(V.saw.kinds[1].cost, 30)
             eq(V.bld.bench.cost, 7); eq(V.bld.bench.max, 4); eq(V.dec.lantern.mood, 4)
             -- a peddler-only decoration is sold at the price of the table Decor
             eq(V.ped.items.chime.cost, 31)

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Healing Forest · 거점 중심 지형 설계</title>
+<style>
+  :root{--bg:#f4f1e8;--ink:#2b2a25;--sub:#6b675c;--card:#fffdf6;--line:#d9d3c2;--acc:#2f7d4f;--on:#e3f1df;--wait:#fbefc9}
+  @media(prefers-color-scheme:dark){:root{--bg:#1c1f1b;--ink:#ece8dc;--sub:#a9a493;--card:#262a25;--line:#3c4139;--acc:#7fcf9a;--on:#2c3d2e;--wait:#4a4123}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+  main{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+  h1{font-size:24px;margin:0 0 4px}
+  h2{font-size:17px;margin:0 0 8px}
+  p.lead{margin:0 0 16px;color:var(--sub)}
+  .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:20px;align-items:start}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  aside .card+.card{margin-top:14px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;cursor:pointer}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button,.btn{border:0;background:transparent;color:var(--ink);font:inherit;padding:6px 14px;cursor:pointer}
+  .btn{border:1px solid var(--line);border-radius:8px}
+  .btn.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+  @media(prefers-color-scheme:dark){.seg button[aria-pressed=true],.btn.go{color:#10210f}}
+  button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .right{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #cap{margin:8px 2px 0;color:var(--sub);min-height:3.2em}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  th{color:var(--sub);font-weight:600}
+  td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--sub)}
+  .key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .tag{font-size:12px;font-weight:400;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
+  ul,ol{margin:6px 0 0;padding-left:20px}
+  li{margin:3px 0}
+  #zones{display:grid;gap:6px;margin-top:8px}
+  #zones button{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;width:100%;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;padding:8px 10px;cursor:pointer}
+  #zones button.on{background:var(--on);border-color:var(--acc)}
+  #zones button.wait{background:var(--wait)}
+  #zones button:disabled{cursor:default}
+  #zones button.no{opacity:.5}
+  #zones .st{grid-row:span 3;align-self:center;font-size:13px;font-weight:700;min-width:4.4em;color:var(--sub)}
+  #zones button.on .st{color:var(--acc)}
+  #zones .nm{font-weight:700}
+  #zones small{color:var(--sub);font-size:13px;line-height:1.45}
+  #sum{margin:8px 2px 0;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>거점 중심 지형 설계</h1>
+  <p class="lead">거점(처음 캠핑장)이 땅의 가운데에 있고, 둘레의 숲은 일곱 구역으로 나뉩니다. 환영잔치를 열면 다음 날 이웃이 정착하고, 그 이웃의 구역이 저절로 생깁니다. 나무를 베는 일은 없습니다. 지도는 프로토타입과 같은 치수(m)입니다.</p>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="bar">
+        <div class="seg" role="group" aria-label="지형 보기">
+          <button id="bNow" aria-pressed="false">예전</button>
+          <button id="bNew" aria-pressed="true">새 지형</button>
+        </div>
+        <div class="right" id="tools">
+          <span id="day" aria-live="polite"></span>
+          <button class="btn go" id="bNext">밤 영업 뒤 다음 날로</button>
+          <button class="btn" id="bAll">모두 정착</button>
+          <button class="btn" id="bReset">처음으로</button>
+        </div>
+      </div>
+      <canvas id="map" width="1680" height="1320" role="img" aria-label="거점과 이웃이 정착할 구역, 바다를 위에서 본 지형 지도. 구역은 오른쪽 목록의 버튼으로도 고를 수 있습니다."></canvas>
+      <p id="cap" aria-live="polite"></p>
+      <div class="key">
+        <span><i style="background:#9ccf6e"></i>열린 땅</span>
+        <span><i style="background:#2f6b3a"></i>이웃을 기다리는 숲</span>
+        <span><i style="background:#f0c94a"></i>오늘 밤 환영잔치</span>
+        <span><i style="background:#1d3a24"></i>땅 밖 숲(배경)</span>
+        <span><i style="background:#e6d3a3"></i>해변</span>
+        <span><i style="background:#3fb0d8"></i>바다 만</span>
+        <span><i style="background:#c9a36a"></i>홀(테이블)</span>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>이웃과 구역 <span class="tag">수치·이름은 가설</span></h2>
+        <small style="color:var(--sub)">지도나 아래 버튼으로 환영잔치를 잡고, "다음 날로"를 누르면 이웃이 정착합니다. 잔치는 하루에 하나입니다.</small>
+        <div id="zones"></div>
+        <p id="sum" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2>땅이 넓어지는 순서</h2>
+        <ol>
+          <li>낮에 환영잔치 버튼에서 이웃을 고릅니다. 최고 평점이 닿아야 하고 잔치 비용(G)을 냅니다.</li>
+          <li>그날 밤 영업이 그 이웃의 환영잔치입니다.</li>
+          <li>날이 바뀌면 이웃이 정착하고, 그 구역의 나무가 한꺼번에 물러나 땅이 생깁니다. 따로 누를 것은 없습니다.</li>
+        </ol>
+        <ul>
+          <li>먼저 정착한 이웃의 땅과 맞닿은 구역에만 다음 이웃을 부를 수 있습니다.</li>
+          <li>일곱 이웃을 모두 맞으면 잔치 비용은 2,950 G입니다.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>예전과 달라진 것</h2>
+        <table>
+          <tr><th></th><th>예전</th><th>새 지형</th></tr>
+          <tr><td>넓히는 방법</td><td>개간 톱으로 나무를 한 그루씩 치움</td><td>환영잔치 뒤 이웃이 정착하면 구역이 저절로 생김</td></tr>
+          <tr><td>나무 베기</td><td>있음</td><td>없음 (나무는 풍경)</td></tr>
+          <tr><td>거점 위치</td><td>북동쪽 구석</td><td>남북 한가운데, 동쪽은 만</td></tr>
+          <tr><td>넓어지는 방향</td><td>서 · 남</td><td>북 · 북서 · 서 · 남서 · 남 · 북동(만 위)</td></tr>
+          <tr><td>땅 크기</td><td class="n">64 × 41 m</td><td class="n">64 × 59 m + 곶</td></tr>
+          <tr><td>나무 수</td><td class="n" id="tNow">–</td><td class="n" id="tNew">–</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>반영 상태</h2>
+        <ul>
+          <li><b>프로토타입(camp3d_game.html):</b> 반영함. 넓어진 땅, 구역 7곳, 환영잔치 창, 날이 바뀔 때 이웃 정착, 나무 베기 제거. 규칙 동작은 확인했고 3D 화면은 아직 눈으로 보지 못했습니다.</li>
+          <li><b>Healing Forest 3D:</b> 환영잔치와 이웃 정착(구역 자동 열림, 집 한 채 자동 생성), 나무 베기 제거를 반영함. 북쪽 땅을 넓히도록 바닥 그림·먼 숲·숲 조각을 다시 구워 7구역이 모두 들어감. 규칙 테스트는 통과했고, 게임 안에서 북쪽 땅의 모습과 잔치→정착 흐름은 아직 눈으로 보지 못함.</li>
+          <li><b>정하지 않은 것:</b> 환영잔치가 평소 밤 영업과 무엇이 다른지, 이웃의 모습과 사는 곳, 같이하기에서 잔치를 누가 잡는지.</li>
+          <li>이웃의 집은 짓지 않습니다. 거점 안 좌표는 그대로라 저장된 캠핑장이 맞습니다.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+// World units are metres, the same as the prototype's ground: X = 32x - 16, Z = 23.5y - 11.75 (x, y = the game's land units).
+const WX = x => 32 * x - 16, WZ = y => 23.5 * y - 11.75, $ = id => document.getElementById(id);
+const cv = $('map'), g = cv.getContext('2d');
+const VIEW = { x0: -52, z0: -34, s: 20 };                       // 84 m x 66 m at 20 px per metre
+const px = X => (X - VIEW.x0) * VIEW.s, pz = Z => (Z - VIEW.z0) * VIEW.s;
+const BASE = { x0: WX(0), x1: WX(.9), z0: WZ(0), z1: WZ(1) };   // the old one-screen camp
+const HALL = { x0: WX(.22), x1: WX(.68), z0: WZ(.42), z1: WZ(.88) };
+const COVE = { x1: 28, z0: -19.25, z1: WZ(1.75) + 6 };
+const sandX = Z => 11.45 + .14 * Math.min(Z, 11.75), wetX = Z => 13.2 + .128 * Math.min(Z, 11.75);
+const N = WZ(-.75), S = WZ(1.75);
+// The zones, as camp3d_game.html has them (ZONES there, in the game's land units): r = rectangles [x0, y0, x1, y1],
+// who = the neighbour, need = a neighbour can be welcomed when one of these has settled ('base' always counts).
+const U = r => [WX(r[0]), WZ(r[1]), WX(r[2]), WZ(r[3])];
+const ZONES = [
+  { id: 'north', name: '북쪽 숲', who: '숲지기', r: [U([-.04, -.46, .9, .15])], need: ['base'], rep: 20, gold: 150, gives: '거점 북쪽 땅' },
+  { id: 'south', name: '남쪽 들머리', who: '길잡이', r: [U([-.04, 1.04, .95, 1.8])], need: ['base'], rep: 30, gold: 200, gives: '손님 길 양옆 땅' },
+  { id: 'west', name: '서쪽 앞숲', who: '나무꾼', r: [U([-.5, 0, -.04, 1.04])], need: ['base'], rep: 45, gold: 300, gives: '거점 서쪽 땅' },
+  { id: 'spring', name: '북서 샘터 숲', who: '샘지기', r: [U([-.5, -.8, -.04, 0])], need: ['north', 'west'], rep: 60, gold: 400, gives: '북서쪽 숲속 땅' },
+  { id: 'cape', name: '북쪽 뒷숲과 곶', who: '등대지기', r: [U([-.04, -.8, 1.4, -.46])], need: ['north'], rep: 75, gold: 500, gives: '만 위쪽으로 건너가는 땅' },
+  { id: 'swest', name: '남서 숲', who: '농부', r: [U([-.5, 1.04, -.04, 1.8])], need: ['south', 'west'], rep: 90, gold: 600, gives: '남서쪽 넓은 땅' },
+  { id: 'deep', name: '서쪽 깊은 숲', who: '약초꾼', r: [U([-1, -.8, -.5, 1.8])], need: ['west'], rep: 110, gold: 800, gives: '가장 넓은 땅' }];
+const settled = new Set(); let party = null, day = 1, said = '', mode = 'neu';
+const isOpen = id => id === 'base' || settled.has(id), canInvite = z => z.need.some(isOpen);
+const zoneAt = (X, Z) => ZONES.find(z => z.r.some(r => X >= r[0] && X < r[2] && Z >= r[1] && Z < r[3]));
+const whoOf = id => ZONES.find(z => z.id === id).who;
+const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s) };
+// the right-hand edge of the land at depth Z: the sand's edge beside the cove, and (new land only) the cove's far side above its head
+const landRight = (Z, neu) => neu && Z < WZ(-.44) ? COVE.x1 - 1 : neu && Z < WZ(.15) ? WX(.74) : sandX(Z) - .6;
+function trees(neu) { const z0 = neu ? N : BASE.z0, out = [];
+  for (let r = 0, Z = z0 + .4; Z < S; Z += 1.6, r++) for (let X = -45 + (r % 2); X < 30; X += 1.92) {
+    const x = X + (hash(X * 7 + Z) - .5) * .5, z = Z + (hash(X + Z * 5) - .5) * .5;
+    if (x > landRight(z, neu)) continue;
+    if (x > WX(-.04) && z < WZ(1.04) && z > (neu ? WZ(.08) : -99)) continue;                    // the base is open
+    if (!neu && z < WZ(.17)) continue;                                                           // the old land began below the camp's top strip
+    if (Math.abs(x) < 2.7 && z > WZ(.95)) continue;                                             // the guests' road south
+    out.push([x, z, neu ? zoneAt(x, z) : null]) }
+  return out }
+const T = { now: trees(false), neu: trees(true) };
+$('tNow').textContent = '약 ' + Math.round(T.now.length / 10) * 10 + '그루'; $('tNew').textContent = '약 ' + Math.round(T.neu.length / 10) * 10 + '그루';
+const costOf = z => '평점 ' + z.rep + ' · 잔치 비용 ' + z.gold + ' G';
+
+const rect = (x0, z0, x1, z1) => g.fillRect(px(x0), pz(z0), (x1 - x0) * VIEW.s, (z1 - z0) * VIEW.s);
+function label(t, X, Z, size, col, bold) { g.font = (bold ? '700 ' : '500 ') + (size || 26) + 'px "Pretendard","Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 6; g.strokeStyle = 'rgba(20,32,20,.6)'; g.strokeText(t, px(X), pz(Z)); g.fillStyle = col || '#fff'; g.fillText(t, px(X), pz(Z)) }
+function draw() { const neu = mode === 'neu', z0 = neu ? N : BASE.z0;
+  g.fillStyle = '#1d3a24'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#2f6b3a'; rect(-48, z0, 13, S); if (neu) rect(-48, z0, COVE.x1 - 1, WZ(-.44));
+  // the cove: sand, then water, closed by cliffs on the far side
+  g.fillStyle = '#e6d3a3'; g.beginPath(); g.moveTo(px(sandX(COVE.z0)), pz(COVE.z0));
+  for (let Z = COVE.z0; Z <= COVE.z1; Z += 1) g.lineTo(px(sandX(Z)), pz(Z)); g.lineTo(px(COVE.x1), pz(COVE.z1)); g.lineTo(px(COVE.x1), pz(COVE.z0)); g.fill();
+  g.fillStyle = '#3fb0d8'; g.beginPath(); g.moveTo(px(wetX(COVE.z0 + 2) + 1), pz(COVE.z0 + 2));
+  for (let Z = COVE.z0 + 2; Z <= COVE.z1 - 2; Z += 1) g.lineTo(px(wetX(Z) + Math.sin(Z * .7) * .25), pz(Z)); g.lineTo(px(COVE.x1 - .6), pz(COVE.z1 - 2)); g.lineTo(px(COVE.x1 - .6), pz(COVE.z0 + 2)); g.fill();
+  g.fillStyle = '#8a8f96'; rect(COVE.x1 - 1.6, COVE.z0 + 1, COVE.x1 + .6, COVE.z1 - 1); g.fillStyle = '#dff6ff'; rect(COVE.x1 - 3.2, -1, COVE.x1 - 1.6, 1);
+  // open ground: the base, the road, and the zone of every neighbour who has settled (up to the land's edge beside the cove)
+  g.fillStyle = '#9ccf6e'; rect(WX(-.04), neu ? WZ(.08) : BASE.z0, sandX(0), WZ(1.04)); rect(-2.7, BASE.z1, 2.7, S);
+  if (neu) for (const z of ZONES) if (settled.has(z.id)) for (const r of z.r) for (let Z = Math.max(r[1], N); Z < Math.min(r[3], S); Z += .25) { const x0 = Math.max(r[0], -48), x1 = Math.min(r[2], landRight(Z, true) + .6); if (x1 > x0) rect(x0, Z, x1, Z + .3) }
+  g.fillStyle = '#c9a36a'; rect(HALL.x0, HALL.z0, HALL.x1, HALL.z1);
+  // trees: all of them before, and on the new land those of the zones whose neighbour has not come yet
+  for (const [x, z, zn] of T[mode]) if (!zn || !settled.has(zn.id)) { g.fillStyle = hash(x * 3 + z) < .5 ? '#1f5a2c' : '#27683a'; g.beginPath(); g.arc(px(x), pz(z), 15, 0, 7); g.fill() }
+  // the zones' borders, neighbours and names
+  if (neu) for (const z of ZONES) { const on = settled.has(z.id), set = party === z.id, ok = canInvite(z), r = z.r[0], x0 = Math.max(r[0], -48), x1 = Math.min(r[2], z.id === 'cape' ? COVE.x1 - 1 : 12.5), y0 = Math.max(r[1], N), y1 = Math.min(r[3], S);
+    if (set) { g.fillStyle = 'rgba(240,201,74,.3)'; rect(x0, y0, x1, y1) }
+    g.setLineDash(on ? [] : [14, 12]); g.lineWidth = on ? 3 : set ? 7 : 5; g.strokeStyle = on ? 'rgba(255,255,255,.4)' : set ? '#f0c94a' : ok ? '#ffe36e' : 'rgba(255,255,255,.45)';
+    g.strokeRect(px(x0) + 4, pz(y0) + 4, (x1 - x0) * VIEW.s - 8, (y1 - y0) * VIEW.s - 8); g.setLineDash([]);
+    const cx = z.id === 'cape' ? 8 : (x0 + x1) / 2, cz = (y0 + y1) / 2 - (on ? .6 : 1.6), col = on ? '#fff' : set || ok ? '#ffe36e' : '#d6dccf';
+    label(z.name, cx, cz, 27, col, true);
+    label(on ? z.who + ' 이웃이 살아요' : set ? '오늘 밤 ' + z.who + ' 환영잔치' : z.who + ' 이웃을 기다려요', cx, cz + 2.2, 21, col);
+    if (!on && !set) label((ok ? '' : '아직 · ') + costOf(z), cx, cz + 4.2, 19, col) }
+  // the base's own things
+  g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(px(BASE.x0), pz(BASE.z0), (BASE.x1 - BASE.x0) * VIEW.s, (BASE.z1 - BASE.z0) * VIEW.s);
+  const dot = (t, x, y, c) => { g.fillStyle = c; g.beginPath(); g.arc(px(WX(x)), pz(WZ(y)), 26, 0, 7); g.fill(); label(t, WX(x), WZ(y) + 2.4, 22) };
+  dot('텐트', .5, .19, '#e8894a'); dot('조리대', .5, .33, '#7a5a3a'); dot('목공소', .198, .2, '#9a6b3f');
+  label('홀', (HALL.x0 + HALL.x1) / 2, (HALL.z0 + HALL.z1) / 2, 30, '#fff', true); label('거점', BASE.x0 + 3, BASE.z0 + 1.6, 30, '#fff', true);
+  label('해변', 9.3, 3, 24, '#5a4a2a'); label('바다 만', 20.5, 6, 30, '#fff', true); label('폭포', COVE.x1 - 2.4, -2.6, 20); label('손님 길', 0, S - 1.6, 20);
+  if (!neu) { label('서쪽 숲', -34, 6, 30, '#fff', true); label('남쪽 숲', -14, 22, 30, '#fff', true); label('땅 끝(더 넓힐 수 없음)', -6, -15, 24, '#ffe9a0') }
+  g.fillStyle = '#fff'; rect(-50, 31.2, -40, 31.6); label('10 m', -45, 32.6, 22); label('북 ↑', -48, -32.2, 24, '#fff', true) }
+
+// a welcome party is set by day (one a day, beside settled ground); when the day turns the neighbour settles and the zone opens
+function invite(id) { const z = ZONES.find(q => q.id === id); if (!z || settled.has(id)) return;
+  if (party === id) { party = null; said = z.who + ' 환영잔치를 취소했습니다.' }
+  else if (party) said = '오늘 밤은 이미 ' + whoOf(party) + ' 환영잔치가 잡혀 있습니다. 잔치는 하루에 하나입니다.';
+  else if (!canInvite(z)) said = z.who + ' 이웃은 ' + z.need.map(whoOf).join(' 또는 ') + ' 이웃이 먼저 정착해야 부를 수 있습니다.';
+  else { party = id; said = '오늘 밤 영업이 ' + z.who + ' 이웃의 환영잔치입니다. "다음 날로"를 누르면 정착합니다.' }
+  sync() }
+function nextDay() { day++; if (party) { const z = ZONES.find(q => q.id === party); settled.add(party); party = null; said = day + '일차 낮: ' + z.who + ' 이웃이 정착해 ' + z.name + ' 구역이 생겼습니다. ' + z.gives + '.' } else said = day + '일차 낮: 잔치가 없어 땅은 그대로입니다.'; sync() }
+function list() { $('zones').innerHTML = ZONES.map(z => { const on = settled.has(z.id), set = party === z.id, ok = canInvite(z);
+    return `<button data-z="${z.id}" class="${on ? 'on' : set ? 'wait' : ok ? '' : 'no'}" ${on ? 'disabled' : ''} aria-pressed="${set}"><span class="st">${on ? '정착함' : set ? '오늘 밤' : ok ? '잔치 열기' : '아직'}</span><span class="nm">${z.who} 이웃 · ${z.name}</span><small>조건: ${costOf(z)}${z.need[0] === 'base' ? '' : ' · ' + z.need.map(whoOf).join(' 또는 ') + ' 이웃 먼저'}</small><small>정착하면: ${z.gives}</small></button>` }).join('');
+  const o = ZONES.filter(z => settled.has(z.id)); $('sum').textContent = '정착한 이웃 ' + o.length + ' / ' + ZONES.length + ' · 든 잔치 비용 ' + o.reduce((a, z) => a + z.gold, 0).toLocaleString() + ' G' + (o.length ? ' · 필요했던 최고 평점 ' + Math.max(...o.map(z => z.rep)) : '') }
+function sync() { const neu = mode === 'neu'; $('bNow').setAttribute('aria-pressed', !neu); $('bNew').setAttribute('aria-pressed', neu); $('tools').style.visibility = neu ? 'visible' : 'hidden';
+  $('day').textContent = day + '일차'; $('bNext').textContent = party ? '밤 영업(잔치) 뒤 다음 날로' : '밤 영업 뒤 다음 날로';
+  $('cap').textContent = !neu ? '예전: 거점이 땅의 북동쪽 구석에 있고, 개간 톱으로 서쪽과 남쪽 숲의 나무를 한 그루씩 치워 땅을 넓혔습니다.'
+    : said || '새 지형 · 1일차: 거점이 남북 한가운데에 있고 일곱 구역이 이웃을 기다리는 숲입니다. 노란 점선 구역을 눌러 환영잔치를 잡은 뒤 "다음 날로"를 눌러 보세요.';
+  list(); draw() }
+$('zones').onclick = e => { const b = e.target.closest('button[data-z]'); if (!b) return; const id = b.dataset.z; invite(id); const n = $('zones').querySelector(`[data-z="${id}"]`); if (n && !n.disabled) n.focus() };
+cv.onclick = e => { if (mode !== 'neu') return; const b = cv.getBoundingClientRect(), X = (e.clientX - b.left) / b.width * cv.width / VIEW.s + VIEW.x0, Z = (e.clientY - b.top) / b.height * cv.height / VIEW.s + VIEW.z0, z = zoneAt(X, Z); if (z) invite(z.id) };
+$('bNow').onclick = () => { mode = 'now'; sync() };
+$('bNew').onclick = () => { mode = 'neu'; sync() };
+$('bNext').onclick = nextDay;
+$('bReset').onclick = () => { settled.clear(); party = null; day = 1; said = ''; sync() };
+$('bAll').onclick = () => { for (const z of ZONES) settled.add(z.id); party = null; said = '일곱 이웃이 모두 정착했습니다. 땅 전체가 열린 모습입니다.'; sync() };
+sync();
+</script>
+</body>
+</html>

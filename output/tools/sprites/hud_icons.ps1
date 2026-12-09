@@ -42,7 +42,35 @@ $icons = @(
         $pen = New-Object System.Drawing.Pen (Html '#f08a32'), ([single](2.8 * $K)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
         foreach ($ly in 42, 49, 56) {
             $g.DrawLine($pen, (Pts @(33, ($ly + .3)))[0], (Pts @(42.5, ($ly + .8)))[0]); $g.DrawLine($pen, (Pts @(67, ($ly + .3)))[0], (Pts @(57.5, ($ly + .8)))[0]) }
-        $pen.Dispose() })
+        $pen.Dispose() }),
+    # the neighbour book (2026-12-09): rose, a closed ring notebook with a label and lines; FMClient.lua R.hudnb
+    @(1260, 536, {
+        Plate '#8c2f3f' '#ff9aa6' '#e8607a'
+        Poly '#ffffff' @(37, 29, 68, 29, 68, 71, 37, 71) 4          # the cover
+        Poly '#e8607a' @(43.2, 27, 44.8, 27, 44.8, 73, 43.2, 73) .6  # the fold beside the rings
+        foreach ($ry in 35, 45, 55, 65) { Disc '#ffffff' 35.5 $ry 4 3; Disc '#e8607a' 37.5 $ry 1.8 1.5 }   # four rings
+        Poly '#e8607a' @(50, 36, 63, 36, 63, 44, 50, 44) 1.5       # the label
+        $pen = New-Object System.Drawing.Pen (Html '#e8607a'), ([single](2.6 * $K)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+        foreach ($ly in 53, 60) { $g.DrawLine($pen, (Pts @(50, $ly))[0], (Pts @(63, $ly))[0]) }
+        $pen.Dispose() }),
+    # building (2026-12-09): teal, a hammer leaning to the right; FMClient.lua R.hudbuild
+    @(1540, 536, {
+        Plate '#1f6f6a' '#7fe3d6' '#35b3a6'
+        $st = $g.Save(); $g.TranslateTransform([single](50 * $K), [single](52 * $K)); $g.RotateTransform([single]40)
+        Poly '#ffffff' @(-3, -10, 3, -10, 3, 24, -3, 24) 3        # the handle
+        Poly '#ffffff' @(-15, -24, 15, -24, 15, -12, -15, -12) 3.5 # the head
+        $g.Restore($st) }),
+    # the recipe book of the counter's spot by day (2026-12-09): no plate, an open book in the colours of the spots'
+    # icons, to sit in the white circle like the gathering spots and the workshop; FMClient.lua R.recipebook
+    @(1716, 860, {
+        Poly '#8a5a2b' @(8, 27, 50, 33, 92, 27, 92, 77, 50, 83, 8, 77) 5      # the cover
+        Poly '#fff6e0' @(13, 24, 47, 30, 47, 77, 13, 71) 2                    # the pages
+        Poly '#fff6e0' @(87, 24, 53, 30, 53, 77, 87, 71) 2
+        $pen = New-Object System.Drawing.Pen (Html '#d2a868'), ([single](3 * $K)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+        foreach ($ly in 39, 49, 59) {
+            $g.DrawLine($pen, (Pts @(19, $ly))[0], (Pts @(41, ($ly + 4)))[0]); $g.DrawLine($pen, (Pts @(81, $ly))[0], (Pts @(59, ($ly + 4)))[0]) }
+        $pen.Dispose()
+        Poly '#e0452a' @(67, 27.5, 75, 26, 75, 45, 71, 41, 67, 46) 1 })        # a bookmark
 )
 foreach ($ic in $icons) {
     $X = $ic[0]; $Y = $ic[1]
