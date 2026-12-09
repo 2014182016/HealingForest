@@ -21,6 +21,8 @@ this.TexBg3 = __EX_VARIABLE__.asset.texture2D()
 this.TexS1 = __EX_VARIABLE__.asset.texture2D()
 this.TexS2 = __EX_VARIABLE__.asset.texture2D()
 this.TexChar = __EX_VARIABLE__.asset.texture2D()
+this.TexIntro = __EX_VARIABLE__.asset.texture2D()
+this.TexIntroStk = __EX_VARIABLE__.asset.texture2D()
 
 local W, H = 1280, 720
 local sin, cos, floor, ceil, max, min, abs, sqrt, pi = math.sin, math.cos, math.floor, math.ceil, math.max, math.min, math.abs, math.sqrt, math.pi
@@ -142,6 +144,35 @@ for k, v in pairs({
     ci_face_15 = { 7, 0.37598, 0.50098, 0.12305, 0.12305, 1 },
     ci_face_20 = { 7, 0.50098, 0.50098, 0.12305, 0.12305, 1 },
     ci_face_22 = { 7, 0.62598, 0.50098, 0.12305, 0.12305, 1 }
+}) do R[k] = v end
+-- the opening cutscene (2026-12-09): texture 8 = TexIntro (UI/FixedMap/fm_intro.jpg), 9 = TexIntroStk (fm_intro_stk.png),
+-- written by output/tools/sprites/intro_atlas.ps1
+for k, v in pairs({
+    intro_0 = { 8, 0.00024, 0.6671, 0.33276, 0.33247, 1.77937 },
+    intro_1 = { 8, 0.3335, 0.6671, 0.33276, 0.33247, 1.77937 },
+    intro_2 = { 8, 0.66675, 0.6671, 0.33276, 0.33247, 1.77937 },
+    intro_3 = { 8, 0.00024, 0.33377, 0.33276, 0.33247, 1.77937 },
+    intro_4 = { 8, 0.3335, 0.33377, 0.33276, 0.33247, 1.77937 },
+    intro_5 = { 8, 0.66675, 0.33377, 0.33276, 0.33247, 1.77937 },
+    intro_6 = { 8, 0.00024, 0.00043, 0.33276, 0.33247, 1.77937 },
+    intro_flip_1a = { 8, 0.3335, 0.20052, 0.13281, 0.13238, 1.78361 },
+    intro_flip_2a = { 8, 0.4668, 0.20052, 0.13281, 0.13238, 1.78361 },
+    intro_flip_2b = { 8, 0.6001, 0.20052, 0.13281, 0.13238, 1.78361 },
+    intro_flip_3a = { 8, 0.7334, 0.20052, 0.13281, 0.13238, 1.78361 },
+    intro_flip_3b = { 8, 0.8667, 0.20052, 0.13281, 0.13238, 1.78361 },
+    intro_flip_4a = { 8, 0.3335, 0.03385, 0.13281, 0.13238, 1.78361 },
+    intro_flip_4b = { 8, 0.4668, 0.03385, 0.13281, 0.13238, 1.78361 },
+    intro_flip_5a = { 8, 0.6001, 0.03385, 0.13281, 0.13238, 1.78361 },
+    intro_flip_5b = { 8, 0.7334, 0.03385, 0.13281, 0.13238, 1.78361 },
+    intro_stk_cat = { 9, 0.00391, 0.17188, 0.09375, 0.76563, 0.97959 },
+    intro_stk_penguin = { 9, 0.10547, 0.23438, 0.08301, 0.70313, 0.94444 },
+    intro_stk_otter = { 9, 0.19629, 0.1875, 0.08008, 0.75, 0.85417 },
+    intro_stk_rabbit = { 9, 0.28418, 0.09375, 0.07324, 0.84375, 0.69444 },
+    intro_stk_bear = { 9, 0.36523, 0.17188, 0.08301, 0.76563, 0.86735 },
+    intro_stk_raccoon = { 9, 0.45605, 0.21094, 0.10352, 0.72656, 1.13978 },
+    intro_stk_owl = { 9, 0.56738, 0.17188, 0.08594, 0.76563, 0.89796 },
+    intro_stk_fox = { 9, 0.66113, 0.15625, 0.10547, 0.78125, 1.08 },
+    intro_stk_squirrel = { 9, 0.77441, 0.07813, 0.09961, 0.85938, 0.92727 },
 }) do R[k] = v end
 local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
 local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
@@ -4096,6 +4127,130 @@ function A.drawCutscene()
     G.alpha = 1
     G.text("화면을 누르면 넘겨요", W - 24, H - 24, 16, "#ffffff88", "right")
 end
+-- ---- the opening cutscene (2026-12-09 user: "지금 이미지로 재미스미스에서 넣어줘"): the grandmother's diary, seven
+-- pictures (output/art/intro, prototype playIntro in camp3d_game.html; story output/art/intro/diary_intro_story.md).
+-- Played once when a new Single game begins (A.enter how "new"), and from the cheat sheet. Tap = next scene, 건너뛰기 = end.
+-- ZammySmith has no video playback (docs, Project_sources/20), so the prototype's one clip (1 -> 2) is a cross-fade here;
+-- 2 -> 3, 3 -> 4 and 4 -> 5 turn the page with Meshy's in-between pictures, scene 3 gets the neighbours' stickers pressed
+-- on one by one, and the last change zooms into the map's campfire through a warm white onto the island.
+-- Pictures: UI/FixedMap/fm_intro.jpg (texture 8, TexIntro) and fm_intro_stk.png (texture 9, TexIntroStk), packed by
+-- output/tools/sprites/intro_atlas.ps1. ----
+-- 2026-12-09 (user: "책장은 넘기는 걸로 모두 통일 · 처음은 할머니의 일기를 보는 내용으로 · 자막이 이해하기 어려워"): every
+-- change inside the diary is a page turn, and the words are the player reading the diary aloud, in plain 해요체.
+-- Later the same day (user: "할머니라는 말 말고 과거의 나일 수도 있는 의미심장한 문장으로"): no "할머니"; the words only notice
+-- that the diary feels familiar, the cat in it wears the same hat and the last page is in the player's own handwriting.
+-- 2026-12-10 (user: "너무 나인걸 강조하진 마"): the hat and handwriting lines went; only "낯이 익어요" at the start and
+-- "그리운 기분" at the end hint at it.
+A.INTRO = {
+    { t = 3.5, sub = "오래된 일기장이에요. 어쩐지 낯이 익어요.", kb = true },
+    { t = 4.5, sub = "누군가 배를 타고 이 섬에 왔어요.", turn = { "1a" } },
+    { t = 4, sub = "모닥불 하나로 작은 식당을 열었대요.", snd = "sizzle", turn = { "2a", "2b" } },
+    { t = 5.5, sub = "한 그릇씩 나누다 보니 이웃이 생겼대요.", stk = true, turn = { "3a", "3b" } },
+    { t = 4, sub = "시간이 흘러, 숲이 모든 걸 덮었어요.", turn = { "4a", "4b" } },
+    { t = 4.5, sub = "마지막 장은 비어 있어요. 누군가를 기다리듯.", turn = { "5a", "5b" } },
+    { t = 5.5, sub = "처음 온 섬인데… 왠지 그리운 기분이에요.", zoom = true, me = true, kb = true, title = true } }
+-- turn: the page-turn frames that lead INTO that scene (1a opens the cover, 3a and 3b turn scene 2 to scene 3); the ones
+-- in the atlas become flips when the cutscene starts, and a scene whose frames are all missing cross-fades instead
+A.INTRO_FLIP = .3   -- seconds a page-turn frame stays
+A.INTRO_FIRE = { .316, .49 }   -- the map's campfire in picture 5
+-- scene 3's stickers: name, left, top, width in px of the 1376 x 768 picture
+A.INTRO_STK = { { "cat", 751, 211, 96 }, { "penguin", 839, 219, 85 }, { "otter", 919, 219, 82 }, { "rabbit", 999, 214, 75 }, { "bear", 1069, 224, 85 },
+    { "raccoon", 751, 309, 106 }, { "owl", 859, 307, 88 }, { "fox", 939, 315, 108 }, { "squirrel", 1039, 321, 102 } }
+function A.startIntro()
+    if not R.intro_0 or not G.tex or not G.tex[8] then return false end
+    for _, s in ipairs(A.INTRO) do
+        local f = {}; for _, id in ipairs(s.turn or {}) do if R["intro_flip_" .. id] then f[#f + 1] = id end end
+        s.flips = #f > 0 and f or nil
+    end
+    A.closeSheet(); V.intro = { k = 1, t0 = now, hint = true, landed = {} }; A.introEnter(1); return true
+end
+function A.introEnter(k)
+    local s = A.INTRO[k]; if not s then return end
+    this.scriptObject:Log("[FM] INTRO scene " .. (k - 1))
+    if s.snd then A.sfx(s.snd, 1, .5) end
+    if k > 1 then if s.zoom then A.sfx("whoosh", 1, .6) else A.sfx("rustle", s.flips and 1.2 or 1.1, .7) end end
+end
+function A.introNext()
+    local st = V.intro; if not st or st.out then return end
+    if st.k >= #A.INTRO then st.out = now; return end
+    st.k = st.k + 1; st.t0 = now; st.landed = {}; A.introEnter(st.k)
+end
+function A.introEnd() local st = V.intro; if st and not st.out then st.out = now end end
+-- how long the change into scene k takes (the words come after it)
+function A.introTr(s) if s.zoom then return 1.5 elseif s.flips then return #s.flips * A.INTRO_FLIP + .2 else return .8 end end
+function A.introPic(k, z, alpha) local s = A.INTRO[k]; A.cutPic("intro_" .. (k - 1), z or 1, .5, .5, alpha or 1) end
+function A.introKb(k, lt) local s = A.INTRO[k]; return s.kb and (1 + .08 * min(1, lt / s.t)) or 1 end
+function A.drawIntro()
+    local st = V.intro; if not st then return end
+    if st.out and now - st.out > .6 then V.intro = nil; this.scriptObject:Log("[FM] INTRO end"); return end
+    local k, s = st.k, A.INTRO[st.k]; local lt = now - st.t0; local tr = A.introTr(s)
+    if not st.out and lt >= s.t then A.introNext(); k, s = st.k, A.INTRO[st.k]; lt = now - st.t0; tr = A.introTr(s) end
+    G.alpha = 1; G.rect(0, 0, W, H, "#0b0a08")
+    -- the change into this scene
+    if k == 1 then A.introPic(1, A.introKb(1, lt), min(1, lt / .8))
+    elseif s.zoom and lt < 1.5 then
+        local q = lt / 1.5; q = q * q * q
+        A.cutPic("intro_" .. (k - 2), 1 + 3.2 * q, lerp(.5, A.INTRO_FIRE[1], min(1, q * 3)), lerp(.5, A.INTRO_FIRE[2], min(1, q * 3)), 1)
+    elseif s.flips and lt < tr then
+        local nf, ft = #s.flips, A.INTRO_FLIP
+        local j = min(nf, floor(lt / ft) + 1)
+        if j == 1 then A.introPic(k - 1) else A.cutPic("intro_flip_" .. s.flips[j - 1], 1, .5, .5, 1) end
+        A.cutPic("intro_flip_" .. s.flips[j], 1, .5, .5, min(1, (lt - (j - 1) * ft) / .2))
+        if lt >= nf * ft then A.introPic(k, 1, min(1, (lt - nf * ft) / .2)) end
+    elseif not s.flips and not s.zoom and lt < .8 then
+        A.introPic(k - 1); A.introPic(k, A.introKb(k, lt), ease(lt / .8))
+    else A.introPic(k, A.introKb(k, lt)) end
+    -- the desk lamp's warm glow (the diary scenes)
+    if k < 7 then G.alpha = .22 + .08 * sin(now * 2.4); G.shape("glow", W * .81, H * .13, W * .34, H * .62, "#ffcf7a"); G.alpha = 1 end
+    -- scene 3: the neighbours' stickers, one every .32 s, each pressed on from a little above with a soft bounce
+    if s.stk then
+        for j, d in ipairs(A.INTRO_STK) do
+            local r = R["intro_stk_" .. d[1]]
+            local at = tr + .5 + (j - 1) * .32
+            if r and lt >= at then
+                if not st.landed[j] then st.landed[j] = true; A.sfx("rustle", 1.8, .35) end
+                local p = min(1, (lt - at) / .3)
+                local c1, c3 = 1.70158, 2.70158; local back = 1 + c3 * (p - 1) ^ 3 + c1 * (p - 1) ^ 2   -- ease out with overshoot
+                local sc = 1.55 - .55 * back
+                local w = d[4] / 1376 * W; local h = w / r[6]
+                local cx, cy = d[2] / 1376 * W + w / 2, d[3] / 768 * H + h / 2 - (1 - p) * H * .015
+                local rot = ((j * 37) % 11 - 5) * .8
+                local a = min(1, (lt - at) / .12)
+                G.put(r[1], r[2], r[3], r[4], r[5], cx + 2, cy + 3 + (1 - p) * 10, w * sc, h * sc, rot, 0, 0, 0, a * (.25 + .2 * (1 - p)))
+                G.put(r[1], r[2], r[3], r[4], r[5], cx, cy, w * sc, h * sc, rot, 1, 1, 1, a)
+            end
+        end
+    end
+    -- the zoom's warm white: in while diving into the fire, out over the island
+    if s.zoom then
+        local wa = lt < 1.5 and clamp((lt - .8) / .7, 0, 1) or clamp(1 - (lt - 1.5) / .7, 0, 1)
+        if wa > 0 then G.alpha = wa; G.rect(0, 0, W, H, "#fff8ea"); G.alpha = 1 end
+    end
+    -- the words
+    if lt >= tr then
+        G.alpha = min(1, (lt - tr) / .4)
+        local bw = min(W - 120, ulen(s.sub) * 34 + 120)
+        G.pill(W / 2 - bw / 2, H * .87 - 34, bw, 68, s.me and "#1d4f5599" or "#0b0a0899")
+        G.outlined(s.sub, W / 2, H * .87, 34, s.me and "#eafff8" or "#fff6e2")
+        G.alpha = 1
+    end
+    if s.title and lt >= tr + 1.7 then G.alpha = min(1, (lt - tr - 1.7) / .9); G.outlined("Healing Forest", W / 2, H * .2, 96, "#fff6e2"); G.alpha = 1 end
+    -- skip and the tap hint
+    -- (left of the game's round menu button, which stays on top in the corner)
+    G.pill(W - 292, 22, 172, 50, "#00000077"); G.text("건너뛰기 >>", W - 206, 47, 22, "#fff6e2", "center", 172)
+    if st.hint then G.alpha = min(1, max(0, (now - st.t0 - 1.2) / 1)); G.text("화면을 누르면 넘어가요", W - 24, H - 22, 17, "#fff6e2aa", "right"); G.alpha = 1 end
+    -- the end: to black
+    if st.out then G.alpha = min(1, (now - st.out) / .6); G.rect(0, 0, W, H, "#000000"); G.alpha = 1 end
+end
+function A.introTap(x, y)
+    local st = V.intro; if not st or st.out then return end
+    if x >= W - 300 and x <= W - 110 and y <= 80 then A.introEnd(); return end
+    st.hint = false
+    -- a tap during a page turn finishes the turn; otherwise the next scene
+    local s = A.INTRO[st.k]; local lt = now - st.t0; local tr = A.introTr(s)
+    if st.k > 1 and lt < tr and not s.zoom then st.t0 = now - tr; return end
+    A.introNext()
+end
 -- ---- end credits after the fireworks (cutscene B) (2026-11-27 user: "엔딩크레딧도 만들어줘. 제작가 김민정, 박세준, 클로드, 다른 ai들이
 -- 한것들도 같이"). Only what the project's records show was made with each tool. Rolls up; a tap ends it. ----
 local GOLD, SOFT = "#ffd84a", "#cfe8d4"
@@ -5017,7 +5172,7 @@ function A.cheatSheet()
         end
         -- in a Single / Multi camp "전부 열기" lays out the finished camp and the view turns to its night market
         local function all() A.send("Cheat", { op = "all" }, function(r) A.cheatSay(r); if r.ok and r.look and R3 then R3.Look(r.look[1], r.look[2]); R3.Clamp() end end) end
-        add({ row = "진행", btns = { { "가이드 건너뛰기", srv("tut") }, { "전부 열기", all }, { "엔딩 보기", A.cheatEnding } } })
+        add({ row = "진행", btns = { { "가이드 건너뛰기", srv("tut") }, { "전부 열기", all }, { "엔딩 보기", A.cheatEnding }, { "시작 컷신", function() A.closeSheet(); A.startIntro() end } } })
     elseif CH.page == 3 then
         add({ row = "손님", btns = { { "부르기", srv("guest") }, { "주문 접시 채우기", srv("plates") } } })
         add(flag("손님 무한 대기", "patient"))
@@ -5082,6 +5237,7 @@ function A.pointer(kind, x, y, id)
     -- the end credits take every touch; a tap (after their first half second) ends them
     if V.credits then if kind == "down" and now - V.credits.t0 > .5 then A.endCredits() end; return end
     if V.cut then if kind == "down" and now - V.cut.t0 > .8 then A.endCutscene() end; return end
+    if V.intro then if kind == "down" then A.introTap(x, y) end; return end
     if kind == "down" then
         local layer = V.sheet and 1 or 0
         for i = #V.buttons, 1, -1 do
@@ -6040,7 +6196,7 @@ end
 
 function A.setup()
     V.setup = true
-    G.tex = { this.TexMap, this.TexBg1, this.TexBg2, this.TexBg3, this.TexS1, this.TexS2, this.TexChar }
+    G.tex = { this.TexMap, this.TexBg1, this.TexBg2, this.TexBg3, this.TexS1, this.TexS2, this.TexChar, this.TexIntro, this.TexIntroStk }
     G.template = this.Root and this.Root:GetChild(0) or nil
     if G.template then G.template:SetActive(false) end
     -- This Scene's older island HUD and the engine's move controls stay out of the way: the camp is one screen.
@@ -6055,6 +6211,8 @@ function A.setup()
     pcall(function() if this.serviceApi.world:Find("FM_Demo_end", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoEnd = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_deco", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoDeco = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_light", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLight = true end end)
+    -- FM_Demo_intro (2026-12-09): the quick camp, then the opening cutscene plays once with nobody tapping (logs [FM] INTRO ...)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_intro", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoIntro = true end end)
     -- the wardrobe (Scene marker FM_Demo_ward, 2026-12-01): opens on the main screen and changes the cat every 3 s
     pcall(function() if this.serviceApi.world:Find("FM_Demo_ward", typeof(sg.WorldObject)) ~= nil then V.ward = true; V.demoWard = 0 end end)
     -- one item at a time on the cat, from the front and from the side (Scene marker FM_Demo_fit, 2026-12-01)
@@ -6285,7 +6443,8 @@ function A.enter(gm, how, code, sure)
     A.send("Enter", { gm = gm, how = how, code = code, sure = sure, ask = ask, demo = demo, ext = (gm == "single" and V.demo and V.demoGm == "single" and not V.demoEnd) and true or nil }, function(r)
         V.entering = nil
         if not r then return end
-        if r.ok ~= false then if r.say then A.say(r.say) end; return end
+        -- a new Single camp opens with the cutscene (the test Scenes' bots skip it)
+        if r.ok ~= false then if r.say then A.say(r.say) end; if gm == "single" and how == "new" and not demo then V.introWant = true end; return end
         -- a new game begins at the character screen
         local function fresh()
             V.ward = true; V.wardTab = "all"; V.wardPage = 1; V.sub = nil
@@ -6598,7 +6757,7 @@ function A.frame(dt)
     local okRect, rect = pcall(function() return this.Root.rectTransform.rect end)
     if okRect and rect and rect.width and rect.width > 0 then G.k = min(rect.width / W, rect.height / H) end
     -- the self-test presses like a finger: between frames, while last frame's buttons are still registered
-    if V.demo and S and C then B.tick(dt) end
+    if V.demo and S and C and not V.intro then B.tick(dt) end
     G.begin()
     if not S or not C then
         now = now + dt
@@ -6665,6 +6824,9 @@ function A.frame(dt)
     if V.sheet and (not V.panel or V.sheet.cheat) then A.drawSheet() end
     if V.cut and not V.panel then A.drawCutscene() end
     if V.credits and not V.panel then A.drawCredits() end
+    if V.demoIntro == true then V.demoIntro = 1; V.introWant = true end
+    if V.introWant and not V.intro and not V.panel then V.introWant = nil; A.startIntro() end
+    if V.intro then A.drawIntro() end
     local toast = V.toast
     if toast and now < toast.untilAt and not (V.panel and V.panel.phase ~= "play") then
         if A.campShown() then A.toastLow(toast.t)
@@ -6701,7 +6863,7 @@ end
 -- Showing is asked once; hiding again every second, since a window made late would miss the first request.
 -- Since the same day it also waits for the speech bubble button (V.chatWant): closed at first, and after leaving the room.
 function A.campShown()
-    if not S or not C or V.panel or V.cut or V.credits then return false end
+    if not S or not C or V.panel or V.cut or V.credits or V.intro then return false end
     return not (V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤")
 end
 function A.chatShown() return V.gm == "multi" and V.chatWant == true and A.campShown() end

@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#162a1f">
 <title>힐링포레스트 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Titan+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Titan+One&family=Nanum+Pen+Script&display=swap">
 <style>
 /* Layout: one 16:9 camp screen in the middle; a how-to line and the play-mode switch above, a play log below. Single look (the game's own cozy UI). */
 :root{
@@ -180,6 +180,31 @@ body.m #mtools{display:flex}
 #tmodes button:active{transform:translateY(.1cqw)}
 #trank,#tshop{position:absolute;right:2.5%;bottom:3.5%;width:max(56px,7.6cqw);padding:0;background:none;border:0;display:flex;flex-direction:column;align-items:center;color:var(--cream);font-family:var(--display);font-size:max(11px,1.25cqw);line-height:1.1;text-shadow:0 .08em 0 #5a2a10,0 .14em .22em #000a;transition:transform .12s}#tshop{right:calc(2.5% + max(62px,8.5cqw))!important}#title #trank svg,#title #tshop svg{position:static;width:78%;height:auto;filter:drop-shadow(0 .18em .12em #0007)}#trank:hover,#trank:focus-visible,#tshop:hover,#tshop:focus-visible{transform:scale(1.08)}#trank:active{transform:scale(.97)}
 body.ontitle #sheet{z-index:4}
+/* the opening cutscene (2026-12-09): the grandmother's diary is turned page by page over the stage (output/art/intro) */
+#intro{position:absolute;inset:0;z-index:8;background:#0b0a08;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;container-type:size;transition:opacity .6s}
+#intro.out{opacity:0}
+#intro .il{position:absolute;inset:0;background-size:100% 100%;transform-origin:50% 50%}
+#intro .kb{animation:ikb var(--d,4s) ease-out forwards}
+@keyframes ikb{from{transform:scale(1.06)}to{transform:scale(1)}}
+#intro .fadein{animation:ifade .8s ease-out both}
+#intro .ff{animation:ifade .2s linear both} /* flipbook frames of a page turn */
+@keyframes ifade{from{opacity:0}to{opacity:1}}
+#intro .lamp{position:absolute;left:66%;top:-16%;width:30%;height:58%;border-radius:50%;background:radial-gradient(closest-side,#ffcf7a66,#ffcf7a00);mix-blend-mode:screen;animation:ilamp 2.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes ilamp{0%{opacity:.55}35%{opacity:.85}60%{opacity:.6}100%{opacity:.95}}
+#intro .zoom{transition:transform 1.5s cubic-bezier(.6,0,.85,.4)}
+#intro .white{position:absolute;inset:0;background:#fff8ea;opacity:0;transition:opacity .7s;pointer-events:none}
+#intro .white.on{opacity:1}
+#intro .stk{position:absolute;background-size:100% 100%;opacity:0;transform:translateY(-1.5cqh) scale(1.55) rotate(var(--r));filter:drop-shadow(0 1.2cqh 1cqh #0007);transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .12s,filter .3s;pointer-events:none}
+#intro .stk.on{opacity:1;transform:scale(1) rotate(var(--r));filter:drop-shadow(0 .2cqh .25cqh #0006)} /* scene 3: the neighbours' stickers are pressed onto the page one by one */
+#intro .isub{position:absolute;left:8%;right:8%;bottom:6%;text-align:center;font-family:"Nanum Pen Script","Gowun Dodum",cursive;font-size:8.4cqh;line-height:1.15;color:#fff6e2;
+  text-shadow:0 0 .35em #2a1a0c,0 .06em .12em #000c;animation:isub .9s ease-out both;pointer-events:none}
+#intro .isub.me{font-size:7.4cqh;text-shadow:0 0 .3em #1d4f55,0 0 .6em #1d4f55,0 .06em .12em #000a} /* the player's own words, over the sunny island */
+@keyframes isub{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+#intro .ititle{position:absolute;left:0;right:0;top:11%;text-align:center;font-family:"Titan One",var(--display);font-size:15cqh;color:#fff6e2;letter-spacing:.02em;
+  text-shadow:0 .05em 0 #c9621f,0 .1em .2em #0006;animation:ititle 1.2s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none}
+@keyframes ititle{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+#intro .iskip{position:absolute;right:2.2%;top:3%;z-index:2;font-size:3.4cqh;padding:.35em .9em;border-radius:99px;background:#0007;color:#fff6e2;border:2px solid #fff6e255;font-family:var(--display);cursor:pointer}
+#intro .ihint{position:absolute;right:2.4%;bottom:2.4%;font-size:2.8cqh;color:#fff6e2aa;font-family:var(--body);pointer-events:none;animation:ifade 1s 1.2s both}
 #tload{position:absolute;left:3%;bottom:3.5%;font-family:var(--body);font-size:max(10px,1.1cqw);color:var(--cream);text-shadow:0 1px 3px #000a}
 @media (prefers-reduced-motion:no-preference){
   #title .drift{animation:tdrift 46s ease-in-out infinite alternate}
@@ -211,7 +236,7 @@ body.ontitle #sheet{z-index:4}
 </div></header>
 <div id="stage"><canvas id="gl"></canvas><canvas id="cv" width="1280" height="720"></canvas>
   <button id="menuBtn" aria-label="메뉴">☰</button><button id="close" class="ghost" hidden>닫기</button><button id="clr">나무 베기</button><button id="bld">건설</button><button id="open">영업 시작</button><button id="book" hidden>수첩<span class="dot" hidden></span></button><div id="nbchips" hidden></div><div id="nbtask" hidden></div><div id="sheet" hidden></div><div id="nbsay" hidden aria-live="polite"></div>
-  <section id="title" aria-label="메인 화면" hidden><div id="tart"></div><h2 id="tname" aria-label="Healing Forest"></h2><div id="tload" aria-live="polite"></div><div id="tmodes" role="group" aria-label="게임 모드"></div><button id="tshop"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 7 5 32H30Z" fill="#b4ecf9"/><path d="M22 7H50L30 32Z" fill="#5cc4ec"/><path d="M50 7 30 32H70Z" fill="#e2f9ff"/><path d="M50 7H78L70 32Z" fill="#5cc4ec"/><path d="M78 7 95 32H70Z" fill="#b4ecf9"/><path d="M5 32H30L50 93Z" fill="#3fb0e0"/><path d="M30 32H70L50 93Z" fill="#8fdcf5"/><path d="M70 32H95L50 93Z" fill="#3fb0e0"/><path d="M5 32H95M22 7 30 32 50 93 70 32 78 7M30 32 50 7 70 32" fill="none" stroke="#5a2a10" stroke-width="3" stroke-linejoin="round"/><path d="M22 7H78L95 32 50 93 5 32Z" fill="none" stroke="#5a2a10" stroke-width="7" stroke-linejoin="round"/></svg>보석 상점</button><button id="trank"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7 62.6 34.6 92.8 38.1 70.5 58.7 76.5 88.4 50 73.6 23.5 88.4 29.5 58.7 7.2 38.1 37.4 34.6Z" fill="#ffd84a" stroke="#5a2a10" stroke-width="7" stroke-linejoin="round"/></svg>매출 랭킹</button></section></div>
+  <section id="title" aria-label="메인 화면" hidden><div id="tart"></div><h2 id="tname" aria-label="Healing Forest"></h2><div id="tload" aria-live="polite"></div><div id="tmodes" role="group" aria-label="게임 모드"></div><button id="tshop"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 7 5 32H30Z" fill="#b4ecf9"/><path d="M22 7H50L30 32Z" fill="#5cc4ec"/><path d="M50 7 30 32H70Z" fill="#e2f9ff"/><path d="M50 7H78L70 32Z" fill="#5cc4ec"/><path d="M78 7 95 32H70Z" fill="#b4ecf9"/><path d="M5 32H30L50 93Z" fill="#3fb0e0"/><path d="M30 32H70L50 93Z" fill="#8fdcf5"/><path d="M70 32H95L50 93Z" fill="#3fb0e0"/><path d="M5 32H95M22 7 30 32 50 93 70 32 78 7M30 32 50 7 70 32" fill="none" stroke="#5a2a10" stroke-width="3" stroke-linejoin="round"/><path d="M22 7H78L95 32 50 93 5 32Z" fill="none" stroke="#5a2a10" stroke-width="7" stroke-linejoin="round"/></svg>보석 상점</button><button id="trank"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7 62.6 34.6 92.8 38.1 70.5 58.7 76.5 88.4 50 73.6 23.5 88.4 29.5 58.7 7.2 38.1 37.4 34.6Z" fill="#ffd84a" stroke="#5a2a10" stroke-width="7" stroke-linejoin="round"/></svg>매출 랭킹</button></section><div id="intro" hidden aria-label="시작 컷신"></div></div>
 <div id="log" aria-live="polite"></div>
 <aside id="cheats" hidden aria-label="치트 · 테스트 도구">
   <div class="chead"><h2>치트 · 테스트 도구</h2><button id="cheatX" class="ghost">닫기</button></div>
@@ -230,7 +255,7 @@ body.ontitle #sheet{z-index:4}
     <div class="cg"><select id="cDecor" aria-label="바로 놓을 꾸미기"></select></div>
     <div class="cg"><button data-t="bfree" aria-pressed="false">건설·꾸미기 공짜</button><button data-t="bskip" aria-pressed="false">건설 게임 건너뛰기</button><button data-c="chop">나무 베기</button></div>
     <div class="cg"><button data-c="lots">나무·돌 +50, +500 G</button><button data-c="sawFill">개간 톱 채우기</button></div>
-    <div class="cg"><button data-c="pretty">다 지은 캠핑장</button><button data-c="ending">엔딩 보기</button></div>
+    <div class="cg"><button data-c="pretty">다 지은 캠핑장</button><button data-c="ending">엔딩 보기</button><button data-c="intro">시작 컷신 보기</button></div>
     <div class="cg"><button data-c="nbOne">이웃 한 명 정착</button><button data-c="nbAll">이웃 전부 정착</button></div></section>
   <section><h3>영업 · 채집</h3>
     <div class="cg"><button data-c="guest">손님 부르기</button><button data-c="plates">주문 접시 채우기</button><button data-t="patient" aria-pressed="false">손님 무한 대기</button></div>
@@ -1950,6 +1975,81 @@ function nbFirstScene(then,early){nbInit();S.nb.firstSeen=true;nbSceneThen=then;
 // still built in the expansion (the forest stays shut before the ending); the help (fishing) starts now.
 function nbOtterDue(){if(S.ext||S.ended||!nbHost()||S.tut<TUT.length||!S.nb)return false;return S.nb.stay.some(s=>s.id==='otter')&&nbSlot('otter').ready}
 function nbOtterSettle(){if(nbFirst()){nbFirstScene(null,true);nbDot=true}}
+// ---- the opening cutscene (2026-12-09): the grandmother's diary, output/art/intro/diary_intro_story.md v0.4 (7 scenes, about 30 s) ----
+// Played once per camp (S.intro) just before the guide's first step, the grandmother's notebook. Tap = next scene, 건너뛰기 = end.
+// Each change of scene is a short video made from the two pictures (Higgsfield MAGI-2, start + end frame: ai3d_test/intro/clip_<k>.mp4
+// turns to scene k) when INTRO_CLIPS lists it; the clip's last frame is the next picture, which then stays while its words are read.
+// A change without a clip is a soft cross-fade (the hand-made page turn looked stiff, user 2026-12-09), and the last one zooms into the
+// map's campfire and comes out as the island in the game's look. Bots skip the cutscene (window.BOT).
+// 2026-12-09 (user: "책장은 넘기는 걸로 모두 통일 · 처음은 할머니의 일기를 보는 내용으로 · 자막이 이해하기 어려워"): every change
+// inside the diary is a page turn (no video clip any more), and the words are the player reading the diary aloud, in plain 해요체.
+// Later the same day (user: "할머니라는 말 말고 과거의 나일 수도 있는 의미심장한 문장으로"): no "할머니"; the words only notice that
+// the diary feels familiar, the cat in it wears the same hat and the last page is in the player's own handwriting.
+// 2026-12-10 (user: "너무 나인걸 강조하진 마"): the hat and handwriting lines went; only "낯이 익어요" at the start and
+// "그리운 기분" at the end hint at it.
+const INTRO=[
+  {t:3.5,sub:'오래된 일기장이에요. 어쩐지 낯이 익어요.',kb:1},
+  {t:4.5,sub:'누군가 배를 타고 이 섬에 왔어요.'},
+  {t:4,sub:'모닥불 하나로 작은 식당을 열었대요.',snd:'sizzle'},
+  {t:5.5,sub:'한 그릇씩 나누다 보니 이웃이 생겼대요.',stk:1},
+  {t:4,sub:'시간이 흘러, 숲이 모든 걸 덮었어요.'},
+  {t:4.5,sub:'마지막 장은 비어 있어요. 누군가를 기다리듯.'},
+  {t:5.5,sub:'처음 온 섬인데… 왠지 그리운 기분이에요.',zoom:1,me:1,kb:1,title:1}];
+const INTRO_CLIPS=[],INTRO_RATE=1.25,INTRO_FLIPS={1:['1a'],2:['2a','2b'],3:['3a','3b'],4:['4a','4b'],5:['5a','5b']},INTRO_FLIP_MS=300,INTRO_FIRE='31.6% 49%';
+// INTRO_CLIPS: scenes reached by a video clip (played a little faster); INTRO_FLIPS: scenes reached by a page turn drawn as
+// in-between pictures (Meshy, ai3d_test/intro/flip_<k><a|b>.jpg); INTRO_FIRE: the map's campfire in picture 5
+// scene 3's stickers (output/art/intro/stickers, cut from the first village picture): name, left, top, width in px of the 1376x768 picture
+const INTRO_STK=[['cat',751,211,96],['penguin',839,219,85],['otter',919,219,82],['rabbit',999,214,75],['bear',1069,224,85],
+  ['raccoon',751,309,106],['owl',859,307,88],['fox',939,315,108],['squirrel',1039,321,102]];
+const introEl=document.getElementById('intro');let introOn=false;
+function playIntro(done){if(introOn)return;introOn=true;const dir='ai3d_test/intro/',url=k=>`url(${dir}intro_${k}.jpg)`;
+  const pics=INTRO.map((_,k)=>{const im=new Image();im.src=`${dir}intro_${k}.jpg`;return im});
+  for(const k in INTRO_FLIPS)for(const f of INTRO_FLIPS[k]){const im=new Image();im.src=`${dir}flip_${f}.jpg`;pics.push(im)}
+  const clips={};for(const k of INTRO_CLIPS){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=`${dir}clip_${k}.mp4`;v.className='il';clips[k]=v}
+  let i=-1,timer=0,busy=null,ended=false;
+  introEl.className='';introEl.hidden=false;introEl.innerHTML='<div style="position:absolute;inset:0"></div><button class="iskip">건너뛰기 ▸▸</button><div class="ihint">화면을 누르면 넘어가요</div>';
+  const box=introEl.firstChild,mk=(cls,k)=>{const d=document.createElement('div');d.className=cls;if(k!=null)d.style.backgroundImage=url(k);return d};
+  const show=(k,keep)=>{const olds=[...box.querySelectorAll('.il,.lamp,.white,.stk')],s=INTRO[k],l=mk('il'+(s.kb?' kb':''),k),at=()=>box.querySelector('.isub,.ititle');l.style.setProperty('--d',s.t+'s');
+    if(keep)setTimeout(()=>olds.forEach(e=>e.remove()),850);else olds.forEach(e=>e.remove());box.insertBefore(l,at());if(k<6&&!clips[k+1])box.insertBefore(mk('lamp'),at());return l}; // keep: the old picture stays under the new one while it fades in
+  // the neighbours' stickers: each drops onto the page with a soft press, one every 0.32 s (sound: rustle, pitched up)
+  const stickers=()=>INTRO_STK.forEach(([n,x,y,w],j)=>{const d=document.createElement('div'),im=new Image();im.src=`${dir}stickers/${n}.png`;
+    d.className='stk';d.style.cssText=`left:${x/13.76}%;top:${y/7.68}%;width:${w/13.76}%;aspect-ratio:1;background-image:url(${im.src});--r:${(j*37%11-5)*.8}deg`;
+    im.onload=()=>{d.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight};box.insertBefore(d,box.querySelector('.isub,.ititle'));
+    setTimeout(()=>{if(!ended&&d.isConnected){d.classList.add('on');sfx('rustle',.35,1.8)}},500+j*320)});
+  const subs=()=>box.querySelectorAll('.isub').forEach(e=>e.remove());
+  const say=s=>{subs();const p=mk('isub'+(s.me?' me':''));p.textContent=s.sub;box.appendChild(p)};
+  const end=()=>{if(ended)return;ended=true;clearTimeout(timer);for(const k in clips)clips[k].pause();introEl.classList.add('out');
+    setTimeout(()=>{introEl.hidden=true;introEl.innerHTML='';introEl.className='';introOn=false;if(done)done()},600)};
+  // the scene is in place: its words stay, then the next scene comes (rest = how long it still stays)
+  const settle=(s,rest,said)=>{busy=null;if(!said)say(s);
+    if(s.title)setTimeout(()=>{if(!ended&&!box.querySelector('.ititle')){const t=mk('ititle');t.textContent='Healing Forest';box.appendChild(t)}},1700);
+    timer=setTimeout(next,rest)};
+  function next(){if(ended)return;if(busy)return busy();clearTimeout(timer);if(++i>=INTRO.length)return end();const s=INTRO[i],k=i;
+    if(s.snd)sfx(s.snd,1,.5);
+    const v=clips[k];
+    if(v&&v.readyState>=2){ // the clip: words come in at about half way, the last frame becomes the picture
+      subs();v.currentTime=0;v.playbackRate=INTRO_RATE;box.appendChild(v);let said=false,fin;
+      const t0=performance.now(),len=(v.duration||4)/INTRO_RATE*1000,half=setTimeout(()=>{said=true;say(s)},len*.55);
+      fin=()=>{if(busy!==fin)return;clearTimeout(half);v.onended=null;v.pause();show(k);v.remove();settle(s,Math.max(1600,s.t*1000-(performance.now()-t0)),said)};
+      busy=fin;v.onended=fin;v.play().catch(fin);sfx('rustle',.7,1.3);return}
+    const fl=INTRO_FLIPS[k];
+    if(fl){ // the page turns: each in-between picture fades over the last one, then the new spread
+      subs();sfx('rustle',.7,1.2);const st=[];let n=0,fin;
+      const put=src=>{const l=document.createElement('div');l.className='il ff';l.style.backgroundImage=src;box.insertBefore(l,box.querySelector('.isub,.ititle'));
+        const all=box.querySelectorAll('.il');if(all.length>2)all[0].remove();box.querySelectorAll('.stk,.lamp').forEach(e=>e.remove())};
+      fin=()=>{if(busy!==fin)return;st.forEach(clearTimeout);show(k,true).classList.add('ff');if(s.stk)stickers();settle(s,s.t*1000-fl.length*INTRO_FLIP_MS)};
+      busy=fin;fl.forEach((f,j)=>st.push(setTimeout(()=>{if(busy===fin)put(`url(${dir}flip_${f}.jpg)`)},j*INTRO_FLIP_MS)));st.push(setTimeout(fin,fl.length*INTRO_FLIP_MS));return}
+    if(k===0||!s.zoom){show(k,k>0).classList.add('fadein');if(k)sfx('rustle',.6,1.1);if(s.stk)stickers();return settle(s,s.t*1000)}
+    // zoom: into the map's campfire, through a warm white, out on the island
+    const old=box.querySelector('.il');subs();old.classList.remove('kb');old.style.transformOrigin=INTRO_FIRE;old.classList.add('zoom');
+    const w=mk('white');box.appendChild(w);requestAnimationFrame(()=>requestAnimationFrame(()=>{old.style.transform='scale(4.2)'}));sfx('whoosh',.6,1);
+    setTimeout(()=>w.classList.add('on'),800);let fin;
+    fin=()=>{if(busy!==fin)return;show(k);const w2=mk('white on');box.appendChild(w2);requestAnimationFrame(()=>requestAnimationFrame(()=>w2.classList.remove('on')));settle(s,s.t*1000-1500)};
+    busy=fin;setTimeout(fin,1500)}
+  introEl.onclick=e=>{if(e.target.closest('.iskip'))return end();const h=introEl.querySelector('.ihint');if(h)h.remove();next()};
+  Promise.race([Promise.all(pics.slice(0,2).map(im=>im.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]).then(()=>{if(!ended)next()})}
+// the guide's first step: the cutscene once per camp, then the notebook
+function introOrStory(){if(introOn)return;if(!S.intro&&!(window.BOT&&!BOT.done)){S.intro=true;playIntro(storySheet)}else storySheet()}
 // the story that opens the guide: the island, the grandmother's notebook and its eight empty plots (the goal)
 function storySheet(){nbInit();const map=nbCells().map(c=>nbCell(c,null,false).replace(/^<button/,'<div').replace(/<\/button>$/,'</div>').replace(/ data-nbcell="\d+"/,'')).join('');
   openSheet(`<div class="nbtop"><span class="nbface">수첩</span><h2>할머니의 수첩</h2></div><div class="nbbodyf"><div class="nbleft"><p>오래전 이 섬에는 밤마다 모닥불 둘레에서 밥을 나눠 먹던 마을이 있었어요. 사람들이 떠나고 불이 꺼진 자리를 숲이 덮었어요.</p><p>할머니가 남긴 수첩 뒤쪽에는 마을 지도와 <b>빈 집터 여덟 곳</b>이 그려져 있어요. 식당을 열어 여행자를 맞고, 빈 칸마다 이웃의 이름을 적어 주세요.</p><p><b>목표</b> · 빈 칸을 모두 채우기</p><b class="nbn">이웃 0 / 8</b><p>이웃은 낚시·농사·요리 같은 일을 대신 맡아 줘요.</p></div><div class="nbmap">${map}</div></div><button class="nbbig" data-story="1">모닥불 피우기</button>`);
@@ -2197,7 +2297,7 @@ function drawGuide(){guideSkip=null;btnOpen.disabled=!S.open&&!guidePass('open')
   if(S.open&&!S.closing)btnOpen.textContent=S.tut<TUT.length&&!guidePass('close')?'영업 중':'영업 마감';
   btnBld.hidden=btnOpen.hidden||S.open||!!place||Q();btnBld.disabled=!guidePass("build")&&!guidePass("table")||!S.builds.workshop;btnClr.hidden=btnBld.hidden||locked();btnClr.disabled=!guidePass("clear");
   while(S.tut<TUT.length&&TUT[S.tut].ok()){S.tut++;if(S.tut===TUT.length)say(Q()?'가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요':'가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 채집 건물을 지으면 더 많이 모을 수 있어요')}
-  if(S.tut<TUT.length&&TUT[S.tut].story&&sheet.hidden&&!panel&&!place&&titleEl.hidden&&!S.open)storySheet();
+  if(S.tut<TUT.length&&TUT[S.tut].story&&sheet.hidden&&!panel&&!place&&titleEl.hidden&&!S.open)introOrStory();
   if(S.tut>=TUT.length||place||!sheet.hidden)return;const g=TUT[S.tut],a=g.at(),bob=Math.sin(now*7)*8;
   // the guide is a rounded cream card under the purse (same look as the other HUD pills): a step badge, then the goal wrapped by words
   ctx.font='17px Jua, "Malgun Gothic", sans-serif';const bx=W-246,by=70,bw=230,lines=[];let cur='';
@@ -2602,6 +2702,7 @@ const CHEAT={
   all(){S.star=5;S.rep=Math.max(S.rep,150);S.builds.workshop=true;CHEAT.tools();CHEAT.mats();CHEAT.lumber();S.coins+=1000;S.tut=TUT.length;if(idle()){S.objs=OBJS().filter(o=>!o.w);WILD=null}
     return"전부 열었어요 · ★5, 평점 150, 목공소, 도구, 재료, 1000 G, 나무 제거"},
   ending(){if(!idle())return'열려 있는 창이나 미니게임을 먼저 끝내요';if(S.open)return'낮에 볼 수 있어요';if(!S.ext){S.ended=true;nbFirst()}nbEndingOpen();if(!S.ext){return'엔딩 장면 · 끝나면 확장판이 시작돼요'}return'엔딩 장면'},
+  intro(){if(introOn)return'재생 중이에요';if(!idle())return'열려 있는 창이나 미니게임을 먼저 끝내요';playIntro(null);return'시작 컷신 (일기장)'},
   shift(){if(!S.open||S.closing)return'영업 중이 아니에요';S.left+=60;return'영업 시간 +60초'},
   closeNow(){if(!S.open||S.closing)return'영업 중이 아니에요';if(S.tut<TUT.length)return'가이드 중에는 마감 시간이 멈춰 있어요 · 가이드를 건너뛰면 흘러요';S.left=0;return'영업을 바로 마감해요'},
   day(){if(S.open||!idle())return'영업을 마치고 창을 닫은 뒤에 넘길 수 있어요';nextDay();return S.day+'일차로 넘겼어요'},

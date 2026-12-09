@@ -2288,7 +2288,7 @@ MonoBehaviour:
   m_Script: {fileID: -1246999773, guid: 6ccafe1d968dae14fb7a84d37d9fe1d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tableHash: 1621584728
+  tableHash: 1658796321
   rootGameObjects:
   - {fileID: 1797001973}
   - {fileID: 1586906129}
@@ -4996,6 +4996,11 @@ MonoBehaviour:
   - {fileID: 212605942}
   - {fileID: 1372800189}
   - {fileID: 1330609057}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -15279,6 +15284,8 @@ MonoBehaviour:
     - rid: 1007
     - rid: 1008
     - rid: 1009
+    - rid: 9163581911705583651
+    - rid: 9163581911705583652
   _variableRouter:
     Connections: []
   _lastGuid: ec182f310bba2824e8fd96f3aafa87e1
@@ -15375,6 +15382,24 @@ MonoBehaviour:
         IsSync: 0
         FromScript: 0
         _value: {fileID: 2800000, guid: adf8a10b916f477e9f50581e0b2529e1, type: 3}
+    - rid: 9163581911705583651
+      type: {class: V_Texture2D, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
+      data:
+        Scope: 1
+        IsSystemValue: 0
+        ValueKey: TexIntro
+        IsSync: 0
+        FromScript: 0
+        _value: {fileID: 2800000, guid: d30b7582feb144849a4f87cae99954a8, type: 3}
+    - rid: 9163581911705583652
+      type: {class: V_Texture2D, ns: GameFramework.Runtime.Framework, asm: GameFramework.Runtime}
+      data:
+        Scope: 1
+        IsSystemValue: 0
+        ValueKey: TexIntroStk
+        IsSync: 0
+        FromScript: 0
+        _value: {fileID: 2800000, guid: 163ba0b7742143d99206b8bb6884e42c, type: 3}
 --- !u!1001 &1380777128
 PrefabInstance:
   m_ObjectHideFlags: 0

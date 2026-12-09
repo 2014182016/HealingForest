@@ -13,6 +13,7 @@ New-Item -ItemType Directory -Force (Join-Path $dst 'ai3d_test\models'), (Join-P
 Copy-Item (Join-Path $src 'camp3d_game.html') (Join-Path $dst 'index.html')
 foreach ($f in 'v2bot_measure.js', 'watch_bot.js') { Copy-Item (Join-Path $src $f) (Join-Path $dst $f) } # the Watch Bot button loads these next to the page
 Copy-Item (Join-Path $src 'ai3d_test\ground.jpg') (Join-Path $dst 'ai3d_test\ground.jpg')
+Copy-Item -Recurse -Force (Join-Path $src 'ai3d_test\intro') (Join-Path $dst 'ai3d_test') # the opening cutscene's seven pictures (output/art/intro)
 Copy-Item -Recurse (Join-Path $src 'ai3d_test\v2\a') (Join-Path $dst 'ai3d_test\v2\a')
 Copy-Item -Recurse (Join-Path $src 'ai3d_test\v2\sfx') (Join-Path $dst 'ai3d_test\v2\sfx')
 Get-ChildItem -Recurse $dst -Filter desktop.ini | Remove-Item -Force
