@@ -256,6 +256,12 @@ public static class Bake {
       int id = int.Parse(p[1]); double x = double.Parse(p[3], inv), y = double.Parse(p[4], inv), s = double.Parse(p[5], inv), g = double.Parse(p[6], inv);
       object[] md; if (!model.TryGetValue(p[2], out md)) continue;
       int own = oi >= 0 ? int.Parse(p[oi + 1]) : 0; int c;
+      // 2026-12-09 (user: "이제는 영역별로 나무가 없어지기 때문에 각자 한 묶음으로"): a thing that stands in a zone (land.txt "z <n>",
+      // LandDump.lua) is part of that zone's piece HF3D_fc_<n>, whether a forest tree or one of the trees round the land;
+      // only what stands in no zone is still cut into cells and squares (the pieces after the zones')
+      { int zi = Array.IndexOf(p, "z"); int zn = zi >= 0 && own == 0 ? int.Parse(p[zi + 1]) : 0;
+        if (zn > 0) { while (fl.Count < 7) fl.Add(new Mesh { fmt = "0.###", nfmt = "0.##" });
+          fl[zn - 1].Add(Lites[(string)md[0]], WX(x), WZ(y), s * g * (double)md[1], 180 + id * 47 % 360); of[id] = zn; n++; maxId = Math.Max(maxId, id); continue; } }
       if (Array.IndexOf(p, "ring") >= 0 || (own > 0 && rof.ContainsKey(own))) { Mesh rm;
         if (own > 0) rm = rl[rof[own] - 1];
         else { double wx = WX(x), wz = WZ(y); long rkey = (long)Math.Floor(wx / 28 + 100) * 1000 + (long)Math.Floor(wz / 28 + 100); if (!rk.TryGetValue(rkey, out rm)) { rm = new Mesh(); rm.fmt = "0.###"; rm.nfmt = "0.##"; rk[rkey] = rm; rl.Add(rm); } }

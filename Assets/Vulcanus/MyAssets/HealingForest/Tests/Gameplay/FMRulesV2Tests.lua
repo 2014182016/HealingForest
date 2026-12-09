@@ -687,7 +687,7 @@ function this.Create()
                 local tree = o.k:sub(1, 1) == "t" and o.k ~= "tent" or o.k:sub(1, 1) == "b"; eq(o.w, tree)
                 eq(type(o.f), "boolean"); assert(o.ring or (o.x > -1 and o.x < 1.34 and o.y > -.72 and o.y < 1.78), o.k .. " off the land")
                 -- a forest tree has a shade (c 1-3, a round one 4-5 too); sizes run from small at the camp to large out (.84 - 1.85)
-                if o.g then assert(o.c and o.c >= 1 and o.c <= 5 and (o.c <= 3 or o.k == "treeB"), "shade"); if o.c >= 4 then autumn = autumn + 1 end; assert(o.s >= .83 and o.s <= 1.86, "size " .. o.s) end
+                if o.g then assert(o.c and o.c >= 1 and o.c <= 5 and (o.c <= 3 or o.k == "treeB"), "shade"); if o.c >= 4 then autumn = autumn + 1 end; assert(o.s >= (o.fill and .76 or .83) and o.s <= 1.86, "size " .. o.s) end
                 -- a tree of the ring stands outside the land: wild, a tree
                 -- (past the land's left, top or bottom edge, but on the grass that ends 3 units out: 2.2 units at most (the grid row past the bottom edge), and never across the water)
                 if o.ring then ring = ring + 1; assert(o.w and tree, "ring tree"); eq(o.g, 1.5); assert(o.x < -1 or (o.y > -.03 and o.y < .07) or o.y > 1.75 or o.y < -.7, "a ring tree on the land")
@@ -700,7 +700,7 @@ function this.Create()
             -- 2026-11-29: the forest is trees only (the few bushes left are the camp's own): round trees, pines and birches
             -- 2026-11-29, the oak forest: mostly oaks (treeE), round trees and pines among them, young trees (treeF) by the camp, no birch
             assert(base <= 17 + 40); assert(kinds.treeA == nil and kinds.treeD == nil and kinds.treeE > 30 and kinds.treeB > 10 and kinds.treeC > 5 and (kinds.treeF or 0) > 0 and kinds.bushD <= 3 and kinds.bushL <= 3, "kinds " .. kinds.treeE .. " " .. kinds.treeB .. " " .. kinds.treeC); eq(kinds.tent, 1); eq(kinds.supplies, 1); eq(kinds.pot, 1); eq(kinds.logA, 1)
-            assert(wild > 90 and wild < 400, "wild " .. wild); eq(ring, 57); eq(cover, 0); eq(autumn, 0); eq(free, 0)
+            assert(wild > 90 and wild < 600, "wild " .. wild); eq(ring, 77); eq(cover, 0); eq(autumn, 0); eq(free, 0)
             -- no tree of the ring stands in the beach strip (the sand runs past the land's top and bottom edges there)
             for _, o in ipairs(A) do if o.ring then assert(o.x < .86 or o.y < -.44, "a ring tree on the beach " .. o.x) end end
             -- every camp has the same forest (it is drawn as ready-made pieces); the same state always gives the same land, and math.random is not used
@@ -730,7 +730,8 @@ function this.Create()
                     if alone then assert(why ~= "다른 물건이 있어요", o.k .. " still blocks") end
                 end
             end
-            eq(gone, 16); eq(forest, 227); eq(land[1].k, "tent"); eq(land[1].gone, nil)
+            eq(gone, 16); eq(forest, 444);   -- (227 of the rows and the ring, 217 fill trees, 2026-12-09)
+            eq(land[1].k, "tent"); eq(land[1].gone, nil)
             -- the one-screen camp leaves them out of its own props the same way
             for _, o in ipairs(r.Props(r.New("quick"))) do eq(o.gone == true, o.id > 1 and o.id <= 17 and V.landGone[o.k] == true) end
         end)
