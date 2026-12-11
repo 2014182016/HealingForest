@@ -5,7 +5,9 @@
 #                                                       imports as a plain texture and blotches the shading)
 #   HF3D_nb_<id>.prefab                                 variant of the FBX with a WorldObject on its root
 # The FBX's own material (tripo_mat_<first 8 of the convert id>) is remapped to the .mat in the FBX .meta.
-# Usage: make_neighbor_model.sh <id> <unzipped export folder>
+# Usage: make_neighbor_model.sh <id> <unzipped Tripo export folder | Meshy rigged .fbx>
+# Meshy (2026-12-10): one FBX with the textures inside; the base colour (first embedded PNG) is written out with
+# fbx_embedded_png.ps1 and the FBX material is the one named in the file (Material_0 / Material).
 # Then: bring Unity forward (import), instantiate the prefab under HF3D_World/HF3D_Sources, set its Animator Controller
 # (HF3D_Cat.controller) and Apply Root Motion off with the Editor MCP.
 set -e
@@ -13,8 +15,14 @@ id=$1; src=$2
 repo=/c/Users/user/Documents/GitHub/HealingForest
 dst=$repo/Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/$id
 newg() { powershell -NoProfile -Command "[guid]::NewGuid().ToString('N')"; }
-fbx=$(ls "$src"/*.fbx | head -1); base=$(ls "$src"/*.fbm/*_basecolor.png | head -1)
-conv=$(basename "$fbx" .fbx); mat="tripo_mat_${conv#tripo_convert_}"; mat=${mat:0:18}
+if [ -f "$src" ]; then
+  fbx=$src; tmp=$(mktemp -d); here=$(cd "$(dirname "$0")" && pwd)
+  out=$(powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$here/fbx_embedded_png.ps1")" -Fbx "$(cygpath -w "$fbx")" -OutDir "$(cygpath -w "$tmp")")
+  mat=$(echo "$out" | sed -n "s/^MAT //p" | sed "s/[^A-Za-z0-9_.]//g" | head -1); base=$tmp/png0.png
+else
+  fbx=$(ls "$src"/*.fbx | head -1); base=$(ls "$src"/*.fbm/*_basecolor.png | head -1)
+  conv=$(basename "$fbx" .fbx); mat="tripo_mat_${conv#tripo_convert_}"; mat=${mat:0:18}
+fi
 grep -a -q "$mat" "$fbx" || { echo "material name $mat not in fbx"; exit 1; }
 mkdir -p "$dst"
 cp "$fbx" "$dst/HF3D_nb_$id.fbx"; cp "$base" "$dst/HF3D_nb_${id}_base.png"

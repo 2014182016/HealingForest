@@ -107,6 +107,7 @@ MonoBehaviour:
     - {fileID: 7100000000000000001, guid: 9fed4da9a14b4c70a4a83a6bb9b51cdc, type: 3}
     - {fileID: 7100000000000000001, guid: 79d7555ceead49929168a67ad9b2c00d, type: 3}
     - {fileID: 7100000000000000001, guid: 082e918ecbbc4f9f83a814eb7392ae6c, type: 3}
+    - {fileID: 4810000000000000002, guid: e7cc652c33cc43c0b72d1d0d269f148c, type: 3}
     - {fileID: 7100000000000000001, guid: 4595b90209a241599098e65d56fe1351, type: 3}
     - {fileID: 7100000000000000001, guid: a7775c95b2644a46b7aeedf6215c04b4, type: 3}
     - {fileID: 7100000000000000001, guid: adc9dab64e544ed4b38858b8a4b26621, type: 3}
@@ -173,6 +174,7 @@ MonoBehaviour:
     - {fileID: 7100000000000000001, guid: 20e48ba6f4384cb9a8f6654e40d35c4a, type: 3}
     - {fileID: 7100000000000000001, guid: c58b8d0cf2de41af9c3699d0d3701bdb, type: 3}
     - {fileID: 7100000000000000001, guid: 92f0faa7fe064e6e91393d307ad04637, type: 3}
+    - {fileID: 4810000000000000002, guid: 01d5dd2a988f48ef8afe53e064294626, type: 3}
     - {fileID: 7100000000000000001, guid: f03ccf4007454130978292613dccba0d, type: 3}
     - {fileID: 7100000000000000001, guid: 9be8359f98ea4ac292820b7bb2e57ec2, type: 3}
     - {fileID: 7100000000000000001, guid: 4c098622dafc47adae6d884c39e53dde, type: 3}
@@ -222,6 +224,7 @@ MonoBehaviour:
     - {fileID: 7100000000000000001, guid: b8213e838a9c4f87959f40986abd6be7, type: 3}
     - {fileID: 7100000000000000001, guid: e3758aee65254441b10235019e6fae61, type: 3}
     - {fileID: 7100000000000000001, guid: 9e8efb40f6854377bbd98ee31393c3a0, type: 3}
+    - {fileID: 4810000000000000002, guid: afec74a955ad4a08a0f8fd761dc973fb, type: 3}
     - {fileID: 7100000000000000001, guid: 307f58800a3547459bb2d0436adc4fab, type: 3}
     - {fileID: 7100000000000000001, guid: 77844b9606574f1e9e6762b4077d38c3, type: 3}
     - {fileID: 1893711935195045552, guid: b534a82e212a46898b90100b0affe98f, type: 3}
@@ -252,6 +255,7 @@ MonoBehaviour:
     - {fileID: 7100000000000000001, guid: 6c02cfe446e14bccaa695a94ce948081, type: 3}
     - {fileID: 7100000000000000001, guid: 2b67bd3db17e45d583861d47770a5968, type: 3}
     - {fileID: 7100000000000000001, guid: dab3068065bd4fbc874b4c585ea4b4ff, type: 3}
+    - {fileID: 4810000000000000002, guid: 520a5a5463944019a4556f217c583783, type: 3}
     - {fileID: 8014973823926640555, guid: 4775d6224798475b933ed148ba1134f2, type: 3}
     - {fileID: 8460036150741402162, guid: 086c04825dc64fb08f8655cf9fd3ced6, type: 3}
     - {fileID: 7100000000000000001, guid: ef849eb0b59248dabc0fff557e0f41b5, type: 3}
@@ -275,7 +279,9 @@ MonoBehaviour:
     - {fileID: 5724769215849139585, guid: 62c502d049784fa4a4fd4109fef30085, type: 3}
     - {fileID: 7100000000000000001, guid: b696186000684dcfb8ca5a1a44400bc0, type: 3}
     - {fileID: 7100000000000000001, guid: 3f77040077f74bff969117cafe1085c4, type: 3}
+    - {fileID: 4810000000000000002, guid: 714ce7c493674f308b25591fc4b91326, type: 3}
     - {fileID: 7100000000000000001, guid: c610b7db7b644898bda067fd238f4aee, type: 3}
+    - {fileID: 4810000000000000002, guid: 6ac75f6ca9de477193aa3f3ad2ecdc14, type: 3}
     - {fileID: 7100000000000000001, guid: 10b50edb0f1f43d59380a7a22a1aee13, type: 3}
     - {fileID: 7100000000000000001, guid: 30ca85edfd394fdeb9eee5e29f0227c9, type: 3}
     - {fileID: 7100000000000000001, guid: 6cc9d8efbd244cbf864a28b969181b68, type: 3}
@@ -357,6 +363,10 @@ MonoBehaviour:
   - guid: 01ca9beb70694f61a5486fb9b04aa955
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_fall.obj
+    localId: -1
+  - guid: 01d5dd2a988f48ef8afe53e064294626
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat.prefab
     localId: -1
   - guid: 01efe0163c6b9af458b96b9243b5ab63
     asset: {fileID: 0}
@@ -821,6 +831,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/UnityEngine/Time.lua
     localId: -1
+  - guid: 0f6275d04d0b41878a7c0e4e92d8d00c
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon.fbx
+    localId: -1
   - guid: 0f6ec5bdcc675b24a8f80c7bff83138e
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/FBX/Accessory/Whirligig_A.fbx
@@ -1074,6 +1088,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_intro_stk.png
     localId: -1
+  - guid: 164dde6006564bd2bda78600bf6cd5dc
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel_base.png
+    localId: -1
   - guid: 16601ded08c073b498166eb2a098420f
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_vo_Jump_03.wav
@@ -1248,6 +1266,10 @@ MonoBehaviour:
   - guid: 1c248acdc088fa74fab910e7ce45c2b2
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Shader/GF/ZoneBarrier_GF.shader
+    localId: -1
+  - guid: 1c601278cf48466bb2622fc73e8bc79c
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox_base.png
     localId: -1
   - guid: 1c94949024264b47bffbe9cb0f2ae25b
     asset: {fileID: 0}
@@ -3029,6 +3051,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stage/HF3D_stage.jpg
     localId: -1
+  - guid: 4e2f82039c214d35b7620845e1fe2c0b
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl.mat
+    localId: -1
   - guid: 4e2f9a7f3979c944c954383a9d76ace0
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Mission/MissionConditionReader.lua
@@ -3176,6 +3202,10 @@ MonoBehaviour:
   - guid: 51fbd693ea6bc724db49d832b9ab3265
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Resources/Penguin/Audio/SFX/Character/SFX_Penguin_Damage_03.wav
+    localId: -1
+  - guid: 520a5a5463944019a4556f217c583783
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel.prefab
     localId: -1
   - guid: 520d506144f24538bf7d9d9d1a0f3eb1
     asset: {fileID: 0}
@@ -3554,9 +3584,17 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Tests/Gameplay/CRFoundationTests.lua
     localId: -1
+  - guid: 5b95b206e0094bab874c707b378a0ef7
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear_base.png
+    localId: -1
   - guid: 5ba0b0f60557492e8bbab64a6e45eeda
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_fc_26.obj
+    localId: -1
+  - guid: 5ba4f875b4854918b05fac13abd8b779
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel.mat
     localId: -1
   - guid: 5bb179aaa5406d840a950116900b1395
     asset: {fileID: 0}
@@ -3857,6 +3895,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/socket.lua
     localId: -1
+  - guid: 63d3fbc245984397998db133116b16f3
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat.mat
+    localId: -1
   - guid: 643b9b6df34c0784685eb05ea3c147c8
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4131,6 +4173,10 @@ MonoBehaviour:
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Run_Bomb_Left.anim
     localId: -1
+  - guid: 6ac75f6ca9de477193aa3f3ad2ecdc14
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear.prefab
+    localId: -1
   - guid: 6ad9dbc01f83ec24f89aedc33aa40bb1
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
@@ -4213,6 +4259,10 @@ MonoBehaviour:
   - guid: 6c9a91d6a4ebe164f9f24ba071a14360
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Materials/Emotions/M_Chibi_Emo_22.mat
+    localId: -1
+  - guid: 6cafe6de39d045798c86d7e76183809b
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear.fbx
     localId: -1
   - guid: 6cc9d8efbd244cbf864a28b969181b68
     asset: {fileID: 0}
@@ -4402,6 +4452,10 @@ MonoBehaviour:
   - guid: 710ce6ddfe1956145805305da79339e2
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Scripts/Network/SessionSnapshot.lua
+    localId: -1
+  - guid: 714ce7c493674f308b25591fc4b91326
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon.prefab
     localId: -1
   - guid: 71792e324dcd4e339c4d3cd4df438663
     asset: {fileID: 0}
@@ -4808,6 +4862,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Penguin/Party_Penguin_Jump_Falling_Bat.anim
+    localId: -1
+  - guid: 7c94a3576b54497c932bb9b5244f030b
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl.fbx
     localId: -1
   - guid: 7ca64de4879e0b44988d69803526d210
     asset: {fileID: 0}
@@ -5403,6 +5461,10 @@ MonoBehaviour:
   - guid: 8d2e876673de7fe4c8b786cca036a716
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Materials/Emotions/M_Chibi_Emo_17.mat
+    localId: -1
+  - guid: 8d3c7fb1612c4bdea4a3e55d2d662161
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel.fbx
     localId: -1
   - guid: 8d471f5de54df6e468c14fc58cc663f4
     asset: {fileID: 0}
@@ -6188,6 +6250,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/table/HF3D_table.prefab
     localId: -1
+  - guid: a5c0d5e4fab642aaa5fae385cd3490e7
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat_base.png
+    localId: -1
   - guid: a5c9c6da0a3b04648b7d44ee7dfda3e4
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bulbline/Materials/HF3D_bulbline.mat
@@ -6581,6 +6647,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Prefab/Accessory/GrassA_Red.prefab
     localId: -1
+  - guid: afec74a955ad4a08a0f8fd761dc973fb
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox.prefab
+    localId: -1
   - guid: affc3add5ccd4488a68828b0bd608f1a
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/workshop_ruin/HF3D_workshop_ruin.obj
@@ -6951,6 +7021,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/FBX/Accessory/GrassA_Red.fbx
     localId: -1
+  - guid: bae1a535e189437b8c9a3de644c9c666
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon_base.png
+    localId: -1
   - guid: baf44cc972a74fcea604f2eb5798c6e7
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_birch_lite/Materials/HF3D_tree_birch_lite.mat
@@ -6995,6 +7069,10 @@ MonoBehaviour:
   - guid: bbd97860c7024515b754679c490d50a5
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tile_path/Materials/HF3D_tile_path.mat
+    localId: -1
+  - guid: bc00064d0a454d00942fb4e46788d2fd
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox.mat
     localId: -1
   - guid: bc4d94a4585d36d48a84c28f9cdb0c87
     asset: {fileID: 0}
@@ -7201,6 +7279,10 @@ MonoBehaviour:
   - guid: c15b7100e60157340b221e90c785ab52
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/workshop/Materials/HF3D_workshop.mat
+    localId: -1
+  - guid: c1877b80f79840d79375b5d42222618f
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear.mat
     localId: -1
   - guid: c1a2cb0f363143febc3c4adb62e8fa7c
     asset: {fileID: 0}
@@ -7700,6 +7782,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Mini_clink.wav
     localId: -1
+  - guid: cf3a1b60ee594719a9ea41beef092021
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox.fbx
+    localId: -1
   - guid: cf425587528038247b91cab4a20db282
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Textures/Emotions/T_Chibi_Emo_10.png
@@ -7802,6 +7888,10 @@ MonoBehaviour:
   - guid: d27f4627c97afca40a18d1471948ee39
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_lantern/HF3D_post_lantern.jpg
+    localId: -1
+  - guid: d2bf5ed8db48496191878d602f3227e2
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl_base.png
     localId: -1
   - guid: d2c0d2b5885c24442ba7fa4c969a48b8
     asset: {fileID: 0}
@@ -8176,6 +8266,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.unity.china.luaframework/Runtime/ToLua/Lua/System/Injection/InjectionBridgeInfo.lua
     localId: -1
+  - guid: dddcd2be570f4820b2028ab2d5301179
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat.fbx
+    localId: -1
   - guid: dde35a64cfe24612bb88753a5e488290
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_pine/HF3D_tree_pine.obj
@@ -8389,6 +8483,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cover_mush_lite/HF3D_cover_mush_lite.png
     localId: -1
+  - guid: e308f17bfc104ab7b90235887bcec39e
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon.mat
+    localId: -1
   - guid: e31f71fe297484c4ebb1a38ba5aa1f9f
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/Builtin/Fonts/Fonts/Katuri_Merged_Outline_Survivor.mat
@@ -8564,6 +8662,10 @@ MonoBehaviour:
     asset: {fileID: 0}
     path: Packages/com.v.gameframework.resources/Runtime/ZAMMYSMITHResource/Animation/Animation
       Clip/Characters/Human/Human_Female_Swim_Right.anim
+    localId: -1
+  - guid: e7cc652c33cc43c0b72d1d0d269f148c
+    asset: {fileID: 0}
+    path: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl.prefab
     localId: -1
   - guid: e7de36f48d372a94d9fc1275aec90f56
     asset: {fileID: 0}

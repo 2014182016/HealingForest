@@ -2986,6 +2986,11 @@ function A.coverUnder(o)
 end
 -- how far to draw o off its spot so it does not stand inside other (in land units; eased, so it slides aside)
 A.CAT_S, A.GUEST_S = 1.25, 1.05   -- Chibi cat 1.68 high -> 2.1 like the old cat; the penguin rig about 1.8
+-- Meshy neighbours (2026-12-11): ids and model scales (rigged at 1.9 m in Meshy; tuned on the FM_Demo_nb row)
+A.NB_MESHY = { "bear", "raccoon", "owl", "cat", "fox", "squirrel" }
+A.NB_S = { bear = 1.1, raccoon = .6, owl = 1.3, cat = .6, fox = .6, squirrel = .6, rabbit = 1.3, otter = 1.3 }
+-- in the camp (FMRules nb: a zone's neighbour, nbm) the same scales times NB_CAMP, so that a neighbour stands about as tall as the cat
+A.NB_CAMP = 2.4
 A.COUNTER, A.COUNTER_YAW, A.COUNTER_S = "grill", 90, .8   -- the grill 2.5 high as made, .8 of it beside the 2.1 cat
 function A.sepOf(o, other)
     local R = .05
@@ -3100,7 +3105,12 @@ function A.view3d()
     -- "Store" (C.nbHouse: its model and size), its front toward the camera like every building
     if S.nb and C.nbHouse then
         for id, h in pairs(S.nb) do
-            if type(h) == "table" and h.x and near(h.x, h.y, .2) then add("nb" .. tostring(id), C.nbHouse.model, h.x, h.y, 0, 0, C.nbHouse.s) end
+            if type(h) == "table" and h.x and near(h.x, h.y, .2) then
+                add("nb" .. tostring(id), C.nbHouse.model, h.x, h.y, 0, 0, C.nbHouse.s)
+                -- its neighbour (FMRules nb[id].nbm, 2026-12-11) stands at the house's front left corner, idling with the cat's moves
+                local z = C.nb and C.nb[id]
+                if z and z.nbm then local o = add("nbf" .. tostring(id), "nb_" .. z.nbm, h.x - .06, h.y + .15, 0, 0, (A.NB_S[z.nbm] or .6) * A.NB_CAMP); o.anim = "IdleA" end
+            end
         end
     end
     -- the showcase's festival dressing (S.extra, cheat "다 지은 캠핑장"): gates, market stalls, blossom trees and string-light
@@ -5750,6 +5760,24 @@ end
 -- sun and the sky's light (R3.sunK, R3.skyK), logging "[FM_DEMO] LIGHT <sun>_<sky>" for a capture of each. ----
 B.LIGHTS = { { 1.3, 1.3 } }
 -- frames a second as Lua sees them (frames counted between two readings of the real clock); logged as "FPS <where> <n>"
+-- ---- The neighbours at home (Scene marker FM_Demo_nbhome, 2026-12-11): the guide skipped, every neighbour moves in
+-- (cheat "trees"), then the view goes to each house in nbOrder, 6 s each, so its neighbour shows in front of it.
+-- Logs "[FM_DEMO] NBHOME <zone> <model> at x,y". ----
+function B.scriptNbHome()
+    local st = {
+        { function() A.cheat("tut"); A.cheat("coins", { n = 5000 }) end, function() return not A.guideOn() end, "the guide is skipped" },
+        { function() A.cheat("trees") end, function() return S.nb ~= nil and next(S.nb) ~= nil end, "every neighbour moves in" } }
+    for _, id in ipairs(C.nbOrder or {}) do
+        st[#st + 1] = { function()
+            local h, z = S.nb and S.nb[id], C.nb[id]
+            if type(h) == "table" and h.x then
+                B.log("NBHOME " .. id .. " " .. tostring(z.nbm) .. " at " .. string.format("%.2f,%.2f", h.x, h.y))
+                R3.Look(h.x, h.y + .05, 1.6); R3.Clamp()
+            else B.log("NBHOME " .. id .. " no house") end
+        end, function() return now - B.at > 6 end, "the house of " .. id }
+    end
+    return st
+end
 function B.fpsAt(where) B.fpsW = where; B.fpsT = nil end
 function B.scriptLight()
     local function wait(n) return function() return now - B.at > n end end
@@ -6180,7 +6208,7 @@ function B.tick(dt)
         V.mode = name:sub(1, 2) == "co" and "bot" or "solo"
         P.start({ name }, function() B.wait = now + .3 end)
     elseif B.stage == "play" then
-        B.steps = B.steps or (V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
+        B.steps = B.steps or (V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
         local st = B.steps[B.j]
         if st and not st[2]() then
             if now - B.at > 40 then B.log("FAILED: " .. st[3]); B.stage = "done" end
@@ -6211,6 +6239,7 @@ function A.setup()
     pcall(function() if this.serviceApi.world:Find("FM_Demo_end", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoEnd = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_deco", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoDeco = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_light", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLight = true end end)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_nbhome", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoNbHome = true end end)
     -- FM_Demo_intro (2026-12-09): the quick camp, then the opening cutscene plays once with nobody tapping (logs [FM] INTRO ...)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_intro", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoIntro = true end end)
     -- the wardrobe (Scene marker FM_Demo_ward, 2026-12-01): opens on the main screen and changes the cat every 3 s
@@ -6641,6 +6670,10 @@ function A.drawMenu()
             if V.demoNbSt ~= st then V.demoNbSt = st; this.scriptObject:Log("[FM] NB anim=" .. st) end
             items[#items + 1] = { key = "nb", model = "nb_rabbit", x = .545, y = .5, s = V.demoNbS or 3.4, yaw = sin(now * .4) * 30, anim = st }
             items[#items + 1] = { key = "nb2", model = "nb_otter", x = .42, y = .52, s = V.demoNbS2 or 2.6, yaw = sin(now * .4 + 1) * 30, anim = st }
+            -- the six Meshy neighbours (2026-12-11) in a row in front: bear, raccoon, owl, cat, fox, squirrel
+            for i, id in ipairs(A.NB_MESHY) do
+                items[#items + 1] = { key = "nbm" .. i, model = "nb_" .. id, x = .36 + (i - 1) * .04, y = .6, s = (V.demoNbMS or 1) * (A.NB_S[id] or .6), yaw = sin(now * .4 + i) * 30, anim = st }
+            end
         end
         pcall(R3.Sync, items)
     end

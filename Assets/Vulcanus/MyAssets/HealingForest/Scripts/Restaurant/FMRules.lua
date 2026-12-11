@@ -206,21 +206,23 @@ function this.Create(random, tables)
         -- 있도록", "재미스미스 게임에도 똑같이"): a zone is bought, not welcomed. Party (the command kept its name) takes the
         -- money by day and the zone's own neighbour moves in at once; there is no night to wait for, no "one a day" and
         -- no zone that has to be open first (need is gone). What a zone asks is its best rating and its money only.
+        -- 2026-12-11 (user: "재미스미스 게임에 연결해줘"): each zone's neighbour is one of the prototype's animals, matched by job
+        -- (who: role and animal; nbm: the 3D model HF3D_nb_<nbm>, drawn in front of its house by FMClient). The cat has no zone.
         nbOrder = { "north", "south", "west", "spring", "cape", "swest", "deep" },
         nb = {
-            north = { name = "북쪽 숲", who = "숲지기", r = { -.04, -.46, 1.4, .15 }, rep = 20, cost = 150, look = { .35, -.1 },
+            north = { name = "북쪽 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.04, -.46, 1.4, .15 }, rep = 20, cost = 150, look = { .35, -.1 },
                 house = { { .3, -.2 }, { .5, -.2 }, { .1, -.3 } } },
-            south = { name = "남쪽 들머리", who = "길잡이", r = { -.04, 1.04, 1.3, 2.2 }, rep = 30, cost = 200, look = { .4, 1.45 },
+            south = { name = "남쪽 들머리", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, 1.04, 1.3, 2.2 }, rep = 30, cost = 200, look = { .4, 1.45 },
                 house = { { .3, 1.75 }, { .12, 1.75 }, { .68, 1.75 } } },
-            west = { name = "서쪽 앞숲", who = "나무꾼", r = { -.5, 0, -.04, 1.04 }, rep = 45, cost = 300, look = { -.27, .5 },
+            west = { name = "서쪽 앞숲", who = "나무꾼 곰", nbm = "bear", r = { -.5, 0, -.04, 1.04 }, rep = 45, cost = 300, look = { -.27, .5 },
                 house = { { -.16, .14 }, { -.4, .14 }, { -.28, .5 } } },
-            spring = { name = "북서 샘터 숲", who = "샘지기", r = { -.5, -1.2, -.04, 0 }, rep = 60, cost = 400, look = { -.27, -.3 },
+            spring = { name = "북서 샘터 숲", who = "샘지기 수달", nbm = "otter", r = { -.5, -1.2, -.04, 0 }, rep = 60, cost = 400, look = { -.27, -.3 },
                 house = { { -.28, -.3 }, { -.4, -.5 }, { -.16, -.55 } } },
-            cape = { name = "북쪽 뒷숲과 곶", who = "등대지기", r = { -.04, -1.2, 1.6, -.46 }, rep = 75, cost = 500, look = { .6, -.5 },
+            cape = { name = "북쪽 뒷숲과 곶", who = "등대지기 부엉이", nbm = "owl", r = { -.04, -1.2, 1.6, -.46 }, rep = 75, cost = 500, look = { .6, -.5 },
                 house = { { .9, -.58 }, { .6, -.58 }, { .3, -.6 } } },
-            swest = { name = "남서 숲", who = "농부", r = { -.5, 1.04, -.04, 2.2 }, rep = 90, cost = 600, look = { -.27, 1.45 },
+            swest = { name = "남서 숲", who = "농부 토끼", nbm = "rabbit", r = { -.5, 1.04, -.04, 2.2 }, rep = 90, cost = 600, look = { -.27, 1.45 },
                 house = { { -.24, 1.58 }, { -.4, 1.75 }, { -.14, 1.3 } } },
-            deep = { name = "서쪽 깊은 숲", who = "약초꾼", r = { -1.4, -1.2, -.5, 2.2 }, rep = 110, cost = 800, look = { -.75, .9 },
+            deep = { name = "서쪽 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, -1.2, -.5, 2.2 }, rep = 110, cost = 800, look = { -.75, .9 },
                 house = { { -.86, 1.22 }, { -.86, .5 }, { -.7, 1.7 } } } },
         -- a neighbour's house: the provided prop "Store" (AssetBox, Prop_Architecture; 11.3 wide, 7.35 high, 11 deep as
         -- made) at s of its size, and the ground it takes (half width and half depth, like a building's)
