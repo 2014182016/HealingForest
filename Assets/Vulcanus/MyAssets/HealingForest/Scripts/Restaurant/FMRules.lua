@@ -207,26 +207,41 @@ function this.Create(random, tables)
         -- money by day and the zone's own neighbour moves in at once; there is no night to wait for, no "one a day" and
         -- no zone that has to be open first (need is gone). What a zone asks is its best rating and its money only.
         -- 2026-12-11 (user: "재미스미스 게임에 연결해줘"): each zone's neighbour is one of the prototype's animals, matched by job
-        -- (who: role and animal; nbm: the 3D model HF3D_nb_<nbm>, drawn in front of its house by FMClient). The cat has no zone.
-        nbOrder = { "north", "south", "west", "spring", "cape", "swest", "deep" },
+        -- (who: role and animal; nbm: the 3D model HF3D_nb_<nbm>, drawn in front of its house by FMClient). The cat had no zone (it has one since 2026-12-12, nwest).
+        -- 2026-12-12 (user: "주민들이 잘 보일 수 있도록 집을 다시 배치해줘"): every house stands at the edge of its zone that
+        -- faces the camp, inside the camera's reach, so its neighbour (FMClient: in front, on the camp's side) is seen from
+        -- the camp; before, the houses stood deep in their zones behind other zones' trees (south past the camera's limit).
+        -- Same day (user: "너구리가 조리대랑 너무 가까워. 그리고 곰도 배치해줘"): the raccoon's house goes back into the
+        -- north forest and east of the kitchen (its zone is cleared and nothing but the camp lies before it, so it is seen),
+        -- the raccoon standing about .28 above the counter instead of .1; the bear's house comes to the very camp edge of
+        -- the west forest and up toward the kitchen, so the bear stands beside the camp in the camp-wide view.
+        -- Same day (user: "원래 구현한건 이웃이 8마리인데, 재미스미스엔 7마리야. 1마리 추가해줘"): the prototype's eighth
+        -- neighbour, the cook cat, gets a zone too: the north part of the deep west forest (y < 0, beside the spring
+        -- forest) is its own zone 북서 깊은 숲; the fox keeps the rest of the deep forest. A camp that had the fox settled
+        -- before keeps that ground cleared (a zone with no tree is open, nbOpen), and can still buy the cat for its house.
+        nbOrder = { "north", "south", "west", "spring", "cape", "swest", "nwest", "deep" },
         nb = {
             north = { name = "북쪽 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.04, -.46, 1.4, .15 }, rep = 20, cost = 150, look = { .35, -.1 },
-                house = { { .3, -.2 }, { .5, -.2 }, { .1, -.3 } } },
+                house = { { .62, -.2 }, { .36, -.2 }, { .15, -.2 } } },
             south = { name = "남쪽 들머리", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, 1.04, 1.3, 2.2 }, rep = 30, cost = 200, look = { .4, 1.45 },
-                house = { { .3, 1.75 }, { .12, 1.75 }, { .68, 1.75 } } },
+                house = { { .12, 1.16 }, { .8, 1.14 }, { .12, 1.4 } } },
             west = { name = "서쪽 앞숲", who = "나무꾼 곰", nbm = "bear", r = { -.5, 0, -.04, 1.04 }, rep = 45, cost = 300, look = { -.27, .5 },
-                house = { { -.16, .14 }, { -.4, .14 }, { -.28, .5 } } },
+                house = { { -.12, .46 }, { -.12, .7 }, { -.12, .24 } } },
             spring = { name = "북서 샘터 숲", who = "샘지기 수달", nbm = "otter", r = { -.5, -1.2, -.04, 0 }, rep = 60, cost = 400, look = { -.27, -.3 },
-                house = { { -.28, -.3 }, { -.4, -.5 }, { -.16, -.55 } } },
+                house = { { -.16, -.17 }, { -.38, -.17 }, { -.16, -.4 } } },
             cape = { name = "북쪽 뒷숲과 곶", who = "등대지기 부엉이", nbm = "owl", r = { -.04, -1.2, 1.6, -.46 }, rep = 75, cost = 500, look = { .6, -.5 },
-                house = { { .9, -.58 }, { .6, -.58 }, { .3, -.6 } } },
+                house = { { .44, -.59 }, { .7, -.59 }, { .2, -.59 } } },
             swest = { name = "남서 숲", who = "농부 토끼", nbm = "rabbit", r = { -.5, 1.04, -.04, 2.2 }, rep = 90, cost = 600, look = { -.27, 1.45 },
-                house = { { -.24, 1.58 }, { -.4, 1.75 }, { -.14, 1.3 } } },
-            deep = { name = "서쪽 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, -1.2, -.5, 2.2 }, rep = 110, cost = 800, look = { -.75, .9 },
-                house = { { -.86, 1.22 }, { -.86, .5 }, { -.7, 1.7 } } } },
+                house = { { -.2, 1.16 }, { -.38, 1.16 }, { -.2, 1.4 } } },
+            nwest = { name = "북서 깊은 숲", who = "요리사 고양이", nbm = "cat", r = { -1.4, -1.2, -.5, 0 }, rep = 100, cost = 700, look = { -.75, -.3 },
+                house = { { -.62, -.2 }, { -.62, -.44 }, { -.86, -.2 } } },
+            deep = { name = "서쪽 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, 0, -.5, 2.2 }, rep = 110, cost = 800, look = { -.75, .9 },
+                house = { { -.62, .56 }, { -.62, .3 }, { -.62, .82 } } } },
         -- a neighbour's house: the provided prop "Store" (AssetBox, Prop_Architecture; 11.3 wide, 7.35 high, 11 deep as
         -- made) at s of its size, and the ground it takes (half width and half depth, like a building's)
-        nbHouse = { model = "Store", s = .42, foot = { .08, .1 } },
+        -- 2026-12-12 (user: "네, 넓혀줘"): every neighbour has its own house now (FMClient HF3D_house_<nbm>, 5.6 x 5.6 with its
+        -- grass base, about .175 x .24 of the land), so the ground a house takes grew from .08 x .1 (the Store) to .09 x .11
+        nbHouse = { model = "Store", s = .42, foot = { .09, .11 } },
         -- what one unused pass of the old clearing saw is worth: a camp saved with a saw in hand gets it back in coins
         sawBack = 3,
         -- steps of the building game. solo: saw when the building takes wood (n = min(max, base + per * wood)) and chisel
@@ -330,6 +345,7 @@ function this.Create(random, tables)
         landSeed = 20261121,
         -- which make of the land this is (the trees and their ids): a saved camp of another make has its settled zones cleared again (syncV2)
         landV = 3,   -- (3: 2026-12-09, the forest stood again zone by zone)
+        houseV = 3,  -- the neighbours' house places (1: 2026-12-12, on the camp side of each zone; 2: same day, the raccoon off the kitchen, the bear nearer the camp; 3: same day, bigger houses take more ground and the cape houses come .02 south to stay on the land); a saved camp's houses move once when it changes
         -- the forest is thinner than the prototype's and its trees bigger (2026-11-23: hundreds of trees were too heavy):
         -- dx, dy = the grid's steps (the prototype: .06, .068), tree / bush = how much bigger a forest thing is drawn
         -- dx, dy: the step of the forest grid. 2026-11-29 (user, twice: "나무끼리 너무 겹쳐있어. 다시 간격 벌려줘"): .09 x .1 put the
@@ -910,6 +926,20 @@ function this.Create(random, tables)
         return true
     end
     function api.NbOpen(S, id) return nbOpen(S, id) end
+    -- The first of zone z's house places that nothing built and no table stands on (a decoration is not in its way); nil
+    -- when every place is taken.
+    local function houseSpot(S, z)
+        local f, g, t = V.nbHouse.foot, V.foot.bld, V.foot.table
+        for _, h in ipairs(z.house) do
+            local free = true
+            for _, p in ipairs(S.placed or {}) do
+                if not V.dec[p.type] and math.abs(p.x - h[1]) < f[1] + g[1] and math.abs(p.y - h[2]) < f[2] + g[2] then free = false; break end
+            end
+            for _, tb in ipairs(S.tables or {}) do if math.abs(tb.x - h[1]) < f[1] + t[1] and math.abs(tb.y - h[2]) < f[2] + t[2] then free = false end end
+            if free then return h end
+        end
+        return nil
+    end
 
     -- Can a thing of this type stand at x, y? nil when it can, otherwise the line that says why not. On the land, in its
     -- zone, off the kitchen, the workshop, the road and the peddler's place, clear of trees and the camp's props, of what
@@ -1355,6 +1385,15 @@ function this.Create(random, tables)
             S.cut = S.cut or {}
             for _, o in ipairs(api.Land(S)) do if o.w then local z = nbAt(o.x, o.y); if z and S.nb[z] then S.cut[key(o.id)] = true end end end
             S.landV = V.landV; changed = true
+        end
+        -- a camp saved before the houses' places changed (houseV; 2026-12-12 they moved to the camp side of their zones):
+        -- every house goes to the first of its new places that is free, once; one with no free place stays where it was
+        if S.nb and next(S.nb) and S.houseV ~= V.houseV then
+            for id, h in pairs(S.nb) do
+                local at = type(h) == "table" and V.nb[id] and houseSpot(S, V.nb[id])
+                if at then h.x = at[1]; h.y = at[2] end
+            end
+            S.houseV = V.houseV; changed = true
         end
         if S.rep > S.repBest then
             local was, names = S.repBest, {}
@@ -1842,17 +1881,8 @@ function this.Create(random, tables)
         local z = id and V.nb[id]; if not z then return "" end
         S.nb = S.nb or {}; S.cut = S.cut or {}
         for _, o in ipairs(api.Land(S)) do if o.w and nbAt(o.x, o.y) == id then S.cut[key(o.id)] = true end end
-        local f, g, t, at = V.nbHouse.foot, V.foot.bld, V.foot.table, nil
-        for _, h in ipairs(z.house) do
-            local free = true
-            for _, p in ipairs(S.placed or {}) do
-                if not V.dec[p.type] and math.abs(p.x - h[1]) < f[1] + g[1] and math.abs(p.y - h[2]) < f[2] + g[2] then free = false; break end
-            end
-            for _, tb in ipairs(S.tables or {}) do if math.abs(tb.x - h[1]) < f[1] + t[1] and math.abs(tb.y - h[2]) < f[2] + t[2] then free = false end end
-            if free then at = h; break end
-        end
-        at = at or z.house[1]
-        S.nb[id] = { x = at[1], y = at[2], day = S.day }
+        local at = houseSpot(S, z) or z.house[1]
+        S.nb[id] = { x = at[1], y = at[2], day = S.day }; S.houseV = V.houseV
         return " · " .. z.who .. " 이웃이 정착해 " .. z.name .. " 구역이 생겼어요 · 집도 한 채 들어섰어요"
     end
     -- Party: c.zone = the zone that is bought. By day; the money is paid and the neighbour moves in now, in any order.
@@ -2163,7 +2193,7 @@ function this.Create(random, tables)
     local SHOW = {
         clear = { { -.84, .17, -.02, 1.3 }, { .02, .92, .92, 1.72 }, { -.84, 1.18, .02, 1.72 },
             { -1.1, -.1, -.84, 1.9 }, { -1.1, -.1, -.02, .17 }, { -1.1, 1.66, .68, 1.9 } },
-        house = { north = { .35, -.27 }, south = { .6, 1.74 }, west = { -.27, .58 }, spring = { -.27, -.4 }, cape = { .95, -.6 }, swest = { -.27, 1.42 }, deep = { -.75, .58 } },
+        house = { north = { .35, -.27 }, south = { .6, 1.74 }, west = { -.27, .58 }, spring = { -.27, -.4 }, cape = { .95, -.6 }, swest = { -.27, 1.42 }, nwest = { -.75, -.4 }, deep = { -.75, .58 } },
         build = { { "garden", -.4, .3 }, { "garden", -.16, .3 }, { "garden", -.4, .92 }, { "herbbed", -.16, .92 },
             { "smithy", -.76, .3 }, { "woodshed", -.76, .94 }, { "quarry", -.99, .62 }, { "dock", -.75, 1.3 },
             { "herbbed", .44, 0 }, { "herbbed", .62, 0 }, { "mushlog", .08, -.36 }, { "mushlog", .6, -.36 },

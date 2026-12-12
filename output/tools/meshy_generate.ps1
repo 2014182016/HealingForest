@@ -9,12 +9,13 @@
 #   powershell -File output/tools/meshy_generate.ps1 -Go             # makes every model that has no .glb yet
 #   powershell -File output/tools/meshy_generate.ps1 -Go -Kinds table,tent -Polycount 6000
 #   powershell -File output/tools/meshy_generate.ps1 -Go -Kinds campfire -Force    # make again over an existing file
+#   -SrcDir / -OutDir: other folders for the pictures and the models (2026-12-12, the neighbours' houses)
 # API facts used here are from docs.meshy.ai/en/api/image-to-3d and /pricing as read on 2026-11-16.
-param([string[]]$Kinds, [int]$Polycount = 8000, [string]$Model = 'latest', [switch]$Go, [switch]$Force)
+param([string]$SrcDir, [string]$OutDir, [string[]]$Kinds, [int]$Polycount = 8000, [string]$Model = 'latest', [switch]$Go, [switch]$Force)
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $root = Join-Path $PSScriptRoot '..\prototype\ai3d_test'
-$src = Join-Path $root 'src'; $out = Join-Path $root 'models'
+$src = if ($SrcDir) { $SrcDir } else { Join-Path $root "src" }; $out = if ($OutDir) { $OutDir } else { Join-Path $root "models" }
 New-Item -ItemType Directory -Force $out | Out-Null
 if (-not $Kinds) { $Kinds = Get-ChildItem $src -Filter *.png | ForEach-Object { $_.BaseName } }
 $todo = @($Kinds | Where-Object { (Test-Path (Join-Path $src "$_.png")) -and ($Force -or -not (Test-Path (Join-Path $out "$_.glb"))) })

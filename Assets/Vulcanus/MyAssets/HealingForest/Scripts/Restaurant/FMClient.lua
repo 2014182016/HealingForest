@@ -2991,6 +2991,132 @@ A.NB_MESHY = { "bear", "raccoon", "owl", "cat", "fox", "squirrel" }
 A.NB_S = { bear = 1.1, raccoon = .6, owl = 1.3, cat = .6, fox = .6, squirrel = .6, rabbit = 1.3, otter = 1.3 }
 -- in the camp (FMRules nb: a zone's neighbour, nbm) the same scales times NB_CAMP, so that a neighbour stands about as tall as the cat
 A.NB_CAMP = 2.4
+-- each neighbour's yard (2026-12-12, user: "각 이웃들의 집을 예쁘게 꾸며줘, 그리고 주민들만의 특색이 있도록 집을 구성해줘"):
+-- { model, dx, dy, scale, yaw, h } round its house; dx runs away from the side the neighbour stands on, dy toward the
+-- camera (the house's front is at about dy .1). Mostly provided AssetBox props (Environment/Props, sources under
+-- HF3D_Sources), with a few of the camp's own models (woodpile, dryrack, lanterns).
+-- NB_YARD_S: every scale (and stacking height) times this; 1 looked too small beside the house on the first look
+A.NB_YARD_S = 1.4
+-- each neighbour's round of its yard (2026-12-12, user: "이웃이 가만히 있지 말고, 주변을 패트롤하면서 자신만의 행동을
+-- 하게 해줘"; same day: "각자 다른 행동을 하게 하고, 각 캐릭터마다 3가지 정도의 패턴으로 나눠줘"). Every neighbour has
+-- three patterns of its own, A.NB_PATTERNS[nbm] = { { name, walk, speed, stops }, ... }; a pattern's stops are
+-- { dx, dy, anim, seconds, tx, ty } in the yard's own terms (A.NB_YARD: dx away from the neighbour's side, dy toward the
+-- camera): it walks (walk, or Walk; speed times NB_WALK land units a second) from stop to stop and at each stop plays
+-- anim for the seconds, facing the yard thing at tx, ty (or the camera without one). A stop of 0 seconds is a corner of
+-- the walk, so that it goes round the front of its house, never through it. Every pattern starts at the home spot
+-- (NB_HOME) and walks back to it at the end; then the next pattern is picked (never the same twice in a row).
+-- The moves are the Pspsps humanoid states of the cat's controller (HF3D_Cat), and no two neighbours share a pattern.
+A.NB_WALK = .045
+do   -- (its helpers stay inside: the chunk is near Lua's limit of locals)
+local H = { -.06, .15 }
+A.NB_HOME = H
+local function at(x, y, anim, sec, tx, ty) return { x, y, anim, sec, tx, ty } end
+local function pass(x, y) return { x, y, nil, 0 } end
+A.NB_PATTERNS = {
+    raccoon = {   -- the merchant
+        { name = "장사", stops = { at(H[1], H[2], "IdleB", 2), pass(0, .21), at(.15, .09, "Hi", 3), at(.15, .09, "MakeB", 3, .15, .02), at(.06, .22, "Bow", 2), pass(.03, .23) } },
+        { name = "물건 들이기", stops = { at(H[1], H[2], "Idle02", 2), at(-.12, .1, "DigC", 2.5, -.11, .03), pass(0, .21), at(.06, .22, "DigB", 3, .1, .16), at(.15, .09, "MakeA", 2.5, .15, .02), pass(.03, .23) } },
+        { name = "손님 마중", stops = { at(H[1], H[2], "IdleA", 1.5), at(0, .3, "Hi", 3), at(0, .3, "Bow", 2), at(.15, .09, "Yes", 2.5, .15, .02), pass(.03, .23) } } },
+    squirrel = {   -- the guide: quick on its feet
+        { name = "길 안내", walk = "Run", speed = 1.8, stops = { at(H[1], H[2], "Alert", 2), pass(0, .21), at(.15, .21, "Hi", 3, .11, .15), at(0, .31, "Alert", 2.5), at(0, .31, "Yes", 1.5) } },
+        { name = "도토리 모으기", stops = { at(H[1], H[2], "IdleC", 1.5), at(-.12, .11, "DigC", 3, -.11, .05), at(-.12, .11, "Quadruped_Eating", 3), at(-.12, .11, "Jump", 1.5) } },
+        { name = "소포 배달", walk = "Run", speed = 1.8, stops = { at(H[1], H[2], "IdleA", 1.5), pass(0, .21), at(.15, .09, "DigB", 3, .13, .03), at(.04, .22, "MakeB", 2.5, .04, .15), at(.04, .22, "Victory", 2) } } },
+    bear = {   -- the woodcutter: slow and heavy
+        { name = "장작 패기", speed = .8, stops = { at(H[1], H[2], "IdleA", 2), pass(0, .21), at(.14, .11, "ATK1", 2.5, .14, .03), at(.14, .11, "ATK2", 2.5, .14, .03), at(.14, .11, "Tired", 3), pass(.05, .23) } },
+        { name = "도구 손질", speed = .8, stops = { at(H[1], H[2], "IdleB", 1.5), at(-.12, .1, "MakeA", 3, -.11, .03), at(-.12, .1, "MakeB", 2.5, -.11, .03), pass(0, .21), at(.05, .22, "DigB", 2.5, .09, .16) } },
+        { name = "낮잠", speed = .8, stops = { at(H[1], H[2], "Tired", 2), at(0, .28, "Sit", 3), at(0, .28, "Sleep", 5), at(0, .28, "IdleC", 2) } } },
+    otter = {   -- the spring keeper
+        { name = "물 긷기", stops = { at(H[1], H[2], "IdleA", 1.5), pass(0, .22), at(.08, .23, "DigA", 3, .08, .17), at(.14, .1, "MakeA", 3, .15, .03), pass(.04, .23) } },
+        -- its house's own pond lies on the yard's far side, at the front corner (house_otter)
+        { name = "물놀이", speed = 1.3, stops = { at(H[1], H[2], "Cute1", 2), pass(0, .22), pass(.13, .12), at(.1, .015, "Swiming", 4), at(.13, .1, "Jump", 1.5), pass(.04, .23) } },
+        { name = "생선 말리며 쉬기", stops = { at(H[1], H[2], "IdleB", 1.5), at(-.12, .1, "MakeB", 2.5, -.11, .03), at(-.12, .12, "Quadruped_Chiling", 4), at(-.12, .12, "Victory", 2) } } },
+    owl = {   -- the lighthouse keeper
+        { name = "등불 돌보기", stops = { at(H[1], H[2], "IdleA", 1.5), at(-.14, .1, "MakeA", 3, -.13, -.02), pass(0, .22), at(.01, .23, "MakeB", 2.5, .04, .17), at(.07, .21, "Victory", 2, .1, .15), pass(.04, .23) } },
+        { name = "망보기", speed = .7, stops = { at(H[1], H[2], "Alert", 2), at(0, .31, "Idle03", 3), at(0, .31, "Shoot", 2.5), at(0, .31, "Alert", 2) } },
+        { name = "버섯 따기", stops = { at(H[1], H[2], "IdleC", 1.5), pass(0, .22), at(.14, .1, "DigC", 3, .13, .03), at(.14, .1, "DigA", 2, .13, .03), at(.14, .1, "Cute1", 2), pass(.04, .23) } } },
+    rabbit = {   -- the farmer
+        { name = "밭 갈기", stops = { at(H[1], H[2], "IdleA", 1.5), pass(0, .22), at(.23, .1, "DigA", 3, .15, .05), at(.23, .01, "DigC", 3, .15, .02), at(.23, .01, "DigB", 2.5, .15, .02), pass(.1, .24) } },
+        { name = "꽃밭 물 주기", stops = { at(H[1], H[2], "IdleB", 1.5), at(-.12, .1, "DigB", 2, -.11, .03), pass(0, .22), at(.08, .23, "MakeA", 3, .07, .17), at(.08, .23, "Yes", 1.5) } },
+        { name = "당근 간식", walk = "Run", speed = 1.6, stops = { at(H[1], H[2], "Cute1", 2), pass(0, .22), at(.23, .1, "Quadruped_Eating", 3.5, .15, .05), at(.1, .24, "Jump", 1.5), at(0, .3, "Jump", 1.5) } } },
+    cat = {   -- the cook
+        { name = "요리", stops = { at(H[1], H[2], "IdleA", 1.5), at(-.12, .1, "MakeA", 2, -.11, .03), pass(0, .22), at(.11, .23, "MakeB", 3.5, .11, .16), at(.16, .19, "Sit", 3), at(.05, .24, "Victory", 2) } },
+        { name = "식빵 굽기", stops = { at(H[1], H[2], "Idle02", 1.5), at(0, .26, "Quadruped_Idle", 4), at(0, .26, "Quadruped_Chiling", 3), at(0, .26, "Cute1", 2) } },
+        { name = "낮잠과 화분", stops = { at(H[1], H[2], "Tired", 1.5), pass(0, .22), at(.16, .19, "Sleep", 5), at(.14, .09, "DigA", 2, .13, .03), pass(.05, .24) } } },
+    fox = {   -- the herbalist (the prototype's musician)
+        { name = "공연", stops = { at(H[1], H[2], "IdleA", 1.5), at(0, .28, "Victory", 3), at(0, .28, "Cute1", 2), at(0, .28, "Bow", 2) } },
+        { name = "약초 캐기", walk = "Quadruped_Walk", speed = .7, stops = { at(H[1], H[2], "Alert", 1.5), at(-.12, .12, "DigC", 3, -.11, .05), pass(0, .22), at(.07, .21, "DigA", 3, .1, .15), pass(.04, .23) } },
+        { name = "약 달이기", stops = { at(H[1], H[2], "IdleB", 1.5), pass(0, .22), at(.15, .11, "MakeB", 3, .14, .04), at(.15, .11, "MakeA", 2, .14, .04), at(.15, .11, "Worship", 2.5), pass(.04, .23) } } } }
+-- a pattern's legs (each walk and the stop it leads to), worked out once: the last leg walks back home
+local function nbLegs(p)
+    if p.legs then return p.legs, p.T end
+    local legs, T, v = {}, 0, A.NB_WALK * (p.speed or 1) * 32
+    local st = p.stops
+    for i = 1, #st + 1 do
+        local s = st[i] or { H[1], H[2], nil, 0 }
+        local q = st[i - 1] or st[#st]
+        if i == 1 then q = s end   -- a pattern begins standing at home
+        local w = math.sqrt(((s[1] - q[1]) * 32) ^ 2 + ((s[2] - q[2]) * 23.5) ^ 2) / v
+        legs[i] = { p = q, s = s, w = w, at = T }; T = T + w + s[4]
+    end
+    p.legs, p.T = legs, T
+    return legs, T
+end
+-- the pattern a neighbour plays after its k-th: picked from k and the neighbour's seed, never the one just played
+local function nbPick(k, seed, prev)
+    local r = floor(((math.sin(k * 12.9898 + seed * 78.233) * 43758.5453) % 1) * 3) + 1
+    if r == prev then r = r % 3 + 1 end
+    return r
+end
+-- where neighbour nbm (key: its own) is at time t: x, y (yard terms), the state, whether it walks, then the way it walks
+-- (dx, dy) or the yard thing it faces (tx, ty), and the name of the pattern it is in
+function A.nbRound(nbm, t, key, seed)
+    local ps = A.NB_PATTERNS[nbm]; if not ps then return H[1], H[2], "IdleA", false end
+    V.nbPat = V.nbPat or {}
+    local c = V.nbPat[key]
+    if not c or t < c.start then c = { k = 1, p = nbPick(1, seed, 0) }; c.start = t - (seed * 3.7) % select(2, nbLegs(ps[c.p])); V.nbPat[key] = c end
+    while true do
+        local _, T = nbLegs(ps[c.p])
+        if t < c.start + T then break end
+        c.start = c.start + T; c.k = c.k + 1; c.p = nbPick(c.k, seed, c.p)
+    end
+    local p = ps[c.p]; local legs = nbLegs(p); local k = t - c.start
+    for _, l in ipairs(legs) do
+        if k < l.at + l.w then
+            local a = (k - l.at) / max(l.w, 1e-6)
+            return l.p[1] + (l.s[1] - l.p[1]) * a, l.p[2] + (l.s[2] - l.p[2]) * a, p.walk or "Walk", true, l.s[1] - l.p[1], l.s[2] - l.p[2], p.name
+        end
+        if k < l.at + l.w + l.s[4] then return l.s[1], l.s[2], l.s[3] or "IdleA", false, l.s[5], l.s[6], p.name end
+    end
+    return H[1], H[2], "IdleA", false, nil, nil, p.name
+end
+end
+-- the neighbours' own houses (HF3D_house_<nbm>, 5.6 x 5.6 with their grass base) are drawn at this scale
+A.NB_HOUSE_S = 1
+A.NB_YARD = {
+    -- 숲지기 너구리 (the prototype's merchant): a market stall beside the house, stacked crates and a sack before it
+    raccoon = { { "Stall_Market", .15, .02, .45, 0 }, { "Crate_Wood", .09, .16, .8, 0 }, { "Crate_Wood", .12, .17, .7, 25 },
+        { "Crate_Wood", .1, .16, .6, 10, .72 }, { "Sack_Tied", .05, .18, .9, 0 }, { "Barrel_Oak", -.11, .03, .75, 0 } },
+    -- 길잡이 다람쥐: a way sign, a mailbox, parcels to carry and leaves heaped up
+    squirrel = { { "Sign_Turn", .11, .15, .55, -20 }, { "MailBox", .04, .15, .7, 0 }, { "ParcelBox", .13, .03, .6, 0 },
+        { "ParcelBox", .125, .035, .45, 30, .6 }, { "LeafPile_S", -.11, .05, 1, 0 }, { "LeafPile_S", .08, .2, .8, 40 } },
+    -- 나무꾼 곰: a woodpile, a rack of tools, a crate and a barrel
+    bear = { { "woodpile", .14, .03, 1.3, 0 }, { "WeaponRack", -.11, .03, .65, 0 }, { "Crate_Wood", .09, .16, .8, 15 },
+        { "Barrel_Oak", .12, .18, .7, 0 }, { "Sack_Tied", .05, .19, .7, 0 } },
+    -- 샘지기 수달: a fish drying rack, water buckets, a water jar and a barrel
+    otter = { { "dryrack", .15, .03, .55, 0 }, { "Bucket_Metal", .07, .17, .75, 0 }, { "Bucket_Metal", .1, .16, .6, 40 },
+        { "Jar_L", .03, .17, .5, 0 }, { "Barrel_Oak", -.11, .03, .7, 0 } },
+    -- 등대지기 부엉이: lamps all round, a star lamp at the corner and glowing mushrooms
+    owl = { { "Lamp_Star", .1, .15, .55, 0 }, { "post_lantern", -.13, -.02, 1.3, 0 }, { "brasslantern", .04, .17, 1.1, 0 },
+        { "Mushroom_Glow", .13, .03, .9, 0 }, { "Mushroom_Glow", .15, .06, .7, 50 } },
+    -- 농부 토끼: a vegetable garden (the camp's own garden model; the provided raised bed looked like a green lump) with a little fence, tulips by the path, a sack and a bucket
+    rabbit = { { "garden", .15, .03, .4, 0 }, { "Fence_Rect", .15, .12, .3, 0 }, { "Flower_Tulip", .05, .15, 1, 0 },
+        { "Flower_Tulip", .07, .18, 1, 30 }, { "Flower_Tulip", .1, .15, 1, 60 }, { "Sack_Tied", -.11, .03, .8, 0 }, { "Bucket_Metal", .03, .19, .6, 0 } },
+    -- 요리사 고양이: a round table with a kettle on it and two stools, a jar and a pot of flowers
+    cat = { { "Table_Round", .11, .16, .7, 0 }, { "Stool_Round", .06, .17, .7, 0 }, { "Stool_Round", .16, .17, .7, 0 },
+        { "Kettle", .11, .155, .45, 30, .72 }, { "Jar_L", -.11, .03, .6, 0 }, { "FlowerPot_Red", .13, .03, .7, 0 } },
+    -- 약초꾼 여우: a big plant pot, herb jars, glowing mushrooms and white flowers
+    fox = { { "PlantPot_Ceramic", .1, .15, .6, 0 }, { "Jar_L", .13, .03, .55, 0 }, { "Jar_L", .15, .05, .45, 0 },
+        { "Mushroom_Glow", .05, .18, .9, 0 }, { "Mushroom_Glow", -.11, .05, 1, 0 }, { "Flower_White", .07, .13, .8, 0 }, { "Flower_White", -.12, .08, .8, 0 } } }
 A.COUNTER, A.COUNTER_YAW, A.COUNTER_S = "grill", 90, .8   -- the grill 2.5 high as made, .8 of it beside the 2.1 cat
 function A.sepOf(o, other)
     local R = .05
@@ -3106,10 +3232,36 @@ function A.view3d()
     if S.nb and C.nbHouse then
         for id, h in pairs(S.nb) do
             if type(h) == "table" and h.x and near(h.x, h.y, .2) then
-                add("nb" .. tostring(id), C.nbHouse.model, h.x, h.y, 0, 0, C.nbHouse.s)
-                -- its neighbour (FMRules nb[id].nbm, 2026-12-11) stands at the house's front left corner, idling with the cat's moves
+                -- each neighbour has its own house (2026-12-12, user: "이웃들의 집을 모델링해서 추가해줘"): HF3D_house_<nbm>, a Meshy
+                -- model shaped after the animal (Models/Camp3D/house_<nbm>), at A.NB_HOUSE_S; a zone with no animal keeps the "Store"
+                local zz = C.nb and C.nb[id]
+                if zz and zz.nbm then add("nb" .. tostring(id), "house_" .. zz.nbm, h.x, h.y, 0, 0, A.NB_HOUSE_S)
+                else add("nb" .. tostring(id), C.nbHouse.model, h.x, h.y, 0, 0, C.nbHouse.s) end
+                -- its neighbour (FMRules nb[id].nbm, 2026-12-11), whose home spot is the house's front corner on the camp's side
+                -- (2026-12-12: right of a house left of the camp's middle x .44, else left); its yard (A.NB_YARD): a stone path
+                -- from the door and the neighbour's own things round the house
                 local z = C.nb and C.nb[id]
-                if z and z.nbm then local o = add("nbf" .. tostring(id), "nb_" .. z.nbm, h.x - .06, h.y + .15, 0, 0, (A.NB_S[z.nbm] or .6) * A.NB_CAMP); o.anim = "IdleA" end
+                -- (2026-12-12) it no longer stands still: it walks its round of the yard (A.nbRound) and does its own work at
+                -- each stop; every neighbour starts at another point of another pattern (seed: its zone's name), so they do not move in step
+                local f = h.x < .44 and -1 or 1   -- the side away from the neighbour
+                if z and z.nbm then
+                    local key = "nbf" .. tostring(id)
+                    local seed = 0; for c = 1, #tostring(id) do seed = seed + tostring(id):byte(c) end
+                    local rx, ry, st, walking, ax, ay, pn = A.nbRound(z.nbm, now, key, seed % 97)
+                    if V.demoNbHome and pn and (V.nbPatLog or {})[key] ~= pn then V.nbPatLog = V.nbPatLog or {}; V.nbPatLog[key] = pn; this.scriptObject:Log("[FM_DEMO] NBPAT " .. z.nbm .. " " .. pn) end
+                    local hd = V.head[key]; if not hd then hd = { yaw = 0 }; V.head[key] = hd end
+                    local want
+                    if walking then want = math.deg(math.atan(-f * ax * 32, ay * 23.5))
+                    elseif ax then want = math.deg(math.atan(-f * (ax - rx) * 32, (ay - ry) * 23.5))
+                    else want = R3.yaw or 0 end
+                    local d = (want - hd.yaw + 180) % 360 - 180; hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 8)
+                    local o = add(key, "nb_" .. z.nbm, h.x + f * rx, h.y + ry, 0, hd.yaw, (A.NB_S[z.nbm] or .6) * A.NB_CAMP); o.anim = st
+                end
+                add("nbb" .. tostring(id), "bush_flower_lite", h.x - f * .13, h.y + .2, 0, tostring(id):len() * 40, 1)   -- a flowering bush on the neighbour's side
+                for j = 1, 3 do add("nbp" .. tostring(id) .. "_" .. j, "tile_stonepath", h.x, h.y + .1 + j * .0445, GROUNDH.stonepath, 0, 1) end
+                for j, d in ipairs(z and A.NB_YARD[z.nbm] or {}) do
+                    add("nby" .. tostring(id) .. "_" .. j, d[1], h.x + f * d[2], h.y + d[3], (d[6] or 0) * A.NB_YARD_S, d[5] or 0, d[4] * A.NB_YARD_S)
+                end
             end
         end
     end
@@ -3700,7 +3852,15 @@ end
 -- met) and one button that buys it (Party: the neighbour moves in at once, FMRules nbArrive). The land and the houses
 -- are drawn from S.cut and S.nb. S.ui.nb[id] = { open, home, tonight, why } says what each zone shows. ----
 -- where each zone's cell lies on the map: column, row, rows it spans (4 columns x 3 rows; the camp and the beach are not zones)
-local NB_CELL = { deep = { 0, 0, 3 }, spring = { 1, 0, 1 }, west = { 1, 1, 1 }, swest = { 1, 2, 1 }, north = { 2, 0, 1 }, south = { 2, 2, 1 }, cape = { 3, 0, 1 } }
+local NB_CELL = { nwest = { 0, 0, 1 }, deep = { 0, 1, 2 }, spring = { 1, 0, 1 }, west = { 1, 1, 1 }, swest = { 1, 2, 1 }, north = { 2, 0, 1 }, south = { 2, 2, 1 }, cape = { 3, 0, 1 } }
+-- the view goes to zone id's house so its neighbour shows in front of it (2026-12-12: "집 보러 가기" went to the zone's
+-- middle, z.look, often far from the house); a zone with no house yet: z.look
+function A.nbLook(id)
+    if not (R3 and R3.Look) then return end
+    local h, z = S.nb and S.nb[id], C.nb[id]
+    if type(h) == "table" and h.x then R3.Look(h.x, h.y + .08) elseif z then R3.Look(z.look[1], z.look[2]) end
+    R3.Clamp()
+end
 function A.nbDraw(x, y, w, h, f)
     local ui = (S.ui and S.ui.nb) or {}
     local sel = V.nbSel; local z = C.nb[sel]; local n = ui[sel] or {}
@@ -3730,7 +3890,7 @@ function A.nbDraw(x, y, w, h, f)
     local by = y + h - 50 * f
     G.text(note, x + 12, (ry + by) / 2, 13 * ts, "#8a6540", "left", lw - 24, max(20, by - ry - 6))
     if n.home then
-        G.button(x + 8, by, lw - 16, 42 * f, "집 보러 가기", function() A.closeSheet(); if R3 and R3.Look then R3.Look(z.look[1], z.look[2]); R3.Clamp() end end, R3 ~= nil, nil, 1, 17 * ts)
+        G.button(x + 8, by, lw - 16, 42 * f, "집 보러 가기", function() A.closeSheet(); if R3 and R3.Look then A.nbLook(sel) end end, R3 ~= nil, nil, 1, 17 * ts)
     else
         G.button(x + 8, by, lw - 16, 42 * f, z.cost .. " G에 구매", function() A.send("Party", { zone = sel }, A.again) end, n.why == nil and not S.open and A.pass("clear"), nil, 1, 17 * ts)
     end
@@ -5776,6 +5936,10 @@ function B.scriptNbHome()
             else B.log("NBHOME " .. id .. " no house") end
         end, function() return now - B.at > 6 end, "the house of " .. id }
     end
+    -- (2026-12-12, houses moved to the camp side) then the whole camp from above, near and wide: every neighbour round it
+    for i, v in ipairs({ { .45, .12, 1 }, { .2, .45, 1 }, { .1, .85, .7 } }) do
+        st[#st + 1] = { function() B.log("NBHOME view " .. i); R3.Look(v[1], v[2], v[3]); R3.Clamp() end, function() return now - B.at > 8 end, "the camp view " .. i }
+    end
     return st
 end
 function B.fpsAt(where) B.fpsW = where; B.fpsT = nil end
@@ -6665,7 +6829,8 @@ function A.drawMenu()
             V.ward and { key = "stage", model = "table", x = .44, y = .452, s = .16, sx = 2.2, sz = 2.2 } or nil }
         if V.demoGuests then for i = 0, 7 do items[#items + 1] = { key = "dg" .. i, model = "guest_" .. i, x = .36 + i * .05, y = .62, s = A.GUEST_S, yaw = 0 } end end
         if V.demoNb then
-            local NBA = { "IdleA", "DigA", "MakeA", "Hi", "Walk", "DigB", "Shoot", "Victory", "Sit", "Swiming" }
+            -- (2026-12-12) the states the neighbours' rounds use (A.NB_PATTERNS), each 3 s, to see how they look on the neighbour rigs
+            local NBA = { "Quadruped_Idle", "Quadruped_Walk", "Quadruped_Eating", "Quadruped_Chiling", "Sleep", "Worship", "ATK1", "ATK2", "Cute1", "DigC", "MakeB", "Swiming", "Alert", "Tired", "Bow", "Run", "Jump", "Shoot", "Idle02", "Idle03", "IdleB", "IdleC", "Yes", "No" }
             local st = NBA[floor(now / 3) % #NBA + 1]
             if V.demoNbSt ~= st then V.demoNbSt = st; this.scriptObject:Log("[FM] NB anim=" .. st) end
             items[#items + 1] = { key = "nb", model = "nb_rabbit", x = .545, y = .5, s = V.demoNbS or 3.4, yaw = sin(now * .4) * 30, anim = st }

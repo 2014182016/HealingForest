@@ -504,23 +504,23 @@ function this.Create()
         test("9 neighbours: a zone is bought by day (best rating and G), in any order; its neighbour moves in at once, the zone's trees go and a house stands; no saw", function()
             local r, S, V = camp(); S.cut = {}; S.coins = 1000; S.rep = 0; S.repBest = 40
             eq(V.saw, nil); eq(r.Command(S, { action = "BuySaw" }), false); eq(r.Command(S, { action = "Clear", id = 40 }), false); eq(S.saw, nil)
-            eq(#V.nbOrder, 7); eq(V.nb.north.rep, 20); eq(V.nb.north.cost, 150); eq(V.nb.spring.cost, 400); eq(V.nb.cape.cost, 500); eq(V.nb.cape.need, nil); eq(V.nb.deep.need, nil); eq(V.nb.south.rep, 30); eq(V.nb.south.cost, 200); eq(V.nb.west.cost, 300); eq(V.nb.swest.cost, 600); eq(V.nb.deep.cost, 800)
-            local land = r.Land(S); local n = { north = 0, south = 0, west = 0, spring = 0, cape = 0, swest = 0, deep = 0 }; local tree
+            eq(#V.nbOrder, 8); eq(V.nbHouse.foot[1], .09); eq(V.nbHouse.foot[2], .11); eq(V.nb.nwest.nbm, "cat"); eq(V.nb.nwest.rep, 100); eq(V.nb.nwest.cost, 700); eq(r.NbAt(-.8, -.3), "nwest"); eq(r.NbAt(-.8, .3), "deep"); eq(V.nb.north.rep, 20); eq(V.nb.north.cost, 150); eq(V.nb.spring.cost, 400); eq(V.nb.cape.cost, 500); eq(V.nb.cape.need, nil); eq(V.nb.deep.need, nil); eq(V.nb.south.rep, 30); eq(V.nb.south.cost, 200); eq(V.nb.west.cost, 300); eq(V.nb.swest.cost, 600); eq(V.nb.deep.cost, 800)
+            local land = r.Land(S); local n = { north = 0, south = 0, west = 0, spring = 0, cape = 0, swest = 0, nwest = 0, deep = 0 }; local tree
             for _, o in ipairs(land) do
                 local z = o.w and r.NbAt(o.x, o.y)
                 if z then n[z] = n[z] + 1; if z == "south" and not tree and o.x > .1 and o.x < .4 and o.y > 1.1 and o.y < 1.6 then tree = o end end
             end
-            assert(n.south > 5 and n.west > 5 and n.swest > 5 and n.deep > 5, "trees in every zone")
+            assert(n.south > 5 and n.west > 5 and n.swest > 5 and n.nwest > 5 and n.deep > 5, "trees in every zone")
             eq(r.NbAt(.5, .5), nil); eq(r.NbOpen(S, "south"), false)
             -- a zone whose neighbour has not moved in takes nothing, a decoration neither
-            eq(r.WhyNot(S, "lantern", tree.x, tree.y - .02), "길잡이 이웃이 정착하면 열리는 땅이에요")
+            eq(r.WhyNot(S, "lantern", tree.x, tree.y - .02), "길잡이 다람쥐 이웃이 정착하면 열리는 땅이에요")
             -- the conditions: the best rating and the money, nothing else (any zone, in any order, more than one a day)
             eq(r.NbWhy(S, "west"), "최고 평점 45이 필요해요"); S.repBest = 200
             eq(r.NbWhy(S, "swest"), nil); eq(r.NbWhy(S, "deep"), nil); eq(r.NbWhy(S, "cape"), nil)
             S.coins = 150; local ok, say = r.Command(S, { action = "Party", zone = "south" }); eq(ok, false); eq(say, "돈이 모자라요 · 200 G가 필요해요"); eq(S.coins, 150)
             eq(r.Command(S, { action = "Party", zone = "nowhere" }), false); eq(r.Command(S, { action = "Party" }), false)
             S.coins = 1000; ok, say = r.Command(S, { action = "Party", zone = "south" }); assert(ok, tostring(say)); eq(S.coins, 800); eq(S.party, nil); eq(S.did.clear, true)
-            eq(say, "길잡이 이웃이 정착했어요 · 남쪽 들머리 구역의 나무가 물러나고 집이 들어섰어요")
+            eq(say, "길잡이 다람쥐 이웃이 정착했어요 · 남쪽 들머리 구역의 나무가 물러나고 집이 들어섰어요")
             -- the neighbour lives there at once: the zone's trees are gone and the house stands
             local u = r.View(S); eq(u.nb.south.tonight, false); eq(u.nb.west.why, nil)
             eq(r.NbOpen(S, "south"), true); eq(S.nb.south.day, S.day); eq(S.nb.south.x, V.nb.south.house[1][1]); eq(S.nb.south.y, V.nb.south.house[1][2])
@@ -528,8 +528,8 @@ function this.Create()
             eq(cut, n.south); eq(S.cut[tostring(tree.id)], true); eq(#r.Land(S), #land); eq(r.NbOpen(S, "west"), false)
             eq(r.WhyNot(S, "lantern", tree.x, tree.y - .02), nil)
             -- the house takes its ground
-            eq(r.WhyNot(S, "herbbed", S.nb.south.x, S.nb.south.y), "이웃의 집이에요")
-            u = r.View(S); eq(u.nb.south.home, true); eq(u.nb.south.open, true); eq(u.nb.south.why, "길잡이 이웃이 이미 살고 있어요"); eq(u.nb.swest.why, nil)
+            eq(r.WhyNot(S, "bench", S.nb.south.x, S.nb.south.y), "이웃의 집이에요")   -- (the south house stands in the hall since 2026-12-12)
+            u = r.View(S); eq(u.nb.south.home, true); eq(u.nb.south.open, true); eq(u.nb.south.why, "길잡이 다람쥐 이웃이 이미 살고 있어요"); eq(u.nb.swest.why, nil)
             -- a second zone the same day, far from the first
             S.coins = 800; assert(r.Command(S, { action = "Party", zone = "deep" })); eq(S.coins, 0); eq(r.NbOpen(S, "deep"), true); eq(S.nb.deep.day, S.day)
             -- a new day opens nothing by itself
@@ -542,7 +542,7 @@ function this.Create()
             assert(r2.Command(S2, { action = "Party", zone = "west" }))
             eq(S2.nb.west.x, h[2][1]); eq(S2.nb.west.y, h[2][2])
             -- the cheat moves every neighbour in at once
-            ok, say = r2.Command(S2, { action = "Cheat", op = "trees" }); assert(ok); eq(say, "이웃 6집이 정착해 모든 구역이 열렸어요")
+            ok, say = r2.Command(S2, { action = "Cheat", op = "trees" }); assert(ok); eq(say, "이웃 7집이 정착해 모든 구역이 열렸어요")
             for _, id in ipairs(V2.nbOrder) do assert(S2.nb[id], id); eq(r2.NbOpen(S2, id), true) end; eq(S2.party, nil)
             -- a camp saved with a welcome party set: that neighbour still moves in with the next day
             local r4, S4 = camp(); S4.cut = {}; S4.party = "west"; eq(r4.NbWhy(S4, "west"), "오늘 밤 영업을 마치면 정착해요")
@@ -551,6 +551,28 @@ function this.Create()
             -- was left of the saw comes back as coins (3 G a pass)
             local r3, S3 = camp(); eq(r3.NbOpen(S3, "deep"), true); eq(S3.nb.deep, nil); S3.saw = 10; S3.hit = {}; local c0 = S3.coins
             assert(r3.Command(S3, { action = "Party", zone = "south" })); eq(S3.coins, c0 - 200 + 30); eq(S3.saw, nil); eq(S3.hit, nil)
+            -- every house stands on the camp side of its zone, inside it and inside the land (2026-12-12)
+            for _, id in ipairs(V.nbOrder) do
+                local z = V.nb[id]
+                for _, h in ipairs(z.house) do
+                    eq(r.NbAt(h[1], h[2]), id); assert(h[2] - V.nbHouse.foot[2] >= V.bounds.y0 and h[2] + V.nbHouse.foot[2] <= V.bounds.y1, id)
+                    -- no neighbour stands (FMClient: .15 in front of its house) within .2 of the kitchen's counter (2026-12-12 user: "너구리가 조리대랑 너무 가까워")
+                    local K = V.block.counter
+                    assert(not (math.abs(h[1] - K.x) < K.w + .2 and math.abs(h[2] + .15 - K.y) < K.h + .2), id)
+                end
+            end
+            -- a camp saved before the houses moved (no houseV): its houses go to their new places once; one whose new
+            -- places are all built on stays; the cheat camp's houses are not moved again
+            local r5, S5, V5 = camp(); S5.cut = {}
+            S5.nb = { south = { x = .3, y = 1.75, day = 1 }, west = { x = -.16, y = .14, day = 1 } }
+            for _, h in ipairs(V5.nb.west.house) do S5.seq = S5.seq + 1; S5.placed[#S5.placed + 1] = { id = S5.seq, type = "well", x = h[1], y = h[2] } end
+            r5.Tick(S5, 0)
+            eq(S5.houseV, V5.houseV); eq(S5.nb.south.x, V5.nb.south.house[1][1]); eq(S5.nb.south.y, V5.nb.south.house[1][2])
+            eq(S5.nb.west.x, -.16); eq(S5.nb.west.y, .14)
+            S5.nb.south.x = .5; r5.Tick(S5, 0); eq(S5.nb.south.x, .5)
+            -- a new camp's first house carries the version, so it is never moved later
+            local r6, S6, V6 = camp(); S6.cut = {}; S6.coins = 1000; S6.repBest = 200
+            assert(r6.Command(S6, { action = "Party", zone = "north" })); eq(S6.houseV, V6.houseV)
         end)
         test("10 the peddler comes every other day (daily with the dock) with rice and four day-picked goods the rating has opened", function()
             local r, S, V = camp(); S.rep = 0; S.repBest = 0
