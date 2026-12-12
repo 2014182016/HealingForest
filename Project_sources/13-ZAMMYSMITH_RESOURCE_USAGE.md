@@ -1791,3 +1791,11 @@
 - 검증: 에디터 MCP 패치 뒤 다시 읽어 변경을 확인했다. `lua.check_syntax`는 내용으로 검사해 유효로 나왔다. 격리 Lua 5.3 실행기에서 FMClient 컴파일이 통과했다. Editor.log에서 가져오기를 확인했다.
 - 미확인: 에디터 Play에서 본 실제 크기(1.3이 알맞은지), 연못·건조대·수달 동선이 화면에서 겹치지 않는지. 또 규칙의 집 터(`nbHouse.foot` .09 × .11)는 그대로라서, 커진 받침 가장자리(약 .114 × .156) 가까이에 건물을 지을 수 있다.
 - 상태: 적용(에디터 실행 검증 전).
+
+### 덤불 소품 Bush_Round_L 충돌체 경고 고침(2026-12-12)
+- 사용자 보고: 장면을 열 때 `Couldn't create a Convex Mesh from source mesh "Round_Bush_L" within the maximum polygons limit (256)` 경고가 난다.
+- 원인: AssetBox에서 가져온 소품 `Environment/Props/Bush_Round_L.prefab`의 MeshCollider가 Convex로 켜져 있었다. 덤불 메시는 다각형이 256개를 넘어서, Unity가 일부만 감싼 볼록 껍질을 대신 썼다.
+- 고침: 프리팹의 MeshCollider `m_Convex`를 1에서 0으로 바꿨다. 이 소품은 Rigidbody 없이 서 있는 장면 소품이라 Convex가 필요 없고, 볼록 껍질 대신 원래 메시 모양 그대로 충돌한다. 장면(`CampingRestaurant`·`KawaiiIsland_v3`)에서 이 값을 따로 덮어쓴 곳은 없다.
+- 검증: Unity가 프리팹을 다시 불러온 것을 Editor.log에서 확인했다. 에디터 MCP로 `HF3D_World/HF3D_Sources/Bush_Round_L`의 MeshCollider를 읽어 `Convex = false`임을 확인했다.
+- 미확인: 장면을 다시 열었을 때 경고가 사라지는지(경고는 장면을 불러올 때 난다). Convex가 켜진 다른 소품 10개는 다각형 한도 안이라 그대로 두었다.
+- 상태: 적용.
