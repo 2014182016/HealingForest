@@ -3026,10 +3026,11 @@ A.NB_PATTERNS = {
         { name = "도구 손질", speed = .8, stops = { at(H[1], H[2], "IdleB", 1.5), at(-.12, .1, "MakeA", 3, -.11, .03), at(-.12, .1, "MakeB", 2.5, -.11, .03), pass(0, .21), at(.05, .22, "DigB", 2.5, .09, .16) } },
         { name = "낮잠", speed = .8, stops = { at(H[1], H[2], "Tired", 2), at(0, .28, "Sit", 3), at(0, .28, "Sleep", 5), at(0, .28, "IdleC", 2) } } },
     otter = {   -- the spring keeper
-        { name = "물 긷기", stops = { at(H[1], H[2], "IdleA", 1.5), pass(0, .22), at(.08, .23, "DigA", 3, .08, .17), at(.14, .1, "MakeA", 3, .15, .03), pass(.04, .23) } },
-        -- its house's own pond lies on the yard's far side, at the front corner (house_otter)
-        { name = "물놀이", speed = 1.3, stops = { at(H[1], H[2], "Cute1", 2), pass(0, .22), pass(.13, .12), at(.1, .015, "Swiming", 4), at(.13, .1, "Jump", 1.5), pass(.04, .23) } },
-        { name = "생선 말리며 쉬기", stops = { at(H[1], H[2], "IdleB", 1.5), at(-.12, .1, "MakeB", 2.5, -.11, .03), at(-.12, .12, "Quadruped_Chiling", 4), at(-.12, .12, "Victory", 2) } } },
+        { name = "물 긷기", stops = { at(H[1], H[2], "IdleA", 1.5), pass(0, .22), at(.08, .23, "DigA", 3, .08, .17), at(.18, .11, "MakeA", 3, .2, .04), pass(.04, .23) } },
+        -- its house's own pond lies on the yard's far side, at the front corner (house_otter); the stops round it moved out
+        -- with the house when it was drawn bigger (2026-12-12, A.NB_HOUSE_SZ.otter)
+        { name = "물놀이", speed = 1.3, stops = { at(H[1], H[2], "Cute1", 2), pass(0, .22), pass(.17, .13), at(.13, .02, "Swiming", 4), at(.17, .12, "Jump", 1.5), pass(.04, .23) } },
+        { name = "생선 말리며 쉬기", stops = { at(H[1], H[2], "IdleB", 1.5), at(-.15, .11, "MakeB", 2.5, -.13, .03), at(-.15, .13, "Quadruped_Chiling", 4), at(-.15, .13, "Victory", 2) } } },
     owl = {   -- the lighthouse keeper
         { name = "등불 돌보기", stops = { at(H[1], H[2], "IdleA", 1.5), at(-.14, .1, "MakeA", 3, -.13, -.02), pass(0, .22), at(.01, .23, "MakeB", 2.5, .04, .17), at(.07, .21, "Victory", 2, .1, .15), pass(.04, .23) } },
         { name = "망보기", speed = .7, stops = { at(H[1], H[2], "Alert", 2), at(0, .31, "Idle03", 3), at(0, .31, "Shoot", 2.5), at(0, .31, "Alert", 2) } },
@@ -3092,6 +3093,9 @@ end
 end
 -- the neighbours' own houses (HF3D_house_<nbm>, 5.6 x 5.6 with their grass base) are drawn at this scale
 A.NB_HOUSE_S = 1
+-- and each house times its own size here (2026-12-12, user: "수달 집 너무 작은데? 좀 키워줘"): the otter's model is fitted
+-- to the same 5.6 base with its slide and pond beside it, so its house itself came out smaller than the others'
+A.NB_HOUSE_SZ = { otter = 1.3 }
 A.NB_YARD = {
     -- 숲지기 너구리 (the prototype's merchant): a market stall beside the house, stacked crates and a sack before it
     raccoon = { { "Stall_Market", .15, .02, .45, 0 }, { "Crate_Wood", .09, .16, .8, 0 }, { "Crate_Wood", .12, .17, .7, 25 },
@@ -3103,8 +3107,8 @@ A.NB_YARD = {
     bear = { { "woodpile", .14, .03, 1.3, 0 }, { "WeaponRack", -.11, .03, .65, 0 }, { "Crate_Wood", .09, .16, .8, 15 },
         { "Barrel_Oak", .12, .18, .7, 0 }, { "Sack_Tied", .05, .19, .7, 0 } },
     -- 샘지기 수달: a fish drying rack, water buckets, a water jar and a barrel
-    otter = { { "dryrack", .15, .03, .55, 0 }, { "Bucket_Metal", .07, .17, .75, 0 }, { "Bucket_Metal", .1, .16, .6, 40 },
-        { "Jar_L", .03, .17, .5, 0 }, { "Barrel_Oak", -.11, .03, .7, 0 } },
+    otter = { { "dryrack", .2, .04, .55, 0 }, { "Bucket_Metal", .07, .17, .75, 0 }, { "Bucket_Metal", .1, .16, .6, 40 },
+        { "Jar_L", .03, .17, .5, 0 }, { "Barrel_Oak", -.13, .03, .7, 0 } },
     -- 등대지기 부엉이: lamps all round, a star lamp at the corner and glowing mushrooms
     owl = { { "Lamp_Star", .1, .15, .55, 0 }, { "post_lantern", -.13, -.02, 1.3, 0 }, { "brasslantern", .04, .17, 1.1, 0 },
         { "Mushroom_Glow", .13, .03, .9, 0 }, { "Mushroom_Glow", .15, .06, .7, 50 } },
@@ -3235,7 +3239,7 @@ function A.view3d()
                 -- each neighbour has its own house (2026-12-12, user: "이웃들의 집을 모델링해서 추가해줘"): HF3D_house_<nbm>, a Meshy
                 -- model shaped after the animal (Models/Camp3D/house_<nbm>), at A.NB_HOUSE_S; a zone with no animal keeps the "Store"
                 local zz = C.nb and C.nb[id]
-                if zz and zz.nbm then add("nb" .. tostring(id), "house_" .. zz.nbm, h.x, h.y, 0, 0, A.NB_HOUSE_S)
+                if zz and zz.nbm then add("nb" .. tostring(id), "house_" .. zz.nbm, h.x, h.y, 0, 0, A.NB_HOUSE_S * (A.NB_HOUSE_SZ[zz.nbm] or 1))
                 else add("nb" .. tostring(id), C.nbHouse.model, h.x, h.y, 0, 0, C.nbHouse.s) end
                 -- its neighbour (FMRules nb[id].nbm, 2026-12-11), whose home spot is the house's front corner on the camp's side
                 -- (2026-12-12: right of a house left of the camp's middle x .44, else left); its yard (A.NB_YARD): a stone path
@@ -3258,7 +3262,9 @@ function A.view3d()
                     local o = add(key, "nb_" .. z.nbm, h.x + f * rx, h.y + ry, 0, hd.yaw, (A.NB_S[z.nbm] or .6) * A.NB_CAMP); o.anim = st
                 end
                 add("nbb" .. tostring(id), "bush_flower_lite", h.x - f * .13, h.y + .2, 0, tostring(id):len() * 40, 1)   -- a flowering bush on the neighbour's side
-                for j = 1, 3 do add("nbp" .. tostring(id) .. "_" .. j, "tile_stonepath", h.x, h.y + .1 + j * .0445, GROUNDH.stonepath, 0, 1) end
+                -- the stone path starts at the front of the house's grass base, which is further out for a bigger house
+                local hs = (z and z.nbm and A.NB_HOUSE_SZ[z.nbm] or 1) - 1
+                for j = 1, 3 do add("nbp" .. tostring(id) .. "_" .. j, "tile_stonepath", h.x, h.y + .1 + hs * .12 + j * .0445, GROUNDH.stonepath, 0, 1) end
                 for j, d in ipairs(z and A.NB_YARD[z.nbm] or {}) do
                     add("nby" .. tostring(id) .. "_" .. j, d[1], h.x + f * d[2], h.y + d[3], (d[6] or 0) * A.NB_YARD_S, d[5] or 0, d[4] * A.NB_YARD_S)
                 end

@@ -2182,77 +2182,101 @@ function this.Create(random, tables)
         return true, "꾸미기 " .. n .. "개를 지웠어요"
     end
     -- "다 지은 캠핑장" (the prototype's showcase, camp3d_game.html SHOW): everything open and laid out by hand in the mood of
-    -- a lantern-lit night market. Farms in a clearing on the left, a ring of stalls round the big campfire south of the hall,
-    -- seaside buildings down to the lighthouse, paths, lanterns, star lanterns, grass and flowers. S.extra = { props (gate,
-    -- stall, blossom tree), wires (string lights) } is dressing the client draws; trees and props in the way are cut.
-    -- 2026-12-09 (user: "영역이 확장된 것을 기준으로 다 지은 캠핑장 다시 꾸며줘", "재미스미스 게임에도 똑같이"): laid out again for
-    -- the land that reaches north, as the prototype's (artifact_3d SHOW). All seven zones are open, so the camp is a
-    -- village: the hall, the night market and the beach stay, the farms spread over the west, north and spring zones
-    -- round the neighbours' houses (house: where each stands here), a road joins every house, a forest walk loops
-    -- through the deep north to the cape, and blossom trees line the far edges. The ring path of the widened edges stays.
+    -- a lantern-lit night market. S.extra = { props (gate, stall, blossom tree), wires (string lights) } is dressing the
+    -- client draws; trees and props in the way are cut.
+    -- 2026-12-09 (user: "영역이 확장된 것을 기준으로 다 지은 캠핑장 다시 꾸며줘", "재미스미스 게임에도 똑같이"): laid out
+    -- again for the land that reaches north, with every zone open.
+    -- 2026-12-12 (user: "재미스미스 다지은캠핑장 치트를 현재 이웃에 맞춰 다시 만들어줘"): laid out a third time round the
+    -- eight neighbours as they are now. Every house stands at its zone's first house place (V.nb[id].house[1], where the
+    -- zone faces the camp), not at a place of its own here any more, and its yard (FMClient A.NB_YARD and the neighbour's
+    -- rounds, A.NB_PATTERNS) is kept free: yardOf below is that ground, and anything of the layout that would fall in a
+    -- yard or under a building is left out. So the left of the camp is a village of houses joined by earth lanes (north
+    -- lane below the spring and cat houses, west lane between the houses' rows, a forest walk over the deep north); the
+    -- farms fill the ground the houses leave (between the cat's and the fox's houses, the far west, and the southwest
+    -- corner), the night market moves below the squirrel's and the rabbit's houses along a stone street, with the big
+    -- fire in its middle, and the beach and the lighthouse stay.
     local SHOW = {
         clear = { { -.84, .17, -.02, 1.3 }, { .02, .92, .92, 1.72 }, { -.84, 1.18, .02, 1.72 },
             { -1.1, -.1, -.84, 1.9 }, { -1.1, -.1, -.02, .17 }, { -1.1, 1.66, .68, 1.9 } },
-        house = { north = { .35, -.27 }, south = { .6, 1.74 }, west = { -.27, .58 }, spring = { -.27, -.4 }, cape = { .95, -.6 }, swest = { -.27, 1.42 }, nwest = { -.75, -.4 }, deep = { -.75, .58 } },
-        build = { { "garden", -.4, .3 }, { "garden", -.16, .3 }, { "garden", -.4, .92 }, { "herbbed", -.16, .92 },
-            { "smithy", -.76, .3 }, { "woodshed", -.76, .94 }, { "quarry", -.99, .62 }, { "dock", -.75, 1.3 },
-            { "herbbed", .44, 0 }, { "herbbed", .62, 0 }, { "mushlog", .08, -.36 }, { "mushlog", .6, -.36 },
-            { "well", -.2, -.02 }, { "mushlog", -.42, -.02 }, { "dryrack", .5, -.6 },
-            { "stage", .15, .66 }, { "bench", .14, .92 }, { "sign", .02, .74 }, { "oven", .63, .94 }, { "bigfire", .25, 1.24 }, { "campfire", .25, 1.6 },
-            { "clambed", .76, .52 }, { "tent", .79, .76 }, { "deck", .79, 1.0 }, { "pier", .79, 1.3 }, { "lighthouse", .85, 1.7 } },
+        build = {
+            -- farms: between the cat's and the fox's houses, down the far west, and in the southwest corner
+            { "well", -.56, .33 }, { "mushlog", -.76, .33 }, { "smithy", -.98, .36 }, { "quarry", -.98, .64 },
+            { "woodshed", -.98, 1.1 }, { "dock", -.98, 1.38 },
+            { "garden", -.78, 1.07 }, { "garden", -.6, 1.07 }, { "herbbed", -.78, 1.33 }, { "garden", -.6, 1.33 },
+            -- north of the camp, between the otter's and the raccoon's houses, and beside the owl's
+            { "herbbed", .12, -.06 }, { "herbbed", .32, -.06 }, { "mushlog", .13, -.37 }, { "dryrack", .98, -.6 },
+            -- the hall, and the big fire in the middle of the night market below the houses
+            { "stage", .15, .66 }, { "bench", .2, .89 }, { "sign", .17, .43 }, { "oven", .63, .94 }, { "bigfire", .22, 1.69 },
+            { "campfire", .63, 1.5 },
+            -- the beach down to the lighthouse
+            { "clambed", .76, .52 }, { "tent", .79, .76 }, { "deck", .79, 1.0 }, { "pier", .79, 1.28 }, { "lighthouse", .85, 1.7 } },
         tables = { { .33, .58 }, { .48, .56 }, { .63, .6 }, { .36, .74 }, { .52, .75 } },
-        deco = { { "pot", .22, .8 }, { "pot", .7, .9 }, { "woodpile", .2, .36 }, { "chime", .63, .25 }, { "woodpile", .13, 1.24 }, { "woodpile", .37, 1.24 }, { "chime", .09, 1.2 },
-            { "chime", .41, 1.2 }, { "pot", .04, 1.62 }, { "pot", .46, 1.62 }, { "glowmush", .86, 1.32 }, { "woodpile", -.64, .98 },
-            { "glowmush", -.7, -.45 }, { "glowmush", -.62, -.56 }, { "glowmush", -.4, -.56 }, { "glowmush", -.84, -.12 }, { "glowmush", -.68, .06 },
-            { "woodpile", 1.16, -.56 }, { "glowmush", 1.24, -.62 }, { "chime", .3, -.02 }, { "pot", -.3, -.16 },
-            { "woodpile", -.99, .3 }, { "glowmush", -.99, .95 }, { "pot", -.99, 1.15 }, { "chime", -.99, 1.4 }, { "woodpile", -.99, 1.6 },
-            { "woodpile", -.7, 1.79 }, { "woodpile", -.3, 1.79 }, { "pot", -.5, 1.78 }, { "pot", -.1, 1.78 }, { "glowmush", .1, 1.8 } },
-        -- stone for the main ways, earth for the village roads and the forest walk, sand for the beach and the cape
-        paths = { { { .22, .98 }, { .04, .99 }, { -.16, 1.06 }, { -.4, 1.07 }, { -.56, 1.08 }, { -.88, 1.08 } }, { { .46, 1.1 }, { .38, 1.14 }, { .25, 1.38 }, { .12, 1.44 } }, { { .25, 1.38 }, { .38, 1.44 }, { .47, 1.46 } },
-            { { .54, 1.16 }, { .62, 1.15 }, { .68, 1.13 } }, { { .54, 1.5 }, { .62, 1.52 }, { .66, 1.56 } },
-            { { -.88, .7 }, { -.06, .7 } }, { { -.56, -.22 }, { -.56, 1.56 } }, { { -.06, -.12 }, { -.06, 1.56 } }, { { -.88, 1.56 }, { -.06, 1.56 }, { .04, 1.5 } }, { { -.56, -.22 }, { -.2, -.22 }, { -.06, -.12 } },
-            { { .14, .36 }, { .24, .16 }, { .24, -.12 } }, { { -.06, -.12 }, { .68, -.12 } }, { { .68, -.12 }, { .7, -.3 }, { .72, -.47 } }, { { .2, -.47 }, { 1.22, -.47 } },
-            { { .66, .4 }, { .66, 1.12 } }, { { .66, 1.56 }, { .66, 1.64 } }, { { .14, 1.06 }, { .14, .5 }, { .24, .44 } }, { { .04, .99 }, { .04, .4 }, { .14, .36 } },
-            { { .08, 1.24 }, { .25, 1.32 }, { .42, 1.24 } }, { { .08, 1.24 }, { .25, 1.13 }, { .42, 1.24 } },
-            { { -.56, -.22 }, { -.76, -.3 }, { -.76, -.6 }, { -.3, -.63 }, { .2, -.47 } },
-            { { -.06, .15 }, { -.88, .15 }, { -.88, 1.71 }, { .44, 1.71 } } },
-        pathKind = { "stonepath", "stonepath", "stonepath", "stonepath", "stonepath", "path", "path", "path", "path", "path", "stonepath", "path", "path", "sand", "sand", "sand", "stonepath", "stonepath", "stonepath", "stonepath",
-            "path", "stonepath" },
-        lamps = { { -.12, 1.0 }, { -.3, 1.03 }, { -.5, 1.03 }, { -.7, 1.04 }, { .12, .98 }, { .18, 1.44 }, { .33, 1.48 }, { .66, 1.4 }, { .66, 1.12 },
-            { .71, .45 }, { .6, .7 }, { .6, .95 }, { .2, .5 }, { .2, .78 }, { .09, .56 }, { .09, .86 }, { .22, 1.02 }, { .3, 1.02 },
-            { .24, .04 }, { .08, -.13 }, { .4, -.13 }, { .7, -.3 }, { .4, -.48 }, { .8, -.48 }, { 1.16, -.48 },
-            { -.2, -.23 }, { -.4, -.23 }, { -.56, -.05 }, { -.56, .2 }, { -.56, .9 },
-            { -.84, .7 }, { -.42, .7 }, { -.14, .7 }, { -.06, .05 }, { -.06, .3 },
-            { -.84, 1.56 }, { -.42, 1.56 }, { -.14, 1.56 }, { -.76, -.45 }, { -.55, -.62 }, { -.1, -.56 },
-            { -.75, .15 }, { -.45, .15 }, { -.15, .15 }, { -.88, .4 }, { -.88, .8 }, { -.88, 1.2 }, { -.7, 1.71 }, { -.4, 1.71 }, { -.1, 1.71 }, { .2, 1.75 } },
-        grass = { { -.02, 1.52 }, { .06, 1.3 }, { .48, 1.66 }, { .88, 1.0 }, { .6, 1.42 }, { .2, 1.66 }, { .08, .6 }, { .24, .3 },
-            { .1, -.25 }, { .6, -.24 }, { .5, -.4 }, { 0, -.4 }, { -.14, -.5 }, { -.42, -.5 }, { -.4, -.34 }, { -.8, -.2 }, { -.66, -.48 }, { -.84, .1 }, { -.66, -.05 },
-            { .3, -.6 }, { .7, -.6 }, { 1.14, -.63 }, { .02, -.6 }, { -.28, .3 }, { -.28, .92 }, { -.46, .5 }, { -.64, 1.3 }, { -.14, 1.3 }, { -.44, 1.3 },
-            { -1.0, .1 }, { -1.0, 1.0 }, { -1.0, 1.76 }, { 0, 1.79 }, { -.6, 1.8 } },
-        flowers = { { -.06, .6 }, { -.06, 1.32 }, { .13, 1.64 }, { .38, 1.66 }, { .37, .26 }, { .63, .24 }, { .6, 1.36 }, { .22, .86 }, { .72, .84 }, { .25, 1.04 }, { .25, 1.48 }, { -.44, 1.0 }, { -.22, 1.0 }, { -.66, 1.0 },
-            { .2, -.3 }, { .34, -.02 }, { -.14, -.36 }, { -.28, -.56 }, { .8, -.62 }, { -.64, .56 }, { -.42, 1.5 }, { -.14, .56 },
-            { -.99, .2 }, { -.99, 1.25 }, { -.2, 1.8 }, { -.55, 1.81 } },
-        stars = { { .04, .4 }, { .14, .5 }, { .04, .99 }, { .25, 1.13 }, { .25, 1.38 }, { .47, 1.46 }, { .68, 1.13 }, { .66, 1.56 },
-            { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .42, .86 }, { .6, .86 }, { .12, 1.62 }, { .38, 1.62 },
-            { -.56, -.22 }, { -.06, -.12 }, { .24, -.12 }, { .68, -.12 }, { .72, -.47 }, { .2, -.47 }, { 1.18, -.5 }, { -.56, .7 }, { -.06, .7 }, { -.56, 1.08 }, { -.06, 1.08 },
-            { -.56, 1.56 }, { -.06, 1.56 }, { -.76, -.6 }, { .24, .16 },
-            { -.88, .15 }, { -.06, .15 }, { -.88, 1.71 }, { -.06, 1.71 }, { -.5, 1.71 }, { -.88, .95 }, { -.88, .7 }, { -.88, 1.56 } },
-        props = { { k = "gate", x = .5, y = 1.2 }, { k = "gate", x = .06, y = 1.0, s = .8 }, { k = "gate", x = .61, y = 1.17, s = .7 }, { k = "gate", x = .24, y = .12, s = .8 },
-            { k = "stall", x = .09, y = 1.08 }, { k = "stall", x = .41, y = 1.08, f = true }, { k = "stall", x = .09, y = 1.44 }, { k = "stall", x = .41, y = 1.44, f = true },
-            { k = "sakuraC", x = -.06, y = .52, s = 1.5 }, { k = "sakuraB", x = -.06, y = 1.26, s = 1.55, f = true }, { k = "sakuraC", x = .13, y = 1.7, s = 1.4 }, { k = "sakuraB", x = .4, y = 1.72, s = 1.35, f = true },
-            { k = "sakuraB", x = .37, y = .2, s = 1.2 }, { k = "sakuraC", x = .63, y = .18, s = 1.15, f = true },
-            { k = "sakuraC", x = -.98, y = .5, s = 1.5 }, { k = "sakuraB", x = -.98, y = .78, s = 1.6, f = true }, { k = "sakuraC", x = -.98, y = 1.28, s = 1.5 },
+        deco = { { "pot", .7, .9 }, { "woodpile", .22, .33 }, { "chime", .63, .24 },
+            -- the night market
+            { "woodpile", .08, 1.77 }, { "woodpile", .36, 1.77 }, { "chime", -.31, 1.63 }, { "chime", -.09, 1.63 }, { "pot", -.53, 1.63 },
+            { "pot", .56, 1.62 }, { "glowmush", .6, 1.76 },
+            -- the village and the farms
+            { "woodpile", -.88, .48 }, { "pot", -.88, .78 }, { "glowmush", -.69, 1.48 }, { "pot", -.88, 1.48 }, { "chime", -.52, .45 },
+            { "woodpile", -.75, 1.79 }, { "pot", -.85, 1.78 }, { "pot", -.4, 1.79 }, { "glowmush", -.2, 1.8 },
+            -- the forest walk over the deep north, and the cape
+            { "glowmush", -.7, -.45 }, { "glowmush", -.62, -.6 }, { "glowmush", -.38, -.6 }, { "glowmush", -1.0, -.15 }, { "glowmush", -1.0, .05 },
+            { "pot", .05, -.6 }, { "chime", .26, -.15 },
+            { "woodpile", 1.16, -.56 }, { "glowmush", 1.24, -.62 } },
+        -- stone for the main ways and the market street, earth for the village lanes and the forest walk, sand on the beach and the cape
+        paths = {
+            { { .05, 1.0 }, { .46, 1.0 } },                                              -- the front way: west lane to the guests' road
+            { { -.9, .92 }, { -.04, .92 }, { .05, 1.0 } },                               -- west lane (below the bear's and the fox's houses)
+            { { .08, .22 }, { -.95, .22 } },                                             -- north lane (below the otter's and the cat's houses)
+            { { -.41, .22 }, { -.41, .92 } },                                            -- between the bear's and the fox's houses
+            { { -.48, .92 }, { -.48, 1.56 } },                                           -- past the rabbit's house to the market
+            { { -.9, 1.56 }, { .46, 1.56 } },                                            -- the market street
+            { { -.95, .22 }, { -.95, -.5 }, { .2, -.5 }, { .2, -.2 } },                  -- the forest walk over the deep north
+            { { .03, -.2 }, { .42, -.2 }, { .44, -.24 } },                               -- north lane to the owl's door
+            { { .32, .44 }, { .32, .16 }, { .3, -.2 } },                                 -- from the hall up past the workshop
+            { { .62, .08 }, { .5, .16 }, { .32, .16 } },                                 -- the raccoon's door to the camp
+            { { -.16, .12 }, { -.16, .22 } },                                            -- the otter's door to the north lane
+            { { .66, .4 }, { .66, 1.12 } }, { { .54, 1.16 }, { .68, 1.13 } },             -- the beach way
+            { { .66, 1.12 }, { .7, 1.38 }, { .78, 1.58 } },                              -- down the beach to the lighthouse
+            { { .76, -.5 }, { 1.22, -.5 } } },                                           -- along the cape
+        pathKind = { "stonepath", "path", "path", "path", "path", "stonepath", "path", "path", "stonepath", "stonepath", "path",
+            "stonepath", "sand", "sand", "sand" },
+        lamps = { { -.9, .19 }, { -.65, .19 }, { -.25, .19 }, { 0, .19 }, { -.85, .89 }, { -.6, .89 }, { -.25, .89 }, { -.05, .89 },
+            { -.85, 1.53 }, { -.6, 1.53 }, { -.3, 1.53 }, { -.05, 1.53 }, { .15, 1.53 }, { .38, 1.53 },
+            { -.41, .45 }, { -.41, .7 }, { -.48, 1.2 }, { -.48, 1.4 },
+            { -.95, -.1 }, { -.95, -.35 }, { -.7, -.53 }, { -.4, -.53 }, { -.1, -.53 }, { .2, -.35 }, { .08, -.23 }, { .25, -.23 },
+            { .3, .3 }, { .3, .02 }, { .5, .13 }, { .12, .97 }, { .3, .97 },
+            { .71, .45 }, { .6, .95 }, { .2, .52 }, { .71, .7 }, { .66, 1.12 }, { .68, 1.32 },
+            { .8, -.53 }, { 1.16, -.53 } },
+        grass = { { .06, -.25 }, { .24, -.3 }, { .02, -.45 }, { .2, -.62 }, { -.3, -.6 }, { -.62, -.42 }, { -.84, -.6 }, { -1.0, -.4 },
+            { .22, .05 }, { .42, .06 }, { -.3, .27 }, { -.66, .2 }, { -.52, .62 }, { -.9, .9 }, { -.52, .98 }, { -.3, 1.0 },
+            { -.68, 1.2 }, { -.9, 1.25 }, { -.55, 1.5 }, { -.6, 1.8 }, { 0, 1.79 }, { .48, 1.7 }, { .88, 1.0 }, { .6, 1.42 } },
+        flowers = { { .22, -.32 }, { .02, -.3 }, { -.1, -.62 }, { -.5, -.42 }, { .38, .05 }, { -.28, .27 }, { -.6, .2 },
+            { -.52, .78 }, { -.2, .98 }, { -.7, .97 }, { -.7, 1.2 }, { -.4, 1.62 }, { -.18, 1.62 }, { .14, 1.62 }, { .3, 1.62 },
+            { .63, .24 }, { .72, .84 }, { .6, 1.36 }, { -.99, .2 }, { -.99, 1.24 }, { -.55, 1.81 }, { .22, 1.8 } },
+        stars = { { .05, 1.0 }, { .46, 1.0 }, { .46, 1.56 }, { -.48, 1.56 }, { -.9, 1.56 }, { -.48, .92 }, { -.41, .92 }, { -.9, .92 },
+            { -.41, .22 }, { -.95, .22 }, { .08, .22 }, { -.16, .22 }, { -.95, -.5 }, { .2, -.5 }, { .2, -.2 }, { .03, -.2 }, { .42, -.2 },
+            { .32, .16 }, { .32, .44 }, { .62, .08 }, { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .42, .86 }, { .6, .86 },
+            { .02, 1.6 }, { .42, 1.6 }, { .66, 1.12 }, { .78, 1.58 } },
+        props = { { k = "gate", x = .5, y = 1.2 }, { k = "gate", x = .02, y = .95, s = .8 }, { k = "gate", x = .61, y = 1.17, s = .7 }, { k = "gate", x = .32, y = .1, s = .8 },
+            { k = "gate", x = .46, y = 1.5, s = .8 },
+            -- the night market's stalls along the street, on both sides of the big fire
+            { k = "stall", x = -.42, y = 1.66 }, { k = "stall", x = -.2, y = 1.66, f = true }, { k = "stall", x = .02, y = 1.66 }, { k = "stall", x = .42, y = 1.66, f = true },
+            { k = "sakuraC", x = -.62, y = 1.72, s = 1.4 }, { k = "sakuraB", x = .55, y = 1.8, s = 1.3, f = true },
+            { k = "sakuraB", x = .4, y = .2, s = 1.1 },
+            { k = "sakuraC", x = -.98, y = .5, s = 1.5 }, { k = "sakuraB", x = -.98, y = .8, s = 1.6, f = true }, { k = "sakuraC", x = -.98, y = 1.24, s = 1.5 },
+            { k = "sakuraB", x = -.66, y = .62, s = 1.3 },
             -- the far edges: blossom trees behind the northern land and down the west side
             { k = "sakuraC", x = -.96, y = -.68, s = 1.55 }, { k = "sakuraB", x = -.64, y = -.7, s = 1.45, f = true }, { k = "sakuraC", x = -.44, y = -.69, s = 1.5 }, { k = "sakuraB", x = -.22, y = -.7, s = 1.4, f = true },
-            { k = "sakuraC", x = 0, y = -.69, s = 1.5 }, { k = "sakuraB", x = .2, y = -.7, s = 1.45, f = true }, { k = "sakuraC", x = .42, y = -.69, s = 1.4 }, { k = "sakuraB", x = .62, y = -.7, s = 1.5, f = true },
+            { k = "sakuraC", x = 0, y = -.69, s = 1.5 }, { k = "sakuraB", x = .2, y = -.7, s = 1.45, f = true },
             { k = "sakuraC", x = .84, y = -.7, s = 1.35 }, { k = "sakuraB", x = 1.06, y = -.7, s = 1.4, f = true }, { k = "sakuraC", x = 1.26, y = -.6, s = 1.3 },
-            { k = "sakuraB", x = -1.0, y = -.5, s = 1.5 }, { k = "sakuraC", x = -1.0, y = -.3, s = 1.55, f = true }, { k = "sakuraB", x = -1.0, y = -.08, s = 1.5 }, { k = "sakuraC", x = -1.0, y = .06, s = 1.4 },
-            -- the grove of the forest walk, and trees by the meadow and the spring
-            { k = "sakuraC", x = -.66, y = -.4, s = 1.4 }, { k = "sakuraB", x = -.82, y = -.36, s = 1.3, f = true }, { k = "sakuraB", x = -.68, y = -.14, s = 1.35 }, { k = "sakuraC", x = -.78, y = .02, s = 1.4, f = true },
-            { k = "sakuraB", x = .02, y = -.2, s = 1.3 }, { k = "sakuraC", x = -.46, y = -.44, s = 1.3, f = true }, { k = "sakuraB", x = -.1, y = -.46, s = 1.25 }, { k = "sakuraC", x = .1, y = -.56, s = 1.25, f = true },
-            { k = "sakuraB", x = -1.0, y = 1.78, s = 1.5, f = true }, { k = "sakuraC", x = -.4, y = 1.81, s = 1.3 } },
-        wires = { { { .03, 1.02 }, { .47, 1.02 } }, { { .03, 1.5 }, { .47, 1.5 } }, { { .03, 1.02 }, { .03, 1.5 } }, { { .47, 1.02 }, { .47, 1.5 } },
-            { { -.84, .15 }, { -.1, .15 } }, { { -.84, 1.71 }, { -.1, 1.71 } } } }
+            { k = "sakuraB", x = -1.0, y = -.3, s = 1.5 }, { k = "sakuraC", x = -1.0, y = -.05, s = 1.4, f = true },
+            { k = "sakuraB", x = -1.0, y = 1.78, s = 1.5, f = true }, { k = "sakuraC", x = -.3, y = 1.81, s = 1.3 } },
+        wires = { { { -.46, 1.6 }, { -.02, 1.6 } }, { { .02, 1.6 }, { .46, 1.6 } },
+            { { -.9, .2 }, { -.45, .2 } }, { { -.9, .95 }, { -.5, .95 } } } }
+    -- the ground neighbour id's house and yard take (x0, y0, x1, y1): the house, its things round it and the neighbour's
+    -- rounds (FMClient: the yard runs away from the side the neighbour stands on, f; up to .23 that way and .14 the other,
+    -- and from the house's back to .32 in front of it)
+    local function yardOf(h) local f = h[1] < .44 and -1 or 1; local a, b = h[1] + f * .25, h[1] - f * .17; return math.min(a, b), h[2] - .13, math.max(a, b), h[2] + .34 end
     function cheats.pretty(S)
         if not v2(S) then return false end
         -- a camp whose ending has not been seen is unlocked by this, as if it had been (2026-11-29)
@@ -2266,32 +2290,48 @@ function this.Create(random, tables)
         S.inv.wood = math.max(S.inv.wood, 30); S.inv.stone = math.max(S.inv.stone, 30)
         S.placed = {}; S.tables = {}
         for i, t in ipairs(SHOW.tables) do S.tables[i] = { x = t[1], y = t[2] } end
+        -- the yards of the eight houses, and what is kept clear of them and of the buildings
+        local yards = {}
+        for _, id in ipairs(V.nbOrder) do yards[#yards + 1] = { yardOf(V.nb[id].house[1]) } end
+        local function inYard(x, y, m) m = m or 0; for _, r in ipairs(yards) do if x > r[1] - m and x < r[3] + m and y > r[2] - m and y < r[4] + m then return true end end; return false end
+        local fb = V.foot.bld
+        local function underBuilding(x, y) for _, p in ipairs(S.placed) do if not V.dec[p.type] and math.abs(x - p.x) < fb[1] and math.abs(y - p.y) < fb[2] then return true end end; return false end
         local function put(t, x, y) S.seq = S.seq + 1; local p = { id = S.seq, type = t, x = x, y = y }; S.placed[#S.placed + 1] = p; return p end
-        for _, b in ipairs(SHOW.build) do local p = put(b[1], b[2], b[3]); local d = V.bld[b[1]]; if d and d.node then p.stock = V.bmax[d.node]; p.regen = 0 end end
-        for _, d in ipairs(SHOW.deco) do put(d[1], d[2], d[3]) end
-        -- the paths as tiles every 28 px (of 1280 x 720): main ways stone, the farm rows earth, the beach way sand
+        local function free(x, y) return not inYard(x, y) and not underBuilding(x, y) end
+        local nb, nd = 0, 0
+        for _, b in ipairs(SHOW.build) do
+            if not inYard(b[2], b[3], -.02) then local p = put(b[1], b[2], b[3]); nb = nb + 1; local d = V.bld[b[1]]; if d and d.node then p.stock = V.bmax[d.node]; p.regen = 0 end end
+        end
+        for _, d in ipairs(SHOW.deco) do if free(d[2], d[3]) then put(d[1], d[2], d[3]); nd = nd + 1 end end
+        -- the paths as tiles every 28 px (of 1280 x 720), none in a yard or under a building
         for pi, pa in ipairs(SHOW.paths) do
             local k = SHOW.pathKind[pi] or "path"
             for i = 2, #pa do
                 local a, b = pa[i - 1], pa[i]
                 local n = math.max(1, math.floor(math.sqrt(((b[1] - a[1]) * 1280) ^ 2 + ((b[2] - a[2]) * 720) ^ 2) / 28 + .5))
-                for j = (i > 2 and 1 or 0), n do put(k, a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n) end
+                for j = (i > 2 and 1 or 0), n do
+                    local x, y = a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n
+                    if free(x, y) then put(k, x, y) end
+                end
             end
         end
-        -- grass clumps and flower beds round the edges, always the same (the prototype's rngOf(7))
+        -- grass clumps and flower beds, always the same (the prototype's rngOf(7))
         local s = 7 * 9301 + 49297
         local function rr() s = s * 16807 % 2147483647; return s / 2147483647 end
-        local function patch(k, c, n, sp) for _ = 1, n do local a, d = rr() * 6.28, math.sqrt(rr()) * sp; put(k, c[1] + math.cos(a) * d, c[2] + math.sin(a) * d * 1.3) end end
+        local function patch(k, c, n, sp) for _ = 1, n do local a, d = rr() * 6.28, math.sqrt(rr()) * sp; local x, y = c[1] + math.cos(a) * d, c[2] + math.sin(a) * d * 1.3; if free(x, y) then put(k, x, y) end end end
         for _, c in ipairs(SHOW.grass) do patch("grass", c, 1, .02) end   -- a pile of leaves is a prop now (2026-11-29): one a spot
         for _, c in ipairs(SHOW.flowers) do patch("flowers", c, 5, .035) end
-        for _, p in ipairs(SHOW.lamps) do put("lantern", p[1] + .012, p[2] + .035) end
-        for _, p in ipairs(SHOW.stars) do put("starlamp", p[1] + .028, p[2] + .03) end
-        S.extra = { props = SHOW.props, wires = SHOW.wires }
+        local lamps, stars, props, wires = {}, {}, {}, {}
+        for _, p in ipairs(SHOW.lamps) do if free(p[1] + .012, p[2] + .035) then put("lantern", p[1] + .012, p[2] + .035); lamps[#lamps + 1] = p end end
+        for _, p in ipairs(SHOW.stars) do if free(p[1] + .028, p[2] + .03) then put("starlamp", p[1] + .028, p[2] + .03); stars[#stars + 1] = p end end
+        for _, p in ipairs(SHOW.props) do if not inYard(p.x, p.y, .04) then props[#props + 1] = p end end
+        for _, w in ipairs(SHOW.wires) do if not inYard(w[1][1], w[1][2]) and not inYard(w[2][1], w[2][2]) then wires[#wires + 1] = w end end
+        S.extra = { props = props, wires = wires }
         -- open the clearings and take away any tree, rock or prop (not the tent) standing in front of something placed
         local spots = {}
-        for _, p in ipairs(SHOW.props) do spots[#spots + 1] = { p.x, p.y, .07 } end
-        for _, list in ipairs({ SHOW.lamps, SHOW.stars }) do for _, p in ipairs(list) do spots[#spots + 1] = { p[1], p[2], .03 } end end
-        for _, w in ipairs(SHOW.wires) do for _, p in ipairs(w) do spots[#spots + 1] = { p[1], p[2], .03 } end end
+        for _, p in ipairs(props) do spots[#spots + 1] = { p.x, p.y, .07 } end
+        for _, list in ipairs({ lamps, stars }) do for _, p in ipairs(list) do spots[#spots + 1] = { p[1], p[2], .03 } end end
+        for _, w in ipairs(wires) do for _, p in ipairs(w) do spots[#spots + 1] = { p[1], p[2], .03 } end end
         local n = 0
         for _, o in ipairs(api.Land(S)) do
             local gone = false
@@ -2303,16 +2343,17 @@ function this.Create(random, tables)
                 end end
                 if not gone then for _, t in ipairs(S.tables) do if math.abs(o.x - t.x) < .09 and math.abs(o.y - t.y) < .09 then gone = true end end end
                 if not gone then for _, q in ipairs(spots) do if math.abs(o.x - q[1]) < q[3] + .03 and math.abs(o.y - q[2]) < .08 then gone = true end end end
+                if not gone and inYard(o.x, o.y) then gone = true end
             end
             if gone then S.cut[key(o.id)] = true; n = n + 1 end
         end
-        -- every neighbour lives here already: each house takes the first of its places the showcase left free
+        -- every neighbour lives here already, each house at its zone's first house place (the one that faces the camp)
         for _, id in ipairs(V.nbOrder) do
             if not (S.nb and S.nb[id]) then nbArrive(S, id) end
-            local h = SHOW.house[id]; if h then S.nb[id].x = h[1]; S.nb[id].y = h[2] end   -- where the layout keeps the house's ground
+            local h = V.nb[id].house[1]; S.nb[id].x = h[1]; S.nb[id].y = h[2]
         end
-        S.party = nil
-        return true, "다 지은 캠핑장 · 건물 " .. #SHOW.build .. "채 · 꾸미기 " .. #SHOW.deco .. "개 · 테이블 " .. #SHOW.tables .. "개 · 노점·문·벚나무 " .. #SHOW.props .. "개", { look = { .3, 1.1 }, expanded = widened or nil }
+        S.houseV = V.houseV; S.party = nil
+        return true, "다 지은 캠핑장 · 이웃 " .. #V.nbOrder .. "집 · 건물 " .. nb .. "채 · 꾸미기 " .. nd .. "개 · 테이블 " .. #SHOW.tables .. "개 · 노점·문·벚나무 " .. #props .. "개", { look = { .2, 1.3 }, expanded = widened or nil }
     end
     local flagNames = { peddler = "행상 매일 오기", patient = "손님 무한 대기", nodes = "채집 무제한", tools = "도구 안 닳음",
         bfree = "건설·꾸미기 공짜", bskip = "건설 게임 건너뛰기" }
