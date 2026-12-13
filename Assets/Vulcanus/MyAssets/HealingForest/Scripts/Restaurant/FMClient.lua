@@ -174,6 +174,54 @@ for k, v in pairs({
     intro_stk_fox = { 9, 0.66113, 0.15625, 0.10547, 0.78125, 1.08 },
     intro_stk_squirrel = { 9, 0.77441, 0.07813, 0.09961, 0.85938, 0.92727 },
 }) do R[k] = v end
+-- the build window's pictures (2026-12-13, texture 7 = TexChar, bottom half of fm_char.png): every model a build row puts
+-- down, rendered by output/tools/sprites/build_thumbs.html and packed by build_thumbs_atlas.ps1 (build_thumbs_rects.txt)
+for k, v in pairs({
+    bt_bigfire = { 7, 0.00098, 0.43848, 0.06055, 0.06055, 1 },
+    bt_brasslantern = { 7, 0.06348, 0.43848, 0.06055, 0.06055, 1 },
+    bt_bulbline = { 7, 0.12598, 0.43848, 0.06055, 0.06055, 1 },
+    bt_bush_flower_lite = { 7, 0.18848, 0.43848, 0.06055, 0.06055, 1 },
+    bt_cart = { 7, 0.25098, 0.43848, 0.06055, 0.06055, 1 },
+    bt_chair = { 7, 0.31348, 0.43848, 0.06055, 0.06055, 1 },
+    bt_chime = { 7, 0.37598, 0.43848, 0.06055, 0.06055, 1 },
+    bt_clambed = { 7, 0.43848, 0.43848, 0.06055, 0.06055, 1 },
+    bt_crate = { 7, 0.50098, 0.43848, 0.06055, 0.06055, 1 },
+    bt_dryrack = { 7, 0.56348, 0.43848, 0.06055, 0.06055, 1 },
+    bt_fence = { 7, 0.62598, 0.43848, 0.06055, 0.06055, 1 },
+    bt_flags = { 7, 0.68848, 0.43848, 0.06055, 0.06055, 1 },
+    bt_fountain = { 7, 0.75098, 0.43848, 0.06055, 0.06055, 1 },
+    bt_garden = { 7, 0.81348, 0.43848, 0.06055, 0.06055, 1 },
+    bt_hammock = { 7, 0.87598, 0.43848, 0.06055, 0.06055, 1 },
+    bt_herbbed = { 7, 0.93848, 0.43848, 0.06055, 0.06055, 1 },
+    bt_leafpile = { 7, 0.00098, 0.37598, 0.06055, 0.06055, 1 },
+    bt_lighthouse = { 7, 0.06348, 0.37598, 0.06055, 0.06055, 1 },
+    bt_logtable = { 7, 0.12598, 0.37598, 0.06055, 0.06055, 1 },
+    bt_mobile = { 7, 0.18848, 0.37598, 0.06055, 0.06055, 1 },
+    bt_mushlog = { 7, 0.25098, 0.37598, 0.06055, 0.06055, 1 },
+    bt_oven = { 7, 0.31348, 0.37598, 0.06055, 0.06055, 1 },
+    bt_pier = { 7, 0.37598, 0.37598, 0.06055, 0.06055, 1 },
+    bt_post_lantern = { 7, 0.43848, 0.37598, 0.06055, 0.06055, 1 },
+    bt_quarry = { 7, 0.50098, 0.37598, 0.06055, 0.06055, 1 },
+    bt_rainbow = { 7, 0.56348, 0.37598, 0.06055, 0.06055, 1 },
+    bt_rock_group_lite = { 7, 0.62598, 0.37598, 0.06055, 0.06055, 1 },
+    bt_rug = { 7, 0.68848, 0.37598, 0.06055, 0.06055, 1 },
+    bt_sign = { 7, 0.75098, 0.37598, 0.06055, 0.06055, 1 },
+    bt_smithy = { 7, 0.81348, 0.37598, 0.06055, 0.06055, 1 },
+    bt_stage = { 7, 0.87598, 0.37598, 0.06055, 0.06055, 1 },
+    bt_stonelamp = { 7, 0.93848, 0.37598, 0.06055, 0.06055, 1 },
+    bt_stove = { 7, 0.00098, 0.31348, 0.06055, 0.06055, 1 },
+    bt_streetlight = { 7, 0.06348, 0.31348, 0.06055, 0.06055, 1 },
+    bt_swing = { 7, 0.12598, 0.31348, 0.06055, 0.06055, 1 },
+    bt_tile_flowers = { 7, 0.18848, 0.31348, 0.06055, 0.06055, 1 },
+    bt_tile_path = { 7, 0.25098, 0.31348, 0.06055, 0.06055, 1 },
+    bt_tile_sand = { 7, 0.31348, 0.31348, 0.06055, 0.06055, 1 },
+    bt_tile_stonepath = { 7, 0.37598, 0.31348, 0.06055, 0.06055, 1 },
+    bt_tree_cherry = { 7, 0.43848, 0.31348, 0.06055, 0.06055, 1 },
+    bt_well = { 7, 0.50098, 0.31348, 0.06055, 0.06055, 1 },
+    bt_woodpile = { 7, 0.56348, 0.31348, 0.06055, 0.06055, 1 },
+    bt_woodshed = { 7, 0.62598, 0.31348, 0.06055, 0.06055, 1 },
+    bt_yacht = { 7, 0.68848, 0.31348, 0.06055, 0.06055, 1 },
+}) do R[k] = v end
 local ICON = { fish = 1, herb = 2, clam = 3, pan = 4, board = 5, soup = 7, carrot = 11, mush = 12, wood = 13, stone = 14, hammer = 15, rice = 16 }
 local DISH = { carrot = "p_dish_carrot", skewer = "p_dish_skewer", rice = "p_dish_rice" }
 local TOOLSPR = { spear = { "spear", 40, 40 }, axe = { "axe", 30, 20 }, pick = { "p_pickaxe", 36, 0 } }
@@ -2793,10 +2841,15 @@ function P.draw()
     -- the ending's fireworks have no card at the top (2026-11-29 user: "엔딩에서 위에 보여지는 안내 UI는 없애줘"): the game
     -- says what to do at the bottom of the screen, and its finale writes the camp's title where the card stood
     if d.kind ~= "fw" then
-        G.rr(W / 2 - 330, 18, 660, 84, "#fff3d6")
         -- no "1 / 2" step count before the title (user 2026-11-27); the result card still names the next step
-        G.text(d.title .. "  ·  " .. K.prog(p, p.k, d), W / 2, 46, 28, "#3a2718", "center")
-        G.text(A.hint(d), W / 2, 80, 19, "#8a6540", "center")
+        -- 2026-12-13 (user: "위쪽에 표시되는 UI의 빈공간이 너무 많아"): the card is as wide as its words (it was 660 x 84
+        -- whatever they were) and a little lower, with less room round the two lines
+        local t1, t2 = d.title .. "  ·  " .. K.prog(p, p.k, d), A.hint(d) or ""
+        local function tw(t, s) local _, a = t:gsub("[\1-\127]", ""); return (ulen(t) - a) * s + a * s * .56 end
+        local cw = clamp(max(tw(t1, 26), tw(t2, 17)) + 48, 260, 900)
+        G.rr(W / 2 - cw / 2, 16, cw, 68, "#fff3d6")
+        G.text(t1, W / 2, 39, 26, "#3a2718", "center", cw)
+        G.text(t2, W / 2, 66, 17, "#8a6540", "center", cw)
     end
     local function mine(who) local t = {}; for _, a in ipairs(p.marks) do if (who and a.who == who) or (not who and (V.mode ~= "bot" or a.who ~= "pal")) then t[#t + 1] = a.q end end; return t end
     if p.reward and p.phase == "play" then
@@ -3159,7 +3212,8 @@ function A.view3d()
             end
             opt.flag = "look"; opt.on = opt.rest and stood > 3
         end
-        local e = add(key, model, o.x + (opt.ox or 0), o.y + (opt.oy or 0), 0, hd.yaw, s)
+        if opt.yaw then local d = (opt.yaw - hd.yaw + 180) % 360 - 180; hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 10) end
+        local e = add(key, model, o.x + (opt.ox or 0), o.y + (opt.oy or 0), opt.h or 0, hd.yaw, s)
         e.anim = opt.anim; e.flag = opt.flag; e.on = opt.on; e.acc = opt.acc or ""
         return e
     end
@@ -3180,8 +3234,10 @@ function A.view3d()
     -- the evening: the lamps come on one by one after opening (openT), the light turns through dusk to night (nightK)
     local dt = clamp(now - (V.fxAt or now), 0, .1); V.fxAt = now
     V.fxStep = dt; V.head = V.head or {}
-    V.openT = clamp((V.openT or 0) + (S.open and dt or -dt * 1.6), 0, 3)
-    V.nightK = clamp((V.nightK or 0) + (S.open and dt or -dt) / 2.6, 0, 1)
+    if not V.sc then   -- (an ending's scene sets the hour itself, A.sceneCam)
+        V.openT = clamp((V.openT or 0) + (S.open and dt or -dt * 1.6), 0, 3)
+        V.nightK = clamp((V.nightK or 0) + (S.open and dt or -dt) / 2.6, 0, 1)
+    end
     if R3.Night then R3.Night(V.nightK) end
     local lamp = R3.lamp or 0
     local function lit(i) return clamp((V.openT - i * .045) * 3, 0, 1) end
@@ -3244,7 +3300,7 @@ function A.view3d()
                 -- (2026-12-12) it no longer stands still: it walks its round of the yard (A.nbRound) and does its own work at
                 -- each stop; every neighbour starts at another point of another pattern (seed: its zone's name), so they do not move in step
                 local f = h.x < .44 and -1 or 1   -- the side away from the neighbour
-                if z and z.nbm then
+                if z and z.nbm and not V.sc then   -- (in an ending's scene the neighbours are its actors, A.sceneActors)
                     local key = "nbf" .. tostring(id)
                     local seed = 0; for c = 1, #tostring(id) do seed = seed + tostring(id):byte(c) end
                     local rx, ry, st, walking, ax, ay, pn = A.nbRound(z.nbm, now, key, seed % 97)
@@ -3292,14 +3348,20 @@ function A.view3d()
     end
     -- (2026-11-24: the rings that spread out over the water round the waterfall and along the shore are gone, by request)
     -- string lights and lantern posts
-    for i, p in ipairs(POSTS) do add("ps" .. i, "post_string", p[1], p[2]) end
+    -- 2026-12-13 (user: "기본 캠프에서 줄전구는 빼고", then "석등과 덤불 없애고, 다른 불빛도 없애줘. 가운데 캠프파이어 불
+    -- 넣어줘"): no string lights round the hall (the Scene's HF3D_wires / HF3D_bulbs / HF3D_bulbs_on stay hidden) and no
+    -- fixed pools of light by the kitchen or the cat; the one light of the camp's own is a campfire in the middle of the
+    -- hall (FMRules block.fire, where nothing is built), burning at any hour and lighting the ground at night like a
+    -- campfire put down (FIREMODEL flames, HEADS, GLOWS)
+    local BF = C.block and C.block.fire
+    if BF and A.v2() and near(BF.x, BF.y) then
+        local q = { type = "campfire", x = BF.x, y = BF.y, id = -1, r = 0 }
+        add("hallfire", "bigfire", BF.x, BF.y, 0, 0, BF.s or .74); lightOf(q, BF.s or .74); glow(BF.x, BF.y, GLOWS.campfire)
+    end
     for i, p in ipairs(LAMPS) do
         if near(p[1], p[2]) then add("pl" .. i, "post_lantern", p[1], p[2]); glow(p[1] + .008, p[2], p[3] == 1 and lit(i * 3) or 1) end
     end
-    local bulbsOn = V.openT > .15 and lamp > .05
-    if R3.Show then R3.Show("HF3D_bulbs_on", bulbsOn); R3.Show("HF3D_bulbs", not bulbsOn) end
-    if bulbsOn then for i = 2, #BULBS, 3 do glow(BULBS[i][1], BULBS[i][2], .8 * lit(i)) end end
-    glow(.455, .31, .9); glow(.545, .31, .9); glow(cat.x, cat.y, .55)
+    if R3.Show then R3.Show("HF3D_bulbs_on", false); R3.Show("HF3D_bulbs", false); R3.Show("HF3D_wires", false) end
     for id in pairs(C.plots) do
         local pl = A.plotOf(id)   -- a Quick blueprint stands where it was put (2026-11-27)
         if id == "workshop" then
@@ -3355,22 +3417,31 @@ function A.view3d()
         -- decoration at the hand's turn, with a green patch under it (2026-11-29)
         for i, c in ipairs(P.cells or {}) do
             add("pc" .. i, pm[1], c.x, c.y, (GROUNDH[ty] or 0) + .012, GROUNDH[ty] and 0 or (P.r or 0) * 90, pm[2])
-            if not GROUNDH[ty] then local f = A.footOf(ty); local o = add("pcd" .. i, "fx_ok", c.x, c.y + 4 / H, .08); o.sx, o.sz, o.raw = 2 * (f[1] * W + 6) * 32 / W, 2 * (f[2] * H * .6 + 6) * 23.5 / H, true end
+            if not GROUNDH[ty] and not P.v2 then local f = A.footOf(ty); local o = add("pcd" .. i, "fx_ok", c.x, c.y + 4 / H, .08); local dd = max(2 * (f[1] * W + 6) * 32 / W, 2 * (f[2] * H * .6 + 6) * 23.5 / H); o.sx, o.sz, o.raw = dd, dd, true end
         end
         local f = A.footOf(ty)
-        local d = (painting and not P.wipe) and {} or add("pdisc", (P.ok == false or P.wipe) and "fx_no" or "fx_ok", P.x, P.y + 4 / H, .08); d.sx, d.sz, d.raw = 2 * (f[1] * W + 12) * 32 / W, 2 * (f[2] * H * .6 + 10) * 23.5 / H, true
-        local g = add("pgrid", "fx_grid", P.x, P.y, .074); g.sx, g.sz, g.raw = 12 * 32 * 32 / W, 8 * 32 * 23.5 / H, true
+        local d = (P.v2 or (painting and not P.wipe)) and {} or add("pdisc", (P.ok == false or P.wipe) and "fx_no" or "fx_ok", P.x, P.y + 4 / H, .05); local dd = max(2 * (f[1] * W + 12) * 32 / W, 2 * (f[2] * H * .6 + 10) * 23.5 / H); d.sx, d.sz, d.raw = dd, dd, true
+        -- (2026-12-13 user: "바닥 영역을 표시하는 이펙트는 타원이 아닌 원형으로": the patch under the thing in hand, the painted
+        -- ones and the rings of the things to move are round, as wide as the foot's longer side)
+        -- (later the same day: on the wide land, where the orange cells show the foot, a clear place is a yellow round rim
+        -- (fx_ring) so the cells read through it; a refused place stays a red round patch)
+        -- (2026-12-13, user: "설치 시의 바닥 원형 이펙트는 없애"): on the wide land there is no round patch or rim at all any
+        -- more: the cells under the thing say it (orange, red where it is refused or being wiped; A.placeGrid). The
+        -- Quick mode, which has no cells, keeps its patch.
+        -- (2026-12-13 user: "건설할 때 주변 격자 없애줘": the grid round the thing in hand is no longer drawn)
         local def = ty == "table" and C.tableDef or (C.bld and C.bld[ty])
         local zn = def and def.zone
         -- (FMRules V.zones: the hall is the box round the tables and, below y .88, the wider part down to the camp's bottom)
         local rs = zn == "beach" and { { .68, .16, .88, 1.84 } } or (zn == "hall" and { { .22, .42, .68, .88 }, { -.01, .88, .68, 1.72 } } or {})
-        for i, r in ipairs(rs) do local z = add("pzone" .. i, "fx_zone", (r[1] + r[3]) / 2, (r[2] + r[4]) / 2, .068); z.sx, z.sz, z.raw = (r[3] - r[1]) * 32, (r[4] - r[2]) * 23.5, true end
+        if P.v2 then A.placeGrid(P, ty, add, not painting, not GROUNDH[ty]) else
+            for i, r in ipairs(rs) do local z = add("pzone" .. i, "fx_zone", (r[1] + r[3]) / 2, (r[2] + r[4]) / 2, .068); z.sx, z.sz, z.raw = (r[3] - r[1]) * 32, (r[4] - r[2]) * 23.5, true end
+        end
     elseif P and P.pick then
         local n = 0
         local function ring(x, y, ty)
             if not near(x, y) then return end
             n = n + 1; local f = A.footOf(ty)
-            local o = add("rg" .. n, "fx_ring", x, y + 4 / H, .08); o.sx, o.sz, o.raw = 2 * (f[1] * W + 10) * 32 / W, 2 * (f[2] * H * .6 + 8) * 23.5 / H, true
+            local o = add("rg" .. n, "fx_ring", x, y + 4 / H, .08); local dd = max(2 * (f[1] * W + 10) * 32 / W, 2 * (f[2] * H * .6 + 8) * 23.5 / H); o.sx, o.sz, o.raw = dd, dd, true
         end
         for _, q in ipairs(S.placed or {}) do ring(q.x, q.y, q.type) end
         for _, t in ipairs(S.tables) do ring(t.x, t.y, "table") end
@@ -3381,12 +3452,15 @@ function A.view3d()
         local v = V.gv[g.id]
         if v then
             local sit = g.state == "sit" or g.state == "eat"
-            walker("g" .. g.id, "guest_" .. ((g.id * 5 + 3) % 8), v, not sit, A.GUEST_S, { flag = "isRun", on = not sit, yaw0 = 180 })
+            -- seated (come to its stool): up on the stool, facing the table
+            local seat, yw = sit and v.seated, nil
+            if seat then local t = S.tables[g.table] or S.tables[1]; if t then local _, _, y2 = A.seatOf(g, t); yw = y2 end end
+            walker("g" .. g.id, "guest_" .. ((g.id * 5 + 3) % 8), v, not sit, A.GUEST_S, { flag = "isRun", on = not sit, yaw0 = 180, h = seat and A.SEAT_H or 0, yaw = yw })
         end
     end
     -- the cat's state: walking, busy at a mini-game or a window (MakeA), standing (IdleA)
     local function catAnim(walking) if walking then return CH.dash and "Run" or "Walk" end; if V.panel then return "MakeA" end; return "IdleA" end
-    walker("cat", A.lookModel(V.look), cat, cat.path ~= nil, A.CAT_S, { anim = catAnim(cat.path ~= nil), acc = A.lookAcc(V.look), rest = cat.path == nil and not V.panel })
+    if V.sc then A.sceneActors(add) else walker("cat", A.lookModel(V.look), cat, cat.path ~= nil, A.CAT_S, { anim = catAnim(cat.path ~= nil), acc = A.lookAcc(V.look), rest = cat.path == nil and not V.panel }) end
     -- the virtual partner walks along only when no real friend is here (online Duo shows the friend instead): another
     -- cat, a little smaller, in the colour five along from the player's
     if A.coop() and not A.online() then
@@ -3472,6 +3546,8 @@ local PUTMODEL = { campfire = { "bigfire", .74 }, lantern = { "post_lantern", 1 
     camp_cherry = { "tree_cherry", 2.5 }, camp_bush = { "bush_flower_lite", 1.35 }, camp_rocks = { "rock_group_lite", 1.3 },
     path = { "tile_path", 1 }, stonepath = { "tile_stonepath", 1 }, flowers = { "tile_flowers", 1 }, sand = { "tile_sand", 1 } }
 function A.modelOf(t) return PUTMODEL[t] or { t, 1 } end
+-- a thing's picture for the build window (2026-12-13): the thumbnail of the model it is drawn with, if there is one
+function A.thumbOf(t) local k = "bt_" .. A.modelOf(t)[1]; if R[k] then return k end end
 function A.nameOf(t) if t == "table" then return "테이블" end; local d = C.bld and (C.bld[t] or C.dec[t]); if not d and C.blueprints then d = C.blueprints[t] end; return d and d.name or t end
 -- the placing grid: V2's snap, also on the one-screen camp (Quick and Duo have no snap of their own)
 function A.snap2() return C.snap or (C0 and C0.v2 and C0.v2.snap) or { dx = 32 / 1280, dy = 32 / 720 } end
@@ -3492,7 +3568,10 @@ end
 -- The window keeps one size whatever the tab (2026-11-29 user: "건설 창 크기가 항목 수에 따라 달라져"): SHEET_ROWS rows a
 -- page, an empty place where a page has fewer, the rest on further pages (이전 / 다음; the page of each tab: V.pages).
 local ZONETABS = { { "hall", "홀" }, { "beach", "해변" }, { "forest", "숲" } }
-local DECOTABS = { { "light", "조명" }, { "floor", "바닥" }, { "prop", "소품" }, { "gem", "보석" } }
+-- 2026-12-13 (user: "꾸미기 종류에서 보석은 제거하고, 보석으로 살 수 있는 아이템은 기본적으로 보여준 뒤 비활성화 상태로 남겨둬.
+-- 보석으로 사게 되면 그때 활성화로 표시해줘"): no gem tab; the gem shop's decorations stand among the props, greyed out
+-- until bought
+local DECOTABS = { { "light", "조명" }, { "floor", "바닥" }, { "prop", "소품" } }
 local SHEET_ROWS = 5
 function A.subTabs(tab)
     if tab == 3 then return DECOTABS end
@@ -3521,28 +3600,32 @@ function A.buildSheet(tab, sub, page)
     local nx, nr = nil, nil
     for _, t in ipairs(C.bldOrder) do local d = C.bld[t]; if not u.open[t] and (not nr or d.rep < nr) then nx, nr = d.name, d.rep end end
     for _, t in ipairs(C.decOrder) do local d = C.dec[t]; if not u.open[t] and (not nr or d.rep < nr) then nx, nr = d.name, d.rep end end
-    items[1] = { h = 50, p = "나무 " .. S.inv.wood .. " · 돌 " .. S.inv.stone .. " · " .. S.coins .. " G · 분위기 " .. m .. " (팁 +" .. tip .. "%p)" .. (nx and (" · 다음: 평점 " .. nr .. "에 " .. nx) or "") }
+    -- 2026-12-13 (user: "너무 많은 설명은 제거해줘. 제목은 건설, 그 아래에 있는 설명은 제거, 건물은 건설 게임 ~~ 이 설명도
+    -- 제거. 이전 / 다음 버튼과 닫기 버튼은 서로 다른 열에 있도록 해줘. 건설할 대상에 대해 이미지도 같이 표시해줘"): the line of
+    -- what is at hand and the note under the cards are gone, each card shows the thing's picture (A.thumbOf), the pages
+    -- have a line of their own and 닫기 one under it
     local function tabBtn(i, label) return { label, function() A.buildSheet(i) end, true, tab == i and "ember" or "ghost" } end
-    items[2] = { row = "종류", btns = { tabBtn(1, "채집 건물"), tabBtn(2, "시설"), tabBtn(3, "꾸미기") } }
+    items[1] = { row = "종류", btns = { tabBtn(1, "채집 건물"), tabBtn(2, "시설"), tabBtn(3, "꾸미기") } }
     local sb = {}
     for i, s in ipairs(subs) do sb[i] = { s[2], function() A.buildSheet(tab, s[1]) end, true, sub == s[1] and "ember" or "ghost" } end
-    items[3] = { row = tab == 3 and "꾸미기 종류" or "놓는 곳", btns = sb }
-    local rows, note = {}, nil
+    items[2] = { row = tab == 3 and "꾸미기 종류" or "놓는 곳", btns = sb }
+    local rows = {}
     if tab == 3 then
         for _, t in ipairs(C.decOrder) do
             local d = C.dec[t]
-            if not d.ped and (d.kind or "prop") == sub and (not d.gem or A.owns(t)) then
-                local late = A.locked(t); local open = u.open[t] == true and not late; local cost = u.cost[t] or d.cost or 0; local n = 0
+            local kind = d.kind == "gem" and "prop" or (d.kind or "prop")
+            if not d.ped and kind == sub then
+                local owned = not d.gem or A.owns(t)
+                local late = A.locked(t); local open = u.open[t] == true and not late and owned; local cost = u.cost[t] or d.cost or 0; local n = 0
                 for _, q in ipairs(S.placed or {}) do if q.type == t then n = n + 1 end end
-                rows[#rows + 1] = { row = d.name, small = open and ((d.gem and "보석 상점에서 샀어요" or (cost .. " G · 분위기 +" .. (d.mood or 0))) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
+                rows[#rows + 1] = { img = A.thumbOf(t), row = d.name, small = open and ((d.gem and "보석 상점에서 샀어요" or (cost .. " G · 분위기 +" .. (d.mood or 0))) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or (not owned and "보석 상점에서 사면 놓을 수 있어요" or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요"))), dim = not open,
                     btns = { { "놓기", function() A.closeSheet(); A.putStart(t) end, open and A.pass("build") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
             end
         end
-        note = "꾸미기는 건설 게임 없이 놓아요. 끌어서 여러 자리를 칠하고(지우기 버튼으로 뺄 수 있어요) 초록 버튼으로 놓아요. 같은 소품은 3개까지만 분위기로 세요."
     else
         if tab == 2 and sub == "hall" then
             local n, cap = #S.tables, A.tableCap(); local cost = u.cost.table or 0
-            rows[#rows + 1] = { row = "테이블 " .. n .. " / " .. cap,
+            rows[#rows + 1] = { img = A.thumbOf("table"), row = "테이블 " .. n .. " / " .. cap,
                 small = n >= cap and (S.star < 5 and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or "더 놓을 수 없어요") or (cost .. " G · 손님 자리 +1 · 홀 · 건설 게임 없음"),
                 btns = { { "놓기", function() A.closeSheet(); A.putStart("table") end, n < cap and A.pass("table") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
         end
@@ -3552,21 +3635,21 @@ function A.buildSheet(tab, sub, page)
                 local late = A.locked(t); local open = u.open[t] == true and not late; local n = u.count[t] or 0; local mx = d.max or 1; local cost = u.cost[t] or 0
                 local ok = open and n < mx and A.pass("build") and ((S.cheat and S.cheat.bfree) or (S.inv.wood >= d.wood and S.inv.stone >= d.stone and S.coins >= cost))
                 local zone = (C.zones and C.zones.names and C.zones.names[d.zone]) or ""
-                rows[#rows + 1] = { row = d.name .. (mx > 1 and (" " .. n .. " / " .. mx) or (n > 0 and " · 지었어요" or "")),
+                rows[#rows + 1] = { img = A.thumbOf(t), row = d.name .. (mx > 1 and (" " .. n .. " / " .. mx) or (n > 0 and " · 지었어요" or "")),
                     small = open and ("나무 " .. d.wood .. " · 돌 " .. d.stone .. " · " .. cost .. " G · " .. (d.node and (C.itemName[d.node] .. " 채집 지점 +1") or (d.effect or "")) .. " · " .. zone) or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
                     btns = { { n >= mx and "완성" or "짓기", function() A.closeSheet(); A.putStart(t) end, ok } } }
             end
         end
-        note = "건물은 건설 게임을 통과해야 지어져요. 통과한 뒤에 자재와 돈을 내요. 나무가 있는 칸은 도끼로 먼저 치워요."
     end
-    if #rows == 0 then rows[1] = { row = sub == "gem" and "메인 화면의 보석 상점에서 사면 여기에 나와요" or "여기에 놓을 것이 없어요" } end
-    local pages = max(1, ceil(#rows / SHEET_ROWS)); local pg = clamp(V.pages[pk] or 1, 1, pages); V.pages[pk] = pg
-    for i = (pg - 1) * SHEET_ROWS + 1, pg * SHEET_ROWS do items[#items + 1] = rows[i] or { blank = true, h = 56 } end
-    items[#items + 1] = { p = note, h = 44 }
+    if #rows == 0 then rows[1] = { row = "여기에 놓을 것이 없어요" } end
+    -- 2026-12-13 (compact HUD): the window is a drawer at the right with the rows as cards, two by two, four a page
+    local per = 4
+    local pages = max(1, ceil(#rows / per)); local pg = clamp(V.pages[pk] or 1, 1, pages); V.pages[pk] = pg
+    for i = (pg - 1) * per + 1, pg * per, 2 do items[#items + 1] = { pair = { rows[i], rows[i + 1] }, h = 108 } end
     items[#items + 1] = { row = pg .. " / " .. pages .. "쪽", btns = {
-        { "이전", function() A.buildSheet(tab, sub, pg - 1) end, pg > 1, "ghost" }, { "다음", function() A.buildSheet(tab, sub, pg + 1) end, pg < pages, "ghost" },
-        { "닫기", A.closeSheet, true, "ghost" } } }
-    A.openSheet("건설 · 평점 " .. (S.repBest or 0), items, function() A.buildSheet(V.tab or 1) end)
+        { "이전", function() A.buildSheet(tab, sub, pg - 1) end, pg > 1, "ghost" }, { "다음", function() A.buildSheet(tab, sub, pg + 1) end, pg < pages, "ghost" } } }
+    items[#items + 1] = { btn = "닫기", fn = A.closeSheet, enabled = true, ghost = true }
+    A.openSheet("건설", items, function() A.buildSheet(V.tab or 1) end); V.sheet.theme = "build"   -- in the middle of the screen (2026-12-13 user), not the drawer at the right
 end
 -- A thing in hand: it follows the finger on the grid; the server says whether it may stand there (Probe).
 function A.putStart(t, ref)
@@ -3597,6 +3680,52 @@ function A.putAt(x, y)
         local q = V.place
         if q and q.v2 and q.x == x and q.y == y then q.ok = r.ok == true; q.why = r.say end
     end)
+end
+-- 2026-12-13 (user: "바닥에서 어느 위치에 설치할 수 있는지 격자 표시로 보여줘"): round the thing in hand every cell of the
+-- placing grid it may stand on is a pale green square (a little smaller than its cell, so the gaps draw the grid); a
+-- cell where it may not stand is left bare. The server answers for 21 x 17 cells at once (FMServer ProbeGrid, the same
+-- FMRules WhyNot as Probe); they are asked again when the hand has gone 4 cells away, the type changed or something was
+-- laid or taken up. The 13 x 9 cells nearest the hand are drawn. (The zone box this replaced stays for the Quick mode.)
+-- (same day, user: "설치되는 위치의 격자 색상을 바꿔서 자리를 얼마나 차지하는지 보여줘"): the cells under the thing in hand
+-- (their middles inside its foot, A.footOf, as FMRules WhyNot measures it) are orange squares (fx_cell, a copy of fx_zone
+-- with a warm picture and a firm rim) instead of green; hand: the thing in hand is shown (not while painting)
+-- (the round patches are gone since: the cells under the hand are red (fx_cellno) where the place is refused or while
+-- wiping, and the standing decorations painted so far (stand) have their own orange cells)
+function A.placeGrid(P, ty, add, hand, stand)
+    local sn, gd = A.snap2(), P.grid
+    local n = #(S.placed or {}) + #S.tables
+    if (not P.gridAsk or now - P.gridAsk > 2) and (not gd or gd.t ~= ty or gd.n ~= n or abs(P.x - gd.x) > 4 * sn.dx or abs(P.y - gd.y) > 3 * sn.dy) then
+        P.gridAsk = now; local skip = P.id; if ty == "table" then skip = P.table end
+        A.send("ProbeGrid", { type = ty, x = P.x, y = P.y, dx = sn.dx, dy = sn.dy, ni = 10, nj = 8, skip = skip }, function(r)
+            P.gridAsk = nil
+            if V.place == P and r and type(r.bits) == "string" then P.grid = { t = ty, n = n, x = tonumber(r.x) or P.x, y = tonumber(r.y) or P.y, ni = tonumber(r.ni) or 10, nj = tonumber(r.nj) or 8, bits = r.bits } end
+        end)
+    end
+    local f = A.footOf(ty)
+    local spots = {}
+    if hand or P.wipe then spots[1] = { P.x, P.y, (P.ok == false or P.wipe) and "fx_cellno" or "fx_cell" } end
+    if stand then for _, c in ipairs(P.cells or {}) do spots[#spots + 1] = { c.x, c.y, "fx_cell" } end end
+    local function under(x, y)
+        for _, s in ipairs(spots) do if abs(x - s[1]) <= f[1] + 1e-6 and abs(y - s[2]) <= f[2] + 1e-6 then return true end end
+        return false
+    end
+    local m = 0
+    for _, s in ipairs(spots) do
+        for j = -floor(f[2] / sn.dy + 1e-6), floor(f[2] / sn.dy + 1e-6) do for i = -floor(f[1] / sn.dx + 1e-6), floor(f[1] / sn.dx + 1e-6) do
+            m = m + 1; local z = add(s[3] .. m, s[3], s[1] + i * sn.dx, s[2] + j * sn.dy, .11); z.sx, z.sz, z.raw = sn.dx * 32 * .84, sn.dy * 23.5 * .84, true
+        end end
+    end
+    if not gd or gd.t ~= ty then return end
+    local k = 0
+    for j = -gd.nj, gd.nj do for i = -gd.ni, gd.ni do
+        k = k + 1
+        if gd.bits:sub(k, k) == "1" then
+            local x, y = gd.x + i * sn.dx, gd.y + j * sn.dy
+            if abs(x - P.x) <= 6.5 * sn.dx and abs(y - P.y) <= 4.5 * sn.dy and not under(x, y) then
+                local z = add("pg" .. k, "fx_zone", x, y, .068); z.sx, z.sz, z.raw = sn.dx * 32 * .84, sn.dy * 23.5 * .84, true
+            end
+        end
+    end end
 end
 -- a ground tile being painted: the cells the drag went over, shown and not yet paid (A.putDone lays them, the red
 -- button drops them). 2026-11-24 user: a drag laid and paid tiles at once, so the red X could not undo them.
@@ -3886,13 +4015,14 @@ function A.nbDraw(x, y, w, h, f)
     else
         note = "사면 " .. z.who .. " 이웃이 바로 정착해요 · " .. z.name .. "의 나무가 모두 물러나고 집이 한 채 들어서요"
         if S.open then note = note .. " · 구역은 낮에 살 수 있어요" elseif n.tonight then note = note .. " · " .. (n.why or "") end
+        if n.lock then note = "잠겨 있어요 · " .. (n.why or "") end   -- (2026-12-13: shut until the first neighbour lives here)
     end
     local by = y + h - 50 * f
     G.text(note, x + 12, (ry + by) / 2, 13 * ts, "#8a6540", "left", lw - 24, max(20, by - ry - 6))
     if n.home then
         G.button(x + 8, by, lw - 16, 42 * f, "집 보러 가기", function() A.closeSheet(); if R3 and R3.Look then A.nbLook(sel) end end, R3 ~= nil, nil, 1, 17 * ts)
     else
-        G.button(x + 8, by, lw - 16, 42 * f, z.cost .. " G에 구매", function() A.send("Party", { zone = sel }, A.again) end, n.why == nil and not S.open and A.pass("clear"), nil, 1, 17 * ts)
+        G.button(x + 8, by, lw - 16, 42 * f, z.cost .. " G에 구매", function() A.party(sel) end, n.why == nil and not S.open and A.pass("clear"), nil, 1, 17 * ts)
     end
     -- the map: a cell a zone; the tapped one has an ember rim
     local mx, mw = x + lw + 10, w - lw - 10
@@ -3905,11 +4035,11 @@ function A.nbDraw(x, y, w, h, f)
         if q and c then
             local cx, cy, hh = mx + c[1] * (cw + gap), y + c[2] * (ch + gap), c[3] * ch + (c[3] - 1) * gap
             if id == sel then G.rrs(cx - 3, cy - 3, cw + 6, hh + 6, "#e8873a", 12) end
-            G.rrs(cx, cy, cw, hh, m.home and "#5fae3f" or "#2f5a3a", 10)
+            G.rrs(cx, cy, cw, hh, m.home and "#5fae3f" or (m.lock and "#46524a" or "#2f5a3a"), 10)
             local mid = cy + hh / 2
             G.text(q.who .. (m.home and "의 집" or "의 자리"), cx + cw / 2, mid - 30 * f, 11 * ts, "#dfeede", "center", cw - 8)
             G.text(q.name, cx + cw / 2, mid, 14 * ts, "#ffffff", "center", cw - 8, 34 * f)
-            G.text(m.home and "정착" or ("평점 " .. q.rep .. " · " .. q.cost .. " G"), cx + cw / 2, mid + 30 * f, 11 * ts, "#dfeede", "center", cw - 6)
+            G.text(m.home and "정착" or (m.lock and "잠김 · 수달이 온 뒤에" or ("평점 " .. q.rep .. " · " .. q.cost .. " G")), cx + cw / 2, mid + 30 * f, 11 * ts, m.lock and "#b9c4bb" or "#dfeede", "center", cw - 6)
             V.buttons[#V.buttons + 1] = { x = cx, y = cy, w = cw, h = hh, fn = function() A.nbSheet(id) end, on = true, layer = 1 }
         end
     end
@@ -3927,7 +4057,7 @@ function A.nbSheet(sel)
     if not V.nbSel then return end
     local items = { { p = "구역을 누르면 왼쪽에 그 구역의 조건이 보여요 · 가진 돈 " .. S.coins .. " G · 최고 평점 " .. (S.repBest or 0) },
         { h = 330, draw = A.nbDraw }, { btn = "닫기", fn = A.closeSheet, ghost = true } }
-    A.openSheet("이웃 수첩", items, function() A.nbSheet() end)
+    A.openSheet("이웃 수첩", items, function() A.nbSheet() end); V.sheet.theme = "nb"
 end
 
 -- the wild tree or bush nearest under a point of the screen (nil when none is within reach)
@@ -3979,6 +4109,17 @@ function A.pedSheetV2()
 end
 
 -- ---- actions on the map ----
+-- 2026-12-13 (user: "손님이 테이블에 앉도록 해줘"): a guest sits on one of the log table's two stools (logtable model:
+-- stools at across ±1.3, along ±.6, seat .48 high), by its number, turned with the table like a lamp's head (FMView3D YAW0
+-- 180). Returns x, y of the stool and the yaw that faces the table.
+A.SEAT_H = .48
+function A.seatOf(g, t)
+    local k = (g.id % 2 == 0) and -1 or 1
+    local a, b = 1.3 * k, .6 * k
+    local th = math.rad(180 + (t.r or 0) * 90); local c, s = cos(th), sin(th)
+    local x, y = t.x + (a * c + b * s) / 32, t.y + (a * s - b * c) / 23.5
+    return x, y, math.deg(math.atan(-(t.x - x) * 32, (t.y - y) * 23.5))
+end
 function A.step(o, tx, ty, dt, speed)
     local dx, dy = tx - o.x, (ty - o.y) * (H / W); local d = hypot(dx, dy); local s = speed * dt
     if dx ~= 0 then o.face = dx > 0 and 1 or -1 end
@@ -4053,7 +4194,7 @@ function A.settingsSheet()
     if A.feat("GoMain") then items[#items + 1] = { btn = S.open and "메인 화면으로 (낮에만)" or "메인 화면으로", fn = A.leaveSheet, enabled = not S.open } end
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     items[#items + 1] = { p = "계정 아이디  " .. (A.accountId() or "확인하는 중이에요") }
-    A.openSheet("환경설정", items, A.settingsSheet)
+    A.openSheet("환경설정", items, A.settingsSheet); V.sheet.theme = "set"
 end
 function A.again(r) A.sayResult(r); if V.sheet and V.reopen then V.reopen() end end
 function A.toolRows(items)
@@ -4079,10 +4220,11 @@ function A.peddlerSheet()
             btns = { { left > 0 and "사기" or "다 팔렸어요", function() A.send("BuyRice", {}, A.again) end, S.coins >= C.rice and left > 0 } } },
         { btn = "닫기", fn = A.closeSheet, ghost = true } }, A.peddlerSheet)
 end
-function A.cook(id)
+-- special (2026-12-13): twice the ingredients for a plate that brings more rating (rules: Cook special = true)
+function A.cook(id, special)
     if V.lock then return end
     V.lock = true
-    A.send("Cook", { recipe = id }, function(res)
+    A.send("Cook", { recipe = id, special = special or nil }, function(res)
         V.lock = false
         if not res.ok then A.sayResult(res); if V.sheet then A.cookSheet() end; return end
         A.closeSheet()
@@ -4091,8 +4233,9 @@ function A.cook(id)
         P.start(pick(r), function(score)
             A.send("CookDone", { score = score }, A.sayResult); A.home()
         end, function(score)
-            return { icon = r.icon, text = "품질 " .. floor(score + .5) .. (two and " · 2접시" or ""),
-                note = "팁 " .. (score >= 90 and "+25%" or (score >= 80 and "+15%" or (score >= 60 and "+5%" or "없음"))) .. " · 평점 " .. (A.repOf(score) >= 0 and "+" or "") .. A.repOf(score) .. " (55점 아래면 평점이 깎여요)" }
+            local sp = res.special and S.ui and (S.ui.specialRep or 0) or 0
+            return { icon = r.icon, text = (sp > 0 and "특선 · " or "") .. "품질 " .. floor(score + .5) .. (two and " · 2접시" or ""),
+                note = (sp > 0 and ("특선 평점 +" .. sp .. " · ") or "") .. "팁 " .. (score >= 90 and "+25%" or (score >= 80 and "+15%" or (score >= 60 and "+5%" or "없음"))) .. " · 평점 " .. (A.repOf(score) >= 0 and "+" or "") .. A.repOf(score) .. " (55점 아래면 평점이 깎여요)" }
         end, function() A.send("CookQuit", {}) end)
     end)
 end
@@ -4112,12 +4255,17 @@ function A.recipeSheet()
 end
 function A.cookSheet()
     local items = {}
+    -- the special plate, in the wide camp once the guide is over
+    local sp = S.ui and S.ui.make2 and (S.ui.specialRep or 0) > 0 and not A.guideOn()
+    if sp then items[1] = { p = "특선 ×2: 재료를 2배로 넣은 접시예요. 값은 같지만 서빙할 때 평점이 +" .. S.ui.specialRep .. " 더 올라요." } end
     for _, id in ipairs(C.recipeOrder) do
         local r = C.recipes[id]
         if r.star <= S.star then
             local need = {}
             for _, k in ipairs(C.items) do if r.needs[k] then need[#need + 1] = C.itemName[k] .. " " .. S.inv[k] .. "/" .. r.needs[k] end end
-            items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), icon = id, btns = { { "조리", function() A.cook(id) end, A.canMake(id) and A.pass("cook") } } }
+            local btns = { { "조리", function() A.cook(id) end, A.canMake(id) and A.pass("cook") } }
+            if sp then btns[2] = { "특선 ×2", function() A.cook(id, true) end, S.ui.make2[id] == true and A.pass("cook") } end
+            items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), icon = id, btns = btns }
         end
     end
     if S.star >= 4 then items[#items + 1] = { p = "쌀은 행상에게서 사요 · 가진 쌀 " .. S.inv.rice .. " · " .. (A.peddler() and "오늘 행상이 와 있어요" or "행상은 이틀에 한 번 와요") } end
@@ -4188,7 +4336,8 @@ end
 -- Single's expansion (2026-11-28): what is new, shown once the server has widened the camp (FMRules handlers.Expand)
 function A.expandSheet()
     A.openSheet("확장 · 숲으로 넓어지는 캠핑장", {
-        { p = "별 다섯 캠핑장이 됐어요. 모은 돈과 재료, 도구, 테이블, 시설은 그대로 두고 같은 캠핑장에서 이어 가요." },
+        { p = "첫 이웃이 정착했어요. 모은 돈과 재료, 도구, 테이블, 시설은 그대로 두고 같은 캠핑장에서 이어 가요." },
+        { row = "남은 이웃", small = "일곱 이웃의 자리가 열렸어요 · 평점과 돈을 모아 모두 들이면 마무리 엔딩을 볼 수 있어요" },
         { row = "이웃", small = "화면 위쪽 수첩 버튼의 이웃 수첩에서 구역을 사면 이웃이 바로 정착해 그 구역의 숲이 열리고 집이 들어서요" },
         { row = "건설", small = "목공소의 건설에서 건물을 골라 원하는 자리에 지어요 · 평점이 오르면 새 건물이 열려요" },
         { row = "꾸미기", small = "건설 창의 꾸미기에서 골라 놓아요 · 분위기가 오르면 팁이 늘어요" },
@@ -4442,7 +4591,7 @@ function A.endCredits() V.credits = nil; A.say("이제 자유롭게 캠핑장을
 function A.drawCredits()
     local cr = V.credits; if not cr then return end
     local t = now - cr.t0
-    G.alpha = min(1, t / .8); G.rect(0, 0, W, H, "#0b1624f2"); G.alpha = 1; A.skyFire(cr, .85)   -- fireworks go on behind the names
+    G.alpha = min(1, t / .8); G.rect(0, 0, W, H, "#0b1624"); G.alpha = 1; A.skyFire(cr, .85)   -- fireworks go on behind the names
     -- a few stars that twinkle
     for i = 1, 40 do
         local sx, sy = (i * 211) % W, (i * 97) % H
@@ -4457,6 +4606,256 @@ function A.drawCredits()
     end
     if y < -40 then A.endCredits() end
     G.text("화면을 누르면 넘겨요", W - 24, H - 24, 16, "#ffffff88", "right")
+end
+-- ---- the two endings, played in the camp itself (2026-12-13, user: "수달을 이웃으로 들여오면 마쉬멜로 엔딩을 보여주고
+-- ... 마무리 엔딩을 보여주게 해줘. 그리고 마쉬멜로 엔딩과 마무리 엔딩을 퀄리티 있게 다시 만들어줘"). No still pictures:
+-- a scene (V.sc) is a list of shots of the 3D camp. A shot lasts d seconds, moves the camera from cam[1] to cam[2]
+-- ({ x, y, zoom, yaw, elev }: FMView3D Look / Face), sets the hour (night 0..1, FMView3D Night through V.nightK), puts
+-- its own actors down (the player's cat and the neighbours, with a state of the cat's Animator; from / mv: walking in)
+-- and draws over it: film bars, a title, a caption, a neighbour's name plate, sparks of the fire, fireflies, fireworks,
+-- the review. Between two shots the screen dips to black, unless the next one goes on from it (cont). A shot of the
+-- form { game = id } plays that mini-game. A tap goes to the next shot; "건너뛰기" ends the scene.
+--   "mallow" (FMRules handlers.Party extra.ending: the first neighbour has moved in): the otter at its new house, the
+--     invitation to the fire, the marshmallow game, the night by the fire, the camp from above with the review; then
+--     the lock on building comes off (Expand, sent by the frame tick as before).
+--   "fin" (extra.finale: the last neighbour has moved in): the village from above, every neighbour at its house with
+--     its name and a word, all of them round the fire, the fireworks game, the fireworks over the camp, the camping
+--     journal; then the credits. ----
+do
+local QUOTE = { otter = "맑은 샘물은 제가 지킬게요", rabbit = "밭에서 딴 당근, 제일 먼저 가져올게요", cat = "오늘 저녁은 제가 한 접시 거들게요",
+    squirrel = "숲길은 제가 다 알아요. 손님을 모셔 올게요", raccoon = "숲 구석구석은 제가 돌볼게요", owl = "밤에는 등대 불을 밝혀 둘게요",
+    bear = "장작 걱정은 하지 말아요", fox = "아플 땐 약초 차를 끓여 줄게요" }
+local MOVES = { "Hi", "Cute1", "Yes", "Victory", "Bow", "Jump", "Hi", "Victory" }
+local CHEER = { "Victory", "Jump", "Cute1", "Hi", "Victory", "Yes", "Jump", "Cute1" }
+local function faceTo(ax, ay, tx, ty) return math.deg(math.atan(-(tx - ax) * 32, (ty - ay) * 23.5)) end
+local function fire() local f = C.block and C.block.fire; return f and f.x or .5, f and f.y or .465 end
+-- the home spot of zone id's neighbour (as view3d puts it), its house and its zone
+local function home(id)
+    local h, z = S.nb and S.nb[id], C.nb and C.nb[id]
+    if type(h) ~= "table" or not h.x or not z or not z.nbm then return nil end
+    local f = h.x < .44 and -1 or 1
+    return h.x + f * A.NB_HOME[1], h.y + A.NB_HOME[2], h, z, f
+end
+local function nbA(id, x, y, anim, yaw)
+    local z = C.nb and C.nb[id]; if not z or not z.nbm then return nil end
+    return { key = "nbf" .. tostring(id), model = "nb_" .. z.nbm, x = x, y = y, anim = anim, yaw = yaw, s = (A.NB_S[z.nbm] or .6) * A.NB_CAMP }
+end
+local function catA(x, y, anim, yaw) return { key = "cat", model = A.lookModel(V.look), x = x, y = y, anim = anim, yaw = yaw, s = A.CAT_S, acc = A.lookAcc(V.look) or "" } end
+-- a walks in from (fx, fy) between the fractions t0 and t1 of the shot
+local function walk(a, fx, fy, t0, t1, how) if a then a.from = { fx, fy }; a.mv = { t0, t1 }; a.walk = how end; return a end
+local function atHome(list) for _, id in ipairs(C.nbOrder or {}) do local x, y = home(id); if x then list[#list + 1] = nbA(id, x, y, "IdleA") end end; return list end
+-- the cat and the neighbours ids round the fire, facing it: an arc open to the north, where the hall's grill stands
+-- (the cat is the first, on the far right, so it looks toward the camera)
+local function ring(ids, cheer)
+    local fx, fy = fire(); local list = {}; local n = #ids + 1
+    for i = 0, n - 1 do
+        local a = math.rad(-52 + i * 284 / max(1, n - 1))
+        local x, y = fx + cos(a) * .118, fy + sin(a) * .16
+        if i == 0 then list[#list + 1] = catA(x, y, cheer and "Victory" or "Sit", faceTo(x, y, fx, fy) * .5)
+        else list[#list + 1] = nbA(ids[i], x, y, cheer and CHEER[(i - 1) % #CHEER + 1] or (i % 3 == 0 and "Cute1" or "Sit"), faceTo(x, y, fx, fy)) end
+    end
+    return list
+end
+local function mallowShots()
+    local fx, fy = fire(); local sh = {}
+    local id = (C.nbOrder or {})[1] or "south"
+    local who = (C.nb and C.nb[id] and C.nb[id].who) or "샘지기 수달"
+    local hx, hy, h, _, f = home(id)
+    if hx then
+        local cx, cy = hx + f * .1, hy + .1   -- (beside the stone path, in front of the yard's jars; its bush stands on the other side)
+        sh[#sh + 1] = { d = 7.5, night = .1, nightTo = .38, cam = { { h.x, h.y + .12, 1.45, -10 * f, 54 }, { h.x - f * .015, h.y + .13, 2.25, 6 * f, 48 } },
+            actors = { nbA(id, hx, hy, "Hi"), walk(catA(cx, cy, "Hi", faceTo(cx, cy, hx, hy) * .5), cx, cy + .2, 0, .42) },
+            title = { who .. "이 이사 왔어요", "캠핑장에 첫 이웃이 생겼어요" } }
+    end
+    local cx, cy, ox, oy = fx - .095, fy + .06, fx + .095, fy + .06
+    local cyaw, oyaw = faceTo(cx, cy, fx, fy), faceTo(ox, oy, fx, fy)
+    sh[#sh + 1] = { d = 7, night = .45, nightTo = .92, cam = { { fx, fy + .02, 1.7, 0, 52 }, { fx, fy + .035, 2.5, -8, 47 } },
+        actors = { walk(catA(cx, cy, "Yes", cyaw * .6), cx - .17, cy + .09, 0, .48), walk(nbA(id, ox, oy, "Cute1", oyaw * .6), ox + .21, oy + .11, .06, .6) },
+        cap = "\"오늘 밤, 모닥불 앞으로 놀러 오세요\"", sparks = true }
+    sh[#sh + 1] = { game = "mallow" }
+    sh[#sh + 1] = { d = 9, night = 1, cam = { { fx, fy + .045, 2.8, 14, 45 }, { fx, fy + .045, 3.2, -12, 45 } },
+        actors = { catA(cx + .015, cy, "Sit", cyaw * .5), nbA(id, ox - .015, oy, "Sit", oyaw * .5) },
+        title = { "마시멜로의 밤", "노릇하게 구운 마시멜로를 나눠 먹었어요" }, sparks = true, flies = true }
+    sh[#sh + 1] = { d = 11, night = 1, cont = true, cam = { { fx, fy + .045, 3.2, -12, 45 }, { .5, .52, .9, 0, 56 } },
+        actors = { catA(cx + .015, cy, "Victory", cyaw * .5), nbA(id, ox - .015, oy, "Victory", oyaw * .5) },
+        review = true, top = "숲에는 아직 일곱 이웃이 기다리고 있어요", sparks = true, flies = true }
+    return sh
+end
+local function finShots()
+    local fx, fy = fire(); local sh, ids = {}, {}
+    for _, id in ipairs(C.nbOrder or {}) do if home(id) then ids[#ids + 1] = id end end
+    local all = atHome({}); all[#all + 1] = catA(fx - .07, fy + .07, "IdleA")
+    sh[1] = { d = 7, night = .08, nightTo = .28, cam = { { .42, .44, .5, 0, 60 }, { .44, .48, .68, 0, 56 } }, actors = all,
+        title = { "숲속 마을이 된 캠핑장", "이웃 " .. #ids .. "집이 모두 정착했어요" } }
+    for i, id in ipairs(ids) do
+        local hx, hy, h, z, f = home(id)
+        sh[#sh + 1] = { d = 3.8, night = .25 + .35 * (i - 1) / max(1, #ids - 1), cam = { { h.x - f * .02, h.y + .1, 1.85, 9 * f, 51 }, { h.x - f * .03, h.y + .12, 2.35, -5 * f, 47 } },
+            actors = { nbA(id, hx, hy + .03, MOVES[(i - 1) % #MOVES + 1]) }, plate = { z.who, z.name, QUOTE[z.nbm] or "", i, #ids }, flies = i > #ids / 2 }
+    end
+    sh[#sh + 1] = { d = 8.5, night = 1, cam = { { fx, fy + .01, 1.85, -16, 47 }, { fx, fy + .01, 2.25, 16, 47 } }, actors = ring(ids, false),
+        cap = "오늘 밤은 모두 모닥불 앞에 모였어요", sparks = true, flies = true }
+    sh[#sh + 1] = { game = "fireworks" }
+    sh[#sh + 1] = { d = 9.5, night = 1, cam = { { fx, fy - .01, 1.7, 0, 46 }, { fx, fy - .05, 1.15, 0, 46 } }, actors = ring(ids, true),
+        title = { "숲속 마을의 밤", "모두 함께 올려다본 불꽃" }, fireworks = true, sparks = true }
+    sh[#sh + 1] = { d = 12, night = 1, cont = true, cam = { { fx, fy - .05, 1.15, 0, 46 }, { .44, .48, .62, 0, 58 } }, actors = ring(ids, true),
+        journal = true, fireworks = true }
+    return sh
+end
+local function logShot(sc)
+    if not V.demo then return end
+    local sh = sc.shots and sc.shots[sc.i]
+    this.scriptObject:Log("[FM_DEMO] SCENE " .. sc.which .. " shot " .. tostring(sc.i) .. "/" .. tostring(sc.shots and #sc.shots) .. (sh and sh.game and (" game " .. sh.game) or ""))
+end
+function A.startScene(which)
+    if not R3 or not R3.Look then if which == "fin" then A.startCredits() else A.startCutscene("A") end; return end
+    A.closeSheet(); cat.path = nil; cat.after = nil
+    V.sc = { which = which, t0 = now, fw = {}, cam0 = { R3.fx, R3.fy, R3.zoom, R3.yaw, R3.elev } }
+end
+function A.endScene(skipped)
+    local sc = V.sc; if not sc then return end
+    V.sc = nil; V.scOut = now
+    if R3 and sc.cam0 then R3.Look(sc.cam0[1], sc.cam0[2], sc.cam0[3]); R3.Face(sc.cam0[4], sc.cam0[5]) end
+    if V.head then V.head.cat = nil end
+    if V.demo then this.scriptObject:Log("[FM_DEMO] SCENE " .. sc.which .. (skipped and " skipped" or " over")) end
+    if sc.which == "fin" then if skipped then A.say("이웃들과 함께 캠핑장을 이어 가세요") else A.startCredits() end end
+end
+-- the camera and the hour of the shot on screen (every frame, before the 3D view is drawn)
+function A.sceneCam()
+    local sc = V.sc; local sh = sc and sc.shots and sc.shots[sc.i]
+    if not sh or not sh.cam or not R3 then return end
+    local k = clamp((now - sc.at) / sh.d, 0, 1); k = sh.cont and ease(k) or k * (2 - k)   -- a cut drifts and settles; a move that goes on eases both ways
+    local a, b = sh.cam[1], sh.cam[2]
+    R3.Look(lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)); R3.Face(lerp(a[4], b[4], k), lerp(a[5], b[5], k))
+    V.nightK = lerp(sh.night or 0, sh.nightTo or sh.night or 0, k); V.openT = V.nightK > .3 and 3 or 0
+end
+-- the shot's actors (A.view3d, in place of the player's cat and the neighbours on their rounds)
+function A.sceneActors(add)
+    local sc = V.sc; local sh = sc and sc.shots and sc.shots[sc.i]
+    if not sh then return end
+    local k = clamp((now - sc.at) / (sh.d or 1), 0, 1)
+    for _, a in ipairs(sh.actors or {}) do
+        local x, y, anim, yaw = a.x, a.y, a.anim, a.yaw
+        if a.from then
+            local m = clamp((k - a.mv[1]) / (a.mv[2] - a.mv[1]), 0, 1)
+            if m < 1 then x, y = lerp(a.from[1], a.x, m), lerp(a.from[2], a.y, m); anim = a.walk or "Walk"; yaw = faceTo(a.from[1], a.from[2], a.x, a.y) end
+        end
+        yaw = yaw or (R3.yaw or 0)
+        local hd = V.head[a.key]; if not hd then hd = { yaw = yaw }; V.head[a.key] = hd end
+        if sc.drawn ~= sc.i then hd.yaw = yaw else local d = (yaw - hd.yaw + 180) % 360 - 180; hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 8) end
+        hd.x, hd.y = x, y
+        local o = add(a.key, a.model, x, y, 0, hd.yaw, a.s); o.anim = anim; o.acc = a.acc
+    end
+    sc.drawn = sc.i
+end
+function A.sceneTap(x, y)
+    local sc = V.sc; if not sc or not sc.shots then return end
+    if x < 176 and y < 66 then A.endScene(true); return end   -- (top left: the Scene's own menu button sits top right)
+    local sh = sc.shots[sc.i]; if not sh or sh.game then return end
+    local t = now - sc.at; local nx = sc.shots[sc.i + 1]
+    if t > .8 and t < sh.d - .7 then sc.at = now - sh.d + ((nx and nx.cont) and 0 or .5) end
+end
+function A.drawScene()
+    local sc = V.sc; if not sc then return end
+    G.alpha = 1
+    if not sc.shots then
+        -- the screen goes dark first; the shots are laid out from the snapshot that came with the answer
+        G.alpha = min(1, (now - sc.t0) / .45); G.rect(0, 0, W, H, "#000000"); G.alpha = 1
+        if now - sc.t0 > .6 then sc.shots = sc.which == "fin" and finShots() or mallowShots(); sc.i = 1; sc.at = now; logShot(sc) end
+        return
+    end
+    local sh = sc.shots[sc.i]
+    if sh and not sh.game and now - sc.at >= sh.d then sc.i = sc.i + 1; sc.at = now; sh = sc.shots[sc.i]; logShot(sc) end
+    if not sh then G.rect(0, 0, W, H, "#000000"); A.endScene(); return end
+    if sh.game then
+        G.rect(0, 0, W, H, "#000000")
+        -- (drawn only while no panel is up: the game is started once, and when it is over or was closed the next shot begins)
+        if sc.gameOn then sc.gameOn = nil; sc.i = sc.i + 1; sc.at = now; logShot(sc)
+        else sc.gameOn = true; P.start({ sh.game }, function() end) end
+        return
+    end
+    local t = now - sc.at; local nx = sc.shots[sc.i + 1]
+    local bh = 62 * ease(min(1, (now - sc.t0 - .6) / .8))
+    local fx, fy = fire()
+    if sh.fireworks then A.skyFire(sc.fw, 1) end
+    if sh.sparks then
+        local sx, sy = A.px(fx, fy, 1); local zz = min(R3 and R3.zoom or 1, 2.4)
+        for j = 1, 22 do
+            local ph = (now * (.3 + (j % 5) * .05) + j * .137) % 1
+            local r = (2 + j % 3) * zz
+            G.alpha = (1 - ph) * .85
+            G.shape("circle", sx + sin(j * 12.9 + now * (1 + j % 3)) * (8 + ph * 26) * zz, sy - ph * 150 * zz, r, r, j % 2 == 0 and "#ffb347" or GOLD)
+        end
+    end
+    if sh.flies then
+        for j = 1, 16 do
+            local x = (j * 173 + sin(now * .4 + j) * 60) % W; local y = (j * 97 + cos(now * .3 + j * 2) * 40) % H
+            G.alpha = .3 + .3 * sin(now * 2 + j); G.shape("circle", x, y, 5, 5, "#e8ff9a")
+        end
+    end
+    -- the dip to black at a cut, and at the scene's end
+    local dip = 0
+    if not sh.cont then dip = max(dip, 1 - t / .55) end
+    if not nx then dip = max(dip, (t - (sh.d - 1.3)) / 1.2) elseif not nx.cont then dip = max(dip, (t - (sh.d - .5)) / .5) end
+    if dip > 0 then G.alpha = min(1, dip); G.rect(0, 0, W, H, "#000000") end
+    G.alpha = 1; G.rect(0, 0, W, bh, "#000000"); G.rect(0, H - bh, W, bh, "#000000")
+    -- what is written over the shot comes in after the cut and goes before the next
+    local ca = clamp((t - .7) / .7, 0, 1) * clamp((sh.d - t - .7) / .5, 0, 1)
+    local rv = S.ui and S.ui.review
+    if ca > 0 then
+        G.alpha = ca
+        if sh.title then
+            local y = bh + 84 - (1 - ca) * 12
+            G.outlined(sh.title[1], W / 2, y, 54, GOLD)
+            if sh.title[2] then G.outlined(sh.title[2], W / 2, y + 58, 24, "#fff3d6") end
+        end
+        if sh.top then G.outlined(sh.top, W / 2, bh + 62, 30, "#fff3d6") end
+        if sh.cap then G.pill(W / 2 - 360, H - bh - 92, 720, 56, "#0b1624b8"); G.outlined(sh.cap, W / 2, H - bh - 64, 26, "#fff3d6") end
+        if sh.plate then
+            local p = sh.plate; local x0, y0 = 64 - (1 - ease(clamp((t - .7) / .6, 0, 1))) * 50, H - bh - 156
+            G.rrs(x0, y0, 480, 124, "#0b1624d2", 18); G.rrs(x0, y0 + 16, 7, 92, GOLD, 3)
+            G.text(p[1], x0 + 30, y0 + 34, 30, GOLD, "left", 380)
+            G.text(p[2], x0 + 30, y0 + 66, 16, SOFT, "left", 420)
+            G.text("\"" .. p[3] .. "\"", x0 + 30, y0 + 96, 19, "#fff3d6", "left", 430)
+            G.text(p[4] .. " / " .. p[5], x0 + 456, y0 + 30, 16, "#ffffff99", "right")
+        end
+        if sh.review then
+            local y0 = H - bh - 176
+            G.rrs(W / 2 - 400, y0, 800, 146, "#0b1624cc", 22)
+            G.outlined(rv and ("한줄평 · " .. rv.title) or "첫 이웃과 함께한 밤", W / 2, y0 + 40, 32, GOLD)
+            G.text(rv and rv.line or (S.day .. "일차, 캠핑장에 첫 이웃이 생겼어요."), W / 2, y0 + 98, 19, "#fff3d6", "center", 740, 60)
+        end
+        if sh.journal then
+            local cw, chh = 720, 396; local x0, y0 = W / 2 - cw / 2, (H - chh) / 2 - (1 - ca) * 14
+            local built, homes = 0, 0
+            for _, p in ipairs(S.placed or {}) do if C.bld and C.bld[p.type] then built = built + 1 end end
+            for _ in pairs(S.nb or {}) do homes = homes + 1 end
+            local served = rv and rv.facts and rv.facts.served
+            G.rrs(x0 + 6, y0 + 9, cw, chh, "#00000066", 26)
+            G.rrs(x0, y0, cw, chh, "#f3dfb0", 26); G.rrs(x0 + 12, y0 + 12, cw - 24, chh - 24, "#fff8e4", 18)
+            G.text("캠핑 일지", W / 2, y0 + 54, 34, "#7a4a22", "center")
+            G.rect(x0 + 70, y0 + 86, cw - 140, 2, "#d9b98a")
+            local st = { { S.day .. "일", "함께한 날" }, { tostring(served or "-") .. "접시", "대접한 요리" }, { homes .. "집", "이웃" }, { built .. "곳", "지은 시설" } }
+            for i, s in ipairs(st) do
+                local cx = x0 + cw * (i - .5) / 4
+                G.text(s[1], cx, y0 + 134, 36, "#3a2718", "center"); G.text(s[2], cx, y0 + 172, 16, "#8a6540", "center")
+            end
+            G.rect(x0 + 70, y0 + 204, cw - 140, 2, "#d9b98a")
+            G.text("한줄평", W / 2, y0 + 234, 17, "#b5762f", "center")
+            G.text(rv and rv.title or "숲속 마을의 캠프지기", W / 2, y0 + 272, 30, "#3a2718", "center", cw - 80)
+            G.text(rv and rv.line or "모든 이웃과 함께한 캠핑이 일지에 남았어요.", W / 2, y0 + 330, 18, "#6b4a2c", "center", cw - 110, 70)
+        end
+    end
+    G.alpha = min(1, bh / 62)
+    G.pill(24, 12, 136, 38, "#ffffff26"); G.text("건너뛰기", 92, 31, 18, "#ffffffd0", "center")
+    G.text("화면을 누르면 다음 장면으로 넘어가요", 28, H - bh / 2, 15, "#ffffff80", "left")
+    G.alpha = 1
+end
+function A.party(id)
+    A.send("Party", { zone = id }, function(r)
+        A.again(r)
+        if r and r.ok then if r.finale then A.startScene("fin") elseif r.ending then A.startScene("mallow") end end
+    end)
+end
 end
 function A.claim()
     A.send("Claim", {}, function(r)
@@ -4678,13 +5077,14 @@ function A.useSpot(s)
     if V.panel or V.sheet or V.lock then return end
     -- the counter by day shows the recipes (2026-11-29), in the guide too
     if s.sheet == "cook" and not S.open then A.recipeSheet(); return end
+    -- 2026-12-13 (user: "도구가 없을 때 채집 시에는 반응이 없게 해줘"): a gathering spot whose tool is not in hand does
+    -- nothing at all (it opened a window that sold the tool before); the tools are sold at the workshop (A.shopSheetV2)
+    if C.toolOf[s.node or ""] and S.tools[C.toolOf[s.node]] <= 0 then return end
     if not A.passOr(s.sheet or "gather", s.node) then return end
     if not A.spotLive(s) then
         A.say(s.sheet == "cook" and "요리는 밤에 해요 · 영업 시작을 눌러요" or (s.sheet == "workshop" and "밤에는 목공소가 쉬어요 · 건설은 낮에 해요" or "밤에는 채집할 수 없어요 · 낮에 모아 둔 재료로 영업해요"))
         return
     end
-    local tl = C.toolOf[s.node or ""]
-    if tl and S.tools[tl] <= 0 then A.toolSheet(tl); return end
     A.walkTo(s.x, s.y + .07, function()
         if s.sheet == "cook" then
             if A.canCook() then A.cookSheet() else A.say(S.open and "손님이 모두 떠나 조리할 수 없어요" or "영업을 시작해야 조리할 수 있어요") end
@@ -4761,9 +5161,10 @@ function A.tickLocal(dt)
         local v = V.gv[g.id]
         if not v then v = { x = g.sx or .4, y = g.sy or 1.06, face = 1 }; V.gv[g.id] = v end
         local t = S.tables[g.table] or S.tables[1]
-        if g.state == "walk" then A.step(v, t.x, t.y - .085, dt, C.guestSpeed)
+        local sx, sy = A.seatOf(g, t)
+        if g.state == "walk" then A.step(v, sx, sy, dt, C.guestSpeed)
         elseif g.state == "sit" or g.state == "eat" then
-            A.step(v, t.x, t.y - .085, dt, 1.5)
+            v.seated = A.step(v, sx, sy, dt, 1.5)
             if g.state == "sit" and not g.coming and not A.guideOn() and not (S.cheat and S.cheat.patient) then g.wait = max(0, g.wait - dt) end
         else A.step(v, v.x, 1.1, dt, C.guestSpeed) end
     end
@@ -4969,130 +5370,270 @@ function A.drawMap()
             if s.id == "cook" and #S.plates > 0 then G.pill(x + 16, y - 40, 30, 24, "#e8873a"); G.text(tostring(#S.plates), x + 31, y - 27, 17, "#ffffff", "center", 30) end
         end
     end
+    A.drawGuideArrow(); V.hudNew = {}   -- the guide arrow under the HUD; the HUD records its boxes
     -- HUD
-    G.pill(16, 14, 300, 48, "#fff3d6"); G.stars(42, 38, 32, S.star, 5, 34); G.text(S.rep .. "점", 216, 40, 20, "#5a3a22", "left", 90)
+    -- 2026-12-13 (user: "UI가 공간을 많이 차지하는 느낌 · 모바일 느낌으로 컴팩트하게", then "재미스미스에 적용해줘"; the
+    -- design canvas and the prototype camp3d_game.html first): one status chip top left (star grade, points, day and
+    -- phase, the shift's time as a bar along its foot), the purse right beside it, the guide a narrow card under them.
+    -- The top right corner stays empty: the engine's own menu stands there (user, same day). The round icons sit in a row
+    -- left of 영업 시작 in the bottom right, the ingredients bottom left show the five base ones and the rest behind +N.
+    local function tw(t, s) local _, a = tostring(t):gsub("[\1-\127]", ""); return (ulen(tostring(t)) - a) * s + a * s * .56 end
+    local night, inkC = S.open, S.open and "#fff3d6" or "#5a3a22"
+    local phase = S.open and (S.closing and "마감 중" or (A.guideOn() and "영업 중" or ("영업 " .. floor(S.left / 60) .. ":" .. string.format("%02d", floor(S.left % 60))))) or "준비"
+    local dayT, repT = S.day .. "일차 · " .. phase .. (A.coop() and " · 협동" or ""), S.rep .. "점"
+    local cx, cy, ch = 16, 14, 52
+    local bw = 52 + tw(S.star, 24); local cw = 8 + bw + 12 + tw(repT, 22) + 30 + tw(dayT, 22) + 22
+    G.pill(cx, cy, cw, ch, night and "#1c2452" or "#fff3d6")
+    G.pill(cx + 8, cy + 8, bw, 36, "#e8873a"); G.spr("gstar", cx + 29, cy + 26, 30); G.text(tostring(S.star), cx + 47, cy + 27, 24, "#ffffff", "left", 40)
+    local hx = cx + 8 + bw + 12
+    G.text(repT, hx, cy + 27, 22, inkC, "left", 120); hx = hx + tw(repT, 22) + 14
+    G.rect(hx, cy + 16, 2, 20, night and "#fff3d655" or "#5a3a2255"); G.text(dayT, hx + 16, cy + 27, 22, inkC, "left", 400)
+    if S.open and not S.closing then G.rect(cx + 22, cy + ch - 8, cw - 44, 5, "#ffffff26"); G.rect(cx + 22, cy + ch - 8, (cw - 44) * clamp(S.left / C.shift, 0, 1), 5, "#e8873a") end
+    V.hudChip = { x = cx, y = cy, w = cw, h = ch, claimY = 0 }
+    A.hudBox(cx, cy, cw, ch)
     if A.canClaim() then
         local bob = sin(now * 6) * 4
-        G.alpha = .6 + .4 * sin(now * 8); G.ringE(166, 38, 158, 32, "#ffd84a"); G.alpha = 1
-        for i = 0, 4 do local a = now * 2 + i * 1.26; G.circ(166 + 170 * cos(a), 38 + 34 * sin(a), 4, "#ffd84a") end
-        G.pill(20, 82 + bob, 270, 40, "#e8873a"); G.text("★" .. (S.star + 1) .. " 받을 수 있어요 · 눌러요!", 155, 103 + bob, 20, "#ffffff", "center", 270)
+        local by = (A.guideOn() and not V.place and not V.sheet) and (V.guideB or 190) + 10 or 80   -- (under the guide card while it shows)
+        G.alpha = .6 + .4 * sin(now * 8); G.ringE(cx + cw / 2, cy + ch / 2, cw / 2 + 8, 32, "#ffd84a"); G.alpha = 1
+        for i = 0, 4 do local a = now * 2 + i * 1.26; G.circ(cx + cw / 2 + (cw / 2 + 14) * cos(a), cy + ch / 2 + 34 * sin(a), 4, "#ffd84a") end
+        G.pill(cx + 4, by + bob, 290, 40, "#e8873a"); G.text("★" .. (S.star + 1) .. " 받을 수 있어요 · 눌러요!", cx + 149, by + 21 + bob, 20, "#ffffff", "center", 290)
+        V.hudChip.claimY = by + 44
+        A.hudBox(cx + 4, by - 8, 290, 56)
         if V.told ~= S.star then V.told = S.star; A.say("★" .. (S.star + 1) .. " 조건을 모두 채웠어요 · 왼쪽 위 별을 눌러요"); A.tone(784, .15, "triangle") end
     end
-    -- the engine's menu button sits in the top right corner, so the purse stops short of it
-    G.pill(W - 340, 14, 230, 48, "#22382c"); G.circ(W - 314, 38, 17, "#f2b21c"); G.text(S.coins .. " G", W - 126, 39, 24, "#fff3d6", "right", 170)
+    -- the purse beside the chip (it stood short of the top right corner before)
+    local coinT = S.coins .. " G"; local pw = tw(coinT, 24) + 66; local px = cx + cw + 10
+    V.hudTopR = px + pw
+    A.hudBox(px, cy, pw, ch)
+    G.pill(px, cy, pw, ch, "#22382c"); G.circ(px + 27, cy + 26, 15, "#f2b21c"); G.text(coinT, px + pw - 18, cy + 27, 24, "#fff3d6", "right", pw)
     for i, pl in ipairs(S.plates) do
         local x, y = W * .5 + (i - 1 - (#S.plates - 1) / 2) * 62, H * .335
-        if R3 then local cx, cy = A.px(.5, .365, 3.1); x, y = cx + (i - 1 - (#S.plates - 1) / 2) * 62, cy end
-        G.circ(x, y, 29, "#e8873a"); G.circ(x, y, 26, "#ffffff"); G.dish(pl.dish, x, y, 44)
+        if R3 then local qx, qy = A.px(.5, .365, 3.1); x, y = qx + (i - 1 - (#S.plates - 1) / 2) * 62, qy end
+        G.circ(x, y, 29, pl.sp and "#f2b21c" or "#e8873a"); G.circ(x, y, pl.sp and 25 or 26, "#ffffff"); G.dish(pl.dish, x, y, 44)
+        if pl.sp then G.pill(x - 20, y + 17, 40, 18, "#f2b21c"); G.text("특선", x, y + 26, 13, "#4a2c12", "center", 40) end
     end
-    G.pill(336, 14, 270, 44, "#fff3d6")
-    local phase = S.open and (S.closing and "마감 중" or (A.guideOn() and "영업 중" or ("영업 " .. floor(S.left / 60) .. ":" .. string.format("%02d", floor(S.left % 60))))) or "준비"
-    G.text(S.day .. "일차 · " .. phase .. (A.coop() and " · 협동" or ""), 471, 33, 20, "#5a3a22", "center", 270)
-    if S.open and not S.closing then G.rect(471 - 110, 48, 220 * clamp(S.left / C.shift, 0, 1), 5, "#e8873a") end
-    local keys = {}
-    for _, k in ipairs(C.items) do if S.inv[k] > 0 or k == "fish" or k == "clam" or k == "herb" or k == "wood" or k == "stone" then keys[#keys + 1] = k end end
-    G.pill(14, H - 58, #keys * 74 + 12, 46, "#fff3d6e6")
-    for i, k in ipairs(keys) do G.icon(k, 44 + (i - 1) * 74, H - 35, 40); G.text(tostring(S.inv[k]), 66 + (i - 1) * 74, H - 33, 20, "#5a3a22", "left", 50) end
+    -- the ingredients: the five base ones always, the others (when there are any) behind the +N pill (V.invOpen opens them)
+    local keys, more = {}, 0
+    for _, k in ipairs(C.items) do
+        local base = k == "fish" or k == "clam" or k == "herb" or k == "wood" or k == "stone"
+        if base then keys[#keys + 1] = k elseif S.inv[k] > 0 then more = more + 1; if V.invOpen then keys[#keys + 1] = k end end
+    end
+    if more == 0 then V.invOpen = nil end
+    local IW, iy = 66, H - 68
+    local bagT = more > 0 and (V.invOpen and "접기" or ("+" .. more)) or nil
+    local bagW = bagT and (tw(bagT, 18) + 26) or 0
+    local invW = #keys * IW + 12 + (bagT and bagW + 6 or 0)
+    G.pill(14, iy, invW, 54, "#fff3d6e6")
+    A.hudBox(14, iy, invW, 54)
+    for i, k in ipairs(keys) do G.icon(k, 42 + (i - 1) * IW, iy + 27, 36); G.text(tostring(S.inv[k]), 63 + (i - 1) * IW, iy + 29, 19, "#5a3a22", "left", 40) end
+    if bagT then
+        local bx = 14 + #keys * IW + 8
+        G.pill(bx, iy + 9, bagW, 36, V.invOpen and "#8a6540" or "#e8873a"); G.text(bagT, bx + bagW / 2, iy + 27, 18, "#ffffff", "center", bagW)
+        V.buttons[#V.buttons + 1] = { x = bx - 4, y = iy, w = bagW + 8, h = 54, on = true, layer = 0, fn = function() V.invOpen = not V.invOpen end }
+    end
+    V.invR = 14 + invW
     -- (2026-11-29 user: "모드를 표시하는 ui와 메인으로 가는 UI 없애줘": the mode label (Single / Multi) and the "메인" button
     -- that stood here are gone; A.leave stays for whatever may call it)
     -- no buttons for the view (2026-11-23): the mouse wheel or two fingers pinching zoom, Q / E or two fingers
     -- turning round each other turn it
     if V.code then
         local n = 1; for _ in pairs(peers) do n = n + 1 end
-        G.pill(336, 62, 270, 28, "#22382cdd"); G.text("방 코드 " .. V.code .. " · " .. n .. "명", 471, 77, 16, "#ffd84a", "center", 270)
+        local t = "방 코드 " .. V.code .. " · " .. n .. "명"; local rw = tw(t, 16) + 30
+        G.pill(px + pw + 10, cy + 10, rw, 32, "#22382cdd"); G.text(t, px + pw + 10 + rw / 2, cy + 26, 16, "#ffd84a", "center", rw)
+        V.hudTopR = px + pw + 10 + rw
+        A.hudBox(px + pw + 10, cy + 10, rw, 32)
     end
-    -- the cheat button took the sound button's place (user request 2026-11-14); sound is now a switch inside the cheat sheet.
-    -- 2026-11-29 (user: "치트 버튼은 요일과 함께 붙게 해줘. 그리고 치트 버튼은 에디터에서만 보이도록 해줘"): it sits right of the
-    -- day's pill and only in the Creator Editor; elsewhere the same place holds the sound switch, so sound stays reachable
-    -- 2026-12-02 (user): cheat, settings and chat are round icons of one look, side by side; a yellow rim means it is on
-    local ix = 644
-    local function icon(name, on, fn)
-        local x, y = ix, 38; ix = ix + 62
-        G.spr(name, x, y + 3, 56, false, 0, .35, "#000000")
-        if on then G.circ(x, y, 30, "#ffd84a") end
-        G.spr(name, x, y, 56)
-        V.buttons[#V.buttons + 1] = { x = x - 28, y = y - 28, w = 56, h = 60, on = true, layer = 0, fn = fn }
-        return x
-    end
+    -- the round icons (2026-12-02 user: cheat, settings and chat of one look, a yellow rim when on; 2026-12-09: 수첩 - 건설 -
+    -- 설정 - 치트): since 2026-12-13 under the engine's menu in the top right corner (first in a row left of 영업 시작), a short name under each. Hidden while a thing is being put
+    -- down: the placing screen's buttons take that corner.
+    local row = {}
     -- 2026-12-09 (user: "레시피 버튼 UI는 없애주고 · 위쪽 버튼의 배치는 수첩 - 설정 - 치트 순으로"): the neighbour book's icon
-    -- (a ring notebook; A.nbSheet, the window in which a zone is bought and its neighbour moves in; the only way in
-    -- since the workshop's button went) comes first, then 설정, then the cheat button. The recipes' icon is gone: the recipes
-    -- open at the cooking counter by day. The book does not open over a window or while a thing is being put down.
-    if A.v2() and not A.guideOn() then icon("hudnb", false, function() if not V.sheet and not V.place and not V.panel then A.nbSheet() end end) end
+    -- (a ring notebook; A.nbSheet, the window in which a zone is bought and its neighbour moves in) comes first. It does not
+    -- open over a window or while a thing is being put down. The recipes open at the cooking counter by day.
+    if A.v2() and not A.guideOn() then row[#row + 1] = { "hudnb", "수첩", false, function() if not V.sheet and not V.place and not V.panel then A.nbSheet() end end } end
     -- 2026-12-09 (user: "수첩 옆에 건설 버튼도 추가해줘"): the build window (the workshop's 건설 button opens the same one;
     -- A.buildSheet says so itself at night or before the workshop is mended), on the tab it was left on
-    if A.v2() and not A.guideOn() then icon("hudbuild", false, function() if not V.sheet and not V.place and not V.panel then A.buildSheet(V.tab or 1) end end) end
+    if A.v2() and not A.guideOn() then row[#row + 1] = { "hudbuild", "건설", false, function() if not V.sheet and not V.place and not V.panel then A.buildSheet(V.tab or 1) end end } end
     -- 2026-12-02 (user: "\"소리 끔\" 옵션이 표시되는 대신 환경설정 창을 열어 거기에서 BGM, 효과음 등의 설정"): 설정 opens the
     -- settings window
-    if A.feat("Settings") then icon("hudset", false, A.settingsSheet) end
-    if A.cheatsShown() then
-        local sp = S.cheat and S.cheat.speed or 1
-        local x = icon("hudcheat", sp ~= 1, A.cheatSheet)
-        -- the speed of time, when it is not the usual one
-        if sp ~= 1 then G.pill(x - 24, 56, 48, 22, "#54308c"); G.text(sp == 0 and "정지" or (sp .. "x"), x, 67, 14, "#ffffff", "center", 48) end
-    end
+    if A.feat("Settings") then row[#row + 1] = { "hudset", "설정", false, A.settingsSheet } end
+    local sp = S.cheat and S.cheat.speed or 1
+    if A.cheatsShown() then row[#row + 1] = { "hudcheat", "치트", sp ~= 1, A.cheatSheet, sp ~= 1 and (sp == 0 and "정지" or (sp .. "x")) or nil } end
     -- the chat window opens and closes with this speech bubble (2026-12-02 user), only in 같이하기
-    if V.gm == "multi" and A.feat("Chat") then icon("chat", V.chatWant == true, function() V.chatWant = not V.chatWant end) end
+    if V.gm == "multi" and A.feat("Chat") then row[#row + 1] = { "chat", "채팅", V.chatWant == true, function() V.chatWant = not V.chatWant end } end
+    -- 2026-12-13 later (user: "수첩, 건설 등의 아이콘은 오른쪽 상단 재미스미스 UI 아래에 배치해줘"): a column under the
+    -- engine's menu button in the top right corner (its centre about W - 52, its foot about y 92), a name under each
+    local rx = W - 52
+    V.hudL = W - 16 - 192 - 4   -- the bottom right now holds 영업 시작 only
+    if not V.place then
+        for i, r in ipairs(row) do
+            -- (same day, user: "오른쪽 아이콘의 크기를 조금 늘려줘": 50 -> 62 px, names 15 -> 17)
+            local x, y = rx - 4, 138 + (i - 1) * 90
+            G.spr(r[1], x, y + 3, 62, false, 0, .35, "#000000")
+            if r[3] then G.circ(x, y, 33, "#ffd84a") end
+            G.spr(r[1], x, y, 62)
+            G.pill(x - 32, y + 30, 64, 24, "#22382cd9"); G.text(r[2], x, y + 42, 17, "#ffffff", "center", 64)
+            -- the speed of time, when it is not the usual one (left of its icon)
+            if r[5] then G.pill(x - 94, y - 11, 48, 22, "#54308c"); G.text(r[5], x - 70, y, 14, "#ffffff", "center", 48) end
+            V.buttons[#V.buttons + 1] = { x = x - 36, y = y - 34, w = 72, h = 90, on = true, layer = 0, fn = r[4] }
+            A.hudBox(x - 36, y - 34, 72, 90)
+        end
+    end
     if not V.sheet and not V.place then
         -- in the guide the button is off unless opening is the step, and reads "close" at the step that closes the shift
         local canClose = S.open and not S.closing and ((A.guideOn() and A.pass("close")) or (A.v2() and not A.guideOn()))
         local label = S.open and (S.closing and "마감 중" or (canClose and "영업 마감" or "영업 중")) or "영업 시작"
-        G.button(W - 196, H - 78, 170, 52, label, A.toggleOpen, S.open or A.pass("open"), "ember", 0, 22)
+        G.button(W - 16 - 192, H - 18 - 58, 192, 58, label, A.toggleOpen, S.open or A.pass("open"), "ember", 0, 24)
+        A.hudBox(W - 16 - 192, H - 18 - 58, 192, 58)
         -- (the 나무 베기 and 건설 buttons that stood here moved into the workshop's sheet, 2026-11-29: A.shopSheetV2)
         -- (the recipes' icon that stood here is in the row of round icons at the top since 2026-12-09)
     end
+    V.hudRects = V.hudNew
 end
+-- drawer (2026-12-13, the compact HUD): the build window stands at the right as a drawer (600 wide, from y 110 down to
+-- the foot, the top right corner kept clear for the engine's menu), the camp seen beside it, no veil; pair: two cards
+-- side by side (each a row: name, small, buttons at its foot)
 -- the height of each item of a sheet and the sheet's own (before it is shrunk to fit the screen)
+-- 2026-12-13 (user: "이러한 UI 전부 컴팩트하게 만들어줘. 위쪽에 제목과 설명은 가운데 정렬로 하고, 버튼에 빈공간은 최대한
+-- 없애줘"): every window is narrower (560; 680 for one that draws itself or the cheats, 600 for the build drawer), its
+-- rows and gaps lower, the title and the words at its top centred, and its big buttons as wide as their words, side by
+-- side when they follow each other (a run of btn items shares one line: the ones after the first take no height)
+function A.sheetW(sh)
+    if sh.drawer then return 600 end
+    if sh.cheat then return 680 end
+    for _, it in ipairs(sh.items) do if it.draw then return 680 end end
+    return 560
+end
 function A.sheetHeights(sh)
-    local w, pad = 680, 18
-    local hs, total = {}, pad * 2 + 44
+    local w, pad = A.sheetW(sh), 16
+    local hs, total = {}, pad * 2 + 38
     for i, it in ipairs(sh.items) do
         local h
         -- h: a height of its own (the build window keeps one size, 2026-11-29); blank: an empty place of that height
-        if it.h then h = it.h elseif it.p then h = max(1, ceil(ulen(it.p) * 15.5 / (w - 2 * pad))) * 22 + 6 elseif it.row then h = it.small and 56 or 46 else h = 46 end
-        hs[i] = h; total = total + h + 8
+        if it.h then h = it.h elseif it.p then h = max(1, ceil(ulen(it.p) * 15.5 / (w - 2 * pad))) * 21 + 4 elseif it.row then h = it.small and 50 or 42
+        elseif it.btn and i > 1 and sh.items[i - 1].btn and not sh.items[i - 1].h then h = 0 else h = 44 end
+        hs[i] = h; total = total + h + (h > 0 and 6 or 0)
     end
     return hs, total
 end
-function A.drawSheet()
-    local sh = V.sheet; local w, pad = 680, 18
-    local hs, total = A.sheetHeights(sh)
-    local f = min(1, 660 / total)
-    local hgt = total * f; local x, y = W / 2 - w / 2, H / 2 - hgt / 2
-    G.rect(0, 0, W, H, "#0006")
+-- 2026-12-13 (user: "수첩 / 건설 / 설정 / 치트 ui를 각자 특징이 있게 ui를 만들어줘"): each of the four windows has a
+-- look of its own (V.sheet.theme); the others keep the plain brown frame. Returns the colour of the window's words.
+--   nb (이웃 수첩): a green cloth notebook, ruled paper with a red margin, rings along the top, a ribbon bookmark
+--   build (건설): a frame of wooden planks with nails, a blue blueprint band behind the title, the hammer
+--   set (환경설정): a calm teal card with the gear as a badge on its top edge
+--   cheat (치트): a dark violet panel, a yellow and black caution band, the lightning
+function A.sheetFrame(sh, x, y, w, hgt, pad, f)
+    local th = sh.theme
+    local ty = y + (pad + 18) * f; local ts = 24 * max(.8, f)
+    if th == "nb" then
+        G.rrs(x - 7, y - 7, w + 14, hgt + 18, "#2f5a3d", 26); G.rrs(x, y, w, hgt, "#fffaf0", 18)
+        for ly = y + 64 * f, y + hgt - 10, 26 * f do G.rect(x + 10, ly, w - 20, 1.5, "#e4d8bf") end
+        G.rect(x + 34, y + 54 * f, 2, hgt - 62 * f, "#e8a0a0")
+        for i = 0, 9 do local rx = x + 40 + i * (w - 80) / 9; G.circ(rx, y + 2, 9, "#6b6b6b"); G.circ(rx, y + 2, 5, "#2f5a3d") end
+        G.rect(x + w - 64, y - 7, 18, 44 * f, "#d65a4a"); G.shape("tri", x + w - 55, y + 37 * f, 18, 12, "#fffaf0", 180)
+        G.spr("hudnb", x + pad + 20, ty, 40)
+        G.text(sh.title, x + w / 2, ty, ts, "#2f5a3d", "center", w - 2 * pad)
+        return "#3a2718"
+    elseif th == "build" then
+        G.rrs(x - 8, y - 8, w + 16, hgt + 20, "#7a4a22", 22)
+        for py = y - 8 + 22, y + hgt + 12, 22 do G.rect(x - 8, py, w + 16, 2, "#5e3816") end
+        G.rrs(x, y, w, hgt, "#f3e6c8", 16)
+        G.rrs(x + 10, y + 8, w - 20, (pad + 22) * f, "#2f4f6f", 12)
+        for gx = x + 30, x + w - 20, 24 do G.rect(gx, y + 8, 1, (pad + 22) * f, "#4a6e92") end
+        for _, c in ipairs({ { x - 1, y - 1 }, { x + w + 1, y - 1 }, { x - 1, y + hgt + 5 }, { x + w + 1, y + hgt + 5 } }) do G.circ(c[1], c[2], 5, "#b8b0a0"); G.circ(c[1] - 1, c[2] - 1, 2, "#e8e2d6") end
+        G.spr("hudbuild", x + pad + 22, y + 8 + (pad + 22) * f / 2, 38)
+        G.text(sh.title, x + w / 2, y + 8 + (pad + 22) * f / 2, ts, "#ffffff", "center", w - 2 * pad)
+        return "#3a2718"
+    elseif th == "set" then
+        G.rrs(x - 5, y - 5, w + 10, hgt + 14, "#3f7f7a", 28); G.rrs(x, y, w, hgt, "#eef6f3", 24)
+        G.circ(x + w / 2, y - 4, 30, "#3f7f7a"); G.spr("hudset", x + w / 2, y - 4, 50)
+        G.text(sh.title, x + w / 2, ty + 8 * f, ts, "#2c5b57", "center", w - 2 * pad)
+        return "#2c4a47"
+    elseif th == "cheat" then
+        G.rrs(x - 5, y - 5, w + 10, hgt + 14, "#140e26", 18); G.rrs(x, y, w, hgt, "#2e2350", 14)
+        for i = 0, floor((w - 20) / 28) do G.rect(x + 10 + i * 28, y + 6, 14, 8, (i % 2 == 0) and "#ffd23a" or "#1c1530") end
+        G.spr("hudcheat", x + pad + 20, ty + 4, 40)
+        G.text(sh.title, x + w / 2, ty + 4, ts, "#ffe680", "center", w - 2 * pad)
+        return "#e9e0ff"
+    end
     G.rrs(x - 5, y - 5, w + 10, hgt + 14, "#5a3a22", 26); G.rrs(x, y, w, hgt, "#fff3d6", 22)
-    G.text(sh.title, x + pad, y + (pad + 20) * f, 24 * max(.8, f), "#3a2718", "left", w - 2 * pad)
-    local cy = y + (pad + 44) * f
+    G.text(sh.title, x + w / 2, ty, ts, "#3a2718", "center", w - 2 * pad)
+    return "#3a2718"
+end
+function A.drawSheet()
+    local sh = V.sheet; local w, pad = A.sheetW(sh), 16
+    local hs, total = A.sheetHeights(sh)
+    local f = min(1, (sh.drawer and (H - 14 - 110) or 660) / total)
+    local hgt = total * f; local x, y = W / 2 - w / 2, H / 2 - hgt / 2
+    if sh.drawer then x, y = W - 16 - w, 110 else G.rect(0, 0, W, H, "#0006") end
+    local pc = A.sheetFrame(sh, x, y, w, hgt, pad, f)
+    local cy = y + (pad + 38) * f
+    local top = true   -- still among the words at the top (they are centred)
     for i, it in ipairs(sh.items) do
         local h = hs[i] * f
+        if not it.p then top = false end
         if it.blank then
+        elseif it.pair then
+            local cw = (w - 2 * pad - 10) / 2
+            for j = 1, 2 do
+                local r = it.pair[j]; local qx = x + pad + (j - 1) * (cw + 10)
+                if r and not r.blank then
+                    G.rr(qx, cy, cw, h, "#ffffff")
+                    -- img: the thing's picture at the left of the card (the build window, 2026-12-13)
+                    local tx, tw2 = qx + 12, cw - 24
+                    if r.img then
+                        local s2 = h - 14; G.circ(qx + 8 + s2 / 2, cy + h / 2, s2 / 2, "#f6ead0"); G.spr(r.img, qx + 8 + s2 / 2, cy + h / 2, s2 * .96, false, 0, r.dim and .35 or 1)
+                        tx = qx + 16 + s2; tw2 = cw - 28 - s2
+                    end
+                    if r.small then
+                        G.text(r.row, tx, cy + 20 * f, 17 * max(.85, f), "#3a2718", "left", tw2)
+                        G.text(r.small, tx, cy + 50 * f, 13 * max(.9, f), "#8a6540", "left", tw2, 36 * f)
+                    else G.text(r.row, tx, cy + h / 2, 16 * max(.85, f), "#3a2718", "left", tw2, h - 10) end
+                    local bx = qx + cw - 10
+                    for k = #(r.btns or {}), 1, -1 do
+                        local b = r.btns[k]; local bw = max(64, ulen(b[1]) * 13 + 22)
+                        bx = bx - bw; G.button(bx, cy + h - 40 * f, bw, 30 * f, b[1], b[2], b[3], b[4], 1, 15 * max(.85, f)); bx = bx - 8
+                    end
+                end
+            end
         elseif it.draw then it.draw(x + pad, cy, w - 2 * pad, h, f)   -- an item that draws itself (the neighbour book's card and map)
-        elseif it.p then G.text(it.p, x + pad, cy + h / 2, 15 * max(.85, f), "#3a2718", "left", w - 2 * pad, h)
+        elseif it.p then G.text(it.p, top and (x + w / 2) or (x + pad), cy + h / 2, 15 * max(.85, f), pc, top and "center" or "left", w - 2 * pad, h)
         elseif it.row then
             G.rr(x + pad, cy, w - 2 * pad, h, it.bg or "#f6e2b3")
             if it.right then G.text(it.right, x + w - pad - 14, cy + h / 2, 17 * max(.85, f), "#3a2718", "right", 160) end
-            local bx = x + w - pad - 10
+            local bx = x + w - pad - 8
             for j = #(it.btns or {}), 1, -1 do
-                local b = it.btns[j]; local bw = max(84, ulen(b[1]) * 13 + 26)
-                bx = bx - bw; G.button(bx, cy + h / 2 - 19 * f, bw, 34 * f, b[1], b[2], b[3], b[4], 1, 16 * max(.85, f)); bx = bx - 8
+                local b = it.btns[j]; local bw = max(64, ulen(b[1]) * 13 + 22)
+                bx = bx - bw; G.button(bx, cy + h / 2 - 17 * f, bw, 30 * f, b[1], b[2], b[3], b[4], 1, 16 * max(.85, f)); bx = bx - 6
             end
             if it.check then G.shape("check", x + w - pad - 30, cy + h / 2, 28, 28, "#5fae3f") end
             if it.star then G.spr("gstar", x + w - pad - 30, cy + h / 2, 36) end
             -- icon: a dish's picture at the left of its row (the recipes and the counter, 2026-11-29); dim: not open yet
             local tx = x + pad + 12
             if it.icon then
-                local s2 = min(46, h - 10); local ix = tx + s2 / 2
+                local s2 = min(42, h - 8); local ix = tx + s2 / 2
                 G.alpha = it.dim and .4 or 1; G.circ(ix, cy + h / 2, s2 / 2 + 3, "#ffffff"); G.dish(it.icon, ix, cy + h / 2, s2); G.alpha = 1
                 tx = tx + s2 + 12
             end
             if it.small then
                 G.text(it.row, tx, cy + h * .32, 17 * max(.85, f), "#3a2718", "left", 420); G.text(it.small, tx, cy + h * .7, 13 * max(.9, f), "#8a6540", "left", 440)
             else G.text(it.row, tx, cy + h / 2, 17 * max(.85, f), "#3a2718", "left", 520) end
-        else G.button(x + pad, cy, w - 2 * pad, h - 6, it.btn, it.fn, it.enabled, it.ghost and "ghost" or nil, 1, 18 * max(.85, f)) end
-        cy = cy + h + 8 * f
+        elseif h > 0 then
+            -- a run of big buttons: one line, each as wide as its words, together in the middle
+            local run, j = {}, i
+            while sh.items[j] and sh.items[j].btn and (j == i or (hs[j] == 0)) do run[#run + 1] = sh.items[j]; j = j + 1 end
+            local ws, sum = {}, 0
+            for k, b in ipairs(run) do ws[k] = max(150, ulen(b.btn) * 18 + 48); sum = sum + ws[k] end
+            local room = w - 2 * pad - (#run - 1) * 10
+            if sum > room then for k = 1, #run do ws[k] = ws[k] * room / sum end; sum = room end
+            local bx = x + w / 2 - (sum + (#run - 1) * 10) / 2
+            for k, b in ipairs(run) do
+                G.button(bx, cy, ws[k], h - 6, b.btn, b.fn, b.enabled, b.ghost and "ghost" or nil, 1, 18 * max(.85, f)); bx = bx + ws[k] + 10
+            end
+        end
+        if h > 0 then cy = cy + h + 6 * f end
     end
 end
-
 -- a table a guest ate at: tap it, the cat walks over, clears it and the money comes in
 function A.cleanTable(i)
     if V.panel or V.sheet or cat.path or V.lock or V.place then return end
@@ -5166,7 +5707,7 @@ function A.guideAt(step)
         elseif step == 4 then for _, g in ipairs(S.guests) do local v = V.gv[g.id]; if v and g.state == "sit" then return v.x + .04, v.y - .1 end end
         elseif step == 5 then for _, t in ipairs(S.tables) do if t.dirty then return t.x, t.y - .06 end end
         elseif step >= 7 and V.gm == "multi" then return .198, .2   -- the co-op guide ends at the workshop (second table)
-        elseif step == 7 then if not S.had.axe then return .06, .3 end; return .845, .76
+        elseif step == 7 then return .198, .2   -- the two tools are bought at the workshop (2026-12-13)
         elseif step == 8 then if S.inv.wood < C.fix.wood then return .06, .3 end; return .845, .76
         elseif step == 9 or step == 10 then return .198, .2 end
         return nil
@@ -5185,7 +5726,7 @@ function A.skipSheet()
     if A.v2() then for _, t in ipairs(C.toolOrder) do if not S.had[t] then none[#none + 1] = C.tools[t].name end end end
     A.openSheet("가이드를 건너뛸까요?", {
         { p = "지금 " .. (S.tut + 1) .. " / " .. C.tutSteps .. "단계예요. 건너뛰면 가이드는 다시 나오지 않고, 모든 행동을 바로 할 수 있어요." },
-        { p = "지금까지 번 돈과 산 도구는 그대로 남아요. 가이드의 고정 보상과 넉넉한 채집량은 더는 받을 수 없어요." .. (#none > 0 and (" 아직 없는 도구(" .. table.concat(none, "·") .. ")는 채집 지점을 눌러 사요.") or "") },
+        { p = "지금까지 번 돈과 산 도구는 그대로 남아요. 가이드의 고정 보상과 넉넉한 채집량은 더는 받을 수 없어요." .. (#none > 0 and (" 아직 없는 도구(" .. table.concat(none, "·") .. ")는 목공소에서 사요.") or "") },
         { btn = "건너뛰기", fn = function() A.send("SkipGuide", {}, function(r) A.closeSheet(); A.sayResult(r) end) end },
         { btn = "계속 따라 하기", fn = A.closeSheet, ghost = true } })
 end
@@ -5194,29 +5735,71 @@ function A.drawGuide()
     local step = S.tut + 1; local bob = sin(now * 7) * 8
     -- The guide is a rounded cream card under the purse, in the look of the other HUD pills (user request 2026-11-14,
     -- approved on the prototype first): a step badge, then the goal wrapped by words.
-    -- A Korean letter counts as one width, an ASCII one as about half; 12 widths fit a line at this size.
-    local bx, by, bw = W - 340, 70, 230
+    -- A Korean letter counts as one width, an ASCII one as about half; 14 widths fit a line at this size.
+    -- 2026-12-13 (user: "오른쪽 상단에는 다른 UI가 있기 때문에 뭐가 있으면 안돼 · 가이드 UI는 너무 길게하지 마"): the card moved
+    -- from the top right to the left, under the status chip, and turned dark like the prototype's; it stays narrow.
+    -- (same day, user: "가이드 UI는 골드 옆에 노출하게 하고, 움직이게 하지마", then "가이드는 별점 아래에"): under the
+    -- status chip, always in the same place (it never steps aside)
+    local bx, by, bw = 16, 76, 262
+    local lines = A.guideLines(step)
+    local bh = 50 + #lines * 22
+    G.rrs(bx, by, bw, bh, "#22382c", 20)   -- opaque: G.rrs overlaps its parts
+    G.pill(bx + 10, by + 10, 112, 26, "#e8873a"); G.text("가이드 " .. step .. " / " .. C.tutSteps, bx + 66, by + 23, 15, "#ffffff", "center", 112)
+    G.button(bx + bw - 94, by + 9, 84, 24, "건너뛰기", A.skipSheet, true, "ghost", 0, 14)
+    for i, l in ipairs(lines) do G.text(l, bx + 14, by + 30 + i * 22, 16, "#fff3d6", "left", bw - 28) end
+    V.guideB = by + bh
+end
+-- the goal's words wrapped for the guide card (a Korean letter counts as one width, an ASCII one as about half; 14 a line)
+function A.guideLines(step)
     local lines, cur, curW = {}, "", 0
     for word in ((A.v2() and C.tutText or TUT)[step] or ""):gmatch("%S+") do
         local _, ascii = word:gsub("[\1-\127]", ""); local w = ulen(word) - ascii * .45
-        if cur ~= "" and curW + .5 + w > 12 then lines[#lines + 1] = cur; cur = word; curW = w
+        if cur ~= "" and curW + .5 + w > 14 then lines[#lines + 1] = cur; cur = word; curW = w
         else cur = cur == "" and word or (cur .. " " .. word); curW = curW + (curW > 0 and .5 or 0) + w end
     end
     if cur ~= "" then lines[#lines + 1] = cur end
-    local bh = 50 + #lines * 22
-    G.rr(bx, by, bw, bh, "#fff3d6")
-    G.pill(bx + 12, by + 10, 112, 26, "#e8873a"); G.text("가이드 " .. step .. " / " .. C.tutSteps, bx + 68, by + 23, 15, "#ffffff", "center", 112)
-    G.button(bx + 134, by + 9, 84, 24, "건너뛰기", A.skipSheet, true, "ghost", 0, 14)
-    for i, l in ipairs(lines) do G.text(l, bx + 16, by + 30 + i * 22, 16, "#5a3a22", "left", bw - 32) end
-    local ax, ay = A.guideAt(step)
-    if ax then
-        local gx, gy = ax * W, ay * H
-        -- (the V2 guide has the same night steps as the first one since 2026-11-29)
-        local onButton, onGuest = (step == 2 or step == 6), step == 4
-        if R3 and not onButton then gx, gy = A.px(ax, ay, onGuest and 2.9 or 1.8) end
-        G.arrow(3, gx, gy - 66 + bob, 62, "#5a3a22"); G.arrow(3, gx, gy - 68 + bob, 50, "#ffd84a")
-    end
+    return lines
 end
+-- 2026-12-13 (user: "화면 상의 항상 표시되는 ui는 priority가 가장 높아. 즉, 게임 월드에 보여지는 화살표가 화면 ui에 가려지면
+-- 안돼"): the guide's arrow belongs to the world. It is drawn before the HUD (A.drawMap calls this just before it), so the
+-- screen UI always lies over it, and it is put where no screen UI stands: above the target pointing down if that place is
+-- clear, else below it pointing up, else at its left or right pointing across. The UI's boxes are the ones the HUD
+-- drew in the frame before (V.hudRects) and the guide card.
+function A.drawGuideArrow()
+    if not A.guideOn() or V.place or V.sheet then V.guidePan = nil; return end
+    local step = S.tut + 1
+    local ax, ay = A.guideAt(step); if not ax then V.guidePan = nil; return end
+    local gx, gy = ax * W, ay * H
+    -- (the V2 guide has the same night steps as the first one since 2026-11-29)
+    local onButton, onGuest = (step == 2 or step == 6), step == 4
+    if R3 and not onButton then gx, gy = A.px(ax, ay, onGuest and 2.9 or 1.8) end
+    local boxes = { { 16, 76, 262, 50 + #A.guideLines(step) * 22 } }
+    for _, r in ipairs(V.hudRects or {}) do boxes[#boxes + 1] = r end
+    local function clear(x, y)
+        if x < 36 or x > W - 36 or y < 36 or y > H - 36 then return false end
+        for _, r in ipairs(boxes) do
+            if x + 40 > r[1] and x - 40 < r[1] + r[3] and y + 40 > r[2] and y - 40 < r[2] + r[4] then return false end
+        end
+        return true
+    end
+    -- {direction (G.arrow: 0 left, 1 right, 2 up, 3 down), where it stands from the target, the way it bobs}
+    local ways = { { 3, 0, -66, 0, 1 }, { 2, 0, 66, 0, -1 }, { 1, -70, 0, 1, 0 }, { 0, 70, 0, -1, 0 } }
+    -- no clear place beside the target (it is under the screen UI or off the screen): the camera eases over to it
+    -- (V.guidePan, the frame tick); the arrow shows once the target stands where it is clear
+    local pick, far
+    for _, w in ipairs(ways) do if clear(gx + w[2], gy + w[3]) then pick = w; break end end
+    -- (the target itself too must stand clear of the screen UI, 60 px round it)
+    local free = gx > 60 and gx < W - 60 and gy > 60 and gy < H - 60
+    for _, r in ipairs(boxes) do if gx + 60 > r[1] and gx - 60 < r[1] + r[3] and gy + 60 > r[2] and gy - 60 < r[2] + r[4] then free = false end end
+    V.guidePan = (R3 and not onButton and not (pick and free)) and { ax, ay } or nil
+    if not pick then return end
+    far = 1
+    local bob = sin(now * 7) * 8
+    local x, y = gx + pick[2] * far + pick[4] * bob, gy + pick[3] * far + pick[5] * bob
+    G.arrow(pick[1], x, y, 62, "#5a3a22"); G.arrow(pick[1], x - pick[4] * 2, y - pick[5] * 2, 50, "#ffd84a")
+end
+-- a box of screen UI the HUD draws this frame (the guide's arrow keeps out of them the next frame)
+function A.hudBox(x, y, w, h) local t = V.hudNew; if t then t[#t + 1] = { x, y, w, h } end end
 -- ---- cheats: test tools behind the 치트 button (user request 2026-11-14, a port of the prototype's cheat drawer).
 -- Whatever changes the camp goes to the server as a "Cheat" command (FMRules handlers.Cheat) or CheatSave / CheatLoad /
 -- Reset (FMServer). The mini-game tools, fast walk, sound and the state read-out stay on this client.
@@ -5300,7 +5883,12 @@ end
 function A.cheatEnding()
     if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
     -- the server is told too (FMRules cheats.ended): the ending counts as seen, so what it unlocks opens afterwards
-    A.send("Cheat", { op = "ended" }, function(r) if r and r.ok then A.closeSheet(); A.startCutscene("A") else A.cheatSay(r) end end)
+    A.send("Cheat", { op = "ended" }, function(r) if r and r.ok then A.closeSheet(); A.startScene("mallow") else A.cheatSay(r) end end)
+end
+-- "마무리 엔딩": every neighbour moves in (FMRules cheats.trees), then the closing ending plays
+function A.cheatFinale()
+    if A.cheatBusy() then A.cheatLocal("하던 일이나 미니게임을 먼저 끝내요"); return end
+    A.send("Cheat", { op = "trees" }, function(r) if r and r.ok then A.closeSheet(); A.startScene("fin") else A.cheatSay(r) end end)
 end
 function A.cheatSheet()
     local ch = S.cheat or {}; local sp = ch.speed or 1; local items = {}
@@ -5317,7 +5905,7 @@ function A.cheatSheet()
         add({ row = "속도", btns = sb })
         add({ row = "영업", btns = { { "+60초", srv("shift") }, { "지금 마감", srv("close") }, { "다음 날로", srv("day") } } })
         add({ row = "돈 " .. S.coins .. " G", btns = { { "+100 G", srv("coins", { n = 100 }) }, { "+1000 G", srv("coins", { n = 1000 }) }, { "비우기", srv("coins", { n = 0 }) } } })
-        add({ row = "평점 " .. S.rep, btns = { { "+20", srv("rep") }, { "다음 ★ 조건 채우기", srv("goal") } } })
+        add({ row = "평점 " .. S.rep, btns = { { "+20", srv("rep") }, { "+500", function() A.cheat("rep", { n = 500 }) end }, { "다음 ★ 조건 채우기", srv("goal") } } })
         add({ row = "재료", btns = { { "요리 재료 +5", srv("mats") }, { "나무·돌 +10", srv("lumber") }, { "전부 99개", srv("invMax") }, { "비우기", srv("invClear") } } })
     elseif CH.page == 2 then
         local st = {}
@@ -5342,7 +5930,7 @@ function A.cheatSheet()
         end
         -- in a Single / Multi camp "전부 열기" lays out the finished camp and the view turns to its night market
         local function all() A.send("Cheat", { op = "all" }, function(r) A.cheatSay(r); if r.ok and r.look and R3 then R3.Look(r.look[1], r.look[2]); R3.Clamp() end end) end
-        add({ row = "진행", btns = { { "가이드 건너뛰기", srv("tut") }, { "전부 열기", all }, { "엔딩 보기", A.cheatEnding }, { "시작 컷신", function() A.closeSheet(); A.startIntro() end } } })
+        add({ row = "진행", btns = { { "가이드 건너뛰기", srv("tut") }, { "전부 열기", all }, { "마시멜로 엔딩", A.cheatEnding }, { "마무리 엔딩", A.cheatFinale }, { "시작 컷신", function() A.closeSheet(); A.startIntro() end } } })
     elseif CH.page == 3 then
         add({ row = "손님", btns = { { "부르기", srv("guest") }, { "주문 접시 채우기", srv("plates") } } })
         add(flag("손님 무한 대기", "patient"))
@@ -5369,7 +5957,7 @@ function A.cheatSheet()
             { "처음부터", function() A.send("Reset", {}, replaced) end } } })
     end
     add({ btn = "닫기", fn = A.closeSheet, ghost = true })
-    A.openSheet("치트 · 테스트 도구", items, A.cheatSheet); V.sheet.cheat = true
+    A.openSheet("치트 · 테스트 도구", items, A.cheatSheet); V.sheet.cheat = true; V.sheet.theme = "cheat"
 end
 -- the state read-out: the numbers behind the picture, as text over the left of the stage
 function A.drawDebug()
@@ -5407,6 +5995,7 @@ function A.pointer(kind, x, y, id)
     -- the end credits take every touch; a tap (after their first half second) ends them
     if V.credits then if kind == "down" and now - V.credits.t0 > .5 then A.endCredits() end; return end
     if V.cut then if kind == "down" and now - V.cut.t0 > .8 then A.endCutscene() end; return end
+    if V.sc and not V.panel then if kind == "down" then A.sceneTap(x, y) end; return end
     if V.intro then if kind == "down" then A.introTap(x, y) end; return end
     if kind == "down" then
         local layer = V.sheet and 1 or 0
@@ -5469,7 +6058,9 @@ function A.pointer(kind, x, y, id)
     end
     if kind ~= "down" then return end
     if R3 and V.raw then V.touch[id] = { x = x, y = y }; V.twist = nil end
-    if x < 320 and y < (A.canClaim() and 126 or 66) then if A.passOr("star") then A.starSheet() end; return end
+    -- the status chip (A.drawMap, V.hudChip) and the claim banner under it open the reputation window
+    local hc = V.hudChip
+    if hc and ((x >= hc.x and x <= hc.x + hc.w and y >= hc.y and y <= hc.y + hc.h + 6) or (hc.claimY > 0 and x <= hc.x + 300 and y <= hc.claimY and y >= hc.claimY - 64)) then if A.passOr("star") then A.starSheet() end; return end
     for i, t in ipairs(S.tables) do local tx, ty = A.tableAt(t); if t.dirty and hypot(x - tx, y - (ty - 10)) < 72 then if A.passOr("clean") then A.cleanTable(i) end; return end end
     for _, g in ipairs(S.guests) do
         local v = V.gv[g.id]
@@ -5872,7 +6463,7 @@ function B.scriptLook()
         { function() B.log("forest view: things " .. tostring(R3.live) .. " clones " .. tostring(R3.made)); R3.Look(.5, .5, 1); R3.Turn(61.8, 0, true) end, wait(7), "look 3b: turned to the right" },
         { function() R3.Turn(118.2, -12, true) end, wait(7), "look 3c: from behind, low" },
         { function() R3.Look(.2, 1.2, .8); R3.Clamp() end, wait(7), "look 3d: the forest from behind" },
-        { function() R3.Face(0); R3.Look(.5, .5, 1); A.cheat("lumber"); A.cheat("rep", { n = 150 }); A.putStart("clambed"); A.putAt(.45, .62) end, wait(7), "look 4: placing where it cannot stand" },
+        { function() R3.Face(0); R3.Look(.5, .5, 1); A.cheat("lumber"); A.cheat("rep", { n = 300 }); A.putStart("clambed"); A.putAt(.45, .62) end, wait(7), "look 4: placing where it cannot stand" },
         { function() A.putAt(.75, .62) end, wait(7), "look 5: placing where it can stand" },
         { function() V.place = { pick = true } end, wait(7), "look 6: choosing a thing to move" },
         { function() V.place = nil; A.pointer("down", W - 110, H - 50, 97) end, wait(12), "look 7: night" } }
@@ -5923,6 +6514,24 @@ B.LIGHTS = { { 1.3, 1.3 } }
 -- ---- The neighbours at home (Scene marker FM_Demo_nbhome, 2026-12-11): the guide skipped, every neighbour moves in
 -- (cheat "trees"), then the view goes to each house in nbOrder, 6 s each, so its neighbour shows in front of it.
 -- Logs "[FM_DEMO] NBHOME <zone> <model> at x,y". ----
+-- ---- Both endings (Scene marker FM_Demo_fin, 2026-12-13): the guide skipped, money and rating by cheat, the first
+-- neighbour bought the real way (FMRules Party -> extra.ending -> A.startScene "mallow"), its scene played through
+-- (the marshmallow game by the bot), the expansion's sheet closed; then every neighbour moves in (cheat "trees") and
+-- the closing scene plays to the credits. Logs "[FM_DEMO] SCENE <which> shot i/n" (A.drawScene) and "FIN ...". ----
+function B.scriptFin()
+    local id = (C.nbOrder or {})[1]
+    local function why() local n = S.ui and S.ui.nb and S.ui.nb[id]; return n and n.why end
+    return {
+        { function() A.cheat("tut"); A.cheat("coins", { n = 5000 }) end, function() return not A.guideOn() end, "the guide is skipped" },
+        { function() B.log("FIN locked: " .. tostring(S.ui.nb.west and S.ui.nb.west.lock) .. " | " .. tostring(S.ui.nb.west and S.ui.nb.west.why)); for _ = 1, 10 do A.cheat("rep") end end, function() return why() == nil and now - B.at > 1 end, "the rating for the first neighbour" },
+        { function() A.party(id) end, function() return V.sc ~= nil end, "the first neighbour moves in: the marshmallow ending begins" },
+        { nil, function() return V.sc == nil and not V.panel end, "the marshmallow ending is over" },
+        { nil, function() return S.ext == true and V.sheet ~= nil end, "the lock comes off" },
+        { function() B.log("FIN after mallow: sheet " .. tostring(V.sheet and V.sheet.title) .. " ext " .. tostring(S.ext) .. " west lock " .. tostring(S.ui.nb.west and S.ui.nb.west.lock)); A.closeSheet() end, function() return now - B.at > 2 end, "the expansion's sheet is closed" },
+        { function() A.cheatFinale() end, function() return V.sc ~= nil end, "every neighbour moves in: the closing ending begins" },
+        { nil, function() return V.sc == nil and not V.panel end, "the closing ending is over" },
+        { function() B.log("FIN credits " .. tostring(V.credits ~= nil) .. " fin " .. tostring(S.ui.fin)) end, function() return now - B.at > 6 end, "the credits roll" } }
+end
 function B.scriptNbHome()
     local st = {
         { function() A.cheat("tut"); A.cheat("coins", { n = 5000 }) end, function() return not A.guideOn() end, "the guide is skipped" },
@@ -5983,7 +6592,7 @@ function B.scriptDeco()
     local gi = 0
     local function spot() gi = gi + 1; return GRID[(gi - 1) % #GRID + 1] end
     local steps = {
-        { function() A.cheat("tut"); A.cheat("lumber"); A.cheat("mats"); A.cheat("coins", { n = 5000 }); A.cheat("flag", { key = "peddler" }); for i = 1, 7 do A.cheat("rep") end end,
+        { function() A.cheat("tut"); A.cheat("lumber"); A.cheat("mats"); A.cheat("coins", { n = 5000 }); A.cheat("flag", { key = "peddler" }); A.cheat("rep", { n = 3200 }) end,
             function() return not A.guideOn() and S.coins >= 5000 and (S.repBest or 0) >= 140 end, "guide skipped, 5000 G, rating 140, the peddler every day" },
         { function() V.mode = "solo"; A.buildGame("FixStart", {}) end, function() return V.panel ~= nil or S.builds.workshop == true end, "the repair game opens" },
         { nil, function() return S.builds.workshop == true and not V.panel and not cat.path end, "the workshop is mended" },
@@ -6001,12 +6610,16 @@ function B.scriptDeco()
     -- the other two laid by the green button with nothing left in hand. Logs "DECO CAMP / TAB / PROPPAINT / WIPE / PROPLAID".
     steps[#steps + 1] = { function() if R3 then R3.Face(0); R3.Look(.5, .62, 1.1) end; dlog("CAMP hall: land things " .. #(V.land or {})) end, wait(7), "the camp: no campfire ring, logs or woodpile" }
     steps[#steps + 1] = { function() if R3 then R3.Look(.5, 1.2, 1.1); R3.Clamp() end; dlog("CAMP road") end, wait(7), "the guests' road: no lantern posts" }
-    for _, tb in ipairs({ { 1, "beach" }, { 1, "forest" }, { 2, "hall", 1 }, { 2, "hall", 2 }, { 2, "forest" }, { 3, "light" }, { 3, "prop", 1 }, { 3, "prop", 2 } }) do
+    for _, tb in ipairs({ { 1, "beach" }, { 1, "forest" }, { 2, "hall", 1 }, { 2, "hall", 2 }, { 2, "forest" }, { 3, "light" }, { 3, "prop", 1 }, { 3, "prop", 2 }, { 3, "prop", 3 } }) do
         steps[#steps + 1] = { function()
             A.buildSheet(tb[1], tb[2], tb[3])
             local _, total = A.sheetHeights(V.sheet or { items = {} })
             dlog("TAB " .. tb[1] .. " " .. tb[2] .. " page " .. tostring(V.pages and V.pages[tb[1] .. ":" .. tb[2]]) .. " items " .. #((V.sheet or {}).items or {}) .. " height " .. total)
         end, wait(4), "tab " .. tb[2] }
+    end
+    -- (2026-12-13) the compact windows: the workshop, the reputation and the settings window, 4 s each (logs DECO SHEET)
+    for _, sw in ipairs({ { A.shopSheetV2, "workshop" }, { A.starSheet, "star" }, { A.settingsSheet, "settings" }, { A.nbSheet, "nb" }, { A.cheatSheet, "cheat" } }) do
+        steps[#steps + 1] = { function() A.closeSheet(); sw[1](); dlog("SHEET " .. sw[2] .. " " .. tostring(V.sheet and V.sheet.title)) end, wait(4), "window " .. sw[2] }
     end
     steps[#steps + 1] = { function() A.closeSheet() end, wait(.5), "the window closed" }
     -- fences painted along a row (a fence's foot is .032 x .04: one every third cell of the drag), turned once
@@ -6202,12 +6815,20 @@ end
 function B.endDay()
     local E = B.E
     local ui = S.ui
+    -- (2026-12-13) the first neighbour, whose moving in is the ending, as soon as the rating and the money are there
+    do local id = (C.nbOrder or {})[1]; local n = id and ui.nb and ui.nb[id]
+        if n and not n.home and n.why == nil and not V.place and not E.first then E.first = true; B.endLog("first neighbour " .. id .. " moves in: " .. B.endSum()); A.party(id); E.wait = now + 3; E.last = now; return end
+    end
     if not V.place then E.putN = 0 end
     if V.place then
         local p = V.place
         if p.ok == true then
             E.putN = (E.putN or 0) + 1
             if E.putN > 3 then V.place = nil; E.putN = 0; B.endLog("placing refused: " .. tostring(p.type) .. " " .. tostring(V.toast and V.toast.t)); E.wait = now + 3; return end
+            -- (the first table and the first building wait 4 s in hand, so the placing grid round them can be seen in a capture)
+            local hk = p.type == "table" and "table" or ((C.bld and C.bld[p.type]) and "bld" or nil)
+            B.held = B.held or {}
+            if hk and not B.held[hk] then B.held[hk] = true; B.endLog(hk .. " grid hold " .. tostring(p.type)); E.wait = now + 4; E.last = now; return end
             A.putDone(); E.wait = now + 1.5; E.last = now
         elseif now - (E.placeAt or now) > 6 then V.place = nil; B.endLog("no room for " .. tostring(p.type)); E.noroom = p.type end
         return
@@ -6217,6 +6838,8 @@ function B.endDay()
         if S.tools[t] <= 0 and S.coins >= C.tools[t].cost and A.pass("tool", t) then A.send("BuyTool", { tool = t }); E.wait = now + 1; E.last = now; return end
     end
     if not S.builds.workshop and S.inv.wood >= C.fix.wood and S.inv.stone >= C.fix.stone and A.pass("workshop") then
+        -- (a short stop on the guide step first, so its arrow beside the guide card can be seen in a capture)
+        if not B.fixHeld then B.fixHeld = true; B.endLog("guide arrow at the workshop"); E.wait = now + 4; E.last = now; return end
         B.endLog("mending the workshop"); A.buildGame("FixStart", {}); E.wait = now + 2; E.last = now; return
     end
     if S.star >= 4 and ui.peddler and (S.inv.rice or 0) < 3 and E.riceDay ~= S.day and A.pass("peddler") then
@@ -6282,7 +6905,7 @@ end
 function B.endNight()
     local E = B.E
     if E.cookFor then
-        if V.sheet then local d = E.cookFor; E.cookFor = nil; A.closeSheet(); A.cook(d); E.wait = now + 1; E.last = now
+        if V.sheet then local d = E.cookFor; E.cookFor = nil; local sp = S.ui and S.ui.make2 and S.ui.make2[d] == true; if sp then B.endLog("special " .. d) end; A.closeSheet(); A.cook(d, sp); E.wait = now + 1; E.last = now
         elseif now - E.cookAt > 5 then E.cookFor = nil end
         return
     end
@@ -6316,7 +6939,10 @@ function B.endTick()
     end
     if S.ended and not E.ended then E.ended = true; B.endLog("ENDING " .. B.endSum()) end
     if E.ended then
-        -- the cutscene plays to its end first (the bot does not skip it)
+        -- the ending's scene plays to its end first (the bot does not tap; its mini-game is played by B.tick)
+        if V.sc then if E.scI ~= V.sc.i then E.scI = V.sc.i; E.sc = E.sc or now; B.endLog("SCENE " .. tostring(V.sc.which) .. " shot " .. tostring(V.sc.i)) end; E.last = now; return end
+        if E.sc and not E.scDone then E.scDone = true; B.endLog("SCENE done after " .. floor(now - E.sc) .. " s"); E.wait = now + 6; return end
+        if E.scDone then if V.sheet then B.endLog("after the ending: " .. tostring(V.sheet.title) .. " ext " .. tostring(S.ext)); A.closeSheet() end; B.endLog("DONE " .. B.endSum()); B.stage = "done"; return end
         if V.cut then local w = V.cut.which or "A"; if E.cutW ~= w then E.cutW = w; E.cut = now; E.cutDone = nil; B.endLog("CUTSCENE " .. w .. " playing") end; E.last = now; return end
         if E.cut and not E.cutDone then E.cutDone = true; B.endLog("CUTSCENE " .. tostring(E.cutW) .. " done after " .. floor(now - E.cut) .. " s") end
         -- the ending sheet: log the review (when it has come), then press the marshmallow button (found by its label)
@@ -6372,7 +6998,7 @@ function B.tick(dt)
         V.mode = name:sub(1, 2) == "co" and "bot" or "solo"
         P.start({ name }, function() B.wait = now + .3 end)
     elseif B.stage == "play" then
-        B.steps = B.steps or (V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
+        B.steps = B.steps or (V.demoFin and B.scriptFin() or V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
         local st = B.steps[B.j]
         if st and not st[2]() then
             if now - B.at > 40 then B.log("FAILED: " .. st[3]); B.stage = "done" end
@@ -6404,6 +7030,7 @@ function A.setup()
     pcall(function() if this.serviceApi.world:Find("FM_Demo_deco", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoDeco = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_light", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLight = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_nbhome", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoNbHome = true end end)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_fin", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoFin = true end end)
     -- FM_Demo_intro (2026-12-09): the quick camp, then the opening cutscene plays once with nobody tapping (logs [FM] INTRO ...)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_intro", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoIntro = true end end)
     -- the wardrobe (Scene marker FM_Demo_ward, 2026-12-01): opens on the main screen and changes the cat every 3 s
@@ -6508,7 +7135,8 @@ end
 -- the slots of a tab: { key, id, name } (the face and single-category tabs begin with 없음, except faces)
 function A.wardItems(tab)
     local L = {}
-    local keys = tab == "all" and { "hat", "glasses", "cloth", "bag", "tool" } or { tab }
+    -- (2026-12-13 user: "전체에서 표정이 안나와": the faces come first in 전체 too)
+    local keys = tab == "all" and { "face", "hat", "glasses", "cloth", "bag", "tool" } or { tab }
     for _, k in ipairs(keys) do
         if tab ~= "all" and k ~= "face" then L[#L + 1] = { k, "", "없음" } end
         for _, o in ipairs(A.LOOK.items[k]) do if (k == "face" or A.LOOK.ready[o[1]]) and (not o.gem or A.owns(o[1])) then L[#L + 1] = { k, o[1], o[2] } end end
@@ -6553,10 +7181,13 @@ function A.drawWardrobe()
         G.circ(cx, cy, 31, "#5a3a22"); G.circ(cx, cy, 28, c[2]); G.circ(cx + 10, cy + 10, 12, c[3])
         V.buttons[#V.buttons + 1] = { x = cx - 36, y = cy - 36, w = 72, h = 72, on = true, layer = 0, fn = function() l.c = i - 1; V.lookChosen = true; A.lookSend() end }
     end
-    G.pill(308 - 120, 650, 240, 30, "#22382cbb"); G.text(A.LOOK.cats[(l.c or 0) + 1][1] .. " 고양이", 308, 665, 16, "#fff3d6", "center", 240)
+    -- (2026-12-13 user: "왼쪽 아래에 고양이 이름 UI 없애줘": the fur colour's name under the swatches is gone)
     -- right: the card
     local px, py, pw, ph = 616, 22, 560, 676   -- (the game's menu button stays in the top right corner)
-    G.rr(px - 6, py - 6, pw + 12, ph + 12, "#5a3a22"); G.rr(px, py, pw, ph, "#8a5a32"); G.rr(px + 14, py + 92, pw - 28, ph - 106, "#fff3d6")
+    -- 2026-12-13 (user: "아이템 선택 UI에서 칸을 벗어나온 것을 고치고, 아래 랜덤 버튼과 게임 시작 버튼도 칸을 벗어나"): the
+    -- card was the stretched rounded picture, whose corners grew with the card and cut into the corner items and buttons;
+    -- now boxes with corners of a fixed radius (G.rrs)
+    G.rrs(px - 6, py - 6, pw + 12, ph + 12, "#5a3a22", 30); G.rrs(px, py, pw, ph, "#8a5a32", 26); G.rrs(px + 14, py + 92, pw - 28, ph - 182, "#fff3d6", 18)   -- (it ends above the buttons, which stand on the frame: user, same day)
     local tabs = A.wardTabs()
     local tw = (pw - 28) / #tabs
     for i, t in ipairs(tabs) do
@@ -6596,15 +7227,21 @@ function A.drawWardrobe()
         G.text(V.wardPage .. " / " .. pages, px + pw / 2, cy + 20, 18, "#5a3a22", "center", 100)
         G.button(px + pw / 2 + 60, cy, 70, 40, ">", function() V.wardPage = V.wardPage + 1 end, V.wardPage < pages, "dark", 0, 20)
     end
-    local by = py + ph - 84
-    G.button(px + 40, by, 110, 64, "랜덤", A.lookRandom, true, nil, 0, 20)
-    G.button(px + 166, by, pw - 206, 64, V.wardGo and V.wardGo.label or "완료", function()
+    -- (same day, user: "게임 시작 버튼은 빈 공간이 너무 커"): 랜덤 and the go button side by side in the middle, the go
+    -- button as wide as its word and some room (it filled the rest of the row before)
+    local goT = V.wardGo and V.wardGo.label or "완료"
+    local gw = max(180, ulen(goT) * 26 + 80); local bwR = 110; local bx0 = px + (pw - (bwR + 16 + gw)) / 2
+    -- (same day, user: "랜덤 / 완료 버튼이 칸 밖에 있으면 더 명확할거 같아"): below the cream box, on the brown frame
+    local by = py + ph - 76
+    -- (same day, user: "랜덤 / 게임시작 폰트 크기가 같게 해줘": both 24; they were 20 and 26)
+    G.button(bx0, by, bwR, 58, "랜덤", A.lookRandom, true, nil, 0, 24)
+    G.button(bx0 + bwR + 16, by, gw, 58, goT, function()
         local go = V.wardGo
         V.ward = nil; V.wardGo = nil
         -- the cat goes to the server before the camp is asked for (the calls arrive in order)
         V.lookChosen = true; A.lookSend()
         if go and go.fn then go.fn() end
-    end, true, "ember", 0, 26)
+    end, true, "ember", 0, 24)
 end
 function A.saveLine(o) return floor(tonumber(o.day) or 1) .. "일차 · 별 " .. floor(tonumber(o.star) or 1) .. "개" end
 -- The message window of the main screen (V.ask = { title, lines, yes, no, fn }): one or two buttons; "yes" runs fn.
@@ -6633,7 +7270,7 @@ function A.enter(gm, how, code, sure)
     local demo = (V.demo or V.demoGm) and true or nil
     -- ask: 새 게임 only asks first (is there a saved camp to throw away?); the cat is made, then it is sent again, sure
     local ask = (gm == "single" and how == "new" and not sure and not demo) and true or nil
-    A.send("Enter", { gm = gm, how = how, code = code, sure = sure, ask = ask, demo = demo, ext = (gm == "single" and V.demo and V.demoGm == "single" and not V.demoEnd) and true or nil }, function(r)
+    A.send("Enter", { gm = gm, how = how, code = code, sure = sure, ask = ask, demo = demo, ext = (gm == "single" and V.demo and V.demoGm == "single" and not V.demoEnd and not V.demoFin) and true or nil }, function(r)
         V.entering = nil
         if not r then return end
         -- a new Single camp opens with the cutscene (the test Scenes' bots skip it)
@@ -6827,6 +7464,11 @@ function A.drawMenu()
             { key = "cat", model = A.lookModel(), x = .44, y = .47, h = V.ward and .14 or 0, s = A.CAT_S * (V.ward and 1.25 or 1), yaw = V.ward and (V.wardYawE + (V.demoFit and 0 or sin(now * .7) * 12)) or 0, anim = V.ward and (V.fitAnim or "IdleA") or "Hi", acc = V.fitAcc or A.lookAcc() },
             -- the stage: the camp's round log table pressed flat into a wooden floor
             V.ward and { key = "stage", model = "table", x = .44, y = .452, s = .16, sx = 2.2, sz = 2.2 } or nil }
+        -- 2026-12-13 (user: "캐릭터 커스터마이징할 때, 선이나 건물, 조리대 같은것이 안보였으면 좋겠어"): on the character
+        -- screen the workshop and the cooking counter are left out and the string lights over the camp (the Scene's
+        -- HF3D_wires, HF3D_bulbs, HF3D_bulbs_on) are hidden; the main screen shows them again (by day: unlit), the camp sets them itself
+        if V.ward then for i = #items, 1, -1 do local k = items[i] and items[i].key; if k == "workshop" or k == "counter" then table.remove(items, i) end end end
+        if R3.Show then R3.Show("HF3D_wires", false); R3.Show("HF3D_bulbs", false); R3.Show("HF3D_bulbs_on", false) end
         if V.demoGuests then for i = 0, 7 do items[#items + 1] = { key = "dg" .. i, model = "guest_" .. i, x = .36 + i * .05, y = .62, s = A.GUEST_S, yaw = 0 } end end
         if V.demoNb then
             -- (2026-12-12) the states the neighbours' rounds use (A.NB_PATTERNS), each 3 s, to see how they look on the neighbour rigs
@@ -6999,17 +7641,20 @@ function A.frame(dt)
         -- the backdrop of the stage goes clear so the camp shows through
         pcall(function() local found, raw = this.Root:GetComponentByType(typeof(sg.UI.RawImage)); if found then raw.color = sg.Color.New(0, 0, 0, 0) end end)
     end end
-    if R3 and A.freeCam() and cat.path and not V.pan then
+    -- (the guide's target under the screen UI or off it: the camera goes to it first, A.drawGuideArrow)
+    if R3 and V.sc then A.sceneCam()
+    elseif R3 and V.guidePan and not V.pan and not V.panel and A.guideOn() then R3.Follow(V.guidePan[1], V.guidePan[2], dt)
+    elseif R3 and A.freeCam() and cat.path and not V.pan then
         local cx, cy = A.px(cat.x, cat.y, 1)
         if cx < 280 or cx > W - 280 or cy < 230 or cy > H - 230 then R3.Follow(cat.x, cat.y, dt) end
     end
     if R3 then local ok3, why3 = pcall(A.view3d); if not ok3 and V.err3 ~= why3 then V.err3 = why3; this.scriptObject:Log("[FM] VIEW3D_ERROR " .. tostring(why3)) end end
     NETRNG.vis = 1
-    if V.panel then P.draw() else A.drawMap(); A.drawPlace(); A.drawGuide() end
+    if V.panel then P.draw() elseif V.sc then A.drawScene() else A.drawMap(); A.drawPlace(); A.drawGuide() end
     NETRNG.vis = 0
     if CH.dbg and C.cheats then A.drawDebug() end
     -- Single: the ending is over (its pictures, sheet, fireworks and credits are all closed): the expansion begins
-    if S.ended and not S.ext and not S.open and not V.cut and not V.credits and not V.sheet and not V.panel and now - (V.expandAt or -9) > 3 then
+    if S.ended and not S.ext and not S.open and not V.cut and not V.sc and not V.credits and not V.sheet and not V.panel and now - (V.expandAt or -9) > 3 then
         V.expandAt = now
         A.send("Expand", {}, function(r) if r and r.ok then cat.path = nil; A.sayResult(r); A.expandSheet() end end)
     end
@@ -7021,6 +7666,8 @@ function A.frame(dt)
     end
     if V.sheet and (not V.panel or V.sheet.cheat) then A.drawSheet() end
     if V.cut and not V.panel then A.drawCutscene() end
+    -- (an ending's scene is over: the camp comes back out of the dark)
+    if V.scOut then local a = 1 - (now - V.scOut) / .7; if a <= 0 or V.credits then V.scOut = nil else G.alpha = a; G.rect(0, 0, W, H, "#000000"); G.alpha = 1 end end
     if V.credits and not V.panel then A.drawCredits() end
     if V.demoIntro == true then V.demoIntro = 1; V.introWant = true end
     if V.introWant and not V.intro and not V.panel then V.introWant = nil; A.startIntro() end
@@ -7030,7 +7677,8 @@ function A.frame(dt)
         if A.campShown() then A.toastLow(toast.t)
         else
             local w = ulen(toast.t) * 19 + 50
-            G.pill(W / 2 - w / 2, H - 128, w, 44, "#22382cee"); G.text(toast.t, W / 2, H - 105, 22, "#fff3d6", "center", w)
+            -- (2026-12-13: at the top too, under the mini-games' card)
+            G.pill(W / 2 - w / 2, 96, w, 44, "#22382cee"); G.text(toast.t, W / 2, 119, 22, "#fff3d6", "center", w)
         end
     end
     G.finish()
@@ -7061,7 +7709,7 @@ end
 -- Showing is asked once; hiding again every second, since a window made late would miss the first request.
 -- Since the same day it also waits for the speech bubble button (V.chatWant): closed at first, and after leaving the room.
 function A.campShown()
-    if not S or not C or V.panel or V.cut or V.credits or V.intro then return false end
+    if not S or not C or V.panel or V.cut or V.sc or V.credits or V.intro then return false end
     return not (V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤")
 end
 function A.chatShown() return V.gm == "multi" and V.chatWant == true and A.campShown() end
@@ -7071,7 +7719,10 @@ function A.chatShown() return V.gm == "multi" and V.chatWant == true and A.campS
 function A.toastLow(t)
     local n = 0
     for _, k in ipairs(C.items) do if S.inv[k] > 0 or k == "fish" or k == "clam" or k == "herb" or k == "wood" or k == "stone" then n = n + 1 end end
-    local x0, x1 = 14 + n * 74 + 22, W - 336
+    -- 2026-12-13 (user: "아래에 노출되는 알림 UI는 위쪽에서 노출되도록 해줘"): at the top, between the purse (A.drawMap
+    -- V.hudTopR) and the engine's menu in the top right corner; under that row while the guide card stands there
+    -- (same day, user: "알림은 알아보기 쉽게 화면 가운데 위쪽에 노출시켜줘"): in the middle, just under the top row
+    local x0, x1 = W / 2 - 330, W / 2 + 330
     local room = x1 - x0 - 32
     local size, lines
     for _, sz in ipairs({ 22, 18, 16, 14, 12 }) do
@@ -7087,7 +7738,7 @@ function A.toastLow(t)
     for _, l in ipairs(lines) do w = max(w, ulen(l) * size * .87) end
     w = min(w + 32, x1 - x0)
     local h = #lines == 1 and 44 or (#lines * (size + 5) + 12)
-    local cx, y = (x0 + x1) / 2, H - 12 - h
+    local cx, y = W / 2, 82
     G.pill(cx - w / 2, y, w, h, "#22382cee")
     for i, l in ipairs(lines) do G.text(l, cx, y + h / 2 + (i - (#lines + 1) / 2) * (size + 5) + 1, size, "#fff3d6", "center", x1 - x0) end
 end

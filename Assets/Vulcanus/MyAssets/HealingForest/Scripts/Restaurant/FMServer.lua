@@ -1070,6 +1070,21 @@ function this.Command(payload)
         callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. '}', json.encode({ id = c.id, ok = why == nil, say = why }))
         return
     end
+    -- which places round x, y on the grid (dx, dy) may this stand on? one 1 or 0 a cell, a row at a time from the top
+    -- (2026-12-13, the placing grid; user: "바닥에서 어느 위치에 설치할 수 있는지 격자 표시로 보여줘"; nothing changes)
+    if c.action == "ProbeGrid" then
+        local dx, dy = tonumber(c.dx) or .025, tonumber(c.dy) or (32 / 720)
+        local x0, y0 = math.floor((tonumber(c.x) or .5) / dx + .5) * dx, math.floor((tonumber(c.y) or .6) / dy + .5) * dy
+        local ni, nj = math.min(tonumber(c.ni) or 10, 14), math.min(tonumber(c.nj) or 8, 12)
+        local bits = {}
+        for j = -nj, nj do for i = -ni, ni do
+            local ok = false
+            if rules.WhyNot then local okW, w = pcall(rules.WhyNot, S, c.type, x0 + i * dx, y0 + j * dy, c.skip); ok = okW and w == nil end
+            bits[#bits + 1] = ok and "1" or "0"
+        end end
+        callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. '}', json.encode({ id = c.id, ok = true, x = x0, y = y0, ni = ni, nj = nj, bits = table.concat(bits) }))
+        return
+    end
     -- where can a new thing of this type stand? The free place nearest to x, y on the grid (dx, dy), else the first free
     -- place on the whole land, else none (the prototype's freeNear; nothing changes)
     if c.action == "Free" then

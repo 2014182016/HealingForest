@@ -127,41 +127,43 @@ function this.Create(random, tables)
         -- ground nothing but a decoration may stand on: centre and half size, added to the thing's own foot (road: x within
         -- w of its middle and y below y0; spot: around every gathering spot of spots)
         block = { counter = { x = .5, y = .33, w = .12, h = .1 }, workshop = { x = .198, y = .2, w = .1, h = .1 }, road = { x = .5, w = .04, y0 = .9 },
-            peddler = { x = .735, y = .3, w = .08, h = .08 }, spot = { w = .03, h = .035 } },
+            peddler = { x = .735, y = .3, w = .08, h = .08 }, spot = { w = .03, h = .035 },
+            -- the camp's own campfire in the middle of the hall (2026-12-13 user: "가운데 캠프파이어 불 넣어줘"): nothing is built on it
+            fire = { x = .5, y = .465, w = .045, h = .035, s = .6 } },
         -- how much of a building's foot counts against a tree or a prop of the land (2026-11-24 user: "되는 것 같은데 불가능한
         -- 느낌"; the prototype's .8 across and full depth + .03 left the beach with four free places)
         landFoot = { .6, .7, .02 },
         tableDef = { name = "테이블", zone = "hall" },
-        tableCost = { 0, 30, 60, 100, 150, 200 }, tableMax = 5,
+        tableCost = { 0, 30, 80, 200, 400, 700 }, tableMax = 5,
         -- gathering buildings (node = what the spot gives, game = its panel) and facilities (effect = what it does while it stands)
         bldOrder = { "herbbed", "garden", "clambed", "pier", "mushlog", "woodshed", "quarry", "campfire", "bench", "sign", "oven", "stage", "bigfire",
             "tent", "deck", "dock", "lighthouse", "smithy", "well", "dryrack" },
         bld = {
-            herbbed = { name = "허브 화단", zone = "forest", node = "herb", game = "herb", rep = 0, wood = 2, stone = 1, cost = 25, max = 3 },
-            garden = { name = "텃밭", zone = "forest", node = "carrot", game = "carrot", rep = 5, wood = 2, stone = 2, cost = 30, max = 3 },
+            herbbed = { name = "허브 화단", zone = "forest", node = "herb", game = "herb", rep = 0, wood = 2, stone = 1, cost = 20, max = 3 },
+            garden = { name = "텃밭", zone = "forest", node = "carrot", game = "carrot", rep = 20, wood = 2, stone = 2, cost = 30, max = 2 },
             -- The beach is a narrow strip: buildings put down its middle make one row of 6 below the peddler (2026-11-29
             -- whole-game run: its maxima added up to 13, so the last ones could never stand): clambed 3 -> 1, pier 3 -> 1,
             -- tent 2 -> 1, the quarry moved to the forest. Fish and clams were left over by the hundred in that run, so fewer
             -- of their buildings do not starve the menu.
-            clambed = { name = "조개밭", zone = "beach", node = "clam", game = "clam", rep = 15, wood = 1, stone = 3, cost = 40, max = 1 },
-            pier = { name = "어장", zone = "beach", node = "fish", game = "spear", rep = 25, wood = 4, stone = 1, cost = 50, max = 1 },
-            mushlog = { name = "버섯 원목", zone = "forest", node = "mush", game = "mushroom", rep = 40, wood = 3, stone = 1, cost = 40, max = 3 },
-            woodshed = { name = "장작 헛간", zone = "forest", node = "wood", game = "chop", rep = 45, wood = 3, stone = 2, cost = 45, max = 2 },
-            quarry = { name = "돌무더기 터", zone = "forest", node = "stone", game = "pry", rep = 50, wood = 2, stone = 3, cost = 45, max = 2 },
-            campfire = { name = "모닥불 광장", zone = "hall", rep = 0, wood = 2, stone = 2, cost = 20, max = 1, effect = "팁 +10%p" },
-            bench = { name = "대기 의자", zone = "hall", rep = 20, wood = 3, stone = 0, cost = 30, max = 2, effect = "손님 대기 시간 +8초" },
-            sign = { name = "메뉴 간판", zone = "hall", rep = 30, wood = 2, stone = 1, cost = 35, max = 1, effect = "가장 높은 등급 요리 주문이 늘어요" },
-            oven = { name = "야외 화덕", zone = "hall", rep = 55, wood = 2, stone = 4, cost = 90, max = 1, effect = "한 번 조리에 2접시 (재료도 2인분)" },
-            stage = { name = "작은 무대", zone = "hall", rep = 75, wood = 5, stone = 2, cost = 120, max = 1, effect = "서빙할 때마다 평점 +1" },
+            clambed = { name = "조개밭", zone = "beach", node = "clam", game = "clam", rep = 200, wood = 1, stone = 3, cost = 100, max = 1 },
+            pier = { name = "어장", zone = "beach", node = "fish", game = "spear", rep = 450, wood = 4, stone = 1, cost = 180, max = 1 },
+            mushlog = { name = "버섯 원목", zone = "forest", node = "mush", game = "mushroom", rep = 100, wood = 3, stone = 1, cost = 60, max = 2 },
+            woodshed = { name = "장작 헛간", zone = "forest", node = "wood", game = "chop", rep = 1000, wood = 3, stone = 2, cost = 280, max = 2 },
+            quarry = { name = "돌무더기 터", zone = "forest", node = "stone", game = "pry", rep = 1100, wood = 2, stone = 3, cost = 280, max = 2 },
+            campfire = { name = "모닥불 광장", zone = "hall", rep = 0, wood = 2, stone = 2, cost = 30, max = 1, effect = "팁 +10%p" },
+            bench = { name = "대기 의자", zone = "hall", rep = 250, wood = 3, stone = 0, cost = 100, max = 2, effect = "손님 대기 시간 +8초" },
+            sign = { name = "메뉴 간판", zone = "hall", rep = 600, wood = 2, stone = 1, cost = 200, max = 1, effect = "가장 높은 등급 요리 주문이 늘어요" },
+            oven = { name = "야외 화덕", zone = "hall", rep = 1500, wood = 2, stone = 4, cost = 600, max = 1, effect = "한 번 조리에 2접시 (재료도 2인분)" },
+            stage = { name = "작은 무대", zone = "hall", rep = 3000, wood = 5, stone = 2, cost = 1500, max = 1, effect = "서빙할 때마다 평점 +1" },
             -- (effect: "· 엔딩 장소" taken off 2026-11-29: it can only be built after the ending)
-            bigfire = { name = "캠프파이어 큰 광장", zone = "hall", rep = 100, wood = 6, stone = 6, cost = 200, max = 1, effect = "영업 시간 +15초" },
-            tent = { name = "해변 요트", zone = "beach", rep = 20, wood = 2, stone = 2, cost = 50, max = 1, effect = "손님이 더 자주 와요" },
-            deck = { name = "전망 데크", zone = "beach", rep = 60, wood = 5, stone = 1, cost = 80, max = 1, effect = "테이블 한도 +1" },
-            dock = { name = "쿠키 왜건", zone = "forest", rep = 70, wood = 4, stone = 3, cost = 100, max = 1, effect = "행상이 매일 와요" },
-            lighthouse = { name = "등대", zone = "beach", rep = 110, wood = 3, stone = 6, cost = 150, max = 1, effect = "늦은 서빙의 평점 감점이 없어요" },
-            smithy = { name = "대장간", zone = "forest", rep = 25, wood = 2, stone = 4, cost = 60, max = 1, effect = "새로 사는 도구 내구도 3 → 5회" },
-            well = { name = "우물", zone = "forest", rep = 35, wood = 1, stone = 4, cost = 40, max = 1, effect = "허브·당근·버섯 지점마다 하루 채집 +1번" },
-            dryrack = { name = "건조대", zone = "forest", rep = 50, wood = 3, stone = 1, cost = 50, max = 1, effect = "마감 때 남은 접시를 하나당 5 G에 넘겨요" } },
+            bigfire = { name = "캠프파이어 큰 광장", zone = "hall", rep = 3800, wood = 6, stone = 6, cost = 2100, max = 1, effect = "영업 시간 +15초" },
+            tent = { name = "해변 요트", zone = "beach", rep = 120, wood = 2, stone = 2, cost = 70, max = 1, effect = "손님이 더 자주 와요" },
+            deck = { name = "전망 데크", zone = "beach", rep = 1900, wood = 5, stone = 1, cost = 850, max = 1, effect = "테이블 한도 +1" },
+            dock = { name = "쿠키 왜건", zone = "forest", rep = 2400, wood = 4, stone = 3, cost = 1100, max = 1, effect = "행상이 매일 와요" },
+            lighthouse = { name = "등대", zone = "beach", rep = 4800, wood = 3, stone = 6, cost = 2800, max = 1, effect = "늦은 서빙의 평점 감점이 없어요" },
+            smithy = { name = "대장간", zone = "forest", rep = 350, wood = 2, stone = 4, cost = 140, max = 1, effect = "새로 사는 도구 내구도 3 → 5회" },
+            well = { name = "우물", zone = "forest", rep = 800, wood = 1, stone = 4, cost = 280, max = 1, effect = "허브·당근·버섯 지점마다 하루 채집 +1번" },
+            dryrack = { name = "건조대", zone = "forest", rep = 1300, wood = 3, stone = 1, cost = 350, max = 1, effect = "마감 때 남은 접시를 하나당 5 G에 넘겨요" } },
         -- decorations: bought and put down at once (no building game). mood counts toward the tip (three of a kind at
         -- most); ground = a tile painted by dragging; ped = sold by the peddler only. kind: the tab of the decorating window
         -- (light, floor, prop; 2026-11-29). 2026-11-29 models_v4: 풀숲 (grass) is a prop now (a pile of green leaves, no longer a
@@ -175,15 +177,15 @@ function this.Create(random, tables)
             grass = { name = "낙엽 더미", cost = 8, rep = 0, mood = 1, kind = "prop" }, flowers = { name = "꽃밭", cost = 3, rep = 0, mood = 1, ground = true, kind = "floor" },
             sand = { name = "모래길", cost = 2, rep = 0, mood = 0, ground = true, kind = "floor" }, lantern = { name = "등불", cost = 15, rep = 0, mood = 1, kind = "light" },
             pot = { name = "음료 상자", cost = 10, rep = 0, mood = 1, kind = "prop" }, fence = { name = "울타리", cost = 10, rep = 0, mood = 1, kind = "prop" },
-            flags = { name = "깃발 줄", cost = 20, rep = 5, mood = 2, kind = "prop" },
-            woodpile = { name = "장작더미", cost = 15, rep = 10, mood = 1, kind = "prop" }, glowmush = { name = "석유난로", cost = 20, rep = 15, mood = 2, kind = "prop" },
-            hammock = { name = "해먹", cost = 30, rep = 30, mood = 2, kind = "prop" }, starlamp = { name = "황동 랜턴", cost = 30, rep = 45, mood = 3, kind = "light" },
-            streetlight = { name = "둥근 가로등", cost = 35, rep = 50, mood = 3, kind = "light" },
-            swing = { name = "나무 그네", cost = 35, rep = 60, mood = 3, kind = "prop" }, lights = { name = "줄전구", cost = 40, rep = 80, mood = 3, kind = "light" },
-            fountain = { name = "작은 분수", cost = 60, rep = 120, mood = 3, kind = "prop" },
-            chime = { name = "풍경", cost = 30, rep = 10, mood = 2, ped = true, kind = "prop" }, stonelamp = { name = "석등", cost = 40, rep = 30, mood = 3, ped = true, kind = "light" },
-            mobile = { name = "조개 모빌", cost = 35, rep = 40, mood = 2, ped = true, kind = "prop" }, rug = { name = "이국 양탄자", cost = 45, rep = 50, mood = 3, ped = true, kind = "prop" },
-            rainbow = { name = "무지개 깃발", cost = 50, rep = 80, mood = 3, ped = true, kind = "prop" },
+            flags = { name = "깃발 줄", cost = 20, rep = 60, mood = 2, kind = "prop" },
+            woodpile = { name = "장작더미", cost = 20, rep = 120, mood = 1, kind = "prop" }, glowmush = { name = "석유난로", cost = 30, rep = 200, mood = 2, kind = "prop" },
+            hammock = { name = "해먹", cost = 50, rep = 400, mood = 2, kind = "prop" }, starlamp = { name = "황동 랜턴", cost = 60, rep = 700, mood = 3, kind = "light" },
+            streetlight = { name = "둥근 가로등", cost = 80, rep = 1000, mood = 3, kind = "light" },
+            swing = { name = "나무 그네", cost = 90, rep = 1400, mood = 3, kind = "prop" }, lights = { name = "줄전구", cost = 180, rep = 2000, mood = 3, kind = "light" },
+            fountain = { name = "작은 분수", cost = 280, rep = 3000, mood = 3, kind = "prop" },
+            chime = { name = "풍경", cost = 40, rep = 150, mood = 2, ped = true, kind = "prop" }, stonelamp = { name = "석등", cost = 70, rep = 400, mood = 3, ped = true, kind = "light" },
+            mobile = { name = "조개 모빌", cost = 80, rep = 600, mood = 2, ped = true, kind = "prop" }, rug = { name = "이국 양탄자", cost = 100, rep = 1200, mood = 3, ped = true, kind = "prop" },
+            rainbow = { name = "무지개 깃발", cost = 140, rep = 2000, mood = 3, ped = true, kind = "prop" },
             -- sold in the gem shop (In-Game Products, 2026-12-02): bought once, then free to put down, open before the
             -- ending, mood 0 (looks only). The server sets c.gem on Place when the camp's owner has bought it.
             camp_cherry = { name = "벚나무", cost = 0, rep = 0, mood = 0, gem = true, kind = "gem" }, camp_bush = { name = "꽃덤불", cost = 0, rep = 0, mood = 0, gem = true, kind = "gem" },
@@ -219,23 +221,45 @@ function this.Create(random, tables)
         -- neighbour, the cook cat, gets a zone too: the north part of the deep west forest (y < 0, beside the spring
         -- forest) is its own zone 북서 깊은 숲; the fox keeps the rest of the deep forest. A camp that had the fox settled
         -- before keeps that ground cleared (a zone with no tree is open, nbOpen), and can still buy the cat for its house.
-        nbOrder = { "north", "south", "west", "spring", "cape", "swest", "nwest", "deep" },
+        -- 2026-12-13 (user: "남쪽 - 수달, 남서 - 토끼, 서쪽 - 고양이, 북쪽 - 다람쥐, 북서 - 너구리, 북쪽 뒷숲 - 부엉이, 서쪽 깊은 - 곰,
+        -- 북서 - 여우 순으로 이웃을 배치하고, 평점과 골드가 비싸지게 해줘"): the animals change zones (each keeps its own job
+        -- name, model, house and round), and the zones cost more in that order: 20 / 150 G for the south up to 110 / 800 G
+        -- for the deep north-west (the same eight steps as before, on other zones). nbOrder runs from the cheapest.
+        -- Same day (user: "게임 시작 후 대략 20분 정도의 플레이 시간으로 수달만 ... 다른 이웃들을 전부 들여올려면 8시간"): the
+        -- otter asks what about 20 minutes of play bring (best rating 180, 200 G), and the seven others, shut until the otter
+        -- lives here (api.NbWhy), ask more and more so that the last moves in after about 8 hours.
+        -- Same day, the whole balance (user: "이웃 뿐만이 아니라 평점 / 요리할때 얻는 금액, 채집, 행상 모두 맞춰서 밸런스 다시
+        -- 만들어줘"): everything the rating opens is spread along the same eight hours instead of being over at rating 120:
+        -- stars at 50 / 150 / 1000 / 2900 (sales 80 / 150 / 320 / 550), buildings at 0..4800 for 20..2800 G, decorations at
+        -- 0..3000, the peddler's goods at 0..1500 for 10..90 G, tables 30..700 G; a garden and a mushroom log can stand
+        -- twice, not three times (carrots and mushrooms were left over by the hundred). Neighbours: 180 / 150 G up to
+        -- 6000 / 10500 G. Then (user: "요리로 주는 돈을 줄이고, 전체 밸런스를 조금 낮춰줘") the dishes pay less (soup 24,
+        -- fish 34, carrot 44, skewer 65, rice pot 120: a night grows from about 130 G to about 650 G) and everything paid
+        -- in coins came down by about three tenths with them; the rating's gates stayed. The same numbers are in Gameplay/Tables/*.csv, which the server reads over these.
+        -- Measured with output/tools/luarun/FMSimLong.lua (a locked Single camp played to the last neighbour, 5 seeds; its
+        -- player now gathers only what the camp is short of): the otter at 22 min, then 61-66, 105-115, 153-169,
+        -- 203-215, 271-289, 356-375 and 460-477 min; ★4 at about 110 min, ★5 at about 280 min.
+        -- Then the special plate (V.specialRep, twice the ingredients for +10 rating; user: "평점을 높이기 위해 재료를
+        -- 사용하게 하고 싶은데"): the later gates went up (raccoon 2300, owl 3400, bear 5000, fox 7500) and the later prices
+        -- down (1900, 2800, 4000, 4700, 6000 G), so that the player who doubles what he can is the one who ends at 8 hours
+        -- (480-501 min, ★5 at about 150 min) and the one who never does takes about 9 (547-555 min).
+        nbOrder = { "south", "swest", "west", "north", "spring", "cape", "deep", "nwest" },
         nb = {
-            north = { name = "북쪽 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.04, -.46, 1.4, .15 }, rep = 20, cost = 150, look = { .35, -.1 },
+            north = { name = "북쪽 숲", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, -.46, 1.4, .15 }, rep = 1500, cost = 1900, look = { .35, -.1 },
                 house = { { .62, -.2 }, { .36, -.2 }, { .15, -.2 } } },
-            south = { name = "남쪽 들머리", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, 1.04, 1.3, 2.2 }, rep = 30, cost = 200, look = { .4, 1.45 },
+            south = { name = "남쪽 들머리", who = "샘지기 수달", nbm = "otter", r = { -.04, 1.04, 1.3, 2.2 }, rep = 180, cost = 150, look = { .4, 1.45 },
                 house = { { .12, 1.16 }, { .8, 1.14 }, { .12, 1.4 } } },
-            west = { name = "서쪽 앞숲", who = "나무꾼 곰", nbm = "bear", r = { -.5, 0, -.04, 1.04 }, rep = 45, cost = 300, look = { -.27, .5 },
+            west = { name = "서쪽 앞숲", who = "요리사 고양이", nbm = "cat", r = { -.5, 0, -.04, 1.04 }, rep = 1000, cost = 1250, look = { -.27, .5 },
                 house = { { -.12, .46 }, { -.12, .7 }, { -.12, .24 } } },
-            spring = { name = "북서 샘터 숲", who = "샘지기 수달", nbm = "otter", r = { -.5, -1.2, -.04, 0 }, rep = 60, cost = 400, look = { -.27, -.3 },
+            spring = { name = "북서 샘터 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.5, -1.2, -.04, 0 }, rep = 2300, cost = 2800, look = { -.27, -.3 },
                 house = { { -.16, -.17 }, { -.38, -.17 }, { -.16, -.4 } } },
-            cape = { name = "북쪽 뒷숲과 곶", who = "등대지기 부엉이", nbm = "owl", r = { -.04, -1.2, 1.6, -.46 }, rep = 75, cost = 500, look = { .6, -.5 },
+            cape = { name = "북쪽 뒷숲과 곶", who = "등대지기 부엉이", nbm = "owl", r = { -.04, -1.2, 1.6, -.46 }, rep = 3400, cost = 4000, look = { .6, -.5 },
                 house = { { .44, -.59 }, { .7, -.59 }, { .2, -.59 } } },
-            swest = { name = "남서 숲", who = "농부 토끼", nbm = "rabbit", r = { -.5, 1.04, -.04, 2.2 }, rep = 90, cost = 600, look = { -.27, 1.45 },
+            swest = { name = "남서 숲", who = "농부 토끼", nbm = "rabbit", r = { -.5, 1.04, -.04, 2.2 }, rep = 500, cost = 550, look = { -.27, 1.45 },
                 house = { { -.2, 1.16 }, { -.38, 1.16 }, { -.2, 1.4 } } },
-            nwest = { name = "북서 깊은 숲", who = "요리사 고양이", nbm = "cat", r = { -1.4, -1.2, -.5, 0 }, rep = 100, cost = 700, look = { -.75, -.3 },
+            nwest = { name = "북서 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, -1.2, -.5, 0 }, rep = 7500, cost = 6000, look = { -.75, -.3 },
                 house = { { -.62, -.2 }, { -.62, -.44 }, { -.86, -.2 } } },
-            deep = { name = "서쪽 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, 0, -.5, 2.2 }, rep = 110, cost = 800, look = { -.75, .9 },
+            deep = { name = "서쪽 깊은 숲", who = "나무꾼 곰", nbm = "bear", r = { -1.4, 0, -.5, 2.2 }, rep = 5000, cost = 4700, look = { -.75, .9 },
                 house = { { -.62, .56 }, { -.62, .3 }, { -.62, .82 } } } },
         -- a neighbour's house: the provided prop "Store" (AssetBox, Prop_Architecture; 11.3 wide, 7.35 high, 11 deep as
         -- made) at s of its size, and the ground it takes (half width and half depth, like a building's)
@@ -254,14 +278,16 @@ function this.Create(random, tables)
         -- (guideGuests), then the next day the axe and the pick are bought with what it paid (guidePay = both tools), wood
         -- and stone gathered, the workshop mended and a second table put down from it (free while the guide runs).
         -- The guide hands out no tools any more (it gave the axe, the pick and the spear before).
+        -- 2026-12-13 (user: "도끼, 작살, 곡괭이가 필요하면 목공소에서 살 수 있게 하고, 도구가 없을 때 채집 시에는 반응이 없게"):
+        -- the tools are bought at the workshop (ruined or mended) only, so the tool steps let the workshop through too.
         tutSteps = 10, guideGuests = 1,
         tutAllow = { { "gather:clam" }, { "open" }, { "cook" }, { "serve", "cook" }, { "clean", "cook", "serve" }, { "close", "cook", "serve", "clean" },
-            { "tool:axe", "tool:pick", "gather:wood", "gather:stone" }, { "gather:wood", "gather:stone", "tool:axe", "tool:pick" }, { "workshop" }, { "workshop", "table" } },
+            { "tool:axe", "tool:pick", "gather:wood", "gather:stone", "workshop" }, { "gather:wood", "gather:stone", "tool:axe", "tool:pick", "workshop" }, { "workshop" }, { "workshop", "table" } },
         tutText = { "낮에는 재료를 모아요 · 조개 아이콘을 눌러요", "영업 시작을 눌러 밤으로 넘어가요", "밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요",
             "기다리는 손님의 말풍선을 눌러 갖다줘요", "손님이 떠난 자리를 눌러 치우면 돈을 받아요", "영업 마감을 눌러 오늘 영업을 끝내요",
-            "번 돈으로 도구를 사요 · 나무와 돌 아이콘을 눌러 도끼와 곡괭이를 사요", "나무와 돌 아이콘을 눌러 나무 3개, 돌 2개를 모아요",
+            "번 돈으로 도구를 사요 · 목공소를 눌러 도끼와 곡괭이를 사요", "나무와 돌 아이콘을 눌러 나무 3개, 돌 2개를 모아요",
             "목공소를 눌러 고쳐요 · 고치기 게임을 통과해야 해요", "목공소를 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요" },
-        tutEnd = "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 작살은 생선 아이콘을 눌러 사요 · 채집 건물을 지으면 더 많이 모을 수 있어요",
+        tutEnd = "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 작살은 목공소에서 사요 · 채집 건물을 지으면 더 많이 모을 수 있어요",
         -- a dish served in the guide pays guidePay; a guide gathering gives at least guideMin (otherwise 1)
         guidePay = 50, guideMin = { wood = 3, stone = 2, clam = 4 },
         -- the guide of a room of two (2026-12-01, user: "협동게임에서도 가이드가 노출되도록 해줘. 가이드는 협동게임에 맞춰서
@@ -277,13 +303,13 @@ function this.Create(random, tables)
             tutEnd = "가이드 끝! 낮에는 나눠서 모으고 밤에는 함께 요리해요 · 미니게임은 누른 사람이 친구를 불러요 · 자리는 그때마다 바뀌어요" },
         -- dishes take more of what a day brings in plenty; a star asks for its dish served once with a mark of q or more
         recipes = {
-            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 2 }, price = 40, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coCutFish", "coGrillFish" } },
-            soup = { name = "조개 수프", needs = { clam = 2 }, price = 28, star = 1, icon = "soup", steps = { "boilSoup" }, co = { "coTossClam" } },
-            carrot = { name = "허브 당근구이", needs = { carrot = 2, herb = 1 }, price = 36, star = 2, icon = "carrot", steps = { "cutCarrot", "rollCarrot" }, co = { "coTossCarrot", "coGrillCarrot" } },
-            skewer = { name = "버섯꼬치", needs = { mush = 2, herb = 2 }, price = 50, star = 3, icon = "mush", steps = { "skewer", "grillSkewers" }, co = { "coTossMush", "coGrillSkewer" } },
-            rice = { name = "버섯 솥밥", needs = { fish = 1, clam = 2, mush = 1, rice = 1 }, price = 95, star = 4, icon = "rice", steps = { "layer", "pot" }, co = { "coFry", "coLid" } } },
-        stars = { { star = 2, rep = 15, dish = "fish", q = 80, shift = 60 }, { star = 3, rep = 40, dish = "carrot", q = 80, shift = 80 },
-            { star = 4, rep = 70, dish = "skewer", q = 80, shift = 100 }, { star = 5, rep = 100, dish = "rice", q = 80, shift = 120 } },
+            fish = { name = "허브 생선구이", needs = { fish = 1, herb = 2 }, price = 34, star = 1, icon = "pan", steps = { "cutFish", "shakePan" }, co = { "coCutFish", "coGrillFish" } },
+            soup = { name = "조개 수프", needs = { clam = 2 }, price = 24, star = 1, icon = "soup", steps = { "boilSoup" }, co = { "coTossClam" } },
+            carrot = { name = "허브 당근구이", needs = { carrot = 2, herb = 1 }, price = 44, star = 2, icon = "carrot", steps = { "cutCarrot", "rollCarrot" }, co = { "coTossCarrot", "coGrillCarrot" } },
+            skewer = { name = "버섯꼬치", needs = { mush = 2, herb = 2 }, price = 65, star = 3, icon = "mush", steps = { "skewer", "grillSkewers" }, co = { "coTossMush", "coGrillSkewer" } },
+            rice = { name = "버섯 솥밥", needs = { fish = 1, clam = 2, mush = 1, rice = 1 }, price = 120, star = 4, icon = "rice", steps = { "layer", "pot" }, co = { "coFry", "coLid" } } },
+        stars = { { star = 2, rep = 50, dish = "fish", q = 80, shift = 80 }, { star = 3, rep = 150, dish = "carrot", q = 80, shift = 150 },
+            { star = 4, rep = 1000, dish = "skewer", q = 80, shift = 320 }, { star = 5, rep = 2900, dish = "rice", q = 80, shift = 550 } },
         -- the five spots that are always there (carrots and mushrooms come from buildings only); bmax: stock of a building's spot
         -- 2026-11-27 (user: one place gave too many tries, so nobody built more; the day was mostly gathering): two tries a
         -- day at every spot and no extra tries (dayExtra 0), so more of an ingredient means another gathering building.
@@ -307,28 +333,28 @@ function this.Create(random, tables)
         -- the night: shift seconds (+ bigfire, + the festival lantern), patience (+ bench each, + tea), seconds between
         -- guests (one tent, two tents, - flyer); guests walk in from (guestX + .015 per table, guestY)
         shift = 75, shiftBigfire = 15, shiftBoost = 10, wait = 45, waitBench = 8, waitBoost = 10, gap = 6.5, gapTent = 4, gapTent2 = 3.3, gapBoost = 1, gapWait = .8,
-        guestIn = .25, guestX = .47, guestY = 1.8, closeAfter = 1, signWeight = 3.5, dryPay = 5, tipBoost = .05,
+        guestIn = .25, guestX = .47, guestY = 1.8, closeAfter = 1, signWeight = 3.5, dryPay = 10, tipBoost = .05,
         -- the peddler: rice always, then show of the goods below that the best rating has opened, picked by the day.
         -- name of food / veg is put before the ingredient of the day (S.ped.food / S.ped.veg), name of sturdy before the
         -- tool (S.ped.tool); veg opens at vegRep of what it is. qty: how many a day. The five peddler-only decorations
         -- (dec with ped) come after order, each qty 9, at their own cost and rep, and are put down with Place.
-        ped = { show = 4, food = { "fish", "clam", "herb" }, vegRep = { carrot = 15, mush = 40 }, sturdyUses = 8, decQty = 9,
-            rice = { name = "쌀 한 자루", cost = 8, qty = 6, rep = 0, note = "버섯 솥밥에 들어가요" },
+        ped = { show = 4, food = { "fish", "clam", "herb" }, vegRep = { carrot = 50, mush = 150 }, sturdyUses = 8, decQty = 9,
+            rice = { name = "쌀 한 자루", cost = 10, qty = 6, rep = 0, note = "버섯 솥밥에 들어가요" },
             order = { "food", "veg", "woodp", "stonep", "whet", "sturdy", "fert", "basket", "spice", "tea", "flyer", "flantern", "invite" },
             items = {
-                food = { name = "오늘의 ", cost = 14, qty = 2, rep = 0, note = "못 캔 재료를 채워요" },
-                veg = { name = "오늘의 ", cost = 16, qty = 2, rep = 15, note = "텃밭·원목이 없어도 살 수 있어요" },
+                food = { name = "오늘의 ", cost = 12, qty = 2, rep = 0, note = "못 캔 재료를 채워요" },
+                veg = { name = "오늘의 ", cost = 15, qty = 2, rep = 50, note = "텃밭·원목이 없어도 살 수 있어요" },
                 woodp = { name = "나무 묶음 (2개)", cost = 20, qty = 1, rep = 0, note = "건설 자재" },
                 stonep = { name = "돌 묶음 (2개)", cost = 20, qty = 1, rep = 0, note = "건설 자재" },
-                whet = { name = "숫돌", cost = 15, qty = 2, rep = 10, note = "가장 닳은 도구를 가득 채워요" },
-                sturdy = { name = "튼튼한 ", cost = 45, qty = 1, rep = 30, note = "8번 쓸 수 있어요" },
-                fert = { name = "비료", cost = 15, qty = 2, rep = 20, note = "텃밭·허브 화단·버섯 원목 한 곳을 바로 채워요" },
-                basket = { name = "큰 바구니", cost = 30, qty = 1, rep = 50, note = "오늘 하루 채집 한 번에 +1개" },
-                spice = { name = "향신료", cost = 25, qty = 1, rep = 5, note = "오늘 밤 팁 +5%p" },
-                tea = { name = "따뜻한 차", cost = 20, qty = 1, rep = 10, note = "오늘 밤 손님 대기 시간 +10초" },
-                flyer = { name = "홍보 전단", cost = 20, qty = 1, rep = 25, note = "오늘 밤 손님이 1초 더 자주 와요" },
-                flantern = { name = "축제 등불", cost = 35, qty = 1, rep = 45, note = "오늘 밤 영업 시간 +10초" },
-                invite = { name = "미식가 초대장", cost = 40, qty = 1, rep = 75, note = "오늘 밤 서빙마다 평점 +1" } } },
+                whet = { name = "숫돌", cost = 15, qty = 2, rep = 60, note = "가장 닳은 도구를 가득 채워요" },
+                sturdy = { name = "튼튼한 ", cost = 60, qty = 1, rep = 250, note = "8번 쓸 수 있어요" },
+                fert = { name = "비료", cost = 20, qty = 2, rep = 150, note = "텃밭·허브 화단·버섯 원목 한 곳을 바로 채워요" },
+                basket = { name = "큰 바구니", cost = 60, qty = 1, rep = 400, note = "오늘 하루 채집 한 번에 +1개" },
+                spice = { name = "향신료", cost = 20, qty = 1, rep = 100, note = "오늘 밤 팁 +5%p" },
+                tea = { name = "따뜻한 차", cost = 30, qty = 1, rep = 200, note = "오늘 밤 손님 대기 시간 +10초" },
+                flyer = { name = "홍보 전단", cost = 40, qty = 1, rep = 300, note = "오늘 밤 손님이 1초 더 자주 와요" },
+                flantern = { name = "축제 등불", cost = 70, qty = 1, rep = 800, note = "오늘 밤 영업 시간 +10초" },
+                invite = { name = "미식가 초대장", cost = 90, qty = 1, rep = 1500, note = "오늘 밤 서빙마다 평점 +1" } } },
         -- half width of the room a thing of the land takes (times its scale); 0 = in nobody's way
         landR = { tent = .075, supplies = .05, pot = .055, logA = .05, logB = .05, rock1 = .025, rock2 = .025, rock3 = .035, sign = 0,
             treeA = .03, treeB = .03, treeC = .03, treeD = .03, sakuraB = .03, sakuraC = .03, bush = .03, bushL = .045, bushD = .04 },
@@ -395,6 +421,12 @@ function this.Create(random, tables)
     -- Numbers that stood in the formulas until now: the campfire's tip, a fast serving, the stage and the invitation,
     -- and the steps of RepOf and TipRate (repAt[i] or more gives repBy[i], under the last one repBy[#repAt + 1])
     V.tipCampfire = .1; V.fastAt = .5; V.fastRep = 2; V.stageRep = 1; V.inviteRep = 1
+    -- A special plate (2026-12-13, user: "평점을 높이기 위해 재료를 사용하게 하고 싶은데" -> "1번으로 해줘"): Cook with
+    -- special = true takes the dish's ingredients twice and the plate brings specialRep more rating when it is served.
+    -- The price and the tip stay: it is the bag turned into rating, a second way to spend what the day gathered.
+    -- +10 (a good plate is +12): the sim's player who doubles every plate he can gathers 230 s a day instead of 140, so a
+    -- smaller bonus was a loss in time (FMSimLong, +3 and +5: about 100 min slower than never doubling).
+    V.specialRep = 10
     V.repAt = { 90, 75, 55, 40, 25 }; V.repBy = { 12, 10, 7, -2, -5, -8 }
     V.tipAt = { 90, 80, 60 }; V.tipBy = { .25, .15, .05 }
     -- uses of a new tool, and with the smithy (one pair for every tool until the table Tools said otherwise)
@@ -533,7 +565,7 @@ function this.Create(random, tables)
                 rep1 = { V.repBy, 1, -1000, true }, rep2 = { V.repBy, 2, -1000, true }, rep3 = { V.repBy, 3, -1000, true },
                 rep4 = { V.repBy, 4, -1000, true }, rep5 = { V.repBy, 5, -1000, true }, rep6 = { V.repBy, 6, -1000, true },
                 fastAt = { V, "fastAt" }, fastRep = { V, "fastRep", 0, true }, lateAt = { C, "lateAt" }, lateRep = { C, "lateRep", 0, true },
-                leaveRep = { C, "leaveRep", 0, true }, stageRep = { V, "stageRep", 0, true }, inviteRep = { V, "inviteRep", 0, true },
+                leaveRep = { C, "leaveRep", 0, true }, stageRep = { V, "stageRep", 0, true }, inviteRep = { V, "inviteRep", 0, true }, specialRep = { V, "specialRep", 0, true },
                 -- gathering
                 gatherGood = { C, "gatherGood" }, gatherPoor = { C, "gatherPoor" }, dayExtra = { V, "dayExtra", 0, true }, wellPlus = { V, "wellPlus", 0, true },
                 -- building and tables
@@ -605,7 +637,8 @@ function this.Create(random, tables)
     -- Until the ending has been seen nothing is built, cleared or decorated. t: what is to be put down; a table and a
     -- gathering building of an ingredient that has no spot of its own (carrot: the garden, mushroom: the log) are open,
     -- because the ending cannot be reached without them.
-    local LOCKSAY = "별 다섯 엔딩을 본 뒤에 열려요"
+    -- (2026-12-13: the ending that opens it is the first neighbour's, see handlers.Party)
+    local LOCKSAY = "수달 이웃을 들인 뒤에 열려요"
     local function locked(S, t)
         if S.ext or not v2(S) then return false end
         if t == "table" or (t and V.dec[t] and V.dec[t].gem) then return false end
@@ -1014,6 +1047,7 @@ function this.Create(random, tables)
         for i, tb in ipairs(S.tables) do
             if not (tab and i == skipId) and math.abs(tb.x - x) < f[1] + g[1] + .01 and math.abs(tb.y - y) < f[2] + g[2] + .01 then return "테이블과 겹쳐요" end
         end
+        if K.fire and math.abs(x - K.fire.x) < K.fire.w + f[1] and math.abs(y - K.fire.y) < K.fire.h + f[2] then return "캠프파이어 자리예요" end
         for _, s in ipairs(V.spots) do
             if s.node and math.abs(s.x - x) < K.spot.w + f[1] * V.landFoot[1] and math.abs(s.y - y) < K.spot.h + f[2] * V.landFoot[2] then return "채집 지점이에요" end
         end
@@ -1164,9 +1198,10 @@ function this.Create(random, tables)
         for _, g in ipairs(S.guests) do if g.state == "sit" or g.state == "walk" then return true end end
         return false
     end
-    function api.CanMake(S, recipe)
+    -- times: how many sets of ingredients (2 for a special plate)
+    function api.CanMake(S, recipe, times)
         local r = RC(S)[recipe]; if not r then return false end
-        for k, n in pairs(r.needs) do if (S.inv[k] or 0) < n then return false end end
+        for k, n in pairs(r.needs) do if (S.inv[k] or 0) < n * (times or 1) then return false end end
         return true
     end
     -- guests only order dishes whose ingredients can be gathered yet: fish needs the spear bought once, carrots the
@@ -1614,16 +1649,19 @@ function this.Create(random, tables)
         if not r or r.star > S.star then return false, "아직 만들 수 없는 요리예요" end
         if not api.CanCook(S) then return false, S.open and "손님이 모두 떠나 조리할 수 없어요" or "영업을 시작해야 조리할 수 있어요" end
         if S.cooking then return false, "이미 조리 중이에요" end
-        if not api.CanMake(S, c.recipe) then return false, "재료가 모자라요" end
-        for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n end
+        -- a special plate: twice the ingredients, in the wide camp, once the guide is over
+        local sp = (c.special and v2(S)) and 2 or 1
+        if sp == 2 and api.TutOn(S) then return false, "가이드를 마치면 특선을 만들 수 있어요" end
+        if not api.CanMake(S, c.recipe, sp) then return false, sp == 2 and "특선은 재료가 2배로 들어요 · 재료가 모자라요" or "재료가 모자라요" end
+        for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n * sp end
         if v2(S) then
             -- V2: the oven cooks a second portion at once, out of a second set of ingredients. A partner brings no plate
             -- of their own (2026-12-01, user: "요리는 항상 게임 한번당 1개만 생성하게 해줘"): one game, one set of
             -- ingredients, one plate, alone or together. The pan is { dish, n }: n plates when it is done.
-            local two = has(S, "oven") and api.CanMake(S, c.recipe)
-            if two then for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n end end
-            S.cooking = { dish = c.recipe, n = two and 2 or 1 }
-            return true, nil, { portions = S.cooking.n }
+            local two = has(S, "oven") and api.CanMake(S, c.recipe, sp)
+            if two then for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n * sp end end
+            S.cooking = { dish = c.recipe, n = two and 2 or 1, sp = sp == 2 or nil }
+            return true, nil, { portions = S.cooking.n, special = sp == 2 or nil }
         end
         S.cooking = c.recipe
         return true
@@ -1632,10 +1670,10 @@ function this.Create(random, tables)
         local id = S.cooking; if not id then return false, "조리 중인 요리가 없어요" end
         S.cooking = nil; S.did.cook = true
         local score = clamp(tonumber(c.score) or 0, 0, 100)
-        local n = 1
-        if type(id) == "table" then n = id.n; id = id.dish end
-        for _ = 1, n do S.plates[#S.plates + 1] = { dish = id, q = score } end
-        return true, RC(S)[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
+        local n, sp = 1, nil
+        if type(id) == "table" then n = id.n; sp = id.sp; id = id.dish end
+        for _ = 1, n do S.plates[#S.plates + 1] = { dish = id, q = score, sp = sp } end
+        return true, (sp and "특선 " or "") .. RC(S)[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
     end
     -- The cook quit the panel: the ingredients are gone (as in the prototype), nothing is plated.
     function handlers.CookQuit(S) S.cooking = nil; return true end
@@ -1666,18 +1704,19 @@ function this.Create(random, tables)
         local fast, late = left > V.fastAt, left < C.lateAt
         -- V2: the lighthouse takes the late penalty away; the stage and tonight's invitation add one each; the best mark
         -- of each dish is kept for the stars
-        local more = 0
+        local more, spr = 0, 0
         if two then
             if has(S, "lighthouse") then late = false end
             more = (has(S, "stage") and V.stageRep or 0) + (bo(S, "rep") and V.inviteRep or 0)
+            if plate.sp then spr = V.specialRep end
             S.topq[plate.dish] = math.max(S.topq[plate.dish] or 0, plate.q)
         end
-        local rep = api.RepOf(plate.q) + (fast and V.fastRep or 0) - (late and C.lateRep or 0) + more
+        local rep = api.RepOf(plate.q) + (fast and V.fastRep or 0) - (late and C.lateRep or 0) + more + spr
         S.rep = math.max(0, S.rep + rep); S.did.serve = true
         S.served[plate.dish] = (S.served[plate.dish] or 0) + 1
         g.state = "eat"; g.t = 0; g.q = plate.q; g.due = { pay = pay, dish = plate.dish, sale = sale, guide = guide or nil }
         return true, r.name .. " 서빙 · 평점 " .. (rep >= 0 and "+" or "") .. rep .. (fast and (" · 빠른 서빙 +" .. V.fastRep) or (late and (" · 늦은 서빙 -" .. C.lateRep) or ""))
-            .. (more > 0 and (" · 무대·초대장 +" .. more) or "")
+            .. (more > 0 and (" · 무대·초대장 +" .. more) or "") .. (spr > 0 and (" · 특선 +" .. spr) or "")
             .. (rep < 0 and " · 손님이 실망했어요" or "") .. (guide and (" · 가이드 보상 " .. guidePay .. " G") or "") .. " · 다 먹으면 자리를 치워요"
     end
     function handlers.Clean(S, c)
@@ -1871,6 +1910,10 @@ function this.Create(random, tables)
         local z = id and V.nb[id]; if not z then return "없는 구역이에요" end
         if S.nb and S.nb[id] then return z.who .. " 이웃이 이미 살고 있어요" end
         if S.party == id then return "오늘 밤 영업을 마치면 정착해요" end   -- a camp saved with a welcome party set
+        -- 2026-12-13 (user: "수달만 이웃으로 들여올 수 있도록 ... 다른 이웃은 모두 잠금 처리"): until the first neighbour
+        -- (nbOrder[1], the otter) lives here, every other zone is shut
+        local first = V.nbOrder[1]
+        if id ~= first and not (S.nb and S.nb[first]) then return V.nb[first].who .. " 이웃이 먼저 정착해야 열려요" end
         if (S.repBest or 0) < z.rep then return "최고 평점 " .. z.rep .. "이 필요해요" end
         if not api.Free(S) and S.coins < z.cost then return "돈이 모자라요 · " .. z.cost .. " G가 필요해요" end
         return nil
@@ -1894,7 +1937,14 @@ function this.Create(random, tables)
         local z = V.nb[id]
         if not api.Free(S) then S.coins = S.coins - z.cost end
         S.did.clear = true; nbArrive(S, id)
-        return true, z.who .. " 이웃이 정착했어요 · " .. z.name .. " 구역의 나무가 물러나고 집이 들어섰어요"
+        -- 2026-12-13: the two endings hang on the neighbours. The first neighbour moving in is the marshmallow ending
+        -- (extra.ending; S.ended, which takes the lock off building through Expand, as the fifth star did before);
+        -- the last one moving in is the closing ending (extra.finale; S.fin). Each is given once.
+        local extra
+        if id == V.nbOrder[1] and not S.ended then S.ended = true; extra = { ending = true } end
+        local all = true; for _, k in ipairs(V.nbOrder) do if not S.nb[k] then all = false end end
+        if all and not S.fin then S.fin = true; extra = extra or {}; extra.finale = true end
+        return true, z.who .. " 이웃이 정착했어요 · " .. z.name .. " 구역의 나무가 물러나고 집이 들어섰어요", extra
     end
     -- BuyPed: one of today's goods of the peddler, by day. c = { key }. A decoration is not bought here: extra.place
     -- names it and the client puts it down with Place (which takes the money).
@@ -1964,6 +2014,14 @@ function this.Create(random, tables)
     function handlers.BuyTool(S, c)
         local t = C.tools[c.tool]; if not t then return false end
         if v2(S) and S.open then return false, "밤에는 도구를 살 수 없어요" end
+        -- 2026-12-13 (user: "가이드 중 남은 50G로 곡괭이나 도끼 중 하나를 2번 사버리면 가이드를 진행할 수 없어"): in the V2
+        -- guide a tool already bought is not sold again (its step lets wood and stone be gathered, and a used tool could be
+        -- bought a second time with the gold the other one needs); the guide's tools are one of each
+        if v2(S) and api.TutOn(S) and S.had[c.tool] then
+            local need = {}
+            for _, k in ipairs(C.toolOrder) do if k ~= c.tool and not S.had[k] and api.GuidePass(S, "tool", k) then need[#need + 1] = C.tools[k].name end end
+            return false, t.name .. (t.p == "이" and "은" or "는") .. " 이미 있어요" .. (#need > 0 and (" · 남은 돈으로 " .. table.concat(need, "·") .. "를 사요") or "")
+        end
         local max = api.ToolMax(S, c.tool)
         if S.tools[c.tool] >= max or S.coins < t.cost then return false end
         S.coins = S.coins - t.cost; S.had[c.tool] = true; S.tools[c.tool] = max
@@ -2039,7 +2097,8 @@ function this.Create(random, tables)
         local opened = {}
         for _, id in ipairs(C.recipeOrder) do if C.recipes[id].star == S.star then opened[#opened + 1] = C.recipes[id].name end end
         local extra
-        if S.star == 5 and not S.ended then S.ended = true; extra = { ending = true } end
+        -- (the fixed-map camp only: a wide-land camp's endings come with its neighbours since 2026-12-13, handlers.Party)
+        if S.star == 5 and not S.ended and not v2(S) then S.ended = true; extra = { ending = true } end
         -- V2: the ending is held at the big campfire when it stands (otherwise by the small fire)
         if extra and v2(S) then extra.bigfire = has(S, "bigfire") end
         return true, "★" .. S.star .. " 달성!" .. (#opened > 0 and " 새 요리: " .. table.concat(opened, ", ") or ""), extra
@@ -2089,7 +2148,8 @@ function this.Create(random, tables)
         if n == 0 then S.coins = 0; return true, "돈을 비웠어요" end
         S.coins = S.coins + n; return true, "+" .. n .. " G"
     end
-    function cheats.rep(S) S.rep = S.rep + 20; return true, "평점 +20" end
+    -- (n: how much; 2026-12-13 the rating's gates run to thousands, so the cheat window has a +500 too)
+    function cheats.rep(S, c) local n = math.floor(tonumber(c and c.n) or 20); S.rep = S.rep + n; return true, "평점 +" .. n end
     function cheats.mats(S) for _, k in ipairs({ "fish", "clam", "herb", "carrot", "mush", "rice" }) do S.inv[k] = S.inv[k] + 5 end; return true, "요리 재료 전부 +5" end
     function cheats.lumber(S) S.inv.wood = S.inv.wood + 10; S.inv.stone = S.inv.stone + 10; return true, "나무·돌 +10" end
     function cheats.invMax(S) for _, k in ipairs(C.items) do S.inv[k] = 99 end; return true, "재료를 전부 99개로 맞췄어요" end
@@ -2172,6 +2232,7 @@ function this.Create(random, tables)
         local n = 0
         for _, id in ipairs(V.nbOrder) do if not (S.nb and S.nb[id]) then nbArrive(S, id); n = n + 1 end end
         S.party = nil
+        S.ended = true; S.fin = true   -- (both endings count as seen: the cheat plays neither)
         return true, "이웃 " .. n .. "집이 정착해 모든 구역이 열렸어요"
     end
     function cheats.clearDecor(S)
@@ -2260,7 +2321,7 @@ function this.Create(random, tables)
         if not hallIdle(S) then return false, "낮에 손님과 치울 자리가 없을 때 할 수 있어요" end
         if widened then S.ext = true; if S.ped then S.ped.keys = nil end end
         if not hallIdle(S) then return false, "낮에 손님과 치울 자리가 없을 때 할 수 있어요" end
-        S.tut = #tutOf(S); S.star = 5; S.rep = math.max(S.rep, 150); S.repBest = math.max(S.repBest or 0, 150); S.builds.workshop = true; S.ended = true
+        S.tut = #tutOf(S); S.star = 5; S.rep = math.max(S.rep, 7500); S.repBest = math.max(S.repBest or 0, 7500); S.builds.workshop = true; S.ended = true
         fillTools(S); S.coins = math.max(S.coins, 1000)
         for _, k in ipairs({ "fish", "clam", "herb", "carrot", "mush", "rice" }) do S.inv[k] = math.max(S.inv[k] or 0, 8) end
         S.inv.wood = math.max(S.inv.wood, 30); S.inv.stone = math.max(S.inv.stone, 30)
@@ -2366,7 +2427,7 @@ function this.Create(random, tables)
         local topic = "는"   -- (은/는 by the last name: a tool whose p is 이 ends in a consonant)
         if v2(S) then for _, t in ipairs(C.toolOrder) do if not S.had[t] then none[#none + 1] = C.tools[t].name; topic = C.tools[t].p == "이" and "은" or "는" end end end
         if not v2(S) then return true, "가이드를 건너뛰었어요" .. (lost > 0 and (" · 가이드에서 받은 " .. lost .. " G는 사라졌어요") or " · 이제 자유롭게 운영해요"), { lost = lost } end
-        return true, "가이드를 건너뛰었어요 · 지금까지 받은 돈과 도구는 그대로예요" .. (#none > 0 and (" · " .. table.concat(none, "·") .. topic .. " 채집 지점을 눌러 사요") or ""), { lost = 0 }
+        return true, "가이드를 건너뛰었어요 · 지금까지 받은 돈과 도구는 그대로예요" .. (#none > 0 and (" · " .. table.concat(none, "·") .. topic .. " 목공소에서 사요") or ""), { lost = 0 }
     end
 
     -- What the guide must allow for a command to run (nil = always: follow-ups of a panel, next day, cheats, skipping).
@@ -2426,6 +2487,7 @@ function this.Create(random, tables)
         u.max = {}; for k in pairs(V.bmax) do u.max[k] = { api.SpotMax(S, k), api.SpotMax(S, k, true) } end
         for _, t in ipairs(C.toolOrder) do u.toolMax[t] = api.ToolMax(S, t) end
         for _, id in ipairs(C.recipeOrder) do u.make[id] = api.CanMake(S, id) end
+        u.specialRep = V.specialRep; u.make2 = {}; for _, id in ipairs(C.recipeOrder) do u.make2[id] = v2(S) and not api.TutOn(S) and api.CanMake(S, id, 2) end
         for _, t in ipairs(V.bldOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t); u.count[t] = count(S, t) end
         for _, t in ipairs(V.decOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t) end
         u.cost.table = api.CostOf(S, "table") or 0
@@ -2433,7 +2495,9 @@ function this.Create(random, tables)
         -- neighbours: for every zone whether it is open, whether its neighbour lives there, whether the party is tonight,
         -- and why a party cannot be set now (nil: it can)
         u.nb = {}
-        for _, id in ipairs(V.nbOrder) do u.nb[id] = { open = nbOpen(S, id), home = (S.nb ~= nil and S.nb[id] ~= nil), tonight = S.party == id, why = api.NbWhy(S, id) } end
+        for _, id in ipairs(V.nbOrder) do u.nb[id] = { open = nbOpen(S, id), home = (S.nb ~= nil and S.nb[id] ~= nil), tonight = S.party == id, why = api.NbWhy(S, id),
+            lock = id ~= V.nbOrder[1] and not (S.nb ~= nil and S.nb[V.nbOrder[1]] ~= nil) } end
+        u.fin = S.fin == true
         if S.ended then u.review = api.Review(S) end
         return u
     end

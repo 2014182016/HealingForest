@@ -108,3 +108,6 @@ $out = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\UI\FixedMap\fm_ch
 $atlas.Save($out, [Drawing.Imaging.ImageFormat]::Png); $atlas.Dispose()
 [IO.File]::WriteAllLines((Join-Path $PSScriptRoot 'char_atlas_rects.txt'), $lines)
 "atlas $out, $($lines.Count) icons"
+
+# the build-window thumbnails live in the bottom half (2026-12-13)
+& (Join-Path $PSScriptRoot 'build_thumbs_atlas.ps1')

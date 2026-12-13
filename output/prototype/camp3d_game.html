@@ -45,23 +45,32 @@ button{font-family:var(--display);font-size:clamp(13px,2.2vw,17px);color:var(--c
 button:disabled{background:#b9b09a;border-bottom-color:#958c78;cursor:default}
 button.ghost{background:var(--bark-soft);border-bottom-color:var(--bark)}
 button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
-#open{position:absolute;right:2%;bottom:3%;font-size:clamp(14px,2.6vw,22px);padding:10px 18px;background:var(--ember);border-bottom-color:#b55f1e}
+/* compact HUD (2026-12-13, after the compact mobile UI design): every size is in stage px times --u (= stage width / 1280,
+   kept by a ResizeObserver), so the buttons match the canvas HUD at any screen size. 영업 시작 is one round pill bottom right;
+   수첩 · 건설 · 나무 베기 are small round icons (#rail) instead of a row of wide buttons */
+#stage{--u:.5px}
+#open{position:absolute;right:calc(16*var(--u));bottom:calc(14*var(--u));height:calc(62*var(--u));padding:0 calc(34*var(--u));font-size:calc(27*var(--u));
+  border-radius:calc(31*var(--u));border-bottom-width:calc(5*var(--u));background:var(--ember);border-bottom-color:#b55f1e;white-space:nowrap}
 #open:disabled{background:#b9b09a;border-bottom-color:#958c78}
 #close{position:absolute;left:1.5%;top:2.5%}
-#clr{position:absolute;right:30.5%;bottom:3%;font-size:clamp(14px,2.6vw,22px);padding:10px 18px;background:#5f8a3a;border-bottom-color:#3d5f22}
-#clr:disabled{background:#b9b09a;border-bottom-color:#958c78}
-#bld{position:absolute;right:19%;bottom:3%;font-size:clamp(14px,2.6vw,22px);padding:10px 18px;background:#8a6540;border-bottom-color:#5a3a22}
-#bld:disabled{background:#b9b09a;border-bottom-color:#958c78}
+#rail{position:absolute;right:calc(226*var(--u));bottom:calc(8*var(--u));display:flex;flex-direction:row;align-items:flex-end;gap:calc(4*var(--u))} /* in a row left of 영업 시작: the top right corner is the viewer's and the right edge holds the beach spots (2026-12-13 user) */
+.rail{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--u));min-width:calc(80*var(--u));padding:0;background:none;border:0;
+  border-radius:calc(12*var(--u));color:#fff3d6;font-size:calc(20*var(--u));line-height:1.15;white-space:nowrap}
+.rail .lb{padding:calc(1*var(--u)) calc(9*var(--u)) calc(2*var(--u));border-radius:calc(12*var(--u));background:#22382cd9}
+.rail .ic{width:calc(60*var(--u));height:calc(60*var(--u));border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:calc(3*var(--u)) solid #fff3d6;box-sizing:border-box;box-shadow:inset 0 calc(-5*var(--u)) 0 #0002,0 calc(2*var(--u)) calc(6*var(--u)) #0005}
+.rail svg{width:56%;height:56%;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.rail:disabled{background:none}.rail:disabled .ic{background:#b9b09a!important}.rail:disabled .lb{opacity:.7}
+#book .ic{background:#e2687a}#bld .ic{background:#3fa38f}#clr .ic{background:#5f8a3a}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{flex:1}
 /* neighbour screens (spec 8): touch targets 44 px or more and text 13 px or more at 844 x 390; states in colour and words */
-#book{position:absolute;right:2%;bottom:calc(3% + 58px);min-height:44px;font-size:16px;padding:8px 18px;background:var(--cream);color:var(--ink);border-bottom-color:#cdb98a}
-#book .dot{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#e2603a;border:2px solid var(--forest-deep)}
+#book .dot{position:absolute;top:0;right:calc(4*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:#e2603a;border:calc(3*var(--u)) solid #fff3d6}
 .nbface{width:44px;height:44px;flex:none;border-radius:50%;background:var(--bark-soft);color:var(--cream);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:13px;white-space:nowrap}
 .nbface.sm{width:34px;height:34px}
 .nbend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:6px 0}
 .nbend>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-width:48px}
-#nbchips{position:absolute;left:1.5%;top:15%;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#nbchips{position:absolute;left:1.5%;top:calc(200*var(--u));display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #nbchips button{min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:22px;background:var(--cream);color:var(--ink);border-bottom:3px solid #cdb98a;font-size:14px;white-space:nowrap}
 #nbchips b{font-weight:400}
 .nbbar{display:flex;gap:3px}.nbbar i{width:12px;height:10px;border-radius:3px;background:#d9cdb0}.nbbar i.on{background:var(--leaf)}
@@ -150,13 +159,29 @@ header #gmdesc{flex:1 1 100%;order:3;font-size:13px}
 body.m{margin:0;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);gap:0;justify-content:center;overflow:hidden;height:100%;box-sizing:border-box;-webkit-touch-callout:none;overscroll-behavior:none}
 body.m #stage{width:min(100%,calc(100dvh*16/9));height:auto;border-radius:0;box-shadow:none;flex:none}
 body.m #log{display:none}
-body.m #open,body.m #bld,body.m #clr{font-size:min(2.2vw,4.6dvh);padding:.45em .85em}
 body.m header{display:none}
 body.m.menu header{display:flex;position:fixed;z-index:6;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));top:8px;
   max-height:calc(100dvh - 16px);overflow:auto;width:auto;background:#162a1ff2;border:3px solid var(--bark);border-radius:14px;padding:10px 12px}
 body.m header h1{font-size:17px}
 body.m header #gmdesc{font-size:12px}
-body.m #menuBtn{display:block;position:absolute;left:26.5%;top:2%;z-index:2;font-size:min(2.2vw,4.4dvh);padding:.3em .7em;background:#2c4a39;border-bottom-color:#1b3226}
+body.m #menuBtn{display:block;position:absolute;left:calc(16*var(--u));top:calc(12*var(--u));z-index:2;width:calc(60*var(--u));height:calc(56*var(--u));padding:0;
+  font-size:calc(28*var(--u));border-radius:calc(16*var(--u));border-bottom-width:calc(5*var(--u));background:#2c4a39;border-bottom-color:#1b3226}
+/* the build window is a drawer on the right (2026-12-13 compact design): the camp stays in sight on the left, the list is two columns
+   of small cards. Every other window keeps the centred sheet */
+#sheet.drawer{left:auto;right:calc(16*var(--u));top:calc(110*var(--u));bottom:calc(14*var(--u));transform:none;width:46%;max-height:none;box-sizing:border-box;
+  padding:calc(14*var(--u)) calc(16*var(--u));border-width:calc(5*var(--u));border-radius:calc(26*var(--u));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;gap:calc(10*var(--u))}
+#sheet.drawer>:not(.row){grid-column:1/-1}
+#sheet.drawer h2{font-size:calc(32*var(--u))}
+#sheet.drawer p{font-size:calc(20*var(--u));line-height:1.35}
+#sheet.drawer button{font-size:calc(22*var(--u));padding:calc(7*var(--u)) calc(14*var(--u));border-radius:calc(16*var(--u));border-bottom-width:calc(4*var(--u))}
+#sheet.drawer .tabs{gap:calc(5*var(--u));padding:calc(5*var(--u));background:#5a3a221f;border-radius:calc(20*var(--u))}
+#sheet.drawer .tabs button{border-radius:calc(14*var(--u))}
+#sheet.drawer .tabs button.ghost{background:transparent;color:var(--ink);border-bottom-color:transparent}
+#sheet.drawer .row{flex-direction:column;align-items:stretch;gap:calc(6*var(--u));padding:calc(10*var(--u)) calc(12*var(--u));border-radius:calc(16*var(--u));background:#fff}
+#sheet.drawer .row .grow{font-size:calc(23*var(--u));line-height:1.25}
+#sheet.drawer .row small{font-size:calc(20*var(--u));line-height:1.3;margin-top:calc(3*var(--u))}
+#sheet.drawer .row button{align-self:flex-end;padding:calc(5*var(--u)) calc(18*var(--u))}
 #mclose,#mfull{font-size:14px;padding:6px 12px}
 #mtools{display:none;gap:6px}
 body.m #mtools{display:flex}
@@ -235,7 +260,7 @@ body.ontitle #sheet{z-index:4}
   <button id="cheat" aria-pressed="false" aria-controls="cheats">치트</button><span id="mtools"><button id="mfull" class="ghost">전체 화면</button><button id="mclose">닫기</button></span>
 </div></header>
 <div id="stage"><canvas id="gl"></canvas><canvas id="cv" width="1280" height="720"></canvas>
-  <button id="menuBtn" aria-label="메뉴">☰</button><button id="close" class="ghost" hidden>닫기</button><button id="clr">나무 베기</button><button id="bld">건설</button><button id="open">영업 시작</button><button id="book" hidden>수첩<span class="dot" hidden></span></button><div id="nbchips" hidden></div><div id="nbtask" hidden></div><div id="sheet" hidden></div><div id="nbsay" hidden aria-live="polite"></div>
+  <button id="menuBtn" aria-label="메뉴">☰</button><button id="close" class="ghost" hidden>닫기</button><div id="rail"><button id="book" class="rail" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10.5a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7z"/><path d="M10.5 8.5h5M10.5 12.5h5M4.5 7.5h4M4.5 12h4M4.5 16.5h4"/></svg></span><span class="lb">수첩</span><span class="dot" hidden></span></button><button id="bld" class="rail"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 5.5l3-2.5 6.5 6.5-2.5 3z"/><path d="M12.5 9.5L4 18l2 2 8.5-8.5"/></svg></span><span class="lb">건설</span></button><button id="clr" class="rail"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5l9.5-9.5"/><path d="M12 5.5c3.5-1.5 7.5 1 8 5.5l-4 1-5.5-5.5z"/></svg></span><span class="lb">나무 베기</span></button></div><button id="open">영업 시작</button><div id="nbchips" hidden></div><div id="nbtask" hidden></div><div id="sheet" hidden></div><div id="nbsay" hidden aria-live="polite"></div>
   <section id="title" aria-label="메인 화면" hidden><div id="tart"></div><h2 id="tname" aria-label="Healing Forest"></h2><div id="tload" aria-live="polite"></div><div id="tmodes" role="group" aria-label="게임 모드"></div><button id="tshop"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 7 5 32H30Z" fill="#b4ecf9"/><path d="M22 7H50L30 32Z" fill="#5cc4ec"/><path d="M50 7 30 32H70Z" fill="#e2f9ff"/><path d="M50 7H78L70 32Z" fill="#5cc4ec"/><path d="M78 7 95 32H70Z" fill="#b4ecf9"/><path d="M5 32H30L50 93Z" fill="#3fb0e0"/><path d="M30 32H70L50 93Z" fill="#8fdcf5"/><path d="M70 32H95L50 93Z" fill="#3fb0e0"/><path d="M5 32H95M22 7 30 32 50 93 70 32 78 7M30 32 50 7 70 32" fill="none" stroke="#5a2a10" stroke-width="3" stroke-linejoin="round"/><path d="M22 7H78L95 32 50 93 5 32Z" fill="none" stroke="#5a2a10" stroke-width="7" stroke-linejoin="round"/></svg>보석 상점</button><button id="trank"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7 62.6 34.6 92.8 38.1 70.5 58.7 76.5 88.4 50 73.6 23.5 88.4 29.5 58.7 7.2 38.1 37.4 34.6Z" fill="#ffd84a" stroke="#5a2a10" stroke-width="7" stroke-linejoin="round"/></svg>매출 랭킹</button></section><div id="intro" hidden aria-label="시작 컷신"></div></div>
 <div id="log" aria-live="polite"></div>
 <aside id="cheats" hidden aria-label="치트 · 테스트 도구">
@@ -1875,7 +1900,7 @@ function nbWorkSheet(it,id){sel=it;const b=BLD[it.type],nb=NB[id],ok=on(it.type)
 // the book button, the chips and the task bar follow the game a few times a second
 let nbUiAt=0;
 function nbUI(t){if(t-nbUiAt<200)return;nbUiAt=t;nbFolkSync();const calm=!panel&&!place&&sheet.hidden;
-  bookBtn.hidden=!(S.ext||GM==='multi'||S.story)||!calm;if(S.nb)bookBtn.firstChild.nodeValue='수첩 · 이웃 '+Object.keys(S.nb.home).length+' / 8';bookDot.hidden=!nbDot;nbChips();nbTaskUI()}
+  bookBtn.hidden=!(S.ext||GM==='multi'||S.story)||!calm;if(S.nb)bookBtn.querySelector('.lb').textContent='수첩 '+Object.keys(S.nb.home).length+'/8';bookDot.hidden=!nbDot;nbChips();nbTaskUI()}
 // view = the counter tapped while the camp is not open: the recipes and what each takes (have / need), nothing can be cooked.
 // It also lists the dishes of the next rating, so the player knows what to gather for.
 function cookSheet(view){let h=view?'<h2>조리대 · 레시피</h2>':'<h2>조리대 · 무엇을 만들까요?</h2>';
@@ -1915,7 +1940,7 @@ function buildSheet(tab){if(S.open)return say('밤에는 지을 수 없어요 ·
     for(const k in BLD){const b=BLD[k];if(!!b.node!==(bldTab==='gather'))continue;if(k==='house'&&!(S.nb&&Object.values(S.nb.home).some(h=>!h.built)))continue;const late=locked()&&!openBld(k),lock=late||!unlocked(k),n=count(k),mx=b.max||1,cost=costOf(k),ok=gB&&!lock&&n<mx&&(CH.bfree||S.inv.wood>=b.wood&&S.inv.stone>=b.stone&&S.coins>=cost);
       h+=rowH((b.emo?b.emo+' ':'')+b.name+(mx>1?' '+n+' / '+mx:n?' · 지었어요':''),late?LOCKSAY:lock?'평점 '+b.rep+'에 열려요':'나무 '+b.wood+' · 돌 '+b.stone+' · '+cost+' G · '+(b.node?ITEM[b.node]+' 채집 지점 +1':b.effect)+' · '+(k==='house'?'이웃의 집터':ZNAME[b.zone])+(nbOf(k)?' · 열린 집터에도 지을 수 있어요':''),`<button data-new="${k}" ${ok?'':'disabled'}>${n>=mx?'완성':'짓기'}</button>`)}
     h+='<p>건물은 건설 게임을 통과해야 지어져요. 통과한 뒤에 자재와 돈을 내요. 나무가 있는 칸은 도끼로 먼저 치워요.</p>'}
-  openSheet(h+'<button class="ghost" data-pick="1">옮기기 · 해제</button><button class="ghost" data-x="1">닫기</button>')}
+  openSheet(h+'<div class="nbbtns"><button class="ghost" data-pick="1">옮기기 · 해제</button><button class="ghost" data-x="1">닫기</button></div>');sheet.classList.add('drawer')} // a drawer on the right (2026-12-13)
 // The building game must be passed: every step needs PASS or more, within PASS_TIME seconds. Nothing is paid before it is
 // passed, so a failed or abandoned try costs nothing and can be tried again. Longer for a building that takes more wood and stone.
 let lastBuild=null;
@@ -2265,11 +2290,11 @@ const TUT=[
   {t:'목공소를 눌러 고쳐요 · 고치기 게임을 통과해야 해요',at:()=>[.198,.2],ok:()=>S.builds.workshop},
   // 2026-11-27 (ZammySmith build): the guide also puts down a second table, free while the guide runs, so its night has two guests
   {t:'건설 버튼을 눌러 테이블을 하나 더 놓아요 · 가이드에서는 무료예요',at:()=>({p:btnAt(btnBld)}),ok:()=>S.tables.length>1},
-  {t:'영업 시작을 눌러 밤으로 넘어가요',at:()=>({p:[.915*W,.9*H]}),ok:()=>S.did.open},
+  {t:'영업 시작을 눌러 밤으로 넘어가요',at:()=>({p:btnAt(btnOpen)}),ok:()=>S.did.open},
   {t:'밤에는 요리해요 · 조리대를 눌러 조개 수프를 만들어요',at:()=>[.5,.25],ok:()=>S.did.cook},
   {t:'기다리는 손님의 말풍선을 눌러 갖다줘요',at:()=>{const g=guests.find(g=>g.state==='sit');return g&&[g.x+.04,g.y-.1]},ok:()=>S.did.serve},
   {t:'손님이 떠난 자리를 눌러 치우면 돈을 받아요',at:()=>{const i=Object.keys(S.dirty)[0];return i!=null&&[S.tables[i].x,S.tables[i].y-.06]},ok:()=>S.did.clean},
-  {t:'영업 마감을 눌러 오늘 영업을 끝내요',at:()=>({p:[.915*W,.9*H]}),ok:()=>S.did.close},
+  {t:'영업 마감을 눌러 오늘 영업을 끝내요',at:()=>({p:btnAt(btnOpen)}),ok:()=>S.did.close},
   // and the first traveller's card is shown at once (the goal's first step), not only at five stars
   {t:'수달이 손님으로 머물러요 · 수첩을 눌러 첫 이웃 후보를 봐요',at:()=>!bookBtn.hidden&&{p:btnAt(bookBtn)},ok:()=>S.did.book}];
 // While the guide runs, only its own step can be done. Each step lists what it lets through as kind or kind:id.
@@ -2299,14 +2324,15 @@ function drawGuide(){guideSkip=null;btnOpen.disabled=!S.open&&!guidePass('open')
   while(S.tut<TUT.length&&TUT[S.tut].ok()){S.tut++;if(S.tut===TUT.length)say(Q()?'가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요':'가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 채집 건물을 지으면 더 많이 모을 수 있어요')}
   if(S.tut<TUT.length&&TUT[S.tut].story&&sheet.hidden&&!panel&&!place&&titleEl.hidden&&!S.open)introOrStory();
   if(S.tut>=TUT.length||place||!sheet.hidden)return;const g=TUT[S.tut],a=g.at(),bob=Math.sin(now*7)*8;
-  // the guide is a rounded cream card under the purse (same look as the other HUD pills): a step badge, then the goal wrapped by words
-  ctx.font='17px Jua, "Malgun Gothic", sans-serif';const bx=W-246,by=70,bw=230,lines=[];let cur='';
-  for(const word of g.t.split(' ')){const nx=cur?cur+' '+word:word;if(cur&&ctx.measureText(nx).width>bw-32){lines.push(cur);cur=word}else cur=nx}
-  lines.push(cur);const bh=50+lines.length*23;
-  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,22);ctx.fill();
-  pill(bx+12,by+10,112,26,'#e8873a');text('가이드 '+(S.tut+1)+' / '+TUT.length,bx+68,by+24,16,'#fff','center');
-  guideSkip={x:bx+134,y:by+10,w:84,h:26};pill(guideSkip.x,guideSkip.y,84,26,'#8a6540');text('건너뛰기',bx+176,by+24,15,'#fff3d6','center');
-  lines.forEach((l,i)=>text(l,bx+16,by+30+(i+1)*23,17,'#5a3a22'));
+  // the guide (compact, 2026-12-13; user: "가이드 UI는 너무 길게하지 마"): a narrow dark card under the status chip, at most 330 px
+  // of text a line: the step badge and 건너뛰기 on its top row, the goal wrapped under them
+  ctx.font='19px Jua, "Malgun Gothic", sans-serif';const bt='가이드 '+(S.tut+1)+'/'+TUT.length,gx=HUD.chip.x,gy=74,bdw=ctx.measureText(bt).width+24,skW=ctx.measureText('건너뛰기').width+24,lines=[];let cur='';
+  for(const word of g.t.split(' ')){const nx=cur?cur+' '+word:word;if(cur&&ctx.measureText(nx).width>330){lines.push(cur);cur=word}else cur=nx}
+  lines.push(cur);const lw=Math.max(...lines.map(l=>ctx.measureText(l).width)),gw=Math.max(bdw+skW+20,lw+28),gh=42+lines.length*26+6;
+  ctx.fillStyle='#22382ce0';ctx.beginPath();ctx.roundRect(gx,gy,gw,gh,20);ctx.fill();
+  pill(gx+6,gy+6,bdw,30,'#e8873a');text(bt,gx+6+bdw/2,gy+22,19,'#fff','center');
+  guideSkip={x:gx+gw-6-skW,y:gy+6,w:skW,h:30};pill(guideSkip.x,guideSkip.y,skW,30,'#8a6540');text('건너뛰기',guideSkip.x+skW/2,gy+22,17,'#fff3d6','center');
+  lines.forEach((l,i)=>text(l,gx+14,gy+55+i*26,19,'#fff3d6'));
   if(a){const q=a.p?null:R3.proj(a[0],a[1],0),x=a.p?a.p[0]:clamp(q[0],30,W-30),y=(a.p?a.p[1]:clamp(q[1],150,H-30))-52+bob;ctx.fillStyle='#ffd84a';ctx.strokeStyle='#5a3a22';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-22,y-30);ctx.lineTo(x+22,y-30);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke()}}
 function step(o,tx,ty,dt,speed){const dx=tx-o.x,dy=(ty-o.y)*(H/W),d=Math.hypot(dx,dy),s=speed*dt;if(dx)o.face=dx>0?1:-1;
   if(d<=s){o.x=tx;o.y=ty;return true}o.x+=dx/d*s;o.y+=dy/d*s*(W/H);return false}
@@ -2558,21 +2584,30 @@ function drawMap(){nightTick();R3.render();ctx.clearRect(0,0,W,H);const K=nightK
         ctx.strokeStyle='#0002';ctx.lineWidth=5;ctx.beginPath();ctx.arc(bx+sh,by,20,0,7);ctx.stroke();ctx.strokeStyle=c;ctx.lineCap='round';ctx.beginPath();ctx.arc(bx+sh,by,20,-1.57,-1.57+6.28*Math.min(1,n/toolMax(tl)));ctx.stroke();
         if(TOOLS[tl].spr)sprite(TOOLS[tl].spr,bx+sh,by,TOOLS[tl].sh,false,TOOLS[tl].rot);else icon('hammer',bx+sh,by,30);pill(bx-15,by+13,30,19,c);text(String(n),bx,by+23,15,'#fff','center')}}
     if(s.id==='cook'&&S.plates.length){pill(x+16,y-40,30,24,'#e8873a');text(String(S.plates.length),x+31,y-27,17,'#fff','center')}ctx.restore()}
-  // HUD
-  pill(16,14,300,48,'#fff3d6');for(let i=0;i<5;i++)star(49+i*34,39.5,14.5,i<S.star);text(S.rep+'점',216,40,20,'#5a3a22');
-  if(canClaim()){const bob=Math.sin(now*6)*4,gl=.5+.5*Math.sin(now*8);ctx.strokeStyle='rgba(255,216,74,'+(.5+.5*gl)+')';ctx.lineWidth=6+3*gl;ctx.beginPath();ctx.roundRect(12,10,308,56,28);ctx.stroke();
-    for(let i=0;i<5;i++){const a=now*2+i*1.26;ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(166+170*Math.cos(a),38+34*Math.sin(a),4,0,7);ctx.fill()}
-    ctx.fillStyle='#e8873a';ctx.beginPath();ctx.moveTo(60,72+bob);ctx.lineTo(74,84+bob);ctx.lineTo(46,84+bob);ctx.fill();pill(20,82+bob,270,40,'#e8873a');text('★'+(S.star+1)+' 받을 수 있어요 · 눌러요!',155,103+bob,20,'#fff','center');
+  // HUD, compact (2026-12-13, after the compact mobile UI design): ONE status chip top left (rating · score | day · phase, and the
+  // shift's time as a bar along its foot) in place of the rating pill and the centred day pill; the purse top right beside the ☰
+  // button; the bag bottom left with the five base items, the others behind +N (HUD.inv opens them). The top middle stays clear.
+  const tw=(t,s)=>{ctx.font=s+'px Jua, "Malgun Gothic", sans-serif';return ctx.measureText(t).width},night=S.open,ink=night?'#fff3d6':'#5a3a22';
+  const phase=S.open?(S.closing?'밤 · 마감 중':S.tut<TUT.length?'밤 · 요리와 서빙':'밤 · 영업 '+Math.floor(S.left/60)+':'+String(Math.floor(S.left%60)).padStart(2,'0')):(Q()?'낮 · 채집':'낮 · 채집과 건설');
+  const dayT=S.day+'일차 · '+phase+(coop()?' · 협동':''),repT=S.rep+'점',cx=document.body.classList.contains('m')?88:16,cy=14,ch=52,bw=48+tw(String(S.star),24),cw=8+bw+12+tw(repT,22)+30+tw(dayT,23)+20;
+  HUD.chip={x:cx,y:cy,w:cw,h:ch};pill(cx,cy,cw,ch,night?'#1c2452':'#fff3d6');
+  pill(cx+8,cy+8,bw,36,'#e8873a');star(cx+29,cy+26,12,true);text(String(S.star),cx+45,cy+27,24,'#fff');
+  let hx=cx+8+bw+12;text(repT,hx,cy+27,22,ink);hx+=tw(repT,22)+14;ctx.fillStyle=night?'#fff3d655':'#5a3a2255';ctx.fillRect(hx,cy+16,2,20);text(dayT,hx+16,cy+27,23,ink);
+  if(S.open&&!S.closing){ctx.save();ctx.beginPath();ctx.roundRect(cx,cy,cw,ch,ch/2);ctx.clip();ctx.fillStyle='#ffffff26';ctx.fillRect(cx,cy+ch-6,cw,6);ctx.fillStyle='#e8873a';ctx.fillRect(cx,cy+ch-6,cw*clamp(S.left/shiftNow(),0,1),6);ctx.restore()}
+  HUD.claimY=0;
+  if(canClaim()){const bob=Math.sin(now*6)*4,gl=.5+.5*Math.sin(now*8),by=(S.tut<TUT.length&&!place&&sheet.hidden?190:80);ctx.strokeStyle='rgba(255,216,74,'+(.5+.5*gl)+')';ctx.lineWidth=6+3*gl;ctx.beginPath();ctx.roundRect(cx-4,cy-4,cw+8,ch+8,30);ctx.stroke();
+    for(let i=0;i<5;i++){const a=now*2+i*1.26;ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(cx+cw/2+(cw/2+10)*Math.cos(a),cy+ch/2+34*Math.sin(a),4,0,7);ctx.fill()}
+    ctx.fillStyle='#e8873a';ctx.beginPath();ctx.moveTo(cx+36,by-10+bob);ctx.lineTo(cx+50,by+2+bob);ctx.lineTo(cx+22,by+2+bob);ctx.fill();pill(cx+4,by+bob,290,40,'#e8873a');text('★'+(S.star+1)+' 받을 수 있어요 · 눌러요!',cx+149,by+21+bob,20,'#fff','center');HUD.claimY=by+44;
     if(S.told!==S.star){S.told=S.star;say('★'+(S.star+1)+' 조건을 모두 채웠어요 · 왼쪽 위 별을 눌러요');tone(784,.15,'triangle');setTimeout(()=>tone(1046,.25,'triangle'),140)}}
   else if(S.tut>=TUT.length){const nx=Object.keys(UNL).filter(k=>!unlocked(k)).sort((a,b)=>UNL[a].rep-UNL[b].rep)[0];
-    if(nx&&!Q()){pill(16,66,300,28,'#22382cd9');text('다음 · 평점 '+UNL[nx].rep+'에 '+UNL[nx].name,166,81,16,'#fff3d6','center')}}
-  pill(W-246,14,230,48,'#22382c');ctx.fillStyle='#f2b21c';ctx.beginPath();ctx.arc(W-220,38,17,0,7);ctx.fill();text(S.coins+' G',W-30,39,24,'#fff3d6','right');
+    if(nx&&!Q()){const t='다음 · 평점 '+UNL[nx].rep+'에 '+UNL[nx].name;pill(cx,74,tw(t,18)+30,36,'#22382cd9');text(t,cx+15,93,18,'#fff3d6')}}
+  const coinT=S.coins+' G',pw=tw(coinT,24)+62,px=cx+cw+10; // beside the status chip: the top right corner is kept clear for the viewer's own buttons (2026-12-13 user)
+  pill(px,14,pw,52,'#22382c');ctx.fillStyle='#f2b21c';ctx.beginPath();ctx.arc(px+27,40,15,0,7);ctx.fill();text(coinT,px+pw-18,41,24,'#fff3d6','right');
   const pc=R3.proj(.5,.365,2.2);S.plates.forEach((pl,i)=>{const x=pc[0]+(i-(S.plates.length-1)/2)*62,y=pc[1];ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.fill();ctx.strokeStyle='#e8873a';ctx.lineWidth=4;ctx.stroke();dishIcon(pl.dish,x,y,44)});
-  pill(W/2-170,14,340,44,S.open?'#1c2452':'#fff3d6');
-  text(S.day+'일차 · '+(S.open?(S.closing?'밤 · 마감 중':S.tut<TUT.length?'밤 · 요리와 서빙':'밤 · 영업 '+Math.floor(S.left/60)+':'+String(Math.floor(S.left%60)).padStart(2,'0')):(Q()?'낮 · 채집':'낮 · 채집과 건설'))+(coop()?' · 협동':''),W/2,33,20,S.open?'#fff3d6':'#5a3a22','center');
-  if(S.open&&!S.closing){ctx.fillStyle='#e8873a';ctx.fillRect(W/2-120,48,240*clamp(S.left/shiftNow(),0,1),5)}
-  const keys=Object.keys(S.inv).filter(k=>S.inv[k]>0||['fish','clam','herb','wood','stone'].includes(k));pill(14,H-58,keys.length*74+12,46,'#fff3d6e6');
-  keys.forEach((k,i)=>{icon(k,44+i*74,H-35,40);text(String(S.inv[k]),66+i*74,H-33,20,'#5a3a22')})}
+  const base=['fish','clam','herb','wood','stone'],extra=Object.keys(S.inv).filter(k=>S.inv[k]>0&&!base.includes(k)),keys=HUD.inv?base.concat(extra):base,IW=66,iy=H-16-54,bagW=extra.length?56:0;
+  pill(16,iy,keys.length*IW+14+(bagW?bagW+4:0),54,'#fff3d6f0');keys.forEach((k,i)=>{icon(k,46+i*IW,iy+27,36);text(String(S.inv[k]),66+i*IW,iy+28,21,'#5a3a22')});
+  HUD.bag=null;if(bagW){const bx=24+keys.length*IW;pill(bx,iy+7,bagW,40,'#5a3a22');text(HUD.inv?'접기':'+'+extra.length,bx+bagW/2,iy+28,19,'#fff3d6','center');HUD.bag={x:bx-6,y:iy-8,w:bagW+12,h:70}}}
+const HUD={chip:{x:16,y:14,w:320,h:52},bag:null,inv:false,claimY:0}; // the compact HUD's tap areas (2026-12-13)
 function drawPanel(){const p=panel,d=p.d,K=KIND[d.kind],duo=!!K.roles;
   ctx.save();if(p.shake>.5)ctx.translate(rnd(-p.shake,p.shake),rnd(-p.shake,p.shake));full(d.bg);
   if(duo){ctx.fillStyle='#2f6d8f22';ctx.fillRect(W/2,0,W/2,H);ctx.setLineDash([10,16]);ctx.strokeStyle='#ffffff66';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(W/2,110);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([])}
@@ -2840,7 +2875,9 @@ cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catc
   if(e.button===1||e.button===2||e.shiftKey&&e.pointerType==='mouse'){turn={x:sx,y:sy};return}
   if(place){placeDown=true;return placePointer(x,y)}
   if(guideSkip&&x>=guideSkip.x-6&&x<=guideSkip.x+guideSkip.w+6&&y>=guideSkip.y-8&&y<=guideSkip.y+guideSkip.h+8)return skipSheet();
-  if(sx<320&&sy<(canClaim()?126:66))return guideOk('star')&&starSheet();
+  const hb=HUD.bag,hc=HUD.chip; // the compact HUD (2026-12-13): the bag opens and closes, the status chip (and the ★ banner) opens the rating
+  if(hb&&sx>=hb.x&&sx<=hb.x+hb.w&&sy>=hb.y&&sy<=hb.y+hb.h){HUD.inv=!HUD.inv;return}
+  if(sx>=hc.x-6&&sx<=hc.x+hc.w+6&&sy<=hc.y+hc.h+8||HUD.claimY&&sx<320&&sy<HUD.claimY)return guideOk('star')&&starSheet();
   for(const i in S.dirty){const t=S.tables[i],a=R3.proj(t.x,t.y,1.1),b=R3.proj(t.x,t.y,2.3);if(Math.hypot(sx-a[0],sy-a[1])<72*a[2]||Math.abs(sx-b[0])<66&&Math.abs(sy-b[1])<20)return guideOk('clean')&&cleanTable(+i)}
   for(const g of guests)if(g.state==='sit'){const b=bubbleAt(g),f=R3.proj(g.x,g.y,1);if(Math.hypot(sx-b[0],sy-b[1])<50*b[2]||Math.hypot(sx-f[0],sy-f[1])<50*f[2])return guideOk('serve')&&serveGuest(g)}
   let best=null,bd=60;for(const s of spots()){const a=spotAt(s),d=Math.hypot(sx-a[0],sy-a[1])/a[2];if(d<(s.p?Math.min(bd,44):bd)){bd=d;best=s}}
@@ -2867,6 +2904,8 @@ const MOBILE=matchMedia('(pointer:coarse)').matches;
 function fitMobile(){const m=MOBILE||innerHeight<520,b=document.body,st=document.getElementById('stage');b.classList.toggle('m',m);
   if(!m){st.style.width='';return}const cs=getComputedStyle(document.documentElement),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),
     bs=getComputedStyle(b),w=b.clientWidth-parseFloat(bs.paddingLeft)-parseFloat(bs.paddingRight),h=(window.visualViewport?visualViewport.height:innerHeight)-pad;st.style.width=Math.floor(Math.min(w,h*16/9))+'px'}
+// --u = one stage px in CSS px, for the HTML buttons of the compact HUD (2026-12-13)
+{const st=document.getElementById('stage'),fu=()=>st.style.setProperty('--u',(st.clientWidth/W).toFixed(4)+'px');fu();if(window.ResizeObserver)new ResizeObserver(fu).observe(st);else addEventListener('resize',fu)}
 fitMobile();addEventListener('resize',fitMobile);if(window.visualViewport)visualViewport.addEventListener('resize',fitMobile);addEventListener('orientationchange',()=>setTimeout(fitMobile,300));
 document.getElementById('menuBtn').addEventListener('click',()=>document.body.classList.toggle('menu'));
 document.getElementById('mclose').addEventListener('click',()=>document.body.classList.remove('menu'));

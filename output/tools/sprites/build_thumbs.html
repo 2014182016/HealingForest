@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Build-window thumbnails (2026-12-13): every model a build-window row can put down (FMClient A.modelOf), rendered from
+     Models/Camp3D/<m>/HF3D_<m>.obj on a see-through 256 px canvas from the camp camera's side, and posted to
+     thumb_server.ps1 (output/art/build_thumbs/<m>.png). Then build_thumbs_atlas.ps1 packs them into fm_char.png. -->
+<html><head><meta charset="utf-8"><title>build thumbs</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body style="background:#cfe3c0;margin:0"><div id="log" style="font:14px sans-serif;padding:6px">loading</div><div id="out"></div>
+<script type="module">
+import * as THREE from 'three'
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js'
+const MODELS = ['herbbed','garden','clambed','pier','mushlog','woodshed','quarry','bigfire','chair','sign','oven','stage','yacht','cart','lighthouse',
+  'smithy','well','dryrack','tile_path','tile_stonepath','leafpile','tile_flowers','tile_sand','post_lantern','crate','fence','flags','woodpile','stove',
+  'hammock','brasslantern','streetlight','swing','bulbline','fountain','chime','stonelamp','mobile','rug','rainbow','tree_cherry','bush_flower_lite',
+  'rock_group_lite','logtable']
+const S = 256, R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+R.setSize(S, S); R.setClearColor(0, 0); R.outputColorSpace = THREE.SRGBColorSpace
+const log = t => document.getElementById('log').textContent = t
+window.DONE = false; window.FAILED = []
+for (const m of MODELS) {
+  try {
+    const base = `/Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/${m}/`
+    const mtl = await new MTLLoader().setPath(base).loadAsync(`HF3D_${m}.mtl`); mtl.preload()
+    for (const k in mtl.materials) { const q = mtl.materials[k]; if (q.map) q.map.colorSpace = THREE.SRGBColorSpace }
+    const obj = await new OBJLoader().setMaterials(mtl).setPath(base).loadAsync(`HF3D_${m}.obj`)
+    obj.traverse(o => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(x => { x.side = THREE.DoubleSide; x.transparent = !!(x.map && m.startsWith('tile_')); x.alphaTest = .3 }) } })
+    // wait for every texture: one still loading draws nothing (alphaTest)
+    const maps = []; obj.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(x => { if (x.map) maps.push(x.map) }) })
+    await Promise.all(maps.map(t => new Promise(res => { const ok = () => t.image && (t.image.complete === undefined || t.image.complete) && t.image.width > 0; if (ok()) return res(); const i = setInterval(() => { if (ok()) { clearInterval(i); t.needsUpdate = true; res() } }, 50) })))
+    const scene = new THREE.Scene(); scene.add(obj)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 1.6))
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-3, 6, 5); scene.add(sun)
+    const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3())
+    const r = Math.max(sz.x, sz.y, sz.z) * .5 || 1
+    const cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, 100)
+    // the camp camera looks down at about 40 degrees from the front, a little from the right
+    const dir = new THREE.Vector3(.45, .75, 1).normalize()
+    cam.position.copy(c).addScaledVector(dir, r * 6); cam.lookAt(c)
+    // fit the projected box
+    cam.updateMatrixWorld(); let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const p = new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse); mnx = Math.min(mnx, p.x); mxx = Math.max(mxx, p.x); mny = Math.min(mny, p.y); mxy = Math.max(mxy, p.y) }
+    const half = Math.max(mxx - mnx, mxy - mny) / 2 * 1.04, mx = (mnx + mxx) / 2, my = (mny + mxy) / 2
+    cam.left = mx - half; cam.right = mx + half; cam.top = my + half; cam.bottom = my - half; cam.updateProjectionMatrix()
+    R.render(scene, cam)
+    const blob = await new Promise(res => R.domElement.toBlob(res, 'image/png'))
+    await fetch(`/save/${m}.png`, { method: 'POST', body: blob })
+    const img = new Image(); img.src = URL.createObjectURL(blob); img.width = 96; document.getElementById('out').appendChild(img)
+    log('saved ' + m)
+  } catch (e) { window.FAILED.push(m + ': ' + e); log('failed ' + m + ' ' + e) }
+}
+window.DONE = true; log('done · failed ' + window.FAILED.length)
+</script></body></html>
