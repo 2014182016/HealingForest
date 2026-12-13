@@ -1951,3 +1951,54 @@
 - 재미스미스 제공 원본 쓰임: 데이터테이블(General), GameFramework Lua 서버 규칙·클라이언트 UI.
 - 검증: FMRulesV2Tests 36/36(특선 테스트 추가), FMRulesTests 23/23, FMServerTests 16/16, 컴파일 통과, Play Test(`FM_Demo_end`) 스크립트 오류 0.
 - 상태: 적용. 미확인: 에디터 실행에서 특선 조리가 실제로 이뤄진 기록과 조리 창·접시 화면은 확인하지 못함(요청으로 중단). 사람이 플레이한 시간, 휴대폰. 초반에는 돈이 모자라 특선을 계속 쓰면 토끼 이웃이 61분→80~90분으로 늦어짐.
+### HealingForest3D 치트 "다 지은 캠핑장"을 지금 이웃 8명에 맞춰 다시 배치(2026-12-12)
+- 사용자 요청: "재미스미스 다지은캠핑장 치트를 현재 이웃에 맞춰 다시 만들어줘".
+- 원인(코드 관찰): 치트가 집을 옛 자리 `SHOW.house`로 옮겼다(남쪽 다람쥐 집은 카메라가 닿지 않는 (.6, 1.74)). 그래서 같은 날 정한 캠핑장 쪽 집 자리와 고양이 구역이 반영되지 않았다. 또 집 자리를 첫 자리로 되돌리면 야시장·밭·길이 남쪽·서쪽 집과 마당에 겹쳤다.
+- 바뀐 점: `SHOW.house`를 없앴다. 이제 집 8채가 모두 자기 구역의 첫 집 자리(`V.nb[id].house[1]`)에 선다. `yardOf`에서 집마다 마당 범위를 잡는다. 주민 반대쪽으로 .25, 주민 쪽으로 .17, 집 뒤 .13에서 앞 .34까지이며, `A.NB_YARD` 소품과 `A.NB_PATTERNS` 순찰 범위를 기준으로 했다. 마당이나 건물 밑에 떨어지는 건물·꾸미기·길 타일·등불·별등·풀·꽃·노점·벚나무·전구줄은 놓지 않고, 마당 안의 나무는 베어 낸다. 배치도 새로 짰다.
+  - 마을: 수달·고양이 집 아래 북쪽 흙길(y .22), 곰·여우 집 아래 서쪽 흙길(y .92), 두 집 줄 사이 세로길이 있다. 깊은 북쪽 숲은 숲길로 한 바퀴 돌고, 부엉이 집 문까지 북쪽 길이 이어진다.
+  - 밭: 고양이 집과 여우 집 사이에 우물·버섯 원목이 있다. 서쪽 끝에는 대장간·돌무더기 터·장작 헛간·쿠키 왜건, 남서 구석에는 텃밭 3·허브 화단이 있다. 수달 집과 너구리 집 사이에는 허브 화단 2, 부엉이 집 옆에는 버섯 원목, 곶 끝에는 건조대가 있다.
+  - 야시장: 다람쥐·토끼 집 아래 돌길 거리(y 1.56)로 옮겼다. 거리를 따라 노점 4개가 서고, 가운데에 큰 캠프파이어, 위에 전구줄이 있다. 모닥불 광장은 손님 길 건너편 (.63, 1.5)에 둔다.
+  - 홀·해변: 테이블 5개, 해변, 등대는 그대로 둔다. 간판·벤치는 곰 마당을 피해 조금 옮겼다.
+  - 치트를 쓴 뒤 보는 위치를 (.2, 1.3)으로 바꿨다. 결과 문구에 이웃 수와 실제로 놓인 개수를 넣는다.
+- 재미스미스 제공 원본: 새로 쓴 것 없음(기존 건물·꾸미기·소품 모델, Editor MCP `gameframework.patch_lua_script`·`lua.check_syntax`). 직접 구현: `FMRules.lua` `SHOW`·`yardOf`·`cheats.pretty`.
+- 활용 아이디어: 치트 하나로 "이웃이 모두 정착한 마을"을 보여 준다. 집과 주민 마당이 비어 있어 이웃 8명이 저마다 일하는 모습과 야시장이 함께 보인다.
+- 검증: 격리 Lua 실행기로 치트를 실행하고 배치를 지도 그림으로 확인했다. 집 8채가 모두 첫 자리에 섰고 마당과 겹치는 것이 없다. 규칙 테스트 FMRulesV2Tests 33·FMRulesTests 23 통과. 에디터 패치 결과 해시가 시험한 파일과 같다. `lua.check_syntax`는 경로 검사에서 바꾸지 않은 FMServer.lua도 "Unable to validate"였다. 내용으로 검사하니 유효로 나왔다(경고만 있음). Editor.log에서 FMRules 가져오기를 확인했다.
+- 미확인: 에디터 Play에서 치트를 눌렀을 때 화면(야시장이 카메라 아래쪽 끝 y 1.6~1.8 근처라 가까이 당겨야 보일 수 있음), 모바일.
+- 상태: 적용(에디터 실행 검증 전).
+
+### HealingForest3D 수달 집 키우기(2026-12-12)
+- 사용자 요청: "수달 집 너무 작은데? 좀 키워줘".
+- 원인(코드·원본 그림 관찰): 이웃 집 모델은 모두 받침 5.6 × 5.6에 맞춰져 있다. 수달 집(`house_otter`)은 옆에 붙은 미끄럼틀과 연못까지 이 크기 안에 들어가서, 집 몸체가 다른 집보다 작게 나온다.
+- 바뀐 점(`FMClient.lua`):
+  - 집마다 따로 곱하는 크기 `A.NB_HOUSE_SZ = { otter = 1.3 }`을 두고 수달 집만 1.3배로 그린다.
+  - 집이 커진 만큼 문 앞 돌길 시작을 받침 앞쪽으로 옮겼다(.12 × 0.3).
+  - 수달 마당의 건조대(.15 → .2)와 통(-.11 → -.13)을 바깥으로 옮겼다.
+  - 순찰 패턴의 서는 자리(연못 헤엄 (.1, .015) → (.13, .02), 건조대·통 앞)도 함께 바깥으로 옮겼다.
+- 재미스미스 제공 원본: 새로 쓴 것 없음(Meshy로 만든 집 모델과 AssetBox 소품은 그대로). 직접 구현: 위 Lua 값.
+- 검증: 에디터 MCP 패치 뒤 다시 읽어 변경을 확인했다. `lua.check_syntax`는 내용으로 검사해 유효로 나왔다. 격리 Lua 5.3 실행기에서 FMClient 컴파일이 통과했다. Editor.log에서 가져오기를 확인했다.
+- 미확인: 에디터 Play에서 본 실제 크기(1.3이 알맞은지), 연못·건조대·수달 동선이 화면에서 겹치지 않는지. 또 규칙의 집 터(`nbHouse.foot` .09 × .11)는 그대로라서, 커진 받침 가장자리(약 .114 × .156) 가까이에 건물을 지을 수 있다.
+- 상태: 적용(에디터 실행 검증 전).
+
+### 덤불 소품 Bush_Round_L 충돌체 경고 고침(2026-12-12)
+- 사용자 보고: 장면을 열 때 `Couldn't create a Convex Mesh from source mesh "Round_Bush_L" within the maximum polygons limit (256)` 경고가 난다.
+- 원인: AssetBox에서 가져온 소품 `Environment/Props/Bush_Round_L.prefab`의 MeshCollider가 Convex로 켜져 있었다. 덤불 메시는 다각형이 256개를 넘어서, Unity가 일부만 감싼 볼록 껍질을 대신 썼다.
+- 고침: 프리팹의 MeshCollider `m_Convex`를 1에서 0으로 바꿨다. 이 소품은 Rigidbody 없이 서 있는 장면 소품이라 Convex가 필요 없고, 볼록 껍질 대신 원래 메시 모양 그대로 충돌한다. 장면(`CampingRestaurant`·`KawaiiIsland_v3`)에서 이 값을 따로 덮어쓴 곳은 없다.
+- 검증: Unity가 프리팹을 다시 불러온 것을 Editor.log에서 확인했다. 에디터 MCP로 `HF3D_World/HF3D_Sources/Bush_Round_L`의 MeshCollider를 읽어 `Convex = false`임을 확인했다.
+- 미확인: 장면을 다시 열었을 때 경고가 사라지는지(경고는 장면을 불러올 때 난다). Convex가 켜진 다른 소품 10개는 다각형 한도 안이라 그대로 두었다.
+- 상태: 적용.
+
+### AI 생성 애셋을 전용 폴더 `AIGenerated/`로 모으기 (2026-12-13)
+- 사용자 요청: "AI로 생성한 애셋은 프로젝트 내에서 별도의 폴더로 관리해줘".
+- 재미스미스 제공 원본: 새로 쓴 것 없음. 옮긴 것은 모두 외부 생성물(Meshy, Tripo, Higgsfield, Codex 내장 이미지 생성)이며 제공 실적이 아니다.
+- 한 일: `Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/`를 만들고 AI 생성 애셋을 `.meta`와 함께 옮겼다(`git mv`, 이름 바꿈 1,179건 모두 내용 동일, GUID 그대로).
+  - `Models/Camp3D/<id>` 82개(`models.csv`의 모든 행, `tree_cherry` 제외) → `AIGenerated/Models/Camp3D/<id>`
+  - `Models/Characters/Neighbors` → `AIGenerated/Models/Neighbors`
+  - `UI/FixedMap` → `AIGenerated/UI/FixedMap`
+  - `UI/Farming`(`craft_mark.png` 제외), `UI/Cooking`(`cr_cooking_fx_atlas.png` 제외), `UI/Icons/cr_pin_atlas_v2.png` → `AIGenerated/UI/…`
+  - `Tests/FixedMap/fm_map.jpg` → `AIGenerated/Tests/FixedMap/`
+- 그대로 둔 것: AI 모델에서 파생한 사본(`rock_*_lite`, `bush_*_lite`, `workshop_ruin`), 직접 만든 모델·타일·소리, AI 생성 여부가 기록에 없는 `cr_cooking_fx_atlas.png`. 그림 묶음 `fm_s1`·`fm_s2`·`fm_bg*`에는 직접 그린 아이콘도 섞여 있으나 파일 단위로 옮겼다.
+- 함께 고친 것: Addressables `GF_User_Config.asset`과 `GameFrameworkPackingConfig.asset`에 적힌 경로 문자열, 도구 스크립트의 경로(`make_model_prefabs.ps1`, `bake_scene.ps1`, `make_neighbor_model.sh`, `char_acc.csv`, `sprites/` 6개, `Editor/Tools/make_gather_art.ps1`). 폴더 안내와 도구별 목록은 `AIGenerated/README.md`, 옮긴 경로 표는 `output/tools/ai_assets_moves.tsv`.
+- 방법: 에디터가 꺼져 있고 Editor MCP(`zammy_editor`) 도구 목록을 불러오지 못해 파일 이동으로 했다(Palette에는 이동 도구가 없다).
+- 검증: 옮긴 뒤 `.meta` 짝 누락 0, 남은 고아 `.meta` 0, 프로젝트 안 GUID 중복 0, 고친 PowerShell 스크립트 4개 문법 오류 0.
+- 미확인: 에디터를 열어 다시 가져온 뒤 Scene·프리팹 참조가 유지되는지, Addressables 주소가 에디터에서 다시 만들어질 때 같은 값인지, Play Test. Lua 주석에 남은 옛 경로(`FMClient.lua`, `CRGameplayClient.lua`, `CRCookingRules.lua`)는 고치지 않았다.
+- 상태: 적용, 실행 미검증.

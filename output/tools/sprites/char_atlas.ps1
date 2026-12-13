@@ -1,4 +1,4 @@
-# Character screen icons (2026-12-01) -> Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_char.png (2048 x 2048,
+# Character screen icons (2026-12-01) -> Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_char.png (2048 x 2048,
 # 8 x 8 cells of 256) and the rect lines output/tools/sprites/char_atlas_rects.txt (pasted into FMClient.lua R, texture 7).
 #   items: output/art/char_acc/<picture>.png (Tripo Nano Banana pictures on flat light grey): the grey is flood-filled
 #          away from the border, the object cropped and fitted into its cell
@@ -104,7 +104,7 @@ foreach ($f in $faces) {
     Put $c "face_$f" 0.92; $c.Dispose()
 }
 $g.Dispose()
-$out = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\UI\FixedMap\fm_char.png'
+$out = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\FixedMap\fm_char.png'
 $atlas.Save($out, [Drawing.Imaging.ImageFormat]::Png); $atlas.Dispose()
 [IO.File]::WriteAllLines((Join-Path $PSScriptRoot 'char_atlas_rects.txt'), $lines)
 "atlas $out, $($lines.Count) icons"

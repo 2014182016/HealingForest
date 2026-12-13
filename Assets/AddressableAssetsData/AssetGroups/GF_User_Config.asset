@@ -18,7 +18,7 @@ MonoBehaviour:
   m_GUID: 34b6869b2edab234a83ad8321a2c0def
   m_SerializeEntries:
   - m_GUID: 00c75d3ecbc1b694f8235f54d223f070
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sea_rocks/HF3D_sea_rocks.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sea_rocks/HF3D_sea_rocks.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -53,7 +53,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 01d5dd2a988f48ef8afe53e064294626
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/cat/HF3D_nb_cat.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -74,7 +74,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0261bd0439c749dcbec1a487bc4a03c4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/flags/HF3D_flags.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/flags/HF3D_flags.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -84,7 +84,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 029410c625774776a915a43f6848f78c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/lighthouse/HF3D_lighthouse.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/lighthouse/HF3D_lighthouse.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -99,12 +99,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 030d36cc8b53444b827fa0aaf728c9e2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_fox/HF3D_house_fox.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_fox/HF3D_house_fox.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 032dad35c8674c608a913f579263188b
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_fc_22.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0334c1aaed2d81c4aaf92e58f2ed12f0
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Oak_N.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -114,27 +119,27 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 03c3047719494e97b8b0866c8f935078
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/well/HF3D_well.obj
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 03f3b78f3f3a499f824680c3b2cb7b88
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cell/Materials/HF3D_fx_cell.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/well/HF3D_well.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 046ac76afeb34722bd94930615219621
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fountain/HF3D_fountain.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fountain/HF3D_fountain.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0505eb6e9a43d8d44ab58a990607d16d
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Run.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 05211823bf5145e3bba2d576ccce2e4d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_wall/HF3D_cliff_wall.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_wall/HF3D_cliff_wall.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0580a44b0c07fcc468dee128559ebdeb
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glowmush/Materials/HF3D_glowmush.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glowmush/Materials/HF3D_glowmush.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -148,6 +153,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05c83aeb719e2e04faca002d7b13f7a1
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_Start.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 05d1d3aa998344dea933736705680bf2
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_birch_l_lite/HF3D_tree_birch_l_lite.png
     m_ReadOnly: 0
@@ -155,6 +165,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 05d56ab429ce48f4b3e204e5daeecb7d
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_fc_12.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05e5e5c12612e964889bad99ebb9573c
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bucket_Metal_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -169,7 +184,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 06c705549c9ee2e43afb41d1a04d2a7f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_block/Materials/HF3D_cliff_block.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_block/Materials/HF3D_cliff_block.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -179,7 +194,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 073822572fea2f9439737e0f925c656e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/oven/HF3D_oven.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/oven/HF3D_oven.jpg
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0767e549c4aa1d341b80f48c0b05834c
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flower_U.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -203,6 +223,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 082e918ecbbc4f9f83a814eb7392ae6c
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_wires.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 083100993ebbf454fbc5c3b4f7795656
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Audio/BGM/HF_Bgm_Cook.wav
     m_ReadOnly: 0
@@ -214,7 +239,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 08a11bb7f7324e4597c6f0516d13fcda
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodpile/HF3D_woodpile.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodpile/HF3D_woodpile.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -224,12 +249,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0919fb8addb432448969ad41c08185fb
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_squirrel/HF3D_house_squirrel.jpg
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 091fb6949c7c4c87a1686a8cbe8ba79b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cell/HF3D_fx_cell.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_squirrel/HF3D_house_squirrel.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -251,6 +271,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0a3c2c12bf3d4fee882b0357c9f32e36
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/HF3D_chibi_02.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0a50241be915e874ca45378e0e9ab04a
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Jar_S.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -277,8 +302,13 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0b3e07b35e6c48c8956b6972b63cd842
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_bulbs_on.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0b647c2751659574daaa374b9df0bed8
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stonelamp/HF3D_stonelamp.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stonelamp/HF3D_stonelamp.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -302,6 +332,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0bc66471e98a2c143b5f33c3da398b5e
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Sack_Tied.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0becda66d3784caa81d454a0ff91d568
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_ring_2.obj
     m_ReadOnly: 0
@@ -309,6 +344,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0c4fcd81e7c1d6144a7d7385fdec339a
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Materials/Accessory/T_MeatA.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0cdcb3f90da198d40a927483f6aa11a0
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flower_Tulip.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -328,7 +368,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0d9547f4f373a7044a3454a9c293c152
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rug/HF3D_rug.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rug/HF3D_rug.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -338,7 +378,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0e6346d845e53604089dbb8c6517ac53
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fountain/Materials/HF3D_fountain.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fountain/Materials/HF3D_fountain.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -348,7 +388,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0f6275d04d0b41878a7c0e4e92d8d00c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/raccoon/HF3D_nb_raccoon.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -363,32 +403,32 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0f7f8194bc8b47e4be2fe7660067407e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_scarf/HF3D_cloth_scarf.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_scarf/HF3D_cloth_scarf.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0f80f2e7d3dbd234aa2f993a43327320
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/well/Materials/HF3D_well.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/well/Materials/HF3D_well.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0fedb8c28b9047de8911858d0076cd5e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stage/HF3D_stage.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stage/HF3D_stage.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 10a54b0bd30856245aaf5e5028848388
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bag_backpack/HF3D_bag_backpack.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bag_backpack/HF3D_bag_backpack.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 10b50edb0f1f43d59380a7a22a1aee13
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chime/HF3D_chime.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chime/HF3D_chime.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 10d2be5d5bfa469a9a3900ef092082c7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/clambed/HF3D_clambed.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/clambed/HF3D_clambed.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -403,17 +443,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1124b61fdeeff5e4684f8cb965137dc4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chair/HF3D_chair.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chair/HF3D_chair.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1183fb8bc51548f5be5be1908d4a7f2a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logbench/HF3D_logbench.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logbench/HF3D_logbench.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 11f237b5b4bd4e39b98a58ea0fb4ba0e
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/HF3D_guest_7.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 11f44cf673af29c409000167c304feb2
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_End.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -424,7 +469,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 12a9c6e501a14ac6b0d9623641a54828
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/oven/HF3D_oven.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/oven/HF3D_oven.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -434,12 +479,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 12dd0b94bb7647e880268253967008d7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stove/HF3D_stove.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stove/HF3D_stove.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 13dba8ade56a4664b51711a5827dde02
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glowmush/HF3D_glowmush.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glowmush/HF3D_glowmush.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -454,7 +499,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1426ab750807f6944b8da672c5266631
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_cat/HF3D_house_cat.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_cat/HF3D_house_cat.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -479,7 +524,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 14c2d8c07deba51419213348c9e1fb6f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cat/Materials/HF3D_cat.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cat/Materials/HF3D_cat.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -494,7 +539,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1543d1b295aedcc4fbf16a8d972dfa0c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/table/HF3D_table.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/table/HF3D_table.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -514,17 +559,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 163ba0b7742143d99206b8bb6884e42c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_intro_stk.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_intro_stk.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 164dde6006564bd2bda78600bf6cd5dc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel_base.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/squirrel/HF3D_nb_squirrel_base.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 173469eb537545258bdadb5aea8129e2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_squirrel/HF3D_house_squirrel.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_squirrel/HF3D_house_squirrel.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 17540c6646a41434982d67964b7e3d4d
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -534,17 +584,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 17d91a3cb5351a7408cdf39d12662cf9
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_scarf/Materials/HF3D_cloth_scarf.mat
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 18011e6932f2e9443b76773bc189c40e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_U.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_scarf/Materials/HF3D_cloth_scarf.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1834dc66d2184820a437b2f8e4303fbf
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chair/HF3D_chair.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chair/HF3D_chair.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -585,6 +630,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 19b8be9d970a49ffbfbe0d8e45dfd100
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_bulbs_on.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1a00176822507c64b97db94941106f03
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Prefab/Environment/Flower_A.prefab
     m_ReadOnly: 0
@@ -607,12 +657,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1b03a902865a461d90a13abb1a40585c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/streetlight/HF3D_streetlight.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/streetlight/HF3D_streetlight.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1b5fc94e123470146aff4417d4d5bfac
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_waterfall/Materials/HF3D_cliff_waterfall.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_waterfall/Materials/HF3D_cliff_waterfall.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -633,7 +683,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1c601278cf48466bb2622fc73e8bc79c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox_base.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/fox/HF3D_nb_fox_base.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -643,12 +693,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1cb9f2a378a847b28e1a0994a256fcc3
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stove/HF3D_stove.obj
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1ccd37498b5149fa9516663fa43db9dc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cellno/HF3D_fx_cellno.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stove/HF3D_stove.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -658,17 +703,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1ce389fd065e71943a240709fab6e815
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/brasslantern/HF3D_brasslantern.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/brasslantern/HF3D_brasslantern.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1d091ec98582bf943a0d20c633020343
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_big/Materials/HF3D_rock_big.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_big/Materials/HF3D_rock_big.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1d0fb04cd03c4f9c810d61061864c7ad
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sign/HF3D_sign.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sign/HF3D_sign.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -678,12 +723,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1d37d6db245749e0bf6575037b171b25
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/garden/HF3D_garden.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/garden/HF3D_garden.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1d4aef249eb74eae93a4ae760f99a2ff
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bulbline/HF3D_bulbline.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bulbline/HF3D_bulbline.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -693,12 +738,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1daabc3605c347a3a5ecbdbfb6bf4935
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/market/HF3D_market.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/market/HF3D_market.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1e3782e9100c458fa2e666275512c365
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_round_d_lite/HF3D_tree_round_d_lite.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1e6000782bd04162a3cd92d4dfa57519
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_wires.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -708,12 +758,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1fb83c5c8252440085c073d000ff8a55
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/swing/HF3D_swing.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/swing/HF3D_swing.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 204860ec83a2403a8a472d9b0bb69391
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fence/HF3D_fence.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fence/HF3D_fence.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -728,7 +778,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 20e48ba6f4384cb9a8f6654e40d35c4a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stage/HF3D_stage.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stage/HF3D_stage.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -739,6 +789,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 213d0d17b1814cc0b7261bf2e722a2d4
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_fc_7.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 213ff56e5d7345e4ea67e625e50bbdce
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Wait.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -753,7 +808,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 21f0980132ff447ba9ef2f60c4e8ce2a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dryrack/HF3D_dryrack.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dryrack/HF3D_dryrack.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -768,7 +823,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2235cb2f226f3624f9e4aff87a99a5ce
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_string/HF3D_post_string.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_string/HF3D_post_string.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -778,7 +833,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 224da7d4ad2d28b438fcd29431526beb
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/smithy/HF3D_smithy.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/smithy/HF3D_smithy.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -792,13 +847,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 236ffd6fd4c9473449776ea1d415b7d2
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/MailBox_Mask.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 23a2e2f8333f406ca2a7fed45ee1e8a0
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/water/HF3D_sea_b.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23a74fad1c5641248879c71891fbe659
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Action_Interaction.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 23d21348e67d02543af7723509b00692
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logseat/HF3D_logseat.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logseat/HF3D_logseat.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -813,7 +878,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 247d52a8816856c419b8ea195649dadc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/leafpile/HF3D_leafpile.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/leafpile/HF3D_leafpile.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -844,27 +909,27 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 25171d91500d46ee9ffba3192c2eb48a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/grill/HF3D_grill.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/grill/HF3D_grill.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 256498d2e3474a0d8141cf646e0711df
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_big/HF3D_rock_big.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_big/HF3D_rock_big.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2619dba5e3957c04a811d515460bfeb4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tent/Materials/HF3D_tent.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tent/Materials/HF3D_tent.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 263791a5e9958d946beb477127e182ee
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_wall/HF3D_cliff_wall.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_wall/HF3D_cliff_wall.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 27104bce1db742d297a713ac67e1df25
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cell/HF3D_fx_cell.obj
+  - m_GUID: 2676f247e2fd9fd4b9ed876df657403e
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/ParcelBox_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -874,7 +939,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 272b5ab4143de1d4bbdbfa9e1d850085
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_chef/Materials/HF3D_hat_chef.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_chef/Materials/HF3D_hat_chef.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -915,7 +980,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2a255927abec86741ad5838dc5ed016d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_group/HF3D_rock_group.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_group/HF3D_rock_group.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -925,7 +990,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2ad10679875d42209e4815301ccb0460
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/herbbed/HF3D_herbbed.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/herbbed/HF3D_herbbed.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2ae4d38ed84f421a9e80200b78e32b4c
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/Materials/HF3D_wires.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -940,7 +1010,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b86116637a764045927718efeae42dd
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rainbow/HF3D_rainbow.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rainbow/HF3D_rainbow.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -950,12 +1020,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2bf059d570c142e18b726a88de8ec885
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_block/HF3D_cliff_block.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_block/HF3D_cliff_block.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2c8e0c7204d0480f8a2f03bd044fa6b7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sea_rocks/HF3D_sea_rocks.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sea_rocks/HF3D_sea_rocks.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -986,7 +1056,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2ed2e17b1547d0348b5c28cf09bb247a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_big/HF3D_rock_big.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_big/HF3D_rock_big.jpg
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2eeecc6d7f5ed9540b1e8e01452a6220
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Wakeup.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -996,7 +1071,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2f4bebc451d94d5fa76f88c39e6bb696
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodshed/HF3D_woodshed.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodshed/HF3D_woodshed.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1006,12 +1081,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3027b2e2be89442d8045ee37baf7db00
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_owl/HF3D_house_owl.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_owl/HF3D_house_owl.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 307f58800a3547459bb2d0436adc4fab
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mushlog/HF3D_mushlog.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mushlog/HF3D_mushlog.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1026,7 +1101,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 30ca85edfd394fdeb9eee5e29f0227c9
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rug/HF3D_rug.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rug/HF3D_rug.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1051,7 +1126,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 315e2deafa4f40c5931371a48ea38842
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/counter/HF3D_counter.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/counter/HF3D_counter.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1072,7 +1147,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 318918a786074473a78d925f626b1880
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chime/HF3D_chime.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chime/HF3D_chime.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1082,7 +1157,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 327ed5522a175c84da51dff73451b2a6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/counter/HF3D_counter.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/counter/HF3D_counter.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1092,7 +1167,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 32af153f1ee628342aba65f7e444600e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_heart/HF3D_glasses_heart.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_heart/HF3D_glasses_heart.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1102,7 +1177,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 33216c3883af953498d9b311ca618f6a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_rabbit/HF3D_house_rabbit.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_rabbit/HF3D_house_rabbit.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1113,6 +1188,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 33bb2b50750361e4db306c8c6b871742
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Prefab/Accessory/SpadA.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 33f0bc0924e71b34ab62b2f5b852e18e
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump_Falling.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1133,7 +1213,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 347de282c36e6334cb9a7a7100200df1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/yacht/HF3D_yacht.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/yacht/HF3D_yacht.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1153,7 +1233,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 34e74fc3264f4371b750b68f3ea68685
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodshed/HF3D_woodshed.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodshed/HF3D_woodshed.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1173,7 +1253,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 35faf5f42ec33184eb06d8623c97c66e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bigfire/Materials/HF3D_bigfire.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bigfire/Materials/HF3D_bigfire.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1203,7 +1283,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 369d4b18eedb4284e98f30c5f0e2316a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/swing/HF3D_swing.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/swing/HF3D_swing.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1218,23 +1298,28 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 36de3efdc1f7a8c43895590deb6eb715
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/LeafPile_S.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 36e02d79d513e4c42909114d4fd196d6
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Materials/Emotions/M_Chibi_Emo_03.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 36eb1b7f79c88fc4a9e9e9c9dcaa6314
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dryrack/HF3D_dryrack.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dryrack/HF3D_dryrack.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 36feac3e715343c2b5b9b4753ca379d8
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_straw/HF3D_hat_straw.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_straw/HF3D_hat_straw.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3729f115a3454a09a6843ded36f6f529
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_chef/HF3D_hat_chef.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_chef/HF3D_hat_chef.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1268,6 +1353,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3856c0001f94b274987d4aae23eca58d
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Hit.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3860dc1c71234539833da62b9308b327
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/ground2/HF3D_ground_11.jpg
     m_ReadOnly: 0
@@ -1289,7 +1379,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 392cd2689dd915c46aabcede60961312
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pot/Materials/HF3D_pot.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pot/Materials/HF3D_pot.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1299,12 +1389,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 397b3dc65a55468994beda565725fa9e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_pine/HF3D_tree_pine.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_pine/HF3D_tree_pine.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 39d1cb8e071cb3941b1ad8e926da6f81
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dock/Materials/HF3D_dock.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dock/Materials/HF3D_dock.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1319,17 +1409,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3a891dfb84769344998afd680c2ee7fc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/counter/Materials/HF3D_counter.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/counter/Materials/HF3D_counter.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3a99598a3b7f47ba8b0dbc7ec8c6d97a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rainbow/HF3D_rainbow.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rainbow/HF3D_rainbow.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3aab248ad8a5485fa4bf59d53a2d2dc3
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/grill/HF3D_grill.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/grill/HF3D_grill.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1353,8 +1443,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3ccded61738539543b391effd7d8297c
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Sign_Turn_U.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3ccf56879fd848d589e4354f6938a7a4
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/HF3D_guest_1.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3d7dc116c5ff75d4d83f17fb811b6639
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Death.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1379,12 +1479,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3ea90ce45e4e4b8f92c45777465093c0
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_vest/HF3D_cloth_vest.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_vest/HF3D_cloth_vest.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3ec345f415eb40f99eba46f1b26a7d50
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hammock/HF3D_hammock.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hammock/HF3D_hammock.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1400,12 +1500,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3f28b43fc645453c9594566544c464f3
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/smithy/HF3D_smithy.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/smithy/HF3D_smithy.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3f77040077f74bff969117cafe1085c4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/flags/HF3D_flags.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/flags/HF3D_flags.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1415,7 +1515,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 40175e063a912e43053b620643b10ff4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_bg3.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_bg3.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1436,12 +1536,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4068c99fd2ba4cd7a9af95b4c6e1b8af
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/brasslantern/HF3D_brasslantern.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/brasslantern/HF3D_brasslantern.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 40a9ee66ca95468090f4bf284d8cc51a
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_bulbs.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 40ee5af9e0e389b49b9df0fd1c50d653
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/clambed/Materials/HF3D_clambed.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/clambed/Materials/HF3D_clambed.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1456,17 +1561,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 41907c26617a4c808f4f11bedf497837
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bench/HF3D_bench.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bench/HF3D_bench.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 41c12d8e919940e3b593300f43677205
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_grid/Materials/HF3D_fx_grid.mat
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 41f019cc45584bbe8884a5c663d0a87c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cellno/HF3D_fx_cellno.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1476,7 +1576,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 422a0c5b403442ffb4b42f6865d91e37
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pier/HF3D_pier.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pier/HF3D_pier.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1486,7 +1586,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 42d32e985ea6414fa5c67d9221607260
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bench/HF3D_bench.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bench/HF3D_bench.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1496,7 +1596,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 430b0ba414f12114db1902ab463417a6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_pine/HF3D_tree_pine.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_pine/HF3D_tree_pine.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1516,7 +1616,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4564b651ded36e98d0d16e3440028e9c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_s1.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_s1.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1531,7 +1631,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 45cdc3b0e699424f8d38ee47f7f20d1a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/otter/HF3D_nb_otter.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/otter/HF3D_nb_otter.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1558,12 +1658,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 47afb9d1226331742bb566ecfab1c700
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodpile/HF3D_woodpile.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodpile/HF3D_woodpile.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4811c6697ac7b12478a10835a2c96c26
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_apron/Materials/HF3D_cloth_apron.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_apron/Materials/HF3D_cloth_apron.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1574,7 +1674,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4897eeade8668e0448de727b5386a599
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_star/Materials/HF3D_post_star.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_star/Materials/HF3D_post_star.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1589,8 +1689,13 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 48c5826bb7a648c69fff0ac9ddcd98bb
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/Materials/HF3D_bulbs_on.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 48dce300eb3449d394cbed31441c0eb0
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rug/HF3D_rug.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rug/HF3D_rug.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1616,7 +1721,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4a63fe1411eb09146a6319ce22117004
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_cat/Materials/HF3D_house_cat.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_cat/Materials/HF3D_house_cat.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1625,13 +1730,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4ad3ce49b5828bc4bacb53ebc865eb6a
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bucket_Metal_U.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4b41e5925c7140fb8f1c5ff150e39056
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_waterfall/HF3D_cliff_waterfall.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_waterfall/HF3D_cliff_waterfall.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4b540d17ed8b4d37ac88cf19e0d6f592
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pier/HF3D_pier.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pier/HF3D_pier.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1651,12 +1761,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4c978a067f179534b859845062195418
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logtable/Materials/HF3D_logtable.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logtable/Materials/HF3D_logtable.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4cdd65a1d265bd5418830de86f1ffc42
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pot/HF3D_pot.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pot/HF3D_pot.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1671,22 +1781,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4e1f98cb0556fcb449d75847f31d9434
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stage/HF3D_stage.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stage/HF3D_stage.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4e2f82039c214d35b7620845e1fe2c0b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/owl/HF3D_nb_owl.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4e595725ffff4242a3271b5d9b7e2559
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pot/HF3D_pot.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pot/HF3D_pot.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4e985d56f1db44340b5484003718e7ba
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_sun/HF3D_glasses_sun.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_sun/HF3D_glasses_sun.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1701,7 +1811,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4f2f1e3834ec6864a934b6a962cc3d5f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_heart/Materials/HF3D_glasses_heart.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_heart/Materials/HF3D_glasses_heart.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1711,17 +1821,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4f62e40fbcb54ed9903e2119e841edcf
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/penguin/HF3D_penguin.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/penguin/HF3D_penguin.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4f9e98d7096b4f42ad5560291dd48be6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/brasslantern/HF3D_brasslantern.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/brasslantern/HF3D_brasslantern.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5042da6ed672179489f7ca9ec1ac9061
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_round/Materials/HF3D_tree_round.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_round/Materials/HF3D_tree_round.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1742,7 +1852,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 514163699fa74894a9b2e7c76325f462
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_squirrel/Materials/HF3D_house_squirrel.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_squirrel/Materials/HF3D_house_squirrel.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1752,7 +1862,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 515ea22463a1b894fbf676b8c0ff6b49
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/table/Materials/HF3D_table.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/table/Materials/HF3D_table.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1762,12 +1872,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 51f3ebcf536e03242bc6a1dac0dfc534
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_round/HF3D_bush_round.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_round/HF3D_bush_round.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 520a5a5463944019a4556f217c583783
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/squirrel/HF3D_nb_squirrel.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1777,17 +1887,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 52199e77a29cdd74db9ef0227405e3f6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mobile/HF3D_mobile.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mobile/HF3D_mobile.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5288d6373a2a3e0419baffee3056d5d7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sea_rocks/Materials/HF3D_sea_rocks.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sea_rocks/Materials/HF3D_sea_rocks.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 52bfd6742f1c48fb9e880852df01adce
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/quarry/HF3D_quarry.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/quarry/HF3D_quarry.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1814,7 +1924,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 54a2130e987949d3a9f2d0305118f964
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/workshop/HF3D_workshop.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/workshop/HF3D_workshop.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1829,7 +1939,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 54f3e4ee4a61dcb43bbfecc51849ce43
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_flower/Materials/HF3D_bush_flower.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_flower/Materials/HF3D_bush_flower.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1854,7 +1964,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 55a250c18def48c0a605c8f951d13c32
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mobile/HF3D_mobile.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mobile/HF3D_mobile.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1895,12 +2005,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 568b8ee068bcb56448d6fd695dc019b9
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sign/Materials/HF3D_sign.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sign/Materials/HF3D_sign.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 56d332bb392bac74087012a3d3d35425
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/crate/HF3D_crate.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/crate/HF3D_crate.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1910,12 +2020,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 574a9be0714aa9842a2284a958559f8b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bench/Materials/HF3D_bench.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bench/Materials/HF3D_bench.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5760aea6d4a78a1418bd3beb016c22f2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_apron/HF3D_cloth_apron.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_apron/HF3D_cloth_apron.jpg
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5762ef502f28e54499c49e225243bdc1
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Garden_Theme.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1971,12 +2086,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 590274c14bee43a980955d12efe63a12
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_sun/HF3D_glasses_sun.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_sun/HF3D_glasses_sun.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 592c357a6e1b6f740bc89215ac7a5d6b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/herbbed/Materials/HF3D_herbbed.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/herbbed/Materials/HF3D_herbbed.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -1995,13 +2110,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b14852ee56f1b3428f0c8fdaef94924
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_Maskmap.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b16f41ad33106c479c91717d13d0143
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Kettle.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5b5d00ff4c0d2d046afadbe893abb152
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Materials/Characters/Cat/M_Chibi_Cat_07.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5b95b206e0094bab874c707b378a0ef7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear_base.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/bear/HF3D_nb_bear_base.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2011,12 +2136,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5ba4f875b4854918b05fac13abd8b779
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/squirrel/HF3D_nb_squirrel.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5bce532278664093a984cef84b89704f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_lantern/HF3D_post_lantern.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_lantern/HF3D_post_lantern.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2031,7 +2156,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5c294f12fa6647ac8f7258ba8862432f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/yacht/HF3D_yacht.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/yacht/HF3D_yacht.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2046,7 +2171,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5cb5546f1305e244a840132194a52301
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_raccoon/HF3D_house_raccoon.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_raccoon/HF3D_house_raccoon.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2072,12 +2197,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5e1f55f2446a22e43bf696ff5cd27c2d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logseat/Materials/HF3D_logseat.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logseat/Materials/HF3D_logseat.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5e71762f7746b3e4c81fc34e74431c58
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Hit_R.anim
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5e94a0656596d9344a66c9a914016c05
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_otter/Materials/HF3D_house_otter.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_otter/Materials/HF3D_house_otter.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2092,7 +2222,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5f1fe0cccbd147b799fca7f9eb5349d1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/yacht/HF3D_yacht.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/yacht/HF3D_yacht.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2112,7 +2242,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6092a2d43851ff844a483b08638c4608
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_lantern/Materials/HF3D_post_lantern.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_lantern/Materials/HF3D_post_lantern.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2132,7 +2262,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 61c713bedace2694fa7ed34836a6f4aa
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/crate/Materials/HF3D_crate.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/crate/Materials/HF3D_crate.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2147,7 +2277,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 61f030f7c1bbe244caeef120dfd889eb
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/leafpile/Materials/HF3D_leafpile.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/leafpile/Materials/HF3D_leafpile.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 620c2a17d031959408661e3c3f8af273
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/FlowerPot_Red.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2192,7 +2327,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 637b5e7c565e4c11958b8a8d3f7a9337
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rainbow/HF3D_rainbow.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rainbow/HF3D_rainbow.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2202,12 +2337,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 63b63e6f65204625b84d026b038e692d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_flower/HF3D_bush_flower.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_flower/HF3D_bush_flower.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 63d3fbc245984397998db133116b16f3
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/cat/HF3D_nb_cat.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2257,7 +2392,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6782cb428a6449e1a1c6087a9fd8fd9a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tent/HF3D_tent.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tent/HF3D_tent.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2267,27 +2402,27 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 67a0e52864c841a5854fe07499590cca
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodpile/HF3D_woodpile.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodpile/HF3D_woodpile.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 681b47d917a932345875dc1f9077f003
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_string/Materials/HF3D_post_string.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_string/Materials/HF3D_post_string.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 683f2c958cb7580b45b112de7d84ffc0
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_s2.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_s2.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 687b9a19a7bd4a4db2a46bcdd6e8e102
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pot/HF3D_pot.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pot/HF3D_pot.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 68ae72d077d349a3b9396df5939647b2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_raccoon/HF3D_house_raccoon.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_raccoon/HF3D_house_raccoon.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2347,8 +2482,13 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6aa5fb2075e54ddea2e03a35dcb7a183
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_wires.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6ac75f6ca9de477193aa3f3ad2ecdc14
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/bear/HF3D_nb_bear.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2368,12 +2508,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6bf7330f37181e145bb30234ced8a00a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/quarry/HF3D_quarry.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/quarry/HF3D_quarry.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6c02cfe446e14bccaa695a94ce948081
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cart/HF3D_cart.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cart/HF3D_cart.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2388,12 +2528,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6c4c8c6cb3efe7d93824da912a2974c1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_bg2.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_bg2.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6c9a6cf3ebbb43fc8e4c5159e08997e1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bigfire/HF3D_bigfire.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bigfire/HF3D_bigfire.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2403,7 +2543,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6cafe6de39d045798c86d7e76183809b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/bear/HF3D_nb_bear.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2418,7 +2558,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6d877b0eeeec409c9fe830f454fabbea
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_rabbit/HF3D_house_rabbit.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_rabbit/HF3D_house_rabbit.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2428,12 +2568,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6dd64f134df84c1ca64c14322cb035c9
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_heart/HF3D_glasses_heart.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_heart/HF3D_glasses_heart.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6dd8d7f8e253491c878fbd8c90161573
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bulbline/HF3D_bulbline.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bulbline/HF3D_bulbline.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2463,7 +2603,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6f4b0af36a03cad49bc853f4492d3a7a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pier/Materials/HF3D_pier.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pier/Materials/HF3D_pier.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2473,7 +2613,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6f8403ecc8ed3d34eaae7f26ceba348d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/well/HF3D_well.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/well/HF3D_well.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2483,22 +2623,32 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6fa581cfe3424c788142837966f0b94e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stump/HF3D_stump.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stump/HF3D_stump.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6fbc49f3a7334066aa9c8c47b6b22b76
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_sun/HF3D_glasses_sun.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_sun/HF3D_glasses_sun.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 707e2d47f81e11b4fbfd180d5a795779
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_otter/HF3D_house_otter.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_otter/HF3D_house_otter.jpg
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 70f157a6a7bde9f43ae4ae94e2815665
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Table_Round_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 714ce7c493674f308b25591fc4b91326
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/raccoon/HF3D_nb_raccoon.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 71792e324dcd4e339c4d3cd4df438663
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_bulbs.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2513,17 +2663,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 721a84e095d342288ecb98177734288e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/quarry/HF3D_quarry.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/quarry/HF3D_quarry.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 72249ac8feabfa648bd29936a920bdd4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bigfire/HF3D_bigfire.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bigfire/HF3D_bigfire.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 724883a725baf1748873b35266e991b5
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodshed/HF3D_woodshed.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodshed/HF3D_woodshed.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2534,12 +2684,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 72a98dbae57a83345b676544c657c6c1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_fox/HF3D_house_fox.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_fox/HF3D_house_fox.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 72cdbc89880324c43a5e2308d784ec61
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_waterfall/HF3D_cliff_waterfall.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_waterfall/HF3D_cliff_waterfall.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2589,12 +2739,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 74eaf7e7da54e844884a294ed328a39f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/quarry/Materials/HF3D_quarry.mat
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 75755a680c764d8b99a8421bf09c14f2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cellno/HF3D_fx_cellno.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/quarry/Materials/HF3D_quarry.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2604,7 +2749,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7633fb6abeccedc4781a1ac2b8e4d614
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_straw/HF3D_hat_straw.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_straw/HF3D_hat_straw.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2614,7 +2759,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 76c0079ee57cb0e4197be1a0a810e6ea
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/garden/Materials/HF3D_garden.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/garden/Materials/HF3D_garden.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2630,7 +2775,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 770cfd653f634e8bb138edc3ec2600e8
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logbench/HF3D_logbench.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logbench/HF3D_logbench.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 77333788582ce1e4887b4a04383826d5
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Sign_Turn.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2640,7 +2790,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 77d3d2e5f993de76e916a7588bd1345a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_bg1.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_bg1.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2655,12 +2805,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 785d0a3462d548b688a351249af1754b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_bear/HF3D_house_bear.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_bear/HF3D_house_bear.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 78f6db7719633c84188ad7d3edfd5996
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tent/HF3D_tent.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tent/HF3D_tent.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2685,7 +2835,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 79e5bd04c2a742699d2f36a43788fadc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_fox/HF3D_house_fox.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_fox/HF3D_house_fox.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2695,12 +2845,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7a45bfd503fa4046922c5eb048c19936
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/workshop/HF3D_workshop.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/workshop/HF3D_workshop.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7a67f49056475b14fbff40a82f16f9c4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/smithy/Materials/HF3D_smithy.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/smithy/Materials/HF3D_smithy.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2710,12 +2860,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7a88cb0928af32e4e9dfa438e2ad2ccf
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logbench/Materials/HF3D_logbench.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logbench/Materials/HF3D_logbench.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7b03bff3d09acbd4f8deb1d7ffa4744c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/grill/HF3D_grill.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/grill/HF3D_grill.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2725,7 +2875,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7c94a3576b54497c932bb9b5244f030b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/owl/HF3D_nb_owl.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2736,7 +2886,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7ced67e87515dec46a33119477fdb578
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dryrack/Materials/HF3D_dryrack.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dryrack/Materials/HF3D_dryrack.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2751,7 +2901,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7d3ca0f3d83606c43aa6d2340e9e4a23
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/lighthouse/Materials/HF3D_lighthouse.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/lighthouse/Materials/HF3D_lighthouse.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2766,7 +2916,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7d563465970d068429cea4eb5ed4af89
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/pier/HF3D_pier.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/pier/HF3D_pier.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2786,27 +2936,32 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7e8b98b9836f4d9a897f06bf80f1da87
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_waterfall/HF3D_cliff_waterfall.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_waterfall/HF3D_cliff_waterfall.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7ec0a45b1a557cd4991a4deada6cc77f
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flower_Tulip_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7f533d879c3e4d0c852f6214f76fda18
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cart/HF3D_cart.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cart/HF3D_cart.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7f837542ef6b42fe9722053c6efe23f7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bag_backpack/HF3D_bag_backpack.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bag_backpack/HF3D_bag_backpack.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7fab601c1f824f24a9da147a2a27534e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dock/HF3D_dock.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dock/HF3D_dock.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 800c98221e74a92498c5ac87b3e8a486
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chime/HF3D_chime.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chime/HF3D_chime.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2828,12 +2983,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 80e22d2b76184805853b1a93fc9745ef
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_round/HF3D_tree_round.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_round/HF3D_tree_round.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8107629f988a4b779c4db1252d147995
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/smithy/HF3D_smithy.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/smithy/HF3D_smithy.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2848,7 +3003,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8154e0abd71a8944c87eca32e669fdf3
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_round/Materials/HF3D_glasses_round.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_round/Materials/HF3D_glasses_round.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2858,7 +3013,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 82368996a4ecb0148b2a11fdf154f26b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/penguin/HF3D_penguin.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/penguin/HF3D_penguin.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2878,7 +3033,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 83236a4e179fb3e49a734ccce5c0c91b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/workshop/HF3D_workshop.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/workshop/HF3D_workshop.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2907,8 +3062,13 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8492d42ecab468245a90fc0029f089cb
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_DashAttack_Loop.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 84990c4ed42ba414c8e9033e21af42da
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mushlog/Materials/HF3D_mushlog.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mushlog/Materials/HF3D_mushlog.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2922,11 +3082,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 84d1a2ccbfec56f4e84728aee6719928
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Store.png
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 855d345075714cc7b43b1a23b945a126
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_big_lite/HF3D_rock_big_lite.obj
     m_ReadOnly: 0
@@ -2937,18 +3092,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 85a0aa5861ec8b74081713dbded0b2f9
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Oak_U.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 862084a6f44640f6b22b340a7712cdf8
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/leafpile/HF3D_leafpile.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/leafpile/HF3D_leafpile.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 862b59d1b0cc4c9c9df4a973763a1219
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_bear/HF3D_house_bear.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_bear/HF3D_house_bear.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 86448cf2467762046b64039481a8d324
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bag_backpack/Materials/HF3D_bag_backpack.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bag_backpack/Materials/HF3D_bag_backpack.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2963,7 +3123,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 870c96981ec6c3644964e8679087ebbc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stove/Materials/HF3D_stove.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stove/Materials/HF3D_stove.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2978,7 +3138,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 880e95da525f4352a1c3095facfe2afe
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/garden/HF3D_garden.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/garden/HF3D_garden.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -2988,7 +3148,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 883884240683217488c435d0852d37d5
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_round/Materials/HF3D_bush_round.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_round/Materials/HF3D_bush_round.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3013,7 +3173,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 892e020d36824151a7f26e1bcd4e7a08
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_beanie/HF3D_hat_beanie.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_beanie/HF3D_hat_beanie.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3028,7 +3188,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 896f316733abed04fb98643666d4d48a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sign/HF3D_sign.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sign/HF3D_sign.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3048,7 +3208,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8a475c97a7f1adb49b054a1ff23cbaa7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chair/Materials/HF3D_chair.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chair/Materials/HF3D_chair.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3058,7 +3218,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8a707e8e2d37053438c8a78f1917be77
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/swing/Materials/HF3D_swing.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/swing/Materials/HF3D_swing.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3068,7 +3228,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8b0f25a457754bbdad6b6cecbfcbb31f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stonelamp/HF3D_stonelamp.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stonelamp/HF3D_stonelamp.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3078,17 +3238,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8c08496c1b2346e46a5ffe7d9237a84e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rug/Materials/HF3D_rug.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rug/Materials/HF3D_rug.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8c4994e4215d44b8a3c9ee145704f51b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_block/HF3D_cliff_block.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_block/HF3D_cliff_block.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8c594071d0a71284e94716952bf828cf
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/WeaponRack.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8c6b7efae1934d13917578c765b8bc88
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_round/HF3D_glasses_round.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_round/HF3D_glasses_round.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3098,7 +3263,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8c9073913d65bbc46b57b4b1de1bf571
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_chef/HF3D_hat_chef.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_chef/HF3D_hat_chef.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3108,7 +3273,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8ccdf36b3bc84771bcb31bb5e1c637b7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sea_rocks/HF3D_sea_rocks.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sea_rocks/HF3D_sea_rocks.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3123,12 +3288,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8d3c7fb1612c4bdea4a3e55d2d662161
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/squirrel/HF3D_nb_squirrel.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/squirrel/HF3D_nb_squirrel.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8e124154381540a49158d424ec5b7046
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/clambed/HF3D_clambed.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/clambed/HF3D_clambed.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3154,7 +3319,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8f7780ec5fc6cd24b9f8d5ced583a6d7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodpile/Materials/HF3D_woodpile.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodpile/Materials/HF3D_woodpile.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3166,6 +3331,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9047a96ae4194c7c8ca095a297cc21ed
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Bush_Round_L.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 906abfe51ff14f24a94253377a9619e2
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Flower.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3185,7 +3355,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 90c68fc7580b4ebd8040fe08265c7730
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_rabbit/HF3D_house_rabbit.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_rabbit/HF3D_house_rabbit.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3212,7 +3382,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 91d8b917f2a09684f9d39e327476b45e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/flags/Materials/HF3D_flags.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/flags/Materials/HF3D_flags.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3227,7 +3397,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9283a09e975c40fdb35f562731bf0029
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/lighthouse/HF3D_lighthouse.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/lighthouse/HF3D_lighthouse.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3242,7 +3412,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 92f0faa7fe064e6e91393d307ad04637
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_round/HF3D_glasses_round.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_round/HF3D_glasses_round.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3262,7 +3432,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 93861c813bbb4d16b1903aeb48c4e1b2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_round/HF3D_bush_round.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_round/HF3D_bush_round.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3276,13 +3446,8 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 93beeddc9046423ab3522880bdf33194
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cellno/Materials/HF3D_fx_cellno.mat
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 94090b42029d48c6bbc1e9e5b735047f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logtable/HF3D_logtable.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logtable/HF3D_logtable.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3298,7 +3463,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 94ce80a852df14d439e4c269441de7c8
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glowmush/HF3D_glowmush.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glowmush/HF3D_glowmush.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3334,7 +3499,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 965077c595ab44b45a215d5123e90867
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bench/HF3D_bench.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bench/HF3D_bench.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3349,7 +3514,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 969eb6ddfa1344b48f8100ddf1e1e35a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_otter/HF3D_house_otter.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_otter/HF3D_house_otter.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3364,7 +3529,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 96af7e9cdbbf4b5da7e7186eb11fd72a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_round/HF3D_tree_round.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_round/HF3D_tree_round.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3389,7 +3554,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 984a44e329eeef44190520a274cd6b39
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_flower/HF3D_bush_flower.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_flower/HF3D_bush_flower.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3460,7 +3625,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9b17e81c0930d6241b0f529a955a56d0
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/oven/Materials/HF3D_oven.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/oven/Materials/HF3D_oven.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3474,18 +3639,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9b92add6cd8b2b54ab835b301570b703
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Garden_Theme_U.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9bce354cff806724e826ce1f3b940b5b
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/ground/HF3D_ground.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9be8359f98ea4ac292820b7bb2e57ec2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_star/HF3D_post_star.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_star/HF3D_post_star.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9bf14ea6107d4039b76b13aeefd5b7ef
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fountain/HF3D_fountain.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fountain/HF3D_fountain.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3506,12 +3676,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9cc637be898336c4b891a2498086f25c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_vest/HF3D_cloth_vest.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_vest/HF3D_cloth_vest.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9ce9e7fce7beedb429ff4197c391eb62
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_group/Materials/HF3D_rock_group.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_group/Materials/HF3D_rock_group.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3521,27 +3691,27 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9d7cef5eae65124418d62457e564c3dd
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stove/HF3D_stove.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stove/HF3D_stove.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9d98eede5ec44b6f87eb1075dd425f4d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dock/HF3D_dock.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dock/HF3D_dock.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9da1e0c8e48e78e44be2a5d20e361683
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_raccoon/Materials/HF3D_house_raccoon.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_raccoon/Materials/HF3D_house_raccoon.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9da7b11b3b1f434088e603d4bd9252b4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chair/HF3D_chair.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chair/HF3D_chair.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9e8efb40f6854377bbd98ee31393c3a0
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logseat/HF3D_logseat.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logseat/HF3D_logseat.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3628,6 +3798,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a48341701d5f6024fafd9a3eec6ea0a1
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/LeafPile_S_Mask.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a4b00055df96be14099ad306037e905f
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Textures/Environment/T_Butterfly.png
     m_ReadOnly: 0
@@ -3650,17 +3825,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a5b90e289f0f426781c646baf490cf9e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/table/HF3D_table.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/table/HF3D_table.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a5c0d5e4fab642aaa5fae385cd3490e7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat_base.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/cat/HF3D_nb_cat_base.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a5c9c6da0a3b04648b7d44ee7dfda3e4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bulbline/Materials/HF3D_bulbline.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bulbline/Materials/HF3D_bulbline.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3675,17 +3850,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a6604817271247ebacd680d3ff144f16
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/rabbit/HF3D_nb_rabbit.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/rabbit/HF3D_nb_rabbit.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a69f8baa1df743a1a159afd959fb893e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cat/HF3D_cat.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cat/HF3D_cat.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a6a477e10c5545d6a74d6aa8ea487b40
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/under/Materials/HF3D_under.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7141a02efb04f8883c8fedc4e9694bc
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_bulbs.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3705,12 +3885,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a822f6363df184946a275e04ce1cf68d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_beanie/HF3D_hat_beanie.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_beanie/HF3D_hat_beanie.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a83790d5289e1a14c95c8480f235c06f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fence/HF3D_fence.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fence/HF3D_fence.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3735,7 +3915,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a9b1446f1932fd64ca234c470645d91f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_rabbit/Materials/HF3D_house_rabbit.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_rabbit/Materials/HF3D_house_rabbit.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3765,17 +3945,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: aa8f1ee04140b324a8f6424121f4f719
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_owl/HF3D_house_owl.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_owl/HF3D_house_owl.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: aa9dac9f5bcc4de88a3d93b66850e188
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stonelamp/HF3D_stonelamp.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stonelamp/HF3D_stonelamp.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ab7d0849f0c535645b3e9e1421b28ae8
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_straw/Materials/HF3D_hat_straw.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_straw/Materials/HF3D_hat_straw.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3800,7 +3980,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ac2cb7eddb596144eaa373db9423a807
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/lighthouse/HF3D_lighthouse.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/lighthouse/HF3D_lighthouse.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3810,7 +3990,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ac6c3314ed03e2a43b6767f213218d3b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/brasslantern/Materials/HF3D_brasslantern.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/brasslantern/Materials/HF3D_brasslantern.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3820,7 +4000,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: acb22d8cbf844e06b9c31a40e372d19e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/oven/HF3D_oven.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/oven/HF3D_oven.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3835,37 +4015,37 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad01c51bc44344dd9f1f22342abcd74f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_scarf/HF3D_cloth_scarf.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_scarf/HF3D_cloth_scarf.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad0345a5bf04f7a46a723e7103cabc29
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mushlog/HF3D_mushlog.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mushlog/HF3D_mushlog.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad26c8816de778349b95316892685357
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/clambed/HF3D_clambed.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/clambed/HF3D_clambed.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad312d7a228e4e059d42a5891342d3ba
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_group/HF3D_rock_group.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_group/HF3D_rock_group.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad42bdb76b354d5db87d58c2e81e8b4d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_straw/HF3D_hat_straw.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_straw/HF3D_hat_straw.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad730642378841ba9b897392c4601d3d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_wall/HF3D_cliff_wall.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_wall/HF3D_cliff_wall.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: adbdf54063e44f7eb754b21f6d48c6a6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/penguin/HF3D_penguin.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/penguin/HF3D_penguin.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3880,7 +4060,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: adf8a10b916f477e9f50581e0b2529e1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_char.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_char.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3905,7 +4085,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: af0b35a283f64c8382a9f07b8a286e80
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_string/HF3D_post_string.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_string/HF3D_post_string.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3935,7 +4115,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: afec74a955ad4a08a0f8fd761dc973fb
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/fox/HF3D_nb_fox.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3950,7 +4130,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b0553582027344e49553348e50a52b73
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/rabbit/HF3D_nb_rabbit.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/rabbit/HF3D_nb_rabbit.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3965,12 +4145,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b0d15e5ce185e864f9a959c7a969d441
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hammock/HF3D_hammock.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hammock/HF3D_hammock.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b102ae0d259f4158a874f0d35e8db246
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_round/HF3D_bush_round.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_round/HF3D_bush_round.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1097edd35594a58bd2bf8bd01a94767
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/Materials/HF3D_bulbs.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1270ac3cfae11e4f8cbf30c5dee1131
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stall_Market.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -3985,17 +4175,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b26739cb1db2ff94e94101c288e745f5
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_bear/Materials/HF3D_house_bear.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_bear/Materials/HF3D_house_bear.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b2cc41f452934984ab230444db934407
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_otter/HF3D_house_otter.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_otter/HF3D_house_otter.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b2ce357d712ed7f45be7b1bf80f15954
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Sack_Tied_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b2d6b61e293f49d488bf1f60f0b3d97a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mobile/Materials/HF3D_mobile.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mobile/Materials/HF3D_mobile.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4010,7 +4205,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b3fdd9e85b9b66541a4532d6eded259c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_fox/Materials/HF3D_house_fox.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_fox/Materials/HF3D_house_fox.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4030,7 +4225,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b4e1ec6aca89ef145a4c67c7952b6371
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/streetlight/Materials/HF3D_streetlight.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/streetlight/Materials/HF3D_streetlight.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4045,7 +4240,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b5613c10b5803624990acd0490b9935d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logbench/HF3D_logbench.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logbench/HF3D_logbench.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4071,7 +4266,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b696186000684dcfb8ca5a1a44400bc0
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cat/HF3D_cat.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cat/HF3D_cat.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4095,6 +4290,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b7f9effa39dbf8248ba449da9451c7d0
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Jar_S_Mask.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b7fec7113e7742b0b95f126c16b8c1d4
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Jar_S.mat
     m_ReadOnly: 0
@@ -4111,7 +4311,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b8795cfa9fcb4c43876b112caa0d32ae
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bag_backpack/HF3D_bag_backpack.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bag_backpack/HF3D_bag_backpack.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4163,7 +4363,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bae1a535e189437b8c9a3de644c9c666
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon_base.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/raccoon/HF3D_nb_raccoon_base.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4177,13 +4377,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb6b4c5a828b26641a9a21c9a7ecaba7
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Kettle_Mask.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bb706459846147e6a185d303fa736422
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/ground2/HF3D_ground_00.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bb78b3f732237494b93734b0601ebbcf
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_sun/Materials/HF3D_glasses_sun.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_sun/Materials/HF3D_glasses_sun.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4198,17 +4403,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bc00064d0a454d00942fb4e46788d2fd
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox.mat
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: bc00d919d7f547698cf7727cec8a0053
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fx_cell/HF3D_fx_cell.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/fox/HF3D_nb_fox.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bce45e0e6aef48d8b1846bbd889dcc67
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_raccoon/HF3D_house_raccoon.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_raccoon/HF3D_house_raccoon.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4250,7 +4450,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: be70dead94ed4a618cde18ee024f8087
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_star/HF3D_post_star.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_star/HF3D_post_star.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4265,12 +4465,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bef055de7125437db76747dcde1de351
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glowmush/HF3D_glowmush.obj
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: bf1d5e8bcb2ea51418506f04c11961e2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glowmush/HF3D_glowmush.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4285,7 +4480,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c00b7b724b662d64eb4e28263ee7946d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/herbbed/HF3D_herbbed.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/herbbed/HF3D_herbbed.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4326,22 +4521,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c1164eaa3e365be4daa6fecd5d32c861
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_round/HF3D_glasses_round.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_round/HF3D_glasses_round.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c15b7100e60157340b221e90c785ab52
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/workshop/Materials/HF3D_workshop.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/workshop/Materials/HF3D_workshop.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c1877b80f79840d79375b5d42222618f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/bear/HF3D_nb_bear.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/bear/HF3D_nb_bear.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c19c4551eb0b4be49bca4691d807678c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_owl/Materials/HF3D_house_owl.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_owl/Materials/HF3D_house_owl.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4356,7 +4551,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c1d4c13508e241a1a6754882628993fc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mobile/HF3D_mobile.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mobile/HF3D_mobile.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4381,7 +4576,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c309d49c8db14a6085ea8d7df1c6a374
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logseat/HF3D_logseat.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logseat/HF3D_logseat.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4392,7 +4587,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c354659682548a5419fa5892b2cb5f72
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cart/HF3D_cart.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cart/HF3D_cart.jpg
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c37350985a6b401c8ff90e4ca8b0fe26
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/scene/HF3D_bulbs_on.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4407,22 +4607,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3ae631eb08443d583b9ec15e25ffeff
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_big/HF3D_rock_big.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_big/HF3D_rock_big.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3b9c82f306d8d841998b79c011dbc05
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/market/Materials/HF3D_market.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/market/Materials/HF3D_market.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3dee0e67bd2cb74cb8e3a757ab713e6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logtable/HF3D_logtable.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logtable/HF3D_logtable.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c40584e9e565402b9f1fa0d84a874ecd
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tent/HF3D_tent.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tent/HF3D_tent.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4432,12 +4632,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c46494b74c90f0044b0c79e63206ef91
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_beanie/Materials/HF3D_hat_beanie.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_beanie/Materials/HF3D_hat_beanie.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c4e8f04b96dd8e74a969a75e7db7c0bf
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_star/HF3D_post_star.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_star/HF3D_post_star.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4457,7 +4657,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c5613aee41fb90240a21ea889811e92f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/woodshed/Materials/HF3D_woodshed.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/woodshed/Materials/HF3D_woodshed.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4473,7 +4673,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c6107a59e9d41e040896be9ee479ba37
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_wall/Materials/HF3D_cliff_wall.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_wall/Materials/HF3D_cliff_wall.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4482,13 +4682,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c65518029c997744cbe0fa64483d75a3
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Table_Round.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c6d0f3b9e3bdc2d47b7ffd407ab3c2e5
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/garden/HF3D_garden.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/garden/HF3D_garden.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c70b7ee6c7204981964e6ac1a65ce4d7
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Environment/Props/Crate_Wood.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c70ed35d68624224f82870c08e7d9c90
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_L_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4518,7 +4728,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c8792dc0ed3c43a6901dd6ebb220c38f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/market/HF3D_market.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/market/HF3D_market.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c89227eb0b0116749aba29992c8afe42
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/MailBox.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4533,12 +4748,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c92a5e83ad7fffb4f9203eefa836d239
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_scarf/HF3D_cloth_scarf.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_scarf/HF3D_cloth_scarf.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c9b618ecd6c34a4ca62d5d4a17422c8f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/otter/HF3D_nb_otter_base.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/otter/HF3D_nb_otter_base.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4558,6 +4773,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cb0b145943d880048a7dcae5d5907f0c
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Tree_Oak.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cb2ac815d095c384c8cabf16d8582abd
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Textures/Emotions/T_Chibi_Emo_14.png
     m_ReadOnly: 0
@@ -4569,17 +4789,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cc98af6a2d3a90741ba32699e89264ed
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rainbow/Materials/HF3D_rainbow.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rainbow/Materials/HF3D_rainbow.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ccb430cd72ff5f04996ca72a456dae6f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stump/Materials/HF3D_stump.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stump/Materials/HF3D_stump.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ccb8496e11ce44b187d7a23dde88f49f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/counter/HF3D_counter.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/counter/HF3D_counter.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4610,7 +4830,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ce17c1d404134b7bb7f9ac3c405c50ee
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hammock/HF3D_hammock.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hammock/HF3D_hammock.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4620,7 +4840,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cea4de390c94c244eb809e95f0cb374f
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stonelamp/Materials/HF3D_stonelamp.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stonelamp/Materials/HF3D_stonelamp.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4630,12 +4850,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cecd4077953d4fb8a4867bd9579ae61e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_owl/HF3D_house_owl.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_owl/HF3D_house_owl.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cf3a1b60ee594719a9ea41beef092021
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/fox/HF3D_nb_fox.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/fox/HF3D_nb_fox.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4655,22 +4875,27 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d050ad3917c04917b22b110d3f670eed
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/crate/HF3D_crate.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/crate/HF3D_crate.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d07d6f4bbde30e6438c108e57e66b3fe
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bush_Round_L.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d07de23e763b8794096d646a29a932c5
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/penguin/Materials/HF3D_penguin.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/penguin/Materials/HF3D_penguin.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d0954fbf6f2f4e458473c336360b1796
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_squirrel/HF3D_house_squirrel.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_squirrel/HF3D_house_squirrel.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d10d743789374eada535fbc7c180179b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/mushlog/HF3D_mushlog.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/mushlog/HF3D_mushlog.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4684,18 +4909,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d1a9c04e5aea7cc41b9c99ba90a58ab9
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Round.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d1e884e6141c5924e8a37755d960a7bb
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Textures/Emotions/T_Chibi_Emo_22.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d27f4627c97afca40a18d1471948ee39
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_lantern/HF3D_post_lantern.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_lantern/HF3D_post_lantern.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d2bf5ed8db48496191878d602f3227e2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl_base.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/owl/HF3D_nb_owl_base.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4709,8 +4939,13 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d2d7a185e3933884cb784bd66224b712
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_ubermap.tga
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d30b7582feb144849a4f87cae99954a8
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_intro.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_intro.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4735,7 +4970,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d4ae15ee7bca4ece889fc7471e87266e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_cat/HF3D_house_cat.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_cat/HF3D_house_cat.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4771,12 +5006,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d603ad92f48dfe841a5036d5ba151d75
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_vest/Materials/HF3D_cloth_vest.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_vest/Materials/HF3D_cloth_vest.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d6239cc9e7ff5a74eaf6d7ef594e833c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hammock/Materials/HF3D_hammock.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hammock/Materials/HF3D_hammock.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4806,12 +5041,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d7783b64ca404d88bf466e3e886388f9
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/otter/HF3D_nb_otter.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/otter/HF3D_nb_otter.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d79a98577804410ab55a700141b044a7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_string/HF3D_post_string.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_string/HF3D_post_string.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4821,12 +5056,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d880724e682a4198a39a2b355b2c1d12
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/swing/HF3D_swing.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/swing/HF3D_swing.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8d516d94042dd44da0257b9a6857e52
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stall_Market.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8e0fd8c13954a188dd7f9d4a8e9b8e0
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_chef/HF3D_hat_chef.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_chef/HF3D_hat_chef.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4881,7 +5121,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dc159c925ff149919cc8cb99ebc91a68
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/streetlight/HF3D_streetlight.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/streetlight/HF3D_streetlight.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4891,7 +5131,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dc3f6768eb044eddb038eece592bcb1e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/post_lantern/HF3D_post_lantern.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/post_lantern/HF3D_post_lantern.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4947,17 +5187,27 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dddcd2be570f4820b2028ab2d5301179
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/cat/HF3D_nb_cat.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/cat/HF3D_nb_cat.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dde35a64cfe24612bb88753a5e488290
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_pine/HF3D_tree_pine.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_pine/HF3D_tree_pine.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dde923bfff4e50e45ad4063220760aef
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Stool_Round_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: de12a1fb0869423c80ba068050270304
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bush_flower/HF3D_bush_flower.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bush_flower/HF3D_bush_flower.obj
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de75a60e98d2f9348a388a6c41a04dc8
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/ParcelBox.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4968,7 +5218,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: df486ab70f474f68b93bd17c87cd2713
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dryrack/HF3D_dryrack.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dryrack/HF3D_dryrack.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -4978,17 +5228,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dff7f64595a64ad1b6dec819c46483e2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_cat/HF3D_house_cat.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_cat/HF3D_house_cat.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dffcf80642634f33be71d8dbe8ef7cff
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/otter/HF3D_nb_otter.fbx
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/otter/HF3D_nb_otter.fbx
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e01982846fe474948a7562281443ec75
     m_Address: Assets/Vulcanus/MyAssets/ImportAssets/Suriyun/Pspsps/Prefab/Accessory/Whirligig_A.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e01ed50f9307bf141a7e40e1b6ba71c0
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/WeaponRack_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5075,7 +5330,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e252aeee332753749a58feaf0364daf6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cat/HF3D_cat.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cat/HF3D_cat.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5085,12 +5340,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e308f17bfc104ab7b90235887bcec39e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/raccoon/HF3D_nb_raccoon.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/raccoon/HF3D_nb_raccoon.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e3301626a5421be49a03ae874ddb3091
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/flags/HF3D_flags.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/flags/HF3D_flags.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5116,22 +5371,32 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e437b637cd88b7e40af8a22cd957e415
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cart/Materials/HF3D_cart.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cart/Materials/HF3D_cart.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e468b818340345f4584590e98a9a9ca6
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fountain/HF3D_fountain.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fountain/HF3D_fountain.jpg
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e4dbd368637216945a3f91251578885f
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Characters/Party_Penguin02_Basemap.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e4e803cfef9c4c5d90bcf925802a9a6e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/hat_beanie/HF3D_hat_beanie.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/hat_beanie/HF3D_hat_beanie.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e588f31e940b01247ad6cc22c4cbd949
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Audio/SFX/HF_Mini_clack.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e5b31783d053b67469c044045abb970a
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Sign_Turn_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5151,7 +5416,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e655bf7684374a64b2d1947f8796213e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/leafpile/HF3D_leafpile.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/leafpile/HF3D_leafpile.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5161,12 +5426,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e7cc652c33cc43c0b72d1d0d269f148c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/owl/HF3D_nb_owl.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/owl/HF3D_nb_owl.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e80772a9c48142ab9d0903c2593272ef
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stump/HF3D_stump.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stump/HF3D_stump.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5181,7 +5446,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e8b0afe7526b4505a80270d04774162e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bigfire/HF3D_bigfire.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bigfire/HF3D_bigfire.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5206,17 +5471,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e93d25766b674150a2fcc3527fdb2153
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_apron/HF3D_cloth_apron.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_apron/HF3D_cloth_apron.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e9a654279943031438fce389f3ce0964
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_pine/Materials/HF3D_tree_pine.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_pine/Materials/HF3D_tree_pine.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e9b15af0fb8048c99265c2d60d62078a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/logtable/HF3D_logtable.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/logtable/HF3D_logtable.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5236,6 +5501,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eaa4d0b07628d55478d12fa94fedc759
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/Bucket_Metal.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eaf56000bd6d4a54b4b8cf3f56a02ec7
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_fc_1.png
     m_ReadOnly: 0
@@ -5252,7 +5522,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eb7b628b338a4c749600147136eddf81
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/crate/HF3D_crate.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/crate/HF3D_crate.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5262,7 +5532,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ebb85e9319cb412f9bb3558efbf9a3f1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/glasses_heart/HF3D_glasses_heart.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/glasses_heart/HF3D_glasses_heart.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ebd99d873f8dee2458b07d727348a1fb
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Textures/Models/FlowerPot_Red_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5272,7 +5547,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ec5a22dbea544f92a90064ed2f4c68a2
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/rock_group/HF3D_rock_group.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/rock_group/HF3D_rock_group.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5297,17 +5572,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: edbdda55e85141ed82bbb12450b11013
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_vest/HF3D_cloth_vest.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_vest/HF3D_cloth_vest.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ee17457036e74a2aa89161d9d7798591
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/rabbit/HF3D_nb_rabbit.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/rabbit/HF3D_nb_rabbit.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ee2b0ac89afd60e4c842e674c2920bcc
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/grill/Materials/HF3D_grill.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/grill/Materials/HF3D_grill.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5332,7 +5607,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eee0f5d69e76c31449ff23fa5ab7a44d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tree_round/HF3D_tree_round.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/tree_round/HF3D_tree_round.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5352,7 +5627,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eff4c1b217437725d56a38d302337154
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/UI/FixedMap/fm_map.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/UI/FixedMap/fm_map.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5407,7 +5682,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f2383068c9f941d094b2a430b95d5e6a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fence/HF3D_fence.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fence/HF3D_fence.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5437,22 +5712,22 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f48184918eb18ab46a60833f3bab7e63
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stump/HF3D_stump.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stump/HF3D_stump.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f49909ab5861485d9d75f44279a77fe1
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/table/HF3D_table.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/table/HF3D_table.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f4cb4805bf344ee49b5495d543a56a15
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/yacht/Materials/HF3D_yacht.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/yacht/Materials/HF3D_yacht.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f4cfea75e95bb41438b9fd19bf6d6a22
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cliff_block/HF3D_cliff_block.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cliff_block/HF3D_cliff_block.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5476,13 +5751,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f61b45b5e236dec4794eee454811efda
+    m_Address: Assets/Vulcanus/MyAssets/Raw Resource/Animations/Clips/Characters/Penguin/Party_Penguin_Jump_Landing.anim
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f62d18ee12a003645a0e11c61bf0f4e4
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Characters/Neighbors/rabbit/tripo_convert_361ed774-44a1-4fbb-8bc3-5e400a21bac5.fbm/6ee169cb-74dd-450b-b568-4084b32e9993_basecolor.png
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Neighbors/rabbit/tripo_convert_361ed774-44a1-4fbb-8bc3-5e400a21bac5.fbm/6ee169cb-74dd-450b-b568-4084b32e9993_basecolor.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f653885c539d44ca832e69b85eca44b7
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/herbbed/HF3D_herbbed.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/herbbed/HF3D_herbbed.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5512,17 +5792,17 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f7f3eb3f37c78e44195dbb9ed2fd277e
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/bulbline/HF3D_bulbline.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/bulbline/HF3D_bulbline.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f84e65abb67444aba18ba3d199908a38
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/cloth_apron/HF3D_cloth_apron.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/cloth_apron/HF3D_cloth_apron.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f85d6c093be44091be32d55500d7d956
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/dock/HF3D_dock.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/dock/HF3D_dock.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5552,7 +5832,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f99218d7bb1580b41a54320393676aa5
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/market/HF3D_market.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/market/HF3D_market.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5562,7 +5842,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fa1364b0f3be6184d9b6f8115e012258
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/house_bear/HF3D_house_bear.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/house_bear/HF3D_house_bear.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5578,17 +5858,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fa6038a589ebafc47a1a291b2166bdab
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/streetlight/HF3D_streetlight.jpg
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/streetlight/HF3D_streetlight.jpg
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fa8a157b35b0430da6f62dc6485bbcbf
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/tile_sand_2/HF3D_tile_sand_2.png
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: fae802bf23f7f864dae8327e99a7fe6a
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Store_Mask.tga
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5608,7 +5883,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fc9676b9e95eaba46839163e6e0f9e15
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/chime/Materials/HF3D_chime.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/chime/Materials/HF3D_chime.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5637,11 +5912,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: fd8d126654b413449b56ee770c42db1b
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Textures/Models/Barrel_Oak_Mask.tga
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fd9e3ab706154c46b35ffb8654992c1c
     m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/forest/HF3D_fc_15.obj
     m_ReadOnly: 0
@@ -5659,7 +5929,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fdccf19810f342b2a6a31850bf25c63d
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/sign/HF3D_sign.obj
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/sign/HF3D_sign.obj
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5675,7 +5945,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fe703dbde726b7b44a580b9f1d54458c
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/stage/Materials/HF3D_stage.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/stage/Materials/HF3D_stage.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5685,7 +5955,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fed98c8b429370146b61205248d20070
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/fence/Materials/HF3D_fence.mat
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/fence/Materials/HF3D_fence.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -5700,7 +5970,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ffade73999a749c38e426a26ba0a7bd5
-    m_Address: Assets/Vulcanus/MyAssets/HealingForest/Models/Camp3D/well/HF3D_well.prefab
+    m_Address: Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/Models/Camp3D/well/HF3D_well.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -1,10 +1,10 @@
 # Draws the gem shop's gem (2026-12-02, same shape as #tshop in output/prototype/camp3d_game.html) into the free place
-# (1540, 4), 256 x 256, of UI/FixedMap/fm_s1.png. FMClient.lua's R table holds its rectangle by hand (gem).
+# (1540, 4), 256 x 256, of AIGenerated/UI/FixedMap/fm_s1.png. FMClient.lua's R table holds its rectangle by hand (gem).
 # Run again after fm_atlas.ps1 has rebuilt fm_s1.png, if that place is still free (it stops when it is not; -Force redraws).
 param([switch]$Force)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$dst = Join-Path $PSScriptRoot '..\..\..\Assets\Vulcanus\MyAssets\HealingForest\UI\FixedMap\fm_s1.png'
+$dst = Join-Path $PSScriptRoot '..\..\..\Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\FixedMap\fm_s1.png'
 $dst = (Resolve-Path $dst).Path; $X = 1540; $Y = 4; $N = 256; $K = $N / 100
 function Html([string]$s) { [System.Drawing.ColorTranslator]::FromHtml($s) }
 function Pts([double[]]$v) { $o = @(); for ($i = 0; $i -lt $v.Count; $i += 2) { $o += New-Object System.Drawing.PointF ([single]($v[$i] * $K)), ([single]($v[$i + 1] * $K)) }; , ([System.Drawing.PointF[]]$o) }

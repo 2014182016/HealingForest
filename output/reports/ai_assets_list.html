@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HealingForest AI 생성 애셋 목록</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: "Malgun Gothic", "맑은 고딕", sans-serif; font-size: 9.5pt; color: #222; line-height: 1.5; }
+  h1 { font-size: 18pt; margin: 0 0 2mm; }
+  h2 { font-size: 12pt; margin: 7mm 0 2mm; padding-bottom: 1mm; border-bottom: 1.5px solid #3b6b4a; color: #2a4f37; break-after: avoid; }
+  p { margin: 0 0 2mm; }
+  .sub { color: #555; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 2mm; }
+  th, td { border: 1px solid #c9cfc9; padding: 1.6mm 2mm; vertical-align: top; text-align: left; }
+  th { background: #e9f1ea; font-weight: 700; }
+  tr { break-inside: avoid; }
+  td.n { text-align: right; white-space: nowrap; }
+  td.t { white-space: nowrap; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; }
+  .sum td, .sum th { text-align: center; }
+  .note { font-size: 8.8pt; color: #444; }
+  ul { margin: 0 0 2mm 5mm; padding: 0; }
+</style>
+</head>
+<body>
+<h1>HealingForest AI 생성 애셋 목록</h1>
+<p class="sub">작성 2026-12-13 · 위치 <code>Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/</code> · 전체 약 321 MB</p>
+<p>AI 생성 도구(Meshy, Tripo, Higgsfield, Codex 내장 이미지 생성)로 만든 애셋만 모은 폴더의 내용이다. 모두 외부 생성물이며 재미스미스 제공 리소스가 아니다.</p>
+
+<table class="sum">
+<tr><th>종류</th><th>폴더</th><th>개수</th></tr>
+<tr><td>3D 모델</td><td><code>Models/Camp3D</code></td><td>82</td></tr>
+<tr><td>3D 모델</td><td><code>Models/Neighbors</code></td><td>8</td></tr>
+<tr><td>그림</td><td><code>UI/Cooking</code></td><td>15</td></tr>
+<tr><td>그림</td><td><code>UI/Farming</code></td><td>33</td></tr>
+<tr><td>그림</td><td><code>UI/Icons</code>, <code>UI/FixedMap</code>, <code>Tests/FixedMap</code></td><td>11</td></tr>
+<tr><th colspan="2">합계</th><th>3D 모델 90 · 그림 59</th></tr>
+</table>
+
+<h2>1. 3D 모델 — Models/Camp3D (82개)</h2>
+<table>
+<tr><th>분류</th><th>도구</th><th>개수</th><th>애셋</th></tr>
+<tr><td class="t">캠핑장 기본 시설·캐릭터</td><td class="t">Meshy</td><td class="n">9</td><td>table, counter, tent, workshop, garden, mushlog, market, cat, penguin</td></tr>
+<tr><td class="t">이웃 집</td><td class="t">Meshy</td><td class="n">8</td><td>house_bear, house_cat, house_fox, house_otter, house_owl, house_rabbit, house_raccoon, house_squirrel</td></tr>
+<tr><td class="t">건물·시설</td><td class="t">Tripo</td><td class="n">16</td><td>smithy, woodshed, well, herbbed, clambed, pier, quarry, oven, stage, bigfire, dock, lighthouse, dryrack, fountain, pot, sign</td></tr>
+<tr><td class="t">꾸미기 소품</td><td class="t">Tripo</td><td class="n">16</td><td>bench, logbench, fence, flags, woodpile, hammock, swing, rug, post_lantern, post_star, post_string, stonelamp, glowmush, chime, mobile, rainbow</td></tr>
+<tr><td class="t">자연물</td><td class="t">Tripo</td><td class="n">11</td><td>rock_big, rock_group, cliff_wall, cliff_block, cliff_waterfall, sea_rocks, tree_round, tree_pine, bush_round, bush_flower, stump</td></tr>
+<tr><td class="t">소품 2차분</td><td class="t">Tripo H3.1</td><td class="n">11</td><td>leafpile, stove, brasslantern, chair, cart, logtable, bulbline, crate, logseat, yacht, streetlight</td></tr>
+<tr><td class="t">캐릭터 장비·그릴</td><td class="t">Tripo H3.1</td><td class="n">11</td><td>grill, hat_straw, hat_chef, hat_beanie, glasses_round, glasses_sun, glasses_heart, cloth_apron, cloth_scarf, cloth_vest, bag_backpack</td></tr>
+</table>
+<p class="note">각 폴더에는 모델(<code>HF3D_&lt;id&gt;.obj</code>), 그림, 재질, 프리팹이 함께 들어 있다.</p>
+
+<h2>2. 3D 모델 — Models/Neighbors (8개)</h2>
+<table>
+<tr><th>도구</th><th>개수</th><th>애셋</th></tr>
+<tr><td class="t">Meshy</td><td class="n">5</td><td>bear, cat, fox, raccoon, squirrel</td></tr>
+<tr><td class="t">Tripo</td><td class="n">3</td><td>rabbit, otter, owl (부엉이 원화는 Meshy)</td></tr>
+</table>
+
+<h2>3. 그림 — UI/Cooking (15장)</h2>
+<table>
+<tr><th>분류</th><th>도구</th><th>개수</th><th>애셋</th></tr>
+<tr><td class="t">배경·아틀라스</td><td class="t">Codex 내장 이미지 생성</td><td class="n">7</td><td>cut_bg_v1, grill_bg_v1, plate_bg_v1, wash_bg_v1, stir_bg_v1, portion_bg_v1, cr_cooking_atlas</td></tr>
+<tr><td class="t">도구·음식</td><td class="t">Codex 내장 이미지 생성</td><td class="n">6</td><td>knife_v1, ladle_v1, spatula_v1, brush_v1, grilled_fish_v1, soup_fill_v1</td></tr>
+<tr><td class="t">배경</td><td class="t">Higgsfield GPT Image 2</td><td class="n">2</td><td>board_bg_v1, fire_bg_v1</td></tr>
+</table>
+
+<h2>4. 그림 — UI/Farming (33장)</h2>
+<table>
+<tr><th>분류</th><th>도구</th><th>개수</th><th>애셋</th></tr>
+<tr><td class="t">허브·조개·낚시</td><td class="t">Codex 내장 이미지 생성</td><td class="n">9</td><td>herb_background_v2, herb_leaf_v2, clam_background_v2, clam_v2, fish_background_v2, fish_v2, basket_v2, sand_v2, spear_v2</td></tr>
+<tr><td class="t">배경</td><td class="t">Higgsfield GPT Image 2</td><td class="n">6</td><td>tree_background_v1, rock_background_v1, garden_background_v1, mushroom_background_v1, bench_background_v1, fire_background_v1</td></tr>
+<tr><td class="t">채집 개체</td><td class="t">Higgsfield GPT Image 2</td><td class="n">7</td><td>gather_trunk, gather_axe, gather_rock, gather_dirt, gather_chip, gather_carrot, gather_mushroom</td></tr>
+<tr><td class="t">제작 개체</td><td class="t">Higgsfield GPT Image 2</td><td class="n">11</td><td>craft_log, craft_saw, craft_block, craft_chisel, craft_can, craft_sprout, craft_skewer, craft_pan, craft_lid, craft_mallow, craft_crack</td></tr>
+</table>
+
+<h2>5. 그림 — UI/Icons, UI/FixedMap, Tests/FixedMap (11장)</h2>
+<table>
+<tr><th>파일</th><th>도구</th><th>내용</th></tr>
+<tr><td><code>UI/Icons/cr_pin_atlas_v2.png</code></td><td>Higgsfield GPT Image 2</td><td>필드 아이콘 판(4×4)</td></tr>
+<tr><td><code>UI/FixedMap/fm_map.jpg</code></td><td>Higgsfield GPT Image 2</td><td>한 화면 캠핑장 그림</td></tr>
+<tr><td><code>UI/FixedMap/fm_bg1.jpg</code>, <code>fm_bg2.jpg</code></td><td>Higgsfield GPT Image 2, Topaz</td><td>미니게임 배경 묶음</td></tr>
+<tr><td><code>UI/FixedMap/fm_bg3.jpg</code></td><td>Higgsfield GPT Image 2.6 Flare, Nano Banana Pro</td><td>엔딩 그림 5장, 메인 화면 배경</td></tr>
+<tr><td><code>UI/FixedMap/fm_s1.png</code>, <code>fm_s2.png</code></td><td>Higgsfield GPT Image 2</td><td>개체·요리·캐릭터 그림 묶음(직접 그린 아이콘도 섞여 있음)</td></tr>
+<tr><td><code>UI/FixedMap/fm_char.png</code></td><td>Tripo (Nano Banana)</td><td>캐릭터 꾸미기 장비 아이콘</td></tr>
+<tr><td><code>UI/FixedMap/fm_intro.jpg</code></td><td>Higgsfield Nano Banana Pro, Meshy</td><td>시작 컷신 장면 7장, 책장 넘김 9장</td></tr>
+<tr><td><code>UI/FixedMap/fm_intro_stk.png</code></td><td>Higgsfield Nano Banana Pro</td><td>시작 컷신 이웃 스티커 9장</td></tr>
+<tr><td><code>Tests/FixedMap/fm_map.jpg</code></td><td>Higgsfield GPT Image 2</td><td>시험 Scene용 캠핑장 그림</td></tr>
+</table>
+
+<h2>6. 이 폴더에 넣지 않은 것</h2>
+<ul>
+<li>AI 모델을 스크립트로 줄이거나 다시 구운 사본: <code>Models/Camp3D</code>의 <code>rock_*_lite</code>, <code>bush_*_lite</code>, <code>workshop_ruin</code></li>
+<li>직접 만든 것: <code>tree_*_lite</code>, <code>tree_cherry</code>, <code>forest</code>, <code>fx_*</code>, <code>tile_*</code>, <code>ground*</code>, <code>water</code>, <code>scene</code>, <code>craft_mark.png</code>, <code>cr_icon_atlas.png</code>, <code>cr_pin_atlas.png</code>, 배경음·효과음(스크립트 합성음)</li>
+<li>AI 생성 여부가 기록에 없는 것: <code>UI/Cooking/cr_cooking_fx_atlas.png</code></li>
+</ul>
+<p class="note">근거: <code>Project_sources/13-ZAMMYSMITH_RESOURCE_USAGE.md</code>, <code>output/tools/models/models.csv</code>, <code>output/art/</code>의 작업 메모, 폴더 실제 파일 목록.</p>
+</body>
+</html>

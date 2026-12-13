@@ -1,11 +1,11 @@
 # Draws the round HUD buttons' icons (2026-12-02, after the user's picture of a chat button): chat (blue, a speech bubble)
 # at (996, 268), settings (green, a gear) at (1260, 268), cheat (purple, a lightning bolt) at (1540, 268), recipes (orange, a book) at (996, 536), 256 x 256 each, in
-# UI/FixedMap/fm_s1.png. FMClient.lua's R table holds their rectangles by hand (chat, hudset, hudcheat, hudbook). Run again after
+# AIGenerated/UI/FixedMap/fm_s1.png. FMClient.lua's R table holds their rectangles by hand (chat, hudset, hudcheat, hudbook). Run again after
 # fm_atlas.ps1 has rebuilt fm_s1.png, if those places are still free (-Force redraws).
 param([switch]$Force)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$dst = Join-Path $PSScriptRoot '..\..\..\Assets\Vulcanus\MyAssets\HealingForest\UI\FixedMap\fm_s1.png'
+$dst = Join-Path $PSScriptRoot '..\..\..\Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\FixedMap\fm_s1.png'
 $dst = (Resolve-Path $dst).Path; $N = 256; $K = $N / 100
 function Html([string]$s) { [System.Drawing.ColorTranslator]::FromHtml($s) }
 function Pts([double[]]$v) { $o = @(); for ($i = 0; $i -lt $v.Count; $i += 2) { $o += New-Object System.Drawing.PointF ([single]($v[$i] * $K)), ([single]($v[$i + 1] * $K)) }; , ([System.Drawing.PointF[]]$o) }

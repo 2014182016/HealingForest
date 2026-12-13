@@ -9,7 +9,10 @@ param([string[]]$Only, [switch]$Force, [int]$MaxTexture = 4096)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repo = (Resolve-Path "$here\..\..\..").Path
-$dstRoot = Join-Path $repo 'Assets\Vulcanus\MyAssets\HealingForest\Models\Camp3D'
+# AI-generated models (every row of models.csv) live under AIGenerated\ (2026-12-13); tree_cherry stays in Models\Camp3D,
+# because the game's cherry tree is the one bake_scene.ps1 -Only sakura makes there, not the Tripo one.
+$dstRoot = Join-Path $repo 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\Models\Camp3D'
+$ownRoot = Join-Path $repo 'Assets\Vulcanus\MyAssets\HealingForest\Models\Camp3D'
 $conv = Join-Path $here 'glb_to_obj.ps1'
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -28,7 +31,7 @@ foreach ($row in Import-Csv (Join-Path $here 'models.csv')) {
     if ($Only -and ($Only -notcontains $id)) { continue }
     $glb = Join-Path $repo $row.source
     if (-not (Test-Path $glb)) { $missing += $id; continue }
-    $name = "HF3D_$id"; $dir = Join-Path $dstRoot $id
+    $name = "HF3D_$id"; $dir = Join-Path $(if ($id -eq 'tree_cherry') { $ownRoot } else { $dstRoot }) $id
     $probe = Join-Path $env:TEMP "hf3d_probe"
     $line = & powershell -NoProfile -File $conv -Glb $glb -OutDir $probe -Name $name | Select-Object -Last 1
     if ($LASTEXITCODE -ne 0 -or $line -notmatch 'tris=(\d+) size=([^,]+),([^,]+),(\S+) min=([^,]+),([^,]+),(\S+)') { "FAILED $id : $line"; $missing += $id; continue }

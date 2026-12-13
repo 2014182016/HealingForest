@@ -6,8 +6,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot "spritecut_lib.ps1")
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $src = Join-Path $PSScriptRoot 'src'
-$farm = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\UI\Farming'
-$icons = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\UI\Icons'
+$farm = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\Farming'
+$icons = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\Icons'
 $a = [SpriteCut]::Key((Join-Path $src 'sheetA.png'))
 $b = [SpriteCut]::Key((Join-Path $src 'sheetB.png'))
 $c = [SpriteCut]::Key((Join-Path $src 'sheetC.png'))

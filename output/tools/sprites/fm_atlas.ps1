@@ -1,14 +1,14 @@
 # Packs the fixed-map prototype pictures (output/prototype/site/a) into the game's textures:
-#   UI/FixedMap/fm_map.jpg            the camp map
-#   UI/FixedMap/fm_bg1..3.jpg         panel backdrops, 2 x 3 cells of 1024 x 576
-#   UI/FixedMap/fm_s1..2.png          object sprites and drawn shapes (circle, ring, pill, ...), shelf-packed
+#   AIGenerated/UI/FixedMap/fm_map.jpg            the camp map
+#   AIGenerated/UI/FixedMap/fm_bg1..3.jpg         panel backdrops, 2 x 3 cells of 1024 x 576
+#   AIGenerated/UI/FixedMap/fm_s1..2.png          object sprites and drawn shapes (circle, ring, pill, ...), shelf-packed
 # and writes the rectangle table output/tools/sprites/fm_atlas_rects.txt (pasted into FMClient.lua).
 # Usage (repository root): powershell -File output/tools/sprites/fm_atlas.ps1
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $src = Join-Path $root 'output\prototype\site\a'
-$out = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\UI\FixedMap'
+$out = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\FixedMap'
 New-Item -ItemType Directory -Force $out | Out-Null
 $SIZE = 2048; $PADDING = 4; $SCALE = 0.8
 $lines = New-Object System.Collections.Generic.List[string]

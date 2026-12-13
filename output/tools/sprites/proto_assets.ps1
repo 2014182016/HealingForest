@@ -6,7 +6,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $src = Join-Path $root 'output\prototype\src'
 $out = Join-Path $root 'output\prototype\site\a'
 New-Item -ItemType Directory -Force $out | Out-Null
-$ui = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\UI'
+$ui = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI'
 [SpriteCut]::Resize((Join-Path $src 'map.png'), (Join-Path $out 'map.jpg'), 1920, 86)
 $chars = [SpriteCut]::Key((Join-Path $src 'chars.png'))
 $names = 'cat', 'cat_walk', 'cat_carry', 'penguin', 'otter', 'rabbit', 'penguin_sit', 'otter_sit', 'rabbit_sit'
