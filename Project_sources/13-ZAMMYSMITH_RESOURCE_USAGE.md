@@ -1799,3 +1799,19 @@
 - 검증: Unity가 프리팹을 다시 불러온 것을 Editor.log에서 확인했다. 에디터 MCP로 `HF3D_World/HF3D_Sources/Bush_Round_L`의 MeshCollider를 읽어 `Convex = false`임을 확인했다.
 - 미확인: 장면을 다시 열었을 때 경고가 사라지는지(경고는 장면을 불러올 때 난다). Convex가 켜진 다른 소품 10개는 다각형 한도 안이라 그대로 두었다.
 - 상태: 적용.
+
+### AI 생성 애셋을 전용 폴더 `AIGenerated/`로 모으기 (2026-12-13)
+- 사용자 요청: "AI로 생성한 애셋은 프로젝트 내에서 별도의 폴더로 관리해줘".
+- 재미스미스 제공 원본: 새로 쓴 것 없음. 옮긴 것은 모두 외부 생성물(Meshy, Tripo, Higgsfield, Codex 내장 이미지 생성)이며 제공 실적이 아니다.
+- 한 일: `Assets/Vulcanus/MyAssets/HealingForest/AIGenerated/`를 만들고 AI 생성 애셋을 `.meta`와 함께 옮겼다(`git mv`, 이름 바꿈 1,179건 모두 내용 동일, GUID 그대로).
+  - `Models/Camp3D/<id>` 82개(`models.csv`의 모든 행, `tree_cherry` 제외) → `AIGenerated/Models/Camp3D/<id>`
+  - `Models/Characters/Neighbors` → `AIGenerated/Models/Neighbors`
+  - `UI/FixedMap` → `AIGenerated/UI/FixedMap`
+  - `UI/Farming`(`craft_mark.png` 제외), `UI/Cooking`(`cr_cooking_fx_atlas.png` 제외), `UI/Icons/cr_pin_atlas_v2.png` → `AIGenerated/UI/…`
+  - `Tests/FixedMap/fm_map.jpg` → `AIGenerated/Tests/FixedMap/`
+- 그대로 둔 것: AI 모델에서 파생한 사본(`rock_*_lite`, `bush_*_lite`, `workshop_ruin`), 직접 만든 모델·타일·소리, AI 생성 여부가 기록에 없는 `cr_cooking_fx_atlas.png`. 그림 묶음 `fm_s1`·`fm_s2`·`fm_bg*`에는 직접 그린 아이콘도 섞여 있으나 파일 단위로 옮겼다.
+- 함께 고친 것: Addressables `GF_User_Config.asset`과 `GameFrameworkPackingConfig.asset`에 적힌 경로 문자열, 도구 스크립트의 경로(`make_model_prefabs.ps1`, `bake_scene.ps1`, `make_neighbor_model.sh`, `char_acc.csv`, `sprites/` 6개, `Editor/Tools/make_gather_art.ps1`). 폴더 안내와 도구별 목록은 `AIGenerated/README.md`, 옮긴 경로 표는 `output/tools/ai_assets_moves.tsv`.
+- 방법: 에디터가 꺼져 있고 Editor MCP(`zammy_editor`) 도구 목록을 불러오지 못해 파일 이동으로 했다(Palette에는 이동 도구가 없다).
+- 검증: 옮긴 뒤 `.meta` 짝 누락 0, 남은 고아 `.meta` 0, 프로젝트 안 GUID 중복 0, 고친 PowerShell 스크립트 4개 문법 오류 0.
+- 미확인: 에디터를 열어 다시 가져온 뒤 Scene·프리팹 참조가 유지되는지, Addressables 주소가 에디터에서 다시 만들어질 때 같은 값인지, Play Test. Lua 주석에 남은 옛 경로(`FMClient.lua`, `CRGameplayClient.lua`, `CRCookingRules.lua`)는 고치지 않았다.
+- 상태: 적용, 실행 미검증.

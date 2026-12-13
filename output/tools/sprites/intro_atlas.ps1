@@ -1,8 +1,8 @@
 # Packs the opening cutscene (the grandmother's diary, output/art/intro) into two textures for FMClient:
-#   UI/FixedMap/fm_intro.jpg      4096 x 2304 (texture 8 = TexIntro)
+#   AIGenerated/UI/FixedMap/fm_intro.jpg      4096 x 2304 (texture 8 = TexIntro)
 #     rows 0-2, 3 columns of 1365 x 768: the seven scenes intro_0..6 (cells 0..6);
 #     right of scene 6 (x 1365.., y 1536..): the page-turn frames flip_1a, 2a..5b at 546 x 307 (5 x 2 slots; a missing file is skipped)
-#   UI/FixedMap/fm_intro_stk.png  1024 x 128 (texture 9 = TexIntroStk): the nine neighbour stickers at their own size (alpha)
+#   AIGenerated/UI/FixedMap/fm_intro_stk.png  1024 x 128 (texture 9 = TexIntroStk): the nine neighbour stickers at their own size (alpha)
 # and prints the rectangle table pasted into FMClient.lua (R entries {tex, u, v, uw, vh, aspect}, v counted from the bottom
 # like the other atlases).
 # Usage (repository root): powershell -File output/tools/sprites/intro_atlas.ps1
@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $src = Join-Path $root 'output\art\intro'
-$dir = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\UI\FixedMap'
+$dir = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\FixedMap'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 function Num([double]$v) { return $v.ToString('0.#####', $inv) }
 $lines = New-Object System.Collections.Generic.List[string]

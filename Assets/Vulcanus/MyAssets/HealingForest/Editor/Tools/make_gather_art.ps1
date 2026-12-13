@@ -2,7 +2,7 @@
 # Output: UI/Farming/gather_*.png (+ .meta copied from clam_v2.png.meta with a fresh guid when missing).
 # Run from the repo root: powershell -ExecutionPolicy Bypass -File <this>
 Add-Type -AssemblyName System.Drawing
-$out = 'Assets\Vulcanus\MyAssets\HealingForest\UI\Farming'
+$out = 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\Farming'
 $metaTemplate = Join-Path $out 'clam_v2.png.meta'
 function C($hex, $a = 255) { $c = [System.Drawing.ColorTranslator]::FromHtml($hex); return [System.Drawing.Color]::FromArgb($a, $c.R, $c.G, $c.B) }
 function B($hex, $a = 255) { return New-Object System.Drawing.SolidBrush (C $hex $a) }

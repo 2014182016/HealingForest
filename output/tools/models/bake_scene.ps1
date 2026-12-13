@@ -11,6 +11,8 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repo = (Resolve-Path "$here\..\..\..").Path
 $root = Join-Path $repo 'Assets\Vulcanus\MyAssets\HealingForest\Models\Camp3D'
+# the AI-generated models bake_scene reads from (workshop, bushes, rocks) were moved under AIGenerated\ (2026-12-13)
+$ai = Join-Path $repo 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\Models\Camp3D'
 $proto = Join-Path $repo 'output\prototype\ai3d_test'
 $utf8 = New-Object Text.UTF8Encoding($false)
 if ($Only -and $Only.Count -eq 1) { $Only = $Only[0].Split(',') }
@@ -419,9 +421,9 @@ function Meta-Guid([string]$file, [string]$body) {
     [IO.File]::WriteAllText($meta, "fileFormatVersion: 2`nguid: $g`n$body", $utf8)
     return $g
 }
-$texMeta = (Get-Content (Join-Path $root 'workshop\HF3D_workshop.jpg.meta') -Raw) -replace "`r`n", "`n"
+$texMeta = (Get-Content (Join-Path $ai 'workshop\HF3D_workshop.jpg.meta') -Raw) -replace "`r`n", "`n"
 $texMeta = $texMeta.Substring($texMeta.IndexOf('TextureImporter:'))
-$matTpl = (Get-Content (Join-Path $root 'workshop\Materials\HF3D_workshop.mat') -Raw) -replace "`r`n", "`n"
+$matTpl = (Get-Content (Join-Path $ai 'workshop\Materials\HF3D_workshop.mat') -Raw) -replace "`r`n", "`n"
 $prefabTpl = (Get-Content (Join-Path $root 'tile_path\HF3D_tile_path.prefab') -Raw) -replace "`r`n", "`n"
 $tplObjGuid = (Select-String -Path (Join-Path $root 'tile_path\HF3D_tile_path.obj.meta') -Pattern '^guid: ([0-9a-f]{32})').Matches[0].Groups[1].Value
 # kind: 'flat' (point-sampled palette), 'ground' (clamped), 'alpha' (see-through picture), 'tex' (as the models')
@@ -485,7 +487,7 @@ if (Want 'lite') {
         if ((($id -like 'tree_*') -or ($id -like 'cover_*')) -and (Test-Path $pt)) { [Bake]::Proto($pt, (Join-Path $root "${id}_lite"), "HF3D_${id}_lite") }
         # the bushes and rocks already made are kept as they are (made again, their pictures of now would change them)
         elseif ((Test-Path $lo) -and -not $env:HF3D_REMAKE_LITE) { [Bake]::Load($lo, (Join-Path $root "${id}_lite\HF3D_${id}_lite.png"), "HF3D_${id}_lite"); continue }
-        else { [Bake]::Lite((Join-Path $root "$id\HF3D_$id.obj"), (Join-Path $root "$id\HF3D_$id.jpg"), (Join-Path $root "${id}_lite"), "HF3D_${id}_lite", $r[1], $r[2]) }
+        else { [Bake]::Lite((Join-Path $ai "$id\HF3D_$id.obj"), (Join-Path $ai "$id\HF3D_$id.jpg"), (Join-Path $root "${id}_lite"), "HF3D_${id}_lite", $r[1], $r[2]) }
         Asset "${id}_lite" "HF3D_${id}_lite" '.png' 'flat' @{}
     }
 }
@@ -555,9 +557,9 @@ if (Want 'flame') {
 }
 if (Want 'ruin') {
     $d = Join-Path $root 'workshop_ruin'; [void](New-Item -ItemType Directory -Force $d)
-    ((Get-Content (Join-Path $root 'workshop\HF3D_workshop.obj') -Raw) -replace 'HF3D_workshop', 'HF3D_workshop_ruin') | Set-Content (Join-Path $d 'HF3D_workshop_ruin.obj') -Encoding Ascii -NoNewline
+    ((Get-Content (Join-Path $ai 'workshop\HF3D_workshop.obj') -Raw) -replace 'HF3D_workshop', 'HF3D_workshop_ruin') | Set-Content (Join-Path $d 'HF3D_workshop_ruin.obj') -Encoding Ascii -NoNewline
     [IO.File]::WriteAllText((Join-Path $d 'HF3D_workshop_ruin.mtl'), "newmtl HF3D_workshop_ruin`nKd 1 1 1`nKa 0 0 0`nKs 0 0 0`nmap_Kd HF3D_workshop_ruin.jpg`n", $utf8)
-    [Bake]::Grey((Join-Path $root 'workshop\HF3D_workshop.jpg'), (Join-Path $d 'HF3D_workshop_ruin.jpg'))
+    [Bake]::Grey((Join-Path $ai 'workshop\HF3D_workshop.jpg'), (Join-Path $d 'HF3D_workshop_ruin.jpg'))
     Asset 'workshop_ruin' 'HF3D_workshop_ruin' '.jpg' 'tex' @{}
 }
 'done'
