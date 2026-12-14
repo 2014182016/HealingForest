@@ -518,7 +518,7 @@ function A.placeOk(x, y, skip)
     end
     return true
 end
-function A.goal() for _, g in ipairs(C.stars) do if g.star == S.star + 1 then return g end end end
+function A.goal() if S.ui then return nil end; for _, g in ipairs(C.stars or {}) do if g.star == S.star + 1 then return g end end end
 function A.canClaim() if S.ui then return S.ui.canClaim == true end; local g = A.goal(); return g ~= nil and S.rep >= g.rep and (S.served[g.dish] or 0) >= g.serve and S.best >= g.shift and not S.open end
 function A.canCook()
     if S.ui then return S.ui.canCook == true end
@@ -1884,13 +1884,33 @@ local function fwRecord()
     return { first = first, light = has.lighthouse, stage = has.stage, big = has.bigfire, volley = clamp(floor((f.served or 30) / 10), 3, 8), title = rv and rv.title }
 end
 local function fwGlow(f, t) return (t + f.off) % 1.3 < .5 end   -- a fuse's spark glows for .5 s every 1.3 s
-local function fwBurst(k, x, y, c, n, sp, t)
-    for j = 1, n do
+-- a burst of n sparks at (x, y), about sp * .62 pixels wide, in a shape (2026-12-15 user: "마지막 엔딩 불꽃 놀이 미니게임을
+-- 퀄리티 있게 바꿔줘"): kind nil / "peony" (a ball with a pale heart), "ring", "willow" (long, falling), "heart", "star".
+-- A spark is { where it began, how far it goes (dx, dy), t0, life, colour, size, g: how it falls }: KIND.fw.draw lays
+-- it out from its age. The newest burst lights the sky and the bank (k.flash) and makes the guests hop (k.jump).
+local function fwBurst(k, x, y, c, n, sp, t, kind)
+    local R0 = sp * .62
+    local function add(dx, dy, col, life, g, r)
         if #k.parts > 420 then table.remove(k.parts, 1) end
-        local a = j / n * pi * 2 + rnd(-.08, .08); local v = sp * rnd(.75, 1.05)
-        k.parts[#k.parts + 1] = { x = x, y = y, vx = cos(a) * v, vy = sin(a) * v, t0 = t, life = rnd(1.1, 1.6), c = c, r = rnd(4, 7) }
+        k.parts[#k.parts + 1] = { x = x, y = y, dx = dx * R0, dy = dy * R0, t0 = t, life = life or rnd(1.2, 1.7), c = col or c, r = r or rnd(4.5, 7), g = g or 46 }
     end
-    k.jump = t; A.tone(200 + rnd(0, 140), .2, "triangle", .06)
+    if kind == "ring" then for j = 1, n do local a = j / n * pi * 2; add(cos(a), sin(a) * .45) end
+    elseif kind == "willow" then for j = 1, n do local a = j / n * pi * 2 + rnd(-.1, .1); local v = rnd(.55, 1); add(cos(a) * v, sin(a) * v, c, rnd(2, 2.6), 150, rnd(3.5, 5)) end
+    elseif kind == "heart" then
+        for j = 1, n do local a = j / n * pi * 2; local s = sin(a); add(16 * s * s * s / 17, -(13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) / 17, c, 1.9, 20) end
+    elseif kind == "star" then
+        for j = 0, n - 1 do
+            local seg, f = floor(j * 10 / n), (j * 10 / n) % 1
+            local a1, a2 = -pi / 2 + seg * pi / 5, -pi / 2 + (seg + 1) * pi / 5; local r1, r2 = seg % 2 == 0 and 1 or .42, seg % 2 == 0 and .42 or 1
+            add(cos(a1) * r1 + (cos(a2) * r2 - cos(a1) * r1) * f, sin(a1) * r1 + (sin(a2) * r2 - sin(a1) * r1) * f, c, 1.9, 20)
+        end
+    else
+        local m = floor(n * .45)
+        for j = 1, n do local a = j / n * pi * 2 + rnd(-.08, .08); local v = rnd(.8, 1.05); add(cos(a) * v, sin(a) * v) end
+        for j = 1, m do local a = j / m * pi * 2; add(cos(a) * .5, sin(a) * .5, "#fff6e0", rnd(.9, 1.2)) end
+    end
+    k.jump = t; k.flash = { t = t, x = x, y = y, c = c, r = R0 }
+    A.sfx(kind == "willow" and "crack" or "thud", rnd(.55, .8), 1)
 end
 function KIND.fw.start(p, k, d)
     k.rec = fwRecord(); k.ph = "light"; k.fuses = {}
@@ -1904,13 +1924,14 @@ function KIND.fw.launch(p, k, d)
     k.i = k.i + 1
     local c = (k.i == 1 and k.rec.first) or FW_PAL[(k.i * 2) % #FW_PAL + 1]
     k.rk = { x = W * (.3 + .2 * ((k.i - 1) % 3)) + rnd(-30, 30), y0 = H * .78, ap = H * (.56 - .34 * min(1, k.c)), t0 = p.t, dur = .9, q = q, c = c, done = false }
-    k.ph = "burst"; k.hold = false; k.c = 0
+    k.ph = "burst"; k.hold = false; k.c = 0; A.sfx("whoosh", 1.2, .8)
 end
 function KIND.fw.pop(p, k, d, q)
     local r = k.rk; r.done = true
     local size = (.6 + .4 * r.q / 100) * (.7 + .3 * q / 100)
-    fwBurst(k, r.x, r.ap, r.c, 34, 260 * size, p.t)
-    if q >= 85 then fwBurst(k, r.x, r.ap, "#ffffff", 22, 150 * size, p.t) end
+    -- (each of the three rockets opens in its own shape; a good one gets a white ring round it)
+    fwBurst(k, r.x, r.ap, r.c, 34, 260 * size, p.t, ({ "peony", "ring", "willow" })[(k.i - 1) % 3 + 1])
+    if q >= 85 then fwBurst(k, r.x, r.ap, "#ffffff", 22, 150 * size, p.t, "ring") end
     P.mark(p, q, r.x, r.ap, "me", q >= 90 and "완벽!" or (q >= 65 and "펑!" or "펑"))
     k.wait = p.t + .9
 end
@@ -1921,7 +1942,7 @@ function KIND.fw.layStar(p, k)
 end
 function KIND.fw.starDone(p, k, q)
     local st = k.star; k.ph = "finale"
-    for _, pt in ipairs(st.pts) do fwBurst(k, pt.x, pt.y, "#ffd84a", 10, 90, p.t) end
+    fwBurst(k, W / 2, H * .36, "#ffd84a", 60, 300, p.t, "star"); fwBurst(k, W / 2, H * .36, "#fff6e0", 24, 130, p.t, "ring")
     P.mark(p, q, W / 2, H * .36, "me", "별 다섯!")
     local extra = (k.rec.light and 1 or 0) + (k.rec.stage and 1 or 0) + (k.rec.big and 1 or 0)
     k.vol = { n = 0, total = k.rec.volley + extra, next = p.t + .8 }
@@ -1940,6 +1961,7 @@ function KIND.fw.down(p, k, d, s, x, y)
         for _, f in ipairs(k.fuses) do
             if not f.lit and hypot(x - f.x, y - (f.y - 40)) < 95 then
                 local on = fwGlow(f, t); f.lit = true; f.litAt = t
+                A.sfx("sizzle", on and 1.3 or 1, .6)
                 P.mark(p, on and 100 or 60, f.x, f.y - 90, "me", on and "치익!" or "치익"); return
             end
         end
@@ -1975,10 +1997,22 @@ function KIND.fw.tick(p, k, d, dt)
         if t - k.star.t0 > 9 then KIND.fw.starDone(p, k, 50) end
     elseif k.ph == "finale" then
         local v = k.vol
+        -- the volley: every shell rises from the bank first (k.sh) and opens in a shape of its own; the last one is a
+        -- great gold star with a heart in it (greater still with the big campfire)
+        k.sh = k.sh or {}
         while v.n < v.total and t >= v.next do
-            v.n = v.n + 1; v.next = t + .38
-            local big = v.n == v.total and k.rec.big
-            fwBurst(k, big and W / 2 or W * rnd(.16, .84), big and H * .26 or H * rnd(.14, .42), big and "#ffd84a" or FW_PAL[v.n % #FW_PAL + 1], big and 56 or 30, big and 330 or rnd(190, 260), t)
+            v.n = v.n + 1; v.next = t + .42
+            local big = v.n == v.total
+            k.sh[#k.sh + 1] = { x = big and W / 2 or W * rnd(.14, .86), ap = big and H * .27 or H * rnd(.14, .4), c = big and "#ffd84a" or FW_PAL[v.n % #FW_PAL + 1], t0 = t, dur = .7,
+                n = big and 60 or 30, sp = big and (k.rec.big and 390 or 330) or rnd(200, 270), kind = big and "star" or ({ "peony", "ring", "willow", "peony", "heart" })[v.n % 5 + 1] }
+            A.sfx("whoosh", rnd(1.1, 1.5), .35)
+        end
+        for j = #k.sh, 1, -1 do
+            local s = k.sh[j]
+            if t - s.t0 >= s.dur then
+                table.remove(k.sh, j); fwBurst(k, s.x, s.ap, s.c, s.n, s.sp, t, s.kind)
+                if s.kind == "star" then fwBurst(k, s.x, s.ap, "#ff8fb0", 34, 190, t, "heart") end
+            end
         end
         if v.n >= v.total and not k.endAt then k.endAt = t + 3.2 end
         if k.endAt and t >= k.endAt then P.endStep(p) end
@@ -1991,65 +2025,140 @@ function KIND.fw.prog(p, k, d)
 end
 function KIND.fw.draw(p, k, d)
     local t = p.t
-    -- the night sky over the shore, its stars twinkling
-    G.rect(0, 0, W, H, "#0b1730"); G.alpha = .55; G.rect(0, H * .55, W, H * .45, "#1c2f4a"); G.alpha = 1
-    for j = 1, 44 do G.alpha = .3 + .4 * (.5 + .5 * sin(now * (1 + j % 4) + j)); G.shape("circle", (j * 211) % W, (j * 89) % floor(H * .62), 3, 3, "#fff3d6") end
-    G.alpha = 1
-    -- the lighthouse's beam sweeps the sky in the finale
-    if k.rec.light and k.ph == "finale" then G.alpha = .22; G.shape("rr4", W * .82, H * .32, 1000, 50, "#bfe6ff", -20 + 30 * sin(t * .9)); G.alpha = 1 end
-    -- fireworks
-    for _, q in ipairs(k.parts) do
-        local a = (t - q.t0) / q.life; local dt2 = t - q.t0
-        local x, y = q.x + q.vx * dt2 * (1 - a * .4), q.y + q.vy * dt2 * (1 - a * .4) + 70 * dt2 * dt2
-        if q.still then x, y = q.x, q.y end
-        G.alpha = max(0, 1 - a); G.shape("circle", x, y, q.r, q.r, q.c)
+    -- the night sky, darker at the top; a crescent moon; stars of three sizes, now and then one falls
+    G.rect(0, 0, W, H, "#070d22")
+    for j, c in ipairs({ "#0b1730", "#0f1f3d", "#14294a", "#1a3357", "#213d63" }) do G.alpha = .5; G.rect(0, H * (.2 + j * .1), W, H * .8, c) end
+    G.alpha = .16; G.shape("glow", W * .86, H * .15, 320, 320, "#fff3d6"); G.alpha = 1
+    G.circ(W * .86, H * .15, 36, "#fff6e0"); G.circ(W * .86 - 15, H * .15 - 8, 30, "#070d22")
+    for j = 1, 60 do
+        local s = 2 + j % 3
+        G.alpha = .25 + .5 * (.5 + .5 * sin(now * (1 + j % 4) + j)); G.shape("circle", (j * 211) % W, (j * 89) % floor(H * .6), s, s, j % 7 == 0 and "#bfe6ff" or "#fff3d6")
+    end
+    local fs = (now * .22) % 1
+    if fs < .16 then
+        local u = fs / .16; local sx, sy = W * (.12 + .05 * ((floor(now * .22) * 7) % 10)) + u * 220, H * .07 + u * 90
+        G.alpha = (1 - u) * .9; G.line(sx - 70, sy - 28, sx, sy, "#fff6e0", 3); G.shape("glow", sx, sy, 22, 22, "#ffffff")
     end
     G.alpha = 1
-    -- the shore and the guests watching (they hop when a firework bursts)
+    -- the newest burst lights the sky
+    local fl = k.flash; local fa = fl and max(0, 1 - (t - fl.t) / .5) or 0
+    if fa > 0 then G.alpha = .12 * fa; G.rect(0, 0, W, H, fl.c); G.alpha = .5 * fa; G.shape("glow", fl.x, fl.y, fl.r * 3.2, fl.r * 3.2, "#ffffff"); G.alpha = 1 end
+    -- the lighthouse's beam sweeps the sky in the finale
+    if k.rec.light and k.ph == "finale" then G.alpha = .22; G.shape("rr4", W * .82, H * .32, 1000, 50, "#bfe6ff", -20 + 30 * sin(t * .9)); G.alpha = 1 end
+    -- the shells of the volley on their way up
+    for _, s in ipairs(k.sh or {}) do
+        local u = min(1, (t - s.t0) / s.dur); local y = H * .84 + (s.ap - H * .84) * (1 - (1 - u) ^ 2)
+        for j = 0, 4 do G.alpha = 1 - j / 5; G.circ(s.x + sin(t * 30 + j) * 2, y + j * 12, 5 - j * .8, j == 0 and "#ffffff" or s.c) end
+    end
+    -- the sparks: each flies out fast and slows, sinks, flickers and fades; every second one draws a tail
+    for i, q in ipairs(k.parts) do
+        local a = t - q.t0; local u = a / q.life
+        if q.still then
+            G.alpha = .5 + .2 * sin(t * 9 + i); G.shape("glow", q.x, q.y, q.r * 4.5, q.r * 4.5, q.c); G.alpha = 1; G.shape("star", q.x, q.y, q.r * 2.6, q.r * 2.6, "#fff6e0")
+        else
+            local e = 1 - math.exp(-3.2 * a); local r = q.r * (1 - u * .45); local al = max(0, 1 - u * u)
+            G.alpha = al * (.8 + .2 * sin(t * 16 + i)); G.shape("circle", q.x + q.dx * e, q.y + q.dy * e + q.g * a * a, r, r, q.c)
+            if i % 2 == 0 and a > .1 then
+                local a2 = a - .1; local e2 = 1 - math.exp(-3.2 * a2)
+                G.alpha = al * .35; G.shape("circle", q.x + q.dx * e2, q.y + q.dy * e2 + q.g * a2 * a2, r * .7, r * .7, q.c)
+            end
+        end
+    end
+    G.alpha = 1
+    -- the far hills, the bank (the light of the burst lies on it), a small fire, the guests watching (they hop at a burst)
+    for j = 0, 6 do G.ell(W * j / 6, H * .87, 150 + (j * 53) % 90, 40 + (j * 31) % 36, "#0a1428") end
     G.rect(0, H * .86, W, H * .14, "#08101f")
+    if fa > 0 then G.alpha = .32 * fa; G.shape("glow", fl.x, H * .88, 560, 70, fl.c); G.alpha = 1 end
+    G.alpha = .45 + .1 * sin(t * 9); G.shape("glow", W * .94, H * .9, 170, 100, "#ff9a3c"); G.alpha = 1
+    G.shape("flame", W * .94, H * .885, 24, 44 + 6 * sin(t * 13), "#ffb347")
     local hop = max(0, 1 - (t - k.jump) * 3)
     for j, nm in ipairs({ "penguin_sit", "otter_sit", "rabbit_sit", "cat", "penguin_sit", "rabbit_sit" }) do
         local x = W * (.1 + .16 * (j - 1))
-        G.spr(nm, x, H * .9 - hop * (18 + 10 * (j % 2)), 90, j % 2 == 0, 0, .95, "#1a2236")
+        G.spr(nm, x, H * .9 - hop * (18 + 10 * (j % 2)), 90, j % 2 == 0, 0, .95, fa > .25 and "#3a4868" or "#1a2236")
         -- the stage's notes rise from the guests in the finale
         if k.rec.stage and k.ph == "finale" then
             local u = (t * .5 + j * .23) % 1; local nx, ny = x + 30 * sin(t * 2 + j), H * .82 - u * 160
             G.alpha = 1 - u; G.shape("circle", nx, ny, 16, 12, "#ff9ad5"); G.rect(nx + 6, ny - 28, 4, 28, "#ff9ad5"); G.alpha = 1
         end
     end
+    -- a rocket on its stick: striped body, gold nose, the fuse on top
+    local function rocket(x, y, c)
+        G.rect(x - 3, y - 6, 6, 30, "#5a3a22")
+        G.circ(x, y - 74, 14, "#ffd84a"); G.rect(x - 14, y - 74, 28, 70, c)
+        G.rect(x - 14, y - 56, 28, 9, "#fff6e0"); G.rect(x - 14, y - 32, 28, 9, "#fff6e0"); G.rect(x - 14, y - 10, 28, 6, "#3a2718")
+        G.rect(x - 2, y - 104, 4, 18, "#3a2718")
+    end
+    local function hint(s) G.pill(W / 2 - 300, H - 60, 600, 48, "#0b1624b8"); G.text(s, W / 2, H - 36, 24, "#ffffff", "center") end
     if k.ph == "light" then
-        for _, f in ipairs(k.fuses) do
-            G.rect(f.x - 12, f.y - 70, 24, 80, f.lit and "#7a3b2a" or "#c0563c"); G.rect(f.x - 3, f.y - 92, 6, 22, "#3a2718")
-            if not f.lit then local on = fwGlow(f, t); G.alpha = on and 1 or .35; G.shape("glow", f.x, f.y - 96, on and 80 or 36, on and 80 or 36, "#ffd84a"); G.alpha = 1
-            else G.shape("glow", f.x, f.y - 96, 44 + 8 * sin(t * 20), 44, "#ff9a3c") end
+        for i, f in ipairs(k.fuses) do
+            rocket(f.x, f.y, f.lit and "#8a4632" or FW_PAL[i * 2 - 1])
+            if not f.lit then
+                -- (the spark at the fuse's tip swells while it is the moment to tap)
+                local on = fwGlow(f, t)
+                G.alpha = on and 1 or .35; G.shape("glow", f.x, f.y - 106, on and 90 or 36, on and 90 or 36, "#ffd84a")
+                if on then G.alpha = .8; G.shape("ringthin", f.x, f.y - 106, 70 + 20 * sin(t * 18), 70 + 20 * sin(t * 18), "#fff6e0") end
+                G.alpha = 1
+            else
+                -- (lit: the fuse spits sparks)
+                G.shape("glow", f.x, f.y - 106, 46 + 8 * sin(t * 20), 46, "#ff9a3c")
+                for j = 1, 6 do
+                    local u = (t * 2.2 + j * .17) % 1
+                    G.alpha = 1 - u; G.circ(f.x + sin(j * 2.4 + i) * 26 * u, f.y - 106 - u * 44 + u * u * 30, 3, j % 2 == 0 and "#ffd84a" or "#ff9a3c")
+                end
+                G.alpha = 1
+            end
         end
-        G.text("빛날 때 심지를 톡! 불을 붙여요", W / 2, H - 34, 24, "#ffffff", "center")
+        hint("빛날 때 심지를 톡! 불을 붙여요")
     elseif k.ph == "launch" then
-        G.rect(W / 2 - 12, H * .8 - 70, 24, 80, "#c0563c"); G.shape("glow", W / 2, H * .8 - 96, 40, 40, "#ff9a3c")
-        local bx, by, bh = W - 106, H * .2, 320
-        local function m(v) return by + bh - clamp(v / 1.2, 0, 1) * bh end
-        G.rr(bx - 5, by - 5, 46, bh + 10, "#0007"); G.rect(bx, by, 36, bh, "#d9cdb0"); G.rect(bx, by, 36, m(1.05) - by, "#ff8a78")
-        G.rect(bx, m(k.z + d.zone), 36, m(k.z - d.zone) - m(k.z + d.zone), "#7be06a")
-        G.rect(bx, m(k.z + d.zone * .3), 36, m(k.z - d.zone * .3) - m(k.z + d.zone * .3), "#ffd84a")
-        G.rect(bx - 8, m(k.hold and k.c or 0) - 4, 52, 8, "#ffffff"); G.text("힘", bx + 18, by - 24, 22, "#ffffff", "center")
-        G.text(k.hold and "초록에서 손을 떼요!" or "꾹 눌러 폭죽에 힘을 모아요", W / 2, H - 34, 24, "#ffffff", "center")
-    elseif k.ph == "burst" and k.rk and not k.rk.done then
-        local r = k.rk; local u = min(1.4, (t - r.t0) / r.dur); local uu = 1 - (1 - min(1, u)) ^ 2
-        local y = r.y0 + (r.ap - r.y0) * uu
-        G.shape("glow", r.x, y, 34, 34, r.c); G.alpha = .5; G.rect(r.x - 2, y, 4, min(120, r.y0 - y), r.c); G.alpha = 1
-        G.shape("ringthin", r.x, r.ap, 40 + max(0, 1 - u) * 150, 40 + max(0, 1 - u) * 150, "#ffffff")
-        G.text("고리에 닿을 때 톡!", W / 2, H - 34, 24, "#ffffff", "center")
-    elseif k.ph == "star" and k.star then
-        local st = k.star
-        for j = st.i, #st.pts - 1 do
-            local a, b = st.pts[j], st.pts[j + 1]
-            for s2 = 0, 5 do local u = s2 / 6; G.alpha = .5; G.shape("circle", a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 6, 6, "#fff3d6") end
+        -- the rocket trembles as the power gathers; a ring of light closes in on it
+        local c = k.hold and min(1.2, k.c) or 0; local rx, ry = W / 2 + (k.hold and sin(t * 70) * c * 4 or 0), H * .8
+        G.alpha = .35 + .5 * min(1, c); G.shape("glow", W / 2, ry, 120 + 160 * c, 60 + 60 * c, "#ff9a3c"); G.alpha = 1
+        rocket(rx, ry, FW_PAL[(k.i + 1) * 2 % #FW_PAL + 1]); G.shape("glow", rx, ry - 106, 40 + 30 * c, 40 + 30 * c, "#ffd84a")
+        if k.hold then
+            G.alpha = .7; G.shape("ringthin", W / 2, ry - 40, 260 - 150 * min(1, c), 260 - 150 * min(1, c), abs(k.c - k.z) <= d.zone and "#7be06a" or "#ffffff"); G.alpha = 1
+            for j = 1, 8 do local u = (t * 3 + j * .125) % 1; G.alpha = (1 - u) * .9; G.circ(rx + sin(j * 1.9) * 16, ry + 20 + u * 50, 4 - u * 2, "#ffb347") end
+            G.alpha = 1
+            if t - (k.whine or -9) > .12 then k.whine = t; A.tone(300 + 520 * min(1, k.c), .05, nil, .04) end
         end
+        local bx, by, bh = W - 110, H * .18, 340
+        local function m(v) return by + bh - clamp(v / 1.2, 0, 1) * bh end
+        G.rrs(bx - 10, by - 44, 60, bh + 58, "#0b1624", 16); G.text("힘", bx + 20, by - 22, 22, "#ffd84a", "center")
+        G.rect(bx, by, 40, bh, "#2a3a52"); G.rect(bx, by, 40, m(1.05) - by, "#ff8a78")
+        G.rect(bx, m(k.z + d.zone), 40, m(k.z - d.zone) - m(k.z + d.zone), "#7be06a")
+        G.rect(bx, m(k.z + d.zone * .3), 40, m(k.z - d.zone * .3) - m(k.z + d.zone * .3), "#ffd84a")
+        if k.hold then G.alpha = .45; G.rect(bx, m(k.c), 40, by + bh - m(k.c), "#ffffff"); G.alpha = 1 end
+        G.rect(bx - 8, m(k.hold and k.c or 0) - 4, 56, 8, "#ffffff")
+        hint(k.hold and "초록에서 손을 떼요!" or "꾹 눌러 폭죽에 힘을 모아요")
+    elseif k.ph == "burst" and k.rk and not k.rk.done then
+        -- the rocket climbs with a tail of sparks; the ring at its top closes and turns gold when it is time
+        local r = k.rk; local u = min(1.4, (t - r.t0) / r.dur); local uu = 1 - (1 - min(1, u)) ^ 2
+        local y = r.y0 + (r.ap - r.y0) * uu; local near = abs(u - 1) < .18
+        for j = 1, 9 do G.alpha = (1 - j / 10) * .8; G.circ(r.x + sin(t * 26 + j * 1.3) * (2 + j), min(r.y0, y + j * 14), 5 - j * .4, j % 2 == 0 and "#ffd84a" or r.c) end
+        G.alpha = 1; G.shape("glow", r.x, y, 44, 44, r.c); G.circ(r.x, y, 6, "#ffffff")
+        local rs = 44 + max(0, 1 - u) * 170
+        G.alpha = .25; G.shape("glow", r.x, r.ap, 90, 90, near and "#ffd84a" or "#ffffff"); G.alpha = 1
+        G.shape(near and "ring" or "ringthin", r.x, r.ap, rs, rs, near and "#ffd84a" or "#ffffff"); G.shape("ringthin", r.x, r.ap, 44, 44, "#ffffff")
+        hint("고리가 모일 때 톡!")
+    elseif k.ph == "star" and k.star then
+        -- a constellation: the points still to come are faint stars on a dotted path, the line drawn so far is gold
+        local st = k.star
+        for j = 1, st.i - 2 do local a, b = st.pts[j], st.pts[j + 1]; G.alpha = .35; G.line(a.x, a.y, b.x, b.y, "#ffd84a", 12); G.alpha = 1; G.line(a.x, a.y, b.x, b.y, "#fff6e0", 4) end
+        for j = max(1, st.i - 1), #st.pts - 1 do
+            local a, b = st.pts[j], st.pts[j + 1]
+            for s2 = 1, 5 do local u = s2 / 6; G.alpha = .45; G.shape("circle", a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 5, 5, "#fff3d6") end
+        end
+        for j = st.i, #st.pts do local q = st.pts[j]; G.alpha = .55 + .25 * sin(t * 4 + j); G.shape("star", q.x, q.y, 22, 22, "#fff3d6") end
         G.alpha = 1
-        local nx = st.pts[st.i]; if nx then G.shape("ring", nx.x, nx.y, 60 + 8 * sin(t * 8), 60 + 8 * sin(t * 8), "#ffd84a") end
-        G.text("빛나는 점을 따라 별을 그려요", W / 2, H - 34, 24, "#ffffff", "center")
+        local nx = st.pts[st.i]
+        if nx then
+            G.alpha = .4; G.shape("glow", nx.x, nx.y, 110, 110, "#ffd84a"); G.alpha = 1
+            G.shape("ring", nx.x, nx.y, 60 + 8 * sin(t * 8), 60 + 8 * sin(t * 8), "#ffd84a")
+        end
+        hint("빛나는 점을 따라 별을 그려요")
     elseif k.ph == "finale" and k.endAt and t > k.endAt - 2.6 then
-        G.alpha = min(1, (t - (k.endAt - 2.6)) / .6); G.outlined((k.rec.title or "별 다섯 캠핑장") .. "의 밤", W / 2, H * .14, 40, "#ffd84a"); G.alpha = 1
+        local g = min(1, (t - (k.endAt - 2.6)) / .6)
+        G.alpha = g; G.outlined((k.rec.title or "숲속 마을") .. "의 밤", W / 2, H * .13, 44, "#ffd84a")
+        G.rect(W / 2 - 150 * g, H * .13 + 32, 300 * g, 3, "#ffd84a"); G.shape("star", W / 2, H * .13 + 33, 20 * g, 20 * g, "#ffd84a", t * 40); G.alpha = 1
     end
 end
 
@@ -2887,7 +2996,7 @@ function P.draw()
         end
         G.outlined("화면을 누르면 시작", W / 2, H * .76, 22, "#ffffffcc")
         local lv = CH.level > 0 and CH.level or S.star
-        if lv > 1 then G.outlined("난이도 " .. string.rep("★", lv) .. (CH.level > 0 and " · 치트로 고정" or " · 평점이 오를수록 빨라져요"), W / 2, H * .84, 20, "#ffd84a") end
+        if lv > 1 then G.outlined("난이도 " .. lv .. "단계" .. (CH.level > 0 and " · 치트로 고정" or " · 이웃이 늘수록 빨라져요"), W / 2, H * .84, 20, "#ffd84a") end
     end
     if p.phase == "result" then
         local word = GR(p.score); local a = min(1, (now - p.pt) * 6); local st = p.score >= 90 and 3 or (p.score >= 65 and 2 or (p.score >= 35 and 1 or 0))
@@ -3624,7 +3733,7 @@ function A.buildSheet(tab, sub, page)
                 local owned = not d.gem or A.owns(t)
                 local late = A.locked(t); local open = u.open[t] == true and not late and owned; local cost = u.cost[t] or d.cost or 0; local n = 0
                 for _, q in ipairs(S.placed or {}) do if q.type == t then n = n + 1 end end
-                rows[#rows + 1] = { img = A.thumbOf(t), row = d.name, small = open and ((d.gem and "보석 상점에서 샀어요" or (cost .. " G · 분위기 +" .. (d.mood or 0))) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or (not owned and "보석 상점에서 사면 놓을 수 있어요" or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요"))), dim = not open,
+                rows[#rows + 1] = { img = A.thumbOf(t), row = d.name, small = open and ((d.gem and "보석 상점에서 샀어요" or (cost .. " G · 분위기 +" .. (d.mood or 0))) .. " · 놓은 수 " .. n .. " · 어느 구역에나") or (not owned and "보석 상점에서 사면 놓을 수 있어요" or (late and "수달 이웃을 들인 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요"))), dim = not open,
                     btns = { { "놓기", function() A.closeSheet(); A.putStart(t) end, open and A.pass("build") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
             end
         end
@@ -3632,7 +3741,7 @@ function A.buildSheet(tab, sub, page)
         if tab == 2 and sub == "hall" then
             local n, cap = #S.tables, A.tableCap(); local cost = u.cost.table or 0
             rows[#rows + 1] = { img = A.thumbOf("table"), row = "테이블 " .. n .. " / " .. cap,
-                small = n >= cap and (S.star < 5 and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or "더 놓을 수 없어요") or (cost .. " G · 손님 자리 +1 · 홀 · 건설 게임 없음"),
+                small = n >= cap and (S.star + 1 < C.tableMax and "이웃이 한 명 더 오면 하나 더 놓을 수 있어요" or "더 놓을 수 없어요") or (cost .. " G · 손님 자리 +1 · 홀 · 건설 게임 없음"),
                 btns = { { "놓기", function() A.closeSheet(); A.putStart("table") end, n < cap and A.pass("table") and (S.coins >= cost or (S.cheat and S.cheat.bfree)) } } }
         end
         for _, t in ipairs(C.bldOrder) do
@@ -3642,7 +3751,7 @@ function A.buildSheet(tab, sub, page)
                 local ok = open and n < mx and A.pass("build") and ((S.cheat and S.cheat.bfree) or (S.inv.wood >= d.wood and S.inv.stone >= d.stone and S.coins >= cost))
                 local zone = (C.zones and C.zones.names and C.zones.names[d.zone]) or ""
                 rows[#rows + 1] = { img = A.thumbOf(t), row = d.name .. (mx > 1 and (" " .. n .. " / " .. mx) or (n > 0 and " · 지었어요" or "")),
-                    small = open and ("나무 " .. d.wood .. " · 돌 " .. d.stone .. " · " .. cost .. " G · " .. (d.node and (C.itemName[d.node] .. " 채집 지점 +1") or (d.effect or "")) .. " · " .. zone) or (late and "별 다섯 엔딩을 본 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
+                    small = open and ("나무 " .. d.wood .. " · 돌 " .. d.stone .. " · " .. cost .. " G · " .. (d.node and (C.itemName[d.node] .. " 채집 지점 +1") or (d.effect or "")) .. " · " .. zone) or (late and "수달 이웃을 들인 뒤에 열려요" or ("평점 " .. d.rep .. "에 열려요")),
                     btns = { { n >= mx and "완성" or "짓기", function() A.closeSheet(); A.putStart(t) end, ok } } }
             end
         end
@@ -4169,7 +4278,6 @@ function A.recordSheet()
         items[#items + 1] = { row = "하루 최고 매출", right = r.best .. " G" }
         items[#items + 1] = { row = "지금까지 서빙한 요리", right = r.served .. "접시" }
         items[#items + 1] = { row = "가장 오래 운영한 캠핑장", right = r.day .. "일차" }
-        items[#items + 1] = { row = "가장 많이 받은 별", right = r.star .. "개" }
         items[#items + 1] = { row = "엔딩을 본 캠핑장", right = r.ends .. "곳" }
     elseif (r and r.state == "err") or now - (V.recAt or now) > 9 then items[#items + 1] = { p = "지금은 기록을 불러올 수 없어요. 나중에 다시 열어 주세요." }
     else items[#items + 1] = { p = "기록을 불러오는 중이에요…" } end
@@ -4249,11 +4357,11 @@ end
 -- every dish with its picture, what it needs against what is in the bag, and the star that opens it. Only a look: it
 -- cooks nothing, so the guide lets it open at any step. The counter by day and the 레시피 button open it.
 function A.recipeSheet()
-    local items = { { p = "밤에 조리대에서 만드는 요리예요. 낮에 재료를 모아 두세요. 별이 오르면 새 요리가 열려요." } }
+    local items = { { p = "밤에 조리대에서 만드는 요리예요. 낮에 재료를 모아 두세요. 이웃이 늘면 새 요리가 열려요." } }
     for _, id in ipairs(C.recipeOrder) do
         local r = C.recipes[id]; local open = r.star <= S.star; local need = {}
         for _, k in ipairs(C.items) do if r.needs[k] then need[#need + 1] = C.itemName[k] .. " " .. S.inv[k] .. "/" .. r.needs[k] end end
-        items[#items + 1] = { row = r.name .. " · " .. r.price .. " G" .. (open and "" or (" · ★" .. r.star .. "에 열려요")), small = table.concat(need, " · "),
+        items[#items + 1] = { row = r.name .. " · " .. r.price .. " G" .. (open and "" or (" · 이웃 " .. (r.star - 1) .. "명이면 열려요")), small = table.concat(need, " · "),
             icon = id, dim = not open, check = (open and A.canMake(id)) or nil }
     end
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
@@ -4317,7 +4425,7 @@ function A.shopSheet()
     if S.builds.workshop then
         local n, cap = #S.tables, A.tableCap(); local cost = C.tableCost[n + 1]
         items[#items + 1] = { row = "테이블 " .. n .. " / " .. cap,
-            small = S.open and "영업 중에는 사거나 옮길 수 없어요" or (n >= C.tableMax and "더 놓을 수 없어요" or (n >= cap and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or (cost .. " G · 사서 원하는 자리에 놓아요"))),
+            small = S.open and "영업 중에는 사거나 옮길 수 없어요" or (n >= C.tableMax and "더 놓을 수 없어요" or (n >= cap and "이웃이 한 명 더 오면 하나 더 놓을 수 있어요" or (cost .. " G · 사서 원하는 자리에 놓아요"))),
             btns = { { "사기" .. (n < cap and (" " .. cost .. " G") or ""), function() A.closeSheet(); A.startPlace(0) end, not S.open and n < cap and S.coins >= (cost or 0) and A.pass("workshop") },
                 { "옮기기", function() A.closeSheet(); V.place = { pick = true }; A.say("옮길 테이블을 눌러요") end, not S.open and A.pass("workshop"), "ghost" } } }
     end
@@ -4662,49 +4770,109 @@ local function ring(ids, cheer)
     end
     return list
 end
+-- (2026-12-14, the endings told as film: see "the scene's kit" below for what the fields of a shot do)
+local FWC = { gold = "#ffd76a", rose = "#ff8fb0", mint = "#8ff2c8", sky = "#8fd0ff", violet = "#c9a6ff", white = "#fff6e0", orange = "#ffac5a" }
+local FWK = { "peony", "ring", "double", "willow", "peony", "crackle", "ring" }
+local FWN = { "gold", "rose", "mint", "sky", "violet", "orange", "white" }
+local NBCOL = { otter = "#8fd0ff", rabbit = "#ff8fb0", cat = "#ffac5a", squirrel = "#ffd76a", raccoon = "#8ff2c8", owl = "#c9a6ff", bear = "#d9a066", fox = "#ff9a6a" }
+local CREAM, INK, RISE = "#fff3d6", "#0b1624", .9
+local K = { D = {}, SCALE = { 523, 587, 659, 698, 784, 880, 988, 1046 }, EMO = { "heart", "note", "spark", "bang" } }
+-- the marshmallow ending: the otter greets the cat at its new house and tells of its present, the two walk to the fire
+-- as the sun goes down, the marshmallow game, a toast by the fire (the line follows the game's score), the night from
+-- all round, the camp from above with the review and the places of the neighbours still to come, a chapter card
 local function mallowShots()
     local fx, fy = fire(); local sh = {}
     local id = (C.nbOrder or {})[1] or "south"
     local who = (C.nb and C.nb[id] and C.nb[id].who) or "샘지기 수달"
+    local ok = "nbf" .. tostring(id)   -- (the otter's key, nbA)
     local hx, hy, h, _, f = home(id)
     if hx then
         local cx, cy = hx + f * .1, hy + .1   -- (beside the stone path, in front of the yard's jars; its bush stands on the other side)
-        sh[#sh + 1] = { d = 7.5, night = .1, nightTo = .38, cam = { { h.x, h.y + .12, 1.45, -10 * f, 54 }, { h.x - f * .015, h.y + .13, 2.25, 6 * f, 48 } },
-            actors = { nbA(id, hx, hy, "Hi"), walk(catA(cx, cy, "Hi", faceTo(cx, cy, hx, hy) * .5), cx, cy + .2, 0, .42) },
+        sh[#sh + 1] = { d = 6.5, night = .1, nightTo = .3, cam = { { h.x, h.y + .12, 1.45, -10 * f, 54 }, { h.x - f * .015, h.y + .13, 2.25, 6 * f, 48 } },
+            actors = { nbA(id, hx, hy, "IdleA"), walk(catA(cx, cy, "IdleA", faceTo(cx, cy, hx, hy) * .5), cx, cy + .2, 0, .42) },
+            beats = { { 2.5, "anim", ok, "Hi", 2.4 }, { 2.5, "emo", ok, "bang" }, { 2.5, "tone", 784 }, { 3.4, "anim", "cat", "Hi", 2.2 }, { 3.6, "emo", "cat", "heart" }, { 3.7, "tone", 1046 } },
             title = { who .. "이 이사 왔어요", "캠핑장에 첫 이웃이 생겼어요" } }
+        -- the two of them close (the view a little north of them: the bubbles have room over their heads)
+        sh[#sh + 1] = { d = 7.2, night = .3, nightTo = .46, tr = "cont", ease = "io", cam = { { h.x - f * .015, h.y + .13, 2.25, 6 * f, 48 }, { (hx + cx) / 2, (hy + cy) / 2 - .05, 2.6, 2 * f, 46 } },
+            actors = { nbA(id, hx, hy, "IdleA"), catA(cx, cy, "IdleA", faceTo(cx, cy, hx, hy) * .5) },
+            beats = { { .5, "say", ok, "이사 선물로 마시멜로를 가져왔어요!", 2.9 }, { .6, "anim", ok, "Cute1", 2.6 }, { 2.2, "emo", "cat", "spark" },
+                { 3.7, "say", "cat", "그럼 오늘 밤, 모닥불 앞에서 같이 구워요", 3.1 }, { 3.8, "anim", "cat", "Yes", 2.6 }, { 5.6, "anim", ok, "Victory", 1.6 }, { 5.7, "emo", ok, "note" } } }
     end
     local cx, cy, ox, oy = fx - .095, fy + .06, fx + .095, fy + .06
     local cyaw, oyaw = faceTo(cx, cy, fx, fy), faceTo(ox, oy, fx, fy)
-    sh[#sh + 1] = { d = 7, night = .45, nightTo = .92, cam = { { fx, fy + .02, 1.7, 0, 52 }, { fx, fy + .035, 2.5, -8, 47 } },
-        actors = { walk(catA(cx, cy, "Yes", cyaw * .6), cx - .17, cy + .09, 0, .48), walk(nbA(id, ox, oy, "Cute1", oyaw * .6), ox + .21, oy + .11, .06, .6) },
-        cap = "\"오늘 밤, 모닥불 앞으로 놀러 오세요\"", sparks = true }
+    sh[#sh + 1] = { d = 6.6, night = .5, nightTo = .95, cam = { { fx, fy + .02, 1.7, 0, 52 }, { fx, fy + .035, 2.4, -8, 47 } },
+        actors = { walk(catA(cx, cy, "Sit", cyaw * .6), cx - .17, cy + .09, 0, .5), walk(nbA(id, ox, oy, "Sit", oyaw * .6), ox + .21, oy + .11, .06, .6) },
+        beats = { { 4.6, "flare" }, { 4.6, "sfx", "whoosh", .7, .8 }, { 4.8, "sfx", "sizzle", 1, .7 }, { 5, "emo", "cat", "spark" } },
+        cap = "해가 지고, 모닥불에 불이 올랐어요", sparks = true }
     sh[#sh + 1] = { game = "mallow" }
-    sh[#sh + 1] = { d = 9, night = 1, cam = { { fx, fy + .045, 2.8, 14, 45 }, { fx, fy + .045, 3.2, -12, 45 } },
-        actors = { catA(cx + .015, cy, "Sit", cyaw * .5), nbA(id, ox - .015, oy, "Sit", oyaw * .5) },
+    local function taste(sc)
+        local s = sc.score
+        if s and s >= 80 then return "노릇노릇, 딱 좋게 구워졌어요!" elseif s and s < 50 then return "조금 탔지만, 그래서 더 맛있어요" end
+        return "겉은 바삭, 속은 말랑해요"
+    end
+    local pair = { catA(cx + .015, cy, "Sit", cyaw * .5), nbA(id, ox - .015, oy, "Sit", oyaw * .5) }
+    sh[#sh + 1] = { d = 7.5, night = 1, tr = "flash", cam = { { fx, fy - .01, 3, 10, 46 }, { fx, fy - .01, 2.8, 2, 46 } }, actors = pair, sticks = true,
+        beats = { { .6, "say", "cat", taste, 2.4 }, { 3.1, "sfx", "clink", 1.2, 1 }, { 3.1, "punch", .05 }, { 3.1, "anim", "cat", "Victory", 1 }, { 3.1, "anim", ok, "Victory", 1 },
+            { 3.2, "emo", "cat", "heart" }, { 3.3, "emo", ok, "heart" }, { 4.4, "say", ok, "여기, 오래오래 살고 싶어요", 2.8 } }, sparks = true, flies = true }
+    sh[#sh + 1] = { d = 6.5, night = 1, tr = "cont", ease = "io", cam = { { fx, fy - .01, 2.8, 2, 46 }, { fx, fy + .02, 2.5, -34, 47 } }, actors = pair,
+        beats = { { 1.6, "emo", ok, "note" }, { 3.2, "emo", "cat", "note" }, { 4.6, "emo", ok, "heart" } },
         title = { "마시멜로의 밤", "노릇하게 구운 마시멜로를 나눠 먹었어요" }, sparks = true, flies = true }
-    sh[#sh + 1] = { d = 11, night = 1, cont = true, cam = { { fx, fy + .045, 3.2, -12, 45 }, { .5, .52, .9, 0, 56 } },
+    sh[#sh + 1] = { d = 10.5, night = 1, tr = "cont", ease = "io", cam = { { fx, fy + .02, 2.5, -34, 47 }, { .5, .52, .92, 0, 56 } },
         actors = { catA(cx + .015, cy, "Victory", cyaw * .5), nbA(id, ox - .015, oy, "Victory", oyaw * .5) },
-        review = true, top = "숲에는 아직 일곱 이웃이 기다리고 있어요", sparks = true, flies = true }
+        review = true, row = true, top = "숲에는 아직 일곱 이웃이 기다리고 있어요", sparks = true, flies = true }
+    sh[#sh + 1] = { d = 4.6, night = 1, black = true, textAt = .5, chapter = { "첫 번째 이야기", "첫 이웃", "이야기는 숲으로 이어져요" }, beats = { { .6, "tone", 523 }, { 1.1, "tone", 784 } } }
     return sh
 end
+-- the closing ending: the village from above, every neighbour at its house (a quick swing from one to the next, each
+-- with a move, a note one step up the scale and its name plate), all of them walking in to the fire, the cat's word,
+-- the fireworks game, the show over the camp (a programme of shapes), the faces lit by it from the other side, the
+-- camping journal, the credits over the camp
 local function finShots()
     local fx, fy = fire(); local sh, ids = {}, {}
     for _, id in ipairs(C.nbOrder or {}) do if home(id) then ids[#ids + 1] = id end end
     local all = atHome({}); all[#all + 1] = catA(fx - .07, fy + .07, "IdleA")
-    sh[1] = { d = 7, night = .08, nightTo = .28, cam = { { .42, .44, .5, 0, 60 }, { .44, .48, .68, 0, 56 } }, actors = all,
-        title = { "숲속 마을이 된 캠핑장", "이웃 " .. #ids .. "집이 모두 정착했어요" } }
+    sh[1] = { d = 6.5, night = .08, nightTo = .28, cam = { { .42, .44, .5, 0, 60 }, { .44, .48, .68, 0, 56 } }, actors = all,
+        title = { "숲속 마을이 된 캠핑장", "이웃 " .. #ids .. "집이 모두 정착했어요" }, beats = { { 1, "tone", 523 } } }
     for i, id in ipairs(ids) do
-        local hx, hy, h, z, f = home(id)
-        sh[#sh + 1] = { d = 3.8, night = .25 + .35 * (i - 1) / max(1, #ids - 1), cam = { { h.x - f * .02, h.y + .1, 1.85, 9 * f, 51 }, { h.x - f * .03, h.y + .12, 2.35, -5 * f, 47 } },
-            actors = { nbA(id, hx, hy + .03, MOVES[(i - 1) % #MOVES + 1]) }, plate = { z.who, z.name, QUOTE[z.nbm] or "", i, #ids }, flies = i > #ids / 2 }
+        local hx, hy, h, z, f = home(id); local key = "nbf" .. tostring(id)
+        sh[#sh + 1] = { d = 3.2, tr = i > 1 and "whip" or "fade", textAt = .4, night = .28 + .5 * (i - 1) / max(1, #ids - 1),
+            cam = { { h.x - f * .02, h.y + .1, 1.95, 9 * f, 50 }, { h.x - f * .03, h.y + .12, 2.3, 2 * f, 47 } },
+            actors = { nbA(id, hx, hy + .03, "IdleA") }, flies = i > #ids / 2,
+            beats = { { .7, "anim", key, MOVES[(i - 1) % #MOVES + 1], 2.4 }, { .75, "tone", K.SCALE[(i - 1) % #K.SCALE + 1] }, { 1.5, "emo", key, K.EMO[(i - 1) % #K.EMO + 1] } },
+            plate = { z.who, z.name, QUOTE[z.nbm] or "", i, #ids, NBCOL[z.nbm], z.nbm } }
     end
-    sh[#sh + 1] = { d = 8.5, night = 1, cam = { { fx, fy + .01, 1.85, -16, 47 }, { fx, fy + .01, 2.25, 16, 47 } }, actors = ring(ids, false),
-        cap = "오늘 밤은 모두 모닥불 앞에 모였어요", sparks = true, flies = true }
+    -- they come in from all round and sit down; then the fire is lit
+    local seats = ring(ids, false)
+    walk(seats[1], seats[1].x + .16, seats[1].y + .1, 0, .4)
+    for i = 2, #seats do
+        local a = seats[i]; local dx, dy = a.x - fx, a.y - fy; local l = max(.01, hypot(dx, dy * .73))
+        walk(a, a.x + dx / l * .26, a.y + dy / l * .26, (i - 2) * .05, .5 + (i - 2) * .05)
+    end
+    sh[#sh + 1] = { d = 8, night = .9, nightTo = 1, cam = { { fx, fy + .01, 1.85, -16, 47 }, { fx, fy + .01, 2.25, 16, 47 } }, actors = seats,
+        beats = { { 7, "flare" }, { 7, "sfx", "whoosh", .7, .8 }, { 7.2, "sfx", "sizzle", 1, .7 } }, cap = "오늘 밤은 모두 모닥불 앞에 모였어요", sparks = true, flies = true }
+    local bt = { { .5, "say", "cat", "모두 와 줘서 고마워요. 준비한 선물이 있어요", 2.5 }, { .6, "anim", "cat", "Hi", 2.2 }, { 3.2, "say", "cat", "다 같이, 하늘을 봐요!", 1.9 }, { 3.3, "anim", "cat", "Victory", 1.8 } }
+    for i, id in ipairs(ids) do bt[#bt + 1] = { 3.5 + i * .12, "emo", "nbf" .. tostring(id), "bang" } end
+    sh[#sh + 1] = { d = 5.2, night = 1, tr = "cont", ease = "io", cam = { { fx, fy + .01, 2.25, 16, 47 }, { fx, fy - .01, 2.1, 22, 45 } }, actors = ring(ids, false), beats = bt, sparks = true, flies = true }
     sh[#sh + 1] = { game = "fireworks" }
-    sh[#sh + 1] = { d = 9.5, night = 1, cam = { { fx, fy - .01, 1.7, 0, 46 }, { fx, fy - .05, 1.15, 0, 46 } }, actors = ring(ids, true),
-        title = { "숲속 마을의 밤", "모두 함께 올려다본 불꽃" }, fireworks = true, sparks = true }
-    sh[#sh + 1] = { d = 12, night = 1, cont = true, cam = { { fx, fy - .05, 1.15, 0, 46 }, { .44, .48, .62, 0, 58 } }, actors = ring(ids, true),
-        journal = true, fireworks = true }
+    -- the show: { second, x, y, height, kind, colour, size } over the ground north of the fire (the camera looks from the south)
+    local function P(t, dx, dy, hh, kind, col, size) return { t, fx + dx, fy - .15 + dy, hh, kind, col, size } end
+    sh[#sh + 1] = { d = 15, night = 1, tr = "flash", ease = "lin", cheer = true, textAt = 2.6, textFor = 4.6, cam = { { fx, fy - .1, 1, 0, 46 }, { fx, fy - .13, .92, -5, 44 } }, actors = ring(ids, true),
+        title = { "숲속 마을의 밤", "모두 함께 올려다본 불꽃" }, sparks = true,
+        fw = { P(.4, 0, -.05, 4.8, "peony", "gold", 1.3), P(2.4, -.24, 0, 4, "ring", "rose"), P(2.9, .24, -.04, 4.2, "ring", "sky"), P(4.3, 0, -.1, 5.2, "willow", "gold", 1.25),
+            P(5.9, -.16, 0, 3.8, "double", "mint"), P(6.3, .17, -.03, 4.4, "double", "violet"), P(7.6, 0, -.05, 4.8, "heart", "rose", 1.25), P(9.1, -.3, -.05, 3.8, "crackle", "white"),
+            P(9.5, .3, 0, 4, "crackle", "white"), P(10.4, -.12, -.1, 4.9, "star", "gold", 1.2), P(11, .12, 0, 4.3, "peony", "orange"), P(11.5, -.3, -.04, 4, "peony", "sky"),
+            P(11.9, .3, -.06, 4.2, "peony", "mint"), P(12.3, 0, -.12, 5.4, "willow", "gold", 1.4), P(12.8, -.18, 0, 4.4, "ring", "violet"), P(13.1, .19, -.02, 4.3, "ring", "rose"),
+            P(13.5, 0, -.06, 5, "peony", "white", 1.45) } }
+    -- from the other side: the fireworks are behind the camera, only their light is on the faces
+    local fb = { { 1.2, "say", "nbf" .. tostring(ids[1]), "내년에도, 다 같이 봐요", 3 } }
+    for i, id in ipairs(ids) do fb[#fb + 1] = { 1.6 + i * .45, "emo", "nbf" .. tostring(id), i % 2 == 0 and "heart" or "note" } end
+    sh[#sh + 1] = { d = 6.8, night = 1, tr = "whip", cheer = true, faces = true, cam = { { fx, fy + .02, 2.2, 160, 45 }, { fx, fy + .02, 2.4, 195, 46 } }, actors = ring(ids, true),
+        fwAuto = { fx, fy, hid = true, gap = .8 }, beats = fb, sparks = true }
+    sh[#sh + 1] = { d = 13, night = 1, ease = "io", textAt = .8, cam = { { fx, fy - .02, 1.15, 0, 46 }, { .44, .48, .62, 0, 58 } }, actors = ring(ids, true),
+        journal = true, fwAuto = { fx, fy - .15, dim = .55, gap = 1.1 } }
+    -- (the credits end themselves: K.credits, A.sceneTap)
+    sh[#sh + 1] = { d = 1e9, night = 1, tr = "cont", credits = true, cam = { { .44, .48, .62, 0, 58 }, { .44, .48, .62, 0, 58 } }, actors = ring(ids, true),
+        fwAuto = { fx, fy - .15, dim = .5, gap = 1.3 } }
     return sh
 end
 local function logShot(sc)
@@ -4723,15 +4891,25 @@ function A.endScene(skipped)
     if R3 and sc.cam0 then R3.Look(sc.cam0[1], sc.cam0[2], sc.cam0[3]); R3.Face(sc.cam0[4], sc.cam0[5]) end
     if V.head then V.head.cat = nil end
     if V.demo then this.scriptObject:Log("[FM_DEMO] SCENE " .. sc.which .. (skipped and " skipped" or " over")) end
-    if sc.which == "fin" then if skipped then A.say("이웃들과 함께 캠핑장을 이어 가세요") else A.startCredits() end end
+    -- (the credits are the scene's last shot now; A.startCredits is only for a client without the 3D view, A.startScene)
+    if sc.which == "fin" then A.say("이웃들과 함께 캠핑장을 이어 가세요") end
 end
 -- the camera and the hour of the shot on screen (every frame, before the 3D view is drawn)
 function A.sceneCam()
     local sc = V.sc; local sh = sc and sc.shots and sc.shots[sc.i]
     if not sh or not sh.cam or not R3 then return end
-    local k = clamp((now - sc.at) / sh.d, 0, 1); k = sh.cont and ease(k) or k * (2 - k)   -- a cut drifts and settles; a move that goes on eases both ways
+    local t = now - sc.at; local k = clamp(t / sh.d, 0, 1)
+    -- a cut drifts and settles; ease "io": a move eases both ways; "lin": a steady crawl
+    k = sh.ease == "io" and ease(k) or (sh.ease == "lin" and k or k * (2 - k))
     local a, b = sh.cam[1], sh.cam[2]
-    R3.Look(lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)); R3.Face(lerp(a[4], b[4], k), lerp(a[5], b[5], k))
+    -- (a hand-held sway; a push in at a toast or a seal; a shake under a burst; the swing of a whip cut)
+    local x, y, zoom, yaw = lerp(a[1], b[1], k) + sin(now * .37) * .0012, lerp(a[2], b[2], k), lerp(a[3], b[3], k), lerp(a[4], b[4], k) + sin(now * .5) * .3
+    if sc.punchAt then zoom = zoom * (1 + (sc.punchA or .05) * math.exp(-(now - sc.punchAt) * 6)) end
+    if sc.flashAt and not sh.faces and now - sc.flashAt < .3 then y = y + sin(now * 70) * .0016 * (1 - (now - sc.flashAt) / .3) / zoom end
+    local nx = sc.shots[sc.i + 1]
+    if sh.tr == "whip" and t < .3 then yaw = yaw + (1 - t / .3) ^ 3 * 26 end
+    if nx and nx.tr == "whip" and t > sh.d - .14 then yaw = yaw - ((t - (sh.d - .14)) / .14) ^ 2 * 16 end
+    R3.Look(x, y, zoom); R3.Face(yaw, lerp(a[5], b[5], k))
     V.nightK = lerp(sh.night or 0, sh.nightTo or sh.night or 0, k); V.openT = V.nightK > .3 and 3 or 0
 end
 -- the shot's actors (A.view3d, in place of the player's cat and the neighbours on their rounds)
@@ -4739,12 +4917,16 @@ function A.sceneActors(add)
     local sc = V.sc; local sh = sc and sc.shots and sc.shots[sc.i]
     if not sh then return end
     local k = clamp((now - sc.at) / (sh.d or 1), 0, 1)
-    for _, a in ipairs(sh.actors or {}) do
+    for j, a in ipairs(sh.actors or {}) do
         local x, y, anim, yaw = a.x, a.y, a.anim, a.yaw
         if a.from then
             local m = clamp((k - a.mv[1]) / (a.mv[2] - a.mv[1]), 0, 1)
             if m < 1 then x, y = lerp(a.from[1], a.x, m), lerp(a.from[2], a.y, m); anim = a.walk or "Walk"; yaw = faceTo(a.from[1], a.from[2], a.x, a.y) end
         end
+        -- (a beat's state for a while; under the fireworks every third one jumps at a burst, in turn)
+        local ov = sc.anim and sc.anim[a.key]
+        if ov and now < ov[2] then anim = ov[1]
+        elseif sh.cheer and sc.cheerAt and now - sc.cheerAt < .75 and (j + (sc.fw.n or 0)) % 3 == 0 then anim = "Jump" end
         yaw = yaw or (R3.yaw or 0)
         local hd = V.head[a.key]; if not hd then hd = { yaw = yaw }; V.head[a.key] = hd end
         if sc.drawn ~= sc.i then hd.yaw = yaw else local d = (yaw - hd.yaw + 180) % 360 - 180; hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 8) end
@@ -4757,8 +4939,277 @@ function A.sceneTap(x, y)
     local sc = V.sc; if not sc or not sc.shots then return end
     if x < 176 and y < 66 then A.endScene(true); return end   -- (top left: the Scene's own menu button sits top right)
     local sh = sc.shots[sc.i]; if not sh or sh.game then return end
+    -- the credits: a tap goes to the last card, a tap on that card ends the scene
+    if sh.credits then if not sc.credEnd then sc.credEnd = now elseif now - sc.credEnd > .7 then A.endScene() end; return end
+    -- (the shot is cut short to where its way out begins; what it had left to say is dropped)
     local t = now - sc.at; local nx = sc.shots[sc.i + 1]
-    if t > .8 and t < sh.d - .7 then sc.at = now - sh.d + ((nx and nx.cont) and 0 or .5) end
+    local lead = (not nx and 1.3) or ((nx.game or (nx.tr or "fade") == "fade") and .5) or (nx.tr == "whip" and .14) or 0
+    if t > .8 and t < sh.d - lead - .2 then sc.at = now - sh.d + lead; sc.bi = #(sh.beats or {}); sc.say = nil end
+end
+-- ---- the scene's kit (2026-12-14 user: "마쉬멜로 엔딩, 마지막 불꽃놀이 엔딩 게임 퀄리티 있게 바꿔줘"; a port of the scene
+-- player of output/prototype/camp3d_ending.js). A shot may carry beats ({ second, kind, ... }: a line said in a bubble
+-- over an actor, a mark over a head, a sound, a state of the Animator for a while, a flare of the fire, a push of the
+-- camera), a way in (tr: "fade" through black, "whip" a quick swing, "flash" out of white, "cont" none) and fireworks
+-- that rise from the ground of the camp and burst in shapes (fw: a programme, fwAuto: now and then). ----
+function K.cut(s, n)
+    local i, c = 1, 0
+    while i <= #s and c < n do local b = s:byte(i); i = i + (b >= 240 and 4 or (b >= 224 and 3 or (b >= 192 and 2 or 1))); c = c + 1 end
+    return s:sub(1, i - 1)
+end
+-- where actor key stands on screen, h above the ground
+function K.head(key, h) local hd = V.head and V.head[key]; if not hd or not hd.x then return nil end; return A.px(hd.x, hd.y, h or 3) end
+-- a neighbour's sticker (the intro's pictures), size high
+function K.sticker(nbm, cx, cy, size, dark)
+    local name = "intro_stk_" .. tostring(nbm); local r = R[name]
+    if r then G.shape(name, cx, cy, size * (r[6] or 1), size, dark and "#0b1624" or "#ffffff")
+    else G.circ(cx, cy, size * .4, dark and "#0b1624" or (NBCOL[nbm] or GOLD)) end
+end
+function K.heart(x, y, r, col)
+    G.circ(x - r * .5, y - r * .3, r * .56, col); G.circ(x + r * .5, y - r * .3, r * .56, col); G.shape("px", x, y + r * .22, r * 1.05, r * 1.05, col, 45)
+end
+-- a mark over an actor's head: it pops up, drifts and goes (false when it is over)
+function K.emote(e)
+    local a = now - e.t0; if a > 1.5 then return false end
+    local x, y = K.head(e.key, 3.5); if not x then return false end
+    local s = (.5 + .5 * min(1, a / .18)) * (1 + .1 * sin(a * 9)); y = y - 14 - a * 22
+    G.alpha = clamp((1.5 - a) / .4, 0, 1)
+    if e.kind == "heart" then K.heart(x, y, 15 * s, "#ff6b8a")
+    elseif e.kind == "spark" then G.shape("star", x, y, 40 * s, 40 * s, GOLD, a * 90)
+    elseif e.kind == "note" then
+        local r = 9 * s
+        G.ell(x - r * .2, y + r, r, r * .78, "#8ff2c8"); G.line(x + r * .7, y + r, x + r * .7, y - r * 1.6, "#8ff2c8", 3.5 * s)
+        G.line(x + r * .7, y - r * 1.6, x + r * 1.9, y - r, "#8ff2c8", 4.5 * s)
+    else G.circ(x, y, 19 * s, GOLD); G.text("!", x, y, 30 * s, "#3a2718", "center") end
+    G.alpha = 1
+    return true
+end
+-- the line an actor says: a bubble over its head, typed out (false when it is over)
+function K.bubble(b, bh)
+    local a = now - b.t0; if a > b.d then return false end
+    local x, y = K.head(b.key, 3.6); if not x then return false end
+    local fs = 23; local w = min(640, ulen(b.text) * fs * .9 + 60)
+    x = clamp(x, w / 2 + 24, W - w / 2 - 24); y = clamp(y - 40, bh + 58, H - bh - 70)
+    local pop = ease(min(1, a / .2)); local yy = y + (1 - pop) * 10
+    G.alpha = min(pop, clamp((b.d - a) / .25, 0, 1))
+    G.pill(x - w / 2 + 3, yy - 24, w, 56, "#00000050"); G.pill(x - w / 2, yy - 28, w, 56, "#fff8e4")
+    G.circ(x - 6, yy + 35, 7, "#fff8e4"); G.circ(x - 14, yy + 47, 4, "#fff8e4")
+    if b.who ~= "" then
+        local lw = ulen(b.who) * 15 + 26
+        G.pill(x - w / 2 + 18, yy - 48, lw, 24, b.col); G.text(b.who, x - w / 2 + 18 + lw / 2, yy - 36, 14, "#3a2718", "center")
+    end
+    G.text(K.cut(b.text, floor(a * 26) + 1), x - w / 2 + 30, yy, fs, "#3a2718", "left", w - 44)
+    G.alpha = 1
+    return true
+end
+-- a title: the words, a gold rule that grows under them with a star, a second line
+function K.title(tt, y, t)
+    local g = ease(clamp((t - .5) / .9, 0, 1))
+    G.outlined(tt[1], W / 2, y, 54, GOLD)
+    G.rect(W / 2 - 170 * g, y + 37, 340 * g, 3, GOLD); G.shape("star", W / 2, y + 38, 22 * g, 22 * g, GOLD, t * 40)
+    if tt[2] then G.outlined(tt[2], W / 2, y + 72, 24, CREAM) end
+end
+-- the eight places of the village along the top: who lives here already, who is still to come
+function K.row(sh, bh)
+    local ids = C.nbOrder or {}; local n = #ids; if n == 0 then return end
+    local gap = 86; local x0, y = W / 2 - gap * (n - 1) / 2, bh + 122
+    if sh.top then G.outlined(sh.top, W / 2, bh + 54, 28, CREAM) end
+    for i, id in ipairs(ids) do
+        local z = C.nb and C.nb[id]; local got = type(S.nb and S.nb[id]) == "table"; local x = x0 + (i - 1) * gap
+        G.circ(x, y, 36, got and GOLD or "#31465c"); G.circ(x, y, 32, got and "#fff8e4" or "#1a2a3c")
+        K.sticker(z and z.nbm, x, y, 50, not got)
+        if not got then G.text("?", x, y, 26, "#ffffff88", "center") end
+    end
+end
+-- a neighbour's name plate: { who, the zone, a word, i, n, colour, model }
+function K.plate(p, bh, t)
+    local x0, y0 = 64 - (1 - ease(clamp((t - .45) / .5, 0, 1))) * 60, H - bh - 162
+    G.rrs(x0, y0, 580, 130, "#0b1624d2", 18); G.rrs(x0, y0 + 16, 7, 98, p[6] or GOLD, 3)
+    G.circ(x0 + 70, y0 + 65, 42, p[6] or GOLD); G.circ(x0 + 70, y0 + 65, 38, "#fff8e4"); K.sticker(p[7], x0 + 70, y0 + 65, 60)
+    G.text(p[1], x0 + 128, y0 + 34, 30, GOLD, "left", 380)
+    G.text(p[2], x0 + 128, y0 + 66, 16, SOFT, "left", 400)
+    G.text('"' .. K.cut(p[3], floor(max(0, t - .9) * 24)) .. '"', x0 + 128, y0 + 98, 19, CREAM, "left", 440)
+    for i = 1, p[5] do G.circ(x0 + 580 - 24 - (p[5] - i) * 16, y0 + 24, i == p[4] and 5.5 or 3.5, i <= p[4] and GOLD or "#ffffff55") end
+end
+function K.chapter(c, ca)
+    G.text(c[1], W / 2, H / 2 - 80, 22, SOFT, "center")
+    G.outlined(c[2], W / 2, H / 2 - 20, 62, GOLD)
+    G.rect(W / 2 - 150 * ca, H / 2 + 34, 300 * ca, 3, GOLD); G.shape("star", W / 2, H / 2 + 35, 22 * ca, 22 * ca, GOLD)
+    G.text(c[3], W / 2, H / 2 + 76, 24, CREAM, "center")
+end
+-- the camping journal: the numbers count up, every neighbour's stamp is pressed in turn, the review, a red seal
+function K.journal(sc, ca, t)
+    local rv = S.ui and S.ui.review
+    local cw, chh = 760, 480; local x0, y0 = W / 2 - cw / 2, (H - chh) / 2 - (1 - ca) * 14
+    local built, ids = 0, {}
+    for _, p in ipairs(S.placed or {}) do if C.bld and C.bld[p.type] then built = built + 1 end end
+    for _, id in ipairs(C.nbOrder or {}) do if type(S.nb and S.nb[id]) == "table" then ids[#ids + 1] = id end end
+    local served = rv and rv.facts and rv.facts.served
+    local up = ease(clamp((t - 1.2) / 1.6, 0, 1))
+    G.rrs(x0 + 6, y0 + 9, cw, chh, "#00000066", 26)
+    G.rrs(x0, y0, cw, chh, "#f3dfb0", 26); G.rrs(x0 + 12, y0 + 12, cw - 24, chh - 24, "#fff8e4", 18)
+    G.text("캠핑 일지", W / 2, y0 + 50, 34, "#7a4a22", "center")
+    G.rect(x0 + 70, y0 + 80, cw - 140, 2, "#d9b98a")
+    local st = { { S.day, "일", "함께한 날" }, { served, "접시", "대접한 요리" }, { #ids, "집", "이웃" }, { built, "곳", "지은 시설" } }
+    for i, s in ipairs(st) do
+        local cx = x0 + cw * (i - .5) / 4
+        G.text((type(s[1]) == "number" and tostring(floor(s[1] * up + .5)) or "-") .. s[2], cx, y0 + 122, 36, "#3a2718", "center")
+        G.text(s[3], cx, y0 + 158, 16, "#8a6540", "center")
+    end
+    G.rect(x0 + 70, y0 + 186, cw - 140, 2, "#d9b98a")
+    local gap = min(82, (cw - 120) / max(1, #ids)); local sx0 = W / 2 - gap * (#ids - 1) / 2
+    for i, id in ipairs(ids) do
+        local a = t - 4 - (i - 1) * .26; local x, y = sx0 + (i - 1) * gap, y0 + 238
+        G.circ(x, y, 30, "#f3dfb0")
+        if a > 0 then
+            local s = 1 + .7 * max(0, 1 - a / .16); local z = C.nb and C.nb[id]
+            G.circ(x, y, 31 * s, NBCOL[z and z.nbm] or GOLD); G.circ(x, y, 27 * s, "#fff8e4"); K.sticker(z and z.nbm, x, y, 44 * s)
+            if (sc.stamp or 0) < i then sc.stamp = i; if a < .3 then A.sfx("thud", 1.5 + i * .05, .5) end end
+        end
+    end
+    local ra = clamp((t - 6.4) / .6, 0, 1)
+    if ra > 0 then
+        local al = G.alpha; G.alpha = al * ra
+        G.text("한줄평", W / 2, y0 + 294, 17, "#b5762f", "center")
+        G.text(rv and rv.title or "숲속 마을의 캠프지기", W / 2, y0 + 328, 30, "#3a2718", "center", cw - 80)
+        G.text(rv and rv.line or "모든 이웃과 함께한 캠핑이 일지에 남았어요.", W / 2, y0 + 386, 18, "#6b4a2c", "center", cw - 250, 70)
+        G.alpha = al
+    end
+    local sa = t - 7.6
+    if sa > 0 then
+        local s = 1 + 1.2 * max(0, 1 - sa / .18); local x, y = x0 + cw - 92, y0 + chh - 84
+        G.ring(x, y, 50 * s, "#d8452e"); G.ring(x, y, 41 * s, "#d8452e", true)
+        G.text("마을", x, y - 13, 21 * s, "#d8452e", "center"); G.text("완성", x, y + 13, 21 * s, "#d8452e", "center")
+        if not sc.seal then sc.seal = true; if sa < .3 then A.sfx("thud", .7, 1); sc.punchAt = now; sc.punchA = .04 end end
+    end
+end
+-- the credits roll over the camp at night (the list of the old credits); then a last card that waits for a tap
+function K.credits(sc, t)
+    G.alpha = min(1, t / 1.2) * .62; G.rect(0, 0, W, H, INK); G.alpha = 1
+    if not sc.credEnd then
+        local y = H + 40 - t * CREDIT_SPEED
+        for _, l in ipairs(CREDITS) do
+            local size = l[2] or 24
+            if l[1] ~= "" and y > -60 and y < H + 60 then G.outlined(l[1], W / 2, y, size, l[3] or CREAM) end
+            y = y + size + CREDIT_GAP
+        end
+        if y < -40 then sc.credEnd = now end
+        return
+    end
+    local a = now - sc.credEnd; local k = ease(min(1, a / .8))
+    G.alpha = k
+    G.outlined("고마워요!", W / 2, H / 2 - 44 - (1 - k) * 14, 64, GOLD)
+    G.rect(W / 2 - 160 * k, H / 2 + 8, 320 * k, 3, GOLD); G.shape("star", W / 2, H / 2 + 9, 24 * k, 24 * k, GOLD, a * 40)
+    G.outlined("이웃들과의 캠핑은 계속돼요", W / 2, H / 2 + 52, 26, CREAM)
+    if a > 1.2 then G.alpha = .55 + .3 * sin(now * 3); G.text("화면을 누르면 캠핑장으로 돌아가요", W / 2, H - 100, 18, "#ffffff", "center") end
+    G.alpha = 1
+    if a > 14 then A.endScene() end
+end
+-- ---- fireworks of the camp: a rocket rises from the ground point (x, y) to height h in RISE seconds and bursts. A
+-- burst is flat toward the camera: its centre and the size of one unit there are projected (A.px), its sparks are
+-- laid out on screen from their age (nothing is stepped). hid: only its light is seen (the camera looks the other way). ----
+function K.dirs(kind)
+    local d = {}
+    local function circle(n, r, c, sq) for i = 1, n do local a = i / n * pi * 2 + r; d[#d + 1] = { cos(a) * r, sin(a) * r * (sq or 1), c } end end
+    if kind == "ring" then circle(30, 1, 1, .5)
+    elseif kind == "double" then circle(24, 1, 1); circle(14, .55, 2)
+    elseif kind == "willow" then circle(26, 1, 1); circle(12, .6, 1)
+    elseif kind == "heart" then
+        for i = 1, 32 do local a = i / 32 * pi * 2; local s = sin(a); d[#d + 1] = { 16 * s * s * s / 17, -(13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) / 17, 1 } end
+    elseif kind == "star" then
+        local function pt(j) local a = -pi / 2 + j * pi / 5; local r = j % 2 == 0 and 1 or .42; return cos(a) * r, sin(a) * r end
+        for i = 0, 29 do
+            local x1, y1 = pt(floor(i / 3)); local x2, y2 = pt(floor(i / 3) + 1); local f = (i % 3) / 3
+            d[#d + 1] = { x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 1 }
+        end
+    elseif kind == "crackle" then
+        for i = 1, 38 do local a, r = (i * 2.399) % (pi * 2), .25 + ((i * 37) % 76) / 100; d[#d + 1] = { cos(a) * r, sin(a) * r, i % 3 == 0 and 2 or 1 } end
+    else circle(22, 1, 1); circle(14, .64, 2); circle(8, .32, 1) end
+    return d
+end
+function K.launch(fw, x, y, h, kind, col, size, hid)
+    fw.r[#fw.r + 1] = { x = x, y = y, h = h, kind = kind or "peony", col = FWC[col] or col or FWC.gold, size = size or 1, t0 = now, hid = hid }
+    if not hid then A.sfx("whoosh", rnd(1.1, 1.5), .35) end
+end
+function K.fireworks(sc, sh, t)
+    local fw = sc.fw; fw.r = fw.r or {}; fw.b = fw.b or {}
+    if sh.fw then
+        fw.i = fw.i or 0
+        while fw.i < #sh.fw and t >= sh.fw[fw.i + 1][1] do fw.i = fw.i + 1; local p = sh.fw[fw.i]; K.launch(fw, p[2], p[3], p[4], p[5], p[6], p[7]) end
+    end
+    local o = sh.fwAuto
+    if o and now >= (fw.next or 0) then
+        fw.next = now + rnd(o.gap or .9, (o.gap or .9) + .6); fw.k = (fw.k or 0) + 1
+        K.launch(fw, o[1] + rnd(-.3, .3), o[2] + rnd(-.08, .04), rnd(3.8, 5.2), FWK[fw.k % #FWK + 1], FWN[(fw.k * 3) % #FWN + 1], rnd(.9, 1.2), o.hid)
+    end
+    local ce = max(.2, cos(math.rad(R3.elev or 50))); local dim = o and o.dim or 1
+    for j = #fw.r, 1, -1 do
+        local q = fw.r[j]; local u = (now - q.t0) / RISE
+        if u >= 1 then
+            table.remove(fw.r, j)
+            if #fw.b < 7 then fw.b[#fw.b + 1] = { x = q.x, y = q.y, h = q.h, kind = q.kind, col = q.col, size = q.size, t0 = now, hid = q.hid } end
+            fw.n = (fw.n or 0) + 1; sc.cheerAt = now; sc.flashAt = now; sc.flashCol = q.col
+            A.sfx(q.kind == "crackle" and "crack" or "thud", q.kind == "willow" and .5 or rnd(.6, .85), q.hid and .5 or 1)
+        elseif not q.hid then
+            local hh = q.h * (1 - (1 - u) * (1 - u))
+            for k = 0, 3 do
+                local x, y = A.px(q.x, q.y, max(0, hh - k * .32))
+                G.alpha = (1 - k / 4) * dim; G.circ(x + sin(now * 9 + j + k) * 1.5, y, 4 - k * .7, k == 0 and "#ffffff" or q.col)
+            end
+        end
+    end
+    for j = #fw.b, 1, -1 do
+        local b = fw.b[j]; local a = now - b.t0; local willow = b.kind == "willow"; local life = willow and 2.5 or 1.8
+        if a > life then table.remove(fw.b, j)
+        elseif not b.hid then
+            local cx, cy = A.px(b.x, b.y, b.h); local _, cy1 = A.px(b.x, b.y, b.h + 1)
+            local u = abs(cy - cy1) / ce   -- pixels to one unit of the camp, where the burst is
+            if cx > -300 and cx < W + 300 and cy > -300 and cy < H + 200 and u > 1 and u < 400 then
+                local k = a / life; local al = (1 - k * k) * dim
+                local rr = 2.2 * b.size * u * (1 - math.exp(-3.4 * a)); local drop = (willow and .9 or .35) * u * a * a
+                if a < .28 then G.alpha = (1 - a / .28) * .9 * dim; G.shape("glow", cx, cy, 5 * u * b.size, 5 * u * b.size, "#ffffff") end
+                local D = K.D[b.kind]; if not D then D = K.dirs(b.kind); K.D[b.kind] = D end
+                local sz = max(3, (willow and 5 or 6.5) * b.size * (1 - k * .5))
+                for i, d in ipairs(D) do
+                    local fall = willow and (.6 + .4 * abs(d[1])) or 1
+                    if b.kind == "crackle" then G.alpha = al * (sin(now * 31 + i * 5.1) > 0 and 1 or .3) else G.alpha = al * (.82 + .18 * sin(now * 14 + i)) end
+                    G.shape("circle", cx + d[1] * rr, cy + d[2] * rr + drop * fall, sz, sz, d[3] == 2 and "#fff6e0" or b.col)
+                    if willow and i % 2 == 0 then
+                        local a2 = max(0, a - .16); local r2 = 2.2 * b.size * u * (1 - math.exp(-3.4 * a2))
+                        G.alpha = al * .4; G.shape("circle", cx + d[1] * r2, cy + d[2] * r2 + .9 * u * a2 * a2 * fall, sz * .7, sz * .7, b.col)
+                    end
+                end
+            end
+        end
+    end
+    G.alpha = 1
+end
+-- the light of the newest burst: over the whole picture, on the ground round the fire, on the faces (sh.faces)
+function K.flash(sc, sh, fx, fy)
+    local a = sc.flashAt and (now - sc.flashAt) or 9; if a > .6 then return end
+    local k = 1 - a / .6; local col = sc.flashCol or GOLD; local z = R3.zoom or 1
+    G.alpha = .1 * k; G.rect(0, 0, W, H, col)
+    local x, y = A.px(fx, fy, 0)
+    G.alpha = .28 * k; G.shape("glow", x, y, 620 * z, 300 * z, col)
+    if sh.faces then
+        for _, ac in ipairs(sh.actors or {}) do local hx, hy = K.head(ac.key, 2.2); if hx then G.alpha = .5 * k; G.shape("glow", hx, hy, 70 * z, 70 * z, col) end end
+    end
+    G.alpha = 1
+end
+-- a beat of the shot comes due
+function K.beat(sc, b)
+    local k = b[2]
+    if k == "say" then
+        local txt, key, z = b[4], b[3], nil
+        if type(txt) == "function" then txt = txt(sc) end
+        for id, n in pairs(C.nb or {}) do if "nbf" .. tostring(id) == key then z = n end end
+        sc.say = { key = key, text = txt, t0 = now, d = b[5] or 2.8, who = key == "cat" and "나" or (z and z.who or ""), col = z and NBCOL[z.nbm] or GOLD }
+        A.sfx("pluck", 1.4, .35)
+    elseif k == "emo" then sc.emo[#sc.emo + 1] = { key = b[3], kind = b[4], t0 = now }
+    elseif k == "sfx" then A.sfx(b[3], b[4], b[5])
+    elseif k == "tone" then A.tone(b[3], .2, nil, b[4] or .08)
+    elseif k == "anim" then sc.anim[b[3]] = { b[4], now + (b[5] or 1.2) }
+    elseif k == "flare" then sc.flareAt = now
+    elseif k == "punch" then sc.punchAt = now; sc.punchA = b[3] or .05 end
 end
 function A.drawScene()
     local sc = V.sc; if not sc then return end
@@ -4774,15 +5225,30 @@ function A.drawScene()
     if not sh then G.rect(0, 0, W, H, "#000000"); A.endScene(); return end
     if sh.game then
         G.rect(0, 0, W, H, "#000000")
-        -- (drawn only while no panel is up: the game is started once, and when it is over or was closed the next shot begins)
+        -- (drawn only while no panel is up: the game is started once, and when it is over or was closed the next shot begins;
+        -- its score picks a line of the shot after it)
         if sc.gameOn then sc.gameOn = nil; sc.i = sc.i + 1; sc.at = now; logShot(sc)
-        else sc.gameOn = true; P.start({ sh.game }, function() end) end
+        else sc.gameOn = true; P.start({ sh.game }, function(score) sc.score = score end) end
         return
+    end
+    -- a new shot: its beats start over; what was in the sky stays only when the shot goes on from the last one
+    if sc.on ~= sc.i then
+        sc.on = sc.i; sc.bi = 0; sc.anim = {}; sc.say = nil; sc.emo = sc.emo or {}; sc.fw.i = 0; sc.fw.next = nil
+        if sh.tr ~= "cont" then sc.fw.r, sc.fw.b = {}, {} end
     end
     local t = now - sc.at; local nx = sc.shots[sc.i + 1]
     local bh = 62 * ease(min(1, (now - sc.t0 - .6) / .8))
     local fx, fy = fire()
-    if sh.fireworks then A.skyFire(sc.fw, 1) end
+    local beats = sh.beats
+    if beats then while sc.bi < #beats and t >= beats[sc.bi + 1][1] do sc.bi = sc.bi + 1; K.beat(sc, beats[sc.bi]) end end
+    if sh.black then G.rect(0, 0, W, H, "#000000") end
+    if sh.fw or sh.fwAuto or (sc.fw.b and #sc.fw.b > 0) or (sc.fw.r and #sc.fw.r > 0) then K.fireworks(sc, sh, t) end
+    K.flash(sc, sh, fx, fy)
+    if sc.flareAt and now - sc.flareAt < 1.4 then
+        -- the fire catches
+        local a = (now - sc.flareAt) / 1.4; local x, y = A.px(fx, fy, .8); local z = min(R3.zoom or 1, 2.6)
+        G.alpha = (1 - a) * .75; G.shape("glow", x, y, (160 + 240 * a) * z, (160 + 240 * a) * z, "#ffb347"); G.alpha = 1
+    end
     if sh.sparks then
         local sx, sy = A.px(fx, fy, 1); local zz = min(R3 and R3.zoom or 1, 2.4)
         for j = 1, 22 do
@@ -4798,62 +5264,60 @@ function A.drawScene()
             G.alpha = .3 + .3 * sin(now * 2 + j); G.shape("circle", x, y, 5, 5, "#e8ff9a")
         end
     end
-    -- the dip to black at a cut, and at the scene's end
-    local dip = 0
-    if not sh.cont then dip = max(dip, 1 - t / .55) end
-    if not nx then dip = max(dip, (t - (sh.d - 1.3)) / 1.2) elseif not nx.cont then dip = max(dip, (t - (sh.d - .5)) / .5) end
+    G.alpha = 1
+    if sh.sticks then
+        -- the two by the fire hold their marshmallows out to it
+        local sx, sy = A.px(fx, fy, 1.1)
+        for j = 1, min(2, #(sh.actors or {})) do
+            local hx, hy = K.head(sh.actors[j].key, 1.5)
+            if hx then
+                local mx, my = hx + (sx - hx) * .6, hy + (sy - hy) * .6 - 8
+                G.line(hx, hy, mx, my, "#8a5a2b", 4); G.ell(mx, my, 12, 10, "#fff3d6"); G.ell(mx, my + 3, 9, 5, "#e8b06a")
+            end
+        end
+    end
+    for j = #sc.emo, 1, -1 do if not K.emote(sc.emo[j]) then table.remove(sc.emo, j) end end
+    if sc.say and not K.bubble(sc.say, bh) then sc.say = nil end
+    -- the way in, and the way out to the next shot (or to the scene's end)
+    local tr = sh.tr or "fade"; local dip, white = 0, 0
+    if tr == "fade" then dip = 1 - t / .55 elseif tr == "whip" then dip = (1 - t / .2) * .9 elseif tr == "flash" then white = 1 - t / .7 end
+    if not sh.credits then
+        if not nx then dip = max(dip, (t - (sh.d - 1.3)) / 1.2)
+        elseif nx.game or (nx.tr or "fade") == "fade" then dip = max(dip, (t - (sh.d - .5)) / .5)
+        elseif nx.tr == "whip" then dip = max(dip, (t - (sh.d - .14)) / .14 * .9) end
+    end
     if dip > 0 then G.alpha = min(1, dip); G.rect(0, 0, W, H, "#000000") end
+    if white > 0 then G.alpha = white * white; G.rect(0, 0, W, H, "#fff6e0") end
+    if tr == "whip" and t < .26 then
+        for j = 1, 7 do local w = 300 + j * 60; G.alpha = (1 - t / .26) * .5; G.rect(((j * 331 + t * 5200) % (W + w)) - w, bh + j * (H - 2 * bh) / 8, w, 3, "#ffffff") end
+    end
     G.alpha = 1; G.rect(0, 0, W, bh, "#000000"); G.rect(0, H - bh, W, bh, "#000000")
-    -- what is written over the shot comes in after the cut and goes before the next
-    local ca = clamp((t - .7) / .7, 0, 1) * clamp((sh.d - t - .7) / .5, 0, 1)
-    local rv = S.ui and S.ui.review
-    if ca > 0 then
+    -- what is written over the shot comes in after the cut (textAt) and goes before the next (or after textFor seconds)
+    local t0 = sh.textAt or .7
+    local ca = clamp((t - t0) / .7, 0, 1) * clamp((sh.d - t - .7) / .5, 0, 1)
+    if sh.textFor then ca = ca * clamp((t0 + sh.textFor - t) / .6, 0, 1) end
+    if sh.credits then
+        K.credits(sc, t); if not V.sc then return end
+    elseif ca > 0 then
         G.alpha = ca
-        if sh.title then
-            local y = bh + 84 - (1 - ca) * 12
-            G.outlined(sh.title[1], W / 2, y, 54, GOLD)
-            if sh.title[2] then G.outlined(sh.title[2], W / 2, y + 58, 24, "#fff3d6") end
-        end
-        if sh.top then G.outlined(sh.top, W / 2, bh + 62, 30, "#fff3d6") end
-        if sh.cap then G.pill(W / 2 - 360, H - bh - 92, 720, 56, "#0b1624b8"); G.outlined(sh.cap, W / 2, H - bh - 64, 26, "#fff3d6") end
-        if sh.plate then
-            local p = sh.plate; local x0, y0 = 64 - (1 - ease(clamp((t - .7) / .6, 0, 1))) * 50, H - bh - 156
-            G.rrs(x0, y0, 480, 124, "#0b1624d2", 18); G.rrs(x0, y0 + 16, 7, 92, GOLD, 3)
-            G.text(p[1], x0 + 30, y0 + 34, 30, GOLD, "left", 380)
-            G.text(p[2], x0 + 30, y0 + 66, 16, SOFT, "left", 420)
-            G.text("\"" .. p[3] .. "\"", x0 + 30, y0 + 96, 19, "#fff3d6", "left", 430)
-            G.text(p[4] .. " / " .. p[5], x0 + 456, y0 + 30, 16, "#ffffff99", "right")
-        end
+        if sh.title then K.title(sh.title, bh + 84 - (1 - ca) * 12, t - t0) end
+        if sh.row then K.row(sh, bh) elseif sh.top then G.outlined(sh.top, W / 2, bh + 62, 30, CREAM) end
+        if sh.cap then G.pill(W / 2 - 360, H - bh - 92, 720, 56, "#0b1624b8"); G.outlined(sh.cap, W / 2, H - bh - 64, 26, CREAM) end
+        if sh.plate then K.plate(sh.plate, bh, t) end
         if sh.review then
-            local y0 = H - bh - 176
+            local rv = S.ui and S.ui.review; local y0 = H - bh - 176
             G.rrs(W / 2 - 400, y0, 800, 146, "#0b1624cc", 22)
             G.outlined(rv and ("한줄평 · " .. rv.title) or "첫 이웃과 함께한 밤", W / 2, y0 + 40, 32, GOLD)
-            G.text(rv and rv.line or (S.day .. "일차, 캠핑장에 첫 이웃이 생겼어요."), W / 2, y0 + 98, 19, "#fff3d6", "center", 740, 60)
+            G.text(rv and rv.line or (S.day .. "일차, 캠핑장에 첫 이웃이 생겼어요."), W / 2, y0 + 98, 19, CREAM, "center", 740, 60)
         end
-        if sh.journal then
-            local cw, chh = 720, 396; local x0, y0 = W / 2 - cw / 2, (H - chh) / 2 - (1 - ca) * 14
-            local built, homes = 0, 0
-            for _, p in ipairs(S.placed or {}) do if C.bld and C.bld[p.type] then built = built + 1 end end
-            for _ in pairs(S.nb or {}) do homes = homes + 1 end
-            local served = rv and rv.facts and rv.facts.served
-            G.rrs(x0 + 6, y0 + 9, cw, chh, "#00000066", 26)
-            G.rrs(x0, y0, cw, chh, "#f3dfb0", 26); G.rrs(x0 + 12, y0 + 12, cw - 24, chh - 24, "#fff8e4", 18)
-            G.text("캠핑 일지", W / 2, y0 + 54, 34, "#7a4a22", "center")
-            G.rect(x0 + 70, y0 + 86, cw - 140, 2, "#d9b98a")
-            local st = { { S.day .. "일", "함께한 날" }, { tostring(served or "-") .. "접시", "대접한 요리" }, { homes .. "집", "이웃" }, { built .. "곳", "지은 시설" } }
-            for i, s in ipairs(st) do
-                local cx = x0 + cw * (i - .5) / 4
-                G.text(s[1], cx, y0 + 134, 36, "#3a2718", "center"); G.text(s[2], cx, y0 + 172, 16, "#8a6540", "center")
-            end
-            G.rect(x0 + 70, y0 + 204, cw - 140, 2, "#d9b98a")
-            G.text("한줄평", W / 2, y0 + 234, 17, "#b5762f", "center")
-            G.text(rv and rv.title or "숲속 마을의 캠프지기", W / 2, y0 + 272, 30, "#3a2718", "center", cw - 80)
-            G.text(rv and rv.line or "모든 이웃과 함께한 캠핑이 일지에 남았어요.", W / 2, y0 + 330, 18, "#6b4a2c", "center", cw - 110, 70)
-        end
+        if sh.chapter then K.chapter(sh.chapter, ca) end
+        if sh.journal then K.journal(sc, ca, t) end
     end
     G.alpha = min(1, bh / 62)
     G.pill(24, 12, 136, 38, "#ffffff26"); G.text("건너뛰기", 92, 31, 18, "#ffffffd0", "center")
-    G.text("화면을 누르면 다음 장면으로 넘어가요", 28, H - bh / 2, 15, "#ffffff80", "left")
+    -- (how to go on is told only at the beginning)
+    local ha = clamp(9 - (now - sc.t0), 0, 1)
+    if ha > 0 then G.alpha = G.alpha * ha; G.text("화면을 누르면 다음 장면으로 넘어가요", 28, H - bh / 2, 15, "#ffffff80", "left") end
     G.alpha = 1
 end
 function A.party(id)
@@ -4872,7 +5336,17 @@ function A.claim()
 end
 function A.starSheet()
     local g = A.goal(); local items = {}
-    if not g then items[1] = { p = "별 다섯 캠핑장이에요. 남은 건설과 영업을 자유롭게 이어 가세요." }
+    -- 2026-12-14 (user: "별점을 없애줘", "앞으로 밸런스는 이웃을 구매를 기점으로 한다"): the wide camp has no star rank.
+    -- The chip's window shows the rating and what the next neighbour opens (S.star is the stage the rules keep:
+    -- 1 + neighbours, 5 at most); the conditions and the "take the star" button are the old one-screen camp's only.
+    if S.ui then
+        local homes = 0; for _ in pairs(S.nb or {}) do homes = homes + 1 end
+        local nx = {}
+        for _, id in ipairs(C.recipeOrder) do if C.recipes[id].star == S.star + 1 then nx[#nx + 1] = "새 요리 " .. C.recipes[id].name end end
+        if S.star + 1 < C.tableMax then nx[#nx + 1] = "테이블 한도 +1" end
+        items[1] = { row = "지금까지의 최고 평점 " .. (S.repBest or 0), small = "건물·꾸미기·행상 품목·이웃의 구역이 평점에 따라 열려요" }
+        items[2] = { row = "이웃 " .. homes .. " / 8", small = #nx > 0 and ("이웃이 한 명 더 오면 · " .. table.concat(nx, " · ")) or "새 요리와 테이블 한도가 모두 열렸어요" }
+    elseif not g then items[1] = { p = "별 다섯 캠핑장이에요. 남은 건설과 영업을 자유롭게 이어 가세요." }
     else
         local a, b, c = S.rep >= g.rep, (S.served[g.dish] or 0) >= (g.serve or 1), S.best >= g.shift
         if g.q then b = ((S.topq and S.topq[g.dish]) or 0) >= g.q end
@@ -4884,7 +5358,7 @@ function A.starSheet()
     end
     if A.feat("Ranking") then items[#items + 1] = { btn = "하루 매출 랭킹", fn = function() A.openRank("star") end, enabled = true } end
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
-    A.openSheet("캠핑장 평판 ★" .. S.star, items, A.starSheet)
+    A.openSheet(S.ui and ("캠핑장 평점 " .. S.rep) or ("캠핑장 평판 ★" .. S.star), items, A.starSheet)
 end
 -- ---- the sales ranking (2026-12-02, prototype rankSheet): the best single day's sales of every camp's owner, from the
 -- platform's LeaderboardService (the server sends the scores, FMServer submitRank). GetInfo first (it clears the
@@ -5386,13 +5860,14 @@ function A.drawMap()
     local function tw(t, s) local _, a = tostring(t):gsub("[\1-\127]", ""); return (ulen(tostring(t)) - a) * s + a * s * .56 end
     local night, inkC = S.open, S.open and "#fff3d6" or "#5a3a22"
     local phase = S.open and (S.closing and "마감 중" or (A.guideOn() and "영업 중" or ("영업 " .. floor(S.left / 60) .. ":" .. string.format("%02d", floor(S.left % 60))))) or "준비"
-    local dayT, repT = S.day .. "일차 · " .. phase .. (A.coop() and " · 협동" or ""), S.rep .. "점"
+    local dayT, repT = S.day .. "일차 · " .. phase .. (A.coop() and " · 협동" or ""), S.ui and ("평점 " .. S.rep) or (S.rep .. "점")
     local cx, cy, ch = 16, 14, 52
-    local bw = 52 + tw(S.star, 24); local cw = 8 + bw + 12 + tw(repT, 22) + 30 + tw(dayT, 22) + 22
+    -- (the star badge is the old one-screen camp's: the wide camp, S.ui, has no star rank since 2026-12-14)
+    local bw = S.ui and 0 or 52 + tw(S.star, 24); local cw = (S.ui and 20 or 8 + bw + 12) + tw(repT, 22) + 30 + tw(dayT, 22) + 22
     G.pill(cx, cy, cw, ch, night and "#1c2452" or "#fff3d6")
-    G.pill(cx + 8, cy + 8, bw, 36, "#e8873a"); G.spr("gstar", cx + 29, cy + 26, 30); G.text(tostring(S.star), cx + 47, cy + 27, 24, "#ffffff", "left", 40)
-    local hx = cx + 8 + bw + 12
-    G.text(repT, hx, cy + 27, 22, inkC, "left", 120); hx = hx + tw(repT, 22) + 14
+    if not S.ui then G.pill(cx + 8, cy + 8, bw, 36, "#e8873a"); G.spr("gstar", cx + 29, cy + 26, 30); G.text(tostring(S.star), cx + 47, cy + 27, 24, "#ffffff", "left", 40) end
+    local hx = S.ui and cx + 20 or cx + 8 + bw + 12
+    G.text(repT, hx, cy + 27, 22, inkC, "left", 170); hx = hx + tw(repT, 22) + 14
     G.rect(hx, cy + 16, 2, 20, night and "#fff3d655" or "#5a3a2255"); G.text(dayT, hx + 16, cy + 27, 22, inkC, "left", 400)
     if S.open and not S.closing then G.rect(cx + 22, cy + ch - 8, cw - 44, 5, "#ffffff26"); G.rect(cx + 22, cy + ch - 8, (cw - 44) * clamp(S.left / C.shift, 0, 1), 5, "#e8873a") end
     V.hudChip = { x = cx, y = cy, w = cw, h = ch, claimY = 0 }
@@ -5911,12 +6386,12 @@ function A.cheatSheet()
         add({ row = "속도", btns = sb })
         add({ row = "영업", btns = { { "+60초", srv("shift") }, { "지금 마감", srv("close") }, { "다음 날로", srv("day") } } })
         add({ row = "돈 " .. S.coins .. " G", btns = { { "+100 G", srv("coins", { n = 100 }) }, { "+1000 G", srv("coins", { n = 1000 }) }, { "비우기", srv("coins", { n = 0 }) } } })
-        add({ row = "평점 " .. S.rep, btns = { { "+20", srv("rep") }, { "+500", function() A.cheat("rep", { n = 500 }) end }, { "다음 ★ 조건 채우기", srv("goal") } } })
+        add({ row = "평점 " .. S.rep, btns = { { "+20", srv("rep") }, { "+500", function() A.cheat("rep", { n = 500 }) end } } })
         add({ row = "재료", btns = { { "요리 재료 +5", srv("mats") }, { "나무·돌 +10", srv("lumber") }, { "전부 99개", srv("invMax") }, { "비우기", srv("invClear") } } })
     elseif CH.page == 2 then
-        local st = {}
-        for n = 1, 5 do st[n] = { "★" .. n, srv("star", { n = n }), true, n == S.star and "ember" or nil } end
-        add({ row = "등급", btns = st })
+        local st = { { "자동", srv("star", { n = 0 }), true, S.stageFix == nil and "ember" or nil } }
+        for n = 1, 5 do st[n + 1] = { n .. "단계", srv("star", { n = n }), true, S.stageFix == n and "ember" or nil } end
+        add({ row = "단계 · 지금 " .. S.star .. " (이웃 수를 따라요)", btns = st })
         local bd = { { "목공소", srv("build", { id = "workshop" }), not S.builds.workshop } }
         for _, id in ipairs(C.blueprintOrder) do bd[#bd + 1] = { C.blueprints[id].name, srv("build", { id = id }), not S.builds[id] } end
         add({ row = "시설", btns = bd })
@@ -5949,8 +6424,8 @@ function A.cheatSheet()
         local function move(n) return function() CH.step = (CH.step - 1 + n) % #list + 1; A.cheatPlay() end end
         add({ row = CH.step .. " / " .. #list .. " · " .. (KIND[st.kind].roles and "협동 · " or "") .. st.title, small = id,
             btns = { { "이전 게임", move(-1) }, { "다음 게임", move(1) }, { "이 게임", A.cheatPlay } } })
-        local lv = { { "자동", function() CH.level = 0; A.cheatLocal("미니게임 난이도 · 평점 따라 자동") end, true, CH.level == 0 and "ember" or nil } }
-        for n = 1, 5 do lv[#lv + 1] = { "★" .. n, function() CH.level = n; A.cheatLocal("미니게임 난이도 ★" .. n .. " 고정 · 다음 단계부터") end, true, CH.level == n and "ember" or nil } end
+        local lv = { { "자동", function() CH.level = 0; A.cheatLocal("미니게임 난이도 · 이웃 수 따라 자동") end, true, CH.level == 0 and "ember" or nil } }
+        for n = 1, 5 do lv[#lv + 1] = { n .. "단계", function() CH.level = n; A.cheatLocal("미니게임 난이도 " .. n .. "단계 고정 · 다음 게임부터") end, true, CH.level == n and "ember" or nil } end
         add({ row = "난이도", btns = lv })
         add({ row = "지금 단계 끝내기", btns = { { "100점", function() A.cheatFinish(100) end }, { "70점", function() A.cheatFinish(70) end }, { "20점", function() A.cheatFinish(20) end } } })
     else
@@ -5970,9 +6445,9 @@ function A.drawDebug()
     local g = A.goal(); local ch = S.cheat or {}; local L = {}
     local function kv(order, f) local t = {}; for _, k in ipairs(order) do t[#t + 1] = (C.itemName[k] or k) .. " " .. f(k) end; return table.concat(t, " · ") end
     local function join(t) return #t > 0 and table.concat(t, " · ") or "없음" end
-    L[1] = S.day .. "일차 · ★" .. S.star .. " · 평점 " .. S.rep .. " · " .. S.coins .. " G · 모드 " .. V.mode
+    L[1] = S.day .. "일차 · " .. S.star .. "단계 · 평점 " .. S.rep .. " · " .. S.coins .. " G · 모드 " .. V.mode
     L[2] = "영업 " .. (S.open and (S.closing and "마감 중" or (ceil(S.left) .. "초 남음")) or "준비") .. " · 오늘 " .. S.shift .. " G · 최고 " .. S.best .. " G · 손님 " .. S.guestsToday .. "명"
-    L[3] = g and ("다음 ★" .. g.star .. ": 평점 " .. S.rep .. "/" .. g.rep .. " · " .. C.recipes[g.dish].name .. " " .. (S.served[g.dish] or 0) .. "/" .. g.serve .. " · 매출 " .. S.best .. "/" .. g.shift) or "다음 ★ 없음"
+    L[3] = g and ("다음 ★" .. g.star .. ": 평점 " .. S.rep .. "/" .. g.rep .. " · " .. C.recipes[g.dish].name .. " " .. (S.served[g.dish] or 0) .. "/" .. g.serve .. " · 매출 " .. S.best .. "/" .. g.shift) or "별 등급 없음 · 단계는 이웃 수를 따라요"
     L[4] = "재료: " .. kv(C.items, function(k) return S.inv[k] end)
     L[5] = "지점: " .. kv(C.nodeOrder, function(k)
         if not A.spotOn({ need = C.nodeNeed[k] }) then return "잠김" end
@@ -5989,7 +6464,7 @@ function A.drawDebug()
     L[7] = "시설: " .. join(builds) .. " · 테이블 " .. #S.tables .. "/" .. A.tableCap() .. " · 치울 자리 " .. dirty
     L[8] = "접시: " .. join(plates)
     L[9] = "손님: " .. join(guests)
-    L[10] = "가이드 " .. min(S.tut, C.tutSteps) .. "/" .. C.tutSteps .. " · 속도 " .. (ch.speed or 1) .. "x · 난이도 ★" .. (CH.level > 0 and CH.level or S.star)
+    L[10] = "가이드 " .. min(S.tut, C.tutSteps) .. "/" .. C.tutSteps .. " · 속도 " .. (ch.speed or 1) .. "x · 난이도 " .. (CH.level > 0 and CH.level or S.star)
         .. (V.panel and (" · 미니게임 " .. tostring(V.panel.steps[V.panel.i]) .. " " .. V.panel.phase) or "")
     local x, y, w = 14, 132, 660
     G.rr(x, y, w, #L * 21 + 14, "#22382cdd")
@@ -6531,11 +7006,11 @@ function B.scriptFin()
         { function() A.cheat("tut"); A.cheat("coins", { n = 5000 }) end, function() return not A.guideOn() end, "the guide is skipped" },
         { function() B.log("FIN locked: " .. tostring(S.ui.nb.west and S.ui.nb.west.lock) .. " | " .. tostring(S.ui.nb.west and S.ui.nb.west.why)); for _ = 1, 10 do A.cheat("rep") end end, function() return why() == nil and now - B.at > 1 end, "the rating for the first neighbour" },
         { function() A.party(id) end, function() return V.sc ~= nil end, "the first neighbour moves in: the marshmallow ending begins" },
-        { nil, function() return V.sc == nil and not V.panel end, "the marshmallow ending is over" },
+        { nil, function() return V.sc == nil and not V.panel end, "the marshmallow ending is over", 120 },   -- (4th: seconds the step may take; nobody taps)
         { nil, function() return S.ext == true and V.sheet ~= nil end, "the lock comes off" },
         { function() B.log("FIN after mallow: sheet " .. tostring(V.sheet and V.sheet.title) .. " ext " .. tostring(S.ext) .. " west lock " .. tostring(S.ui.nb.west and S.ui.nb.west.lock)); A.closeSheet() end, function() return now - B.at > 2 end, "the expansion's sheet is closed" },
         { function() A.cheatFinale() end, function() return V.sc ~= nil end, "every neighbour moves in: the closing ending begins" },
-        { nil, function() return V.sc == nil and not V.panel end, "the closing ending is over" },
+        { nil, function() return V.sc == nil and not V.panel end, "the closing ending is over", 300 },
         { function() B.log("FIN credits " .. tostring(V.credits ~= nil) .. " fin " .. tostring(S.ui.fin)) end, function() return now - B.at > 6 end, "the credits roll" } }
 end
 function B.scriptNbHome()
@@ -7007,7 +7482,7 @@ function B.tick(dt)
         B.steps = B.steps or (V.demoFin and B.scriptFin() or V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
         local st = B.steps[B.j]
         if st and not st[2]() then
-            if now - B.at > 40 then B.log("FAILED: " .. st[3]); B.stage = "done" end
+            if now - B.at > (st[4] or 40) then B.log("FAILED: " .. st[3]); B.stage = "done" end
             return
         end
         if st then B.log("ok: " .. st[3]) end
@@ -7249,7 +7724,7 @@ function A.drawWardrobe()
         if go and go.fn then go.fn() end
     end, true, "ember", 0, 24)
 end
-function A.saveLine(o) return floor(tonumber(o.day) or 1) .. "일차 · 별 " .. floor(tonumber(o.star) or 1) .. "개" end
+function A.saveLine(o) return floor(tonumber(o.day) or 1) .. "일차" end
 -- The message window of the main screen (V.ask = { title, lines, yes, no, fn }): one or two buttons; "yes" runs fn.
 function A.drawAsk()
     local q = V.ask

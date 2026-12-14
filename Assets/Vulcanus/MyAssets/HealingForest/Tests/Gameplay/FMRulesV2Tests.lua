@@ -20,7 +20,7 @@ function this.Create()
         -- a camp past its guide, with the workshop mended, everything unlocked and plenty to spend
         local function camp(gm, seed)
             local r = f.FMRules.Create(seeded(seed or 7)); local S = r.New(gm or "single", true)
-            S.tut = r.Config.v2.tutSteps; S.builds.workshop = true; S.coins = 5000; S.inv.wood = 99; S.inv.stone = 99; S.rep = 9000; S.repBest = 9000   -- (2026-12-13: the gates run to 7500)
+            S.tut = r.Config.v2.tutSteps; S.builds.workshop = true; S.coins = 5000; S.inv.wood = 99; S.inv.stone = 99; S.rep = 9000; S.repBest = 9000   -- (the gates run to 8600 since 2026-12-14)
             -- the forest is cleared (the camp starts hemmed in by trees); S.cut = {} puts it back
             for _, o in ipairs(r.Land(S)) do if o.w then S.cut[tostring(o.id)] = true end end
             return r, S, r.Config.v2
@@ -447,15 +447,15 @@ function this.Create()
             S.coins = 30; assert(r.Command(S, { action = "Place", type = "path", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), nil)
             assert(r.Command(S, { action = "Place", type = "lantern", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), "다른 것과 겹쳐요"); eq(r.WhyNot(S, "herbbed", -.5 + .12, 1.0), nil)
         end)
-        test("7 tables: 0, 30, 80, 200, 400, 700 G, as many as the star allows (one more with the deck), in the hall", function()
+        test("7 tables: 0, 30, 80, 200, 400, 700 G, as many as the stage allows (one more with the deck), in the hall", function()
             local r, S, V = camp()
             eq(#V.tableCost, 6); eq(V.tableCost[2], 30); eq(V.tableCost[6], 700); eq(V.tableMax, 5); eq(r.CostOf(S, "table"), 30); eq(r.TableCap(S), 2)
             local ok, say, extra = r.Command(S, { action = "Place", type = "table", x = .1, y = .6 }); eq(ok, false); eq(say, "여기에는 놓을 수 없어요 · 테이블은(는) 홀에만 지을 수 있어요")
             local x, y = spot(r, S, "table")
             ok, say, extra = r.Command(S, { action = "Place", type = "table", x = x, y = y }); assert(ok); eq(say, "테이블을 놓았어요 · -30 G"); eq(S.coins, 4970); eq(#S.tables, 2); eq(extra.table, 2); eq(S.tables[2].x, x)
             x, y = spot(r, S, "table")
-            ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "★2이 되면 하나 더 놓을 수 있어요")
-            S.star = 5; S.coins = 79
+            ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "이웃이 한 명 더 오면 하나 더 놓을 수 있어요")
+            S.stageFix = 5; S.star = 5; S.coins = 79   -- (the stage follows the neighbours; stageFix is the cheat's fixed stage)
             ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "돈이 모자라요")
             S.coins = 5000
             for _ = 3, 5 do x, y = spot(r, S, "table"); assert(r.Command(S, { action = "Place", type = "table", x = x, y = y })) end
@@ -467,7 +467,7 @@ function this.Create()
             S.builds.workshop = false; ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "먼저 목공소를 고쳐요")
         end)
         test("8 moving costs nothing and follows the placing rules; taking down gives half the wood and stone, half a decoration's price, nothing for a table", function()
-            local r, S = camp(); S.star = 5
+            local r, S = camp(); S.stageFix = 5; S.star = 5
             local b = build(r, S, "stage"); local coins, wood, stone = S.coins, S.inv.wood, S.inv.stone
             local ok, say = r.Command(S, { action = "Move", id = b.id, x = .1, y = .6 }); eq(ok, false); eq(say, "여기에는 놓을 수 없어요 · 작은 무대은(는) 홀에만 지을 수 있어요")
             ok, say = r.Command(S, { action = "Move", id = b.id, x = b.x, y = b.y }); assert(ok); eq(say, "작은 무대 옮겼어요")
@@ -494,7 +494,7 @@ function this.Create()
             ok, say = r.Command(S, { action = "Remove", id = b.id }); eq(ok, false); eq(say, "작은 무대 · 서빙할 때마다 평점 +1 · 옮기기와 해제는 낮에 해요")
         end)
         test("8 a thing is put down, built or moved at a turn (quarter turns 0..3) that stays in the state; ground tiles do not turn", function()
-            local r, S, V = camp(); S.star = 5
+            local r, S, V = camp(); S.stageFix = 5; S.star = 5
             -- a decoration: r as sent, anything else made 0..3; a ground tile stays at 0
             assert(r.Command(S, { action = "Place", type = "flags", x = .4, y = .9, r = 1 })); eq(S.placed[1].r, 1)
             assert(r.Command(S, { action = "Place", type = "flags", x = .5, y = .9, r = 7 })); eq(S.placed[2].r, 3)
@@ -521,7 +521,7 @@ function this.Create()
         test("9 neighbours: a zone is bought by day (best rating and G), in any order; its neighbour moves in at once, the zone's trees go and a house stands; no saw", function()
             local r, S, V = camp(); S.cut = {}; S.coins = 1000; S.rep = 0; S.repBest = 40
             eq(V.saw, nil); eq(r.Command(S, { action = "BuySaw" }), false); eq(r.Command(S, { action = "Clear", id = 40 }), false); eq(S.saw, nil)
-            eq(#V.nbOrder, 8); eq(V.nbHouse.foot[1], .09); eq(V.nbHouse.foot[2], .11); eq(V.nb.nwest.nbm, "fox"); eq(V.nb.nwest.rep, 7500); eq(V.nb.nwest.cost, 6000); eq(r.NbAt(-.8, -.3), "nwest"); eq(r.NbAt(-.8, .3), "deep"); eq(V.nb.north.rep, 1500); eq(V.nb.north.cost, 1900); eq(V.nb.north.nbm, "squirrel"); eq(V.nb.spring.cost, 2800); eq(V.nb.spring.nbm, "raccoon"); eq(V.nb.cape.cost, 4000); eq(V.nb.cape.nbm, "owl"); eq(V.nb.cape.need, nil); eq(V.nb.deep.need, nil); eq(V.nb.south.rep, 180); eq(V.nb.south.cost, 150); eq(V.nb.south.nbm, "otter"); eq(V.nb.west.cost, 1250); eq(V.nb.west.nbm, "cat"); eq(V.nb.swest.cost, 550); eq(V.nb.swest.nbm, "rabbit"); eq(V.nb.deep.cost, 4700); eq(V.nb.deep.nbm, "bear"); eq(table.concat(V.nbOrder, ","), "south,swest,west,north,spring,cape,deep,nwest")
+            eq(#V.nbOrder, 8); eq(V.nbHouse.foot[1], .09); eq(V.nbHouse.foot[2], .11); eq(V.nb.nwest.nbm, "fox"); eq(V.nb.nwest.rep, 8600); eq(V.nb.nwest.cost, 6000); eq(r.NbAt(-.8, -.3), "nwest"); eq(r.NbAt(-.8, .3), "deep"); eq(V.nb.north.rep, 1500); eq(V.nb.north.cost, 1200); eq(V.nb.north.nbm, "squirrel"); eq(V.nb.spring.cost, 1700); eq(V.nb.spring.nbm, "raccoon"); eq(V.nb.cape.cost, 2800); eq(V.nb.cape.nbm, "owl"); eq(V.nb.cape.need, nil); eq(V.nb.deep.need, nil); eq(V.nb.south.rep, 180); eq(V.nb.south.cost, 150); eq(V.nb.south.nbm, "otter"); eq(V.nb.west.cost, 500); eq(V.nb.west.nbm, "cat"); eq(V.nb.swest.cost, 300); eq(V.nb.swest.nbm, "rabbit"); eq(V.nb.deep.cost, 3800); eq(V.nb.deep.nbm, "bear"); eq(table.concat(V.nbOrder, ","), "south,swest,west,north,spring,cape,deep,nwest")
             local land = r.Land(S); local n = { north = 0, south = 0, west = 0, spring = 0, cape = 0, swest = 0, nwest = 0, deep = 0 }; local tree
             for _, o in ipairs(land) do
                 local z = o.w and r.NbAt(o.x, o.y)
@@ -541,9 +541,9 @@ function this.Create()
             S.coins = 1000; local ex; ok, say, ex = r.Command(S, { action = "Party", zone = "south" }); assert(ok, tostring(say)); eq(S.coins, 850)
             -- the first neighbour is the marshmallow ending, once; the others are open now
             eq(S.ended, true); eq(ex.ending, true); eq(ex.finale, nil); eq(S.fin, nil); eq(r.View(S).nb.west.lock, false); eq(r.NbWhy(S, "swest"), nil); eq(S.party, nil); eq(S.did.clear, true)
-            eq(say, "샘지기 수달 이웃이 정착했어요 · 남쪽 들머리 구역의 나무가 물러나고 집이 들어섰어요")
+            eq(say, "샘지기 수달 이웃이 정착했어요 · 남쪽 들머리 구역의 나무가 물러나고 집이 들어섰어요 · 새 요리: 허브 당근구이 · 테이블을 하나 더 놓을 수 있어요")
             -- the neighbour lives there at once: the zone's trees are gone and the house stands
-            local u = r.View(S); eq(u.nb.south.tonight, false); eq(u.nb.west.why, "돈이 모자라요 · 1250 G가 필요해요")
+            local keep = S.coins; S.coins = 499; local u = r.View(S); S.coins = keep; eq(u.nb.south.tonight, false); eq(u.nb.west.why, "돈이 모자라요 · 500 G가 필요해요")
             eq(r.NbOpen(S, "south"), true); eq(S.nb.south.day, S.day); eq(S.nb.south.x, V.nb.south.house[1][1]); eq(S.nb.south.y, V.nb.south.house[1][2])
             local cut = 0; for _ in pairs(S.cut) do cut = cut + 1 end
             eq(cut, n.south); eq(S.cut[tostring(tree.id)], true); eq(#r.Land(S), #land); eq(r.NbOpen(S, "west"), false)
@@ -552,7 +552,7 @@ function this.Create()
             eq(r.WhyNot(S, "bench", S.nb.south.x, S.nb.south.y), "이웃의 집이에요")   -- (the south house stands in the hall since 2026-12-12)
             u = r.View(S); eq(u.nb.south.home, true); eq(u.nb.south.open, true); eq(u.nb.south.why, "샘지기 수달 이웃이 이미 살고 있어요"); eq(u.nb.swest.why, nil)
             -- a second zone the same day, far from the first
-            S.coins = 4700; ok, say, ex = r.Command(S, { action = "Party", zone = "deep" }); assert(ok); eq(ex, nil); eq(S.coins, 0); eq(r.NbOpen(S, "deep"), true); eq(S.nb.deep.day, S.day)
+            S.coins = 3800; ok, say, ex = r.Command(S, { action = "Party", zone = "deep" }); assert(ok); eq(ex, nil); eq(S.coins, 0); eq(r.NbOpen(S, "deep"), true); eq(S.nb.deep.day, S.day)
             -- a new day opens nothing by itself
             S.settle = { day = S.day }; assert(r.Command(S, { action = "NextDay" })); eq(r.NbOpen(S, "west"), false); eq(S.nb.west, nil)
             -- at night no party is set
@@ -702,14 +702,20 @@ function this.Create()
             S.inv.clam = 2; ok, say, ex = r.Command(S, { action = "Cook", recipe = "soup" }); assert(ok); eq(S.inv.clam, 0); eq(ex.special, nil)
             assert(r.Command(S, { action = "CookDone", score = 70 })); eq(S.plates[#S.plates].sp, nil)
         end)
-        test("11 a star asks for its rating, its dish served once with a mark of 80 or more, and a best day's sales; five stars end the game", function()
-            local r, S, V = camp()
-            eq(V.stars[1].rep, 50); eq(V.stars[1].dish, "fish"); eq(V.stars[1].q, 80); eq(V.stars[1].shift, 80); eq(V.stars[4].rep, 2900); eq(V.stars[4].dish, "rice"); eq(V.stars[4].shift, 550)
-            S.rep = 50; S.best = 100; S.served.fish = 5; S.topq.fish = 79; eq(r.CanClaim(S), false)
-            S.topq.fish = 80; eq(r.CanClaim(S), true); S.open = true; eq(r.CanClaim(S), false); S.open = false
-            local ok, say = r.Command(S, { action = "Claim" }); assert(ok); eq(S.star, 2); eq(say, "★2 달성! 새 요리: 허브 당근구이")
-            S.star = 4; S.rep = 2900; S.best = 800; S.topq.rice = 90
-            local _, _, extra = r.Command(S, { action = "Claim" }); eq(S.star, 5); eq(S.ended, false); eq(extra, nil); eq(r.CanClaim(S), false)   -- (the endings come with the neighbours since 2026-12-13)
+        -- 2026-12-14 (user: "별점을 없애줘", "앞으로 밸런스는 이웃을 구매를 기점으로 한다")
+        test("11 no star rank: the stage follows the neighbours (1 + neighbours, 5 at most) and opens dishes and tables; nothing is claimed", function()
+            local r, S, V = camp(); S.coins = 99999
+            eq(V.stars, nil); eq(r.Goal(S), nil); eq(r.CanClaim(S), false); eq(r.Command(S, { action = "Claim" }), false); eq(S.star, 1); eq(r.TableCap(S), 2)
+            S.rep = 9000; S.best = 9000; S.topq.fish = 100; eq(r.CanClaim(S), false)
+            eq(V.recipes.carrot.star, 2); eq(V.recipes.skewer.star, 3); eq(V.recipes.rice.star, 4)
+            local ok, say = r.Command(S, { action = "Party", zone = V.nbOrder[1] }); assert(ok); eq(S.star, 2); eq(r.TableCap(S), 3)
+            assert(say:find("새 요리: 허브 당근구이 · 테이블을 하나 더 놓을 수 있어요", 1, true), say)
+            ok, say = r.Command(S, { action = "Party", zone = V.nbOrder[2] }); assert(ok, say); eq(S.star, 3); assert(say:find("새 요리: 버섯꼬치", 1, true), say)
+            for i = 3, 6 do ok, say = r.Command(S, { action = "Party", zone = V.nbOrder[i] }); assert(ok, say) end
+            eq(S.star, 5); eq(r.TableCap(S), 5); assert(not say:find("테이블을 하나 더", 1, true), say)
+            -- a camp saved with stars and no neighbour falls back to its neighbours' stage at the next command
+            local r2, S2 = camp(); S2.star = 5; r2.Tick(S2, .1); eq(S2.star, 1)
+            S2.stageFix = 4; r2.Tick(S2, .1); eq(S2.star, 4)
         end)
         test("12 the ending's one-line review: totals kept on the way, the strongest trait of the record gives the title", function()
             local r = f.FMRules.Create(seeded(7)); local S = r.New("single", true)
@@ -721,7 +727,7 @@ function this.Create()
             eq(rv.title, "한 명도 돌려보내지 않은 다정한 캠프지기"); eq(rv.facts.served, 47); eq(rv.facts.fav, "허브 생선구이"); eq(rv.facts.favN, 30)
             eq(rv.line, "9일 동안 손님에게 요리 47접시를 냈어요 · 가장 사랑받은 메뉴는 허브 생선구이(30접시) · 기다리다 돌아간 손님이 한 명도 없었어요.")
             -- a fast camp that lost a guest: the speed is what stands out
-            S.tot.left = 2; S.day = 5; eq(r.Review(S).title, "번개처럼 별을 모은 캠프지기")
+            S.tot.left = 2; S.day = 5; eq(r.Review(S).title, "번개처럼 이웃을 맞은 캠프지기")
             -- many decorations (ground tiles do not count)
             S.day = 9; for i = 1, 12 do S.placed[#S.placed + 1] = { id = 100 + i, type = "lantern", x = 0, y = 0 } end
             for i = 1, 30 do S.placed[#S.placed + 1] = { id = 200 + i, type = "path", x = 0, y = 0 } end
@@ -870,12 +876,11 @@ function this.Create()
                     tableCost2 = { Value = 35 }, fastRep = { Value = 3 }, tableMax = { Value = 4 }, tip1 = { Value = "0.5" } } },
                 Minigame = { rows = { ["spear.speed"] = { Value = "400" }, ["star.tapsSpeed"] = { Value = 0.6 }, ["herb.n"] = { Value = "many" } } } }
             local r = f.FMRules.Create(seeded(7), T); local C = r.Config; local V = C.v2
-            eq(#r.TablesRead, 9); eq(#r.TableNotes, 2)
+            eq(#r.TablesRead, 8); eq(#r.TableNotes, 2)   -- (Stars is no longer read, 2026-12-14)
             local noted = table.concat(r.TableNotes, " "); assert(noted:find("Recipes.nodish?", 1, true) and noted:find("Minigame.herb.n=many", 1, true), noted)
             -- the mini-games are the client's: their numbers only pass through
             eq(C.mini["spear.speed"], 400); eq(C.mini["star.tapsSpeed"], .6); eq(C.mini["herb.n"], nil)
             eq(V.recipes.soup.price, 33); eq(V.recipes.soup.needs.clam, 3); eq(V.recipes.soup.needs.fish, nil); eq(V.recipes.fish.price, 34)
-            eq(V.stars[1].rep, 20); eq(V.stars[1].dish, "soup"); eq(V.stars[1].q, 70); eq(V.stars[1].shift, 50); eq(V.stars[2].rep, 150)
             -- carrots have no spot of their own and get none from a table
             eq(V.nodeMax.herb, 4); eq(V.bmax.herb, 3); eq(C.gather.herb.n, 5); eq(C.gather.fish.max, 2); eq(V.nodeMax.carrot, nil)
             eq(C.tools.axe.cost, 11); eq(V.toolU.axe.n, 6); eq(V.toolU.axe.up, 9); eq(V.toolU.pick.n, 3)
@@ -899,8 +904,7 @@ function this.Create()
                 Recipes = { rows = { soup = { Price = -1, Clam = "x" } } }, Stars = { rows = { ["3"] = { Dish = "pizza", Rep = "" } } }, Tools = "no table" })
             local V = r.Config.v2
             eq(V.shift, 75); eq(V.gap, 6.5); eq(V.moodSame, 3); eq(V.repAt[2], 75); eq(V.recipes.soup.price, 24); eq(V.recipes.soup.needs.clam, 2)
-            eq(V.stars[2].dish, "carrot"); eq(V.stars[2].rep, 150)
-            eq(#r.TablesRead, 3); eq(#r.TableNotes, 8)
+            eq(#r.TablesRead, 2); eq(#r.TableNotes, 7)   -- (Stars is no longer read, 2026-12-14)
             local d = f.FMRules.Create(seeded(7)); local D = d.Config.v2
             eq(#d.TablesRead, 0); eq(#d.TableNotes, 0); eq(d.Config.mini, nil)
             eq(D.bld.campfire.effect, "팁 +10%p"); eq(D.bld.bench.effect, "손님 대기 시간 +8초"); eq(D.bld.stage.effect, "서빙할 때마다 평점 +1")

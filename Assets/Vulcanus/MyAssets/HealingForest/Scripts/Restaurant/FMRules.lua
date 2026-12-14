@@ -243,23 +243,30 @@ function this.Create(random, tables)
         -- 사용하게 하고 싶은데"): the later gates went up (raccoon 2300, owl 3400, bear 5000, fox 7500) and the later prices
         -- down (1900, 2800, 4000, 4700, 6000 G), so that the player who doubles what he can is the one who ends at 8 hours
         -- (480-501 min, ★5 at about 150 min) and the one who never does takes about 9 (547-555 min).
+        -- 2026-12-14 (user: "별점을 없애줘", "앞으로 밸런스는 이웃을 구매를 기점으로 한다", then "밸런스 다시 맞추기"): with the
+        -- star rank gone a dish opens with a neighbour (carrot with the otter, skewer with the second, rice pot with the
+        -- third), so the camp earns less between them and the second neighbour came at about 110 min instead of 63, the
+        -- last at 502-518. The prices of the seven after the otter came down (300, 500, 1200, 1700, 2800, 3800 G; the
+        -- last stays 6000) and the last gate went up (8600), which brings the old pace back. FMSimLong, 5 seeds: the otter
+        -- at 22-27 min, then 48-63, 105-117, 143-157, 198-202, 252-283, 358-366 and 462-473 min; never doubling: about
+        -- 10 hours (measured at gate 8200: 569-577 min).
         nbOrder = { "south", "swest", "west", "north", "spring", "cape", "deep", "nwest" },
         nb = {
-            north = { name = "북쪽 숲", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, -.46, 1.4, .15 }, rep = 1500, cost = 1900, look = { .35, -.1 },
+            north = { name = "북쪽 숲", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, -.46, 1.4, .15 }, rep = 1500, cost = 1200, look = { .35, -.1 },
                 house = { { .62, -.2 }, { .36, -.2 }, { .15, -.2 } } },
             south = { name = "남쪽 들머리", who = "샘지기 수달", nbm = "otter", r = { -.04, 1.04, 1.3, 2.2 }, rep = 180, cost = 150, look = { .4, 1.45 },
                 house = { { .12, 1.16 }, { .8, 1.14 }, { .12, 1.4 } } },
-            west = { name = "서쪽 앞숲", who = "요리사 고양이", nbm = "cat", r = { -.5, 0, -.04, 1.04 }, rep = 1000, cost = 1250, look = { -.27, .5 },
+            west = { name = "서쪽 앞숲", who = "요리사 고양이", nbm = "cat", r = { -.5, 0, -.04, 1.04 }, rep = 1000, cost = 500, look = { -.27, .5 },
                 house = { { -.12, .46 }, { -.12, .7 }, { -.12, .24 } } },
-            spring = { name = "북서 샘터 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.5, -1.2, -.04, 0 }, rep = 2300, cost = 2800, look = { -.27, -.3 },
+            spring = { name = "북서 샘터 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.5, -1.2, -.04, 0 }, rep = 2300, cost = 1700, look = { -.27, -.3 },
                 house = { { -.16, -.17 }, { -.38, -.17 }, { -.16, -.4 } } },
-            cape = { name = "북쪽 뒷숲과 곶", who = "등대지기 부엉이", nbm = "owl", r = { -.04, -1.2, 1.6, -.46 }, rep = 3400, cost = 4000, look = { .6, -.5 },
+            cape = { name = "북쪽 뒷숲과 곶", who = "등대지기 부엉이", nbm = "owl", r = { -.04, -1.2, 1.6, -.46 }, rep = 3400, cost = 2800, look = { .6, -.5 },
                 house = { { .44, -.59 }, { .7, -.59 }, { .2, -.59 } } },
-            swest = { name = "남서 숲", who = "농부 토끼", nbm = "rabbit", r = { -.5, 1.04, -.04, 2.2 }, rep = 500, cost = 550, look = { -.27, 1.45 },
+            swest = { name = "남서 숲", who = "농부 토끼", nbm = "rabbit", r = { -.5, 1.04, -.04, 2.2 }, rep = 500, cost = 300, look = { -.27, 1.45 },
                 house = { { -.2, 1.16 }, { -.38, 1.16 }, { -.2, 1.4 } } },
-            nwest = { name = "북서 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, -1.2, -.5, 0 }, rep = 7500, cost = 6000, look = { -.75, -.3 },
+            nwest = { name = "북서 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, -1.2, -.5, 0 }, rep = 8600, cost = 6000, look = { -.75, -.3 },
                 house = { { -.62, -.2 }, { -.62, -.44 }, { -.86, -.2 } } },
-            deep = { name = "서쪽 깊은 숲", who = "나무꾼 곰", nbm = "bear", r = { -1.4, 0, -.5, 2.2 }, rep = 5000, cost = 4700, look = { -.75, .9 },
+            deep = { name = "서쪽 깊은 숲", who = "나무꾼 곰", nbm = "bear", r = { -1.4, 0, -.5, 2.2 }, rep = 5000, cost = 3800, look = { -.75, .9 },
                 house = { { -.62, .56 }, { -.62, .3 }, { -.62, .82 } } } },
         -- a neighbour's house: the provided prop "Store" (AssetBox, Prop_Architecture; 11.3 wide, 7.35 high, 11 deep as
         -- made) at s of its size, and the ground it takes (half width and half depth, like a building's)
@@ -308,8 +315,9 @@ function this.Create(random, tables)
             carrot = { name = "허브 당근구이", needs = { carrot = 2, herb = 1 }, price = 44, star = 2, icon = "carrot", steps = { "cutCarrot", "rollCarrot" }, co = { "coTossCarrot", "coGrillCarrot" } },
             skewer = { name = "버섯꼬치", needs = { mush = 2, herb = 2 }, price = 65, star = 3, icon = "mush", steps = { "skewer", "grillSkewers" }, co = { "coTossMush", "coGrillSkewer" } },
             rice = { name = "버섯 솥밥", needs = { fish = 1, clam = 2, mush = 1, rice = 1 }, price = 120, star = 4, icon = "rice", steps = { "layer", "pot" }, co = { "coFry", "coLid" } } },
-        stars = { { star = 2, rep = 50, dish = "fish", q = 80, shift = 80 }, { star = 3, rep = 150, dish = "carrot", q = 80, shift = 150 },
-            { star = 4, rep = 1000, dish = "skewer", q = 80, shift = 320 }, { star = 5, rep = 2900, dish = "rice", q = 80, shift = 550 } },
+        -- (2026-12-14, user: "별점을 없애줘", "앞으로 밸런스는 이웃을 구매를 기점으로 한다": the star rank and its goals,
+        -- V.stars, are gone from the wide camp. A dish's star is now the stage that opens it; the stage follows the
+        -- neighbours, see syncV2.)
         -- the five spots that are always there (carrots and mushrooms come from buildings only); bmax: stock of a building's spot
         -- 2026-11-27 (user: one place gave too many tries, so nobody built more; the day was mostly gathering): two tries a
         -- day at every spot and no extra tries (dayExtra 0), so more of an ingredient means another gathering building.
@@ -480,18 +488,7 @@ function this.Create(random, tables)
                 end
             end
         end
-        local St = rows("Stars")
-        if St then
-            for _, g in ipairs(V.stars) do
-                local row = St[tostring(g.star)]
-                if row then
-                    local w = "Stars." .. g.star
-                    set(g, "rep", row, "Rep", w, 0); set(g, "q", row, "Quality", w, 0); set(g, "shift", row, "Sales", w, 0)
-                    local d = row.Dish
-                    if d ~= nil and d ~= "" then if V.recipes[d] then g.dish = d else note(w .. ".Dish=" .. tostring(d)) end end
-                end
-            end
-        end
+        -- (the Stars table is no longer read: the wide camp has no star rank since 2026-12-14)
         local Ga = rows("Gathering")
         if Ga then
             for id, row in pairs(Ga) do
@@ -1184,7 +1181,7 @@ function this.Create(random, tables)
         if v2(S) then return V.nodeMax[node] ~= nil end
         local need = C.nodeNeed[node]; return need == nil or S.builds[need] == true
     end
-    function api.Goal(S) for _, g in ipairs(v2(S) and V.stars or C.stars) do if g.star == S.star + 1 then return g end end end
+    function api.Goal(S) if v2(S) then return nil end; for _, g in ipairs(C.stars) do if g.star == S.star + 1 then return g end end end
     -- V2: the star's dish must have been served once with a mark of g.q or more (S.topq), not twice whatever the mark
     function api.CanClaim(S)
         local g = api.Goal(S)
@@ -1409,6 +1406,13 @@ function this.Create(random, tables)
     -- again. Also keeps today's peddler goods in step. True when something changed.
     local function syncV2(S)
         local changed = false
+        -- 2026-12-14 (user: "별점을 없애줘", "앞으로 밸런스는 이웃을 구매를 기점으로 한다"): the star rank is gone. What it
+        -- opened (dishes, the table limit, the kinds of guests, the minigames' difficulty) follows the neighbours: S.star
+        -- is the camp's stage now, 1 with no neighbour and one more for each neighbour living here, 5 at most. It is
+        -- never claimed (api.Goal is nil here, so CanClaim and Claim refuse). S.stageFix: the cheat's fixed stage.
+        local stage = S.stageFix
+        if not stage then stage = 1; for _ in pairs(S.nb or {}) do stage = stage + 1 end; stage = math.min(5, stage) end
+        if S.star ~= stage then S.star = stage; changed = true end
         -- a camp saved before 2026-12-07 may still hold the clearing saw: what was left of it comes back as coins, once
         if S.saw then
             if S.saw > 0 then local back = S.saw * V.sawBack; S.coins = S.coins + back; S.say = "나무 베기가 없어졌어요 · 쓰지 않은 톱 값 " .. back .. " G를 돌려받았어요" end
@@ -1752,7 +1756,7 @@ function this.Create(random, tables)
         local x, y = api.SnapLand(num(c.x), num(c.y))
         if t == "table" then
             local n = #S.tables
-            if n >= api.TableCap(S) then return false, S.star < 5 and ("★" .. (S.star + 1) .. "이 되면 하나 더 놓을 수 있어요") or "더 놓을 수 없어요" end
+            if n >= api.TableCap(S) then return false, S.star + 1 < C.tableMax and "이웃이 한 명 더 오면 하나 더 놓을 수 있어요" or "더 놓을 수 없어요" end
             local why = api.WhyNot(S, t, x, y)
             if why then return false, "여기에는 놓을 수 없어요 · " .. why end
             local cost = api.Free(S) and 0 or api.CostOf(S, "table")
@@ -1936,7 +1940,15 @@ function this.Create(random, tables)
         local why = api.NbWhy(S, id); if why then return false, why end
         local z = V.nb[id]
         if not api.Free(S) then S.coins = S.coins - z.cost end
-        S.did.clear = true; nbArrive(S, id)
+        local was, cap = S.star, api.TableCap(S)
+        S.did.clear = true; nbArrive(S, id); syncV2(S)
+        -- the stage the new neighbour brings: the dishes it opens and one more table
+        local more = ""
+        if S.star > was then
+            local opened = {}
+            for _, k in ipairs(C.recipeOrder) do if V.recipes[k].star > was and V.recipes[k].star <= S.star then opened[#opened + 1] = V.recipes[k].name end end
+            more = (#opened > 0 and (" · 새 요리: " .. table.concat(opened, ", ")) or "") .. (api.TableCap(S) > cap and " · 테이블을 하나 더 놓을 수 있어요" or "")
+        end
         -- 2026-12-13: the two endings hang on the neighbours. The first neighbour moving in is the marshmallow ending
         -- (extra.ending; S.ended, which takes the lock off building through Expand, as the fifth star did before);
         -- the last one moving in is the closing ending (extra.finale; S.fin). Each is given once.
@@ -1944,7 +1956,7 @@ function this.Create(random, tables)
         if id == V.nbOrder[1] and not S.ended then S.ended = true; extra = { ending = true } end
         local all = true; for _, k in ipairs(V.nbOrder) do if not S.nb[k] then all = false end end
         if all and not S.fin then S.fin = true; extra = extra or {}; extra.finale = true end
-        return true, z.who .. " 이웃이 정착했어요 · " .. z.name .. " 구역의 나무가 물러나고 집이 들어섰어요", extra
+        return true, z.who .. " 이웃이 정착했어요 · " .. z.name .. " 구역의 나무가 물러나고 집이 들어섰어요" .. more, extra
     end
     -- BuyPed: one of today's goods of the peddler, by day. c = { key }. A decoration is not bought here: extra.place
     -- names it and the client puts it down with Place (which takes the money).
@@ -2155,6 +2167,14 @@ function this.Create(random, tables)
     function cheats.invMax(S) for _, k in ipairs(C.items) do S.inv[k] = 99 end; return true, "재료를 전부 99개로 맞췄어요" end
     function cheats.invClear(S) for _, k in ipairs(C.items) do S.inv[k] = 0 end; return true, "재료를 비웠어요" end
     function cheats.star(S, c)
+        -- the wide camp: the stage is fixed at c.n (0: it follows the neighbours again)
+        if v2(S) then
+            local n = clamp(math.floor(tonumber(c.n) or 0), 0, 5)
+            S.stageFix = n > 0 and n or nil; syncV2(S)
+            local open = {}
+            for _, id in ipairs(C.recipeOrder) do if V.recipes[id].star <= S.star then open[#open + 1] = V.recipes[id].name end end
+            return true, (n > 0 and (n .. "단계로 고정했어요") or ("단계를 이웃 수에 맞췄어요 · " .. S.star .. "단계")) .. " · 요리: " .. table.concat(open, ", ")
+        end
         S.star = clamp(math.floor(tonumber(c.n) or 1), 1, 5)
         local names = {}
         for _, id in ipairs(C.recipeOrder) do if C.recipes[id].star <= S.star then names[#names + 1] = C.recipes[id].name end end
@@ -2166,6 +2186,7 @@ function this.Create(random, tables)
     function cheats.ended(S) S.ended = true; return true end
     -- fills the three conditions of the next rating; the rating itself is still claimed the normal way
     function cheats.goal(S)
+        if v2(S) then return false, "별 등급은 없어졌어요 · 이웃을 들이면 단계가 올라요" end
         local g = api.Goal(S); if not g then return false, "이미 ★5예요" end
         S.rep = math.max(S.rep, g.rep); S.best = math.max(S.best, g.shift)
         if g.q then S.topq[g.dish] = math.max(S.topq[g.dish] or 0, g.q) else S.served[g.dish] = math.max(S.served[g.dish] or 0, g.serve) end
@@ -2504,7 +2525,7 @@ function this.Create(random, tables)
         -- traits: score (higher wins, 0 = not this camp), title, what it says
         local traits = {
             { served >= 20 and (t.left or 0) == 0 and 3 or 0, "한 명도 돌려보내지 않은 다정한 캠프지기", "기다리다 돌아간 손님이 한 명도 없었어요" },
-            { S.day <= 6 and 2.6 or 0, "번개처럼 별을 모은 캠프지기", S.day .. "일 만에 별 다섯 개를 모았어요" },
+            { S.day <= 6 and 2.6 or 0, "번개처럼 이웃을 맞은 캠프지기", S.day .. "일 만에 첫 이웃을 맞았어요" },
             { decor >= 8 and 1 + decor / 10 or 0, "캠핑장을 꾸민 감성 장인", "꾸미기 " .. decor .. "개로 캠핑장을 물들였어요" },
             { cut >= 25 and 1 + cut / 40 or 0, "숲을 일군 개척자", "숲 " .. cut .. "그루만큼 캠핑장을 넓혔어요" },
             { perfect >= 3 and 1.2 + perfect / 5 or 0, "완벽을 굽는 요리사", perfect .. "가지 요리를 거의 완벽하게 냈어요" },
