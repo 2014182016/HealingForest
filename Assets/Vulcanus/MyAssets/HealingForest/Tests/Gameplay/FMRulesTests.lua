@@ -138,7 +138,7 @@ function this.Create()
             assert(cmd("Gather", { node = "stone", score = 20 })); eq(S.inv.stone, 2); eq(S.tut, 9)
             assert(cmd("Fix")); eq(S.tut, 10); eq(r.TutOn(S), true)
             assert(cmd("BuyTable", { x = .615, y = .64 })); eq(S.tut, 11); eq(r.TutOn(S), false); eq(S.coins, 0)
-            eq(S.say, "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요")
+            eq(S.say, "가이드 끝! 이제 이웃이 찾아오는 캠핑장을 만들어 보세요")
             -- after the guide everything is free again and the clock runs
             S.inv.clam = 5; assert(cmd("Open")); run(r, S, 10); assert(S.left < 51)
         end)

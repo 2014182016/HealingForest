@@ -250,23 +250,25 @@ function this.Create(random, tables)
         -- last stays 6000) and the last gate went up (8600), which brings the old pace back. FMSimLong, 5 seeds: the otter
         -- at 22-27 min, then 48-63, 105-117, 143-157, 198-202, 252-283, 358-366 and 462-473 min; never doubling: about
         -- 10 hours (measured at gate 8200: 569-577 min).
-        nbOrder = { "south", "swest", "west", "north", "spring", "cape", "deep", "nwest" },
+        -- 2026-12-15 (user: "... 등대지기->여우->곰 순서"): the fox (nwest) now comes before the bear (deep), and the two swapped
+        -- their gate and price with it, so that the order still runs from the cheapest. Same day (user: "순서는 기존 5번 <-> 4번 교체"): the raccoon (spring) now comes before the squirrel (north), gates swapped the same way
+        nbOrder = { "south", "swest", "west", "spring", "north", "cape", "nwest", "deep" },
         nb = {
-            north = { name = "북쪽 숲", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, -.46, 1.4, .15 }, rep = 1500, cost = 1200, look = { .35, -.1 },
+            north = { name = "북쪽 숲", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, -.46, 1.4, .15 }, rep = 2300, cost = 1700, look = { .35, -.1 },
                 house = { { .62, -.2 }, { .36, -.2 }, { .15, -.2 } } },
             south = { name = "남쪽 들머리", who = "샘지기 수달", nbm = "otter", r = { -.04, 1.04, 1.3, 2.2 }, rep = 180, cost = 150, look = { .4, 1.45 },
                 house = { { .12, 1.16 }, { .8, 1.14 }, { .12, 1.4 } } },
             west = { name = "서쪽 앞숲", who = "요리사 고양이", nbm = "cat", r = { -.5, 0, -.04, 1.04 }, rep = 1000, cost = 500, look = { -.27, .5 },
                 house = { { -.12, .46 }, { -.12, .7 }, { -.12, .24 } } },
-            spring = { name = "북서 샘터 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.5, -1.2, -.04, 0 }, rep = 2300, cost = 1700, look = { -.27, -.3 },
+            spring = { name = "북서 샘터 숲", who = "숲지기 너구리", nbm = "raccoon", r = { -.5, -1.2, -.04, 0 }, rep = 1500, cost = 1200, look = { -.27, -.3 },
                 house = { { -.16, -.17 }, { -.38, -.17 }, { -.16, -.4 } } },
             cape = { name = "북쪽 뒷숲과 곶", who = "등대지기 부엉이", nbm = "owl", r = { -.04, -1.2, 1.6, -.46 }, rep = 3400, cost = 2800, look = { .6, -.5 },
                 house = { { .44, -.59 }, { .7, -.59 }, { .2, -.59 } } },
             swest = { name = "남서 숲", who = "농부 토끼", nbm = "rabbit", r = { -.5, 1.04, -.04, 2.2 }, rep = 500, cost = 300, look = { -.27, 1.45 },
                 house = { { -.2, 1.16 }, { -.38, 1.16 }, { -.2, 1.4 } } },
-            nwest = { name = "북서 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, -1.2, -.5, 0 }, rep = 8600, cost = 6000, look = { -.75, -.3 },
+            nwest = { name = "북서 깊은 숲", who = "약초꾼 여우", nbm = "fox", r = { -1.4, -1.2, -.5, 0 }, rep = 5000, cost = 3800, look = { -.75, -.3 },
                 house = { { -.62, -.2 }, { -.62, -.44 }, { -.86, -.2 } } },
-            deep = { name = "서쪽 깊은 숲", who = "나무꾼 곰", nbm = "bear", r = { -1.4, 0, -.5, 2.2 }, rep = 5000, cost = 3800, look = { -.75, .9 },
+            deep = { name = "서쪽 깊은 숲", who = "나무꾼 곰", nbm = "bear", r = { -1.4, 0, -.5, 2.2 }, rep = 8600, cost = 6000, look = { -.75, .9 },
                 house = { { -.62, .56 }, { -.62, .3 }, { -.62, .82 } } } },
         -- a neighbour's house: the provided prop "Store" (AssetBox, Prop_Architecture; 11.3 wide, 7.35 high, 11 deep as
         -- made) at s of its size, and the ground it takes (half width and half depth, like a building's)
@@ -1140,7 +1142,7 @@ function this.Create(random, tables)
     local function advanceTut(S)
         local moved, steps = false, tutOf(S)
         while S.tut < #steps and steps[S.tut + 1](S) do S.tut = S.tut + 1; moved = true end
-        if moved and S.tut >= #steps then S.say = coGuide(S) and V.co.tutEnd or v2(S) and V.tutEnd or "가이드 끝! 이제 별 다섯 캠핑장을 만들어 보세요" end
+        if moved and S.tut >= #steps then S.say = coGuide(S) and V.co.tutEnd or v2(S) and V.tutEnd or "가이드 끝! 이제 이웃이 찾아오는 캠핑장을 만들어 보세요" end
         return moved
     end
     function api.TutOn(S) return S.tut < #tutOf(S) end
@@ -1910,14 +1912,18 @@ function this.Create(random, tables)
     -- ---- Neighbours (V.nb): a zone is bought and its neighbour moves in at once (2026-12-09; before, a welcome party
     -- and a night's wait). Clearing with a saw is gone. ----
     -- nil when the zone id can be bought now, otherwise the line that says why not
+    -- the zone before id in nbOrder (nil for the first)
+    function api.NbPrev(id) for i, k in ipairs(V.nbOrder) do if k == id then return V.nbOrder[i - 1] end end; return nil end
     function api.NbWhy(S, id)
         local z = id and V.nb[id]; if not z then return "없는 구역이에요" end
         if S.nb and S.nb[id] then return z.who .. " 이웃이 이미 살고 있어요" end
         if S.party == id then return "오늘 밤 영업을 마치면 정착해요" end   -- a camp saved with a welcome party set
         -- 2026-12-13 (user: "수달만 이웃으로 들여올 수 있도록 ... 다른 이웃은 모두 잠금 처리"): until the first neighbour
         -- (nbOrder[1], the otter) lives here, every other zone is shut
-        local first = V.nbOrder[1]
-        if id ~= first and not (S.nb and S.nb[first]) then return V.nb[first].who .. " 이웃이 먼저 정착해야 열려요" end
+        -- 2026-12-15 (user: "수첩 순서대로 잠금을 해제 ... 수달->토끼->고양이->다람쥐->너구리->등대지기->여우->곰 순서"): a zone
+        -- opens only once the neighbour just before it in nbOrder lives here
+        local prev = api.NbPrev(id)
+        if prev and not (S.nb and S.nb[prev]) then return V.nb[prev].who .. " 이웃이 먼저 정착해야 열려요" end
         if (S.repBest or 0) < z.rep then return "최고 평점 " .. z.rep .. "이 필요해요" end
         if not api.Free(S) and S.coins < z.cost then return "돈이 모자라요 · " .. z.cost .. " G가 필요해요" end
         return nil
@@ -2558,7 +2564,7 @@ function this.Create(random, tables)
         -- and why a party cannot be set now (nil: it can)
         u.nb = {}
         for _, id in ipairs(V.nbOrder) do u.nb[id] = { open = nbOpen(S, id), home = (S.nb ~= nil and S.nb[id] ~= nil), tonight = S.party == id, why = api.NbWhy(S, id),
-            lock = id ~= V.nbOrder[1] and not (S.nb ~= nil and S.nb[V.nbOrder[1]] ~= nil) } end
+            lock = api.NbPrev(id) ~= nil and not (S.nb ~= nil and S.nb[api.NbPrev(id)] ~= nil) } end
         u.fin = S.fin == true
         if S.ended then u.review = api.Review(S) end
         return u

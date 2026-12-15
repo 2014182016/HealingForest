@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>이웃 수첩 레이아웃 시안</title>
+<style>
+  body { margin: 0; background: #1d2a22; font-family: "Malgun Gothic", sans-serif; }
+  .stage { position: relative; width: 1280px; height: 720px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, #6f9a5a 0%, #4b7340 55%, #2f4f2b 100%); }
+  .dim { position: absolute; inset: 0; background: #0007; }
+  .book { position: absolute; left: 140px; top: 42px; width: 1000px; height: 636px; background: #2f5a3d; border-radius: 30px; }
+  .paper { position: absolute; left: 9px; top: 9px; right: 9px; bottom: 12px; background: #fffaf0; border-radius: 22px; overflow: hidden; }
+  .rings { position: absolute; left: 40px; right: 40px; top: -2px; display: flex; justify-content: space-between; z-index: 3; }
+  .rings i { width: 18px; height: 18px; border-radius: 50%; background: #6b6b6b; border: 5px solid #2f5a3d; box-sizing: border-box; }
+  .ribbon { position: absolute; right: 70px; top: -2px; width: 18px; height: 60px; background: #d65a4a; z-index: 3; clip-path: polygon(0 0,100% 0,100% 100%,50% 82%,0 100%); }
+  .head { position: absolute; left: 30px; right: 30px; top: 22px; height: 44px; display: flex; align-items: center; gap: 12px; }
+  .head h1 { margin: 0; font-size: 28px; color: #2f5a3d; }
+  .head .count { margin-left: auto; background: #2f5a3d; color: #fff3d6; border-radius: 22px; padding: 6px 16px; font-size: 17px; }
+  .head .close { width: 38px; height: 38px; border-radius: 50%; background: #e7dcc4; color: #5a3a22; display: grid; place-items: center; font-weight: bold; }
+  /* the order strip */
+  .strip { position: absolute; left: 24px; right: 24px; top: 78px; height: 118px; background: #f2ead6; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .slot { position: relative; width: 82px; height: 100px; display: flex; flex-direction: column; align-items: center; }
+  .slot .disc { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; position: relative; }
+  .slot .disc img { height: 60px; }
+  .slot .nm { font-size: 13px; margin-top: 4px; color: #5a3a22; white-space: nowrap; }
+  .slot .no { position: absolute; left: 2px; top: -2px; width: 22px; height: 22px; border-radius: 50%; background: #5a3a22; color: #fff; font-size: 13px; display: grid; place-items: center; z-index: 2; }
+  .done .disc { background: #fff8e4; border: 5px solid #ffd84a; }
+  .next .disc { background: #f3e6c8; border: 5px solid #e8873a; box-shadow: 0 0 0 6px #e8873a44; }
+  .lock .disc { background: #e4ddcc; border: 5px solid #a9a294; }
+  .sil { filter: brightness(0); opacity: .5; }
+  .sil.next { filter: brightness(0); opacity: .72; }
+  .lockb { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; background: #5a3a22; display: grid; place-items: center; font-size: 13px; }
+  .tag { position: absolute; top: -14px; background: #e8873a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 10px; z-index: 3; }
+  .arrow { color: #b8a27e; font-size: 20px; margin-bottom: 22px; }
+  /* the selected neighbour */
+  .card { position: absolute; left: 24px; top: 210px; width: 330px; bottom: 22px; background: #f6e2b3; border-radius: 18px; }
+  .portrait { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: 150px; height: 150px; border-radius: 50%; background: #f3e6c8; border: 6px solid #ff8fb0; display: grid; place-items: center; }
+  .portrait img { height: 126px; }
+  .q { position: absolute; left: 0; right: 0; top: 58px; text-align: center; font-size: 46px; color: #ffffffcc; font-weight: bold; }
+  .card h2 { position: absolute; top: 178px; width: 100%; text-align: center; margin: 0; font-size: 24px; color: #3a2718; }
+  .card .zone { position: absolute; top: 210px; width: 100%; text-align: center; font-size: 14px; color: #8a6540; }
+  .row { position: absolute; left: 16px; right: 16px; height: 34px; border-radius: 10px; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #3a2718; gap: 10px; }
+  .row b { margin-left: auto; font-weight: normal; color: #8a6540; font-size: 13px; }
+  .ok { background: #e3ecd2; } .ok::before { content: "✓"; color: #5fae3f; font-weight: bold; }
+  .no2 { background: #fff3c9; } .no2::before { content: "●"; color: #e8873a; font-size: 12px; }
+  .note { position: absolute; left: 18px; right: 18px; top: 322px; font-size: 13px; color: #8a6540; line-height: 1.45; }
+  .buy { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 46px; border-radius: 14px; background: #5fae3f; color: #fff; font-size: 19px; display: grid; place-items: center; box-shadow: 0 4px 0 #3f7f2a; }
+  /* the map */
+  .map { position: absolute; left: 370px; right: 24px; top: 210px; bottom: 22px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px; }
+  .cell { position: relative; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-size: 13px; overflow: hidden; }
+  .cell img { height: 62px; }
+  .cell .zn { font-size: 14px; margin-top: 2px; }
+  .cell .st { font-size: 11px; opacity: .85; }
+  .c-done { background: #5fae3f; }
+  .c-next { background: #f3e6c8; color: #5a3a22; outline: 4px solid #e8873a; outline-offset: -4px; }
+  .c-lock { background: #d9d3c2; color: #6b6253; }
+  .c-camp { background: #ecd9b0; color: #5a3a22; }
+  .c-camp img { height: 92px; }
+  .c-beach { background: linear-gradient(#bfe0ea, #9fd0e0); color: #3a5a66; }
+  .house { position: absolute; right: 8px; top: 8px; font-size: 16px; }
+  .cl { position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: #2a332d; display: grid; place-items: center; font-size: 12px; }
+  .ord { position: absolute; left: 8px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: #0005; font-size: 12px; display: grid; place-items: center; }
+  .legend { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 12px; color: #fff; }
+  .caption { width: 1280px; color: #e8f0e0; font-size: 15px; padding: 14px 24px; box-sizing: border-box; line-height: 1.6; }
+</style></head>
+<body>
+<div class="stage">
+  <div class="dim"></div>
+  <div class="book">
+    <div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ribbon"></div>
+    <div class="paper">
+      <div class="head"><h1>📒 이웃 수첩</h1><div class="count">이웃 1 / 8 · 가진 돈 420 G · 최고 평점 610</div><div class="close">✕</div></div>
+
+      <!-- 1. the order strip: who comes in which order -->
+      <div class="strip">
+        <div class="slot done"><div class="no">1</div><div class="disc"><img src="stk_otter.png"></div><div class="nm">샘지기 수달</div></div><div class="arrow">›</div>
+        <div class="slot next"><div class="tag">다음 이웃!</div><div class="no">2</div><div class="disc"><img class="sil next" src="stk_rabbit.png"></div><div class="nm">농부 토끼</div></div><div class="arrow">›</div>
+        <div class="slot lock"><div class="no">3</div><div class="disc"><img class="sil" src="stk_cat.png"><div class="lockb">🔒</div></div><div class="nm">요리사 고양이</div></div><div class="arrow">›</div>
+        <div class="slot lock"><div class="no">4</div><div class="disc"><img class="sil" src="stk_squirrel.png"><div class="lockb">🔒</div></div><div class="nm">길잡이 다람쥐</div></div><div class="arrow">›</div>
+        <div class="slot lock"><div class="no">5</div><div class="disc"><img class="sil" src="stk_raccoon.png"><div class="lockb">🔒</div></div><div class="nm">숲지기 너구리</div></div><div class="arrow">›</div>
+        <div class="slot lock"><div class="no">6</div><div class="disc"><img class="sil" src="stk_owl.png"><div class="lockb">🔒</div></div><div class="nm">등대지기 부엉이</div></div><div class="arrow">›</div>
+        <div class="slot lock"><div class="no">7</div><div class="disc"><img class="sil" src="stk_fox.png"><div class="lockb">🔒</div></div><div class="nm">약초꾼 여우</div></div><div class="arrow">›</div>
+        <div class="slot lock"><div class="no">8</div><div class="disc"><img class="sil" src="stk_bear.png"><div class="lockb">🔒</div></div><div class="nm">나무꾼 곰</div></div>
+      </div>
+
+      <!-- 2. the selected neighbour -->
+      <div class="card">
+        <div class="portrait"><img class="sil next" src="stk_rabbit.png"></div>
+        <div class="q">?</div>
+        <h2>농부 토끼</h2>
+        <div class="zone">남서 숲 · 2번째 이웃 · 오면 꼬치구이가 열려요</div>
+        <div class="row ok" style="top:236px">최고 평점 500<b>610 / 500</b></div>
+        <div class="row no2" style="top:276px">정착 비용 300 G<b>가진 돈 420 G</b></div>
+
+        <div class="buy">300 G에 이웃 맞이하기</div>
+      </div>
+
+      <!-- 3. the map, laid out as the land lies -->
+      <div class="map">
+        <div class="cell c-lock" style="grid-column:1;grid-row:1"><div class="ord">7</div><div class="cl">🔒</div><img class="sil" src="stk_fox.png"><div class="zn">북서 깊은 숲</div><div class="st">잠김</div></div>
+        <div class="cell c-lock" style="grid-column:2;grid-row:1"><div class="ord">5</div><div class="cl">🔒</div><img class="sil" src="stk_raccoon.png"><div class="zn">북서 샘터 숲</div><div class="st">잠김</div></div>
+        <div class="cell c-lock" style="grid-column:3;grid-row:1"><div class="ord">4</div><div class="cl">🔒</div><img class="sil" src="stk_squirrel.png"><div class="zn">북쪽 숲</div><div class="st">잠김</div></div>
+        <div class="cell c-lock" style="grid-column:4;grid-row:1"><div class="ord">6</div><div class="cl">🔒</div><img class="sil" src="stk_owl.png"><div class="zn">북쪽 뒷숲과 곶</div><div class="st">잠김</div></div>
+        <div class="cell c-lock" style="grid-column:1;grid-row:2/4"><div class="ord">8</div><div class="cl">🔒</div><img class="sil" src="stk_bear.png"><div class="zn">서쪽 깊은 숲</div><div class="st">잠김</div></div>
+        <div class="cell c-lock" style="grid-column:2;grid-row:2"><div class="ord">3</div><div class="cl">🔒</div><img class="sil" src="stk_cat.png"><div class="zn">서쪽 앞숲</div><div class="st">잠김</div></div>
+        <div class="cell c-camp" style="grid-column:3;grid-row:2"><img src="cat_player.png"><div class="zn">캠핑 식당</div></div>
+        <div class="cell c-beach" style="grid-column:4;grid-row:2/4"><div class="zn">🌊 해변</div></div>
+        <div class="cell c-next" style="grid-column:2;grid-row:3"><div class="ord">2</div><img class="sil next" src="stk_rabbit.png"><div class="zn">남서 숲</div><div class="st">평점 500 · 300 G</div></div>
+        <div class="cell c-done" style="grid-column:3;grid-row:3"><div class="ord">1</div><div class="house">🏠</div><img src="stk_otter.png"><div class="zn">남쪽 들머리</div><div class="st">수달의 집</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="caption">
+  <b>이웃 수첩 레이아웃 시안</b> (게임 화면 1280×720 기준 · 예시 상태: 수달 정착, 토끼가 다음 차례)<br>
+  ① 위 띠 = 이웃이 오는 순서 1~8 (수달 → 토끼 → 고양이 → 다람쥐 → 너구리 → 등대지기 → 여우 → 곰). 정착 = 금테 + 진짜 그림, 다음 차례 = 주황 테 + 실루엣 + “다음 이웃!”, 그 뒤 = 회색 테 + 실루엣 + 자물쇠<br>
+  ② 왼쪽 카드 = 고른 이웃의 큰 초상(정착 전 실루엣), 조건 두 줄, 맞이하기 버튼 · 잠긴 이웃은 “○○가 먼저 정착해야 열려요”<br>
+  ③ 오른쪽 지도 = 땅 모양대로 놓인 구역 칸, 칸마다 순서 번호와 이웃 그림 · 가운데 캠핑 식당 칸에는 게임 고양이 그림
+</div>
+</body></html>

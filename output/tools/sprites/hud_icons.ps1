@@ -2,7 +2,7 @@
 # at (996, 268), settings (green, a gear) at (1260, 268), cheat (purple, a lightning bolt) at (1540, 268), recipes (orange, a book) at (996, 536), 256 x 256 each, in
 # AIGenerated/UI/FixedMap/fm_s1.png. FMClient.lua's R table holds their rectangles by hand (chat, hudset, hudcheat, hudbook). Run again after
 # fm_atlas.ps1 has rebuilt fm_s1.png, if those places are still free (-Force redraws).
-param([switch]$Force)
+param([switch]$Force, [string]$Only, [string]$Preview)   # -Only "1716,860": draw that icon only; -Preview file: also save it alone
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $dst = Join-Path $PSScriptRoot '..\..\..\Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\FixedMap\fm_s1.png'
@@ -60,25 +60,38 @@ $icons = @(
         Poly '#ffffff' @(-3, -10, 3, -10, 3, 24, -3, 24) 3        # the handle
         Poly '#ffffff' @(-15, -24, 15, -24, 15, -12, -15, -12) 3.5 # the head
         $g.Restore($st) }),
-    # the recipe book of the counter's spot by day (2026-12-09): no plate, an open book in the colours of the spots'
-    # icons, to sit in the white circle like the gathering spots and the workshop; FMClient.lua R.recipebook
+    # the counter's spot by day: since 2026-12-15 a recipe card (user: "지금은 너무 책같아 요리 레시피처럼"; it was an open
+    # book with a bookmark): a tilted card with a gingham band, a steaming bowl, ingredient lines with dots and a wooden
+    # spoon, in the colours of the spots' icons, to sit in the white circle like the gathering spots; FMClient.lua R.recipebook
     @(1716, 860, {
-        Poly '#8a5a2b' @(8, 27, 50, 33, 92, 27, 92, 77, 50, 83, 8, 77) 5      # the cover
-        Poly '#fff6e0' @(13, 24, 47, 30, 47, 77, 13, 71) 2                    # the pages
-        Poly '#fff6e0' @(87, 24, 53, 30, 53, 77, 87, 71) 2
-        $pen = New-Object System.Drawing.Pen (Html '#d2a868'), ([single](3 * $K)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
-        foreach ($ly in 39, 49, 59) {
-            $g.DrawLine($pen, (Pts @(19, $ly))[0], (Pts @(41, ($ly + 4)))[0]); $g.DrawLine($pen, (Pts @(81, $ly))[0], (Pts @(59, ($ly + 4)))[0]) }
+        $st = $g.Save(); $g.TranslateTransform([single](50 * $K), [single](50 * $K)); $g.RotateTransform([single]-8); $g.TranslateTransform([single](-50 * $K), [single](-50 * $K))
+        Poly '#8a5a2b' @(18, 10, 80, 10, 80, 90, 18, 90) 6                    # the card's edge
+        Poly '#fff6e0' @(22, 14, 76, 14, 76, 86, 22, 86) 3                    # the card
+        for ($i = 0; $i -lt 6; $i++) { $c = if ($i % 2 -eq 0) { '#e0452a' } else { '#ffffff' }; $x = 22 + $i * 9; Poly $c @($x, 14, ($x + 9), 14, ($x + 9), 23, $x, 23) 0 }   # gingham
+        Disc '#f08a32' 49 41 17 13; Poly '#fff6e0' @(30, 26, 68, 26, 68, 41, 30, 41) 0   # the bowl (a half disc)
+        Disc '#d9701f' 49 41 17 3.6; Disc '#ffd06a' 49 40.6 14.5 2.6           # its rim, the soup
+        Disc '#d9701f' 49 54.5 7 1.8                                           # its foot
+        $pen = New-Object System.Drawing.Pen (Html '#d2a868'), ([single](2.6 * $K)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+        foreach ($sx in 43, 50, 57) { $g.DrawBezier($pen, (Pts @($sx, 35))[0], (Pts @(($sx - 3), 32))[0], (Pts @(($sx + 3), 30))[0], (Pts @($sx, 27))[0]) }   # steam
         $pen.Dispose()
-        Poly '#e0452a' @(67, 27.5, 75, 26, 75, 45, 71, 41, 67, 46) 1 })        # a bookmark
+        $pen = New-Object System.Drawing.Pen (Html '#c9a06a'), ([single](3 * $K)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+        foreach ($ly in 62, 71, 80) { Disc '#5fae3f' 30 $ly 2.6 2.6; $g.DrawLine($pen, (Pts @(36, $ly))[0], (Pts @(66, $ly))[0]) }   # ingredients
+        $pen.Dispose()
+        $g.Restore($st)
+        $st = $g.Save(); $g.TranslateTransform([single](80 * $K), [single](62 * $K)); $g.RotateTransform([single]28)   # the wooden spoon
+        Poly '#a8703a' @(-2.5, -6, 2.5, -6, 2.5, 30, -2.5, 30) 2.5
+        Disc '#a8703a' 0 -14 7 10; Disc '#c48a4e' 0 -15 4.5 7
+        $g.Restore($st) })
 )
 foreach ($ic in $icons) {
     $X = $ic[0]; $Y = $ic[1]
+    if ($Only -and $Only -ne "$X,$Y") { continue }
     for ($j = 0; $j -lt $N; $j += 2) { for ($i = 0; $i -lt $N; $i += 2) { if (-not $Force -and $src.GetPixel($X + $i, $Y + $j).A -ne 0) { throw "place not free at $($X + $i),$($Y + $j)" } } }
     $bmp = New-Object System.Drawing.Bitmap $N, $N, $fmt
     $g = [System.Drawing.Graphics]::FromImage($bmp); $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'
     & $ic[2]
     $g.Dispose()
+    if ($Preview) { $bmp.Save($Preview, [System.Drawing.Imaging.ImageFormat]::Png) }
     # copy the icon's pixels in as they are; every other pixel keeps its value
     $d = $src.LockBits((New-Object System.Drawing.Rectangle 0, 0, $src.Width, $src.Height), 'ReadWrite', $fmt)
     $e = $bmp.LockBits((New-Object System.Drawing.Rectangle 0, 0, $N, $N), 'ReadOnly', $fmt); $row = New-Object byte[] ($N * 4)

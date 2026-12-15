@@ -106,7 +106,10 @@ local R = {
     -- the round HUD buttons at (996, 268), (1260, 268), (1540, 268) and (996, 536), drawn by output/tools/sprites/hud_icons.ps1
     chat = { 5, 0.48633, 0.74414, 0.125, 0.125, 1 }, hudset = { 5, 0.61523, 0.74414, 0.125, 0.125, 1 }, hudcheat = { 5, 0.75195, 0.74414, 0.125, 0.125, 1 },
     hudbook = { 5, 0.48633, 0.61328, 0.125, 0.125, 1 }, hudnb = { 5, 0.61523, 0.61328, 0.125, 0.125, 1 }, hudbuild = { 5, 0.75195, 0.61328, 0.125, 0.125, 1 },
-    recipebook = { 5, 0.83789, 0.45508, 0.125, 0.125, 1 },   -- at (1716, 860): the counter's open book by day, without a plate   -- hudnb at (1260, 536): the neighbour book (2026-12-09)
+    -- Meshy-made pictures pasted by output/tools/sprites/meshy_ui_atlas.ps1 (2026-12-15): the recipe card, and the marshmallow
+    -- game's campfire (384, 1792, 320 x 256), white marshmallow (704, 1792; tinted by how toasted it is) and stick (960, 1792, 640 x 64)
+    roastfire = { 5, 0.1875, 0, 0.15625, 0.125, 1.25 }, mallow = { 5, 0.34375, 0, 0.125, 0.125, 1 }, roaststick = { 5, 0.46875, 0.09375, 0.3125, 0.03125, 10 },
+    recipebook = { 5, 0.83789, 0.45508, 0.125, 0.125, 1 },   -- at (1716, 860): the counter's recipe card by day (a book until 2026-12-15; Meshy picture since the same day), without a plate   -- hudnb at (1260, 536): the neighbour book (2026-12-09)
     trunk = { 5, 0.00195, 0.06201, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 },
     ending_1 = { 4, 0.00024, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_prep = { 4, 0.3335, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_sky = { 4, 0.66675, 0.28609, 0.33276, 0.28497, 1.77734 },
     ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 },
@@ -583,7 +586,8 @@ local STEPS = {
     grillSkewers = { bg = "bg_grate", title = "꼬치 여러 개 굽기", hint = "익은 꼬치부터 톡 · 한 번 뒤집고, 또 익으면 꺼내요", kind = "juggle", dur = 1.8, rows = { .36, .53, .7 }, obj = "mushroom", size = 110 },
     layer = { bg = "bg_rice", title = "솥에 재료 올리기", hint = "재료를 끌어 제 그림자 자리에 올려요", kind = "place", items = { { "fish", 96 }, { "clam", 92 }, { "mushroom", 112 } } },
     pot = { bg = "bg_rice", title = "솥밥 뜸 들이기", hint = "누르고 있으면 김이 빠져요 · 바늘을 초록 띠 안에 둬요", kind = "hover", smooth = true, n = 10, band = .075, obj = "lid", size = 330 },
-    mallow = { bg = "bg_camp", title = "마시멜로 굽기", hint = "위로 빠르게 튕겨 뒤집어요", kind = "swipe", judge = "power", dir = "up", per = 1, obj = "mallow", size = 260, pos = { .5, .42 } },
+    -- (2026-12-15 user: "마시멜로 굽기 미니게임 개선. 지금은 너무 단순해"; was one fast swipe up): KIND.roast
+    mallow = { bg = "bg_camp", title = "마시멜로 굽기", hint = "꾹 누르면 불 가까이 · 위로 튕기면 뒤집기 · 두 면이 노릇해지면 꺼내요", kind = "roast", n = 3, rate = .36, lo = .58, hi = .82, burn = 1.05 },
     fireworks = { bg = "bg_camp", title = "별빛 불꽃놀이", hint = "불을 붙이고, 쏘아 올리고, 꼭대기에서 터뜨려요", kind = "fw", n = 3, dur = 1.1, zone = .12 },
     coSpear = { bg = "bg_fish", title = "몰이 낚시", hint = "동료가 그림자를 몰면 얕은 물에서 잡아요", hint2 = "내 쪽 물의 그림자를 톡 쳐서 친구 쪽 얕은 물로 몰아요",shadow = true, kind = "flush", n = 3, life = 1.05, obj = "fish", src = "fish", size = 170, tool = "spear", roles = { "잡기", "몰기" } },
     coClam = { bg = "bg_clam", title = "모래 들춰 조개 줍기", hint = "동료가 모래를 들고 있는 동안 조개를 톡!", hint2 = "모래를 꾹 눌러 들고 있으면 친구가 조개를 주워요 · 힘이 빠지면 뗐다가 다시 눌러요",kind = "lift", n = 4, life = 4, obj = "clam", roles = { "조개 줍기", "모래 들기" },
@@ -1437,6 +1441,138 @@ function KIND.hover.draw(p, k, d)
     G.text(hold and "누르는 중 · 김이 빠져요 ↓" or "떼면 김이 차올라요 ↑ · 꾹 누르면 빠져요 ↓", cx, H * .82, 24, "#ffffff", "center")
 end
 
+-- roast (the marshmallow, 2026-12-15 user: "마시멜로 굽기 미니게임 개선. 지금은 너무 단순해"): d.n marshmallows one after
+-- another over the camp fire. Holding anywhere lowers the stick toward the flames (heats fast), letting go lifts it (hardly
+-- heats). Only the face toward the fire browns; a quick flick up turns the marshmallow over. Now and then the fire flares
+-- up (warned a moment before): a marshmallow left low then chars. Both faces golden (d.lo .. d.hi): tap 꺼내기 for a mark
+-- from how golden the two faces are; a face past d.burn catches fire (a low mark, and the next one comes).
+KIND.roast = {}
+local ROASTC = { { 0, 255, 250, 240 }, { .3, 250, 232, 190 }, { .6, 238, 184, 96 }, { .82, 204, 132, 58 }, { 1, 110, 60, 28 }, { 1.2, 40, 26, 18 } }
+function KIND.roast.col(c)
+    local a, b = ROASTC[1], ROASTC[#ROASTC]
+    for i = 1, #ROASTC - 1 do if c >= ROASTC[i][1] and c <= ROASTC[i + 1][1] then a, b = ROASTC[i], ROASTC[i + 1]; break end end
+    if c > ROASTC[#ROASTC][1] then a = b end
+    local f = b[1] > a[1] and clamp((c - a[1]) / (b[1] - a[1]), 0, 1) or 0
+    return string.format("#%02x%02x%02x", floor(a[2] + (b[2] - a[2]) * f), floor(a[3] + (b[3] - a[3]) * f), floor(a[4] + (b[4] - a[4]) * f))
+end
+function KIND.roast.next(p, k, d) k.c = { 0, 0 }; k.s = 1; k.h = 0; k.out = nil; k.fire = nil; k.flipT = -9; k.t0 = p.t; k.fl = p.t + rnd(3, 4.5) end
+function KIND.roast.start(p, k, d) k.i = 1; k.made = {}; KIND.roast.next(p, k, d) end
+function KIND.roast.ready(k, d) return not k.out and k.c[1] >= d.lo and k.c[2] >= d.lo end
+-- the flare: warned .8 s before, lasts .9 s
+function KIND.roast.flare(p, k) local u = p.t - k.fl; return u >= 0 and u < .9, u >= -.8 and u < 0 end
+function KIND.roast.btn() return W * .8, H * .6 end
+function KIND.roast.mallowAt(p, k) return W * .46, H * .3 + k.h * H * .26 + sin(p.t * 2.2) * 4 end
+function KIND.roast.face(c, d)
+    if c > d.burn then return "새까맣게 탔어요" elseif c > d.hi then return "조금 탔어요" elseif c >= d.lo then return "노릇노릇" elseif c >= .3 then return "덜 익었어요" end
+    return "하얘요"
+end
+function KIND.roast.finish(p, k, d, burnt)
+    local function q(c) if c >= d.lo and c <= d.hi then return 100 elseif c < d.lo then return 100 - (d.lo - c) * 220 end; return 100 - (c - d.hi) * 300 end
+    local sc = burnt and 25 or clamp((q(k.c[1]) + q(k.c[2])) / 2, 20, 100)
+    local x, y = KIND.roast.mallowAt(p, k)
+    P.mark(p, sc, x, y - 90, "me", burnt and "앗, 불이 붙었어요!" or (sc >= 90 and "황금빛 완벽!" or (min(k.c[1], k.c[2]) < d.lo + .05 and "살짝 덜 구워졌어요" or nil)))
+    k.made[#k.made + 1] = { k.c[1], k.c[2], burnt }; k.out = p.t
+    if not burnt then P.burst(p, x, y, "#ffe37a", 10, 320) end
+end
+function KIND.roast.down(p, k, d, s, x, y)
+    if not KIND.roast.ready(k, d) then return end
+    local bx, by = KIND.roast.btn()
+    if hypot(x - bx, y - by) < 80 then s.btn = true; KIND.roast.finish(p, k, d, false) end
+end
+function KIND.roast.up(p, k, d, s, x, y)
+    if s.btn or k.out then return end
+    local dy = s.y0 - y
+    if dy > 70 and dy > abs(x - s.x0) and p.t - s.t0 < .6 and p.t - k.flipT > .3 then
+        k.s = 3 - k.s; k.flipT = p.t; A.sfx("puff", rnd(1, 1.2), .6)
+        local mx, my = KIND.roast.mallowAt(p, k); P.pop(p, mx, my - 100, "뒤집기! · " .. KIND.roast.face(k.c[3 - k.s], d))
+    end
+end
+function KIND.roast.tick(p, k, d, dt)
+    if k.out then
+        if p.t - k.out > 1.1 then
+            if k.i >= d.n then P.endStep(p) else k.i = k.i + 1; KIND.roast.next(p, k, d) end
+        end
+        return
+    end
+    local hold = false
+    for _, s in pairs(p.ptrs) do if not s.btn and p.t - s.t0 > .12 then hold = true end end
+    k.h = k.h + ((hold and 1 or 0) - k.h) * min(1, dt * 6)
+    local on, warn = KIND.roast.flare(p, k)
+    if p.t - k.fl > .9 then k.fl = p.t + rnd(3.2, 5.5) end
+    local f = on and 1.45 or (.58 + .1 * sin(p.t * 2.3) + .06 * sin(p.t * 5.1))
+    k.c[k.s] = k.c[k.s] + d.rate * f * (.16 + .84 * k.h ^ 1.6) * dt
+    k.f = f; k.warn = warn
+    if k.c[k.s] > d.burn then k.fire = p.t; A.sfx("whoosh", 1.1, .7); KIND.roast.finish(p, k, d, true); return end
+    if p.t - k.t0 > 30 then KIND.roast.finish(p, k, d, false) end   -- (nothing waits forever)
+end
+function KIND.roast.prog(p, k, d) return min(k.i, d.n) .. " / " .. d.n end
+function KIND.roast.draw(p, k, d)
+    local t = p.t; local fx, fy = W * .46, H * .86; local f = k.f or .6
+    -- the fire: a glow, logs, flames that grow with the flare
+    G.alpha = .35 + .2 * f; G.ell(fx, fy - 40, 260 * (.8 + .3 * f), 120 * (.8 + .3 * f), "#ffb347"); G.alpha = 1
+    -- the Meshy campfire picture (logs, stones, its own flames) breathing a little; extra flames rise behind it as the fire
+    -- grows, tall and red in a flare
+    if f > .7 then
+        for i = 0, 4 do
+            local fh = (60 + 260 * (f - .7)) * (.75 + .25 * sin(t * 9 + i * 1.7)); local x = fx - 90 + i * 45
+            G.shape("flame", x, fy - 150 - fh * .4, 70, fh, f > 1 and "#ff5a2add" or "#ffa53acc")
+            G.shape("flame", x, fy - 150 - fh * .25, 34, fh * .55, "#ffe37acc")
+        end
+    end
+    local fl = 1 + .035 * sin(t * 11) + .02 * sin(t * 17)
+    G.spr("roastfire", fx, fy - 60 - 150 * (fl - 1), 300 * fl, nil, nil, 1, nil, 1 / fl)
+    if math.random() < .3 + f * .3 then p.fx[#p.fx + 1] = { x = fx + rnd(-140, 140), y = fy - 60, vx = rnd(-40, 40), vy = rnd(-420, -220), t = t, c = "#ffd27a", r = rnd(3, 6) } end
+    -- the stick and the marshmallow (its lower face is the one toward the fire; a short squash after a flip)
+    local mx, my = KIND.roast.mallowAt(p, k)
+    if k.out and not k.fire then my = my - (t - k.out) * 260 end
+    local sq = max(0, 1 - (t - k.flipT) * 5); local mw, mh = 150 * (1 + sq * .12), 150 * (1 - sq * .2)
+    -- the Meshy stick (tip on the left, into the marshmallow) from the marshmallow down to the bottom right
+    local sx, sy = W * .98, my + 230; local len = hypot(sx - mx, sy - my)
+    G.spr("roaststick", (mx + sx) / 2, (my + sy) / 2, 30, true, math.deg(math.atan(sy - my, sx - mx)), 1, nil, len / 300)
+    -- the white Meshy marshmallow tinted twice: whole in the upper face's colour, then its lower half (toward the fire)
+    local r, cu, cl = R.mallow, hex(KIND.roast.col(k.c[3 - k.s])), hex(KIND.roast.col(k.c[k.s]))
+    G.put(r[1], r[2], r[3], r[4], r[5], mx, my, mw, mh, 0, cu[1], cu[2], cu[3], 1)
+    G.put(r[1], r[2], r[3], r[4], r[5] * .5, mx, my + mh / 4, mw, mh / 2, 0, cl[1], cl[2], cl[3], 1)
+    if k.fire then
+        for i = 0, 2 do G.shape("flame", mx - 30 + i * 30, my - 50 - 20 * sin(t * 12 + i), 44, 110, "#ff7a2add") end
+    end
+    -- the two faces: a gauge each, the golden band in green, the face toward the fire marked
+    local gx, gy, gh = W * .12, H * .26, 330
+    local function m(v) return gy + gh - clamp(v / 1.2, 0, 1) * gh end
+    for j = 1, 2 do
+        local x = gx + (j - 1) * 78
+        G.rr(x - 6, gy - 6, 58, gh + 12, "#0008"); G.rect(x, gy, 46, gh, "#e9dfc8")
+        G.rect(x, m(d.burn), 46, gy + gh - m(d.burn), "#f0e4cc"); G.rect(x, m(1.2), 46, m(d.burn) - m(1.2), "#5a3424")
+        G.rect(x, m(d.hi), 46, m(d.lo) - m(d.hi), "#7be06a")
+        G.rect(x, m(k.c[j]), 46, gy + gh - m(k.c[j]), KIND.roast.col(k.c[j]))
+        G.rect(x - 6, m(k.c[j]) - 4, 58, 8, "#ffffff")
+        local fire = j == k.s
+        G.text(fire and "불 쪽" or "위쪽", x + 23, gy - 26, 20, fire and "#ffd84a" or "#ffffff", "center")
+        G.text(j == 1 and "앞면" or "뒷면", x + 23, gy + gh + 24, 18, "#ffffff", "center")
+    end
+    -- the marshmallows done so far
+    for i = 1, d.n do
+        local r = k.made[i]; local x = W * .5 - (d.n - 1) * 34 + (i - 1) * 68
+        G.circ(x, H * .14, 30, "#0007")
+        if r then G.spr("mallow", x, H * .14, 46, nil, nil, 1, KIND.roast.col(r[3] and 1.2 or (r[1] + r[2]) / 2))
+        else G.spr("mallow", x, H * .14, 46, nil, nil, i == k.i and 1 or .3) end
+    end
+    -- the words: what to do now
+    local _, warn = KIND.roast.flare(p, k); local on = KIND.roast.flare(p, k)
+    local msg
+    if k.out then msg = nil
+    elseif on then msg = "불길이 솟았어요! 손을 떼요"
+    elseif warn then msg = "불길이 솟아요! 손을 떼요"
+    elseif KIND.roast.ready(k, d) then msg = "두 면 모두 노릇노릇! 꺼내기를 톡"
+    elseif k.c[k.s] >= d.lo + .06 then msg = "이 면은 다 됐어요 · 위로 튕겨 뒤집어요"
+    else msg = held(p) and "지글지글… 불 쪽 면이 익어요" or "꾹 눌러 불 가까이 가져가요" end
+    if msg then G.pill(W / 2 - 300, H * .2 - 30, 600, 60, (on or warn) and "#c0392bee" or "#22382cee"); G.text(msg, W / 2, H * .2, 26, (on or warn) and "#ffffff" or "#ffd84a", "center", 590) end
+    if KIND.roast.ready(k, d) then
+        local bx, by = KIND.roast.btn(); local pu = 1 + .06 * sin(t * 7)
+        G.circ(bx, by, 74 * pu, "#5a3a22"); G.circ(bx, by, 68 * pu, "#ffd84a"); G.text("꺼내기", bx, by, 28, "#3a2718", "center")
+    end
+end
+
 -- stir: the soup boils and spots start to catch on the bottom; scrub the ladle back and forth over each one until it
 -- loosens (touching it is not enough)
 KIND.stir = {}
@@ -1943,7 +2079,7 @@ end
 function KIND.fw.starDone(p, k, q)
     local st = k.star; k.ph = "finale"
     fwBurst(k, W / 2, H * .36, "#ffd84a", 60, 300, p.t, "star"); fwBurst(k, W / 2, H * .36, "#fff6e0", 24, 130, p.t, "ring")
-    P.mark(p, q, W / 2, H * .36, "me", "별 다섯!")
+    P.mark(p, q, W / 2, H * .36, "me", "별이 떴어요!")
     local extra = (k.rec.light and 1 or 0) + (k.rec.stage and 1 or 0) + (k.rec.big and 1 or 0)
     k.vol = { n = 0, total = k.rec.volley + extra, next = p.t + .8 }
 end
@@ -4105,74 +4241,139 @@ function A.nbLook(id)
     if type(h) == "table" and h.x then R3.Look(h.x, h.y + .08) elseif z then R3.Look(z.look[1], z.look[2]) end
     R3.Clamp()
 end
+-- the neighbour that must live here before zone id opens (FMRules api.NbPrev; 2026-12-15 the zones open one by one in nbOrder)
+function A.nbPrevWho(id) local o = C.nbOrder or {}; for i, k in ipairs(o) do if k == id and o[i - 1] then return C.nb[o[i - 1]].who end end; return "" end
+-- 2026-12-15 (user: "수첩 순서대로 잠금을 해제 ... 동물 실루엣을 보여주고 ... 캠핑 식당은 게임 캐릭터 그림을 넣고. 잠금해제되면
+-- 실루엣에서 실제 이미지로 변경", then "시안대로 수첩 화면 구현해줘" on output/mockups/nb_book/nb_book_layout.png): a wide
+-- notebook. Along the top the eight neighbours in the order they come (moved in: a gold ring and the sticker; the next:
+-- an orange ring, the silhouette and "다음 이웃!"; later: grey, silhouette and a lock); on the left the chosen
+-- neighbour's big portrait (a silhouette with "?" until they move in), what it asks and the button; on the right the
+-- map, a cell a zone with its order number and neighbour, the camping restaurant cell with the player's cat.
+local NB_RING = { otter = "#8fd0ff", rabbit = "#ff8fb0", cat = "#ffac5a", squirrel = "#ffd76a", raccoon = "#8ff2c8", owl = "#c9a6ff", bear = "#d9a066", fox = "#ff9a6a" }
+-- a neighbour's sticker: mode "on" in colour, "sil" a dark silhouette, "dim" a faint grey one (K.sticker is defined further down)
+function A.nbStk(nbm, cx, cy, size, mode)
+    local name = "intro_stk_" .. tostring(nbm); local r = R[name]
+    local col = mode == "on" and "#ffffff" or (mode == "dim" and "#1e1b1866" or "#3d3936")
+    if r then G.shape(name, cx, cy, size * (r[6] or 1), size, col) else G.circ(cx, cy, size * .4, col) end
+end
+function A.nbLock(cx, cy, s)
+    s = s or 1
+    G.circ(cx, cy, 12 * s, "#3a2718"); G.ring(cx, cy - 3 * s, 4.2 * s, "#ffd84a", true); G.rr(cx - 5 * s, cy - 2 * s, 10 * s, 8 * s, "#ffd84a")
+end
+-- where zone id stands: "home" (moved in), "next" (the first one still to come) or "lock"
+function A.nbState(id)
+    local ui = (S.ui and S.ui.nb) or {}
+    if ui[id] and ui[id].home then return "home" end
+    for _, k in ipairs(C.nbOrder or {}) do if not (ui[k] and ui[k].home) then return k == id and "next" or "lock" end end
+    return "lock"
+end
+function A.nbIndex(id) for i, k in ipairs(C.nbOrder or {}) do if k == id then return i end end; return 0 end
+-- the order strip along the top
+function A.nbStrip(x, y, w, h, f)
+    local ids = C.nbOrder or {}; local n = #ids; if n == 0 then return end
+    G.rrs(x, y, w, h, "#f3ead6", 16)
+    local sw = w / n; local cy = y + 50 * f
+    for i, id in ipairs(ids) do
+        local z, st = C.nb[id], A.nbState(id); local sx = x + sw * (i - .5)
+        if i > 1 then G.text("›", sx - sw / 2, cy, 22, "#b8ab94", "center") end
+        if id == V.nbSel then G.circ(sx, cy, 47, "#e8873a33") end
+        if st == "home" then G.circ(sx, cy, 40, "#ffd84a"); G.circ(sx, cy, 34, "#fff8e4"); A.nbStk(z.nbm, sx, cy, 56, "on")
+        elseif st == "next" then
+            G.circ(sx, cy, 44 + 2 * sin(now * 4), "#e8873a44"); G.circ(sx, cy, 40, "#e8873a"); G.circ(sx, cy, 34, "#f6e2c8"); A.nbStk(z.nbm, sx, cy, 52, "sil")
+            G.pill(sx - 40, cy - 56, 80, 22, "#e8873a"); G.text("다음 이웃!", sx, cy - 45, 12, "#ffffff", "center", 78)
+        else
+            G.circ(sx, cy, 40, "#bdb5a8"); G.circ(sx, cy, 34, "#e8e2d8"); A.nbStk(z.nbm, sx, cy, 52, "dim"); A.nbLock(sx + 27, cy + 26, .9)
+        end
+        G.circ(sx - 30, cy - 28, 11, st == "home" and "#2f5a3d" or "#5a3a22"); G.text(tostring(i), sx - 30, cy - 28, 13, "#ffffff", "center")
+        G.text(z.who, sx, y + h - 16 * f, 13 * max(.85, f), st == "lock" and "#8a7f70" or "#3a2718", "center", sw - 4)
+        V.buttons[#V.buttons + 1] = { x = sx - sw / 2, y = y, w = sw, h = h, fn = function() A.nbSheet(id) end, on = true, layer = 1 }
+    end
+end
 function A.nbDraw(x, y, w, h, f)
     local ui = (S.ui and S.ui.nb) or {}
     local sel = V.nbSel; local z = C.nb[sel]; local n = ui[sel] or {}
-    local lw, gap = 236, 6
-    local ts = max(.85, f)
-    -- the left card: the zone that was tapped
-    G.rrs(x, y, lw, h, "#f6e2b3", 14)
-    G.text(z.name, x + 12, y + 20 * f, 20 * ts, "#3a2718", "left", lw - 24)
-    G.text(z.who .. " 이웃의 자리", x + 12, y + 44 * f, 13 * ts, "#8a6540", "left", lw - 24)
+    local lw, gap = 320, 6
+    local ts = max(.85, f); local st = A.nbState(sel)
+    -- the left card: the chosen neighbour
+    G.rrs(x, y, lw, h, "#f6e2b3", 16)
+    local px, py = x + lw / 2, y + 96 * f
+    G.circ(px, py, 80, st == "home" and (NB_RING[z.nbm] or "#ffd84a") or (st == "next" and "#e8873a" or "#bdb5a8"))
+    G.circ(px, py, 72, "#fff8e4")
+    if st == "home" then A.nbStk(z.nbm, px, py, 118, "on")
+    else A.nbStk(z.nbm, px, py, 112, st == "next" and "sil" or "dim"); G.outlined("?", px, py + 4, 46, "#ffffff") end
+    G.text(z.who, px, y + 198 * f, 26 * ts, "#3a2718", "center", lw - 20)
+    local sub = z.name .. " · " .. A.nbIndex(sel) .. "번째 이웃"
+    local subc = "#8a6540"
+    if st == "home" then sub = z.name .. "에 살고 있어요"
+    elseif n.lock then sub = n.why or ("잠김 · " .. A.nbPrevWho(sel) .. " 다음"); subc = "#c0392b"
+    elseif S.open then sub = sub .. " · 낮에 맞이할 수 있어요"; subc = "#c0392b"
+    elseif n.why then sub = n.why; subc = "#c0392b" end
+    G.text(sub, px, y + 226 * f, 13 * ts, subc, "center", lw - 20, 34 * f)
     local rows
-    if n.home then rows = { { true, "집터", "정착했어요" } }
+    if st == "home" then rows = { { true, "집터", "정착했어요" } }
     else rows = { { (S.repBest or 0) >= z.rep, "최고 평점 " .. z.rep, (S.repBest or 0) .. " / " .. z.rep }, { S.coins >= z.cost, "정착 비용 " .. z.cost .. " G", "가진 돈 " .. S.coins .. " G" } } end
-    local ry = y + 62 * f
+    local ry = y + 250 * f
     for _, r in ipairs(rows) do
-        G.rr(x + 8, ry, lw - 16, 34 * f, r[1] and "#e3ecd2" or "#fff3c9")
-        if r[1] then G.shape("check", x + 24, ry + 17 * f, 18, 18, "#5fae3f") else G.circ(x + 24, ry + 17 * f, 6, "#e8873a") end
-        G.text(r[2], x + 40, ry + 17 * f, 14 * ts, "#3a2718", "left", 120)
-        G.text(r[3], x + lw - 16, ry + 17 * f, 12 * ts, "#8a6540", "right", 90)
-        ry = ry + 40 * f
+        G.rr(x + 10, ry, lw - 20, 36 * f, r[1] and "#e3ecd2" or "#fff3c9")
+        if r[1] then G.shape("check", x + 28, ry + 18 * f, 18, 18, "#5fae3f") else G.circ(x + 28, ry + 18 * f, 6, "#e8873a") end
+        G.text(r[2], x + 44, ry + 18 * f, 15 * ts, "#3a2718", "left", 150)
+        G.text(r[3], x + lw - 20, ry + 18 * f, 12 * ts, "#8a6540", "right", 110)
+        ry = ry + 42 * f
     end
-    local note
-    if n.home then note = z.who .. " 이웃이 살고 있어요 · " .. z.name .. " 구역이 열려 있어요"
+    local by = y + h - 54 * f
+    if st == "home" then
+        G.button(x + 10, by, lw - 20, 44 * f, "집 보러 가기", function() A.closeSheet(); if R3 and R3.Look then A.nbLook(sel) end end, R3 ~= nil, nil, 1, 18 * ts)
     else
-        note = "사면 " .. z.who .. " 이웃이 바로 정착해요 · " .. z.name .. "의 나무가 모두 물러나고 집이 한 채 들어서요"
-        if S.open then note = note .. " · 구역은 낮에 살 수 있어요" elseif n.tonight then note = note .. " · " .. (n.why or "") end
-        if n.lock then note = "잠겨 있어요 · " .. (n.why or "") end   -- (2026-12-13: shut until the first neighbour lives here)
+        G.button(x + 10, by, lw - 20, 44 * f, z.cost .. " G에 이웃 맞이하기", function() A.party(sel) end, n.why == nil and not S.open and A.pass("clear"), nil, 1, 18 * ts)
     end
-    local by = y + h - 50 * f
-    G.text(note, x + 12, (ry + by) / 2, 13 * ts, "#8a6540", "left", lw - 24, max(20, by - ry - 6))
-    if n.home then
-        G.button(x + 8, by, lw - 16, 42 * f, "집 보러 가기", function() A.closeSheet(); if R3 and R3.Look then A.nbLook(sel) end end, R3 ~= nil, nil, 1, 17 * ts)
-    else
-        G.button(x + 8, by, lw - 16, 42 * f, z.cost .. " G에 구매", function() A.party(sel) end, n.why == nil and not S.open and A.pass("clear"), nil, 1, 17 * ts)
-    end
-    -- the map: a cell a zone; the tapped one has an ember rim
-    local mx, mw = x + lw + 10, w - lw - 10
+    -- the map: a cell a zone, laid out as the land lies
+    local mx, mw = x + lw + 12, w - lw - 12
     local cw, ch = (mw - 3 * gap) / 4, (h - 2 * gap) / 3
-    local function cell(c, r, span, color) local cx, cy, hh = mx + c * (cw + gap), y + r * (ch + gap), span * ch + (span - 1) * gap; G.rrs(cx, cy, cw, hh, color, 10); return cx, cy, hh end
-    do local cx, cy, hh = cell(2, 1, 1, "#ecd9b0"); G.text("캠핑 식당", cx + cw / 2, cy + hh / 2, 13 * ts, "#5a3a22", "center", cw - 8) end
-    do local cx, cy, hh = cell(3, 1, 2, "#bfe0ea"); G.text("해변", cx + cw / 2, cy + hh / 2, 13 * ts, "#3a5a66", "center", cw - 8) end
-    for _, id in ipairs(C.nbOrder or {}) do
+    local function cell(c, r, span, color) local cx, cy, hh = mx + c * (cw + gap), y + r * (ch + gap), span * ch + (span - 1) * gap; G.rrs(cx, cy, cw, hh, color, 12); return cx, cy, hh end
+    do
+        local cx, cy, hh = cell(2, 1, 1, "#f2dfb5")
+        G.spr("cat", cx + cw / 2, cy + hh / 2 - 12, hh * .72)
+        G.text("캠핑 식당", cx + cw / 2, cy + hh - 15, 13 * ts, "#5a3a22", "center", cw - 8)
+    end
+    do
+        local cx, cy, hh = cell(3, 1, 2, "#bfe0ea"); G.rrs(cx, cy + hh * .55, cw, hh * .45, "#a6d3e2", 12)
+        for i = 0, 2 do G.ringE(cx + cw / 2 + (i - 1) * 28, cy + hh * .7 + i * 18, 16, 5, "#ffffff88") end
+        G.text("해변", cx + cw / 2, cy + hh * .3, 15 * ts, "#3a5a66", "center", cw - 8)
+    end
+    for i, id in ipairs(C.nbOrder or {}) do
         local q, c, m = C.nb[id], NB_CELL[id], ui[id] or {}
         if q and c then
             local cx, cy, hh = mx + c[1] * (cw + gap), y + c[2] * (ch + gap), c[3] * ch + (c[3] - 1) * gap
-            if id == sel then G.rrs(cx - 3, cy - 3, cw + 6, hh + 6, "#e8873a", 12) end
-            G.rrs(cx, cy, cw, hh, m.home and "#5fae3f" or (m.lock and "#46524a" or "#2f5a3a"), 10)
-            local mid = cy + hh / 2
-            G.text(q.who .. (m.home and "의 집" or "의 자리"), cx + cw / 2, mid - 30 * f, 11 * ts, "#dfeede", "center", cw - 8)
-            G.text(q.name, cx + cw / 2, mid, 14 * ts, "#ffffff", "center", cw - 8, 34 * f)
-            G.text(m.home and "정착" or (m.lock and "잠김 · 수달이 온 뒤에" or ("평점 " .. q.rep .. " · " .. q.cost .. " G")), cx + cw / 2, mid + 30 * f, 11 * ts, m.lock and "#b9c4bb" or "#dfeede", "center", cw - 6)
+            local s2 = A.nbState(id)
+            if id == sel then G.rrs(cx - 4, cy - 4, cw + 8, hh + 8, "#e8873a", 14) end
+            G.rrs(cx, cy, cw, hh, s2 == "home" and "#5fae3f" or (s2 == "next" and "#f6e2c8" or "#dcd6cc"), 12)
+            local ic = cy + min(hh / 2 - 12, 52)
+            A.nbStk(q.nbm, cx + cw / 2, ic, min(64, ch * .5), s2 == "home" and "on" or (s2 == "next" and "sil" or "dim"))
+            G.circ(cx + 16, cy + 16, 11, s2 == "home" and "#2f5a3d" or (s2 == "next" and "#e8873a" or "#9a9184"))
+            G.text(tostring(i), cx + 16, cy + 16, 13, "#ffffff", "center")
+            if s2 == "lock" then A.nbLock(cx + cw - 16, cy + 16, .9) end
+            local tc = s2 == "home" and "#ffffff" or (s2 == "next" and "#3a2718" or "#6e665c")
+            G.text(q.name, cx + cw / 2, cy + hh - 32 * f, 14 * ts, tc, "center", cw - 8)
+            G.text(s2 == "home" and (q.who .. "의 집") or (s2 == "next" and ("평점 " .. q.rep .. " · " .. q.cost .. " G") or "잠김"),
+                cx + cw / 2, cy + hh - 14 * f, 11 * ts, s2 == "home" and "#e8f5e0" or tc, "center", cw - 6)
             V.buttons[#V.buttons + 1] = { x = cx, y = cy, w = cw, h = hh, fn = function() A.nbSheet(id) end, on = true, layer = 1 }
         end
     end
 end
--- sel: the zone to show (a tapped cell); without it the one shown last, and at first the cheapest zone still for sale
+-- sel: the zone to show (a tapped cell or a neighbour in the strip); without it the one shown last, and at first the
+-- next neighbour to come
 function A.nbSheet(sel)
     if V.panel or V.place then return end
     local ui = (S.ui and S.ui.nb) or {}
     if type(sel) == "string" and C.nb[sel] then V.nbSel = sel end
     if not (V.nbSel and C.nb[V.nbSel]) then
         V.nbSel = nil
-        for _, id in ipairs(C.nbOrder or {}) do if not (ui[id] and ui[id].home) then V.nbSel = id; break end end   -- nbOrder runs from the cheapest
+        for _, id in ipairs(C.nbOrder or {}) do if not (ui[id] and ui[id].home) then V.nbSel = id; break end end
         V.nbSel = V.nbSel or (C.nbOrder or {})[1]
     end
     if not V.nbSel then return end
-    local items = { { p = "구역을 누르면 왼쪽에 그 구역의 조건이 보여요 · 가진 돈 " .. S.coins .. " G · 최고 평점 " .. (S.repBest or 0) },
-        { h = 330, draw = A.nbDraw }, { btn = "닫기", fn = A.closeSheet, ghost = true } }
-    A.openSheet("이웃 수첩", items, function() A.nbSheet() end); V.sheet.theme = "nb"
+    local items = { { h = 118, draw = A.nbStrip }, { h = 400, draw = A.nbDraw } }
+    A.openSheet("이웃 수첩", items, function() A.nbSheet() end); V.sheet.theme = "nb"; V.sheet.nbBook = true
 end
 
 -- the wild tree or bush nearest under a point of the screen (nil when none is within reach)
@@ -4365,7 +4566,7 @@ function A.recipeSheet()
             icon = id, dim = not open, check = (open and A.canMake(id)) or nil }
     end
     items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
-    A.openSheet("레시피", items, A.recipeSheet)
+    A.openSheet("레시피", items, A.recipeSheet); V.sheet.theme = "recipe"
 end
 function A.cookSheet()
     local items = {}
@@ -4444,7 +4645,7 @@ function A.endingSheet()
         items[#items + 1] = { row = "한줄평 · " .. rv.title, small = rv.line, star = true }
     end
     items[#items + 1] = { btn = "불꽃 쏘아 올리기", fn = function() A.closeSheet(); P.start({ "fireworks" }, function() A.startCutscene("B") end) end }
-    A.openSheet("별 다섯 캠핑장의 밤", items)
+    A.openSheet(A.endTitle() .. "의 밤", items); V.sheet.ending = true
     V.endingOpen = rv == nil and A.v2()   -- the review comes with the next snapshot: the sheet is opened again then
 end
 -- Single's expansion (2026-11-28): what is new, shown once the server has widened the camp (FMRules handlers.Expand)
@@ -4467,7 +4668,7 @@ end
 -- journal with the review) leads to the credits. A picture not packed yet falls back (pic2): the prep falls back to the
 -- marshmallow picture, the sky to the top of the gathering picture.
 local CUTS = {
-    A = { { pic = "ending_1", d = 8, z = { 1, 1.2 }, f = { { .5, .42 }, { .5, .55 } }, cap = "별 다섯 캠핑장의 밤", sub = "오늘 밤, 손님들이 모두 모닥불 앞에 모였어요", sparks = { .5, .6 } },
+    A = { { pic = "ending_1", d = 8, z = { 1, 1.2 }, f = { { .5, .42 }, { .5, .55 } }, cap = "모닥불 앞의 밤", sub = "오늘 밤, 손님들이 모두 모닥불 앞에 모였어요", sparks = { .5, .6 } },
         { pic = "ending_prep", pic2 = "ending_2", d = 7, z = { 1.15, 1 }, f = { { .5, .55 }, { .5, .5 } }, sub = "오늘을 위해 준비한 선물이 있어요" } },
     B = { { pic = "ending_sky", pic2 = "ending_1", z2 = { 2.2, 1.9 }, f2 = { { .5, .2 }, { .5, .26 } }, d = 6.5, z = { 1.1, 1 }, f = { { .5, .6 }, { .5, .4 } }, fireworks = true, skyTitle = true },
         { pic = "ending_3", d = 8, z = { 1, 1.12 }, f = { { .5, .5 }, { .58, .45 } }, journal = true } } }
@@ -4535,12 +4736,12 @@ function A.drawCutscene()
                 if ca > 0 then
                     G.alpha = ca
                     if c.cap then G.outlined(c.cap, W / 2, H * .16, 52, "#ffd84a") end
-                    if c.skyTitle then local rv = S.ui and S.ui.review; G.outlined((rv and rv.title or "별 다섯 캠핑장") .. "의 밤", W / 2, H * .86, 40, "#ffd84a") end
+                    if c.skyTitle then local rv = S.ui and S.ui.review; G.outlined(A.endTitle() .. "의 밤", W / 2, H * .86, 40, "#ffd84a") end
                     if c.sub then G.pill(W / 2 - 330, H * .84 - 26, 660, 52, "#0b1624aa"); G.outlined(c.sub, W / 2, H * .84, 26, "#fff3d6") end
                     if c.journal then
                         local rv = S.ui and S.ui.review
                         G.pill(W / 2 - 400, H * .74 - 34, 800, 150, "#0b1624c8")
-                        G.outlined(rv and ("한줄평 · " .. rv.title) or "별 다섯 캠핑장 완성!", W / 2, H * .74, 32, "#ffd84a")
+                        G.outlined(A.endTitle(), W / 2, H * .74, 32, "#ffd84a")
                         local line = rv and rv.line or (S.day .. "일 동안의 캠핑이 끝났어요 · 지은 시설과 손님들의 이야기가 일지에 남았어요.")
                         G.text(line, W / 2, H * .74 + 58, 19, "#fff3d6", "center", 760, 60)
                     end
@@ -4687,8 +4888,11 @@ end
 -- ---- end credits after the fireworks (cutscene B) (2026-11-27 user: "엔딩크레딧도 만들어줘. 제작가 김민정, 박세준, 클로드, 다른 ai들이
 -- 한것들도 같이"). Only what the project's records show was made with each tool. Rolls up; a tap ends it. ----
 local GOLD, SOFT = "#ffd84a", "#cfe8d4"
+-- the ending's title = the title the camping journal gives the camp (FMRules api.Review, S.ui.review.title; 2026-12-15
+-- user: "별 다섯 캠핑장 이름의 의미를 모르겠어. 마지막 캠핑일지에 나온 칭호를 엔딩 제목으로 바꿔줘")
+function A.endTitle() local rv = S and S.ui and S.ui.review; return rv and rv.title or "숲속 마을의 캠프지기" end
 local CREDITS = {
-    { "별 다섯 캠핑장", 46, GOLD }, { "" }, { "" },
+    { "@title", 46, GOLD }, { "" }, { "" },   -- (@title: the camping journal's title, A.endTitle; was "별 다섯 캠핑장", 2026-12-15 user)
     { "만든 사람", 24, GOLD }, { "김민정", 34 }, { "박세준", 34 }, { "" }, { "" },
     { "함께 만든 AI", 24, GOLD }, { "" },
     { "Claude (Anthropic)", 30 }, { "게임 코드 · 규칙 · 자동 플레이 봇 · 밸런스 시뮬레이션 · 기획 문서", 19, SOFT }, { "" },
@@ -4715,7 +4919,7 @@ function A.drawCredits()
     local y = H + 40 - t * CREDIT_SPEED
     for _, l in ipairs(CREDITS) do
         local size = l[2] or 24
-        if l[1] ~= "" and y > -60 and y < H + 60 then G.outlined(l[1], W / 2, y, size, l[3] or "#fff3d6") end
+        if l[1] ~= "" and y > -60 and y < H + 60 then G.outlined(l[1] == "@title" and A.endTitle() or l[1], W / 2, y, size, l[3] or "#fff3d6") end
         y = y + size + CREDIT_GAP
     end
     if y < -40 then A.endCredits() end
@@ -5089,7 +5293,7 @@ function K.credits(sc, t)
         local y = H + 40 - t * CREDIT_SPEED
         for _, l in ipairs(CREDITS) do
             local size = l[2] or 24
-            if l[1] ~= "" and y > -60 and y < H + 60 then G.outlined(l[1], W / 2, y, size, l[3] or CREAM) end
+            if l[1] ~= "" and y > -60 and y < H + 60 then G.outlined(l[1] == "@title" and A.endTitle() or l[1], W / 2, y, size, l[3] or CREAM) end
             y = y + size + CREDIT_GAP
         end
         if y < -40 then sc.credEnd = now end
@@ -5346,7 +5550,7 @@ function A.starSheet()
         if S.star + 1 < C.tableMax then nx[#nx + 1] = "테이블 한도 +1" end
         items[1] = { row = "지금까지의 최고 평점 " .. (S.repBest or 0), small = "건물·꾸미기·행상 품목·이웃의 구역이 평점에 따라 열려요" }
         items[2] = { row = "이웃 " .. homes .. " / 8", small = #nx > 0 and ("이웃이 한 명 더 오면 · " .. table.concat(nx, " · ")) or "새 요리와 테이블 한도가 모두 열렸어요" }
-    elseif not g then items[1] = { p = "별 다섯 캠핑장이에요. 남은 건설과 영업을 자유롭게 이어 가세요." }
+    elseif not g then items[1] = { p = "모든 이웃이 모인 캠핑장이에요. 남은 건설과 영업을 자유롭게 이어 가세요." }
     else
         local a, b, c = S.rep >= g.rep, (S.served[g.dish] or 0) >= (g.serve or 1), S.best >= g.shift
         if g.q then b = ((S.topq and S.topq[g.dish]) or 0) >= g.q end
@@ -5745,8 +5949,7 @@ function A.drawMap()
             actors[#actors + 1] = { y = v.y, fn = function()
                 local sit = g.state == "sit" or g.state == "eat"
                 if R3 then
-                    -- every guest is the penguin model for now: the others are told apart by a name tag
-                    if g.type ~= "penguin" then local nx, ny = A.px(v.x, v.y, 2.2); G.pill(nx - 26, ny - 12, 52, 22, "#22382ccc"); G.text(g.type == "otter" and "수달" or "토끼", nx, ny, 14, "#fff3d6", "center") end
+                    -- (every guest is the penguin model; the 수달 / 토끼 name tags over them are gone, 2026-12-15 user: "손님 이름 ui 제거")
                 else G.spr(g.type .. (sit and "_sit" or ""), v.x * W, v.y * H + (sit and 0 or sin(now * 14) * 3), 92, v.face < 0) end
             end }
         end
@@ -5982,6 +6185,7 @@ end
 function A.sheetW(sh)
     if sh.drawer then return 600 end
     if sh.cheat then return 680 end
+    if sh.nbBook then return 1000 end   -- the neighbour notebook (2026-12-15: order strip, portrait card and map)
     for _, it in ipairs(sh.items) do if it.draw then return 680 end end
     return 560
 end
@@ -6011,6 +6215,20 @@ function A.sheetFrame(sh, x, y, w, hgt, pad, f)
         for ly = y + 64 * f, y + hgt - 10, 26 * f do G.rect(x + 10, ly, w - 20, 1.5, "#e4d8bf") end
         G.rect(x + 34, y + 54 * f, 2, hgt - 62 * f, "#e8a0a0")
         for i = 0, 9 do local rx = x + 40 + i * (w - 80) / 9; G.circ(rx, y + 2, 9, "#6b6b6b"); G.circ(rx, y + 2, 5, "#2f5a3d") end
+        if sh.nbBook then
+            -- the wide notebook: the title at the left, how far the village has come in a pill, a round close button
+            G.spr("hudnb", x + pad + 22, ty, 42)
+            G.text(sh.title, x + pad + 50, ty, ts * 1.1, "#2f5a3d", "left", 300)
+            local ui, got, n = (S.ui and S.ui.nb) or {}, 0, #(C.nbOrder or {})
+            for _, id in ipairs(C.nbOrder or {}) do if ui[id] and ui[id].home then got = got + 1 end end
+            local msg = "이웃 " .. got .. " / " .. n .. " · 가진 돈 " .. S.coins .. " G · 최고 평점 " .. (S.repBest or 0)
+            local pw = ulen(msg) * 8.6 + 36
+            G.pill(x + w - 74 - pw, ty - 17, pw, 34, "#2f5a3d"); G.text(msg, x + w - 74 - pw / 2, ty, 15, "#ffffff", "center", pw - 10)
+            G.rect(x + w - 49, y - 7, 18, 20, "#d65a4a"); G.shape("tri", x + w - 40, y + 13, 18, 10, "#fffaf0", 180)
+            G.circ(x + w - 40, ty + 2, 19, "#efe4cc"); G.text("×", x + w - 40, ty, 26, "#3a2718", "center")
+            V.buttons[#V.buttons + 1] = { x = x + w - 62, y = ty - 20, w = 44, h = 44, fn = A.closeSheet, on = true, layer = 1 }
+            return "#3a2718"
+        end
         G.rect(x + w - 64, y - 7, 18, 44 * f, "#d65a4a"); G.shape("tri", x + w - 55, y + 37 * f, 18, 12, "#fffaf0", 180)
         G.spr("hudnb", x + pad + 20, ty, 40)
         G.text(sh.title, x + w / 2, ty, ts, "#2f5a3d", "center", w - 2 * pad)
@@ -6024,6 +6242,16 @@ function A.sheetFrame(sh, x, y, w, hgt, pad, f)
         for _, c in ipairs({ { x - 1, y - 1 }, { x + w + 1, y - 1 }, { x - 1, y + hgt + 5 }, { x + w + 1, y + hgt + 5 } }) do G.circ(c[1], c[2], 5, "#b8b0a0"); G.circ(c[1] - 1, c[2] - 1, 2, "#e8e2d6") end
         G.spr("hudbuild", x + pad + 22, y + 8 + (pad + 22) * f / 2, 38)
         G.text(sh.title, x + w / 2, y + 8 + (pad + 22) * f / 2, ts, "#ffffff", "center", w - 2 * pad)
+        return "#3a2718"
+    elseif th == "recipe" then
+        -- (2026-12-15 user: "레시피 ... 너무 책같아 요리 레시피처럼"): a kitchen recipe card, a red gingham band with the title
+        -- on a white label, the recipe card icon, a wooden frame like the counter's
+        G.rrs(x - 7, y - 7, w + 14, hgt + 18, "#a8703a", 24); G.rrs(x, y, w, hgt, "#fffaf0", 18)
+        local bh, n = (pad + 26) * f, floor((w - 16) / 28)
+        for i = 0, n - 1 do for j = 0, 1 do G.rect(x + 8 + i * 28, y + 8 + j * bh / 2, 28, bh / 2, ((i + j) % 2 == 0) and "#e0452a" or "#ffffff") end end
+        G.rrs(x + w / 2 - 120, y + 8 + bh / 2 - 22, 240, 44, "#fffaf0", 14)
+        G.circ(x + pad + 26, y + 8 + bh / 2, 30, "#ffffff"); G.spr("recipebook", x + pad + 26, y + 8 + bh / 2, 52)
+        G.text(sh.title, x + w / 2, y + 8 + bh / 2, ts, "#a8392a", "center", 230)
         return "#3a2718"
     elseif th == "set" then
         G.rrs(x - 5, y - 5, w + 10, hgt + 14, "#3f7f7a", 28); G.rrs(x, y, w, hgt, "#eef6f3", 24)
@@ -6817,6 +7045,14 @@ function B.play(p)
         for _, o in ipairs(k.it) do if not o.ok then B.drag(o.x, o.y, o.sx, o.sy + 50, 4); B.next = t + .2; break end end
     elseif kind == "hover" then
         if k.v > KIND.hover.target(p, k, d) then if not B.held then B.down(W / 2, H / 2) end else B.up() end
+    elseif kind == "roast" then
+        -- the marshmallow: take it out when both faces are golden, lift it for a flare, flip a done face, else hold it low
+        local on, warn = KIND.roast.flare(p, k)
+        if k.out then B.up()
+        elseif KIND.roast.ready(k, d) then B.up(); local bx, by = KIND.roast.btn(); B.tap(bx, by); B.next = t + .5
+        elseif on or warn then B.up()
+        elseif k.c[k.s] >= (d.lo + d.hi) / 2 then B.up(); B.drag(W * .5, H * .62, W * .5, H * .36, 3); B.next = t + .4
+        elseif not B.held then B.down(W * .3, H * .6) end
     elseif kind == "stir" then
         local o = k.sp[1]
         if o then
@@ -7005,10 +7241,15 @@ function B.scriptFin()
     return {
         { function() A.cheat("tut"); A.cheat("coins", { n = 5000 }) end, function() return not A.guideOn() end, "the guide is skipped" },
         { function() B.log("FIN locked: " .. tostring(S.ui.nb.west and S.ui.nb.west.lock) .. " | " .. tostring(S.ui.nb.west and S.ui.nb.west.why)); for _ = 1, 10 do A.cheat("rep") end end, function() return why() == nil and now - B.at > 1 end, "the rating for the first neighbour" },
+        -- the neighbour notebook before anyone lives here (2026-12-15: its new look), "FIN nb book ..." in the log
+        { function() A.nbSheet(); B.log("FIN nb book open " .. tostring(V.sheet and V.sheet.nbBook) .. " sel " .. tostring(V.nbSel)) end, function() return now - B.at > 4 end, "the notebook, nobody yet" },
+        { function() A.closeSheet() end, function() return now - B.at > .5 end, "the notebook closed" },
         { function() A.party(id) end, function() return V.sc ~= nil end, "the first neighbour moves in: the marshmallow ending begins" },
         { nil, function() return V.sc == nil and not V.panel end, "the marshmallow ending is over", 120 },   -- (4th: seconds the step may take; nobody taps)
         { nil, function() return S.ext == true and V.sheet ~= nil end, "the lock comes off" },
         { function() B.log("FIN after mallow: sheet " .. tostring(V.sheet and V.sheet.title) .. " ext " .. tostring(S.ext) .. " west lock " .. tostring(S.ui.nb.west and S.ui.nb.west.lock)); A.closeSheet() end, function() return now - B.at > 2 end, "the expansion's sheet is closed" },
+        { function() V.nbSel = nil; A.nbSheet(); B.log("FIN nb book after otter sel " .. tostring(V.nbSel)) end, function() return now - B.at > 4 end, "the notebook, the otter at home" },
+        { function() A.closeSheet() end, function() return now - B.at > .5 end, "the notebook closed" },
         { function() A.cheatFinale() end, function() return V.sc ~= nil end, "every neighbour moves in: the closing ending begins" },
         { nil, function() return V.sc == nil and not V.panel end, "the closing ending is over", 300 },
         { function() B.log("FIN credits " .. tostring(V.credits ~= nil) .. " fin " .. tostring(S.ui.fin)) end, function() return now - B.at > 6 end, "the credits roll" } }
@@ -8143,7 +8384,7 @@ function A.frame(dt)
     if V.sheet and V.sheet.record and V.recAt and not (V.rec and V.rec.best) and now - V.recAt > 9 then V.sheet.record = true; A.recordSheet(); V.recAt = nil end
     -- the ending sheet opened before the review reached the client: open it again with the review
     if V.endingOpen and S.ui and S.ui.review then
-        V.endingOpen = nil; if V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤" then A.endingSheet() end
+        V.endingOpen = nil; if V.sheet and V.sheet.ending then A.endingSheet() end
     end
     if V.sheet and (not V.panel or V.sheet.cheat) then A.drawSheet() end
     if V.cut and not V.panel then A.drawCutscene() end
@@ -8191,7 +8432,7 @@ end
 -- Since the same day it also waits for the speech bubble button (V.chatWant): closed at first, and after leaving the room.
 function A.campShown()
     if not S or not C or V.panel or V.cut or V.sc or V.credits or V.intro then return false end
-    return not (V.sheet and V.sheet.title == "별 다섯 캠핑장의 밤")
+    return not (V.sheet and V.sheet.ending)
 end
 function A.chatShown() return V.gm == "multi" and V.chatWant == true and A.campShown() end
 -- The message while the camp is on the screen, alone or together (2026-12-02 user): the chat of 같이하기 stands at the
