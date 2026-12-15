@@ -534,7 +534,19 @@ function A.spotOn(s) return not s.need or S.builds[s.need] end
 -- gathering spots, the workshop and the peddler by day only (Quick and Duo use them at night too). A tap on a disabled one says why.
 function A.dayOnly() return S.open and A.v2() end
 function A.spotLive(s) if s.sheet == "cook" then return S.open == true end; return not A.dayOnly() end
-function A.repOf(q) return q >= 90 and 12 or (q >= 75 and 10 or (q >= 55 and 7 or (q >= 40 and -2 or (q >= 25 and -5 or -8)))) end
+-- the rating and the tip a plate of quality q brings, from the rules' own steps (S.ui.repAt/repBy, tipAt/tipBy; FMRules
+-- RepOf, TipRate without the camp's own tip bonus); the old fixed steps until the first state comes
+function A.repOf(q)
+    local u = S and S.ui; local at, by = u and u.repAt or { 90, 75, 55, 40, 25 }, u and u.repBy or { 12, 10, 7, -2, -5, -8 }
+    for i = 1, #at do if q >= at[i] then return by[i] end end; return by[#at + 1] or 0
+end
+function A.tipOf(q)
+    local u = S and S.ui; local at, by = u and u.tipAt or { 90, 80, 60 }, u and u.tipBy or { .25, .15, .05 }
+    for i = 1, #at do if q >= at[i] then return by[i] end end; return 0
+end
+-- the lowest quality that still adds to the rating (the note under a finished dish)
+function A.repFloor() local u = S and S.ui; local at, by = u and u.repAt or { 90, 75, 55, 40, 25 }, u and u.repBy or { 12, 10, 7, -2, -5, -8 }
+    local f = 0; for i = 1, #at do if by[i] > 0 then f = at[i] end end; return f end
 function A.hasPlate(dish) for _, p in ipairs(S.plates) do if p.dish == dish then return true end end; return false end
 function A.amount(node, score, hits, guide)
     local g = C.gather[node]; local tool = C.toolOf[node]
@@ -624,9 +636,12 @@ local function held(p) return next(p.ptrs) ~= nil end
 -- number of that step in STEPS) and "star.<name>" (a field of P.lv), the number in column Value.
 P.lv = { tapsSpeed = .55, tapsSize = .32, tapsLife = .22, swipeTight = .7, swipePow = .3, tugEz = .2, placeFit = .35, shakeLen = .15, shakeFast = .2,
     followW = .25, followTol = .15, rubPar = .18, rubNeed = .12, rubFill = .3, seqLen = 2, timingDur = .28, hoverBand = .3, stirLife = .1, stirNeed = .12,
-    flushLife = .25, chargeDur = .25, chargeZone = .3, sweepSpeed = .45 }
+    flushLife = .25, chargeDur = .25, chargeZone = .3, sweepSpeed = .45, special = .5 }
+-- special (2026-12-15, user: "특선일때는 게임이 더 어렵게 해줘"): a special plate's game is played this much further up
+-- the same scale (L + special; .5 = two neighbours more), past the top at the last stage. What shrinks is kept to a
+-- fifth of itself at least (P.tune), so a game stays playable however far it goes.
 -- the most a field of P.lv may be (the others .9: they are taken off 1)
-P.lvMax = { tapsSpeed = 3, swipeTight = 3, swipePow = 3, shakeLen = 3, followW = 3, rubNeed = 3, stirNeed = 3, sweepSpeed = 3, seqLen = 6 }
+P.lvMax = { tapsSpeed = 3, swipeTight = 3, swipePow = 3, shakeLen = 3, followW = 3, rubNeed = 3, stirNeed = 3, sweepSpeed = 3, seqLen = 6, special = 2 }
 function P.useMini(t)
     if type(t) ~= "table" then return end
     local n, bad = 0, {}
@@ -649,16 +664,17 @@ function P.useMini(t)
         this.scriptObject:Log("[FM] tables: Minigame values=" .. n .. (#bad > 0 and (" | refused: " .. table.concat(bad, ", ")) or ""))
     end
 end
-function P.tune(base)
-    local L = ((CH.level > 0 and CH.level or S.star) - 1) / 4; local d = {}
+-- hard: a special plate's game (P.lv.special further up)
+function P.tune(base, hard)
+    local L = ((CH.level > 0 and CH.level or S.star) - 1) / 4 + (hard and P.lv.special or 0); local d = {}
     for k, v in pairs(base) do d[k] = v end
-    local function m(k, f) if d[k] ~= nil then d[k] = d[k] * f end end
+    local function m(k, f) if d[k] ~= nil then d[k] = d[k] * max(.2, f) end end
     local v = P.lv
     d.L = L
     if d.kind == "taps" then if d.mode == "move" then m("speed", 1 + v.tapsSpeed * L); m("size", 1 - v.tapsSize * L) else m("life", 1 - v.tapsLife * L) end end
     if d.kind == "swipe" then d.tight = 1 + v.swipeTight * L; d.pow = 1 + v.swipePow * L end
-    if d.kind == "tug" then d.ez = 1 - v.tugEz * L end
-    if d.kind == "place" then d.fit = 1 - v.placeFit * L end
+    if d.kind == "tug" then d.ez = max(.2, 1 - v.tugEz * L) end
+    if d.kind == "place" then d.fit = max(.2, 1 - v.placeFit * L) end
     if d.kind == "shake" then m("len", 1 + v.shakeLen * L); m("fast", 1 - v.shakeFast * L) end
     if d.kind == "follow" then m("w", 1 + v.followW * L); m("tol", 1 - v.followTol * L) end
     if d.kind == "rub" then m("par", 1 - v.rubPar * L); m("need", 1 + v.rubNeed * L); m("fillT", 1 - v.rubFill * L) end
@@ -771,7 +787,7 @@ function A.netInvite(m)
     if not okSteps or not S or not C or V.panel or V.place or V.lock or V.demo then A.co(m.from, "busy"); return end
     A.closeSheet(); cat.path = nil; cat.after = nil; V.mode = "two"
     local side = m.side == "me" and "me" or "pal"
-    P.start(m.steps, function() end, nil, nil, { from = m.from, seed = tonumber(m.seed) or 1, side = side })
+    P.start(m.steps, function() end, nil, nil, { from = m.from, seed = tonumber(m.seed) or 1, side = side, hard = m.hard == true or nil })
     A.co(m.from, "ok")
     A.say("친구가 협동 미니게임에 불렀어요 · 이번엔 " .. (side == "me" and "왼쪽" or "오른쪽") .. "이 내 자리예요")
 end
@@ -800,10 +816,12 @@ function A.netEvent(m)
     end
 end
 
-function P.start(steps, done, reward, quit, guest)
+-- hard: a special plate's game, harder (P.tune); a shared panel tells the friend in the invite
+function P.start(steps, done, reward, quit, guest, hard)
     A.netEnd()
+    if guest then hard = guest.hard end
     -- pass = { min, time } for a building game (V.nextPass): each step must reach min within time seconds
-    V.panel = { steps = steps, i = 1, scores = {}, hits = 0, over = V.nextOver, pass = V.nextPass, done = done, reward = reward, quit = quit, t = 0, shake = 0, freeze = 0, red = -9, px = W / 2, py = H / 2 }
+    V.panel = { steps = steps, i = 1, scores = {}, hits = 0, over = V.nextOver, pass = V.nextPass, done = done, reward = reward, quit = quit, t = 0, shake = 0, freeze = 0, red = -9, px = W / 2, py = H / 2, hard = hard and true or nil }
     if guest then
         NET.panel = { role = guest.side or "pal", host = false, peer = guest.from, state = "on", seed = guest.seed }
     elseif V.mode == "two" and A.online() and not V.demo then
@@ -811,7 +829,7 @@ function P.start(steps, done, reward, quit, guest)
         -- the host's half is drawn by lot; the invite tells the friend the other one
         local mine = math.random() < .5 and "me" or "pal"
         NET.panel = { role = mine, host = true, peer = peer, state = "wait", at = V.real or 0, seed = math.random(1, 2147483000) }
-        A.co(peer, "invite", { seed = NET.panel.seed, steps = steps, side = mine == "me" and "pal" or "me" })
+        A.co(peer, "invite", { seed = NET.panel.seed, steps = steps, side = mine == "me" and "pal" or "me", hard = V.panel.hard })
     end
     P.next()
 end
@@ -821,7 +839,7 @@ function P.next()
     if NET.panel then NETRNG.s = (floor(tonumber(NET.panel.seed) or 1) + p.i * 7919) % 2147483646 + 1 end
     local st = STEPS[p.steps[p.i]]
     if p.over and p.over[p.steps[p.i]] then local c2 = {}; for k2, v2 in pairs(st) do c2[k2] = v2 end; c2.n = p.over[p.steps[p.i]]; st = c2 end
-    local d = P.vary(P.tune(st))
+    local d = P.vary(P.tune(st, p.hard))
     p.d = d; p.t = 0; p.red = -9; p.marks = {}; p.combo = 0; p.phase = "intro"; p.pt = now; p.k = {}; p.ptrs = {}; p.fx = {}; p.pops = {}; p.stab = nil; p.shows = {}
     KIND[d.kind].start(p, p.k, d)
 end
@@ -2996,7 +3014,8 @@ function P.draw()
         end
         G.outlined("화면을 누르면 시작", W / 2, H * .76, 22, "#ffffffcc")
         local lv = CH.level > 0 and CH.level or S.star
-        if lv > 1 then G.outlined("난이도 " .. lv .. "단계" .. (CH.level > 0 and " · 치트로 고정" or " · 이웃이 늘수록 빨라져요"), W / 2, H * .84, 20, "#ffd84a") end
+        if p.hard then G.outlined("특선 · 난이도 " .. lv .. "단계보다 더 어려워요", W / 2, H * .84, 20, "#ffb347")
+        elseif lv > 1 then G.outlined("난이도 " .. lv .. "단계" .. (CH.level > 0 and " · 치트로 고정" or " · 이웃이 늘수록 빨라져요"), W / 2, H * .84, 20, "#ffd84a") end
     end
     if p.phase == "result" then
         local word = GR(p.score); local a = min(1, (now - p.pt) * 6); local st = p.score >= 90 and 3 or (p.score >= 65 and 2 or (p.score >= 35 and 1 or 0))
@@ -4344,13 +4363,16 @@ function A.cook(id, special)
         A.closeSheet()
         -- one game, one plate, alone or with a partner (2026-12-01); only the oven's second portion (res.portions) is two
         local r = C.recipes[id]; local two = (tonumber(res.portions) or 1) > 1
+        -- 2026-12-15: the quality is held to 70 for an ordinary plate and 100 for a special one (rules CookDone, S.ui
+        -- cookMax / specialMax); the rating and the tip follow it
+        local u = S.ui or {}; local cap = res.special and (u.specialMax or 100) or (u.cookMax or 100)
         P.start(pick(r), function(score)
             A.send("CookDone", { score = score }, A.sayResult); A.home()
         end, function(score)
-            local sp = res.special and S.ui and (S.ui.specialRep or 0) or 0
-            return { icon = r.icon, text = (sp > 0 and "특선 · " or "") .. "품질 " .. floor(score + .5) .. (two and " · 2접시" or ""),
-                note = (sp > 0 and ("특선 평점 +" .. sp .. " · ") or "") .. "팁 " .. (score >= 90 and "+25%" or (score >= 80 and "+15%" or (score >= 60 and "+5%" or "없음"))) .. " · 평점 " .. (A.repOf(score) >= 0 and "+" or "") .. A.repOf(score) .. " (55점 아래면 평점이 깎여요)" }
-        end, function() A.send("CookQuit", {}) end)
+            local q = min(score, cap); local sp = res.special and (u.specialRep or 0) or 0; local tip = A.tipOf(q); local rep = A.repOf(q)
+            return { icon = r.icon, text = (res.special and "특선 · " or "") .. "품질 " .. floor(q + .5) .. (score > cap + .5 and (" (최대 " .. cap .. ")") or "") .. (two and " · 2접시" or ""),
+                note = (sp > 0 and ("특선 평점 +" .. sp .. " · ") or "") .. "팁 " .. (tip > 0 and ("+" .. floor(tip * 100 + .5) .. "%") or "없음") .. " · 평점 " .. (rep >= 0 and "+" or "") .. rep .. " (" .. A.repFloor() .. "점 아래면 평점이 깎여요)" }
+        end, function() A.send("CookQuit", {}) end, nil, res.special)
     end)
 end
 -- The recipes, by day too (2026-11-29 user: "낮에 레시피를 확인할 수 있도록 해줘", "레시피 옆에 그림을 같이 추가해줘"):
@@ -4370,15 +4392,15 @@ end
 function A.cookSheet()
     local items = {}
     -- the special plate, in the wide camp once the guide is over
-    local sp = S.ui and S.ui.make2 and (S.ui.specialRep or 0) > 0 and not A.guideOn()
-    if sp then items[1] = { p = "특선 ×2: 재료를 2배로 넣은 접시예요. 값은 같지만 서빙할 때 평점이 +" .. S.ui.specialRep .. " 더 올라요." } end
+    local sp = S.ui and S.ui.make2 and S.ui.special and not A.guideOn()
+    if sp then items[1] = { p = "조리는 품질 " .. (S.ui.cookMax or 70) .. "점까지, 특선은 재료가 2배 들지만 " .. (S.ui.specialMax or 100) .. "점까지 올라요. 품질이 높을수록 평점과 팁이 많아요." } end
     for _, id in ipairs(C.recipeOrder) do
         local r = C.recipes[id]
         if r.star <= S.star then
             local need = {}
             for _, k in ipairs(C.items) do if r.needs[k] then need[#need + 1] = C.itemName[k] .. " " .. S.inv[k] .. "/" .. r.needs[k] end end
             local btns = { { "조리", function() A.cook(id) end, A.canMake(id) and A.pass("cook") } }
-            if sp then btns[2] = { "특선 ×2", function() A.cook(id, true) end, S.ui.make2[id] == true and A.pass("cook") } end
+            if sp then btns[2] = { "특선", function() A.cook(id, true) end, S.ui.make2[id] == true and A.pass("cook") } end
             items[#items + 1] = { row = r.name .. " · " .. r.price .. " G", small = table.concat(need, " · "), icon = id, btns = btns }
         end
     end
