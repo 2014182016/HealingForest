@@ -64,7 +64,7 @@ sub glock { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .9, v => $v, a => 
 sub epiano { my ($t, $f, $v, $d) = @_; note(t => $t, f => $f, d => $d, v => $v, a => .03, lp => 2000); note(t => $t, f => $f * 2, d => $d * .4, v => $v * .16, a => .01); note(t => $t, f => $f * 7.02, d => .25, v => $v * .05) }
 sub musicBox { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => 1.6, v => $v, a => .002); note(t => $t, f => $f * 3.01, d => .5, v => $v * .22, a => .002); note(t => $t, f => $f * 5.4, d => .18, v => $v * .08) }
 
-my %DAY = ( bpm => 124, swing => .12, scale => [72, 74, 76, 79, 81, 84, 86, 88, 91],
+my %DAY = ( bpm => 124, swing => .12, top => 6, scale => [72, 74, 76, 79, 81, 84, 86, 88, 91],
   ch => [ { r => 36, n => [60, 64, 67, 72] }, { r => 35, n => [59, 62, 67, 71] }, { r => 45, n => [60, 64, 69, 72] }, { r => 41, n => [60, 65, 69, 72] },
           { r => 36, n => [60, 64, 67, 72] }, { r => 41, n => [60, 65, 69, 72] }, { r => 43, n => [59, 62, 67, 71] }, { r => 36, n => [60, 64, 67, 72] } ],
   rhythm => [ [0, 2, 4, 6, 8, 12], [0, 4, 6, 8, 10, 12], [0, 3, 6, 8, 12], [0, 2, 4, 8, 10, 12, 14], [0, 4, 8, 10, 12], [2, 4, 6, 8, 12], [0, 2, 4, 8] ] );
@@ -73,8 +73,13 @@ my %NIGHT = ( bpm => 66, swing => 0, scale => [68, 70, 72, 75, 77, 80, 82, 84, 8
           { r => 37, n => [61, 65, 68, 72] }, { r => 41, n => [60, 65, 68, 72] }, { r => 42, n => [61, 66, 70, 73] }, { r => 44, n => [60, 63, 68, 70] } ],
   rhythm => [ [0, 8], [0, 6, 12], [4, 8], [0, 12], [0, 4, 8] ] );
 # one round of melody: bar -> [[step in the bar, note, length in steps]]
-sub makeMel { my ($T) = @_; my $sc = $T->{scale}; my $d = 3;
-  my $step = sub { $d += (-2, -1, -1, 0, 1, 1, 2)[int(brnd() * 7)]; $d = 0 if $d < 0; $d = $#$sc if $d > $#$sc; return $sc->[$d] };
+# A tune may name the highest step it goes to (top). Near the top the die's steps up turn into steps down, so the line
+# bends back into the middle instead of piling up against the ceiling (2026-12-15, user: "낮 브금에서 한번씩 음이 튀는
+# 경우가 있어": the day tune's second set of phrases climbed to the top note, sat there squeaking, then fell 15 half-steps).
+sub makeMel { my ($T) = @_; my $sc = $T->{scale}; my $d = 3; my $top = defined $T->{top} ? $T->{top} : $#$sc;
+  my $step = sub { my $mv = (-2, -1, -1, 0, 1, 1, 2)[int(brnd() * 7)];
+    if (defined $T->{top}) { $mv = -$mv if $mv > 0 && $d + $mv > $top - 1 }
+    $d += $mv; $d = 0 if $d < 0; $d = $top if $d > $top; return $sc->[$d] };
   my $bar = sub { my $r = $T->{rhythm}[int(brnd() * @{ $T->{rhythm} })]; return [ map { [$r->[$_], $step->(), (defined $r->[$_ + 1] ? $r->[$_ + 1] : 16) - $r->[$_]] } 0 .. $#$r ] };
   my @A = ($bar->(), $bar->()); my @B = ($bar->(), $bar->());
   my $end = [[0, $sc->[4], 4], [4, $sc->[2], 4], [8, $sc->[1], 8]]; my $home = [[0, $sc->[0], 14]];

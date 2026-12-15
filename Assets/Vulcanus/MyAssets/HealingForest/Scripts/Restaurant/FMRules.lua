@@ -252,6 +252,10 @@ function this.Create(random, tables)
         -- 10 hours (measured at gate 8200: 569-577 min).
         -- 2026-12-15 (user: "... 등대지기->여우->곰 순서"): the fox (nwest) now comes before the bear (deep), and the two swapped
         -- their gate and price with it, so that the order still runs from the cheapest. Same day (user: "순서는 기존 5번 <-> 4번 교체"): the raccoon (spring) now comes before the squirrel (north), gates swapped the same way
+        -- 2026-12-15 (user: an ordinary plate up to quality 70, a special one up to 100, the rating and the money by the
+        -- quality; V.cookMax, V.specialMax): the flat +10 went, the steps were drawn again for the two ceilings (repAt 90 80
+        -- 70 50 30 -> 25 21 12 5 -3 -8, tipAt 90 80 70 -> 40% 30% 15%) and the neighbours stayed. FMSimLong, 5 seeds: the
+        -- otter at 22 min, the last at 467-500 min; never doubling 499-516 min (at 70 and 70 a plain plate is +12, 15%).
         nbOrder = { "south", "swest", "west", "spring", "north", "cape", "nwest", "deep" },
         nb = {
             north = { name = "북쪽 숲", who = "길잡이 다람쥐", nbm = "squirrel", r = { -.04, -.46, 1.4, .15 }, rep = 2300, cost = 1700, look = { .35, -.1 },
@@ -436,9 +440,13 @@ function this.Create(random, tables)
     -- The price and the tip stay: it is the bag turned into rating, a second way to spend what the day gathered.
     -- +10 (a good plate is +12): the sim's player who doubles every plate he can gathers 230 s a day instead of 140, so a
     -- smaller bonus was a loss in time (FMSimLong, +3 and +5: about 100 min slower than never doubling).
-    V.specialRep = 10
-    V.repAt = { 90, 75, 55, 40, 25 }; V.repBy = { 12, 10, 7, -2, -5, -8 }
-    V.tipAt = { 90, 80, 60 }; V.tipBy = { .25, .15, .05 }
+    -- 2026-12-15 (user: "일반 조리 시 품질은 최대 70점. 특선 조리 시 재료는 2배 들어가지만 품질은 최대 100점. 품질에 따라
+    -- 평점과 금액을 조절해줘"): the plate's quality is held to cookMax (an ordinary plate) or specialMax (a special one)
+    -- in the wide camp, and the rating and the tip follow the quality alone (RepOf, TipRate): the flat bonus is gone
+    -- (specialRep 0; the row stays so a table may bring one back).
+    V.specialRep = 0; V.cookMax = 70; V.specialMax = 100
+    V.repAt = { 90, 80, 70, 50, 30 }; V.repBy = { 25, 21, 12, 5, -3, -8 }
+    V.tipAt = { 90, 80, 70 }; V.tipBy = { .4, .3, .15 }
     -- uses of a new tool, and with the smithy (one pair for every tool until the table Tools said otherwise)
     V.toolU = {}
     for _, t in ipairs(C.toolOrder) do V.toolU[t] = { n = V.toolUses, up = V.toolUsesUp } end
@@ -565,6 +573,7 @@ function this.Create(random, tables)
                 rep4 = { V.repBy, 4, -1000, true }, rep5 = { V.repBy, 5, -1000, true }, rep6 = { V.repBy, 6, -1000, true },
                 fastAt = { V, "fastAt" }, fastRep = { V, "fastRep", 0, true }, lateAt = { C, "lateAt" }, lateRep = { C, "lateRep", 0, true },
                 leaveRep = { C, "leaveRep", 0, true }, stageRep = { V, "stageRep", 0, true }, inviteRep = { V, "inviteRep", 0, true }, specialRep = { V, "specialRep", 0, true },
+                cookMax = { V, "cookMax", 1 }, specialMax = { V, "specialMax", 1 },
                 -- gathering
                 gatherGood = { C, "gatherGood" }, gatherPoor = { C, "gatherPoor" }, dayExtra = { V, "dayExtra", 0, true }, wellPlus = { V, "wellPlus", 0, true },
                 -- building and tables
@@ -1678,6 +1687,7 @@ function this.Create(random, tables)
         local score = clamp(tonumber(c.score) or 0, 0, 100)
         local n, sp = 1, nil
         if type(id) == "table" then n = id.n; sp = id.sp; id = id.dish end
+        if v2(S) then score = math.min(score, sp and V.specialMax or V.cookMax) end
         for _ = 1, n do S.plates[#S.plates + 1] = { dish = id, q = score, sp = sp } end
         return true, (sp and "특선 " or "") .. RC(S)[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
     end
@@ -2555,7 +2565,9 @@ function this.Create(random, tables)
         u.max = {}; for k in pairs(V.bmax) do u.max[k] = { api.SpotMax(S, k), api.SpotMax(S, k, true) } end
         for _, t in ipairs(C.toolOrder) do u.toolMax[t] = api.ToolMax(S, t) end
         for _, id in ipairs(C.recipeOrder) do u.make[id] = api.CanMake(S, id) end
-        u.specialRep = V.specialRep; u.make2 = {}; for _, id in ipairs(C.recipeOrder) do u.make2[id] = v2(S) and not api.TutOn(S) and api.CanMake(S, id, 2) end
+        u.specialRep = V.specialRep; u.special = v2(S) and not api.TutOn(S); u.cookMax = v2(S) and V.cookMax or 100; u.specialMax = V.specialMax
+        u.repAt = V.repAt; u.repBy = V.repBy; u.tipAt = V.tipAt; u.tipBy = V.tipBy
+        u.make2 = {}; for _, id in ipairs(C.recipeOrder) do u.make2[id] = v2(S) and not api.TutOn(S) and api.CanMake(S, id, 2) end
         for _, t in ipairs(V.bldOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t); u.count[t] = count(S, t) end
         for _, t in ipairs(V.decOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t) end
         u.cost.table = api.CostOf(S, "table") or 0
