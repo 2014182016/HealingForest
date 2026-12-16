@@ -7,7 +7,14 @@
 #   recipe   (1716, 860) 256 x 256  -> R.recipebook (replaces the hand-drawn card of hud_icons.ps1 -Only "1716,860"); since
 #            2026-12-15 later hfm_recipe2_1.png, made with the gathering icons (herb, logs, mallet, board) as style ref
 #            (output/art/meshy_ui/style_ref_gather.png), user: "기존 채집 아이콘과 같은 아트풍으로 레시피 아이콘"
+#            2026-12-16: hfm_recipe3_2.png (a chunky gingham cookbook and spoon), style ref = the cooking icons pan,
+#            board, pot, menu board (style_ref_cook.png), user: "조리하는 아이콘 이미지랑 비슷하게 맞춰줘"
+#            2026-12-16 later: dropped; R.recipebook now uses the menu board of the R.icons grid;
+#            the box now holds the flame below
+#   flame    (1716, 860) 256 x 256  -> R.roastflame: hfm_flame_1.png, soft painted flames in the bg_camp style (2026-12-16)
 #   campfire (384, 1792) 320 x 256  -> R.roastfire
+#            2026-12-16: hfm_firebase.png (stones and glowing logs only, no flames; style ref = the bg_camp picture
+#            output/art/meshy_ui/style_ref_bgcamp.png), the flames are drawn by FMClient; user: "마시멜로 불 기존 미니게임 이미지랑 맞춰줘"
 #   mallow   (704, 1792) 256 x 256  -> R.mallow
 #   stick    (960, 1792) 640 x 64   -> R.roaststick
 # Run again after fm_atlas.ps1 has rebuilt fm_s1.png. -Preview <dir> also saves each cut picture alone.
@@ -52,7 +59,11 @@ public static class MeshyCut {
       if (lab[k] != best) { p[i + 3] = 0; continue; }
       bool edge = false;   // within two pixels of the background: soften by how far it is from the background colour
       for (int yy = Math.Max(0, y - 2); yy <= Math.Min(h - 1, y + 2) && !edge; yy++) for (int xx = Math.Max(0, x - 2); xx <= Math.Min(w - 1, x + 2); xx++) if (lab[yy * w + xx] != best) { edge = true; break; }
-      p[i + 3] = (byte)(edge ? Math.Round(255 * Math.Max(.2, Math.Min(1, (dist(i) - tol) / 70.0))) : 255);
+      double a = edge ? Math.Max(.2, Math.Min(1, (dist(i) - tol) / (kr > 180 && kb > 180 && kg < 90 ? 150.0 : 70.0))) : 1;   // (a magenta key: a wider soft edge)
+      if (edge && a < 1) {   // take the background colour back out of an edge pixel (no purple or grey fringe; 2026-12-16)
+        double[] kc = { kb, kg, kr }; for (int c = 0; c < 3; c++) p[i + c] = (byte)Math.Max(0, Math.Min(255, Math.Round((p[i + c] - (1 - a) * kc[c]) / a)));
+      }
+      p[i + 3] = (byte)Math.Round(255 * a);
     }
     Marshal.Copy(p, 0, d.Scan0, p.Length); bmp.UnlockBits(d);
     // crop to the object
@@ -75,8 +86,8 @@ public static class MeshyCut {
 '@
 }
 $items = @(
-    @{ n = "recipe"; file = "hfm_recipe2_1"; tol = 14; step = 5; box = 1716, 860, 256, 256; pad = 8 },
-    @{ n = "campfire"; tol = 34; step = 8; box = 384, 1792, 320, 256; pad = 6 },
+    @{ n = "flame"; file = "hfm_flame_1"; tol = 60; step = 10; box = 1716, 860, 256, 256; pad = 4 },
+    @{ n = "campfire"; file = "hfm_firebase"; tol = 60; step = 10; box = 384, 1792, 320, 256; pad = 6 },
     @{ n = "mallow"; tol = 12; step = 3; box = 704, 1792, 256, 256; pad = 8 },
     @{ n = "stick"; tol = 16; step = 6; box = 960, 1792, 640, 64; pad = 4 }
 )

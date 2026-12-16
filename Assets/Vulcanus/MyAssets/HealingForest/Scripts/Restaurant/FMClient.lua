@@ -108,8 +108,8 @@ local R = {
     hudbook = { 5, 0.48633, 0.61328, 0.125, 0.125, 1 }, hudnb = { 5, 0.61523, 0.61328, 0.125, 0.125, 1 }, hudbuild = { 5, 0.75195, 0.61328, 0.125, 0.125, 1 },
     -- Meshy-made pictures pasted by output/tools/sprites/meshy_ui_atlas.ps1 (2026-12-15): the recipe card, and the marshmallow
     -- game's campfire (384, 1792, 320 x 256), white marshmallow (704, 1792; tinted by how toasted it is) and stick (960, 1792, 640 x 64)
-    roastfire = { 5, 0.1875, 0, 0.15625, 0.125, 1.25 }, mallow = { 5, 0.34375, 0, 0.125, 0.125, 1 }, roaststick = { 5, 0.46875, 0.09375, 0.3125, 0.03125, 10 },
-    recipebook = { 5, 0.83789, 0.45508, 0.125, 0.125, 1 },   -- at (1716, 860): the counter's recipe card by day (a book until 2026-12-15; Meshy picture since the same day), without a plate   -- hudnb at (1260, 536): the neighbour book (2026-12-09)
+    roastfire = { 5, 0.1875, 0, 0.15625, 0.125, 1.378 }, mallow = { 5, 0.34375, 0, 0.125, 0.125, 1 }, roaststick = { 5, 0.46875, 0.09375, 0.3125, 0.03125, 10 }, roastflame = { 5, 0.83789, 0.45508, 0.125, 0.125, 1 },
+    recipebook = { 5, 0.00195, 0.69812, 0.09998, 0.09998, 1 },   -- the counter's recipe sign by day: the wooden menu board of the R.icons grid (cell 9, never used by ICON; 2026-12-16 user: "레시피 이미지는 이걸로"); was a book, then Meshy pictures at (1716, 860), now unused   -- hudnb at (1260, 536): the neighbour book (2026-12-09)
     trunk = { 5, 0.00195, 0.06201, 0.2002, 0.25, 0.80078 }, map = { 1, 0, 0, 1, 1, 1.77778 },
     ending_1 = { 4, 0.00024, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_prep = { 4, 0.3335, 0.28609, 0.33276, 0.28497, 1.77734 }, ending_sky = { 4, 0.66675, 0.28609, 0.33276, 0.28497, 1.77734 },
     ending_3 = { 4, 0.00024, 0.00037, 0.33276, 0.28497, 1.77734 }, ending_2 = { 4, 0.3335, 0.00037, 0.33276, 0.28497, 1.77734 },
@@ -1526,19 +1526,18 @@ end
 function KIND.roast.prog(p, k, d) return min(k.i, d.n) .. " / " .. d.n end
 function KIND.roast.draw(p, k, d)
     local t = p.t; local fx, fy = W * .46, H * .86; local f = k.f or .6
-    -- the fire: a glow, logs, flames that grow with the flare
-    G.alpha = .35 + .2 * f; G.ell(fx, fy - 40, 260 * (.8 + .3 * f), 120 * (.8 + .3 * f), "#ffb347"); G.alpha = 1
-    -- the Meshy campfire picture (logs, stones, its own flames) breathing a little; extra flames rise behind it as the fire
-    -- grows, tall and red in a flare
-    if f > .7 then
-        for i = 0, 4 do
-            local fh = (60 + 260 * (f - .7)) * (.75 + .25 * sin(t * 9 + i * 1.7)); local x = fx - 90 + i * 45
-            G.shape("flame", x, fy - 150 - fh * .4, 70, fh, f > 1 and "#ff5a2add" or "#ffa53acc")
-            G.shape("flame", x, fy - 150 - fh * .25, 34, fh * .55, "#ffe37acc")
-        end
+    -- the fire (2026-12-16 user: "마시멜로 불도 다시 수정해줘. 기존 미니게임 이미지랑 맞춰줘"): the Meshy fire base (stones
+    -- and glowing logs, painted like bg_camp) under a soft glow, then the Meshy flame picture (soft painted tongues in the
+    -- bg_camp style) twice: a big one and a smaller mirrored one, each swaying on its own; they grow with the fire and go
+    -- tall and red in a flare
+    local by = fy - 66; local fs = clamp(.8 + .5 * (f - .5), .75, 1.3); local red = f > 1
+    G.spr("glow", fx, by - 50, 330 * fs, nil, nil, .45 + .15 * f, red and "#ff7a4a" or "#ffc070")
+    G.spr("roastfire", fx, fy - 40, 230)
+    local function tongue(dx, h, flip, a, ph)
+        local hh = h * fs * (.9 + .07 * sin(t * 8 + ph) + .04 * sin(t * 19 + ph * 2)); local sw = 1 + .05 * sin(t * 11 + ph)
+        G.spr("roastflame", fx + dx + 5 * sin(t * 6 + ph), by - hh / 2, hh, flip, 3 * sin(t * 5 + ph), a, red and "#ff9a7a" or nil, sw)
     end
-    local fl = 1 + .035 * sin(t * 11) + .02 * sin(t * 17)
-    G.spr("roastfire", fx, fy - 60 - 150 * (fl - 1), 300 * fl, nil, nil, 1, nil, 1 / fl)
+    tongue(-30, 150, true, .85, 2.1); tongue(32, 135, false, .85, 4.2); tongue(0, 230, false, 1, 0)
     if math.random() < .3 + f * .3 then p.fx[#p.fx + 1] = { x = fx + rnd(-140, 140), y = fy - 60, vx = rnd(-40, 40), vy = rnd(-420, -220), t = t, c = "#ffd27a", r = rnd(3, 6) } end
     -- the stick and the marshmallow (its lower face is the one toward the fire; a short squash after a flip)
     local mx, my = KIND.roast.mallowAt(p, k)
@@ -5006,6 +5005,9 @@ local K = { D = {}, SCALE = { 523, 587, 659, 698, 784, 880, 988, 1046 }, EMO = {
 -- the marshmallow ending: the otter greets the cat at its new house and tells of its present, the two walk to the fire
 -- as the sun goes down, the marshmallow game, a toast by the fire (the line follows the game's score), the night from
 -- all round, the camp from above with the review and the places of the neighbours still to come, a chapter card
+-- the 3D marshmallow sticks of the marshmallow ending (stickA): size, where the foot is planted (world units from the
+-- fire), how far from the fire's middle the tip reaches, how deep the foot is sunk, which end is the marshmallow (1: +X)
+A.STICK_S, A.STICK_BASE, A.STICK_TIP, A.STICK_SINK, A.STICK_END = .8, 2.1, .45, .08, 1
 local function mallowShots()
     local fx, fy = fire(); local sh = {}
     local id = (C.nbOrder or {})[1] or "south"
@@ -5037,14 +5039,27 @@ local function mallowShots()
         return "겉은 바삭, 속은 말랑해요"
     end
     local pair = { catA(cx + .015, cy, "Sit", cyaw * .5), nbA(id, ox - .015, oy, "Sit", oyaw * .5) }
-    sh[#sh + 1] = { d = 7.5, night = 1, tr = "flash", cam = { { fx, fy - .01, 3, 10, 46 }, { fx, fy - .01, 2.8, 2, 46 } }, actors = pair, sticks = true,
+    -- the two have planted a marshmallow on a stick in the ground by the fire, leaning over the flames: the Meshy 3D prop
+    -- HF3D_mallowstick (2.4 long along its X, the marshmallow at the A.STICK_END end). Its foot is A.STICK_BASE world units
+    -- from the fire toward the actor, a little sunk; its lean reaches the tip to A.STICK_TIP from the fire's middle
+    -- (2026-12-16 user: "컷신이 좀 어색해" -> a 3D prop; then "차라리 땅에 꽂혀있는건 어때? 지금은 공중에 떠있어")
+    local function stickA(key, ax, ay)
+        local s = A.STICK_S; local L = 2.4 * s
+        local wx, wz = (fx - ax) * 32, -(fy - ay) * 23.5; local d = hypot(wx, wz); local ux, uz = wx / d, wz / d
+        local reach = min(L, A.STICK_BASE - A.STICK_TIP); local tilt = math.deg(math.acos(reach / L))
+        local c = -A.STICK_BASE + reach / 2   -- (the middle of the stick, from the fire along the actor's line)
+        local yaw = math.deg(math.atan(-uz, ux)) - 180 + (A.STICK_END < 0 and 180 or 0)
+        return { key = key, model = "mallowstick", x = fx + ux * c / 32, y = fy - uz * c / 23.5, h = -A.STICK_SINK + L / 2 * math.sin(math.rad(tilt)), yaw = yaw, tilt = tilt * A.STICK_END, s = s }
+    end
+    local held = { pair[1], pair[2], stickA("stick1", cx + .015, cy), stickA("stick2", ox - .015, oy) }
+    sh[#sh + 1] = { d = 7.5, night = 1, tr = "flash", cam = { { fx, fy - .01, 3, 10, 46 }, { fx, fy - .01, 2.8, 2, 46 } }, actors = held,
         beats = { { .6, "say", "cat", taste, 2.4 }, { 3.1, "sfx", "clink", 1.2, 1 }, { 3.1, "punch", .05 }, { 3.1, "anim", "cat", "Victory", 1 }, { 3.1, "anim", ok, "Victory", 1 },
             { 3.2, "emo", "cat", "heart" }, { 3.3, "emo", ok, "heart" }, { 4.4, "say", ok, "여기, 오래오래 살고 싶어요", 2.8 } }, sparks = true, flies = true }
-    sh[#sh + 1] = { d = 6.5, night = 1, tr = "cont", ease = "io", cam = { { fx, fy - .01, 2.8, 2, 46 }, { fx, fy + .02, 2.5, -34, 47 } }, actors = pair,
+    sh[#sh + 1] = { d = 6.5, night = 1, tr = "cont", ease = "io", cam = { { fx, fy - .01, 2.8, 2, 46 }, { fx, fy + .02, 2.5, -34, 47 } }, actors = held,
         beats = { { 1.6, "emo", ok, "note" }, { 3.2, "emo", "cat", "note" }, { 4.6, "emo", ok, "heart" } },
         title = { "마시멜로의 밤", "노릇하게 구운 마시멜로를 나눠 먹었어요" }, sparks = true, flies = true }
     sh[#sh + 1] = { d = 10.5, night = 1, tr = "cont", ease = "io", cam = { { fx, fy + .02, 2.5, -34, 47 }, { .5, .52, .92, 0, 56 } },
-        actors = { catA(cx + .015, cy, "Victory", cyaw * .5), nbA(id, ox - .015, oy, "Victory", oyaw * .5) },
+        actors = { catA(cx + .015, cy, "Victory", cyaw * .5), nbA(id, ox - .015, oy, "Victory", oyaw * .5), held[3], held[4] },   -- (the sticks stay planted)
         review = true, row = true, top = "숲에는 아직 일곱 이웃이 기다리고 있어요", sparks = true, flies = true }
     sh[#sh + 1] = { d = 4.6, night = 1, black = true, textAt = .5, chapter = { "첫 번째 이야기", "첫 이웃", "이야기는 숲으로 이어져요" }, beats = { { .6, "tone", 523 }, { 1.1, "tone", 784 } } }
     return sh
@@ -5157,7 +5172,7 @@ function A.sceneActors(add)
         local hd = V.head[a.key]; if not hd then hd = { yaw = yaw }; V.head[a.key] = hd end
         if sc.drawn ~= sc.i then hd.yaw = yaw else local d = (yaw - hd.yaw + 180) % 360 - 180; hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 8) end
         hd.x, hd.y = x, y
-        local o = add(a.key, a.model, x, y, 0, hd.yaw, a.s); o.anim = anim; o.acc = a.acc
+        local o = add(a.key, a.model, x, y, a.h or 0, hd.yaw, a.s); o.anim = anim; o.acc = a.acc; o.tilt = a.tilt
     end
     sc.drawn = sc.i
 end
@@ -5491,17 +5506,6 @@ function A.drawScene()
         end
     end
     G.alpha = 1
-    if sh.sticks then
-        -- the two by the fire hold their marshmallows out to it
-        local sx, sy = A.px(fx, fy, 1.1)
-        for j = 1, min(2, #(sh.actors or {})) do
-            local hx, hy = K.head(sh.actors[j].key, 1.5)
-            if hx then
-                local mx, my = hx + (sx - hx) * .6, hy + (sy - hy) * .6 - 8
-                G.line(hx, hy, mx, my, "#8a5a2b", 4); G.ell(mx, my, 12, 10, "#fff3d6"); G.ell(mx, my + 3, 9, 5, "#e8b06a")
-            end
-        end
-    end
     for j = #sc.emo, 1, -1 do if not K.emote(sc.emo[j]) then table.remove(sc.emo, j) end end
     if sc.say and not K.bubble(sc.say, bh) then sc.say = nil end
     -- the way in, and the way out to the next shot (or to the scene's end)

@@ -2122,3 +2122,31 @@
 - 검증: 프로젝트 Lua 런타임으로 컴파일 통과, `run_fm_v2_tests` 36/36, `run_fm_flow` 45/45(규칙은 바뀌지 않음).
 - 미확인: Editor MCP 도구를 불러오지 못해 파일을 직접 고침. 에디터 Play Test, 미니게임별 실제 체감 난이도, 협동 미니게임 두 화면 확인 안 함. 시뮬레이션은 미니게임 점수를 고정 분포로 두므로 어려워진 만큼 특선 품질이 낮아지는 효과는 반영되지 않음.
 - 상태: 적용, 에디터 실행 미검증.
+
+### 2026-12-16 레시피 아이콘은 메뉴판으로, 마시멜로 불과 컷신 마시멜로 다시 그리기
+- 요청: "레시피 아이콘 이미지 바꿔줘 … 조리하는 아이콘 이미지랑 비슷하게", 이어서 메뉴판 그림을 보여 주며 "레시피 이미지는 이걸로 쓰게 바꿔줘, (기존에 쓰고있던게 있었는지 확인)", "마시멜로 불도 다시 수정해줘. 기존 미니게임 이미지랑 맞춰줘", "컷신에서 보여지는 마시멜로 그림도 너무 로우폴리야"
+- 레시피: 아이콘 묶음(fm_s1, R.icons 4x4)의 9번 칸 나무 메뉴판은 ICON 표에 이름이 없어 어디에도 쓰이지 않던 그림이었음(소스 검색으로 확인). `R.recipebook`을 그 칸으로 바꿈. 중간에 만든 Meshy 요리책(`hfm_recipe3_2.png`, 조리 아이콘을 화풍 참고로 한 `style_ref_cook.png`)은 쓰지 않음.
+- 마시멜로 불: Meshy(Nano Banana Pro, 배경 bg_camp 잘라낸 `style_ref_bgcamp.png`를 참고 그림으로)로 불꽃 없는 돌·장작 받침(`hfm_firebase.png`)과 불꽃만 있는 그림(`hfm_flame_1.png`)을 새로 만들어 `meshy_ui_atlas.ps1`로 fm_s1에 넣음(받침 384,1792 / 불꽃 1716,860 — 비게 된 레시피 칸). `KIND.roast.draw`는 부드러운 빛(R.glow) 위에 받침, 그 위에 불꽃 그림 세 장(큰 것 하나, 좌우 작은 것 둘)을 따로 흔들리게 그림. 불이 셀수록 커지고, 불길이 솟을 때는 붉게 물듦. 예전의 뾰족한 도형 불꽃과 테두리 진한 원 빛은 없앰.
+- 잘라내기: `MeshyCut`이 가장자리 픽셀에서 배경색(자홍색)을 빼내도록 고쳐 보라색 테두리를 없앰. 자홍 배경이면 부드러운 가장자리를 더 넓게 잡음.
+- 컷신 마시멜로: 모닥불 앞 두 인물이 든 마시멜로가 선 하나와 타원 두 개였음. 미니게임의 막대(R.roaststick)와 노릇한 마시멜로 그림(R.mallow, 색 입힘)으로 바꿈. 컷신의 3D 모닥불 모델은 그대로.
+- 재미스미스 제공 원본 쓰임: 기존 아이콘 묶음(직접 만든 아틀라스)의 안 쓰던 칸 재사용. Meshy 그림은 외부 생성물이며 재미스미스 제공 실적이 아님.
+- 검증: `luac -p` 통과, 에디터 Play Test(FM_Demo_fin: 마시멜로 미니게임·컷신, FM_Demo_single: 카운터 메뉴판) 오류 0, 화면 확인(`output/screens/fire1216d_*.png`, `sign1216_3.png`). 끝에 시험 표시 없이 한 번 더 실행, 오류 0.
+- 미확인: 휴대폰 화면, 사람이 직접 마시멜로를 구울 때의 느낌.
+- 상태: 적용, 에디터 실행 확인.
+
+### 2026-12-16 마시멜로 엔딩 컷신: 막대와 마시멜로를 3D 소품으로
+- 요청: "컷신이 좀 어색해 어떻게 자연스럽게 바꿀수있을까?" → 세 가지 방법 중 "2번으로 진행해줘"(3D 소품)
+- 만든 것: Meshy 웹(무료 등급으로 바뀐 계정, 그림 Nano Banana Pro 4장 + 이미지→3D Meshy 7.5 30크레딧)으로 마시멜로 꽂힌 나무 막대 3D 모델(`output/art/props_mallow/mallowstick.glb`, 그림 `mallowstick_3.png`). Meshy API는 "free plan"이라며 작업을 받지 않아 웹에서 만듦.
+- 프로젝트에 넣기: `models.csv`에 `mallowstick` 줄(길이 2.4) → `make_model_prefabs.ps1 -Only mallowstick -MaxTexture 1024` → `AIGenerated/Models/Camp3D/mallowstick/HF3D_mallowstick.prefab`, 장면 `HF3D_World/HF3D_Sources` 아래에 원본 엔티티(Editor MCP `instantiate_prefab`, 장면 저장), 재질은 다른 모델처럼 Smoothness 0·반사·하이라이트 끔·양면.
+- 컷신(`FMClient.lua` mallowShots): 모닥불 앞 건배 장면에서 고양이·수달 앞에 `stickA`가 막대를 손 높이에서 불 쪽으로 기울여 놓음(`A.STICK_S/HAND/H/TILT/END`). 장면 배우가 땅 위 높이(`h`)와 기울기(`tilt`)를 가질 수 있게 `A.sceneActors`를 넓힘. 그림 위에 2D로 그리던 막대·마시멜로는 없앰.
+- 재미스미스 제공 원본 쓰임: 없음(Meshy 모델은 외부 생성물). 배치는 기존 3D 소품 복제 방식(`FMView3D` `M.Sync`, WorldObject Instantiate)을 그대로 씀.
+- 검증: `luac -p` 통과, 에디터 Play Test(FM_Demo_fin) 오류 0, 화면 확인(`output/screens/stick3d_1.png`, `stick3d_2.png`): 3D 막대가 두 인물 앞에서 불꽃 위로 뻗고 불빛을 받음.
+- 미확인: 손 뼈대에 붙이지 않음(손 앞 위치에 고정; 뼈대 부착 API 미확인). 모델이 약 21만 삼각형으로 무거움(컷신 한 장면에만 2개), 휴대폰 성능 미확인. 무료 등급 Meshy 결과물의 이용 조건 미확인.
+- 상태: 적용, 에디터 실행 확인.
+
+### 2026-12-16 마시멜로 막대는 땅에 꽂기
+- 요청: "차라리 땅에 꽂혀있는건 어때? 지금은 공중에 떠있어"
+- 바뀐 점(`FMClient.lua` mallowShots `stickA`): 막대 밑동을 불 중심에서 인물 쪽으로 `A.STICK_BASE`(2.1) 떨어진 땅에 `A.STICK_SINK`(0.08)만큼 묻고, 끝(마시멜로)이 불 중심에서 `A.STICK_TIP`(0.45)까지 오도록 기울기를 계산(지금 약 31도). 건배 장면, "마시멜로의 밤" 장면, 한줄평 장면에 막대가 계속 꽂혀 있음(전에는 첫 장면 뒤 사라짐). 손 위치에 맞추던 `A.STICK_HAND/H/TILT`는 없앰.
+- 재미스미스 제공 원본 쓰임: 없음.
+- 검증: `luac -p` 통과, 에디터 Play Test(FM_Demo_fin) 오류 0, 화면 확인(`output/screens/stickg_1.png`, `stickh_1~3.png`). 시험 표시 없이 다시 실행해 정리.
+- 상태: 적용, 에디터 실행 확인.
