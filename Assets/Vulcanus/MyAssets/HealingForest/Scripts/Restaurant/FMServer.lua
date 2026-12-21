@@ -108,8 +108,46 @@ local function inEditor()
     return editorRun == true
 end
 local function listed(pl) return pl ~= nil and pl.uid ~= nil and cheatUsers()[pl.uid] == true end
-local function mayCheat(pl) return rules ~= nil and rules.Config.cheats == true and pl ~= nil and (listed(pl) or inEditor()) end
-local function admField(pl) return (listed(pl) and rules.Config.cheats == true) and ',"adm":true' or "" end
+-- 2026-12-21 (user: "치트가 계정이 허용된 사람만 보이게 하거나 아니면 전부 안보이게 하거나 아니면 전부 보이게 하거나. csv로
+-- 조절할 수 있게"): who gets the cheat window is the On value of the row "Cheat" in the DataTable Features
+-- (Gameplay/Tables/Features.csv): 0 = nobody (the Creator Editor neither), 1 = the CheatUsers accounts (and the Creator
+-- Editor), 2 = everyone. A table or a row that cannot be read counts as 1.
+local CHEAT_MODE, modeTries = nil, 0
+local function cheatMode()
+    if CHEAT_MODE then return CHEAT_MODE end
+    local mode = nil
+    pcall(function()
+        local svc = this.serviceApi.dataTableService
+        if not svc then return end
+        local found, sheet = svc:GetSheet("Features")
+        if not found or not sheet then return end
+        mode = 1
+        local okR, rec = sheet:GetRecord("Cheat")
+        if not okR or not rec then return end
+        local v = tostring(rec.On):gsub("%s", ""):lower()
+        if v == "0" or v == "false" or v == "off" then mode = 0
+        elseif v == "2" or v == "all" then mode = 2 end
+    end)
+    modeTries = modeTries + 1
+    if mode == nil and modeTries < 20 then return 1 end
+    CHEAT_MODE = mode or 1
+    this.scriptObject:Log("[FM] cheats: Features Cheat mode=" .. CHEAT_MODE)
+    return CHEAT_MODE
+end
+-- the cheat window's commands and the 치트 button ("adm" in the snapshot): by the mode above
+local function mayCheat(pl)
+    if rules == nil or rules.Config.cheats ~= true or pl == nil then return false end
+    local m = cheatMode()
+    return m == 2 or (m == 1 and (listed(pl) or inEditor()))
+end
+local function admField(pl)
+    if rules == nil or rules.Config.cheats ~= true or pl == nil then return "" end
+    local m = cheatMode()
+    return (m == 2 or (m == 1 and listed(pl))) and ',"adm":true' or ""
+end
+-- the test ways in of the test Scenes (c.demo, c.ext, "auto", other rooms' codes): only the CheatUsers accounts and the
+-- Creator Editor, whatever the mode, so 2 = everyone never shows strangers' room codes
+local function mayTest(pl) return rules ~= nil and rules.Config.cheats == true and pl ~= nil and (listed(pl) or inEditor()) end
 local joined, epochs = 0, 0
 -- ---- the gem shop (2026-12-02, user: "고양이 옷이나 캠핑장 장식을 해당 Product로"): ZammySmith In-Game Products of type Pass ----
 -- The table "Products" (Gameplay/Tables/Products.csv) names them: ID = what it is in the game (a wearable of FMClient
@@ -634,7 +672,7 @@ function pushMenu(id, result, withCfg)
     -- has no friend to tell it the code, so the main screen also lists the code of an open friends' room of each mode
     -- and the join order ("n"; the first player makes the room). The code is then typed on the same number pad.
     local demo = ""
-    if mayCheat(pl) then
+    if mayTest(pl) then
         local open = {}
         for _, r in pairs(rooms) do
             if r.code and CAP[r.gm] > 1 and not open[r.gm] then local m = members(r.key); if m > 0 and m < CAP[r.gm] then open[r.gm] = r.code end end
@@ -927,8 +965,8 @@ local function enter(id, pl, c)
     if CAP[gm] == 1 then
         local key = gm .. ":" .. tostring(id)
         -- test builds only (c.ext, sent by the test Scenes): a new camp that starts as the expansion
-        room = rooms[key] or newRoom(key, gm, nil, (c.ext == true and mayCheat(pl)) and true or false)
-    elseif how == "auto" and mayCheat(pl) then
+        room = rooms[key] or newRoom(key, gm, nil, (c.ext == true and mayTest(pl)) and true or false)
+    elseif how == "auto" and mayTest(pl) then
         -- test builds only (the Scene markers FM_Demo_duo / FM_Demo_multi): the first open room of the mode, or a new one
         for _, r in pairs(rooms) do if r.gm == gm and members(r.key) < CAP[gm] then room = r; break end end
         if not room then local code = tostring(random(1000, 9999)); room = newRoom(gm .. ":" .. code, gm, code) end
@@ -970,7 +1008,7 @@ function this.Command(payload)
     ints(c)
     if c.action == "Enter" then
         if pl.room then return end
-        local demo = c.demo == true and mayCheat(pl)
+        local demo = c.demo == true and mayTest(pl)
         local own = not demo and ((c.gm == "single" and (c.how == "new" or c.how == "continue")) or (c.gm == "multi" and c.how == "create"))
         local friend = not demo and c.gm == "multi" and c.how == "join"
         if own or friend then
@@ -1018,7 +1056,7 @@ function this.Command(payload)
         pushRoom(room, room.uid and { say = "친구가 나갔어요", shared = true } or nil)
         return
     end
-    -- the cheat window's commands: only for those who may (see CHEAT_USERS)
+    -- the cheat window's commands: only for those who may (see cheatMode and CHEAT_USERS)
     if (c.action == "CheatShop" or c.action == "Cheat" or c.action == "Reset" or c.action == "CheatSave" or c.action == "CheatLoad") and not mayCheat(pl) then
         this.scriptObject:Log("[FM] cheat refused " .. tostring(c.action) .. " from " .. tostring(pl.uid))
         pushRoom(room, { id = c.id, ok = false }, id); return

@@ -316,6 +316,29 @@ function this.Create()
             r, m = Y.reply(P1, Y.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })); eq(m.adm, nil)
             r, m = Y.reply(P1, Y.cmd(P1, { action = "Cheat", op = "lumber" })); eq(r.ok, true); eq(m.s.inv.wood, 10)
         end)
+        -- 2026-12-21: Features.csv row Cheat picks who has the cheats: 0 nobody, 1 the listed accounts (and the Editor), 2 everyone
+        test("the Features row Cheat: 0 hides the cheats from everyone, 2 gives them to everyone, the test ways in stay listed only", function()
+            local ADMIN = { id = 33, userId = 250705589 }
+            local function at(mode, real)
+                local store = newStore(); store.sheets = { Features = { Cheat = { On = mode } } }
+                local X = server(store, real); X.hello(P1); X.hello(ADMIN); X.flush(); return X
+            end
+            -- 2: an ordinary player in the real game is marked and may cheat, but gets no test ways in
+            local X = at(" 2 ", true); local m = X.last(P1); eq(m.adm, true); eq(m.open, nil)
+            assert(X.log("Features Cheat mode=2"), "mode not read")
+            local r; r, m = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })); eq(r.ok, true); eq(m.adm, true)
+            r, m = X.reply(P1, X.cmd(P1, { action = "Cheat", op = "lumber" })); eq(r.ok, true); eq(m.s.inv.wood, 10)
+            X.cmd(P1, { action = "Leave" })
+            r = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "single", how = "own", demo = true })); eq(r.ok, false)
+            -- 0: not even the listed account, nor anyone in the Editor
+            X = at("0", true); m = X.last(ADMIN); eq(m.adm, nil)
+            r = X.reply(ADMIN, X.cmd(ADMIN, { action = "Enter", gm = "single", how = "new", sure = true })); eq(r.ok, true)
+            r = X.reply(ADMIN, X.cmd(ADMIN, { action = "Cheat", op = "lumber" })); eq(r.ok, false)
+            X = at("0"); X.cmd(P1, { action = "Enter", gm = "single", how = "new", sure = true })
+            r = X.reply(P1, X.cmd(P1, { action = "Cheat", op = "lumber" })); eq(r.ok, false)
+            -- 1: as before, the listed account only
+            X = at("1", true); eq(X.last(P1).adm, nil); eq(X.last(ADMIN).adm, true)
+        end)
         -- 2026-12-02: the numbers of the game are the project's DataTables, read when the rules are made
         test("the balance tables are read from the project's DataTables and reach the camp; what cannot be read keeps its default", function()
             local store = newStore()
