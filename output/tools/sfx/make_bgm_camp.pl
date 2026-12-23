@@ -1,5 +1,6 @@
 #!/usr/bin/perl
-# Renders the camp's tunes. The day and night tunes were rewritten 2026-12-23 (user: "힐링포레스트 브금을 동물의 숲처럼
+# Renders the camp's two tunes, day and night (the mini-games' own tunes were taken out 2026-12-23, user: "그냥 미니게임
+# BGM을 없애고, 낮 / 밤 BGM만 남겨줘"; the camp's tune now plays on under a mini-game). They were rewritten 2026-12-23 (user: "힐링포레스트 브금을 동물의 숲처럼
 # 바꿔줘", then, pointing at that game's opening theme: "이걸 참고해서 다시 만들어줘. 그놈의 실로폰 그만 써"; heard in the
 # prototype artifact first, then "재미스미스에 적용하고"). Only the manner is borrowed (a strummed guitar, a whistled tune,
 # handclaps): both tunes are written for this camp and no melody is taken from any game. They use NO mallets or bells
@@ -12,10 +13,9 @@
 #   HF_Bgm_Night  "별 헤는 밤"  70 beats a minute, G major, eight bars (Gmaj7 Em7 Cmaj7 D | Gmaj7 Bm7 Cmaj7 D). A
 #                 fingerpicked guitar over a soft pad and a slow bass; a breathy flute takes the tune, then the guitar
 #                 plays it alone; crickets and the wind carry on. Two rounds (54.9 s).
-# These two melodies are written out note by note (mel: bar -> [[step in the bar, note, length in steps]]). The mini-game
-# tunes further down still draw theirs with a seeded die from $OLD{scale} (makeMel), as the first day tune did.
+# The melodies are written out note by note (mel: bar -> [[step in the bar, note, length in steps]]).
 # Everything is written round the loop and the room echo is worked out round it, so the files repeat without a seam.
-# 44.1 kHz, 16-bit, mono.   Usage: perl output/tools/sfx/make_bgm_camp.pl <output folder> [day|night|gather|build|cook]
+# 44.1 kHz, 16-bit, mono.   Usage: perl output/tools/sfx/make_bgm_camp.pl <output folder> [day|night|mallow|fin]
 use strict; use warnings;
 my $dir = shift or die "usage: make_bgm_camp.pl <output folder> [day|night]\n";
 my %only = map { $_ => 1 } @ARGV;
@@ -56,22 +56,10 @@ sub wind { my ($f0, $vol, $swells) = @_;
   my $k = 1 - exp(-$TAU * $f0 / $SR); my $lp = 0; my @w = map { rand(2) - 1 } 1 .. $N;
   for my $pass (1, 2) { for my $i (0 .. $N - 1) { $lp += $k * ($w[$i] - $lp); $buf[$i] += $vol * 2.2 * $lp * (.65 + .35 * sin($TAU * $swells * $i / $N)) if $pass == 2 } } }
 
-sub marimba { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .5, v => $v, a => .003); note(t => $t, f => $f * 4, d => .07, v => $v * .35, a => .002); note(t => $t, f => $f * 10, d => .02, v => $v * .12) }
 sub upright { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .55, v => $v, w => 'triangle', a => .006, lp => 520, drop => .985) }
-# a wooden knock (hammer on a peg, spoon on a pot rim): a short falling tone and a click of noise
-sub knock { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .07, v => $v, a => .001, drop => .7); note(t => $t, f => $f * 2.4, d => .03, v => $v * .4, a => .001); hiss($t, .02, 2600, $v * .5, 'bandpass') }
-# a bubble coming up: a tiny tone that rises
-sub plop { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .07, v => $v, a => .004, drop => 1.7) }
-sub pizz { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .2, v => $v, w => 'triangle', a => .002, lp => 1600); note(t => $t, f => $f * 2, d => .08, v => $v * .25, a => .002) }
-sub toyPiano { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .45, v => $v, a => .002); note(t => $t, f => $f * 2, d => .25, v => $v * .4, a => .002); note(t => $t, f => $f * 3.97, d => .12, v => $v * .22, a => .001) }
-sub xylo { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .16, v => $v, a => .001); note(t => $t, f => $f * 3.93, d => .04, v => $v * .4, a => .001) }
 sub whistle { my ($t, $f, $v, $d) = @_; my $d1 = $d * .9 > .15 ? $d * .9 : .15; my $d2 = $d * .8 > .12 ? $d * .8 : .12;
   note(t => $t, f => $f, d => $d1, v => $v, w => 'triangle', a => .025, lp => 3200, vib => 1, hold => 1, rel => .06); note(t => $t + .04, f => $f * 1.004, d => $d2, v => $v * .35, a => .03) }
 sub kick { my ($t, $v) = @_; note(t => $t, f => 120, d => .14, v => $v, a => .002, drop => .45) }
-sub glock { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => .9, v => $v, a => .001); note(t => $t, f => $f * 2.76, d => .25, v => $v * .3, a => .001) }
-sub epiano { my ($t, $f, $v, $d) = @_; note(t => $t, f => $f, d => $d, v => $v, a => .03, lp => 2000); note(t => $t, f => $f * 2, d => $d * .4, v => $v * .16, a => .01); note(t => $t, f => $f * 7.02, d => .25, v => $v * .05) }
-sub musicBox { my ($t, $f, $v) = @_; note(t => $t, f => $f, d => 1.6, v => $v, a => .002); note(t => $t, f => $f * 3.01, d => .5, v => $v * .22, a => .002); note(t => $t, f => $f * 5.4, d => .18, v => $v * .08) }
-
 # ---- the instruments of the 2026-12-23 day and night tunes (the prototype's gtr / strum / accordion / clap / pad / flute)
 # a guitar string: a sawtooth and a triangle through a low-pass that closes as the note rings (bright pluck, dark tail)
 sub gtr { my ($t0, $f, $v, $d) = @_;
@@ -121,27 +109,11 @@ my %NIGHT = ( bpm => 70, swing => 0, bars => 8,
           { r => 43, n => [55, 59, 62, 66] }, { r => 47, n => [47, 54, 57, 62] }, { r => 36, n => [48, 52, 55, 59] }, { r => 38, n => [50, 55, 57, 62] } ],
   mel => [ [[0, 83, 6], [6, 86, 2], [8, 83, 8]], [[0, 79, 6], [6, 83, 2], [8, 76, 8]], [[0, 76, 4], [4, 79, 4], [8, 83, 8]], [[0, 81, 6], [6, 78, 2], [8, 74, 8]],
            [[0, 74, 4], [4, 79, 4], [8, 83, 6], [14, 81, 2]], [[0, 78, 6], [6, 81, 2], [8, 74, 8]], [[0, 76, 4], [4, 79, 4], [8, 84, 4], [12, 83, 4]], [[0, 81, 12]] ] );
-# the scale the mini-game tunes draw their melodies from (it was the first day tune's)
-my %OLD = ( scale => [72, 74, 76, 79, 81, 84, 86, 88, 91] );
-# one round of melody: bar -> [[step in the bar, note, length in steps]]
-# A tune may name the highest step it goes to (top). Near the top the die's steps up turn into steps down, so the line
-# bends back into the middle instead of piling up against the ceiling (2026-12-15, user: "낮 브금에서 한번씩 음이 튀는
-# 경우가 있어": the day tune's second set of phrases climbed to the top note, sat there squeaking, then fell 15 half-steps).
-sub makeMel { my ($T) = @_; my $sc = $T->{scale}; my $d = 3; my $top = defined $T->{top} ? $T->{top} : $#$sc;
-  my $step = sub { my $mv = (-2, -1, -1, 0, 1, 1, 2)[int(brnd() * 7)];
-    if (defined $T->{top}) { $mv = -$mv if $mv > 0 && $d + $mv > $top - 1 }
-    $d += $mv; $d = 0 if $d < 0; $d = $top if $d > $top; return $sc->[$d] };
-  my $bar = sub { my $r = $T->{rhythm}[int(brnd() * @{ $T->{rhythm} })]; return [ map { [$r->[$_], $step->(), (defined $r->[$_ + 1] ? $r->[$_ + 1] : 16) - $r->[$_]] } 0 .. $#$r ] };
-  my @A = ($bar->(), $bar->()); my @B = ($bar->(), $bar->());
-  my $end = [[0, $sc->[4], 4], [4, $sc->[2], 4], [8, $sc->[1], 8]]; my $home = [[0, $sc->[0], 14]];
-  my @A1 = map { [@$_] } @{ $A[1] }; $A1[-1][1] = $sc->[2];   # A' lands on a different note
-  return [$A[0], $A[1], $A[0], \@A1, $B[0], $B[1], $end, $home] }
-
 sub render { my ($name, $T, $rounds, $stepFn, $after) = @_;
   $TR = $T->{tr} || 0;
   my $sp = 60 / $T->{bpm} / 4; my $steps = $rounds * 16 * ($T->{bars} || 8); $N = int($steps * $sp * $SR + .5); @buf = (0) x $N;
-  my $mel;
-  for my $s (0 .. $steps - 1) { $mel = makeMel($T) if $s % 256 == 0 && !$T->{mel}; print STDERR "$name: bar ", $s / 16 + 1, " / ", $steps / 16, "\n" if $s % 64 == 0; $stepFn->($s, $s * $sp, $sp, $mel) }
+ 
+  for my $s (0 .. $steps - 1) { print STDERR "$name: bar ", $s / 16 + 1, " / ", $steps / 16, "\n" if $s % 64 == 0; $stepFn->($s, $s * $sp, $sp) }
   $after->() if $after;
   # the little room echo both tunes share: .27 s, fed back through a low-pass, a third of it mixed in
   my $D = int(.27 * $SR); my $k = 1 - exp(-$TAU * 2400 / $SR); my @y = (0) x $N; my $lp = 0;
@@ -182,71 +154,56 @@ if (!%only || $only{night}) {
   }, sub { wind(420, .016, 3) });
 }
 
-# ---- the mini-games' tunes by what is being done (2026-12-01, user: "채집 / 건설 / 조리에 대한 bgm은 분위기에 맞게 다시
-# 만들어줘"): made the way the day tune is (a bass, chords, a drawn melody, small percussion), each with the sounds of its
-# own work. Two rounds of eight bars each. They are written in C and moved to their key (tr).
-#   HF_Bgm_Gather "숲길 소풍"      out in the woods and on the shore: A major, 96 beats a minute, an easy shuffle.
-#                 A clay flute sings long notes over a little strummed guitar and a plucked bass; a marimba answers
-#                 in the middle phrases; a soft step, one clap a bar, a shaker, a bird now and then.
-#                 (Written a second time the same day, user: "채집 BGM만 다시 바꿔줘"; the first was a skipping
-#                 marimba tune at 108 with no drum.)
-#   HF_Bgm_Build  "나무 망치"      at the workbench: A major, 100, straight and steady. An upright bass walks, a hammer
-#                 knocks on two blocks of wood, a saw rasps on the off beats, plucked chords, a marimba plays the tune.
-#   HF_Bgm_Cook   "보글보글 부엌"  at the stove: F major, 132, bouncy. Oom-pah plucked bass and chords, a toy piano with
-#                 a glockenspiel on top, a pan sizzling all the way through, a spoon on the pot rim, bubbles coming up.
-my %CHORD = ( C => { r => 36, n => [60, 64, 67, 72] }, F => { r => 41, n => [60, 65, 69, 72] }, G => { r => 43, n => [59, 62, 67, 71] },
-              Am => { r => 45, n => [60, 64, 69, 72] }, Dm => { r => 38, n => [62, 65, 69, 74] }, Em => { r => 40, n => [59, 64, 67, 71] } );
-my %GATHER = ( bpm => 96, swing => .16, tr => -3, scale => $OLD{scale}, ch => [ map { $CHORD{$_} } qw(C G Am F C G F C) ],
-  rhythm => [ [0, 8], [0, 6, 12], [0, 4, 8, 12], [0, 8, 12], [4, 8, 12], [0, 6, 8, 12] ] );
-my %BUILD = ( bpm => 100, swing => 0, tr => -3, scale => $OLD{scale}, ch => [ map { $CHORD{$_} } qw(C C F G Am F G C) ],
-  rhythm => [ [0, 4, 8, 12], [0, 4, 8], [0, 2, 4, 8, 12], [0, 8, 12], [0, 4, 6, 8, 12], [4, 8, 12, 14] ] );
-my %COOK = ( bpm => 132, swing => .14, tr => -7, scale => $OLD{scale}, ch => [ map { $CHORD{$_} } qw(C Am Dm G C F G C) ],
-  rhythm => [ [0, 2, 4, 6, 8, 12], [0, 4, 6, 8, 10, 12], [0, 3, 6, 8, 12], [0, 2, 4, 8, 10, 12, 14], [0, 4, 8, 10, 12], [2, 4, 6, 8, 12] ] );
-
-if (!%only || $only{gather}) {
-  $seed = 20261213; srand(4113);
-  # a small four-string strum: down runs low to high, up runs back, a few hundredths of a second apart
-  my $strum = sub { my ($t, $ns, $v, $up) = @_; my @n = $up ? reverse(@$ns) : @$ns;
-    for my $k (0 .. $#n) { note(t => $t + $k * .016, f => midi($n[$k] + 12), d => .42, v => $v * (1 - $k * .1), w => 'triangle', a => .004, lp => 2600) } };
-  render('HF_Bgm_Gather', \%GATHER, 2, sub { my ($s, $t, $sp, $mel) = @_;
-    my $i = $s % 16; my $bar = int($s / 16) % 8; my $round = int($s / 128); my $C = $GATHER{ch}[$bar]; my $tt = $t + ($i % 4 == 2 ? $sp * $GATHER{swing} * 2 : 0);
-    pizz($t, midi($C->{r} + 12), .17) if $i == 0; pizz($tt, midi($C->{r} + 12), .06) if $i == 6; pizz($t, midi($C->{r} + 19), .12) if $i == 8;   # an easy bass: root, a ghost of it, fifth
-    $strum->($t, $C->{n}, .045, 0) if $i == 4 || $i == 12; $strum->($tt, $C->{n}, .026, 1) if $i == 2 || $i == 10 || $i == 14;                 # the little guitar: chk-a chk-a
-    my $answer = $bar == 4 || $bar == 5;
-    for my $n (@{ $mel->[$bar] }) { next unless $n->[0] == $i;
-      if ($answer) { marimba($tt, midi($n->[1]), .07); xylo($tt, midi($n->[1] + 12), .022) }                   # the marimba answers in the middle phrases
-      else { whistle($tt, midi($n->[1]), .055, $n->[2] * $sp); glock($tt, midi($n->[1] + 12), .012) if $round == 1 } }   # the clay flute sings
-    kick($t, .06) if $i == 0 || $i == 8; hiss($t, .05, 1900, .01, 'bandpass') if $i == 12;                      # a soft step and one clap a bar
-    hiss($tt, .04, 7500, $i % 4 == 2 ? .011 : .006, 'highpass') if $i % 2 == 0;                                 # the shaker
-    if ($i == 10 && brnd() < .14) { my $f = 3000 + brnd() * 1500; local $TR = 0; note(t => $t + $_ * .09, f => $f * (1 + $_ * .05), d => .07, v => .014, drop => 1.25) for 0 .. 2 }   # a bird now and then
-  }, sub { wind(700, .012, 3) });
+# ---- the two endings' tunes (2026-12-23, user: "마쉬멜로 엔딩과 불꽃놀이 엔딩에서는 별도의 BGM을 만들어줘"): the same
+# instruments as the camp's tunes (no mallets or bells), each written for its scene. No melody is taken from any game.
+#   HF_Bgm_Mallow "마시멜로 굽는 밤"  the marshmallow ending (the first neighbour has moved in): 76 beats a minute, D major,
+#                 eight bars (D Bm7 G A | D/F# G Em7-A7 D). A soft strum on one and three with picked notes between, a
+#                 slow bass, a pad and the fire crackling. Someone whistles the tune; the second round an accordion
+#                 takes it with the guitar picking along. Two rounds (50.5 s).
+#   HF_Bgm_Fin    "불꽃 아래에서"  the last ending (every neighbour has moved in, the fireworks): 112 beats a minute,
+#                 A major, sixteen bars (A A D D | F#m7 D E E | D E C#m7 F#m7 | D E A A). Full strums, a walking bass, a
+#                 kick on every beat, handclaps and a tambourine. A whistle leads the first half (an accordion the
+#                 second round) and both play the second half together, an octave apart. Two rounds (68.6 s).
+my %MALLOW = ( bpm => 76, bars => 8,
+  ch => [ { r => 38, n => [50, 57, 62, 66] }, { r => 47, n => [47, 54, 57, 62] }, { r => 43, n => [55, 59, 62, 67] }, { r => 45, n => [57, 61, 64, 69] },
+          { r => 42, n => [54, 57, 62, 66] }, { r => 43, n => [55, 59, 62, 67] }, { r => 40, n => [52, 55, 59, 62], h => { r => 45, n => [55, 57, 61, 64] } }, { r => 38, n => [50, 57, 62, 66] } ],
+  mel => [ [[0, 78, 4], [4, 81, 4], [8, 86, 6], [14, 83, 2]], [[0, 81, 6], [6, 78, 2], [8, 74, 8]], [[0, 83, 4], [4, 86, 4], [8, 83, 4], [12, 79, 4]], [[0, 81, 6], [6, 79, 2], [8, 76, 8]],
+           [[0, 78, 4], [4, 81, 4], [8, 86, 6], [14, 81, 2]], [[0, 83, 6], [6, 79, 2], [8, 83, 4], [12, 86, 4]], [[0, 79, 4], [4, 83, 4], [8, 81, 4], [12, 85, 4]], [[0, 86, 12]] ] );
+my %FIN = ( bpm => 112, bars => 16, gain => .5,
+  ch => [ { r => 45, n => [45, 52, 57, 61, 64] }, { r => 45, n => [45, 52, 57, 61, 64] }, { r => 38, n => [50, 57, 62, 66] }, { r => 38, n => [50, 57, 62, 66] },
+          { r => 42, n => [42, 49, 52, 57, 61, 64] }, { r => 38, n => [50, 57, 62, 66] }, { r => 40, n => [40, 47, 52, 56, 59, 64] }, { r => 40, n => [40, 47, 52, 56, 59, 64] },
+          { r => 38, n => [50, 57, 62, 66] }, { r => 40, n => [40, 47, 52, 56, 59, 64] }, { r => 37, n => [49, 56, 59, 64, 68] }, { r => 42, n => [42, 49, 52, 57, 61, 64] },
+          { r => 38, n => [50, 57, 62, 66] }, { r => 40, n => [40, 47, 52, 56, 59, 64] }, { r => 45, n => [45, 52, 57, 61, 64] }, { r => 45, n => [45, 52, 57, 61, 64] } ],
+  mel => [ [[0, 76, 2], [2, 81, 2], [4, 85, 4], [8, 83, 2], [10, 81, 2], [12, 76, 4]], [[0, 81, 6], [6, 76, 2], [8, 73, 8]], [[0, 78, 2], [2, 81, 2], [4, 86, 4], [8, 85, 2], [10, 81, 2], [12, 78, 4]], [[0, 81, 6], [6, 78, 2], [8, 74, 8]],
+           [[0, 85, 4], [4, 81, 4], [8, 78, 4], [12, 81, 4]], [[0, 86, 4], [4, 81, 4], [8, 78, 4], [12, 81, 4]], [[0, 83, 4], [4, 80, 4], [8, 76, 4], [12, 80, 4]], [[0, 83, 8], [8, 76, 2], [10, 80, 2], [12, 83, 4]],
+           [[0, 86, 6], [6, 85, 2], [8, 81, 8]], [[0, 83, 6], [6, 80, 2], [8, 76, 8]], [[0, 76, 2], [2, 80, 2], [4, 83, 4], [8, 85, 4], [12, 83, 4]], [[0, 81, 6], [6, 78, 2], [8, 73, 4], [12, 76, 4]],
+           [[0, 78, 4], [4, 81, 4], [8, 86, 4], [12, 85, 4]], [[0, 83, 4], [4, 80, 4], [8, 83, 4], [12, 88, 4]], [[0, 81, 12]], [] ] );
+if (!%only || $only{mallow}) {
+  $seed = 20261225; srand(4125);
+  render('HF_Bgm_Mallow', \%MALLOW, 2, sub { my ($s, $t, $sp) = @_;
+    my $i = $s % 16; my $bar = int($s / 16) % 8; my $round = int($s / 128); my $B = $MALLOW{ch}[$bar]; my $C = $i >= 8 && $B->{h} ? $B->{h} : $B;
+    if ($i == 0) { pad($t, midi($_), .012, $sp * 16 + .3) for @{ $B->{n} } }
+    bass2($t, midi($C->{r}), .15) if $i == 0; bass2($t, midi($B->{h} ? $C->{r} : $C->{r} + 7), .1) if $i == 8;
+    strum2($t, $C->{n}, .034, 0) if $i == 0 || $i == 8;                                                             # a soft strum on one and three
+    if ($i % 4 == 2 || $i % 8 == 4) { my $k = { 2 => 1, 4 => 3, 6 => 2, 10 => 2, 12 => 3, 14 => 1 }->{$i}; gtr($t, midi($C->{n}[$k]), $k == 3 ? .04 : .03, 1.2) }   # picked notes between
+    for my $n (@{ $MALLOW{mel}[$bar] }) { next unless $n->[0] == $i; my $f = midi($n->[1]); my $d = $n->[2] * $sp;
+      if ($round == 0) { whistle($t, $f, .042, $d) } else { accordion($t, $f / 2, .055, $d); gtr($t, $f, .04, 1.6) } }
+    for (1 .. 2) { hiss($t + brnd() * $sp, .012 + brnd() * .02, 2500 + brnd() * 3500, .006 + brnd() * .012, 'bandpass') if brnd() < .3 }   # the fire crackles
+  }, sub { wind(420, .012, 3) });
 }
-if (!%only || $only{build}) {
-  $seed = 20261204; srand(4104);
-  render('HF_Bgm_Build', \%BUILD, 2, sub { my ($s, $t, $sp, $mel) = @_;
-    my $i = $s % 16; my $bar = int($s / 16) % 8; my $round = int($s / 128); my $C = $BUILD{ch}[$bar];
-    upright($t, midi($C->{r}), .2) if $i == 0; upright($t, midi($C->{r} + 7), .14) if $i == 8; upright($t, midi($C->{r} + ($bar % 2 ? 4 : 12)), .1) if $i == 12;   # the bass walks
-    { local $TR = 0;
-      knock($t, 880, .07) if $i == 4 || $i == 12; knock($t, 660, .05) if $i == 10; knock($t, 660, .035) if $i == 14 && $bar % 2 == 1;   # the hammer: tok . . tok-tok
-      hiss($t, .11, 1700, .012, 'bandpass') if $i == 2 || $i == 6 }                                             # the saw, out and back
-    if ($i == 4 || $i == 12) { pizz($t, midi($_), .035) for @{ $C->{n} }[0 .. 2] }
-    for my $n (@{ $mel->[$bar] }) { next unless $n->[0] == $i; marimba($t, midi($n->[1] - 12), .085); marimba($t, midi($n->[1]), .03) if $round == 1 }
-    glock($t, midi($C->{n}[$i - 12] + 12), .016) if $bar == 7 && $i >= 12;
-  });
-}
-if (!%only || $only{cook}) {
-  $seed = 20261205; srand(4105);
-  render('HF_Bgm_Cook', \%COOK, 2, sub { my ($s, $t, $sp, $mel) = @_;
-    my $i = $s % 16; my $bar = int($s / 16) % 8; my $C = $COOK{ch}[$bar]; my $tt = $t + ($i % 4 == 2 ? $sp * $COOK{swing} * 2 : 0);
-    pizz($t, midi($C->{r}), .2) if $i == 0; pizz($t, midi($C->{r} + 7), .15) if $i == 8;                        # oom-pah
-    if ($i == 4 || $i == 12) { pizz($tt, midi($_), .045) for @{ $C->{n} }[0 .. 2] } if ($i == 6 || $i == 14) { pizz($tt, midi($_), .02) for @{ $C->{n} }[1 .. 2] }
-    my $runBar = $bar == 4 || $bar == 5;
-    for my $n (@{ $mel->[$bar] }) { next unless $n->[0] == $i;
-      if ($runBar) { xylo($tt, midi($n->[1]), .06); xylo($tt, midi($n->[1] + 12), .03) } else { toyPiano($tt, midi($n->[1]), .065); glock($tt, midi($n->[1] + 12), .016) } }
-    kick($t, .09) if $i == 0 || $i == 8;
-    hiss($tt, .05, 7000, $i % 4 == 2 ? .012 : .006, 'highpass');                                                # the pan sizzles on every step
-    { local $TR = 0;
-      knock($t, 1500, .028) if $i == 12 && $bar % 2 == 0; knock($t, 1500, .02) if $i == 14 && $bar % 2 == 0;     # a spoon on the pot rim
-      plop($t + brnd() * $sp, 420 + brnd() * 380, .03) if $i % 4 == 1 && brnd() < .45 }                         # bubbles
+if (!%only || $only{fin}) {
+  $seed = 20261226; srand(4126);
+  render('HF_Bgm_Fin', \%FIN, 2, sub { my ($s, $t, $sp) = @_;
+    my $i = $s % 16; my $bar = int($s / 16) % 16; my $round = int($s / 256); my $C = $FIN{ch}[$bar]; my $nx = $FIN{ch}[($bar + 1) % 16];
+    bass2($t, midi($C->{r}), .2) if $i == 0; bass2($t, midi($C->{r}), .1) if $i == 6; bass2($t, midi($C->{r} + 7), .15) if $i == 8; bass2($t, midi($C->{r} + 12), .11) if $i == 12;
+    bass2($t, midi($nx->{r} == $C->{r} ? $C->{r} + 7 : $nx->{r} - 2), .09) if $i == 14;                              # the bass walks
+    strum2($t, $C->{n}, $i == 0 ? .042 : .034, 0) if $i % 4 == 0; strum2($t, $C->{n}, .03, 1) if $i == 2 || $i == 6 || $i == 10 || $i == 14;   # full strums: down-up all the way
+    my $tutti = $bar >= 8;
+    for my $n (@{ $FIN{mel}[$bar] }) { next unless $n->[0] == $i; my $f = midi($n->[1]); my $d = $n->[2] * $sp;
+      if ($tutti) { whistle($t, $f, .045, $d); accordion($t, $f / 2, .05, $d) } elsif ($round == 0) { whistle($t, $f, .05, $d) } else { accordion($t, $f / 2, .06, $d) } }
+    if ($i == 0) { pad($t, midi($_), .011, $sp * 16) for @{ $C->{n} }[-3 .. -1] }
+    if ($bar == 15) { my %pick = (8 => 64, 12 => 66, 14 => 68); gtr($t, midi($pick{$i}), .07, .6) if $pick{$i} }    # the guitar picks its way back up
+    kick($t, $i % 8 == 0 ? .09 : .06) if $i % 4 == 0; clap($t, .022) if $i == 4 || $i == 12;                        # a kick on every beat, handclaps on two and four
+    hiss($t, .05, 6500, $i % 4 == 2 ? .013 : ($i % 2 == 0 ? .008 : .004), 'highpass');                              # the tambourine
   });
 }

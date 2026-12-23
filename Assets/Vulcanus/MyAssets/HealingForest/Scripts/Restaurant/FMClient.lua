@@ -389,26 +389,22 @@ end
 function A.say(t) V.toast = { t = t, untilAt = now + 2.6 } end
 -- ---- background music. Every tune was made for this game and is rendered to a loop of its own, each on a Scene source
 -- of its own (looping, started silent, mixed here by volume). Off with the sound or the cheat switch (V.bgmOff).
---   main screen  HF_BgmMenu   "숲의 아침"      (2026-12-01, user: "메인화면에서의 브금 바꿔줘", then "힐링 느낌으로 다시
---                                               만들어줘"; output/tools/sfx/make_bgm_menu.pl)
---   the fireworks' (2026-12-01, user: "이런 느낌으로 인게임 배경음부터 각 미니게임의 bgm 모두 바꿔줘"; make_bgm_set.pl);
---   the camp's two in the manner of the first day and night tunes (user: "기존 햇살 마당과 비슷한 느낌으로", "기존 별빛
---   캠프와 비슷한 느낌으로") and the three kinds of work, each with the sounds of its own work (user: "채집 / 건설 / 조리에
---   대한 bgm은 분위기에 맞게 다시 만들어줘"), all five by make_bgm_camp.pl:
---   day          HF_BgmDay    "햇살 마당"      night        HF_BgmNight  "별빛 캠프"
---   gathering    HF_BgmGather "숲길 소풍"      building     HF_BgmBuild  "나무 망치"
---   cooking      HF_BgmCook   "보글보글 부엌"  fireworks    HF_BgmFire   "별빛 불꽃"
--- The camp's tune follows the main screen, day and night, cross-fading over about two seconds. A mini-game brings in the
--- tune of its kind from its beginning (told by the step's background picture) and the camp's tune falls silent under
--- it. A Scene without a tune's source goes on as before: the day tune on the main screen, the camp's tune, quieter,
--- under a mini-game.
-local BGMV = { day = 0, night = 0, menu = 0, gather = 0, build = 0, cook = 0, fire = 0 }
-A.bgmNames = { day = "HF_BgmDay", night = "HF_BgmNight", menu = "HF_BgmMenu", gather = "HF_BgmGather", build = "HF_BgmBuild", cook = "HF_BgmCook", fire = "HF_BgmFire" }
-A.bgmOf = { bg_bench = "build", bg_camp = "fire", bg_board = "cook", bg_grate = "cook", bg_pot = "cook", bg_pan = "cook", bg_rice = "cook" }
--- how loud each tune plays. The files all peak alike, but a tune that is plucked and struck has little sound between
--- its notes while one of held soft tones is full all the time, so each gets what brings it level with the rest (set from
--- the files' mean levels); a tune not named here (the main screen, the fireworks) plays at .4.
-A.bgmVol = { day = .9, night = .55, gather = .6, build = .6, cook = .9 }
+--   main screen  HF_BgmMenu   "숲의 아침"       (2026-12-01; output/tools/sfx/make_bgm_menu.pl)
+--   day          HF_BgmDay    "모닥불 가는 길"  night  HF_BgmNight  "별 헤는 밤"   (2026-12-23, a strummed guitar, a whistle,
+--                                               an accordion, a flute, no mallets or bells; output/tools/sfx/make_bgm_camp.pl)
+-- The camp's tune follows the main screen, day and night, cross-fading over about two seconds, and goes on, quieter,
+-- under a mini-game. (2026-12-23, user: "그냥 미니게임 BGM을 없애고, 낮 / 밤 BGM만 남겨줘": the mini-games had tunes of
+-- their own until then - gathering, building, cooking and the fireworks - which took the camp's place while one was on
+-- the screen. They and their Scene sources are gone.) A Scene without the main screen's source plays the day tune there.
+-- The two endings have tunes of their own (2026-12-23, user: "마쉬멜로 엔딩과 불꽃놀이 엔딩에서는 별도의 BGM을 만들어줘";
+-- make_bgm_camp.pl): HF_BgmMallow "마시멜로 굽는 밤" through the marshmallow ending's scene (V.sc.which "mallow") and
+-- HF_BgmFin "불꽃 아래에서" through the last ending's scene ("fin") and its credits. Each begins from its start as its
+-- scene opens and gives way to the camp's tune when it closes. A Scene without their sources keeps the camp's tune.
+local BGMV = { day = 0, night = 0, menu = 0, mallow = 0, fin = 0 }
+A.bgmNames = { day = "HF_BgmDay", night = "HF_BgmNight", menu = "HF_BgmMenu", mallow = "HF_BgmMallow", fin = "HF_BgmFin" }
+-- how loud each tune plays (set from the files' mean levels, so they sound alike; the last ending a little fuller);
+-- a tune not named here (the main screen) plays at .4.
+A.bgmVol = { day = .9, night = .55, mallow = .55, fin = .9 }
 function A.music(dt)
     if BGMV.src == nil then
         BGMV.src = false
@@ -424,18 +420,19 @@ function A.music(dt)
     local s = BGMV.src; if not s then return end
     local on = V.sound and not V.bgmOff and (V.bgmK or 1) > 0
     local base = (S == nil and s.menu ~= nil) and "menu" or ((S ~= nil and S.open == true) and "night" or "day")
-    -- the tune of the mini-game on the screen (every step that is not building, cooking or the fireworks is gathering)
-    local p = V.panel; local game = (p and p.d) and (A.bgmOf[p.d.bg] or "gather") or nil
-    if game and not s[game] then game = nil end
-    if game ~= BGMV.game then
-        BGMV.game = game
-        if game and BGMV[game] < .02 then pcall(function() s[game]:Play() end) end   -- from its beginning
+    local sc = V.sc; local ending = (sc and (sc.which == "fin" and "fin" or "mallow")) or (V.credits and "fin") or nil
+    if ending and s[ending] then base = ending else ending = nil end
+    if ending ~= BGMV.ending then
+        BGMV.ending = ending
+        if ending and BGMV[ending] < .02 then pcall(function() s[ending]:Play() end) end   -- from its beginning
     end
-    local k = min(1, dt / (game and .35 or .7))
+    local k = min(1, dt / .7)
     pcall(function()
         for key, a in pairs(s) do
             local want = 0
-            if on then if key == game then want = 1 elseif key == base and not game then want = V.panel and .55 or 1 end end
+            -- under a mini-game the tune steps back (2026-12-23, user: "미니게임할 때는 BGM이 조금 낮춰줘": .4 of its
+            -- loudness, it was .55); an ending's own game keeps more of its tune (.7)
+            if on and key == base then want = V.panel and (ending and .7 or .4) or 1 end
             BGMV[key] = BGMV[key] + (want - BGMV[key]) * k
             a.volume = BGMV[key] * (A.bgmVol[key] or .4) * (V.bgmK or 1)
         end
