@@ -44,7 +44,7 @@ local math = setmetatable({ random = function(a, b)
     return a + floor(r * (b - a + 1))
 end }, { __index = math })
 local A, G, P, KIND = {}, { cells = {}, n = 0, used = 0, k = 1, alpha = 1, tex = {} }, {}, {}
-local V = { mode = "solo", sound = true, pending = {}, seq = 0, gv = {}, buttons = {}, hello = -9, sounds = {}, soundAt = 0 }
+local V = { mode = "solo", sound = true, pending = {}, late = {}, shown = {}, seq = 0, gv = {}, buttons = {}, hello = -9, sounds = {}, soundAt = 0 }
 local cat = { x = .44, y = .31, face = 1, carry = false }
 local pal = { x = .5, y = .33, face = 1 }
 -- other players in the same shared camp (2026-11-18), by player id: { x, y, tx, ty (where they walk to), face, carry }
@@ -565,6 +565,18 @@ function A.send(action, fields, cb)
     this.scriptObject:CallServer(this.Server, "Command", json.encode(c))
 end
 function A.sayResult(r) if r and r.say then A.say(r.say) end end
+-- 2026-12-24 (QA): a start the server said yes to after the 4 seconds a request waits. The try and the ingredients are
+-- spent there, so the panel opens now; when the player is busy with something else the start is taken back, or the server
+-- would think the pan is still on the fire ("이미 조리 중이에요") for good.
+A.LATE = { Cook = "CookQuit", GatherStart = "GatherQuit", ConstructStart = "BuildQuit", FixStart = "BuildQuit" }
+function A.lateReply(r)
+    local pnd = V.late[r.id]; V.late[r.id] = nil
+    local quit = A.LATE[r.action]
+    if not pnd or not quit or r.ok ~= true or not S or V.panel then return end
+    if V.place and quit ~= "BuildQuit" or V.sc or V.cut or V.credits then A.send(quit, {}); return end
+    A.closeSheet(); cat.path = nil; cat.after = nil
+    if pnd.cb then pnd.cb(r) end
+end
 
 -- ---- mini-game steps (prototype STEPS). Solo kinds: taps, swipe, tug, shake, follow, rub, seq, juggle, place, hover,
 -- stir, timing, charge, sweep, align, trace. Co-op kinds (the partner is a bot or a second person on the right half):
@@ -1183,7 +1195,7 @@ function KIND.follow.draw(p, k, d)
     G.spr(d.obj, k.x - 26, cy - 4, d.size, false, -6)
     if on and k.go and math.random() < .3 then p.fx[#p.fx + 1] = { x = k.x - 30 + rnd(-60, 60), y = cy - 20, vx = rnd(-60, 60), vy = rnd(-330, -200), t = p.t, c = "#fff7d0", r = rnd(2, 5) } end
     G.ringE(k.x - 28, cy, 128, 74, k.e <= d.tol and "#7be06a" or (on and "#ffd84a" or "#ff8a78"))
-    if not k.go then G.text("팬을 잡고 좌우로 끌어요", W / 2, H * .82, 26, "#ffffff", "center") end
+    if not k.go and p.phase ~= "intro" then G.text("팬을 잡고 좌우로 끌어요", W / 2, H * .82, 26, "#ffffff", "center") end
 end
 
 KIND.rub = {}
@@ -1453,7 +1465,7 @@ function KIND.hover.draw(p, k, d)
     G.rr(bx - 6, by - 6, 62, bh + 12, "#0007"); G.rect(bx, by, 50, bh, "#d9cdb0"); G.rect(bx, m(tg + d.band), 50, m(tg - d.band) - m(tg + d.band), "#7be06a")
     G.rect(bx - 10, m(k.v) - 5, 70, 10, abs(k.v - tg) <= d.band and "#ffffff" or "#ff8a78")
     G.text("김", bx + 25, by - 26, 22, "#ffffff", "center"); G.text(tg > .6 and "센 불" or (tg > .4 and "중불" or "뜸"), bx + 25, by + bh + 30, 22, "#ffd84a", "center")
-    G.text(hold and "누르는 중 · 김이 빠져요 ↓" or "떼면 김이 차올라요 ↑ · 꾹 누르면 빠져요 ↓", cx, H * .82, 24, "#ffffff", "center")
+    if p.phase ~= "intro" then G.text(hold and "누르는 중 · 김이 빠져요 ↓" or "떼면 김이 차올라요 ↑ · 꾹 누르면 빠져요 ↓", cx, H * .82, 24, "#ffffff", "center") end
 end
 
 -- roast (the marshmallow, 2026-12-15 user: "마시멜로 굽기 미니게임 개선. 지금은 너무 단순해"): d.n marshmallows one after
@@ -1633,7 +1645,7 @@ function KIND.stir.draw(p, k, d)
         G.pill(o.x - 40, o.y + 62, 80, 12, "#0007"); G.rect(o.x - 37, o.y + 65, 74 * f, 6, "#7be06a")
     end
     G.spr("p_ladle", k.lx + 58, k.ly - 70 + (hold and sin(t * 14) * 3 or 0), 230)
-    if not hold then G.text("떠오른 조개 위에서 국자를 쓱쓱 저어요", W / 2, H * .84, 24, "#ffffff", "center") end
+    if not hold and p.phase ~= "intro" then G.text("떠오른 조개 위에서 국자를 쓱쓱 저어요", W / 2, H * .84, 24, "#ffffff", "center") end
 end
 
 -- ---- co-op kinds. "me" plays the left half, the partner ("pal") the right half. In bot mode every finger is mine and
@@ -1746,11 +1758,11 @@ function KIND.sync.draw(p, k, d)
     for i, w in ipairs({ "하나", "둘", "셋!" }) do
         local bt = k.b - (3 - i) * k.iv; local on = t >= bt; local x = W / 2 + (i - 2) * 150
         G.circ(x, 170, on and 44 + max(0, 1 - (t - bt) * 5) * 14 or 36, on and (i == 3 and "#ffd84a" or "#fff3d6") or "#0006")
-        G.text(w, x, 172, 26, on and "#3a2718" or "#ffffffaa", "center")
+        if p.phase ~= "intro" then G.text(w, x, 172, 26, on and "#3a2718" or "#ffffffaa", "center") end
     end
     for _, who in ipairs({ "me", "pal" }) do
         local x = zoneX(who); local on = k[who] ~= nil
-        G.circ(x, H * .62, on and 64 or 56 + 4 * sin(t * 6), on and "#7be06a" or "#ffffff55"); G.text(on and "영차!" or "톡", x, H * .62, 28, "#3a2718", "center")
+        G.circ(x, H * .62, on and 64 or 56 + 4 * sin(t * 6), on and "#7be06a" or "#ffffff55"); if p.phase ~= "intro" then G.text(on and "영차!" or "톡", x, H * .62, 28, "#3a2718", "center") end
     end
 end
 
@@ -2641,7 +2653,7 @@ function KIND.level.draw(p, k, d)
     end
     local b = d.band * (1 - .3 * d.L) / .3 * 140
     G.pill(W / 2 - 150, H * .87, 300, 22, "#0007"); G.rect(W / 2 - b, H * .87 + 4, b * 2, 14, "#7be06a")
-    G.circ(W / 2 + clamp(tilt / .3, -1, 1) * 140, H * .87 + 11, 11, "#ffffff"); G.text("수평", W / 2, H * .87 - 16, 18, "#ffffff", "center")
+    G.circ(W / 2 + clamp(tilt / .3, -1, 1) * 140, H * .87 + 11, 11, "#ffffff"); if p.phase ~= "intro" then G.text("수평", W / 2, H * .87 - 16, 18, "#ffffff", "center") end
 end
 
 -- echo (co-op, mushroom): the partner snaps the stem three ways; the arrows are hidden, then I snap it the same ways from memory.
@@ -3932,7 +3944,7 @@ function A.putStart(t, ref)
         if V.place ~= p or p.x ~= sx or p.y ~= sy then return end
             -- no free place found: the thing stays in hand where it is (red), to be dragged to a place the player sees
         -- (2026-11-24 user: "공간이 있음에도 배치할 공간이 없다"고 했다)
-        if r.none then A.say(A.nameOf(t) .. " 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾" .. (A.v2() and "거나 개간 톱으로 나무를 치워요" or "아요")); return end
+        if r.none then A.say(A.nameOf(t) .. " 놓을 빈 땅을 못 찾았어요 · 끌어서 자리를 찾아요"); return end
         if r.ok and r.x then A.putAt(r.x, r.y); if R3 then R3.Look(p.x, p.y - .08); R3.Clamp() end end
     end)
 end
@@ -4459,8 +4471,10 @@ function A.step(o, tx, ty, dt, speed)
 end
 function A.walkTo(x, y, after) cat.path = { x = x, y = y }; cat.after = after end
 function A.home() A.walkTo(C.home.x, C.home.y) end
-function A.openSheet(title, items, reopen) V.sheet = { title = title, items = items }; V.reopen = reopen end
-function A.closeSheet() V.sheet = nil; V.reopen = nil end
+-- (2026-12-24, QA: a settlement window that is closed or covered by another one comes back by itself, A.tickLocal: it holds 다음 날)
+function A.settleGone() if V.sheet and V.sheet.settle then V.settleShown = nil end end
+function A.openSheet(title, items, reopen) A.settleGone(); V.sheet = { title = title, items = items }; V.reopen = reopen end
+function A.closeSheet() A.settleGone(); V.sheet = nil; V.reopen = nil end
 -- ---- the settings window (2026-12-02): loudness of the music and of the effects, each 끔 · 작게 · 보통 · 크게 (V.bgmK,
 -- V.sfxK: 0 .. 1, saved per account by FMServer Prefs), and the player's account number at the foot (Player.userId; the number the
 -- project's DataTable CheatUsers lists accounts by). ----
@@ -5118,14 +5132,16 @@ local function logShot(sc)
     local sh = sc.shots and sc.shots[sc.i]
     this.scriptObject:Log("[FM_DEMO] SCENE " .. sc.which .. " shot " .. tostring(sc.i) .. "/" .. tostring(sc.shots and #sc.shots) .. (sh and sh.game and (" game " .. sh.game) or ""))
 end
+function A.endSeen(which) if S and S.show == which then A.send("EndSeen", { which = which }) end end
 function A.startScene(which)
-    if not R3 or not R3.Look then if which == "fin" then A.startCredits() else A.startCutscene("A") end; return end
+    V.wantShow = nil; V.shown[which] = true
+    if not R3 or not R3.Look then A.endSeen(which); if which == "fin" then A.startCredits() else A.startCutscene("A") end; return end
     A.closeSheet(); cat.path = nil; cat.after = nil
     V.sc = { which = which, t0 = now, fw = {}, cam0 = { R3.fx, R3.fy, R3.zoom, R3.yaw, R3.elev } }
 end
 function A.endScene(skipped)
     local sc = V.sc; if not sc then return end
-    V.sc = nil; V.scOut = now
+    V.sc = nil; V.scOut = now; A.endSeen(sc.which)
     if R3 and sc.cam0 then R3.Look(sc.cam0[1], sc.cam0[2], sc.cam0[3]); R3.Face(sc.cam0[4], sc.cam0[5]) end
     if V.head then V.head.cat = nil end
     if V.demo then this.scriptObject:Log("[FM_DEMO] SCENE " .. sc.which .. (skipped and " skipped" or " over")) end
@@ -5877,7 +5893,8 @@ function A.tickLocal(dt)
     end
     for id in pairs(V.gv) do if not seen[id] then V.gv[id] = nil end end
     for id, pnd in pairs(V.pending) do
-        if now - pnd.at > 4 then V.pending[id] = nil; if pnd.cb then pnd.cb({ ok = false }) end end
+        -- (kept a while longer: a late yes to a start still opens its panel, A.lateReply)
+        if now - pnd.at > 4 then V.pending[id] = nil; V.late[id] = pnd; if pnd.cb then pnd.cb({ ok = false }) end end
     end
     if V.later and now >= V.later.t then A.say(V.later.say); V.later = nil end
     if S.settle and not V.settleShown and not V.panel and not V.sheet and not cat.path and not V.lock then A.settleSheet() end
@@ -6941,6 +6958,7 @@ function this.Snapshot(payload, resultPayload)
         -- test builds only: the join order and the open friends' rooms, for the party self-test (A.demoParty)
         V.menuN = m.n; V.menuOpen = m.open
         for id in pairs(peers) do peers[id] = nil end
+        V.late = {}; V.shown = {}; V.wantShow = nil; V.wantExpand = nil; V.sc = nil; V.credits = nil
     end
     if m.s then
         if V.menu and R3 then R3.Look(.5, .5, 1) end
@@ -6949,6 +6967,12 @@ function this.Snapshot(payload, resultPayload)
         A.hoverShow(false)
         -- the rules' numbers follow the mode and, in Single, whether the camp has been widened (the expansion)
         local ext = S.ext == true
+        -- an ending nobody has watched yet (FMRules S.show): the friend of the one who bought the zone, or a camp whose
+        -- app was closed in the middle of it (2026-12-24, QA)
+        if S.show and not V.shown[S.show] then V.wantShow = S.show end
+        -- the expansion's window for everybody in the camp, whoever's client asked for it
+        if ext and V.waitExt then V.wantExpand = true end
+        V.waitExt = S.ended == true and not ext
         if (m.gm and m.gm ~= V.gm) or ext ~= V.ext then
             if m.gm and m.gm ~= V.gm then V.gm = m.gm; V.mode = (m.gm == "multi") and "bot" or "solo" end
             V.ext = ext; A.useCfg()
@@ -6988,6 +7012,8 @@ function this.Snapshot(payload, resultPayload)
     if pnd then
         V.pending[r.id] = nil
         if pnd.cb then local okCb, why = pcall(pnd.cb, r); if not okCb then this.scriptObject:Log("[FM] REPLY_ERROR " .. tostring(why)) end end
+    elseif r.id and V.late[r.id] then
+        local okCb, why = pcall(A.lateReply, r); if not okCb then this.scriptObject:Log("[FM] REPLY_ERROR " .. tostring(why)) end
     elseif r.say and not r.id then A.say(r.say) end
 end
 
@@ -7572,8 +7598,8 @@ function B.endDay()
             if E.putN > 3 then V.place = nil; E.putN = 0; B.endLog("placing refused: " .. tostring(p.type) .. " " .. tostring(V.toast and V.toast.t)); E.wait = now + 3; return end
             -- (the first table and the first building wait 4 s in hand, so the placing grid round them can be seen in a capture)
             local hk = p.type == "table" and "table" or ((C.bld and C.bld[p.type]) and "bld" or nil)
-            B.held = B.held or {}
-            if hk and not B.held[hk] then B.held[hk] = true; B.endLog(hk .. " grid hold " .. tostring(p.type)); E.wait = now + 4; E.last = now; return end
+            B.gridHeld = B.gridHeld or {}   -- (not B.held: that is the finger, and every tick cleared it)
+            if hk and not B.gridHeld[hk] then B.gridHeld[hk] = true; B.endLog(hk .. " grid hold " .. tostring(p.type)); E.wait = now + 4; E.last = now; return end
             A.putDone(); E.wait = now + 1.5; E.last = now
         elseif now - (E.placeAt or now) > 6 then V.place = nil; B.endLog("no room for " .. tostring(p.type)); E.noroom = p.type end
         return
@@ -8067,9 +8093,10 @@ function A.demoParty(g)
     D.done = now; this.scriptObject:Log("[FM_DEMO] party: player " .. tostring(V.menuN) .. " typed " .. sub.code .. " and joins")
     A.enter(g, "join", sub.code)
 end
-function A.canLeave() return S ~= nil and not S.open and not V.panel and not V.place and not V.sheet and not V.lock and not cat.path end
+function A.canLeave() return S ~= nil and not S.open and not V.panel and not V.place and not V.sheet and not V.lock end
 function A.leave()
     if not A.canLeave() then A.say("낮에 창과 미니게임이 없을 때 메인으로 갈 수 있어요"); return end
+    cat.path = nil; cat.after = nil
     A.send("Leave", {}, function() end)
 end
 -- ---- the main screen's picture (2026-11-27): one painted view over the camp (fm_bg3 title_bg, output/art/mainmenu),
@@ -8399,9 +8426,12 @@ function A.frame(dt)
     NETRNG.vis = 0
     if CH.dbg and C.cheats then A.drawDebug() end
     -- Single: the ending is over (its pictures, sheet, fireworks and credits are all closed): the expansion begins
-    if S.ended and not S.ext and not S.open and not V.cut and not V.sc and not V.credits and not V.sheet and not V.panel and now - (V.expandAt or -9) > 3 then
+    local calm = not S.open and not V.sc and not V.cut and not V.credits and not V.intro and not V.panel and not V.place and not V.lock
+    if V.wantShow and calm then A.startScene(V.wantShow)
+    elseif V.wantExpand and calm and not V.sheet then V.wantExpand = nil; A.expandSheet() end
+    if S.ended and not S.ext and not S.show and not S.open and not V.cut and not V.sc and not V.credits and not V.sheet and not V.panel and now - (V.expandAt or -9) > 3 then
         V.expandAt = now
-        A.send("Expand", {}, function(r) if r and r.ok then cat.path = nil; A.sayResult(r); A.expandSheet() end end)
+        A.send("Expand", {}, function(r) if r and r.ok then cat.path = nil; A.sayResult(r) end end)
     end
     -- the record window is waiting and no answer came: say so
     if V.sheet and V.sheet.record and V.recAt and not (V.rec and V.rec.best) and now - V.recAt > 9 then V.sheet.record = true; A.recordSheet(); V.recAt = nil end

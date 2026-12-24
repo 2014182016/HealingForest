@@ -914,6 +914,56 @@ function this.Create()
             eq(D.ped.items.flyer.note, "오늘 밤 손님이 1초 더 자주 와요"); eq(D.ped.items.flantern.note, "오늘 밤 영업 시간 +10초"); eq(D.ped.items.invite.note, "오늘 밤 서빙마다 평점 +1")
             eq(d.RepOf(90), 25); eq(d.RepOf(89), 21); eq(d.RepOf(70), 12); eq(d.RepOf(69), 5); eq(d.RepOf(49), -3); eq(d.RepOf(29), -8)
         end)
+        -- ---- 2026-12-24, the whole game's QA (output/studio/bugs/QA_2026-12-24_full_playthrough.md) ----
+        local json = require("cjson")
+        local function ints(t) for k, v in pairs(t) do if type(v) == "table" then ints(v) elseif type(v) == "number" and v == math.floor(v) then t[k] = math.floor(v) end end; return t end
+        local function reload(r, S) S.gathering = nil; S.cooking = nil; return assert(r.Restore(ints(json.decode(json.encode(S))), S.gm)) end
+        test("QA B01 B02: a guide cut short in the clams, over the pan or with the guest waiting goes on after 이어하기", function()
+            local r = f.FMRules.Create(seeded(3)); local S = r.New("single")
+            assert(r.Command(S, { action = "GatherStart", node = "clam" })); S = reload(r, S); run(r, S, 1)
+            assert(r.Command(S, { action = "GatherStart", node = "clam" }), "the clams' one try is gone"); assert(r.Command(S, { action = "GatherDone", score = 10, hits = 1 }))
+            assert(r.Command(S, { action = "Open" })); run(r, S, 12); eq(#S.guests, 1)
+            S = reload(r, S); run(r, S, 15); eq(#S.guests, 1); eq(S.guests[1].state, "sit")
+            for _ = 1, 4 do
+                assert(r.Command(S, { action = "Cook", recipe = "soup" }), "no ingredients left"); S = reload(r, S); run(r, S, 15); eq(#S.guests, 1)
+            end
+            assert(r.Command(S, { action = "Cook", recipe = "soup" })); assert(r.Command(S, { action = "CookDone", score = 80 }))
+            assert(r.Command(S, { action = "Serve", guest = S.guests[1].id })); S = reload(r, S); eq(#S.plates, 1); run(r, S, 15)
+            assert(r.Command(S, { action = "Serve", guest = S.guests[1].id })); assert(r.Command(S, { action = "Deliver", guest = S.guests[1].id }))
+            S = reload(r, S); run(r, S, 1); assert(r.Command(S, { action = "Clean", table = 1 }), "the pay is gone"); eq(S.coins, r.Config.v2.guidePay)
+        end)
+        test("QA B08: a dish finished after the night has settled is thrown away with the others", function()
+            local r, S = camp(); seat(r, S); assert(r.Command(S, { action = "Cook", recipe = "soup" })); assert(r.Command(S, { action = "Close" })); run(r, S, 4)
+            assert(S.settle); local n = S.settle.thrown; assert(r.Command(S, { action = "CookDone", score = 90 })); eq(#S.plates, 0); eq(S.settle.thrown, n + 1)
+        end)
+        test("QA B09: the oven's second portion leaves what another waiting order needs, and is made when there is enough", function()
+            for _, herb in ipairs({ 4, 6 }) do
+                local r, S = camp(); put(r, S, "oven"); for k in pairs(S.inv) do S.inv[k] = 0 end; S.inv.herb = herb; S.inv.fish = 2; S.inv.mush = 2; S.stageFix = 5; S.star = 5; S.open = true
+                S.guests = { { id = 1, table = 1, dish = "fish", state = "sit", wait = 40, wait0 = 45, t = 0 }, { id = 2, table = 1, dish = "skewer", state = "sit", wait = 40, wait0 = 45, t = 0 } }
+                local ok, _, x = r.Command(S, { action = "Cook", recipe = "fish" }); assert(ok); eq(x.portions, herb == 6 and 2 or 1); eq(r.CanMake(S, "skewer"), true)
+            end
+        end)
+        test("QA B10: a decoration of the peddler is counted when it is put down, up to the day's quantity", function()
+            local r, S, V = camp(); local id
+            for d = 2, 60, 2 do S.day = d; for _, o in ipairs(r.PedList(S)) do if o.dec then id = o.key end end; if id then break end end
+            local q = V.ped.items[id].qty; local x, y = spot(r, S, id)
+            for _ = 1, q do assert(r.Command(S, { action = "Place", type = id, x = x, y = y })) end
+            for _, o in ipairs(r.PedList(S)) do if o.key == id then eq(o.left, 0) end end
+            eq(r.Command(S, { action = "Place", type = id, x = x, y = y }), false)
+        end)
+        test("QA B06: an ending stays to be shown until it was seen", function()
+            local r, S, V = camp(); S.coins = 999999; S.ended = false; S.ext = nil
+            for i, id in ipairs(V.nbOrder) do
+                assert(r.Command(S, { action = "Party", zone = id })); eq(S.show, i == 1 and "mallow" or (i == #V.nbOrder and "fin" or nil))
+                if S.show then S = reload(r, S); eq(r.Command(S, { action = "EndSeen", which = "other" }), false); assert(r.Command(S, { action = "EndSeen", which = S.show })); eq(S.show, nil) end
+            end
+        end)
+        test("QA B16: the cheats for the next day and for the spots fill the spots and the gathering buildings to their own size", function()
+            for _, op in ipairs({ "day", "refill" }) do
+                local r, S = camp(); local p = put(r, S, "garden"); p.stock = 0; for k in pairs(S.nodes) do S.nodes[k] = 0 end
+                assert(r.Command(S, { action = "Cheat", op = op })); eq(p.stock, r.SpotMax(S, "carrot", true)); eq(S.nodes.fish, r.SpotMax(S, "fish"))
+            end
+        end)
         return report
     end
     return api

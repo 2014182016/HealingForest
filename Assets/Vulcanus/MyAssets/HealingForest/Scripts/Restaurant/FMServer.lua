@@ -694,6 +694,7 @@ function pushShop(id)
     if players[id] and this.Client then callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. lookField(id) .. shop.field(id) .. '}', "{}") end
 end
 
+local function landBox() return rules and rules.Config.v2 and rules.Config.v2.bounds or { x0 = -1.07, xCape = 1.3, y0 = -.71, y1 = 1.84 } end
 local function join(p)
     local pl = players[p.id]
     if not pl then
@@ -864,8 +865,9 @@ function this.Move(payload)
     if not okDecode or type(m) ~= "table" then return end
     local x, y, face, carry = m.x, m.y, m.face, m.carry
     pl.seen = clock
-    -- the wide land of the single / multi camp runs from x -1 to 1 and y 0 to 1.8
-    local nx, ny = math.max(-1, math.min(1, tonumber(x) or pl.x)), math.max(0, math.min(1.8, tonumber(y) or pl.y))
+    -- the whole land of the camp, the northern zones and the cape too (FMRules V.bounds; 2026-12-24, QA)
+    local L = landBox()
+    local nx, ny = math.max(L.x0, math.min(L.xCape, tonumber(x) or pl.x)), math.max(L.y0, math.min(L.y1, tonumber(y) or pl.y))
     local nf = (tonumber(face) or 1) < 0 and -1 or 1
     local nc = carry == true
     if nx == pl.x and ny == pl.y and nf == pl.face and nc == pl.carry then return end
@@ -1136,13 +1138,13 @@ function this.Command(payload)
             if d < bd and free(x, y) then bx, by, bd = x, y, d end
         end end
         if not bx then
-            -- the whole grass land (FMRules V.bounds: x -1.07..0.88, y -0.09..1.84)
-            local x = -1.05
-            while x < .885 and not bx do
-                local y = math.floor(-.08 / dy + .5) * dy
-                while y < 1.84 and not bx do if free(x, y) then bx, by = x, y end; y = y + dy end
-                x = x + dx
-            end
+            -- the whole land (FMRules V.bounds): the free place nearest to where the player looks
+            local L = landBox()
+            for i = math.ceil(L.x0 / dx), math.floor(L.xCape / dx) do for j = math.ceil(L.y0 / dy), math.floor(L.y1 / dy) do
+                local x, y = i * dx, j * dy
+                local d = ((x - x0) / dx) ^ 2 + ((y - y0) / dy * 1.3) ^ 2
+                if (not bx or d < bd) and free(x, y) then bx, by, bd = x, y, d end
+            end end
         end
         callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. '}', json.encode({ id = c.id, ok = bx ~= nil, none = bx == nil, x = bx, y = by }))
         return

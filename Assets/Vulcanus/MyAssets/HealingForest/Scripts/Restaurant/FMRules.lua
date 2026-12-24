@@ -1336,6 +1336,13 @@ function this.Create(random, tables)
         for _, k in ipairs({ "inv", "nodes", "tools", "had" }) do
             if type(S[k]) ~= "table" then S[k] = base[k] else for name, v in pairs(base[k]) do if S[k][name] == nil then S[k][name] = v end end end
         end
+        -- 2026-12-24 (QA): what the guests held is kept. A plate on its way goes back on the counter, the pay of a guest
+        -- who was eating waits on the table, and a guest not served yet is not counted (another one comes)
+        for _, g in ipairs(type(S.guests) == "table" and S.guests or {}) do
+            if type(g.plate) == "table" then S.plates[#S.plates + 1] = g.plate end
+            if g.state == "eat" and type(g.due) == "table" and S.tables[g.table] then S.tables[g.table].dirty = g.due end
+            if g.state == "walk" or g.state == "sit" then S.guestsToday = math.max(0, S.guestsToday - 1) end
+        end
         S.guests = {}; S.say = nil; S.ui = nil; S.gathering = nil; S.cooking = nil; S.building = nil
         S.rev = (S.rev or 0) + 1
         return api.Convert(S, gm or S.gm)
@@ -1458,6 +1465,39 @@ function this.Create(random, tables)
     local function findGuest(S, id) for _, g in ipairs(S.guests) do if g.id == id then return g end end end
     local function plateIndex(S, dish) for i, p in ipairs(S.plates) do if p.dish == dish then return i end end end
 
+    -- The guide can always go on (2026-12-24, QA): its one try, its ingredients and its one guest are used up when a
+    -- step begins, so a step cut short (the app was closed, the friend left) is given back here. S.gathering and
+    -- S.cooking hold any player's open panel while the clock runs (FMServer withSlots).
+    local function mendGuide(S)
+        local changed = false
+        if not S.gathering then
+            for _, node in ipairs(V.nodeOrder) do
+                if S.gdone[node] and not S.did[node] then
+                    S.gdone[node] = nil; S.nodes[node] = math.min(api.SpotMax(S, node), S.nodes[node] + 1)
+                    S.used[node] = math.max(0, (S.used[node] or 0) - 1)
+                    local tool = C.toolOf[node]; if tool and S.tools[tool] <= 0 then S.tools[tool] = 1 end
+                    changed = true
+                end
+            end
+        end
+        if not S.open or S.closing then return changed end
+        if not S.did.serve then
+            if #S.guests == 0 and S.guestsToday >= V.guideGuests then S.guestsToday = 0; changed = true end
+            local coming = false
+            for _, g in ipairs(S.guests) do if g.coming then coming = true end end
+            local r = V.recipes.soup
+            if S.did.clam and not S.cooking and not coming and #S.plates == 0 and #S.guests == 0 and #api.Menu(S) == 0 or
+                (S.guests[1] and not S.cooking and not coming and #S.plates == 0 and not api.CanMake(S, S.guests[1].dish)) then
+                if S.guests[1] then r = V.recipes[S.guests[1].dish] end
+                for k, n in pairs(r.needs) do S.inv[k] = math.max(S.inv[k], n) end
+                changed = true
+            end
+        elseif not S.did.clean and #S.guests == 0 and api.DirtyTables(S) == 0 then
+            S.tables[1].dirty = { pay = V.guidePay, dish = "soup", sale = V.recipes.soup.price, guide = true }; changed = true
+        end
+        return changed
+    end
+
     -- Advances the clock. Returns true when something other than a running timer changed (the server then sends a
     -- snapshot at once); timers alone are sent on the server's regular beat.
     function api.Tick(S, dt)
@@ -1467,7 +1507,14 @@ function this.Create(random, tables)
             dt = dt * (S.cheat.speed or 1)
             if S.cheat.nodes then
                 if next(S.used) then S.used = {}; changed = true end
-                for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) and S.nodes[k] < C.nodeMax[k] then S.nodes[k] = C.nodeMax[k]; changed = true end end
+                for _, k in ipairs(C.nodeOrder) do
+                    local m = v2(S) and api.SpotMax(S, k) or C.nodeMax[k]
+                    if api.NodeOpen(S, k) and S.nodes[k] < m then S.nodes[k] = m; changed = true end
+                end
+                for _, p in ipairs(S.placed or {}) do
+                    local b = V.bld[p.type]
+                    if b and b.node and p.stock < api.SpotMax(S, b.node, true) then p.stock = api.SpotMax(S, b.node, true); changed = true end
+                end
             end
             if S.cheat.tools then
                 for _, t in ipairs(C.toolOrder) do
@@ -1490,6 +1537,7 @@ function this.Create(random, tables)
             end
         end
         local guide = api.TutOn(S)
+        if two and guide and mendGuide(S) then changed = true end
         local gap = two and api.GapAt(S) or (S.builds.tent and C.spawnGapTent or C.spawnGap)
         -- in the guide no guest comes after its one dish is served (V2: its night has guideGuests guests)
         if S.open and not S.closing and S.now - S.lastSpawn > gap and api.FreeTables(S) > 0
@@ -1659,6 +1707,20 @@ function this.Create(random, tables)
         extra2.broke = extra.broke
         return ok2, say2, extra2
     end
+    -- may the oven's second portion be taken? What is left must still make every waiting order that has no plate (the two
+    -- plates of this pan counted in)
+    function api.OvenSpare(S, recipe, sp)
+        local rc, short = RC(S), {}
+        for _, g in ipairs(S.guests) do if (g.state == "walk" or g.state == "sit") and not g.coming then short[g.dish] = (short[g.dish] or 0) + 1 end end
+        for _, p in ipairs(S.plates) do if short[p.dish] then short[p.dish] = short[p.dish] - 1 end end
+        if short[recipe] then short[recipe] = short[recipe] - 2 end
+        for k, n in pairs(rc[recipe].needs) do
+            local left = S.inv[k] - n * sp
+            for id, m in pairs(short) do if m > 0 then left = left - (rc[id].needs[k] or 0) * m end end
+            if left < 0 then return false end
+        end
+        return true
+    end
     function handlers.Cook(S, c)
         local r = RC(S)[c.recipe]
         if not r or r.star > S.star then return false, "아직 만들 수 없는 요리예요" end
@@ -1673,7 +1735,8 @@ function this.Create(random, tables)
             -- V2: the oven cooks a second portion at once, out of a second set of ingredients. A partner brings no plate
             -- of their own (2026-12-01, user: "요리는 항상 게임 한번당 1개만 생성하게 해줘"): one game, one set of
             -- ingredients, one plate, alone or together. The pan is { dish, n }: n plates when it is done.
-            local two = has(S, "oven") and api.CanMake(S, c.recipe, sp)
+            -- (2026-12-24, QA: not out of what the other waiting orders need)
+            local two = has(S, "oven") and api.CanMake(S, c.recipe, sp) and api.OvenSpare(S, c.recipe, sp)
             if two then for k, n in pairs(r.needs) do S.inv[k] = S.inv[k] - n * sp end end
             S.cooking = { dish = c.recipe, n = two and 2 or 1, sp = sp == 2 or nil }
             return true, nil, { portions = S.cooking.n, special = sp == 2 or nil }
@@ -1688,6 +1751,14 @@ function this.Create(random, tables)
         local n, sp = 1, nil
         if type(id) == "table" then n = id.n; sp = id.sp; id = id.dish end
         if v2(S) then score = math.min(score, sp and V.specialMax or V.cookMax) end
+        -- the night ended over the pan (2026-12-24, QA): dishes do not keep, so it goes the way of the counter's plates
+        if v2(S) and not S.open then
+            if S.settle then
+                S.settle.thrown = (S.settle.thrown or 0) + n
+                if has(S, "dryrack") then S.settle.dry = (S.settle.dry or 0) + n * V.dryPay; S.coins = S.coins + n * V.dryPay end
+            end
+            return true, "영업이 끝나 " .. RC(S)[id].name .. " 요리는 내지 못했어요"
+        end
         for _ = 1, n do S.plates[#S.plates + 1] = { dish = id, q = score, sp = sp } end
         return true, (sp and "특선 " or "") .. RC(S)[id].name .. " 완성 · 조리대에 올렸어요 · 손님 말풍선을 눌러 갖다주세요"
     end
@@ -1785,7 +1856,10 @@ function this.Create(random, tables)
             end
         end
         local cost = api.Free(S) and 0 or d.cost
+        -- (2026-12-24, QA: the peddler's decorations are counted too, here where they are paid)
+        if d.ped and (S.ped.b[t] or 0) >= V.ped.items[t].qty then return false, d.name .. " · 오늘 가져온 것은 다 팔렸어요" end
         if S.coins < cost then return false, "돈이 모자라요" end
+        if d.ped then S.ped.b[t] = (S.ped.b[t] or 0) + 1 end
         S.coins = S.coins - cost; S.seq = S.seq + 1
         S.placed[#S.placed + 1] = { id = S.seq, type = t, x = x, y = y, r = d.ground and 0 or turnOf(c.r) }
         return true, d.name .. " 놓았어요" .. (d.gem and "" or (" · -" .. cost .. " G · 분위기 " .. api.Mood(S))), { placed = S.seq }
@@ -1972,7 +2046,15 @@ function this.Create(random, tables)
         if id == V.nbOrder[1] and not S.ended then S.ended = true; extra = { ending = true } end
         local all = true; for _, k in ipairs(V.nbOrder) do if not S.nb[k] then all = false end end
         if all and not S.fin then S.fin = true; extra = extra or {}; extra.finale = true end
+        -- the ending still to be watched (2026-12-24, QA): kept with the camp until a player has seen it (EndSeen), so the
+        -- friend sees it too and an app closed in the middle of it shows it again
+        if extra then S.show = extra.finale and "fin" or "mallow" end
         return true, z.who .. " 이웃이 정착했어요 · " .. z.name .. " 구역의 나무가 물러나고 집이 들어섰어요" .. more, extra
+    end
+    function handlers.EndSeen(S, c)
+        if S.show == nil or S.show ~= c.which then return false end
+        S.show = nil
+        return true
     end
     -- BuyPed: one of today's goods of the peddler, by day. c = { key }. A decoration is not bought here: extra.place
     -- names it and the client puts it down with Place (which takes the money).
@@ -2131,6 +2213,11 @@ function this.Create(random, tables)
         if extra and v2(S) then extra.bigfire = has(S, "bigfire") end
         return true, "★" .. S.star .. " 달성!" .. (#opened > 0 and " 새 요리: " .. table.concat(opened, ", ") or ""), extra
     end
+    -- V2: every spot and gathering building full
+    local function fillSpots(S)
+        for _, k in ipairs(V.nodeOrder) do S.nodes[k] = api.SpotMax(S, k); S.regen[k] = 0 end
+        for _, p in ipairs(S.placed) do local b = V.bld[p.type]; if b and b.node then p.stock = api.SpotMax(S, b.node, true); p.regen = 0 end end
+    end
     function handlers.NextDay(S)
         if not S.settle then return false end
         -- the night keeps every spot's stock and regrowth; only the day's count of uses and the peddler's stock are new
@@ -2138,8 +2225,7 @@ function this.Create(random, tables)
         if v2(S) then
             -- every spot starts the day full (2026-11-27): a day's tries equal a spot's stock now, so a spot left short the
             -- evening before would otherwise make the morning a wait for regrowth
-            for _, k in ipairs(V.nodeOrder) do S.nodes[k] = api.SpotMax(S, k); S.regen[k] = 0 end
-            for _, p in ipairs(S.placed) do local b = V.bld[p.type]; if b and b.node then p.stock = api.SpotMax(S, b.node, true); p.regen = 0 end end
+            fillSpots(S)
             -- the neighbour welcomed last night moves in with the morning
             local was = S.party; S.party = nil; local moved = nbArrive(S, was)   -- only a camp saved with a party set
             pedSync(S); return true, S.day .. "일차 낮이에요 · 채집하고 지어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "") .. moved
@@ -2153,7 +2239,7 @@ function this.Create(random, tables)
     C.cheats = true
     C.cheatSpeeds = { 0, .5, 1, 2, 4, 8 }
     local function cheatState(S) S.cheat = S.cheat or { speed = 1 }; return S.cheat end
-    local function fillNodes(S) for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) then S.nodes[k] = C.nodeMax[k] end end end
+    local function fillNodes(S) if v2(S) then return fillSpots(S) end; for _, k in ipairs(C.nodeOrder) do if api.NodeOpen(S, k) then S.nodes[k] = C.nodeMax[k] end end end
     local function buildNow(S, id)
         S.builds[id] = true
         for node, need in pairs(C.nodeNeed) do if need == id then S.nodes[node] = C.nodeMax[node] end end
@@ -2240,6 +2326,7 @@ function this.Create(random, tables)
     function cheats.day(S)
         if S.open then return false, "영업을 마친 뒤에 넘길 수 있어요" end
         S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
+        if v2(S) then fillSpots(S) end
         return true, S.day .. "일차로 넘겼어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "") .. (v2(S) and (function() local was = S.party; S.party = nil; return nbArrive(S, was) end)() or "")
     end
     function cheats.guest(S)

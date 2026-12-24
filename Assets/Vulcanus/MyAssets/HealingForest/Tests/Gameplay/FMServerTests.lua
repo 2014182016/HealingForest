@@ -463,6 +463,19 @@ function this.Create()
             ok, say = R.Command(S, { action = "Place", type = "camp_bush", x = .5, y = .9, gem = true }); assert(ok, tostring(say))
             eq(R.Mood(S), before); eq(S.coins, coins)
         end)
+        test("QA B11 B12 (2026-12-24): a friend in the north or on the cape is shown there; Free finds the only free ground, in the north", function()
+            local X = server(newStore()); X.hello(P1); X.flush(); X.look(P1, CAT1)
+            local r, m = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "multi", how = "create" })); X.hello(P2); X.flush(); X.look(P2, CAT2)
+            X.cmd(P2, { action = "Enter", gm = "multi", how = "join", code = m.code })
+            X.as(P1); X.T.Move(json.encode({ x = 1.2, y = -.5, face = 1, carry = false })); X.run(3, { P2 }); local seen
+            for _, q in ipairs(X.last(P2).pl) do if tostring(q.id) == "11" then seen = math.abs(q.x - 1.2) + math.abs(q.y + .5) < 1e-6 end end
+            assert(seen, "shown somewhere else")
+            local rules = X.T.Rules.GetLua(); local create = rules.Create; local Y
+            rules.Create = function(...) local R = create(...); R.WhyNot = function(_, _, x, y) if y < -.3 and x > .9 then return nil end; return "no" end; return R end
+            Y = server(newStore()); Y.hello(P1); Y.flush(); Y.look(P1, CAT1); Y.cmd(P1, { action = "Enter", gm = "single", how = "new" })
+            local q = Y.reply(P1, Y.cmd(P1, { action = "Free", type = "table", x = -.5, y = 1.5, dx = .025, dy = 32 / 720 })); rules.Create = create
+            eq(q.ok, true); assert(q.y < -.3 and q.x > .9)
+        end)
         return report
     end
     return api
