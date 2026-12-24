@@ -2,7 +2,7 @@
 # test built from the saved Scene, captures the Game view at the given seconds, prints the matching log lines, stops,
 # takes the marker away again and saves.
 # Usage: hf3d_look.ps1 -Marker FM_Demo_single -Name look_single -At 25,45 [-Log FM_]
-param([string]$Marker = 'FM_Demo_single', [string]$Name = 'look', [string]$At = '25', [string]$Log = '[FM', [string]$Crop = '314,240,1042,588')
+param([string]$Marker = 'FM_Demo_single', [string]$Name = 'look', [string]$At = '25', [string]$Log = '[FM', [string]$Crop = '314,240,1042,588', [int]$Clients = 0, [int]$Lines = 60)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'zcall.ps1')
 $repo = (Resolve-Path "$here\..\..").Path
@@ -14,7 +14,7 @@ $old = if ($Marker) { Find-Entity $Marker }; if ($old) { [void](Z 'gameframework
 $mk = $null
 if ($Marker) { $cr = Find-Entity 'CR_Client'; $mk = Z 'gameframework.create_entity' @{ name = $Marker; kind = 'world'; parentInstanceId = $cr } }
 [void](Z 'scene.save'); [void](Z 'console.clear_logs')
-[void](Z 'editor.play_test' @{ launcherCount = 0 } 300)
+[void](Z 'editor.play_test' @{ launcherCount = $Clients } 300)
 for ($i = 0; $i -lt 120; $i++) { $s = Z 'editor.get_play_state'; if ($s.isPlaying) { break }; Start-Sleep 2 }
 $start = Get-Date; $n = 0
 foreach ($sec in $times) {
@@ -28,7 +28,7 @@ foreach ($sec in $times) {
         $c = $b.Clone($r, $b.PixelFormat); $b.Dispose(); $c.Save($full); $c.Dispose(); "saved $out"
     } else { "capture failed $out" }
 }
-$logs = Z 'console.get_logs' @{ limit = 60; minLevel = 'Log'; includeStackTrace = $false; contains = $Log }
+$logs = Z 'console.get_logs' @{ limit = $Lines; minLevel = 'Log'; includeStackTrace = $false; contains = $Log }
 if ($logs) { $l = @($logs.logs); for ($i = $l.Count - 1; $i -ge 0; $i--) { ($l[$i].message -replace '<[^>]*>', '' -replace 'VLog.Creator : \[Lua Script\]', '') } }
 $err = Z 'console.get_logs' @{ limit = 8; minLevel = 'Error'; includeStackTrace = $false }
 if ($err -and $err.count -gt 0) { 'ERRORS: ' + (($err.logs | ForEach-Object { $_.message.Substring(0, [Math]::Min(300, $_.message.Length)) }) -join ' | ') } else { 'errors: 0' }

@@ -797,7 +797,7 @@ end
 function A.netInvite(m)
     local okSteps = type(m.steps) == "table" and #m.steps > 0
     if okSteps then for _, id in ipairs(m.steps) do if not STEPS[id] then okSteps = false end end end
-    if not okSteps or not S or not C or V.panel or V.place or V.lock or V.demo then A.co(m.from, "busy"); return end
+    if not okSteps or not S or not C or V.panel or V.place or V.lock or V.sc or V.credits or (V.demo and not V.demoDuo) then A.co(m.from, "busy"); return end
     A.closeSheet(); cat.path = nil; cat.after = nil; V.mode = "two"
     local side = m.side == "me" and "me" or "pal"
     P.start(m.steps, function() end, nil, nil, { from = m.from, seed = tonumber(m.seed) or 1, side = side, hard = m.hard == true or nil })
@@ -807,6 +807,7 @@ end
 function A.netEvent(m)
     local ev = m.ev
     if ev == "invite" then A.netInvite(m); return end
+    if ev == "log" then if V.demoDuo then this.scriptObject:Log("[FM_DEMO] P2 " .. tostring(m.s)) end; return end   -- the friend's bot, in one console
     local np = NET.panel
     if not np or m.from ~= np.peer then return end
     local p = V.panel
@@ -837,7 +838,8 @@ function P.start(steps, done, reward, quit, guest, hard)
     V.panel = { steps = steps, i = 1, scores = {}, hits = 0, over = V.nextOver, pass = V.nextPass, done = done, reward = reward, quit = quit, t = 0, shake = 0, freeze = 0, red = -9, px = W / 2, py = H / 2, hard = hard and true or nil }
     if guest then
         NET.panel = { role = guest.side or "pal", host = false, peer = guest.from, state = "on", seed = guest.seed }
-    elseif V.mode == "two" and A.online() and not V.demo then
+    -- (not in an ending: its mini-game is each player's own, and the friend may be at another picture of it; 2026-12-24)
+    elseif V.mode == "two" and A.online() and not V.sc and (not V.demo or V.demoDuo) then
         local peer = next(peers)
         -- the host's half is drawn by lot; the invite tells the friend the other one
         local mine = math.random() < .5 and "me" or "pal"
@@ -5898,7 +5900,8 @@ function A.tickLocal(dt)
     end
     if V.later and now >= V.later.t then A.say(V.later.say); V.later = nil end
     if S.settle and not V.settleShown and not V.panel and not V.sheet and not cat.path and not V.lock then A.settleSheet() end
-    if not S.settle then V.settleShown = nil; V.rkFor = nil end
+    -- (2026-12-24: the friend started the next day: yesterday's window goes away here too)
+    if not S.settle then if V.sheet and V.sheet.settle then A.closeSheet() end; V.settleShown = nil; V.rkFor = nil end
     A.rankTick()
     -- a finger held near the edge while placing moves the view on (the prototype's edge), turned with the camera
     if V.edge and R3 and R3.Look and (V.place and V.place.v2 and V.place.down) then
@@ -7023,7 +7026,10 @@ local B = { i = 0, j = 0, wait = 0, stage = "play", at = 0,
     list = { "spear", "clamRub", "clamTap", "herb", "chop", "pry", "water", "pull", "twist", "saw", "chisel", "cutFish", "shakePan", "boilSoup", "cutCarrot",
         "rollCarrot", "skewer", "grillSkewers", "layer", "pot", "mallow", "fireworks", "coSpear", "coClam", "coHerb", "coChop", "coPry", "coCarrot", "coMush", "coSaw", "coPost",
         "coCutFish", "coTossClam", "coTossCarrot", "coTossMush", "coGrillFish", "coGrillCarrot", "coGrillSkewer", "coFry", "coLid" } }
-function B.log(s) this.scriptObject:Log("[FM_DEMO] " .. s) end
+function B.log(s)
+    this.scriptObject:Log("[FM_DEMO] " .. (B.duoN and "P" .. B.duoN .. " " or "") .. s)
+    if B.duoN == 2 and next(peers) then A.co(next(peers), "log", { s = s }) end
+end
 function B.up(x, y) if B.held and V.panel then B.held = false; P.pointer("up", x or B.x, y or B.y, 99) end; B.held = false end
 function B.down(x, y) if not V.panel then return end; if B.held then B.up() end; B.held = true; B.x = x; B.y = y; P.pointer("down", x, y, 99) end
 function B.move(x, y) if B.held and V.panel then B.x = x; B.y = y; P.pointer("move", x, y, 99) end end
@@ -7043,6 +7049,22 @@ function B.play(p)
     end
     if t < (B.next or 0) then return end
     local kind = d.kind
+    -- the right half of a panel shared with a friend: the sand is held up, any other game gets plain taps there
+    if A.onRight() then
+        if kind == "lift" then if not B.held or t - (B.hold or 0) > 1.6 then B.up(); B.down(W * .75, H * .6); B.hold = t end
+        elseif kind == "alt" then
+            if k.turn == "pal" and t >= k.ready + .05 and t >= k.jam then
+                if d.dir == "down" then B.drag(W * .75, H * .3, W * .75, H * .3 + 200, 3) else B.drag(W * .6, H * .5, W * .6 + 200, H * .5, 3) end
+                B.next = t + .15
+            end
+        elseif kind == "rally" then if k.to == "pal" and not k.tapped and t >= k.t0 + k.T then B.tap(W * .75, H * .6) end
+        elseif kind == "level" then if k.r <= k.l + .01 then if not B.held then B.down(W * .75, H * .7) end else B.up() end
+        elseif kind == "fire" then
+            if KIND.fire.flipper(k) == "pal" then if k.h >= .72 and k.h < .84 then B.tap(W * .75, H / 2); B.next = t + .3 end
+            elseif k.f < .66 then B.tap(W * .75, H / 2); B.next = t + .12 end
+        else B.tap(W * .75, H * .6); B.next = t + .3 end
+        return
+    end
     if kind == "taps" then
         local o = k.ts[1]
         if d.mode == "move" then if o and o.x > 200 and o.x < W - 200 then B.tap(o.x, o.yy) end
@@ -7302,6 +7324,61 @@ function B.scriptFin()
         { function() A.cheatFinale() end, function() return V.sc ~= nil end, "every neighbour moves in: the closing ending begins" },
         { nil, function() return V.sc == nil and not V.panel end, "the closing ending is over", 300 },
         { function() B.log("FIN credits " .. tostring(V.credits ~= nil) .. " fin " .. tostring(S.ui.fin)) end, function() return now - B.at > 6 end, "the credits roll" } }
+end
+-- ---- Two players (Scene marker FM_Demo_duofin, 2026-12-24; editor.play_test with launcherCount 1): player 1 makes the
+-- room and player 2 joins with its code (A.demoParty), then each client plays its own part: a shared mini-game, a night
+-- (1 cooks, 2 serves, cleans and starts the next day), both endings watched by both, the friend's place on the cape, and
+-- the friend leaving. Logs "[FM_DEMO] P1 ..." and "P2 ..." (the second player's lines are passed on to the first). ----
+function B.scriptDuo()
+    B.duoN = (V.menuN or 1) <= 1 and 1 or 2
+    local one = B.duoN == 1
+    local function wait(n) return function() return now - B.at > n end end
+    local function sum() return "day " .. S.day .. " coins " .. S.coins .. " open " .. tostring(S.open) .. " ended " .. tostring(S.ended) .. " ext " .. tostring(S.ext) .. " fin " .. tostring(S.fin) .. " show " .. tostring(S.show) .. " mode " .. tostring(V.mode) end
+    local function peer() for _, o in pairs(peers) do return string.format("%.2f,%.2f", o.tx or o.x, o.ty or o.y) end; return "nobody" end
+    local function both(which, first, name)
+        return { { first, function() return V.sc ~= nil and V.sc.which == which end, name .. " begins", 60 },
+            { nil, function() return V.sc == nil and not V.panel end, name .. " is over", 300 } }
+    end
+    local st = {}
+    local function add(...) st[#st + 1] = { ... } end
+    local function all(l) for _, s in ipairs(l) do st[#st + 1] = s end end
+    add(nil, A.online, "the friend is in the room", 200)
+    add(function() if one then A.cheat("tut"); A.cheat("coins", { n = 90000 }) end end, function() return not A.guideOn() and now - B.at > 2 end, "the guide is skipped")
+    add(function() if one then B.log("DUO " .. sum()); for _, s in ipairs(A.spots()) do if s.node == "clam" then A.useSpot(s); break end end end end,
+        function() return (B.hadPanel or -1) > B.at end, "the shared clams are played", 90)
+    add(function() B.log("DUO clams " .. S.inv.clam .. " say " .. tostring(V.toast and V.toast.t)); if one then for _, k in ipairs({ "mats", "refill" }) do A.cheat(k) end end end, wait(3), "materials")
+    add(function() if one then A.toggleOpen() end end, function() return S.open end, "the night opens")
+    add(nil, function() local g = S.guests[1]; return g and g.state == "sit" end, "a guest sits", 60)
+    add(function() if one then B.log("DUO order " .. tostring(S.guests[1].dish)); A.cook(S.guests[1].dish) end end, function() return (B.hadPanel or -1) > B.at end, "the shared pan is played", 150)
+    add(function() B.log("DUO plates " .. #S.plates) end, function()
+        if not one and not B.fed and not V.lock and not cat.path then for _, g in ipairs(S.guests) do if g.state == "sit" and A.hasPlate(g.dish) then B.fed = true; A.serveGuest(g); break end end end
+        for _, g in ipairs(S.guests) do if g.state == "eat" then return true end end
+        for _, t in ipairs(S.tables) do if t.dirty then return true end end
+    end, "player 2 serves", 40)
+    add(nil, function()
+        for i, t in ipairs(S.tables) do if t.dirty then if not one then B.dirt = true; A.cleanTable(i) end; return false end end
+        return now - B.at > 14
+    end, "player 2 cleans", 60)
+    add(function() B.log("DUO " .. sum()); if one and S.open and not S.closing then A.toggleOpen() end end, function()
+        if not one then for i, t in ipairs(S.tables) do if t.dirty then A.cleanTable(i) end end end
+        return S.settle ~= nil and V.sheet ~= nil and V.sheet.settle ~= nil
+    end, "the settlement window", 90)
+    add(function() B.day0 = S.day end, wait(4), "the settlement is read")
+    add(function() if not one then for _, it in ipairs(V.sheet and V.sheet.items or {}) do if it.btn == "다음 날" then it.fn(); break end end end end, function() return S.settle == nil and S.day > (B.day0 or 0) and not (V.sheet and V.sheet.settle) end, "player 2 starts the next day, both windows gone")
+    add(function() A.closeSheet(); if one then A.cheat("rep", { n = 20000 }) end end, wait(3), "the rating")
+    all(both("mallow", function() if one then A.party((C.nbOrder or {})[1]) end end, "the marshmallow ending"))
+    add(nil, function() return S.ext == true and V.sheet ~= nil end, "the expansion's window", 200)
+    add(function() B.log("DUO window " .. tostring(V.sheet.title) .. " " .. sum()) end, wait(4), "the window is read")
+    add(function() A.closeSheet(); if not one then A.walkTo(1.2, -.5) end end, wait(9), "player 2 walks to the cape")
+    add(function() B.log(string.format("DUO me %.2f,%.2f friend %s", cat.x, cat.y, peer())); if one and R3 then R3.Look(1.1, -.42, 1.4); R3.Clamp() end end, wait(8), "the friend on the cape")
+    local order = C.nbOrder or {}
+    for i = 2, #order - 1 do add(function() if one then A.party(order[i]) end end, function() return S.nb and S.nb[order[i]] ~= nil and now - B.at > 1.5 end, "neighbour " .. order[i]) end
+    add(function() A.closeSheet() end, wait(3), "windows closed")
+    all(both("fin", function() A.closeSheet(); if one then A.party(order[#order]) end end, "the closing ending"))
+    add(function() B.log("DUO " .. sum()) end, wait(one and 8 or 4), "after the closing ending", 60)
+    if one then add(nil, function() return not A.online() end, "the friend has left", 60); add(function() B.log("DUO alone " .. sum()) end, wait(3), "alone in the camp")
+    else add(function() A.closeSheet(); B.log("DUO leaves " .. tostring(A.canLeave())); V.demoOver = true; A.leave() end, wait(3), "player 2 leaves") end
+    return st
 end
 function B.scriptNbHome()
     local st = {
@@ -7748,6 +7825,7 @@ function B.tick(dt)
     end
     local p = V.panel
     if p then
+        B.hadPanel = now   -- (the steps are looked at only between panels)
         if p.phase == "play" then
             local ok, why = pcall(B.play, p)
             if not ok then B.log("BOT_ERROR " .. p.steps[p.i] .. " " .. tostring(why)); B.held = false; B.path = nil; P.close(); return end
@@ -7769,7 +7847,7 @@ function B.tick(dt)
         V.mode = name:sub(1, 2) == "co" and "bot" or "solo"
         P.start({ name }, function() B.wait = now + .3 end)
     elseif B.stage == "play" then
-        B.steps = B.steps or (V.demoFin and B.scriptFin() or V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
+        B.steps = B.steps or (V.demoDuo and B.scriptDuo() or V.demoFin and B.scriptFin() or V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
         local st = B.steps[B.j]
         if st and not st[2]() then
             if now - B.at > (st[4] or 40) then B.log("FAILED: " .. st[3]); B.stage = "done" end
@@ -7802,6 +7880,7 @@ function A.setup()
     pcall(function() if this.serviceApi.world:Find("FM_Demo_light", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoLight = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_nbhome", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoNbHome = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_fin", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoFin = true end end)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_duofin", typeof(sg.WorldObject)) ~= nil then V.demoGm = "multi"; V.demo = true; V.demoDuo = true end end)
     -- FM_Demo_intro (2026-12-09): the quick camp, then the opening cutscene plays once with nobody tapping (logs [FM] INTRO ...)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_intro", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoIntro = true end end)
     -- the wardrobe (Scene marker FM_Demo_ward, 2026-12-01): opens on the main screen and changes the cat every 3 s
@@ -8378,7 +8457,7 @@ function A.frame(dt)
             if not R3 then local v3 = rawget(_G, "HF3D_VIEW"); if v3 and v3.on then R3 = v3; pcall(function() local found, raw = this.Root:GetComponentByType(typeof(sg.UI.RawImage)); if found then raw.color = sg.Color.New(0, 0, 0, 0) end end) end end
             -- the self-test goes straight into its own quick camp
             -- (a Scene marker FM_Demo_single / _duo / _multi opens that mode instead, for checks without a finger)
-            if (V.demo or V.demoGm) and not V.entering then
+            if (V.demo or V.demoGm) and not V.entering and not V.demoOver then
                 local g = V.demoGm or "single"
                 if g == "duo" or g == "multi" then A.demoParty(g) else A.enter(g, "own") end
             end

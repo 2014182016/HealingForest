@@ -35,7 +35,7 @@ local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coin
    if c.S().ended and not c.S().ext then w.step(5); if c.V.sheet then c.A.closeSheet() end end
    if c.S().settle then assert(c.press("다음 날"),"no next day button; sheet "..tostring(c.V.sheet and c.V.sheet.title)); w.step(1) end
    if c.V.sheet then c.A.closeSheet() end; w.step(.2)
-   for _=1,5 do if c.V.panel then w.play(c,80); w.step(1) end end; if c.V.sheet and not c.V.sheet.settle then c.A.closeSheet(); w.step(.2) end
+   for _=1,30 do if c.V.panel then w.play(c,80) elseif c.V.sc then c.tap(80,30) else break end; w.step(1) end; if c.V.sheet and not c.V.sheet.settle then c.A.closeSheet(); w.step(.2) end
    if not c.S().open then assert(c.press("영업 시작"),"no open button"); w.step(2) end; if not c.S().closing then if not c.press("영업 마감") then error("no close button; toast "..tostring(c.toast())) end end
    assert(w.until_(function() for i,t in ipairs(c.S().tables) do if t.dirty then c.A.cleanTable(i) end end; return c.S().settle end,90),"night does not settle after "..table.concat(trail," > ",math.max(1,#trail-6)))
    local e=w.errors(); assert(#e==0,e[1]) end) end end
