@@ -7311,7 +7311,7 @@ function B.scriptFin()
     local function why() local n = S.ui and S.ui.nb and S.ui.nb[id]; return n and n.why end
     return {
         { function() A.cheat("tut"); A.cheat("coins", { n = 5000 }) end, function() return not A.guideOn() end, "the guide is skipped" },
-        { function() B.log("FIN locked: " .. tostring(S.ui.nb.west and S.ui.nb.west.lock) .. " | " .. tostring(S.ui.nb.west and S.ui.nb.west.why)); for _ = 1, 10 do A.cheat("rep") end end, function() return why() == nil and now - B.at > 1 end, "the rating for the first neighbour" },
+        { function() B.log("FIN locked: " .. tostring(S.ui.nb.west and S.ui.nb.west.lock) .. " | " .. tostring(S.ui.nb.west and S.ui.nb.west.why)); A.cheat("rep", { n = 300 }) end, function() return why() == nil and now - B.at > 1 end, "the rating for the first neighbour" },
         -- the neighbour notebook before anyone lives here (2026-12-15: its new look), "FIN nb book ..." in the log
         { function() A.nbSheet(); B.log("FIN nb book open " .. tostring(V.sheet and V.sheet.nbBook) .. " sel " .. tostring(V.nbSel)) end, function() return now - B.at > 4 end, "the notebook, nobody yet" },
         { function() A.closeSheet() end, function() return now - B.at > .5 end, "the notebook closed" },
@@ -7440,7 +7440,7 @@ function B.scriptDeco()
     local gi = 0
     local function spot() gi = gi + 1; return GRID[(gi - 1) % #GRID + 1] end
     local steps = {
-        { function() A.cheat("tut"); A.cheat("lumber"); A.cheat("mats"); A.cheat("coins", { n = 5000 }); A.cheat("flag", { key = "peddler" }); A.cheat("rep", { n = 3200 }) end,
+        { function() A.cheat("tut"); A.cheat("lumber"); A.cheat("mats"); A.cheat("coins", { n = 5000 }); A.cheat("flag", { key = "peddler" }); A.cheat("rep", { n = 11000 }) end,
             function() return not A.guideOn() and S.coins >= 5000 and (S.repBest or 0) >= 140 end, "guide skipped, 5000 G, rating 140, the peddler every day" },
         { function() V.mode = "solo"; A.buildGame("FixStart", {}) end, function() return V.panel ~= nil or S.builds.workshop == true end, "the repair game opens" },
         { nil, function() return S.builds.workshop == true and not V.panel and not cat.path end, "the workshop is mended" },

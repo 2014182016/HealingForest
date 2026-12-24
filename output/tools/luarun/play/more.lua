@@ -1,5 +1,5 @@
 local this = __CREATOR__.new() function this.Create() local api = {} function api.Run(f) return harness(f,function(test)
-local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coins or 60000; S.rep=9000; S.repBest=9000; for k in pairs(S.inv) do S.inv[k]=60 end; S.builds.workshop=true; for k in pairs(S.tools) do S.tools[k]=5; S.had[k]=true end; S.rev=S.rev+1; w.step(2) end
+local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coins or 60000; S.rep=20000; S.repBest=20000; for k in pairs(S.inv) do S.inv[k]=60 end; S.builds.workshop=true; for k in pairs(S.tools) do S.tools[k]=5; S.had[k]=true end; S.rev=S.rev+1; w.step(2) end
  local function solo(o) o=o or {}; o.r3=true; local w=newWorld(f,o); local c=w.join(1); w.step(1); start(w,c); return w,c end
  test("oven keeps what the other waiting order needs",function() local w,c=solo(); rich(w,c); local s=w_S(w,c); s.stageFix=5; s.placed[#s.placed+1]={id=900,type="oven",x=9,y=9}; for k in pairs(s.inv) do s.inv[k]=0 end; s.inv.herb=4; s.inv.fish=2; s.inv.mush=2
    s.open=true; s.left=60; s.lastSpawn=1e9; s.openedAt=0; s.guests={{id=901,type="otter",table=1,dish="fish",state="sit",wait=40,wait0=45,t=0,walk=1,sx=.4,sy=1},{id=902,type="otter",table=1,dish="skewer",state="sit",wait=40,wait0=45,t=0,walk=1,sx=.4,sy=1}}; s.rev=s.rev+1; w.step(.5)

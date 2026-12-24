@@ -139,7 +139,7 @@ function this.Create()
             eq(S.guestsToday, 1); eq(#S.guests, 1)
             assert(r.Command(S, { action = "Serve", guest = g.id })); ok, say = r.Command(S, { action = "Deliver", guest = g.id }); assert(ok)
             assert(say:find("가이드 보상 50 G", 1, true), say); eq(S.tut, 4)
-            run(r, S, 4); assert(r.Command(S, { action = "Clean", table = g.table })); eq(S.coins, 50); eq(S.shift, 24); eq(S.tut, 5)
+            run(r, S, 4); assert(r.Command(S, { action = "Clean", table = g.table })); eq(S.coins, 50); eq(S.shift, 26); eq(S.tut, 5)
             run(r, S, 20); eq(S.guestsToday, 1)
             ok, say = r.Command(S, { action = "Close" }); assert(ok); eq(say, "영업을 마감해요 · 식사가 끝난 자리를 치우면 정산해요"); eq(S.tut, 6); eq(r.TutOn(S), true)
             run(r, S, 3); assert(S.settle); eq(S.open, false)
@@ -161,7 +161,7 @@ function this.Create()
             eq(r.Command(S, { action = "Place", type = "pot", x = tx, y = ty }), false)
             ok, say = r.Command(S, { action = "Place", type = "table", x = tx, y = ty }); assert(ok, say); eq(say, "테이블을 놓았어요 · -0 G"); eq(#S.tables, 2); eq(S.coins, 0); eq(S.tut, 10); eq(r.TutOn(S), false)
             eq(S.say, V.tutEnd); eq(V.tutEnd, "가이드 끝! 낮에는 채집과 건설, 밤에는 요리예요 · 작살은 목공소에서 사요 · 채집 건물을 지으면 더 많이 모을 수 있어요")
-            eq(r.CostOf(S, "table"), 80); eq(S.tools.spear, 0)
+            eq(r.CostOf(S, "table"), 100); eq(S.tools.spear, 0)
         end)
         test("1c the camp's own campfire in the middle of the hall (2026-12-13): nothing is built or set on it", function()
             local r = f.FMRules.Create(seeded(7)); local S = r.New("single"); local K = r.Config.v2.block.fire
@@ -267,7 +267,7 @@ function this.Create()
             local r, S, V = camp(); S.rep = 0; S.repBest = 0
             eq(#V.bldOrder, 20); local n = 0; for _ in pairs(V.bld) do n = n + 1 end; eq(n, 20)
             eq(V.bld.herbbed.name, "허브 화단"); eq(V.bld.herbbed.zone, "forest"); eq(V.bld.herbbed.node, "herb"); eq(V.bld.herbbed.max, 3)
-            eq(V.bld.bigfire.rep, 3800); eq(V.bld.bigfire.wood, 6); eq(V.bld.bigfire.stone, 6); eq(V.bld.bigfire.cost, 2100); eq(V.bld.lighthouse.rep, 4800)
+            eq(V.bld.bigfire.rep, 5600); eq(V.bld.bigfire.wood, 6); eq(V.bld.bigfire.stone, 6); eq(V.bld.bigfire.cost, 3800); eq(V.bld.lighthouse.rep, 8300)
             eq(V.bld.oven.effect, "한 번 조리에 2접시 (재료도 2인분)"); eq(V.bld.quarry.zone, "forest"); eq(V.bld.campfire.zone, "hall")
             -- a row down the beach's middle holds 6 buildings, and its maxima add up to that (2026-11-29)
             local beach = 0; for _, b in pairs(V.bld) do if b.zone == "beach" then beach = beach + b.max end end; eq(beach, 5)   -- (6 places; the cookie wagon went to the forest, so one stays free)
@@ -276,8 +276,8 @@ function this.Create()
             local ok, say = r.Command(S, { action = "ConstructStart", type = "garden", x = x, y = y }); eq(ok, false); eq(say, "평점 20에 열려요")
             -- the rating opens it and losing rating later closes nothing again
             S.rep = 20; r.Tick(S, .1); eq(S.repBest, 20); eq(S.say, "평점 20 · 새로 열렸어요: 텃밭"); S.rep = 0; r.Tick(S, .1); eq(S.repBest, 20); eq(r.Unlocked(S, "garden"), true)
-            eq(r.CostOf(S, "herbbed"), 20); build(r, S, "herbbed"); eq(S.coins, 5000 - 20); eq(S.inv.wood, 97); eq(S.inv.stone, 98)
-            eq(r.CostOf(S, "herbbed"), 30); build(r, S, "herbbed"); eq(r.CostOf(S, "herbbed"), 45); build(r, S, "herbbed"); eq(S.coins, 5000 - 20 - 30 - 45)
+            eq(r.CostOf(S, "herbbed"), 40); build(r, S, "herbbed"); eq(S.coins, 5000 - 40); eq(S.inv.wood, 97); eq(S.inv.stone, 98)
+            eq(r.CostOf(S, "herbbed"), 60); build(r, S, "herbbed"); eq(r.CostOf(S, "herbbed"), 90); build(r, S, "herbbed"); eq(S.coins, 5000 - 40 - 60 - 90)
             x, y = spot(r, S, "herbbed")
             ok, say = r.Command(S, { action = "ConstructStart", type = "herbbed", x = x, y = y }); eq(ok, false); eq(say, "허브 화단은(는) 더 지을 수 없어요 · 최대 3개")
             eq(S.placed[1].id, 1); eq(S.placed[3].id, 3); eq(S.seq, 3); eq(S.placed[1].stock, 2); eq(S.placed[1].regen, 0)
@@ -295,13 +295,13 @@ function this.Create()
             eq(r.Command(S, { action = "ConstructDone", scores = { 100, 100 } }), false)
             -- one step for a building without stone, capped lengths for a big one, the two co-op steps with a partner
             x, y = spot(r, S, "bench"); _, _, extra = r.Command(S, { action = "ConstructStart", type = "bench", x = x, y = y }); eq(#extra.steps, 1); eq(extra.over.saw, 10); eq(extra.over.chisel, nil)
-            ok = r.Command(S, { action = "ConstructDone", scores = { 60 } }); assert(ok); eq(S.placed[1].type, "bench"); eq(S.coins, 5000 - 100); eq(S.inv.wood, 96); eq(S.placed[1].stock, nil)
+            ok = r.Command(S, { action = "ConstructDone", scores = { 60 } }); assert(ok); eq(S.placed[1].type, "bench"); eq(S.coins, 5000 - 180); eq(S.inv.wood, 96); eq(S.placed[1].stock, nil)
             local bx, by = spot(r, S, "bigfire")
-            _, _, extra = r.Command(S, { action = "ConstructStart", type = "bigfire", x = bx, y = by }); eq(extra.over.saw, 12); eq(extra.over.chisel, 6); r.Command(S, { action = "BuildQuit" }); eq(S.coins, 5000 - 100)
+            _, _, extra = r.Command(S, { action = "ConstructStart", type = "bigfire", x = bx, y = by }); eq(extra.over.saw, 12); eq(extra.over.chisel, 6); r.Command(S, { action = "BuildQuit" }); eq(S.coins, 5000 - 180)
             _, _, extra = r.Command(S, { action = "ConstructStart", type = "bigfire", x = bx, y = by, duo = true }); eq(extra.steps[1], "coSaw"); eq(extra.steps[2], "coPost"); eq(extra.over.saw, nil)
             -- the place was taken meanwhile: nothing is built and nothing is paid
             S.tables[#S.tables + 1] = { x = bx, y = by }
-            ok, say = r.Command(S, { action = "ConstructDone", scores = { 90, 90 } }); eq(ok, false); assert(say:find("여기에는 놓을 수 없어요", 1, true), say); eq(S.coins, 5000 - 100)
+            ok, say = r.Command(S, { action = "ConstructDone", scores = { 90, 90 } }); eq(ok, false); assert(say:find("여기에는 놓을 수 없어요", 1, true), say); eq(S.coins, 5000 - 180)
             eq(V.buildSteps.solo[1], "saw"); eq(V.buildSteps.co[2], "coPost"); eq(V.buildSteps.sawN.base, 4); eq(V.buildSteps.sawN.per, 2); eq(V.buildSteps.sawN.max, 12)
             eq(V.buildSteps.chiselN.base, 2); eq(V.buildSteps.chiselN.per, 1); eq(V.buildSteps.chiselN.max, 6); eq(V.buildSteps.sawN.fix, 6); eq(V.buildSteps.chiselN.fix, 3)
         end)
@@ -339,21 +339,21 @@ function this.Create()
             near(V.foot.dec[1], .032); near(V.foot.dec[2], .04); near(V.foot.table[1], .06); near(V.foot.table[2], .05); near(V.foot.bld[1], .085); near(V.foot.bld[2], .1)
             near(V.bounds.x0, -1.07); near(V.bounds.x1, .88); near(V.bounds.y0, -.71); near(V.bounds.y1, 1.84); near(V.bounds.capeY, -.44); near(V.bounds.xCape, 1.3); near(V.bounds.northY, .15); near(V.bounds.xNorth, .76)
         end)
-        test("5 hall buildings: bench +8 s of patience each, sign, oven 2 plates, stage +1 rating, big fire +15 s, campfire tip +10%p", function()
+        test("5 hall buildings: bench +8 s of patience each, sign, oven 2 plates, stage +3 rating, big fire +30 s, campfire tip +10%p", function()
             local r, S = camp()
             eq(r.WaitNow(S), 45); put(r, S, "bench"); eq(r.WaitNow(S), 53); put(r, S, "bench"); eq(r.WaitNow(S), 61)
-            eq(r.ShiftNow(S), 75); put(r, S, "bigfire"); eq(r.ShiftNow(S), 90)
+            eq(r.ShiftNow(S), 75); put(r, S, "bigfire"); eq(r.ShiftNow(S), 105)
             near(r.TipBonus(S), 0); put(r, S, "campfire"); near(r.TipBonus(S), .1)
             put(r, S, "stage"); put(r, S, "oven")
-            local g = seat(r, S); eq(S.left < 90 and S.left > 75, true); eq(g.wait0, 61)
+            local g = seat(r, S); eq(S.left < 105 and S.left > 75, true); eq(g.wait0, 61)
             -- the oven cooks two portions out of two sets of ingredients (soup takes two clams); with one set left, one plate
             S.inv.clam = 6
             assert(r.Command(S, { action = "Cook", recipe = "soup" })); eq(S.inv.clam, 2); eq(S.cooking.dish, "soup"); eq(S.cooking.n, 2)
             assert(r.Command(S, { action = "CookDone", score = 95 })); eq(#S.plates, 2)
             assert(r.Command(S, { action = "Cook", recipe = "soup" })); eq(S.inv.clam, 0); eq(S.cooking.n, 1); assert(r.Command(S, { action = "CookDone", score = 95 })); eq(#S.plates, 3)
             assert(r.Command(S, { action = "Serve", guest = g.id })); local ok, say = r.Command(S, { action = "Deliver", guest = g.id }); assert(ok)
-            eq(S.rep, 9000 + 12 + 2 + 1); eq(say, "조개 수프 서빙 · 평점 +15 · 빠른 서빙 +2 · 무대·초대장 +1 · 다 먹으면 자리를 치워요")
-            run(r, S, 3); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 24 + 6)
+            eq(S.rep, 9000 + 12 + 2 + 3); eq(say, "조개 수프 서빙 · 평점 +17 · 빠른 서빙 +2 · 무대·초대장 +3 · 다 먹으면 자리를 치워요")
+            run(r, S, 3); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 26 + 7)
         end)
         test("5 beach and forest buildings: tents, deck, dock, lighthouse, smithy, well, drying rack", function()
             local r, S = camp()
@@ -410,59 +410,59 @@ function this.Create()
             -- the log bench is gone from the game (2026-11-29 user)
             eq(#V.decOrder, 25); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
             eq(r.Command(S, { action = "Place", type = "logbench", x = .5, y = .9 }), false)
-            eq(V.dec.path.cost, 2); eq(V.dec.path.ground, true); eq(V.dec.stonepath.cost, 4); eq(V.dec.grass.ground, nil); eq(V.dec.flowers.mood, 1); eq(V.dec.flowers.cost, 3)
+            eq(V.dec.path.cost, 4); eq(V.dec.path.ground, true); eq(V.dec.stonepath.cost, 8); eq(V.dec.grass.ground, nil); eq(V.dec.flowers.mood, 1); eq(V.dec.flowers.cost, 8)
             -- every decoration has a tab of the decorating window: the ground tiles are the floor, nothing else is (2026-11-29)
             for _, k in ipairs(V.decOrder) do local d = V.dec[k]; assert(d.kind == "light" or d.kind == "floor" or d.kind == "prop" or (d.gem and d.kind == "gem"), k); eq(d.kind == "floor", d.ground == true) end
             eq(V.dec.streetlight.kind, "light"); eq(V.dec.streetlight.name, "둥근 가로등"); eq(V.dec.grass.kind, "prop"); eq(V.dec.grass.name, "낙엽 더미")
-            eq(V.dec.sand.ground, true); eq(V.dec.lantern.ground, nil); eq(V.dec.fountain.rep, 3000); eq(V.dec.fountain.cost, 280); eq(V.dec.rug.ped, true); eq(V.dec.rainbow.cost, 140); eq(V.dec.chime.name, "풍경")
-            local ok, say, extra = r.Command(S, { action = "Place", type = "pot", x = .5, y = .33 }); assert(ok); eq(say, "음료 상자 놓았어요 · -10 G · 분위기 1"); eq(S.coins, 4990)
-            eq(extra.placed, 1); eq(S.placed[1].type, "pot"); near(S.placed[1].x, .5); near(S.placed[1].y, 7 * 32 / 720); eq(S.placed[1].stock, nil); eq(r.CostOf(S, "pot"), 10)
+            eq(V.dec.sand.ground, true); eq(V.dec.lantern.ground, nil); eq(V.dec.fountain.rep, 6500); eq(V.dec.fountain.cost, 1300); eq(V.dec.rug.ped, true); eq(V.dec.rainbow.cost, 750); eq(V.dec.chime.name, "풍경")
+            local ok, say, extra = r.Command(S, { action = "Place", type = "pot", x = .5, y = .33 }); assert(ok); eq(say, "음료 상자 놓았어요 · -20 G · 분위기 1"); eq(S.coins, 4980)
+            eq(extra.placed, 1); eq(S.placed[1].type, "pot"); near(S.placed[1].x, .5); near(S.placed[1].y, 7 * 32 / 720); eq(S.placed[1].stock, nil); eq(r.CostOf(S, "pot"), 20)
             ok, say = r.Command(S, { action = "Place", type = "starlamp", x = .4, y = .6 }); eq(ok, false); eq(say, "평점 700에 열려요")
             ok, say = r.Command(S, { action = "Place", type = "pot", x = .9, y = .6 }); eq(ok, false); eq(say, "여기에는 놓을 수 없어요 · 땅 밖이에요")
             ok, say = r.Command(S, { action = "Place", type = "chime", x = .4, y = .6 }); eq(ok, false)
-            S.repBest = 700; S.coins = 59
+            S.repBest = 700; S.coins = 159
             ok, say = r.Command(S, { action = "Place", type = "starlamp", x = .4, y = .6 }); eq(ok, false); eq(say, "돈이 모자라요")
-            S.coins = 9000; S.repBest = 9000
+            S.coins = 20000; S.repBest = 9000
             for i = 1, 3 do assert(r.Command(S, { action = "Place", type = "starlamp", x = .3 + i * .05, y = .6 })) end
-            eq(r.Mood(S), 10); near(r.TipBonus(S), .02)
+            eq(r.Mood(S), 10); near(r.TipBonus(S), .04)
             assert(r.Command(S, { action = "Place", type = "starlamp", x = .6, y = .6 })); eq(r.Mood(S), 10)
             for i = 1, 4 do assert(r.Command(S, { action = "Place", type = "swing", x = .3 + i * .05, y = .7 })) end
-            eq(r.Mood(S), 19); near(r.TipBonus(S), .02); assert(r.Command(S, { action = "Place", type = "lantern", x = .3, y = .8 })); eq(r.Mood(S), 20); near(r.TipBonus(S), .04)
+            eq(r.Mood(S), 19); near(r.TipBonus(S), .04); assert(r.Command(S, { action = "Place", type = "lantern", x = .3, y = .8 })); eq(r.Mood(S), 20); near(r.TipBonus(S), .08)
             for _, k in ipairs({ "fountain", "lights", "hammock", "glowmush", "flags", "woodpile", "fence" }) do for i = 1, 3 do assert(r.Command(S, { action = "Place", type = k, x = .3 + i * .05, y = .8 })) end end
-            assert(r.Mood(S) >= 50); near(r.TipBonus(S), .1)
-            -- a 95-mark soup (a special plate): 24 G and a tip of 40% + 10%p
-            local g = seat(r, S); assert(serve(r, S, g, 95)); run(r, S, 4); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 24 + 12)
+            assert(r.Mood(S) >= 50); near(r.TipBonus(S), .2)
+            -- a 95-mark soup (a special plate): 26 G and a tip of 80% + 20%p
+            local g = seat(r, S); assert(serve(r, S, g, 95)); run(r, S, 4); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 26 + 26)
         end)
         test("6 ground tiles are painted by dragging: one tile a place, each at its price, on the land only", function()
             local r, S = camp()
-            local ok, _, extra = r.Command(S, { action = "Place", type = "path", x = .3, y = .9 }); assert(ok); eq(S.coins, 4998); eq(extra.placed, 1)
-            eq(r.Command(S, { action = "Place", type = "path", x = .3, y = .9 }), false); eq(r.Command(S, { action = "Place", type = "path", x = .31, y = .91 }), false); eq(S.coins, 4998)
-            assert(r.Command(S, { action = "Place", type = "path", x = .325, y = .9 })); assert(r.Command(S, { action = "Place", type = "stonepath", x = .3, y = .9 })); eq(S.coins, 4998 - 2 - 4)
+            local ok, _, extra = r.Command(S, { action = "Place", type = "path", x = .3, y = .9 }); assert(ok); eq(S.coins, 4996); eq(extra.placed, 1)
+            eq(r.Command(S, { action = "Place", type = "path", x = .3, y = .9 }), false); eq(r.Command(S, { action = "Place", type = "path", x = .31, y = .91 }), false); eq(S.coins, 4996)
+            assert(r.Command(S, { action = "Place", type = "path", x = .325, y = .9 })); assert(r.Command(S, { action = "Place", type = "stonepath", x = .3, y = .9 })); eq(S.coins, 4996 - 4 - 8)
             assert(r.Command(S, { action = "Place", type = "flowers", x = .3, y = .9 })); assert(r.Command(S, { action = "Place", type = "sand", x = .3, y = .9 })); assert(r.Command(S, { action = "Place", type = "grass", x = .3, y = .9 }))
-            -- a pile of leaves (grass) is a prop now (2026-11-29): 8 G, mood 1, it stands on the tiles
-            eq(S.coins, 4998 - 2 - 4 - 3 - 2 - 8); eq(#S.placed, 6); eq(r.Mood(S), 2)
+            -- a pile of leaves (grass) is a prop now (2026-11-29): 15 G, mood 1, it stands on the tiles
+            eq(S.coins, 4996 - 4 - 8 - 8 - 4 - 15); eq(#S.placed, 6); eq(r.Mood(S), 2)
             S.coins = 1; eq(r.Command(S, { action = "Place", type = "path", x = .4, y = .9 }), false); eq(#S.placed, 6)
             eq(r.Command(S, { action = "Place", type = "path", x = .9, y = .9 }), false)
             -- a tile lies under everything: a building may stand on it (2026-11-24 user); a decoration that stands up does not
-            S.coins = 30; assert(r.Command(S, { action = "Place", type = "path", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), nil)
+            S.coins = 40; assert(r.Command(S, { action = "Place", type = "path", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), nil)
             assert(r.Command(S, { action = "Place", type = "lantern", x = -.5, y = 1.0 })); eq(r.WhyNot(S, "herbbed", -.5, 1.0), "다른 것과 겹쳐요"); eq(r.WhyNot(S, "herbbed", -.5 + .12, 1.0), nil)
         end)
-        test("7 tables: 0, 30, 80, 200, 400, 700 G, as many as the stage allows (one more with the deck), in the hall", function()
+        test("7 tables: 0, 30, 100, 260, 500, 900 G, as many as the stage allows (one more with the deck), in the hall", function()
             local r, S, V = camp()
-            eq(#V.tableCost, 6); eq(V.tableCost[2], 30); eq(V.tableCost[6], 700); eq(V.tableMax, 5); eq(r.CostOf(S, "table"), 30); eq(r.TableCap(S), 2)
+            eq(#V.tableCost, 6); eq(V.tableCost[2], 30); eq(V.tableCost[6], 900); eq(V.tableMax, 5); eq(r.CostOf(S, "table"), 30); eq(r.TableCap(S), 2)
             local ok, say, extra = r.Command(S, { action = "Place", type = "table", x = .1, y = .6 }); eq(ok, false); eq(say, "여기에는 놓을 수 없어요 · 테이블은(는) 홀에만 지을 수 있어요")
             local x, y = spot(r, S, "table")
             ok, say, extra = r.Command(S, { action = "Place", type = "table", x = x, y = y }); assert(ok); eq(say, "테이블을 놓았어요 · -30 G"); eq(S.coins, 4970); eq(#S.tables, 2); eq(extra.table, 2); eq(S.tables[2].x, x)
             x, y = spot(r, S, "table")
             ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "이웃이 한 명 더 오면 하나 더 놓을 수 있어요")
-            S.stageFix = 5; S.star = 5; S.coins = 79   -- (the stage follows the neighbours; stageFix is the cheat's fixed stage)
+            S.stageFix = 5; S.star = 5; S.coins = 99   -- (the stage follows the neighbours; stageFix is the cheat's fixed stage)
             ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "돈이 모자라요")
             S.coins = 5000
             for _ = 3, 5 do x, y = spot(r, S, "table"); assert(r.Command(S, { action = "Place", type = "table", x = x, y = y })) end
-            eq(#S.tables, 5); eq(S.coins, 5000 - 80 - 200 - 400)
+            eq(#S.tables, 5); eq(S.coins, 5000 - 100 - 260 - 500)
             x, y = spot(r, S, "table"); ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "더 놓을 수 없어요")
-            put(r, S, "deck"); eq(r.TableCap(S), 6); eq(r.CostOf(S, "table"), 700)
-            assert(r.Command(S, { action = "Place", type = "table", x = x, y = y })); eq(#S.tables, 6); eq(S.coins, 5000 - 680 - 700)
+            put(r, S, "deck"); eq(r.TableCap(S), 6); eq(r.CostOf(S, "table"), 900)
+            assert(r.Command(S, { action = "Place", type = "table", x = x, y = y })); eq(#S.tables, 6); eq(S.coins, 5000 - 860 - 900)
             -- the old workshop commands lead to the same rules
             S.builds.workshop = false; ok, say = r.Command(S, { action = "Place", type = "table", x = x, y = y }); eq(ok, false); eq(say, "먼저 목공소를 고쳐요")
         end)
@@ -475,7 +475,7 @@ function this.Create()
             ok, say = r.Command(S, { action = "Remove", id = b.id }); assert(ok); eq(say, "작은 무대 해제 · 나무 +2 · 돌 +1"); eq(S.inv.wood, wood + 2); eq(S.inv.stone, stone + 1); eq(S.coins, coins); eq(#S.placed, 0); eq(S.gone.stage, nil)
             assert(r.Command(S, { action = "Place", type = "flags", x = .4, y = .9 })); coins = S.coins; local d = S.placed[1]
             assert(r.Command(S, { action = "Move", id = d.id, x = -.5, y = 1.2 })); near(d.x, -.5)
-            ok, say = r.Command(S, { action = "Remove", id = d.id }); assert(ok); eq(say, "깃발 줄 해제 · +10 G"); eq(S.coins, coins + 10)
+            ok, say = r.Command(S, { action = "Remove", id = d.id }); assert(ok); eq(say, "깃발 줄 해제 · +22 G"); eq(S.coins, coins + 22)
             eq(r.Command(S, { action = "Remove", id = d.id }), false); eq(r.Command(S, { action = "Move", id = 77, x = .4, y = .6 }), false)
             -- tables
             ok, say = r.Command(S, { action = "Remove", table = 1 }); eq(ok, false); eq(say, "마지막 테이블은 해제할 수 없어요")
@@ -491,7 +491,7 @@ function this.Create()
             assert(r.Command(S, { action = "Remove", table = 6 })); assert(r.Command(S, { action = "Remove", id = deck.id }))
             -- at night nothing is moved or taken down
             b = put(r, S, "stage"); S.inv.clam = 9; assert(r.Command(S, { action = "Open" }))
-            ok, say = r.Command(S, { action = "Remove", id = b.id }); eq(ok, false); eq(say, "작은 무대 · 서빙할 때마다 평점 +1 · 옮기기와 해제는 낮에 해요")
+            ok, say = r.Command(S, { action = "Remove", id = b.id }); eq(ok, false); eq(say, "작은 무대 · 서빙할 때마다 평점 +3 · 옮기기와 해제는 낮에 해요")
         end)
         test("8 a thing is put down, built or moved at a turn (quarter turns 0..3) that stays in the state; ground tiles do not turn", function()
             local r, S, V = camp(); S.stageFix = 5; S.star = 5
@@ -521,7 +521,7 @@ function this.Create()
         test("9 neighbours: a zone is bought by day (best rating and G), one after another in nbOrder; its neighbour moves in at once, the zone's trees go and a house stands; no saw", function()
             local r, S, V = camp(); S.cut = {}; S.coins = 1000; S.rep = 0; S.repBest = 40
             eq(V.saw, nil); eq(r.Command(S, { action = "BuySaw" }), false); eq(r.Command(S, { action = "Clear", id = 40 }), false); eq(S.saw, nil)
-            eq(#V.nbOrder, 8); eq(V.nbHouse.foot[1], .09); eq(V.nbHouse.foot[2], .11); eq(V.nb.nwest.nbm, "fox"); eq(V.nb.nwest.rep, 5000); eq(V.nb.nwest.cost, 3800); eq(r.NbAt(-.8, -.3), "nwest"); eq(r.NbAt(-.8, .3), "deep"); eq(V.nb.north.rep, 2300); eq(V.nb.north.cost, 1700); eq(V.nb.north.nbm, "squirrel"); eq(V.nb.spring.cost, 1200); eq(V.nb.spring.rep, 1500); eq(V.nb.spring.nbm, "raccoon"); eq(V.nb.cape.cost, 2800); eq(V.nb.cape.nbm, "owl"); eq(V.nb.cape.need, nil); eq(V.nb.deep.need, nil); eq(V.nb.south.rep, 180); eq(V.nb.south.cost, 150); eq(V.nb.south.nbm, "otter"); eq(V.nb.west.cost, 500); eq(V.nb.west.nbm, "cat"); eq(V.nb.swest.cost, 300); eq(V.nb.swest.nbm, "rabbit"); eq(V.nb.deep.cost, 6000); eq(V.nb.deep.rep, 8600); eq(V.nb.deep.nbm, "bear"); eq(table.concat(V.nbOrder, ","), "south,swest,west,spring,north,cape,nwest,deep")
+            eq(#V.nbOrder, 8); eq(V.nbHouse.foot[1], .09); eq(V.nbHouse.foot[2], .11); eq(V.nb.nwest.nbm, "fox"); eq(V.nb.nwest.rep, 7100); eq(V.nb.nwest.cost, 2500); eq(r.NbAt(-.8, -.3), "nwest"); eq(r.NbAt(-.8, .3), "deep"); eq(V.nb.north.rep, 3300); eq(V.nb.north.cost, 1200); eq(V.nb.north.nbm, "squirrel"); eq(V.nb.spring.cost, 750); eq(V.nb.spring.rep, 2200); eq(V.nb.spring.nbm, "raccoon"); eq(V.nb.cape.cost, 1800); eq(V.nb.cape.nbm, "owl"); eq(V.nb.cape.need, nil); eq(V.nb.deep.need, nil); eq(V.nb.south.rep, 230); eq(V.nb.south.cost, 120); eq(V.nb.south.nbm, "otter"); eq(V.nb.west.cost, 450); eq(V.nb.west.nbm, "cat"); eq(V.nb.swest.cost, 220); eq(V.nb.swest.nbm, "rabbit"); eq(V.nb.deep.cost, 3500); eq(V.nb.deep.rep, 10500); eq(V.nb.deep.nbm, "bear"); eq(table.concat(V.nbOrder, ","), "south,swest,west,spring,north,cape,nwest,deep")
             local land = r.Land(S); local n = { north = 0, south = 0, west = 0, spring = 0, cape = 0, swest = 0, nwest = 0, deep = 0 }; local tree
             for _, o in ipairs(land) do
                 local z = o.w and r.NbAt(o.x, o.y)
@@ -532,18 +532,18 @@ function this.Create()
             -- a zone whose neighbour has not moved in takes nothing, a decoration neither
             eq(r.WhyNot(S, "lantern", tree.x, tree.y - .02), "샘지기 수달 이웃이 정착하면 열리는 땅이에요")
             -- the conditions: the best rating, the money and the neighbour before it (more than one a day)
-            eq(r.NbWhy(S, "south"), "최고 평점 180이 필요해요"); S.repBest = 5000
+            eq(r.NbWhy(S, "south"), "최고 평점 230이 필요해요"); S.repBest = 5000
             -- a zone opens only once the neighbour before it in nbOrder lives here (2026-12-15; until then the otter alone), whatever the rating and the money
             eq(r.NbWhy(S, "west"), "농부 토끼 이웃이 먼저 정착해야 열려요"); eq(r.NbWhy(S, "deep"), "약초꾼 여우 이웃이 먼저 정착해야 열려요"); eq(r.NbWhy(S, "swest"), "샘지기 수달 이웃이 먼저 정착해야 열려요"); eq(r.NbWhy(S, "nwest"), "등대지기 부엉이 이웃이 먼저 정착해야 열려요"); eq(r.View(S).nb.west.lock, true); eq(r.View(S).nb.south.lock, false)
             eq(r.Command(S, { action = "Party", zone = "west" }), false); eq(S.ended, false)
-            S.coins = 100; local ok, say = r.Command(S, { action = "Party", zone = "south" }); eq(ok, false); eq(say, "돈이 모자라요 · 150 G가 필요해요"); eq(S.coins, 100)
+            S.coins = 100; local ok, say = r.Command(S, { action = "Party", zone = "south" }); eq(ok, false); eq(say, "돈이 모자라요 · 120 G가 필요해요"); eq(S.coins, 100)
             eq(r.Command(S, { action = "Party", zone = "nowhere" }), false); eq(r.Command(S, { action = "Party" }), false)
-            S.coins = 1000; local ex; ok, say, ex = r.Command(S, { action = "Party", zone = "south" }); assert(ok, tostring(say)); eq(S.coins, 850)
+            S.coins = 1000; local ex; ok, say, ex = r.Command(S, { action = "Party", zone = "south" }); assert(ok, tostring(say)); eq(S.coins, 880)
             -- the first neighbour is the marshmallow ending, once; the others are open now
             eq(S.ended, true); eq(ex.ending, true); eq(ex.finale, nil); eq(S.fin, nil); eq(r.View(S).nb.swest.lock, false); eq(r.View(S).nb.west.lock, true); eq(r.NbWhy(S, "swest"), nil); eq(S.party, nil); eq(S.did.clear, true)
             eq(say, "샘지기 수달 이웃이 정착했어요 · 남쪽 들머리 구역의 나무가 물러나고 집이 들어섰어요 · 새 요리: 허브 당근구이 · 테이블을 하나 더 놓을 수 있어요")
             -- the neighbour lives there at once: the zone's trees are gone and the house stands
-            local keep = S.coins; S.coins = 299; local u = r.View(S); S.coins = keep; eq(u.nb.south.tonight, false); eq(u.nb.swest.why, "돈이 모자라요 · 300 G가 필요해요")
+            local keep = S.coins; S.coins = 219; local u = r.View(S); S.coins = keep; eq(u.nb.south.tonight, false); eq(u.nb.swest.why, "돈이 모자라요 · 220 G가 필요해요")
             eq(r.NbOpen(S, "south"), true); eq(S.nb.south.day, S.day); eq(S.nb.south.x, V.nb.south.house[1][1]); eq(S.nb.south.y, V.nb.south.house[1][2])
             local cut = 0; for _ in pairs(S.cut) do cut = cut + 1 end
             eq(cut, n.south); eq(S.cut[tostring(tree.id)], true); eq(#r.Land(S), #land); eq(r.NbOpen(S, "west"), false)
@@ -552,7 +552,7 @@ function this.Create()
             eq(r.WhyNot(S, "bench", S.nb.south.x, S.nb.south.y), "이웃의 집이에요")   -- (the south house stands in the hall since 2026-12-12)
             u = r.View(S); eq(u.nb.south.home, true); eq(u.nb.south.open, true); eq(u.nb.south.why, "샘지기 수달 이웃이 이미 살고 있어요"); eq(u.nb.swest.why, nil)
             -- a second zone the same day, far from the first
-            S.coins = 300; ok, say, ex = r.Command(S, { action = "Party", zone = "swest" }); assert(ok); eq(ex, nil); eq(S.coins, 0); eq(r.NbOpen(S, "swest"), true); eq(S.nb.swest.day, S.day)
+            S.coins = 220; ok, say, ex = r.Command(S, { action = "Party", zone = "swest" }); assert(ok); eq(ex, nil); eq(S.coins, 0); eq(r.NbOpen(S, "swest"), true); eq(S.nb.swest.day, S.day)
             -- a new day opens nothing by itself
             S.settle = { day = S.day }; assert(r.Command(S, { action = "NextDay" })); eq(r.NbOpen(S, "west"), false); eq(S.nb.west, nil)
             -- at night no party is set
@@ -572,7 +572,7 @@ function this.Create()
             -- a camp saved when trees were cut with the saw: the ground it cleared stays open without a neighbour, and what
             -- was left of the saw comes back as coins (3 G a pass)
             local r3, S3 = camp(); eq(r3.NbOpen(S3, "deep"), true); eq(S3.nb.deep, nil); S3.saw = 10; S3.hit = {}; local c0 = S3.coins
-            assert(r3.Command(S3, { action = "Party", zone = "south" })); eq(S3.coins, c0 - 150 + 30); eq(S3.saw, nil); eq(S3.hit, nil)
+            assert(r3.Command(S3, { action = "Party", zone = "south" })); eq(S3.coins, c0 - 120 + 30); eq(S3.saw, nil); eq(S3.hit, nil)
             -- every house stands on the camp side of its zone, inside it and inside the land (2026-12-12)
             for _, id in ipairs(V.nbOrder) do
                 local z = V.nb[id]
@@ -593,10 +593,10 @@ function this.Create()
             eq(S5.nb.west.x, -.16); eq(S5.nb.west.y, .14)
             S5.nb.south.x = .5; r5.Tick(S5, 0); eq(S5.nb.south.x, .5)
             -- a new camp's first house carries the version, so it is never moved later
-            local r6, S6, V6 = camp(); S6.cut = {}; S6.coins = 1000; S6.repBest = 200
+            local r6, S6, V6 = camp(); S6.cut = {}; S6.coins = 1000; S6.repBest = 230
             assert(r6.Command(S6, { action = "Party", zone = "south" })); eq(S6.houseV, V6.houseV)
             -- the last neighbour moving in is the closing ending, once
-            local r7, S7, V7 = camp(); S7.cut = {}; S7.repBest = 9999; S7.coins = 99999; local last
+            local r7, S7, V7 = camp(); S7.cut = {}; S7.repBest = 20000; S7.coins = 99999; local last
             for i, id in ipairs(V7.nbOrder) do local ok7, _, e7 = r7.Command(S7, { action = "Party", zone = id }); assert(ok7, id); last = e7; if i > 1 and i < #V7.nbOrder then eq(e7, nil) end end
             eq(last.finale, true); eq(last.ending, nil); eq(S7.fin, true); eq(r7.View(S7).fin, true)
         end)
@@ -622,7 +622,7 @@ function this.Create()
             for d = 4, 12, 2 do S2.day = d; r2.Tick(S2, 0); for i = 2, 5 do if S2.ped.keys[i] ~= S.ped.keys[i] then other = true end end end
             eq(other, true)
             eq(V.ped.items.whet.cost, 15); eq(V.ped.items.whet.rep, 60); eq(V.ped.items.sturdy.cost, 60); eq(V.ped.items.basket.rep, 400); eq(V.ped.items.invite.rep, 1500); eq(V.ped.items.invite.cost, 90)
-            eq(V.ped.items.food.cost, 12); eq(V.ped.items.food.qty, 2); eq(V.ped.items.veg.cost, 15); eq(V.ped.items.flantern.cost, 70); eq(V.ped.items.rug.cost, 100); eq(V.ped.show, 4)
+            eq(V.ped.items.food.cost, 12); eq(V.ped.items.food.qty, 2); eq(V.ped.items.veg.cost, 15); eq(V.ped.items.flantern.cost, 70); eq(V.ped.items.rug.cost, 360); eq(V.ped.show, 4)
             S.day = 3; eq(r.Peddler(S), false); put(r, S, "dock"); eq(r.Peddler(S), true)
         end)
         test("10 what the peddler's goods do: ingredients, whetstone, sturdy tool, fertiliser, basket, and the boosts for tonight only", function()
@@ -652,7 +652,7 @@ function this.Create()
             ok = r.Command(S, { action = "Place", type = "rug", x = .4, y = .6 }); eq(ok, false)
             dayWith(r, S, "rug"); coins = S.coins
             local _, _, extra = r.Command(S, { action = "BuyPed", key = "rug" }); eq(extra.place, "rug"); eq(S.coins, coins)
-            ok, say = r.Command(S, { action = "Place", type = "rug", x = .4, y = .6 }); assert(ok); eq(say, "이국 양탄자 놓았어요 · -100 G · 분위기 3")
+            ok, say = r.Command(S, { action = "Place", type = "rug", x = .4, y = .6 }); assert(ok); eq(say, "이국 양탄자 놓았어요 · -360 G · 분위기 3")
         end)
         test("11 orders are spread evenly over the menu, and a dish takes the V2 amounts of ingredients", function()
             local r, S, V = camp()
@@ -672,15 +672,15 @@ function this.Create()
             assert(r.Command(S, { action = "Close" }) == false); run(r, S, 2); assert(r.Command(S, { action = "Close" })); run(r, S, 3); assert(S.settle)
             assert(r.Command(S, { action = "NextDay" })); assert(r.Command(S, { action = "Open" })); eq(next(S.ordered), nil)
         end)
-        test("11 serving: tip and rating by the mark, +2 when fast, -10 when a guest gives up; the best mark of each dish is kept", function()
+        test("11 serving: tip and rating by the mark, +2 when fast, -5 when a guest gives up; the best mark of each dish is kept", function()
             local r, S = camp()
             local g = seat(r, S)
-            local ok, say = serve(r, S, g, 85); assert(ok); eq(S.rep, 9023); eq(say, "조개 수프 서빙 · 평점 +23 · 빠른 서빙 +2 · 다 먹으면 자리를 치워요"); eq(S.topq.soup, 85); eq(S.served.soup, 1)
-            run(r, S, 4); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 24 + 7); eq(S.shift, 31); eq(S.best, 31)
+            local ok, say = serve(r, S, g, 85); assert(ok); eq(S.rep, 9030); eq(say, "조개 수프 서빙 · 평점 +30 · 빠른 서빙 +2 · 다 먹으면 자리를 치워요"); eq(S.topq.soup, 85); eq(S.served.soup, 1)
+            run(r, S, 4); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 26 + 16); eq(S.shift, 42); eq(S.best, 42)
             run(r, S, 12); g = S.guests[1]; eq(g.state, "sit"); g.wait = g.wait0 * .4
-            ok, say = serve(r, S, g, 30); assert(ok); eq(S.rep, 9020); eq(say, "조개 수프 서빙 · 평점 -3 · 손님이 실망했어요 · 다 먹으면 자리를 치워요"); eq(S.topq.soup, 85)
+            ok, say = serve(r, S, g, 20); assert(ok); eq(S.rep, 9027); eq(say, "조개 수프 서빙 · 평점 -3 · 손님이 실망했어요 · 다 먹으면 자리를 치워요"); eq(S.topq.soup, 85)
             run(r, S, 4); assert(r.Command(S, { action = "Clean", table = 1 })); run(r, S, 12); g = S.guests[1]; eq(g.state, "sit")
-            g.wait = .05; r.Tick(S, .1); eq(S.rep, 9010); eq(S.say, "손님이 기다리다 돌아갔어요 · 평점 -10"); eq(S.repBest, 9023)
+            g.wait = .05; r.Tick(S, .1); eq(S.rep, 9022); eq(S.say, "손님이 기다리다 돌아갔어요 · 평점 -5"); eq(S.repBest, 9030)
         end)
         test("11 a special plate: twice the ingredients, quality up to 100 (a plain plate up to 70), the rating and tip by quality", function()
             local r, S, V = camp()
@@ -692,8 +692,8 @@ function this.Create()
             local ex; ok, say, ex = r.Command(S, { action = "Cook", recipe = "soup", special = true }); assert(ok, tostring(say)); eq(S.inv.clam, 1); eq(ex.special, true); eq(ex.portions, 1)
             ok, say = r.Command(S, { action = "CookDone", score = 85 }); assert(ok); eq(say:sub(1, #"특선 조개 수프 완성"), "특선 조개 수프 완성"); eq(S.plates[1].sp, true); eq(S.plates[1].q, 85)
             local rep = S.rep; assert(r.Command(S, { action = "Serve", guest = g.id })); ok, say = r.Command(S, { action = "Deliver", guest = g.id }); assert(ok)
-            eq(S.rep, rep + 21 + 2); eq(say, "조개 수프 서빙 · 평점 +23 · 빠른 서빙 +2 · 다 먹으면 자리를 치워요")
-            run(r, S, 4); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 24 + 7)
+            eq(S.rep, rep + 28 + 2); eq(say, "조개 수프 서빙 · 평점 +30 · 빠른 서빙 +2 · 다 먹으면 자리를 치워요")
+            run(r, S, 4); local coins = S.coins; assert(r.Command(S, { action = "Clean", table = 1 })); eq(S.coins - coins, 26 + 16)
             -- the oven's second plate is special too and takes its own two sets; a plain dish is as before
             put(r, S, "oven"); S.inv.clam = 9
             ok, say, ex = r.Command(S, { action = "Cook", recipe = "soup", special = true }); assert(ok); eq(S.inv.clam, 1); eq(ex.portions, 2)
@@ -880,7 +880,7 @@ function this.Create()
             local noted = table.concat(r.TableNotes, " "); assert(noted:find("Recipes.nodish?", 1, true) and noted:find("Minigame.herb.n=many", 1, true), noted)
             -- the mini-games are the client's: their numbers only pass through
             eq(C.mini["spear.speed"], 400); eq(C.mini["star.tapsSpeed"], .6); eq(C.mini["herb.n"], nil)
-            eq(V.recipes.soup.price, 33); eq(V.recipes.soup.needs.clam, 3); eq(V.recipes.soup.needs.fish, nil); eq(V.recipes.fish.price, 34)
+            eq(V.recipes.soup.price, 33); eq(V.recipes.soup.needs.clam, 3); eq(V.recipes.soup.needs.fish, nil); eq(V.recipes.fish.price, 36)
             -- carrots have no spot of their own and get none from a table
             eq(V.nodeMax.herb, 4); eq(V.bmax.herb, 3); eq(C.gather.herb.n, 5); eq(C.gather.fish.max, 2); eq(V.nodeMax.carrot, nil)
             eq(C.tools.axe.cost, 11); eq(V.toolU.axe.n, 6); eq(V.toolU.axe.up, 9); eq(V.toolU.pick.n, 3)
@@ -891,11 +891,11 @@ function this.Create()
             eq(V.shift, 90); eq(V.tableCost[2], 35); eq(V.tableMax, 4); eq(C.tableMax, 4)
             eq(V.bld.bench.effect, "손님 대기 시간 +12초"); eq(V.bld.campfire.effect, "팁 +20%p"); eq(V.bld.smithy.effect, "새로 사는 도구를 더 오래 써요")
             -- the formulas use them
-            eq(r.RepOf(96), 20); eq(r.RepOf(92), 21); eq(r.RepOf(10), -8)
+            eq(r.RepOf(96), 20); eq(r.RepOf(92), 28); eq(r.RepOf(10), -3)
             local S = r.New("multi"); eq(S.tools.axe, 6); eq(S.tools.spear, 3); eq(r.ShiftNow(S), 90); eq(r.ToolMax(S, "axe"), 6)
-            near(r.TipRate(S, 95), .5); near(r.TipRate(S, 85), .3)
+            near(r.TipRate(S, 95), .5); near(r.TipRate(S, 85), .6)
             eq(r.GatherAmount(S, "fish", 100, 3), 2)
-            S.placed[#S.placed + 1] = { id = 900, type = "campfire", x = 9, y = 9 }; near(r.TipRate(S, 85), .5)
+            S.placed[#S.placed + 1] = { id = 900, type = "campfire", x = 9, y = 9 }; near(r.TipRate(S, 85), .8)
             S.placed[#S.placed + 1] = { id = 901, type = "smithy", x = 9, y = 9 }; eq(r.ToolMax(S, "axe"), 9); eq(r.ToolMax(S, "pick"), 5)
         end)
         test("balance tables: a value that is no number, out of range or out of order keeps the default and is noted; no table, no change", function()
@@ -903,16 +903,16 @@ function this.Create()
                 General = { rows = { shift = { Value = "abc" }, gap = { Value = 0 }, moodSame = { Value = 1.5 }, repAt2 = { Value = 99 }, nokey = { Value = 1 } } },
                 Recipes = { rows = { soup = { Price = -1, Clam = "x" } } }, Stars = { rows = { ["3"] = { Dish = "pizza", Rep = "" } } }, Tools = "no table" })
             local V = r.Config.v2
-            eq(V.shift, 75); eq(V.gap, 6.5); eq(V.moodSame, 3); eq(V.repAt[2], 80); eq(V.recipes.soup.price, 24); eq(V.recipes.soup.needs.clam, 2)
+            eq(V.shift, 75); eq(V.gap, 6.5); eq(V.moodSame, 3); eq(V.repAt[2], 80); eq(V.recipes.soup.price, 26); eq(V.recipes.soup.needs.clam, 2)
             eq(#r.TablesRead, 2); eq(#r.TableNotes, 7)   -- (Stars is no longer read, 2026-12-14)
             local d = f.FMRules.Create(seeded(7)); local D = d.Config.v2
             eq(#d.TablesRead, 0); eq(#d.TableNotes, 0); eq(d.Config.mini, nil)
-            eq(D.bld.campfire.effect, "팁 +10%p"); eq(D.bld.bench.effect, "손님 대기 시간 +8초"); eq(D.bld.stage.effect, "서빙할 때마다 평점 +1")
-            eq(D.bld.bigfire.effect, "영업 시간 +15초"); eq(D.bld.smithy.effect, "새로 사는 도구 내구도 3 → 5회")
+            eq(D.bld.campfire.effect, "팁 +10%p"); eq(D.bld.bench.effect, "손님 대기 시간 +8초"); eq(D.bld.stage.effect, "서빙할 때마다 평점 +3")
+            eq(D.bld.bigfire.effect, "영업 시간 +30초"); eq(D.bld.smithy.effect, "새로 사는 도구 내구도 3 → 5회")
             eq(D.bld.well.effect, "허브·당근·버섯 지점마다 하루 채집 +1번"); eq(D.bld.dryrack.effect, "마감 때 남은 접시를 하나당 10 G에 넘겨요")
             eq(D.ped.items.sturdy.note, "8번 쓸 수 있어요"); eq(D.ped.items.spice.note, "오늘 밤 팁 +5%p"); eq(D.ped.items.tea.note, "오늘 밤 손님 대기 시간 +10초")
             eq(D.ped.items.flyer.note, "오늘 밤 손님이 1초 더 자주 와요"); eq(D.ped.items.flantern.note, "오늘 밤 영업 시간 +10초"); eq(D.ped.items.invite.note, "오늘 밤 서빙마다 평점 +1")
-            eq(d.RepOf(90), 25); eq(d.RepOf(89), 21); eq(d.RepOf(70), 12); eq(d.RepOf(69), 5); eq(d.RepOf(49), -3); eq(d.RepOf(29), -8)
+            eq(d.RepOf(90), 34); eq(d.RepOf(89), 28); eq(d.RepOf(65), 12); eq(d.RepOf(64), 7); eq(d.RepOf(44), 1); eq(d.RepOf(24), -3)
         end)
         -- ---- 2026-12-24, the whole game's QA (output/studio/bugs/QA_2026-12-24_full_playthrough.md) ----
         local json = require("cjson")
@@ -951,8 +951,15 @@ function this.Create()
             for _, o in ipairs(r.PedList(S)) do if o.key == id then eq(o.left, 0) end end
             eq(r.Command(S, { action = "Place", type = id, x = x, y = y }), false)
         end)
+        test("balance 2026-12-24: a special plate pays for its second set of ingredients, the steps rise, the lighthouse keeps the rating when a guest leaves", function()
+            local r, S, V = camp()
+            for q = 1, 100 do assert(r.RepOf(q) >= r.RepOf(q - 1) and r.TipRate(S, q) >= r.TipRate(S, q - 1), "a better plate brings less at " .. q) end
+            assert(r.RepOf(80) >= 2 * r.RepOf(V.cookMax) and r.TipRate(S, 80) >= 2 * r.TipRate(S, V.cookMax), "80 marks of a special plate: at least two plain ones")
+            for i = 2, #V.nbOrder do local a, b = V.nb[V.nbOrder[i - 1]], V.nb[V.nbOrder[i]]; assert(b.rep > a.rep and b.cost > a.cost, V.nbOrder[i]) end
+            put(r, S, "lighthouse"); local g = seat(r, S); local rep = S.rep; g.wait = .05; r.Tick(S, .1); eq(S.rep, rep); eq(S.say, "손님이 기다리다 돌아갔어요")
+        end)
         test("QA B06: an ending stays to be shown until it was seen", function()
-            local r, S, V = camp(); S.coins = 999999; S.ended = false; S.ext = nil
+            local r, S, V = camp(); S.coins = 999999; S.rep = 20000; S.repBest = 20000; S.ended = false; S.ext = nil
             for i, id in ipairs(V.nbOrder) do
                 assert(r.Command(S, { action = "Party", zone = id })); eq(S.show, i == 1 and "mallow" or (i == #V.nbOrder and "fin" or nil))
                 if S.show then S = reload(r, S); eq(r.Command(S, { action = "EndSeen", which = "other" }), false); assert(r.Command(S, { action = "EndSeen", which = S.show })); eq(S.show, nil) end

@@ -1,5 +1,5 @@
 local this = __CREATOR__.new() function this.Create() local api = {} function api.Run(f) return harness(f,function(test)
-local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coins or 60000; S.rep=9000; S.repBest=9000; for k in pairs(S.inv) do S.inv[k]=60 end; S.builds.workshop=true; for k in pairs(S.tools) do S.tools[k]=5; S.had[k]=true end; S.rev=S.rev+1; w.step(2) end
+local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coins or 60000; S.rep=20000; S.repBest=20000; for k in pairs(S.inv) do S.inv[k]=60 end; S.builds.workshop=true; for k in pairs(S.tools) do S.tools[k]=5; S.had[k]=true end; S.rev=S.rev+1; w.step(2) end
  local function solo(o) o=o or {}; o.r3=o.r3~=false; local w=newWorld(f,o); local c=w.join(1); w.step(1); start(w,c); return w,c end
  local function duo(o) o=o or {}; o.r3=true; local w=newWorld(f,o); local c,d=w.join(1),w.join(2); w.step(1); c.A.lookRandom(); d.A.lookRandom(); c.A.lookSend(); d.A.lookSend(); w.step(1)
    c.A.enter("multi","create"); assert(w.until_(function() return c.S()~=nil end,10),"no room "..tostring(c.toast())); w.step(1); d.A.enter("multi","join",tostring(c.V.code)); assert(w.until_(function() return d.S()~=nil end,10),"no join "..tostring(d.toast())); w.step(1); return w,c,d end

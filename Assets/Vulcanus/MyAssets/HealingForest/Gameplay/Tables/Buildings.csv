@@ -1,22 +1,22 @@
 ﻿ID,Name,Rep,Wood,Stone,Cost,Max,Note
 ,String,Int,Int,Int,Int,Int,String
-herbbed,허브 화단,0,2,1,20,3,Rep=해금 평점(역대 최고 기준) / Wood·Stone·Cost=건설 비용 / Max=지을 수 있는 최대 개수
-garden,텃밭,20,2,2,30,2,-
-clambed,조개밭,200,1,3,100,1,-
-pier,어장,450,4,1,180,1,-
-mushlog,버섯 원목,100,3,1,60,2,-
-woodshed,장작 헛간,1000,3,2,280,2,-
-quarry,돌무더기 터,1100,2,3,280,2,-
-campfire,모닥불 광장,0,2,2,30,1,효과 크기는 General의 tipCampfire
-bench,대기 의자,250,3,0,100,2,효과 크기는 General의 waitBench
-sign,메뉴 간판,600,2,1,200,1,효과 크기는 General의 signWeight
-oven,야외 화덕,1500,2,4,600,1,-
-stage,작은 무대,3000,5,2,1500,1,효과 크기는 General의 stageRep
-bigfire,캠프파이어 큰 광장,3800,6,6,2100,1,효과 크기는 General의 shiftBigfire
-tent,해변 요트,120,2,2,70,1,효과 크기는 General의 gapTent
-deck,전망 데크,1900,5,1,850,1,-
-dock,쿠키 왜건,2400,4,3,1100,1,-
-lighthouse,등대,4800,3,6,2800,1,-
-smithy,대장간,350,2,4,140,1,효과 크기는 Tools의 UsesSmithy
-well,우물,800,1,4,280,1,효과 크기는 General의 wellPlus
-dryrack,건조대,1300,3,1,350,1,효과 크기는 General의 dryPay
+herbbed,허브 화단,0,2,1,40,3,Rep=해금 평점(역대 최고 기준) / Wood·Stone·Cost=건설 비용 / Max=지을 수 있는 최대 개수
+garden,텃밭,20,2,2,35,2,-
+clambed,조개밭,200,1,3,180,1,-
+pier,어장,450,4,1,320,1,-
+mushlog,버섯 원목,100,3,1,70,2,-
+woodshed,장작 헛간,1000,3,2,480,2,-
+quarry,돌무더기 터,1100,2,3,480,2,-
+campfire,모닥불 광장,0,2,2,80,1,효과 크기는 General의 tipCampfire
+bench,대기 의자,250,3,0,180,2,효과 크기는 General의 waitBench
+sign,메뉴 간판,600,2,1,380,1,효과 크기는 General의 signWeight
+oven,야외 화덕,1500,2,4,1000,1,-
+stage,작은 무대,3600,5,2,2600,1,효과 크기는 General의 stageRep
+bigfire,캠프파이어 큰 광장,5600,6,6,3800,1,효과 크기는 General의 shiftBigfire
+tent,해변 요트,120,2,2,140,1,효과 크기는 General의 gapTent
+deck,전망 데크,1900,5,1,1400,1,-
+dock,쿠키 왜건,2400,4,3,1600,1,-
+lighthouse,등대,8300,3,6,5500,1,-
+smithy,대장간,350,2,4,260,1,효과 크기는 Tools의 UsesSmithy
+well,우물,800,1,4,500,1,효과 크기는 General의 wellPlus
+dryrack,건조대,1300,3,1,600,1,효과 크기는 General의 dryPay

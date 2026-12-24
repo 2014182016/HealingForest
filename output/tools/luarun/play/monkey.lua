@@ -1,5 +1,5 @@
 local this = __CREATOR__.new() function this.Create() local api = {} function api.Run(f) return harness(f,function(test)
-local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coins or 60000; S.rep=9000; S.repBest=9000; for k in pairs(S.inv) do S.inv[k]=60 end; S.builds.workshop=true; for k in pairs(S.tools) do S.tools[k]=5; S.had[k]=true end; S.rev=S.rev+1; w.step(2) end
+local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coins or 60000; S.rep=20000; S.repBest=20000; for k in pairs(S.inv) do S.inv[k]=60 end; S.builds.workshop=true; for k in pairs(S.tools) do S.tools[k]=5; S.had[k]=true end; S.rev=S.rev+1; w.step(2) end
  local function lcg(s) local v=s*7919+13; return function(n) v=(v*1103515245+12345)%2147483648; return math.floor(v/65536)%n+1 end end
  local BAD={"치트","불러오기"}
  for seed=SA,SB do for _,players in ipairs{1,2} do test("monkey "..seed.." x"..players,function()
