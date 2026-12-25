@@ -11,7 +11,7 @@ function newWorld(f, opt)
   local ex = setmetatable({}, { __index = function(t, k) if k == "asset" then return setmetatable({}, { __index = function() return function() return nil end end }) end; if k == "bool" then return function(v) return v end end; return function() return nil end end })
   local function loadS(name, extra) local T = {}; local env = setmetatable({ __CREATOR__ = { new = function() return T end }, __EX_VARIABLE__ = ex, __SERVER_CALL__ = noop, __OWNER_CALL__ = noop, __CLIENT_CALL__ = noop, __MULTICAST_CALL__ = noop, typeof = env0.typeof, sg = env0.sg }, { __index = _G })
     env._G = setmetatable({ HF3D_VIEW = w.view }, { __index = _G }); assert(load(HF_RUNTIME_SOURCES[name] .. (extra or ""), name, "t", env))(); return T end
-  w.view = opt.r3 and setmetatable({ on = true, fx = .5, fy = .5, zoom = 1, yaw = 0, elev = 46, clock = 0, lamp = 0, touchAt = 0, turnT = 0, World = function(x, y, h) return { x = x * W, y = y * H - (h or 0) * 10 } end, Screen = function(p) return p end, Ground = function(x, y) return x / W, y / H end,
+  w.view = opt.r3 and setmetatable({ on = true, fxk = { shadow = .7, rim = .7, ray = .7, bloom = .7, spark = .7, vig = .7, grade = .7 }, fxNight = .7, nightNow = 1, sunX = -.7, sunZ = -.7, FXKEYS = { "shadow", "rim", "ray", "bloom", "spark", "vig", "grade" }, FX = { d = { shadow = 2, rim = 2, ray = 2, bloom = 2, spark = 2, vig = 2, grade = 2 }, n = { shadow = 2, rim = 2, ray = 2, bloom = 2, spark = 2, vig = 2, grade = 2 } }, SetFx = function(a, k, n) w.view.FX[a][k] = n end, fx = .5, fy = .5, zoom = 1, yaw = 0, elev = 46, clock = 0, lamp = 0, bk = 7, touchAt = 0, turnT = 0, World = function(x, y, h) return { x = x * W, y = y * H - (h or 0) * 10 } end, Screen = function(p) return p end, Ground = function(x, y) return x / W, y / H end,
     Look = function(x, y) end, Turned = function() return false end, Sync = noop }, { __index = function() return noop end }) or nil
   -- server
   local T = loadS("FMServer"); w.server = T; T.Client = {}
@@ -49,7 +49,7 @@ function newWorld(f, opt)
   function w.step(sec) local n = math.max(1, math.floor(sec / .05 + .5)); for _ = 1, n do w.t = w.t + .05
       local due = w.q; w.q = {}; for _, m in ipairs(due) do if m.at <= w.t then m.fn() else w.q[#w.q + 1] = m end end
       local k = 0; while #w.store.queue > 0 and k < 200 do k = k + 1; table.remove(w.store.queue, 1)() end
-      T.OnUpdate(.05); for _, c in pairs(w.clients) do if not c.dead then c.T.OnUpdate(.05) end end end end
+      T.OnUpdate(.05); for _, c in pairs(w.clients) do if not c.dead then c.T.OnUpdate(.05); if c.V and c.V.sc and c.V.sc.which == "guide" and not KEEPSCENE then c.A.endScene(true) end end end end end
   function w.until_(fn, sec) local t = 0; while t < sec do if fn() then return true end; w.step(.1); t = t + .1 end; return fn() and true or false end
   function w.errors() local e = {}; for _, l in ipairs(w.logs) do if l:find("_ERROR") then e[#e + 1] = l end end; return e end
   -- the panel that is open is finished with this mark, step by step

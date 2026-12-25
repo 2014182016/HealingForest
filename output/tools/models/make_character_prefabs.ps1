@@ -273,6 +273,75 @@ if ($Probe) {
 $infos = @{}
 foreach ($a in $ACC) { $infos[$a.id] = AccInfo $a }
 
+# ---- the light along the edge (2026-12-24, user: "가장자리 빛(rim light) ... 캐릭터 테두리가 밝게 빛나서 배경이랑 떨어져 보이게") ----
+# "rim": a child Entity, off, with a copy of the body's renderers that draws only light added along the edge (the framework's
+# own shader ZammySmith/SimpleLit, its Rim Light over a black body, blended One One. Builtin/Shader/Rim_Object looks made for
+# this but feeds the world position to its Fresnel as the normal, so nothing follows the outline: seen in the Editor 2026-12-24). FMView3D switches it like the accessories and gives the one
+# shared material HF3D_rim its colour (Material:SetColor), so day, night and strength need no copies. The neighbours' FBX get
+# it as a second material (black = nothing added).
+$RIM = @{ '' = '0 0 0 2.8' }
+$RIMMAT = @{}
+$rimTpl = [IO.File]::ReadAllText((Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\Models\Camp3D\hat_beanie\Materials\HF3D_hat_beanie.mat')) -replace "`r`n", "`n"
+foreach ($k in $RIM.Keys) {
+    $c = $RIM[$k] -split ' '; $mp = Join-Path $out "HF3D_rim$k.mat"
+    $m = $rimTpl.Substring(0, $rimTpl.IndexOf("`n--- !u!114") + 1) -replace '(?m)^  m_Name: .*$', "  m_Name: HF3D_rim$k" -replace '(?m)^  m_Shader: .*$', '  m_Shader: {fileID: 4800000, guid: a4b70ac9f1695434dbce6617ba4741f0, type: 3}'
+    $m = [regex]::Replace($m, '(?m)^  m_ValidKeywords:.*\n(  - .*\n)*', "  m_ValidKeywords: []`n") -replace '(?m)^  m_CustomRenderQueue: .*$', '  m_CustomRenderQueue: 3010'
+    $m = $m -replace "  stringTagMap:`n    RenderType: Opaque", "  stringTagMap: {}"
+    $m = [regex]::Replace($m, '(?s)    m_TexEnvs:\n.*?    m_Ints:', "    m_TexEnvs: []`n    m_Ints:")
+    $m = [regex]::Replace($m, '(?s)    m_Floats:\n.*?    m_Colors:\n.*?  m_BuildTextureStacks', "    m_Floats:`n    - _BdrfFersnelRatio: 0`n    - _Blend: 2`n    - _Cull: 2`n    - _DstBlend: 1`n    - _EmissionPower: 0`n    - _RimPower: $($c[3])`n    - _Smoothness: 0`n    - _SrcBlend: 1`n    - _Surface: 1`n    - _ZWrite: 0`n    m_Colors:`n    - _BaseColor: {r: 0, g: 0, b: 0, a: 1}`n    - _RimColor: {r: $($c[0]), g: $($c[1]), b: $($c[2]), a: 1}`n    - _SpecColor: {r: 0, g: 0, b: 0, a: 1}`n  m_BuildTextureStacks")
+    [IO.File]::WriteAllText($mp, $m, $utf8); $RIMMAT[$k] = NewMeta $mp 'mat'
+}
+function Add-Rim($y, $rtr, [string]$rootMb) {
+    $made = @(); $body = @($y.docs | Where-Object { $_.cls -eq 137 -and $_.head -notmatch 'stripped' -and (Doc $y ($(if ($_.body -match '(?m)^  m_GameObject: \{fileID: (-?\d+)\}') { $Matches[1] }))).body -notmatch '(?m)^  m_Name: face_' })
+    foreach ($k in $RIM.Keys) {
+        $g1 = NewId "rim|$k|go"; $t1 = NewId "rim|$k|tr"; $m1 = NewId "rim|$k|mb"; $kidT = @(); $i = 0
+        foreach ($s in $body) {
+            $i++; $g2 = NewId "rim|$k|$i|go"; $t2 = NewId "rim|$k|$i|tr"; $r2 = NewId "rim|$k|$i|smr"; $kidT += $t2
+            [void]$y.docs.Add([pscustomobject]@{ cls = 1; id = $g2; head = "--- !u!1 &$g2"; body = (PlainGo "r$i" @($t2, $r2) 1) })
+            [void]$y.docs.Add([pscustomobject]@{ cls = 4; id = $t2; head = "--- !u!4 &$t2"; body = (PlainTr $g2 @() $t1) })
+            $rb = $s.body -replace '(?m)^  m_GameObject: \{fileID: -?\d+\}', "  m_GameObject: {fileID: $g2}" -replace '(?m)^  m_CastShadows: \d', '  m_CastShadows: 0' -replace '(?m)^  m_ReceiveShadows: \d', '  m_ReceiveShadows: 0'
+            $rb = [regex]::Replace($rb, '(?m)^  m_Materials:\n(  - .*\n)+', "  m_Materials:`n  - {fileID: 2100000, guid: $($RIMMAT[$k]), type: 2}`n")
+            [void]$y.docs.Add([pscustomobject]@{ cls = 137; id = $r2; head = "--- !u!137 &$r2"; body = $rb })
+        }
+        [void]$y.docs.Add([pscustomobject]@{ cls = 1; id = $g1; head = "--- !u!1 &$g1"; body = (PlainGo "rim$k" @($t1, $m1) 0) })
+        [void]$y.docs.Add([pscustomobject]@{ cls = 4; id = $t1; head = "--- !u!4 &$t1"; body = (PlainTr $g1 $kidT $rtr.id) })
+        [void]$y.docs.Add([pscustomobject]@{ cls = 114; id = $m1; head = "--- !u!114 &$m1"; body = ((WorldObjectBody $g1 @()) -replace '_parent: \{fileID: 0\}', "_parent: {fileID: $rootMb}") })
+        AddChild $rtr $t1; $made += $m1
+    }
+    return $made
+}
+function PlainGo([string]$name, $comps, [int]$on) {
+    $c = ($comps | % { "  - component: {fileID: $_}`n" }) -join ''
+    return "GameObject:`n  m_ObjectHideFlags: 0`n  m_CorrespondingSourceObject: {fileID: 0}`n  m_PrefabInstance: {fileID: 0}`n  m_PrefabAsset: {fileID: 0}`n  serializedVersion: 6`n  m_Component:`n$c  m_Layer: 0`n  m_Name: $name`n  m_TagString: Untagged`n  m_Icon: {fileID: 0}`n  m_NavMeshLayer: 0`n  m_StaticEditorFlags: 0`n  m_IsActive: $on`n"
+}
+function PlainTr([string]$go, $kids, [string]$father) {
+    $c = if ($kids.Count) { "  m_Children:`n" + (($kids | % { "  - {fileID: $_}`n" }) -join '') } else { "  m_Children: []`n" }
+    return "Transform:`n  m_ObjectHideFlags: 0`n  m_CorrespondingSourceObject: {fileID: 0}`n  m_PrefabInstance: {fileID: 0}`n  m_PrefabAsset: {fileID: 0}`n  m_GameObject: {fileID: $go}`n  serializedVersion: 2`n  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}`n  m_LocalPosition: {x: 0, y: 0, z: 0}`n  m_LocalScale: {x: 1, y: 1, z: 1}`n  m_ConstrainProportionsScale: 0`n$c  m_Father: {fileID: $father}`n  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}`n"
+}
+# the neighbours: the same FBX with the light as a second material (file ids of an FBX's parts: xxHash64 of their path)
+Add-Type -TypeDefinition @'
+using System; using System.Text;
+public static class XXH { const ulong P1 = 11400714785074694791UL, P2 = 14029467366897019727UL, P3 = 1609587929392839161UL, P4 = 9650029242287828579UL, P5 = 2870177450012600261UL;
+  static ulong R(ulong x, int r) { return (x << r) | (x >> (64 - r)); } static ulong Rd(ulong a, ulong i) { return R(a + i * P2, 31) * P1; } static ulong M(ulong a, ulong v) { a ^= Rd(0, v); return a * P1 + P4; }
+  public static long H(string s) { unchecked { var b = Encoding.UTF8.GetBytes(s); int p = 0, n = b.Length; ulong h;
+    if (n >= 32) { ulong v1 = P1 + P2, v2 = P2, v3 = 0, v4 = 0 - P1; while (p <= n - 32) { v1 = Rd(v1, BitConverter.ToUInt64(b, p)); v2 = Rd(v2, BitConverter.ToUInt64(b, p + 8)); v3 = Rd(v3, BitConverter.ToUInt64(b, p + 16)); v4 = Rd(v4, BitConverter.ToUInt64(b, p + 24)); p += 32; } h = R(v1, 1) + R(v2, 7) + R(v3, 12) + R(v4, 18); h = M(h, v1); h = M(h, v2); h = M(h, v3); h = M(h, v4); } else h = P5;
+    h += (ulong)n; while (p + 8 <= n) { h ^= Rd(0, BitConverter.ToUInt64(b, p)); h = R(h, 27) * P1 + P4; p += 8; } if (p + 4 <= n) { h ^= BitConverter.ToUInt32(b, p) * P1; h = R(h, 23) * P2 + P3; p += 4; } while (p < n) { h ^= b[p] * P5; h = R(h, 11) * P1; p++; }
+    h ^= h >> 33; h *= P2; h ^= h >> 29; h *= P3; h ^= h >> 32; return (long)h; } } }
+'@
+if (-not $CatsOnly -and -not $GuestsOnly) {
+    $nbDir = Join-Path $root 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\Models\Neighbors'
+    foreach ($nd in (Get-ChildItem $nbDir -Directory)) {
+        $id = $nd.Name; $src = [IO.File]::ReadAllText("$($nd.FullName)\HF3D_nb_$id.prefab") -replace "`r`n", "`n"; $fg = (Get-Content "$($nd.FullName)\HF3D_nb_$id.fbx.meta" | Select-String '^guid: (\w+)').Matches[0].Groups[1].Value
+        $raw = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes("$($nd.FullName)\HF3D_nb_$id.fbx")); $node = [regex]::Match($raw, '([\w.]+)\x00\x01Geometry').Groups[1].Value
+        if ($src -notmatch 'm_Materials\.Array\.size') {
+            $mods = ''; foreach ($pre in "//RootNode/root/$node", "//RootNode/root/Armature/$node", "//RootNode/root/SmartRigArmature/$node") { $fid = [XXH]::H("Type:SkinnedMeshRenderer->$($pre)0")
+                $mods += "    - target: {fileID: $fid, guid: $fg, type: 3}`n      propertyPath: m_Materials.Array.size`n      value: 2`n      objectReference: {fileID: 0}`n    - target: {fileID: $fid, guid: $fg, type: 3}`n      propertyPath: m_Materials.Array.data[1]`n      value: `n      objectReference: {fileID: 2100000, guid: $($RIMMAT['']), type: 2}`n" }
+            $t = $src.Replace("    m_RemovedComponents: []`n", $mods + "    m_RemovedComponents: []`n")
+            [IO.File]::WriteAllText("$($nd.FullName)\HF3D_nb_$id.prefab", $t, $utf8); Write-Host "HF3D_nb_$id rim, node $node"
+        }
+    }
+}
+
 # ---- the ten cats ----
 # faces offered in the wardrobe (Pspsps Textures/Emotions T_Chibi_Emo_XX); 03 is the asset's default face
 $FACES = @('03', '04', '06', '08', '11', '13', '14', '15', '20', '22')
@@ -344,6 +413,7 @@ if (-not $GuestsOnly) {
             [void]$y.docs.Add([pscustomobject]@{ cls = 114; id = $m2; head = "--- !u!114 &$m2"; body = ((WorldObjectBody $g2 @()) -replace '_parent: \{fileID: 0\}', "_parent: {fileID: $rootMb}") })
             AddChild $rtr $t2; $kids += $m2
         }
+        $kids += Add-Rim $y $rtr $rootMb
         AddComponent $rgo $rootMb
         [void]$y.docs.Add([pscustomobject]@{ cls = 114; id = $rootMb; head = "--- !u!114 &$rootMb"; body = (WorldObjectBody $rgo.id $kids) })
         $path = Join-Path $out "HF3D_chibi_$n.prefab"
@@ -354,6 +424,9 @@ if (-not $GuestsOnly) {
 
 # ---- the penguin guests ----
 # colour: _BaseColor tint (the whole bird) and the dye colours; acc: a head accessory or none
+# where the guests' hat and glasses sit, from the head point: right, up, forward, size
+$GUEST_HAT = 0.0, -0.5, 0.0, 1.05
+$GUEST_GLASSES = 0.0, -0.94, 0.2, 1.15
 $GUESTS = @(
     @{ n = 0; dye = '0.078 0.12 0.799'; acc = $null },
     @{ n = 1; dye = '0.85 0.25 0.45'; acc = 'glasses_red' },
@@ -398,8 +471,15 @@ if (-not $CatsOnly) {
             $a = $ACC | Where-Object { $_.id -eq $Gv.acc }
             $pt = GoByName $y 'Head_Acc_Point'
             # the penguin is about twice the cat's size (its head point is on the 1.8 m figure rig)
-            $kids += Add-Mount $y (TrOf $y $pt.id) $a $infos[$a.id] $rootMb 1 1
+            # (2026-12-24 user: "모자가 붕떠있어 ... 손님 펭귄도": the point floats over the head; the hat comes down onto it and
+            # the glasses down to the eyes and forward: model space, from the point)
+            $hp = (WorldOf $y (TrOf $y $pt.id)).p; $ci = [Globalization.CultureInfo]::InvariantCulture
+            $mv = if ($Gv.acc -like 'glasses*') { $GUEST_GLASSES } else { $GUEST_HAT }
+            Write-Host "head point $($hp.x) $($hp.y) $($hp.z)"
+            $ga = @{ id = $a.id; scale = "$($mv[3].ToString($ci)) $($mv[3].ToString($ci)) $($mv[3].ToString($ci))"; mpos = "$(($hp.x + $mv[0]).ToString($ci)) $(($hp.y + $mv[1]).ToString($ci)) $(($hp.z + $mv[2]).ToString($ci))" }
+            $kids += Add-Mount $y (TrOf $y $pt.id) $ga $infos[$a.id] $rootMb 1 1
         }
+        $kids += Add-Rim $y $mtr $rootMb
         AddComponent $mgo $rootMb
         [void]$y.docs.Add([pscustomobject]@{ cls = 114; id = $rootMb; head = "--- !u!114 &$rootMb"; body = (WorldObjectBody $mgoId $kids) })
         # the material

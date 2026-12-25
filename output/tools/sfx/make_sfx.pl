@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Renders the 24 mini-game sound effects to WAV files (44.1 kHz, 16-bit, mono).
+# Renders the mini-game sound effects to WAV files (44.1 kHz, 16-bit, mono).
 # Version 2 (2026-11-15): each sound is modelled on the thing that makes it - what is struck, what it is made of, what
 # follows the blow - instead of one burst of noise and one tone. Layers:
 #   nz  filtered white noise      dur type f0 f1 vol at q atk tau am
@@ -8,7 +8,7 @@
 # atk = seconds to full loudness, tau = seconds to fall to about a third (default dur / 4.6, i.e. gone by the end),
 # f1 = frequency at the end (omitted: fixed), am = tremolo in Hz (saw teeth, bristles), rate = grains a second.
 # Each file is normalised to the same peak, so loudness is set by whoever plays it.
-# Usage: perl output/tools/sfx/make_sfx.pl <output folder>
+# Usage: perl output/tools/sfx/make_sfx.pl <output folder> [only these names ...]   (the grains are random: a file made again differs a little)
 use strict; use warnings;
 my $out = shift or die "usage: make_sfx.pl <output folder>\n";
 my $SR = 44100; my $PI = 3.14159265358979;
@@ -52,6 +52,20 @@ my %SFX = (
   # two clam shells knocking: small, hard, hollow clicks
   clack => [ knock(0, .8, 4500, [2650, .012, .9], [4120, .009, .6], [6240, .006, .4], [1380, .014, .35]),
              knock(.065, .6, 4500, [2980, .011, .7], [4610, .008, .5], [6900, .006, .3], [1540, .012, .3]) ],
+  # one leaf of an old diary turned (2026-12-24): the finger lifts the corner (a few dry crackles), the leaf sweeps over
+  # through the air (a hiss that rises, wavers as the paper bends, and falls) and lies down with a soft flat pat
+  page => [ { t => 'gr', dur => .12, type => 'bandpass', f0 => 3400, f1 => 4600, q => 1.2, vol => .75, rate => 170, gdec => .003, atk => .02, tau => .05 },
+            { t => 'nz', dur => .34, type => 'bandpass', f0 => 1100, f1 => 4300, q => .9, vol => .85, at => .06, atk => .15, tau => .07 },
+            { t => 'nz', dur => .3, type => 'highpass', f0 => 5200, vol => .2, at => .09, atk => .13, tau => .06 },
+            { t => 'gr', dur => .26, type => 'bandpass', f0 => 2300, f1 => 3000, q => 1.4, vol => .6, at => .12, rate => 95, gdec => .005, atk => .06, tau => .08 },
+            { t => 'nz', dur => .09, type => 'lowpass', f0 => 1500, f1 => 420, vol => .95, at => .37, atk => .003, tau => .02 },
+            { t => 'gr', dur => .14, type => 'highpass', f0 => 4800, vol => .25, at => .39, rate => 120, gdec => .003, tau => .04 } ],
+  # the diary's cover opened: the leather and the spine creak a little, the board swings over and lands on the desk
+  cover => [ { t => 'gr', dur => .22, type => 'bandpass', f0 => 620, f1 => 900, q => 5, vol => .8, rate => 75, gdec => .006, atk => .03, tau => .1 },
+             { t => 'nz', dur => .4, type => 'bandpass', f0 => 600, f1 => 1900, q => .8, vol => .6, at => .08, atk => .2, tau => .08 },
+             { t => 'nz', dur => .05, type => 'lowpass', f0 => 900, f1 => 200, vol => 1.4, at => .5, tau => .014 },
+             { t => 'md', f => 150, f1 => 82, tau => .05, dur => .2, vol => .9, at => .5 }, { t => 'md', f => 270, tau => .025, vol => .35, at => .5 },
+             { t => 'gr', dur => .3, type => 'bandpass', f0 => 3600, q => 1.2, vol => .35, at => .5, rate => 110, gdec => .004, tau => .09 } ],
   # leaves shaken: a dry papery flutter
   rustle => [ { t => 'gr', dur => .26, type => 'bandpass', f0 => 5200, f1 => 4000, q => 1, vol => 1, rate => 280, gdec => .004, atk => .04, tau => .09 },
               { t => 'gr', dur => .22, type => 'bandpass', f0 => 2400, q => 1.2, vol => .4, at => .03, rate => 120, gdec => .006, atk => .03, tau => .08 },
@@ -185,7 +199,9 @@ sub render {
 }
 
 mkdir $out unless -d $out;
+my %only = map { $_ => 1 } @ARGV;
 for my $name (sort keys %SFX) {
+  next if %only && !$only{$name};
   my $b = render($SFX{$name}); my $n = scalar @$b;
   my $sum = 0; $sum += $_ * $_ for @$b;
   my $data = pack('s<*', map { my $v = int($_ * 32767); $v > 32767 ? 32767 : $v < -32768 ? -32768 : $v } @$b);

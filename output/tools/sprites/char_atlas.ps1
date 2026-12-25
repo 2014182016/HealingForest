@@ -68,7 +68,7 @@ public static class CharKey {
 $items = [ordered]@{
     hat_hiking = 'icon_hiking'; glasses_red = 'v2_icon_redglasses'; hat_straw = 'hat_straw'; hat_chef = 'icon_chef'; hat_beanie = 'hat_beanie'
     glasses_round = 'v2_glasses_round'; glasses_sun = 'v2_glasses_sun'; glasses_heart = 'v2_glasses_heart'
-    cloth_apron = 'cloth_apron'; cloth_apron_basic = 'icon_apron_basic'; cloth_scarf = 'cloth_scarf'; cloth_vest = 'cloth_vest'
+    cloth_apron = 'cloth_apron'; cloth_scarf = 'cloth_scarf'; cloth_vest = 'cloth_vest'
     body_bag = 'icon_breadbag'; bag_backpack = 'bag_backpack'
     tool_pan = 'icon_pan'; tool_spade = 'icon_spade'; tool_baton = 'icon_baton'; tool_whirligig = 'icon_whirligig'; tool_fish = 'icon_fish'; tool_meat = 'icon_meat'
     grill = 'grill'

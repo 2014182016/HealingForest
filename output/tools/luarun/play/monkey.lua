@@ -21,13 +21,13 @@ local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coin
        elseif r==8 then for i,t in ipairs(S.tables) do if t.dirty and A.pass("clean") then what="clean"; A.cleanTable(i); break end end
        elseif r==9 and A.peddler() and not A.dayOnly() and A.pass("peddler") and not V.lock then what="peddler"; A.walkTo(C_ped and 0 or .3,.6,A.peddlerSheet)
        else what="tap"; c.tap(R(1280),R(720)) end end
-     trail[#trail+1]=c.id..":"..what; w.step(({.05,.3,1,3})[R(4)])
+     trail[#trail+1]=c.id..":"..what; w.step(({.05,.3,1,3})[R(4)]); for _,q in ipairs(cs) do if q.V.sheet and q.V.sheet.cheat then q.A.closeSheet() end end   -- (a tap can open the cheats: its "정지" would stop the night)
      local e=w.errors(); if #e>0 then error(#e.." "..e[1].." after "..table.concat(trail," > ",math.max(1,#trail-4))) end
      for i,q in ipairs(cs) do local s=q.S(); if s then for k,v in pairs(s.inv) do assert(v>=0,"negative "..k) end; assert(s.coins>=0,"coins") end end
    end
    -- it can always go on: windows closed, a night opened and settled
    w.delay=0; w.step(8); local c=cs[1]
-   for i,q in ipairs(cs) do for _=1,30 do if q.V.panel then w.play(q,80) elseif q.V.sc then q.tap(80,30) elseif q.V.credits then q.tap(600,300) else break end; w.step(1) end; if q.V.place then q.V.place=nil end; if q.V.sheet and not q.V.sheet.settle then q.A.closeSheet() end end; w.step(6)
+   for i,q in ipairs(cs) do for _=1,30 do if q.V.panel then w.play(q,80) elseif q.V.sc then q.tap(80,30) elseif q.V.credits then q.tap(600,300) else break end; w.step(1) end; if q.V.place then q.V.place=nil end; if q.V.ward then q.V.ward=nil; w.step(.2) end; if q.V.sheet and not q.V.sheet.settle then q.A.closeSheet() end end; w.step(6)
    if not c.S() then return end
    for i,q in ipairs(cs) do if q.S() then assert(not q.V.lock or q.cat.path or q.V.panel,"lock stays on player "..i.." after "..table.concat(trail," > ",math.max(1,#trail-6))) end end
    for i,q in ipairs(cs) do if q.S() and q.S().settle and not q.V.sheet and not q.V.panel then error("settle window missing on player "..i.." after "..table.concat(trail," > ",math.max(1,#trail-8))) end end
@@ -36,7 +36,8 @@ local function rich(w,c,o) o=o or {}; local S=w_S(w,c); S.tut=99; S.coins=o.coin
    if c.S().settle then assert(c.press("다음 날"),"no next day button; sheet "..tostring(c.V.sheet and c.V.sheet.title)); w.step(1) end
    if c.V.sheet then c.A.closeSheet() end; w.step(.2)
    for _=1,30 do if c.V.panel then w.play(c,80) elseif c.V.sc then c.tap(80,30) else break end; w.step(1) end; if c.V.sheet and not c.V.sheet.settle then c.A.closeSheet(); w.step(.2) end
-   if not c.S().open then assert(c.press("영업 시작"),"no open button"); w.step(2) end; if not c.S().closing then if not c.press("영업 마감") then error("no close button; toast "..tostring(c.toast())) end end
-   assert(w.until_(function() for i,t in ipairs(c.S().tables) do if t.dirty then c.A.cleanTable(i) end end; return c.S().settle end,90),"night does not settle after "..table.concat(trail," > ",math.max(1,#trail-6)))
+   for _=1,3 do if c.S().settle and not c.V.panel and not c.V.sc then c.press("다음 날"); w.step(1); if c.V.sheet and not c.V.sheet.settle then c.A.closeSheet() end end end   -- (a night that ended under an ending scene settles after it)
+   if not c.S().open then assert(c.press("영업 시작"),"no open button; sheet "..tostring(c.V.sheet and c.V.sheet.title).." place "..tostring(c.V.place).." ward "..tostring(c.V.ward).." lock "..tostring(c.V.lock).." ask "..tostring(c.V.ask).." dusk "..tostring(c.V.dusk).." speed "..tostring(c.S().cheat and c.S().cheat.speed).." toast "..tostring(c.toast()).." after "..table.concat(trail," > ",math.max(1,#trail-8))); w.step(2) end; if not c.S().closing then if not c.press("영업 마감") then error("no close button; toast "..tostring(c.toast())) end end
+   assert(w.until_(function() for i,t in ipairs(c.S().tables) do if t.dirty then c.A.cleanTable(i) end end; return c.S().settle end,90),"night does not settle (speed "..tostring(c.S().cheat and c.S().cheat.speed)..") after "..table.concat(trail," > ",math.max(1,#trail-6)))
    local e=w.errors(); assert(#e==0,e[1]) end) end end
 end) end return api end

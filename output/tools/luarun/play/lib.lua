@@ -3,7 +3,7 @@ local function harness(f, fn) local rep={cases={},passed=0,failed=0}
   local function test(n, body) local ok, why = xpcall(body, function(e) return tostring(e):gsub('^%[string .-%]:','L').." "..debug.traceback():gsub("%[string .-%]",""):sub(1,260):gsub("\n"," ") end); rep.cases[#rep.cases+1]={name=n,passed=ok,reason=tostring(why)}; if ok then rep.passed=rep.passed+1 else rep.failed=rep.failed+1 end end
   fn(test); return rep end
 -- into a new single camp, past the intro
-local function start(w,c,gm) c.A.enter(gm or "single","new",nil,true); assert(w.until_(function() return c.S()~=nil end,10),"no camp"); w.step(.5); if c.V.intro then c.V.intro=nil end; w.step(.3) end
+local function start(w,c,gm) c.A.enter(gm or "single","new",nil,true); assert(w.until_(function() return c.S()~=nil end,10),"no camp"); w.step(.5); if c.V.intro then c.V.intro=nil end; w.step(.3); end
 local function quiet(w,c) return w.until_(function() return not c.cat.path and not c.V.lock and not c.V.panel end,30) end
 local function noerr(w) local e=w.errors(); assert(#e==0,#e.." errors: "..table.concat(e," || ",1,math.min(4,#e))) end
 local function send(w,c,a,fl) local r; c.A.send(a,fl or {},function(x) r=x end); w.until_(function() return r~=nil end,5); return r or {} end

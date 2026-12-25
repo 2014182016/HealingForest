@@ -22,7 +22,7 @@ local this = __CREATOR__.new()
 this.AutoStart = __EX_VARIABLE__.bool(true)
 
 local MAPW, MAPD, ELEV = 32, 23.5, 50
-local TILT = { 44, 64 }  -- how low and how high the camera may look from (the prototype: 38 to 64; no lower than 44 here, the far forest is only a belt)
+local TILT = { 28, 82 }  -- how low and how high the camera may look from (44 to 64 until 2026-12-24, user: "pitch를 좀 더 카메라 돌릴수있게"; at 28 the far forest still fills the top of the view from every side)
 local M = { on = false, cam = nil, zoom = 1, fx = .5, fy = .5, yaw = 0, elev = ELEV, made = 0, live = 0, lamp = 0, wheelK = .15, wheelDir = 1, clock = 0 }
 local U = 1             -- the size of HF3D_World (read from the Scene)
 local O = nil           -- world position of HF3D_World
@@ -159,8 +159,8 @@ end
 -- (it.acc: "id,id,..."; the child Entities acc_<id> of the clone are switched on, every other one of ACC off).
 -- Docs: Animator Play / SetBool, WorldObject GetComponentByType, GameEntity Find (searches descendant Entities). ----
 -- accessories (child Entities acc_<id>) and faces (face_XX, 2026-12-01: one copy of the body renderer per face)
-M.ACC = { "hat_hiking", "glasses_red", "tool_pan", "tool_spade", "tool_baton", "tool_whirligig", "tool_fish", "tool_meat", "body_bag",
-    "hat_straw", "hat_chef", "hat_beanie", "glasses_round", "glasses_sun", "glasses_heart", "cloth_apron", "cloth_apron_basic", "cloth_scarf", "cloth_vest", "bag_backpack", "hat_butterfly", "hat_flower", "hat_mushroom",
+M.ACC = { "rim", "pin_sprout", "pin_berry", "pin_cream", "pin_melon", "pin_crown", "pin_donut", "pin_ribbon", "pin_star", "hat_hiking", "glasses_red", "tool_pan", "tool_spade", "tool_baton", "tool_whirligig", "tool_fish", "tool_meat", "body_bag",
+    "hat_straw", "hat_chef", "hat_beanie", "glasses_round", "glasses_sun", "glasses_heart", "cloth_scarf", "cloth_vest", "bag_backpack", "hat_butterfly", "hat_flower", "hat_mushroom",
     "face_03", "face_04", "face_06", "face_08", "face_11", "face_13", "face_14", "face_15", "face_20", "face_22" }
 local function animOf(p)
     if p.an == nil then
@@ -189,7 +189,7 @@ local function animate(p, it)
         for _, id in ipairs(M.ACC) do
             local c = list[id]
             if c == nil then
-                local nm = id:match("^face_") and id or ("acc_" .. id)
+                local nm = (id == "rim" or id:match("^face_")) and id or ("acc_" .. id)   -- (rim: the body once more with the edge light's material, see the lights below)
                 local ok, found = pcall(function() return p.e:Find(nm) end)
                 c = (ok and found) or false; list[id] = c
                 if not c and on[id] and not M.accErr then M.accErr = true; log("no " .. nm .. " under " .. p.model) end
@@ -255,18 +255,102 @@ local TIMES = {
 M.sunK, M.skyK = 1.3, 1.3   -- 2026-11-24: grass brightness of the opening view measured against the prototype
 local atan2 = math.atan2 or math.atan
 local nightAt = -1
+-- ---- the seven light effects (2026-12-24, user: "게임은 그대로 두고 빛만 손봐 줘 ... 하나씩 켜고 끌 수 있게 스위치 형식 · 낮과 밤에서 각각
+-- 조절하면서 테스트"): M.FX.d and M.FX.n hold how strong each is by day and by night, 0 (off) to 3; between the two the evening
+-- mixes them. What each one is made of:
+--   shadow  two directional lights stand in the Scene. Off: as before, the pale blue one (Light(Clone), no shadows) is the
+--           brighter of the two and so URP's main light. On: the sun (Light, soft shadows) takes most of the same total, so
+--           the ground in the light stays as bright as before and only what the sun does not reach gets darker and bluer.
+--           The fire's shadows by night are flat shapes (fx_long) laid by FMClient A.lightItems.
+--   rim     the child Entity "rim" of every character (provided shader ZammySmith/SimpleLit, Rim Light, added); its colour is set here
+--   ray, spark   models laid by FMClient A.lightItems; their colour is set here
+--   bloom, vig, grade   URP Volumes of ours (make_light_fx.ps1). Lua cannot reach a Volume's weight, but its strength falls with the
+--           distance of its trigger ball from the camera, 1 - (d / 60)^2, so each ball is held that far above the camera.
+-- mk_* are empty renderers that carry a shared material: Renderer.sharedMaterial:SetColor (docs: Material Method). ----
+M.FXKEYS = { "shadow", "rim", "ray", "bloom", "spark", "vig", "grade" }
+M.FX = { d = {}, n = {} }
+for _, k in ipairs(M.FXKEYS) do M.FX.d[k] = 2; M.FX.n[k] = 2 end
+local STEP = { [0] = 0, .5, .78, 1 }                               -- how strong off, weak, middle, strong are
+local SUN_D, SUN_N = { [0] = 0, .6, .76, .92 }, { [0] = 0, .56, .66, .8 }   -- the sun's part of the light on the ground
+local RIM_D, RIM_N = { [0] = { 0, 0, 0 }, { .42, .37, .26 }, { .8, .7, .5 }, { 1.35, 1.18, .85 } }, { [0] = { 0, 0, 0 }, { .24, .34, .52 }, { .46, .64, 1 }, { .8, 1.1, 1.7 } }
+local RAY_D, RAY_N = { [0] = 0, .13, .22, .34 }, { [0] = 0, .1, .17, .27 }
+local VOLR = 60   -- (make_light_fx.ps1 blendDistance)
+M.fxk = {}        -- how strong each effect is now, 0 to 1 (rays, sparks and the fire's shadows read it)
+M.nightNow = 0
+local fxv, mks, clone, vols = {}, {}, nil, {}
+local function comp(name, kind)
+    local e = find(name); if not e then return nil end
+    local ok, found, c = pcall(function() return e:GetComponentByType(typeof(kind)) end)
+    return ok and found and c or nil
+end
+local function paint(id, prop, r, g, b, a)
+    local m = mks[id]
+    if m == nil then local r0 = comp("mk_" .. id, sg.Renderer); m = r0 and r0.sharedMaterial or false; mks[id] = m; if not m then log("no material mk_" .. id) end end
+    if m then local ok, why = pcall(function() m:SetColor(prop, sg.Color.New(r, g, b, a or 1)) end); if not ok and not M.paintErr then M.paintErr = true; log("SetColor " .. id .. ": " .. tostring(why)) end end
+end
+-- the strengths for the hour K (0 day, 1 night), the colours that go with them; returns the sun's part (nil: shadows off)
+local function lightFx(K)
+    local D, N = M.FX.d, M.FX.n
+    local function mix(p, q) return p + (q - p) * K end
+    for _, k in ipairs(M.FXKEYS) do M.fxk[k] = mix(STEP[D[k]], STEP[N[k]]) end
+    M.fxNight = N.shadow > 0 and STEP[N.shadow] * K or 0
+    fxv.vol_bloom_0 = 1
+    fxv.vol_bloom_d, fxv.vol_bloom_n = STEP[D.bloom] * (1 - K), STEP[N.bloom] * K
+    fxv.vol_vig_d, fxv.vol_vig_n = STEP[D.vig] * (1 - K), STEP[N.vig] * K
+    fxv.vol_grade_d, fxv.vol_grade_n = STEP[D.grade] * (1 - K), STEP[N.grade] * K
+    local a, b = RIM_D[D.rim], RIM_N[N.rim]
+    paint("rim", "_RimColor", mix(a[1], b[1]), mix(a[2], b[2]), mix(a[3], b[3]))
+    local p, q = RAY_D[D.ray], RAY_N[N.ray]
+    paint("ray", "_EmissionColor", mix(p, .52 * q), mix(.87 * p, .69 * q), mix(.59 * p, q))
+    paint("spark", "_EmissionColor", mix(1.5, 1.35), mix(1.3, 1.7), mix(.85, .7))
+    paint("long", "_BaseColor", 1, 1, 1, .62 * M.fxNight)
+    local f = mix(SUN_D[D.shadow], SUN_N[N.shadow])
+    return f > .53 and f or nil
+end
+-- each Volume's ball above the camera, as far off as its strength asks for
+local function placeVolumes()
+    local c = rig.position
+    for id, k in pairs(fxv) do
+        local v = vols[id]; if v == nil then v = find(id) or false; vols[id] = v; if not v then log("no " .. id) end end
+        if v then v.position = sg.Vector3.New(c.x, c.y + (k > .004 and VOLR * math.sqrt(1 - math.min(1, k)) or VOLR + 8), c.z) end
+    end
+end
+function M.SetFx(when, key, n) M.FX[when][key] = n; M.Relight() end
 function M.Night(k)
     if not M.on or (math.abs(k - nightAt) < .004 and M.fogD == camD) then return end
     nightAt = k; M.fogD = camD
     local K = k * k * (3 - 2 * k); local tod = 2 * K; local i = math.min(1, math.floor(tod)); local a, b, f = TIMES[i + 1], TIMES[i + 2], tod - i
     local function mix(p, q) return p + (q - p) * f end
     local function col(p, q, m) return sg.Color.New(mix(p[1], q[1]) * m, mix(p[2], q[2]) * m, mix(p[3], q[3]) * m, 1) end
-    M.lamp = mix(a.lamp, b.lamp)
+    M.lamp = mix(a.lamp, b.lamp); M.nightNow = K
+    local okF, part = pcall(lightFx, K)
+    if not okF then if not M.fxErr then M.fxErr = true; log("light effects: " .. tostring(part)) end; part = nil end
     if sun then
-        pcall(function() sun.color = col(a.sun, b.sun, 1); sun.intensity = mix(a.sunI, b.sunI) * M.sunK end)
         -- the light travels from where the sun stands to the focus; prototype Z runs toward the camera, ours away
+        -- (with shadows the sun stands lower by day, so they reach out from under things)
         local px, py, pz = mix(a.pos[1], b.pos[1]), mix(a.pos[2], b.pos[2]), -mix(a.pos[3], b.pos[3])
-        pcall(function() sunE.eulerAngles = sg.Vector3.New(math.deg(atan2(py, math.sqrt(px * px + pz * pz))), math.deg(atan2(-px, -pz)), 0) end)
+        local flat = math.sqrt(px * px + pz * pz); local s0 = py / math.sqrt(py * py + flat * flat)
+        if part and clone then py = math.min(py, 23) end
+        local s1 = py / math.sqrt(py * py + flat * flat)
+        M.sunX, M.sunZ = px / flat, pz / flat   -- (toward the sun on the ground, world axes: FMClient A.lightItems)
+        pcall(function() sunE.eulerAngles = sg.Vector3.New(math.deg(atan2(py, flat)), math.deg(atan2(-px, -pz)), 0) end)
+        local I = mix(a.sunI, b.sunI) * M.sunK
+        if part and clone then
+            local t, c1, c2, m1, m2 = {}, {}, {}, 0, 0
+            for j = 1, 3 do
+                t[j] = mix(a.sun[j], b.sun[j]) * I * s0 + clone.c[j] * clone.i * .955   -- what falls on the ground now (.955: the still light stands at 72.8 degrees)
+                local f1 = math.min(.97, part * (j == 1 and 1.05 or (j == 2 and 1 or .9)))   -- (the sun a little warmer, what is left in the shade a little bluer)
+                c1[j] = t[j] * f1 / s1; c2[j] = t[j] * (1 - f1) / .955
+                m1, m2 = math.max(m1, c1[j]), math.max(m2, c2[j])
+            end
+            pcall(function()
+                sun.color = sg.Color.New(c1[1] / m1, c1[2] / m1, c1[3] / m1, 1); sun.intensity = m1
+                clone.l.color = sg.Color.New(c2[1] / m2, c2[2] / m2, c2[3] / m2, 1); clone.l.intensity = m2
+            end)
+        else
+            pcall(function() sun.color = col(a.sun, b.sun, 1); sun.intensity = I end)
+            if clone then pcall(function() clone.l.color = sg.Color.New(clone.c[1], clone.c[2], clone.c[3], 1); clone.l.intensity = clone.i end) end
+        end
     end
     if env then
         pcall(function()
@@ -318,7 +402,10 @@ local function setup()
     if sunE then local okL, found, comp = pcall(function() return sunE:GetComponentByType(typeof(sg.Light)) end); if okL and found and comp then sun = comp end end
     pcall(function() env = this.serviceApi.environmentService.renderSetting end)
     M.lit = sun ~= nil and env ~= nil
+    -- the still light of the Scene, its own colour and strength kept (it gives part of itself to the sun while shadows are on)
+    pcall(function() local l = comp("Light(Clone)", sg.Light); if l then local c = l.color; clone = { l = l, c = { c.r, c.g, c.b }, i = l.intensity } end end)
     M.on = true
+    log("lights still=" .. tostring(clone ~= nil) .. " rim=" .. tostring(find("mk_rim") ~= nil) .. " volumes=" .. tostring(find("vol_grade_n") ~= nil))
     log("ready origin=" .. tostring(O) .. " size=" .. U .. " fov=" .. tostring(fov) .. " direct=" .. tostring(okDirect) .. " sun=" .. tostring(sun ~= nil) .. " env=" .. tostring(env ~= nil))
     return true
 end
@@ -361,14 +448,17 @@ function this.OnUpdate(deltaTime)
     -- far behind and ahead of the focus (along the view), vk, vc = half the width at a point: vc + vk * (how far ahead)
     local dU, hf = d / U, math.rad(fov) / 2
     local hgt, bk, wide = dU * math.sin(e), dU * math.cos(e), math.tan(hf) * 2.1
-    M.vb = bk - hgt / math.tan(math.min(e + hf, math.rad(89)))
+    M.vb = bk - hgt / math.tan(e + hf)
     M.va = math.min(hgt / math.tan(math.max(e - hf, math.rad(7))) - bk, 44 / M.zoom)
+    M.bk = bk   -- (how far behind the focus the camera stands, on the ground)
+    if (M.fh or 0) > .05 and M.elev < 44 then M.va = math.max(M.va, 36) end   -- (a scene's low shot looks over the ground to the far trees)
     M.vk, M.vc = wide * math.cos(e), wide * dU
-    local f = M.World(M.fx, M.fy, 0)
+    local f = M.World(M.fx, M.fy, M.fh or 0)   -- (fh: the height looked at, above the ground in a talk's low shots, FMClient A.sceneCam)
     local back = d * math.cos(e)
     rig.position = sg.Vector3.New(f.x - math.sin(yw) * back, f.y + d * math.sin(e), f.z - math.cos(yw) * back)
     rig.eulerAngles = sg.Vector3.New(M.elev, M.yaw, 0)
     if nightAt < 0 then M.Night(0) end
+    placeVolumes()
     M.Water(deltaTime)
 end
 

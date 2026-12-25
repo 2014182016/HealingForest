@@ -408,7 +408,7 @@ function this.Create()
         test("6 decorations are bought and put down at once, open by rating, add mood, and mood adds to the tip (three of a kind count)", function()
             local r, S, V = camp(); S.rep = 0; S.repBest = 0
             -- the log bench is gone from the game (2026-11-29 user)
-            eq(#V.decOrder, 25); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
+            eq(#V.decOrder, 26); eq(V.dec.logbench, nil); for _, k in ipairs(V.decOrder) do assert(k ~= "logbench") end
             eq(r.Command(S, { action = "Place", type = "logbench", x = .5, y = .9 }), false)
             eq(V.dec.path.cost, 4); eq(V.dec.path.ground, true); eq(V.dec.stonepath.cost, 8); eq(V.dec.grass.ground, nil); eq(V.dec.flowers.mood, 1); eq(V.dec.flowers.cost, 8)
             -- every decoration has a tab of the decorating window: the ground tiles are the floor, nothing else is (2026-11-29)
@@ -970,6 +970,54 @@ function this.Create()
                 local r, S = camp(); local p = put(r, S, "garden"); p.stock = 0; for k in pairs(S.nodes) do S.nodes[k] = 0 end
                 assert(r.Command(S, { action = "Cheat", op = op })); eq(p.stock, r.SpotMax(S, "carrot", true)); eq(S.nodes.fish, r.SpotMax(S, "fish"))
             end
+        end)
+        test("the peak: once a night every free table is taken at once by one party, never in the guide", function()
+            local r, S, V = camp(); S.inv.clam = 60; for i = 2, 4 do S.tables[i] = { x = .3 + i * .08, y = .7 } end
+            assert(r.Command(S, { action = "Open" })); S.lastSpawn = 1e9
+            run(r, S, V.shift * V.peak.at - 1); eq(#S.guests, 0); run(r, S, 2); eq(#S.guests, 4); eq(S.peak, 2)
+            for _, g in ipairs(S.guests) do eq(g.party, S.day); eq(g.wait0, r.WaitNow(S) + V.peak.wait) end
+            S.lastSpawn = 1e9; run(r, S, V.peak.len + 1); eq(S.peak, 3)
+            -- no seat free: the party waits for the first one; the next night has its own
+            r, S, V = camp(); S.inv.clam = 60; S.tables[1].dirty = 5; assert(r.Command(S, { action = "Open" })); run(r, S, 40); eq(S.peak, 1); eq(#S.guests, 0)
+            S.tables[1].dirty = nil; run(r, S, .3); eq(S.peak, 2); eq(#S.guests, 1)
+            S.open = false; S.guests = {}; S.settle = nil; assert(r.Command(S, { action = "Open" })); eq(S.peak, nil)
+            r, S, V = camp(); S.tut = 2; S.inv.clam = 60; S.open = true; S.left = 1; run(r, S, 20); eq(S.peak, nil)
+        end)
+        test("attendance: the seven presents; coins follow the camp's stage", function()
+            local r, S = camp(); eq(#r.Config.attend, 7); S.star = 3; local c = S.coins; assert(r.Attend(S, 1):find("120 G")); eq(S.coins, c + 120)
+            S.inv.fish = 0; r.Attend(S, 4); eq(S.inv.fish, 3); eq(r.Attend(S, 8), nil)
+        end)
+        test("the neighbours' work by day: each brings its own things, three times a day at most, the spots are left alone", function()
+            local r, S, V = camp(); for _, id in ipairs(V.nbOrder) do local h = V.nb[id].house[1]; S.nb[id] = { x = h[1], y = h[2], day = 1 }; assert(V.nb[id].help.text and V.nb[id].help.when) end
+            local b = {}; for k, n in pairs(S.inv) do b[k] = n end; local st = S.nodes.clam
+            run(r, S, 2); eq(next(S.job), nil); run(r, S, 12); assert(S.job.south and S.job.south.w > 1, "the otter did not set out")
+            run(r, S, 240); eq(S.inv.clam, b.clam + 3); eq(S.inv.carrot, b.carrot + 3); eq(S.inv.herb, b.herb + 3); eq(S.inv.wood, b.wood + 2); eq(S.inv.stone, b.stone + 1); eq(S.nodes.clam, st)
+            for _, id in ipairs({ "south", "swest", "nwest", "deep" }) do eq(S.helped[id], 3); eq(S.job[id], nil) end
+            eq(S.helped.west, nil); eq(r.View(S).calm, V.help.cape.calm)
+        end)
+        test("the neighbours' work at night: a second order is cooked, a cold plate is served, an old table is cleared; nothing is lost", function()
+            local r, S, V = camp(); for _, id in ipairs({ "west", "spring", "north", "cape" }) do local h = V.nb[id].house[1]; S.nb[id] = { x = h[1], y = h[2], day = 1 } end
+            S.day = 3; S.left = 500; S.open = true; S.lastSpawn = 1e9; S.peak = 3; for k in pairs(S.inv) do S.inv[k] = 0 end; S.inv.clam = 9
+            for i = 1, 3 do S.tables[i] = { x = .3 + i * .08, y = .7 } end
+            local function guest(i, wait) return { id = i, table = i, dish = "soup", state = "sit", wait = wait, wait0 = 200, t = 0, type = "otter" } end
+            S.guests = { guest(1, 100) }; run(r, S, 8); eq(S.job.west, nil); assert(S.job.cape, "no light")
+            local need = V.recipes.soup.needs.clam; S.guests[2] = guest(2, 150); run(r, S, 1); eq(S.job.west.dish, "soup"); eq(S.inv.clam, 9 - need)
+            local w = S.guests[1].wait; r.Tick(S, 1); assert(math.abs(w - S.guests[1].wait - V.help.cape.calm) < 1e-6, "patience")
+            run(r, S, 16); eq(S.helped.west, 1); run(r, S, 25); eq(S.helped.north, 1); eq(#S.plates, 0); assert(S.served.soup == 1)
+            local coins = S.coins; run(r, S, 30); assert(S.helped.spring >= 1 and S.coins > coins, "not cleared")
+            -- cut short: the ingredients and the plate come back
+            S.guests = { guest(1, 100), guest(2, 150) }; S.plates = {}; S.job = {}; S.jobAt = {}; S.helped = {}; S.inv.clam = 9; for _, t in ipairs(S.tables) do t.dirty = nil end
+            run(r, S, 4); assert(S.job.west and S.inv.clam < 9); local q = r.Restore(S, "single"); eq(q.inv.clam, 9); eq(q.job, nil)
+            S = q; S.open = true; S.lastSpawn = 1e9; S.peak = 3; S.left = 500; S.guests = { guest(1, 100) }; S.plates = { { dish = "soup", q = 55 } }; S.jobAt = {}; S.helped = {}
+            for _ = 1, 400 do r.Tick(S, .1); if S.job.north and S.job.north.got then break end end
+            assert(S.job.north.got and S.guests[1].coming); S.nb.north = nil; r.Tick(S, .1); eq(#S.plates, 1); eq(S.guests[1].coming, false)
+        end)
+        test("the garland's charms: 24 different ones, the rare ones on their days, another order next time; the presents at 8, 16 and 24", function()
+            local r, S = camp(); local O = r.Config.orn; local a, b = r.OrnList(77, 0), r.OrnList(77, 1); eq(#a, 48); assert(a ~= b and a ~= r.OrnList(78, 0))
+            local seen, rare = {}, {}; for _, d in ipairs(O.rare) do rare[d] = true end
+            for i = 1, 24 do local n = tonumber(a:sub(i * 2 - 1, i * 2)); assert(n >= 1 and n <= 24 and not seen[n]); seen[n] = true; eq(n > O.common, rare[i] == true) end
+            eq(r.SetOrn(S, 5, 77), true); eq(S.orn.n, 5); eq(r.SetOrn(S, 5, 77), false); r.SetOrn(S, 24, 77); eq(S.orn.n, 24); r.SetOrn(S, 25, 77); eq(S.orn.n, 1); eq(S.orn.l, b)
+            local c = S.coins; r.Attend(S, 1, 7); local d = S.coins - c; c = S.coins; r.Attend(S, 1, 24); assert(S.coins - c >= d)
         end)
         return report
     end

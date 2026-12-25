@@ -12,6 +12,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: HF3D_nb_bear
       objectReference: {fileID: 0}
+    - target: {fileID: -8336375383188460311, guid: 6cafe6de39d045798c86d7e76183809b, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8336375383188460311, guid: 6cafe6de39d045798c86d7e76183809b, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
+    - target: {fileID: -8579977720936153756, guid: 6cafe6de39d045798c86d7e76183809b, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8579977720936153756, guid: 6cafe6de39d045798c86d7e76183809b, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
+    - target: {fileID: -5668651166664962508, guid: 6cafe6de39d045798c86d7e76183809b, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -5668651166664962508, guid: 6cafe6de39d045798c86d7e76183809b, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

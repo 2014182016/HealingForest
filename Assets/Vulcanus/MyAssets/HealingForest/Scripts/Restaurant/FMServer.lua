@@ -157,7 +157,7 @@ local joined, epochs = 0, 0
 -- answer, so an unanswered request is not sent again). shop.ask[id][key] = "wait", or the time of a failed answer.
 local shop = { own = {}, ask = {}, tries = 0, RETRY = 30 }
 local clock = 0
-local pushShop
+local pushShop, saveRoom
 function shop.list()
     if shop.rows then return shop.rows end
     local rows, n, read = {}, 0, false
@@ -562,8 +562,9 @@ function rec.room(room)
 end
 function rec.validSet(s)
     if type(s) ~= "string" then return false end
-    local a, b = s:match("^(%d%d?%d?)|(%d%d?%d?)$")
-    return a ~= nil and tonumber(a) <= 100 and tonumber(b) <= 100
+    -- (2026-12-24: a third part may follow, the light effects: 7 by day and 7 by night, 0 to 3 each)
+    local a, b, c = s:match("^(%d%d?%d?)|(%d%d?%d?)(.*)$")
+    return a ~= nil and tonumber(a) <= 100 and tonumber(b) <= 100 and (c == "" or (#c == 15 and c:match("^|[0-3]+$") ~= nil))
 end
 function rec.setField(uid) local o = uid and rec.set[uid]; return o and (',"set":' .. json.encode(o.text)) or "" end
 function rec.flushSet(uid)
@@ -580,9 +581,96 @@ function rec.flushSet(uid)
         end)
     end)
 end
+-- ---- attendance (2026-12-24, user: "출석 보상 시스템을 만들어줘"). "att_<uid>" = "1|day|n": the last day a present was taken (days
+-- since 1970 by Korean time) and how many were taken in all. The day is written first and the present given when the store
+-- has answered yes, so a present cannot be taken twice; while the key has not been read nothing is given.
+rec.att = {}
+function rec.today()
+    local t; pcall(function() t = os.time() end)
+    t = tonumber(t); if not t then return nil end
+    local d = math.floor((t + 9 * 3600) / 86400)
+    return d > 20000 and d or nil   -- (a clock that is not set gives no presents)
+end
+function rec.attField(uid)
+    local a, d = uid and rec.att[uid], rec.today()
+    if not a then return "" end
+    -- l: the charms of the player's own garland (FMRules C.orn), the one being filled now
+    local cyc = (a.n or 0) > 0 and math.floor((a.n - 1) / 24) or 0
+    return ',"att":' .. json.encode({ state = d and a.state or "err", n = a.n or 0, can = d ~= nil and a.state == "ok" and d > a.day, l = rules and rules.OrnList(rec.seed(uid), cyc) or nil })
+end
+-- a number out of the account, so every player's garland fills in an order of its own
+function rec.seed(uid) local h = 7; uid = tostring(uid); for i = 1, #uid do h = (h * 31 + uid:byte(i)) % 99991 end; return h end
+-- the garland in the camp is its owner's: put into the room's state when the record is read and after every present
+function rec.orn(room)
+    local a = room and room.uid and rec.att[room.uid]
+    if a and a.state == "ok" and rules and room.S then return rules.SetOrn(room.S, a.n, rec.seed(room.uid)) end
+end
+function rec.attPush(uid)
+    for id, pl in pairs(players) do
+        if pl.uid == uid and this.Client then callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. rec.attField(uid) .. '}', "{}") end
+    end
+end
+function rec.attLoad(uid)
+    local a = { state = "loading", asked = clock, day = 0, n = 0 }; rec.att[uid] = a
+    local st = rec.store()
+    if not st then a.state = "err"; return end
+    local okCall = pcall(function()
+        st:GetAsync("att_" .. uid, function(code, message, value)
+            if rec.att[uid] ~= a or a.state ~= "loading" then return end
+            if absent(code) then a.state = "ok"
+            else
+                local d, n = nil, nil
+                if code == 1 and type(value) == "string" then d, n = value:match("^1|(%d+)|(%d+)$") end
+                if d then a.day = math.floor(tonumber(d)); a.n = math.floor(tonumber(n)); a.state = "ok"
+                else a.state = "err"; this.scriptObject:Log("[FM] ATT load FAILED " .. uid .. " " .. tostring(code) .. " " .. tostring(message)) end
+            end
+            for _, room in pairs(rooms) do if room.uid == uid then rec.orn(room) end end
+            rec.attPush(uid)
+        end)
+    end)
+    if not okCall then a.state = "err" end
+end
+-- done(ok, line): exactly once
+function rec.attend(room, uid, done)
+    local a, d = rec.att[uid], rec.today()
+    if rules.TutOn(room.S) then done(false, "가이드를 마친 뒤에 받을 수 있어요"); return end
+    if not d then done(false, "지금은 출석 보상을 받을 수 없어요"); return end
+    if not a or (a.state == "err" and clock - a.asked > 3) then rec.attLoad(uid); a = rec.att[uid] end
+    if a.state ~= "ok" then done(false, "출석 기록을 확인하고 있어요 · 잠시 뒤 다시 눌러 주세요"); return end
+    if d <= a.day then done(false, "오늘 보상은 이미 받았어요 · 내일 또 만나요"); return end
+    local n = a.n + 1
+    local function give()   -- (into the camp as it is open now, should the player have left and come back meanwhile)
+        local R = rooms[room.key] or room
+        a.day = d; a.n = n; a.state = "ok"
+        local line = rules.Attend(R.S, (n - 1) % #rules.Config.attend + 1, (n - 1) % rules.Config.orn.count + 1)
+        rec.orn(R); done(true, line)
+        saveRoom(R, "attend")
+    end
+    if room.nosave then give(); return end   -- a room that is never saved (tests) keeps its days in memory only
+    local st = rec.store()
+    if not st then a.state = "err"; a.asked = clock; done(false, "지금은 출석 보상을 받을 수 없어요"); return end
+    a.state = "saving"; a.asked = clock
+    local text = string.format("1|%d|%d", d, n)
+    local function fail(why)
+        if rec.att[uid] ~= a or a.state ~= "saving" then return end
+        this.scriptObject:Log("[FM] ATT save FAILED " .. uid .. " " .. tostring(why))
+        a.state = "err"; done(false, "출석 기록을 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요")
+    end
+    a.fail = fail
+    local okCall, why = pcall(function()
+        st:SetAsync("att_" .. uid, text, function(code, message, value)
+            if rec.att[uid] ~= a or a.state ~= "saving" then return end
+            if code == 1 and value == text then
+                give(); this.scriptObject:Log("[FM] ATT " .. uid .. " " .. text)
+            else fail(tostring(code) .. " " .. tostring(message)) end
+        end)
+    end)
+    if not okCall then fail(why) end
+end
 -- a player joins: both are read again (they may have played on another server since)
 function rec.join(id, uid)
     rec.load(uid)
+    if not (rec.att[uid] and rec.att[uid].state == "saving") then rec.attLoad(uid) end
     local old, st = rec.set[uid], rec.store()
     if not st or (old and old.at) then return end
     pcall(function()
@@ -596,10 +684,20 @@ end
 function rec.tick()
     for uid, o in pairs(rec.set) do if o.at and clock >= o.at then rec.flushSet(uid) end end
     for uid, e in pairs(rec.of) do if e.state == "loading" and clock - e.asked > LOAD_WAIT then rec.done(uid, e, "err", "no answer") end end
+    for uid, a in pairs(rec.att) do
+        if a.state == "loading" and clock - a.asked > LOAD_WAIT then a.state = "err"; rec.attPush(uid)
+        elseif a.state == "saving" and clock - a.asked > LOAD_WAIT then a.fail("no answer") end
+    end
+    -- midnight passes while somebody plays: the new day's present is told
+    if clock >= (rec.dayAt or 0) then
+        rec.dayAt = clock + 20; local d = rec.today()
+        if rec.day and d ~= rec.day then for uid in pairs(rec.att) do rec.attPush(uid) end end
+        rec.day = d
+    end
 end
 -- the room's camp as its owner's saved camp: kept here at once (so 이어하기 finds it in this session whatever the store
 -- answers) and written to the store
-local function saveRoom(room, why)
+function saveRoom(room, why)
     if not room or not room.uid or room.nosave then return end
     local S = room.S
     S.campId = S.campId or rec.newId()
@@ -680,7 +778,7 @@ function pushMenu(id, result, withCfg)
         demo = ',"n":' .. tostring(pl.n) .. ',"open":' .. json.encode(open)
     end
     shop.check(id)
-    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. rec.setField(pl.uid) .. shop.field(id) .. admField(pl) .. demo .. cfg .. '}', json.encode(result or {}))
+    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. rec.setField(pl.uid) .. rec.attField(pl.uid) .. shop.field(id) .. admField(pl) .. demo .. cfg .. '}', json.encode(result or {}))
 end
 
 -- positions only, to the rest of the mover's room
@@ -793,7 +891,7 @@ function this.Hello()
     local room = pl.room and rooms[pl.room] or nil
     if room then
         pushRoom(room, { hello = true }, id, id)
-        if rec.set[pl.uid] then callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. rec.setField(pl.uid) .. '}', "{}") end
+        if rec.set[pl.uid] or rec.att[pl.uid] then callOwner(id, "Snapshot", '{"me":' .. json.encode(tostring(id)) .. rec.setField(pl.uid) .. rec.attField(pl.uid) .. '}', "{}") end
     else pl.room = nil; pushMenu(id, { hello = true }, true) end
 end
 
@@ -947,7 +1045,7 @@ local function enterOwn(id, pl, c, entry)
         if not S then line = entry.state == "none" and "저장된 캠핑장이 없어 새 캠핑장으로 시작해요" or "저장된 캠핑장을 확인하지 못해 새 캠핑장으로 시작해요 · 이번 방은 저장되지 않아요" end
     end
     local room = newRoom(key, gm, code, false, S)
-    room.owner = id; room.uid = pl.uid
+    room.owner = id; room.uid = pl.uid; rec.orn(room)
     -- a room of two started while the saved camp could not be read must not write over it
     if gm == "multi" and not S and entry.state ~= "none" then room.nosave = true end
     room.land = nil
@@ -1056,6 +1154,17 @@ function this.Command(payload)
         end
         pushMenu(id, { id = c.id, ok = true, left = true })
         pushRoom(room, room.uid and { say = "친구가 나갔어요", shared = true } or nil)
+        return
+    end
+    -- today's attendance present: into the player's own camp only
+    if c.action == "Attend" then
+        if not pl.uid or not (room.owner == id or (room.owner == nil and mayTest(pl))) then
+            pushRoom(room, { id = c.id, ok = false, say = "출석 보상은 내 캠핑장에서 받을 수 있어요" }, id); return
+        end
+        rec.attend(room, pl.uid, function(ok, say)
+            if rooms[room.key] then pushRoom(rooms[room.key], { id = c.id, ok = ok, say = say }, id) end
+            rec.attPush(pl.uid)
+        end)
         return
     end
     -- the cheat window's commands: only for those who may (see cheatMode and CHEAT_USERS)

@@ -38,6 +38,7 @@ function this.Create()
         local rnd = seeded(seed); local r = f.FMRules.Create(rnd, tables()); local C = r.Config; local V = C.v2
         for k, v in pairs(var.over or {}) do set(C, k, v) end
         local P, T = {}, {}; for k, v in pairs(PLAYER) do P[k] = v end; for k, v in pairs(var.player or {}) do P[k] = v end
+        if P.nohelp and V.help then for _, h in pairs(V.help) do h.max = 0; h.calm = h.calm and 1 end end
         for k, v in pairs(TIME) do T[k] = v end; for k, v in pairs(var.time or {}) do T[k] = v end
         local S = r.New("single"); S.tut = r.TutSteps(S); S.builds.workshop = true; S.coins = V.guidePay - C.tools.axe.cost - C.tools.pick.cost; S.rep = r.RepOf(70); S.repBest = S.rep
         S.inv.stone, S.inv.wood, S.inv.clam = 0, 0, 0; S.had.axe, S.had.pick = true, true; S.tools.axe, S.tools.pick = 2, 2
@@ -112,7 +113,7 @@ function this.Create()
             nextAt, repAt, coinAt = nextAt + 1, nil, nil end; o.done = true end
         for _ = 1, 400 do
             local c0 = clock; S.star = S.star; neighbours(); if o.done then break end
-            gather(); neighbours(); if o.done then break end; build(); buyPed(); clock = clock + T.day; o.dayT = o.dayT + clock - c0
+            gather(); neighbours(); if o.done then break end; build(); buyPed(); clock = clock + T.day; if r.HelpTick then for _ = 1, clock - c0 do r.Tick(S, 1) end end; o.dayT = o.dayT + clock - c0
             local e0 = S.coins; local n = night(); clock = clock + n; o.nightT = o.nightT + n; o.guests = o.guests + (S.settle and S.settle.guests or 0)
             if log then log(string.format("%4.0fmin d%.0f day %.0fs night %.0fs guests %.0f shift %.0f coins %.0f rep %.0f stage %.0f tables %.0f inv f%.0f c%.0f h%.0f k%.0f m%.0f w%.0f s%.0f", clock / 60, S.day, clock - c0 - n, n, S.settle and S.settle.guests or 0, S.settle and S.settle.shift or 0, S.coins, S.rep, S.star, #S.tables,
                 S.inv.fish, S.inv.clam, S.inv.herb, S.inv.carrot, S.inv.mush, S.inv.wood, S.inv.stone)) end

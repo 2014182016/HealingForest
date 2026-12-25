@@ -36,6 +36,20 @@ function this.Create(random, tables)
     local function round(v) return math.floor(v + .5) end
     local C = {
         items = { "fish", "clam", "herb", "carrot", "mush", "rice", "wood", "stone" },
+        -- the gramophone's records (2026-12-24, user: "배경음악을 바꿀 수 있는 가구 ... 여러 곡 만들어서 목록에"): id = FMClient A.bgmNames' key; the
+        -- first gives the day and the night their own tunes back. S.tune = the one put on
+        tunes = { { id = "", name = "기본 음악", note = "낮에는 모닥불 가는 길 · 밤에는 별 헤는 밤" }, { id = "waltz", name = "들꽃 왈츠", note = "빙글빙글 아코디언 왈츠" }, { id = "beach", name = "파도와 기타", note = "바닷바람 부는 보사노바" },
+            { id = "rain", name = "비 오는 텐트", note = "빗소리와 느린 기타" }, { id = "picnic", name = "소풍 가는 날", note = "휘파람과 박수, 신나는 발걸음" }, { id = "day", name = "모닥불 가는 길", note = "낮의 음악을 하루 종일" },
+            { id = "night", name = "별 헤는 밤", note = "밤의 음악을 하루 종일" }, { id = "mallow", name = "마시멜로 굽는 밤", note = "첫 이웃과 보낸 밤의 음악" }, { id = "menu", name = "숲의 아침", note = "첫 화면의 음악" } },
+        -- attendance (2026-12-24, user: "출석 보상 시스템"): one present a real day, seven in turn, then from the first again; a day
+        -- missed loses nothing. coins are times the camp's stage (S.star, 1 to 5). [제안] FMServer keeps who had which day
+        attend = { { coins = 40 }, { wood = 3, stone = 3 }, { coins = 60 }, { fish = 3, clam = 3, herb = 4 }, { coins = 100 }, { rice = 2, mush = 2, carrot = 2 }, { coins = 200, wood = 4, stone = 4 } },
+        -- ... and an ornament every time (2026-12-24, user: "인게임 보상과 함께 캠프 파이어를 꾸밀만한 것에 오너먼트로 꾸밀수있게 · 매일 출석해서 채우고싶은
+        -- 마음 · 어드벤트캘린더", then "트리말고 캠핑장과 어울리는 오브젝트"): 24 camping charms on the three ropes of the garland at the
+        -- entrance, eight a rope; ids 18 to 24 are the rare ones and come on the days of rare. gift: what comes on top when a
+        -- rope is full (coins times the stage). After the 24th the next one begins a new garland. [제안]
+        orn = { count = 24, common = 17, rare = { 4, 7, 11, 14, 18, 21, 24 },
+            gift = { ["8"] = { coins = 150, wood = 3, stone = 3, pin = "리본 머리핀" }, ["16"] = { coins = 250, wood = 5, stone = 5 }, ["24"] = { coins = 400, wood = 8, stone = 8, pin = "별 머리핀" } } },
         itemName = { fish = "생선", clam = "조개", herb = "허브", carrot = "당근", mush = "버섯", rice = "쌀", wood = "나무", stone = "돌" },
         -- steps: one-player panel steps; co: the steps used instead when a partner plays (client only reads these)
         recipeOrder = { "fish", "soup", "carrot", "skewer", "rice" },
@@ -60,7 +74,7 @@ function this.Create(random, tables)
         tableStart = { { x = .485, y = .64 }, { x = .615, y = .64 }, { x = .355, y = .64 }, { x = .745, y = .64 }, { x = .42, y = .74 } },
         tableCost = { 0, 30, 60, 100, 150 }, tableMax = 5,
         grid = { x0 = .29, y0 = .54, dx = .065, dy = .1, cols = 8, rows = 3 },
-        home = { x = .44, y = .31 }, counter = { x = .5, y = .415 }, peddler = { x = .735, y = .3 },
+        home = { x = .44, y = .31 }, counter = { x = .58, y = .435 }, peddler = { x = .735, y = .3 },
         nodeOrder = { "fish", "clam", "herb", "wood", "stone", "carrot", "mush" },
         nodeMax = { fish = 3, clam = 2, herb = 3, wood = 3, stone = 2, carrot = 2, mush = 2 },
         nodeNeed = { carrot = "garden", mush = "mushlog" },
@@ -85,7 +99,7 @@ function this.Create(random, tables)
             { id = "herb", x = .3, y = .34, icon = "herb", label = "허브", game = "herb", node = "herb" },
             { id = "wood", x = .06, y = .3, icon = "wood", label = "나무", game = "chop", node = "wood" },
             { id = "stone", x = .845, y = .76, icon = "stone", label = "돌", game = "pry", node = "stone" },
-            { id = "cook", x = .5, y = .25, icon = "board", label = "조리대", sheet = "cook" },
+            { id = "cook", x = .58, y = .25, icon = "board", label = "조리대", sheet = "cook" },
             { id = "workshop", x = .198, y = .2, icon = "hammer", label = "목공소", sheet = "workshop" },
             { id = "garden", x = .196, y = .83, icon = "carrot", label = "텃밭", game = "carrot", node = "carrot", need = "garden" },
             { id = "mushlog", x = .183, y = .5, icon = "mush", label = "버섯", game = "mushroom", node = "mush", need = "mushlog" } } }
@@ -126,10 +140,14 @@ function this.Create(random, tables)
         foot = { dec = { .032, .04 }, table = { .06, .05 }, bld = { .085, .1 } },
         -- ground nothing but a decoration may stand on: centre and half size, added to the thing's own foot (road: x within
         -- w of its middle and y below y0; spot: around every gathering spot of spots)
-        block = { counter = { x = .5, y = .33, w = .12, h = .1 }, workshop = { x = .198, y = .2, w = .1, h = .1 }, road = { x = .5, w = .04, y0 = .9 },
+        block = { counter = { x = .58, y = .33, w = .06, h = .1 }, workshop = { x = .198, y = .2, w = .1, h = .1 }, road = { x = .5, w = .04, y0 = .9 },
             peddler = { x = .735, y = .3, w = .08, h = .08 }, spot = { w = .03, h = .035 },
             -- the camp's own campfire in the middle of the hall (2026-12-13 user: "가운데 캠프파이어 불 넣어줘"): nothing is built on it
-            fire = { x = .5, y = .465, w = .045, h = .035, s = .6 } },
+            fire = { x = .5, y = .465, w = .05, h = .06, s = .8 },   -- (2026-12-24 user: small beside the cat; s .6 before)
+            -- the garland of the attendance charms (C.orn; HF3D_garland drawn at s). 2026-12-25 (user: "가랜드위치를 손님이
+            -- 들어오는 입구쪽으로 배치 변경해줘"; it stood at the fire's left): where the guests' road comes into the hall, at its left,
+            -- its face to those who come. at: the places in turn; the first with no table or building on it is taken (S.garAt)
+            garland = { w = .066, h = .025, s = .78, at = { { .375, .95 }, { .625, .95 }, { .374, .412 } } } },
         -- how much of a building's foot counts against a tree or a prop of the land (2026-11-24 user: "되는 것 같은데 불가능한
         -- 느낌"; the prototype's .8 across and full depth + .03 left the beach with four free places)
         landFoot = { .6, .7, .02 },
@@ -170,7 +188,7 @@ function this.Create(random, tables)
         -- ground tile); 빛나는 버섯 -> 석유난로, 별 등 -> 황동 랜턴, 화분 -> 음료 상자 (ids kept, so the rest of the game is unchanged);
         -- the round street light is new. Costs of grass and the street light: [제안]
         -- 2026-11-29 (user): 통나무 벤치 (logbench) is gone from the game.
-        decOrder = { "path", "stonepath", "grass", "flowers", "sand", "lantern", "pot", "fence", "flags", "woodpile", "glowmush", "hammock", "starlamp", "streetlight",
+        decOrder = { "path", "stonepath", "grass", "flowers", "sand", "lantern", "pot", "fence", "flags", "gramophone", "woodpile", "glowmush", "hammock", "starlamp", "streetlight",
             "swing", "lights", "fountain", "chime", "stonelamp", "mobile", "rug", "rainbow", "camp_cherry", "camp_bush", "camp_rocks" },
         dec = {
             path = { name = "흙길", cost = 4, rep = 0, mood = 0, ground = true, kind = "floor" }, stonepath = { name = "돌길", cost = 8, rep = 0, mood = 0, ground = true, kind = "floor" },
@@ -178,6 +196,7 @@ function this.Create(random, tables)
             sand = { name = "모래길", cost = 4, rep = 0, mood = 0, ground = true, kind = "floor" }, lantern = { name = "등불", cost = 30, rep = 0, mood = 1, kind = "light" },
             pot = { name = "음료 상자", cost = 20, rep = 0, mood = 1, kind = "prop" }, fence = { name = "울타리", cost = 20, rep = 0, mood = 1, kind = "prop" },
             flags = { name = "깃발 줄", cost = 45, rep = 60, mood = 2, kind = "prop" },
+            gramophone = { name = "축음기", cost = 150, rep = 0, mood = 2, kind = "prop" },   -- (tapped: the list of tunes, C.tunes)
             woodpile = { name = "장작더미", cost = 45, rep = 120, mood = 1, kind = "prop" }, glowmush = { name = "석유난로", cost = 75, rep = 200, mood = 2, kind = "prop" },
             hammock = { name = "해먹", cost = 120, rep = 400, mood = 2, kind = "prop" }, starlamp = { name = "황동 랜턴", cost = 160, rep = 700, mood = 3, kind = "light" },
             streetlight = { name = "둥근 가로등", cost = 260, rep = 1000, mood = 3, kind = "light" },
@@ -345,7 +364,7 @@ function this.Create(random, tables)
             { id = "herb", x = .3, y = .34, icon = "herb", label = "허브", game = "herb", node = "herb" },
             { id = "wood", x = .06, y = .3, icon = "wood", label = "나무", game = "chop", node = "wood" },
             { id = "stone", x = .845, y = .76, icon = "stone", label = "돌", game = "pry", node = "stone" },
-            { id = "cook", x = .5, y = .25, icon = "board", label = "조리대", sheet = "cook" },
+            { id = "cook", x = .58, y = .25, icon = "board", label = "조리대", sheet = "cook" },
             { id = "workshop", x = .198, y = .2, icon = "hammer", label = "목공소", sheet = "workshop" } },
         -- A spot's stock is its tries for the day: it is full every morning and does not grow back by day (2026-11-29 user:
         -- "채집 쿨타임은 없애고, 하루 횟수 제한으로 바꿔줘"; it was one use back every regen seconds, regenWell with
@@ -355,6 +374,10 @@ function this.Create(random, tables)
         toolUses = 3, toolUsesUp = 5,
         -- the night: shift seconds (+ bigfire, + the festival lantern), patience (+ bench each, + tea), seconds between
         -- guests (one tent, two tents, - flyer); guests walk in from (guestX + .015 per table, guestY)
+        -- the peak (2026-12-24, user: "[피크 시간대]에는 [손님 무리]가 한꺼번에 몰려와서 주문하게"): once a night, when at of the night
+        -- has gone by, every free table is taken at the same moment by one party. Before it the camp holds the next guest
+        -- back for at most hold seconds, until least tables are free; the party waits wait seconds longer than others
+        peak = { at = .35, hold = 6, least = 2, wait = 20, rest = 4, len = 20 },
         shift = 75, shiftBigfire = 30, shiftBoost = 10, wait = 45, waitBench = 8, waitBoost = 10, gap = 6.5, gapTent = 4, gapTent2 = 3.3, gapBoost = 1, gapWait = .8,
         guestIn = .25, guestX = .47, guestY = 1.8, closeAfter = 1, signWeight = 3.5, dryPay = 10, tipBoost = .05,
         -- the peddler: rice always, then show of the goods below that the best rating has opened, picked by the day.
@@ -649,6 +672,22 @@ function this.Create(random, tables)
         local d = V.dec[id]
         if d.ped then V.ped.items[id] = { key = id, name = d.name, cost = d.cost, qty = V.ped.decQty, rep = d.rep, dec = true, note = "행상 전용 꾸미기 · 분위기 +" .. d.mood .. " · 사서 바로 놓아요" } end
     end
+    -- 2026-12-24 (user: "수첩에서 각 이웃들이 어떤 도움을 주는지 같이 표시해줘야돼. 단순히 돌아다니기만 하는게 아니라 실제로 같이 일도 하는 것으로
+    -- 진행해줘"): the work every neighbour does once it lives here. k: the kind; when: "낮" or "밤"; max: how often a day (nil:
+    -- the whole night); work: seconds at the place; rest: seconds until it sets out again; text: the line in the book.
+    -- Four gather by day (they bring their own, a spot's stock is left alone), four help in the hall at night
+    V.help = {
+        south = { k = "gather", when = "낮", items = { "clam" }, max = 3, work = 6, rest = 24, anim = "DigA", text = "바닷가에서 조개를 캐다 줘요" },
+        swest = { k = "gather", when = "낮", items = { "carrot" }, max = 3, work = 6, rest = 26, anim = "DigB", text = "밭에서 당근을 뽑아다 줘요" },
+        nwest = { k = "gather", when = "낮", items = { "herb" }, max = 3, work = 6, rest = 25, anim = "DigC", text = "숲에서 허브를 뜯어다 줘요" },
+        deep = { k = "gather", when = "낮", items = { "wood", "wood", "stone" }, max = 3, work = 7, rest = 26, anim = "ATK1", text = "나무 2개와 돌 1개를 해다 줘요" },
+        west = { k = "cook", when = "밤", max = 2, work = 7, rest = 14, q = 60, anim = "MakeB", text = "주문이 밀리면 한 접시를 대신 만들어요 (품질 60)" },
+        spring = { k = "clean", when = "밤", max = 4, work = 2, rest = 8, late = 6, anim = "MakeA", text = "늦게까지 남은 빈 그릇을 치우고 돈을 받아 둬요" },
+        north = { k = "serve", when = "밤", max = 3, work = 0, rest = 9, late = 5, anim = "Bow", text = "식어 가는 요리를 손님에게 갖다줘요" },
+        cape = { k = "light", when = "밤", calm = .9, anim = "Hi", text = "밤길을 밝혀 손님이 10% 더 오래 기다려요" } }
+    -- (road: 2026-12-25 .45, .87 -> .555, .9: the garland stands at the road's left now, the owl's lantern at its right)
+    V.helpAt = { counter = { .5, .36 }, pass = { .66, .39 }, road = { .555, .9 }, speed = 3.2 }
+    for id, h in pairs(V.help) do if V.nb[id] then V.nb[id].help = h end end
     C.v2 = V
     local function v2(S) return S.gm ~= "quick" end
     -- Until the ending has been seen nothing is built, cleared or decorated. t: what is to be put down; a table and a
@@ -692,6 +731,48 @@ function this.Create(random, tables)
     end
     -- what the camp adds to every tip: the campfire, the mood of its decorations, tonight's spice
     function api.TipBonus(S) return (has(S, "campfire") and V.tipCampfire or 0) + math.min(V.moodMax, math.floor(api.Mood(S) / V.moodStep) * V.moodTip) + (bo(S, "tip") and V.tipBoost or 0) end
+    -- the k-th present of the attendance (1 to 7) goes into the camp; slot: the place on the garland its charm hangs at
+    -- (1 to 24). Returns the line that says what came
+    function api.Attend(S, k, slot)
+        local r = C.attend[k]; if not r then return nil end
+        local t = {}
+        if r.coins then local n = r.coins * math.max(1, S.star or 1); S.coins = S.coins + n; t[1] = n .. " G" end
+        for _, it in ipairs(C.items) do if r[it] then S.inv[it] = (S.inv[it] or 0) + r[it]; t[#t + 1] = C.itemName[it] .. " " .. r[it] end end
+        S.rev = S.rev + 1
+        return "출석 보상을 받았어요 · " .. table.concat(t, ", ") .. (slot and api.OrnGift(S, slot) or "")
+    end
+    -- a full rope of the garland (slot 8, 16 or 24): its present goes into the camp too
+    function api.OrnGift(S, slot)
+        local g = C.orn.gift[tostring(slot)]; if not g then return "" end
+        local t = { g.coins * math.max(1, S.star or 1) .. " G" }
+        S.coins = S.coins + g.coins * math.max(1, S.star or 1)
+        for _, it in ipairs(C.items) do if g[it] then S.inv[it] = (S.inv[it] or 0) + g[it]; t[#t + 1] = C.itemName[it] .. " " .. g[it] end end
+        if g.pin then t[#t + 1] = g.pin end
+        return " · 한 줄 완성 선물 " .. table.concat(t, ", ")
+    end
+    -- which charm hangs where: 24 two-digit ids, slot by slot; the same account (seed) and garland (cycle, from 0) always
+    -- give the same list, none twice
+    function api.OrnList(seed, cycle)
+        local s = (math.floor(seed) % 99991) * 131 + cycle * 977 + 17
+        local function rn() s = s * 16807 % 2147483647; return s / 2147483647 end
+        local function mixed(a, b)
+            local l = {}; for i = a, b do l[#l + 1] = i end
+            for i = #l, 2, -1 do local j = math.floor(rn() * i) + 1; l[i], l[j] = l[j], l[i] end
+            return l
+        end
+        local O = C.orn; local few, many, rare, t = mixed(O.common + 1, O.count), mixed(1, O.common), {}, {}
+        for _, d in ipairs(O.rare) do rare[d] = true end
+        for i = 1, O.count do t[i] = string.format("%02d", table.remove(rare[i] and few or many)) end
+        return table.concat(t)
+    end
+    -- the garland of the camp's owner, who has taken n presents: S.orn = { n = charms hung, l = OrnList }. True when it changed
+    function api.SetOrn(S, n, seed)
+        local cyc = n > 0 and math.floor((n - 1) / C.orn.count) or 0
+        local k, l = n > 0 and n - cyc * C.orn.count or 0, api.OrnList(seed, cyc)
+        if S.orn and S.orn.n == k and S.orn.l == l then return false end
+        S.orn = { n = k, l = l }; S.rev = S.rev + 1
+        return true
+    end
     function api.ShiftNow(S) return V.shift + (has(S, "bigfire") and V.shiftBigfire or 0) + (bo(S, "shift") and V.shiftBoost or 0) end
     function api.WaitNow(S) return V.wait + V.waitBench * count(S, "bench") + (bo(S, "wait") and V.waitBoost or 0) end
     function api.GapNow(S) local n = count(S, "tent"); return math.max(.5, (n >= 2 and V.gapTent2 or (n == 1 and V.gapTent or V.gap)) - (bo(S, "gap") and V.gapBoost or 0)) end
@@ -1000,6 +1081,20 @@ function this.Create(random, tables)
     -- the hall, the kitchen, the workshop, the peddler, the road, the spots, the camp's props, the tables and the other
     -- buildings. The old fixed plots all pass (FMRulesTests).
     function api.PlotOf(S, id) return (S.bpos and S.bpos[id]) or C.plots[id] end
+    -- which of its places (V.block.garland.at) the garland takes: the first with no table and no building on it. A camp saved
+    -- before 2026-12-25 may have one by the road; what a player puts down later keeps off it (WhyNot)
+    local function garSpot(S)
+        local K = V.block.garland
+        local function free(p)
+            for _, t in ipairs(S.tables or {}) do if math.abs(t.x - p[1]) < K.w + V.foot.table[1] and math.abs(t.y - p[2]) < K.h + V.foot.table[2] then return false end end
+            for _, b in ipairs(S.placed or {}) do
+                if V.bld[b.type] and math.abs(b.x - p[1]) < K.w + V.foot.bld[1] and math.abs(b.y - p[2]) < K.h + V.foot.bld[2] then return false end
+            end
+            return true
+        end
+        for i, p in ipairs(K.at) do if free(p) then return i end end
+        return #K.at
+    end
     local function quickWhyNot(S, t, x, y)
         if not C.blueprints[t] then return "지을 수 없어요" end
         if x < .07 or x > .93 or y < .24 or y > .95 then return "캠핑장 밖이에요" end
@@ -1065,6 +1160,8 @@ function this.Create(random, tables)
             if not (tab and i == skipId) and math.abs(tb.x - x) < f[1] + g[1] + .01 and math.abs(tb.y - y) < f[2] + g[2] + .01 then return "테이블과 겹쳐요" end
         end
         if K.fire and math.abs(x - K.fire.x) < K.fire.w + f[1] and math.abs(y - K.fire.y) < K.fire.h + f[2] then return "캠프파이어 자리예요" end
+        local ga = K.garland.at[S.garAt or 1]
+        if math.abs(x - ga[1]) < K.garland.w + f[1] and math.abs(y - ga[2]) < K.garland.h + f[2] then return "가랜드 자리예요" end
         for _, s in ipairs(V.spots) do
             if s.node and math.abs(s.x - x) < K.spot.w + f[1] * V.landFoot[1] and math.abs(s.y - y) < K.spot.h + f[2] * V.landFoot[2] then return "채집 지점이에요" end
         end
@@ -1353,6 +1450,12 @@ function this.Create(random, tables)
             if g.state == "walk" or g.state == "sit" then S.guestsToday = math.max(0, S.guestsToday - 1) end
         end
         S.guests = {}; S.say = nil; S.ui = nil; S.gathering = nil; S.cooking = nil; S.building = nil
+        -- what a neighbour was cooking goes back to the store (S.job, its work is not kept)
+        for _, j in pairs(type(S.job) == "table" and S.job or {}) do
+            local r = type(j) == "table" and j.dish and V.recipes[j.dish]
+            if r then for k, n in pairs(r.needs) do S.inv[k] = (S.inv[k] or 0) + n end end
+        end
+        S.job = nil
         S.rev = (S.rev or 0) + 1
         return api.Convert(S, gm or S.gm)
     end
@@ -1409,7 +1512,7 @@ function this.Create(random, tables)
         for i, id in ipairs(open) do roll = roll - weights[i]; if roll <= 0 then return id end end
         return open[1]
     end
-    local function spawnGuest(S)
+    local function spawnGuest(S, party)
         local free
         for i, t in ipairs(S.tables) do
             if not t.dirty and not api.TableBusy(S, i) then free = i; break end
@@ -1424,8 +1527,9 @@ function this.Create(random, tables)
         if v2(S) then sx, sy, wait, speed = V.guestX + (free - 1) * .015, V.guestY, api.WaitNow(S), V.guestIn; S.ordered[dish] = (S.ordered[dish] or 0) + 1 end
         local dx, dy = t.x - sx, (t.y - .085 - sy) * ASPECT
         S.serial = S.serial + 1
+        if party then wait = wait + V.peak.wait end
         S.guests[#S.guests + 1] = { id = S.serial, type = kind, table = free, dish = dish, state = "walk", wait = wait, wait0 = wait, t = 0,
-            walk = math.sqrt(dx * dx + dy * dy) / speed, sx = sx, sy = sy }
+            walk = math.sqrt(dx * dx + dy * dy) / speed, sx = sx, sy = sy, party = party }
         S.guestsToday = S.guestsToday + 1
         return true
     end
@@ -1461,6 +1565,7 @@ function this.Create(random, tables)
             end
             S.houseV = V.houseV; changed = true
         end
+        local ga = garSpot(S); if S.garAt ~= ga then S.garAt = ga; changed = true end
         if S.rep > S.repBest then
             local was, names = S.repBest, {}
             S.repBest = S.rep; changed = true
@@ -1509,6 +1614,116 @@ function this.Create(random, tables)
 
     -- Advances the clock. Returns true when something other than a running timer changed (the server then sends a
     -- snapshot at once); timers alone are sent on the server's regular beat.
+    local handlers = {}
+    -- ---- the neighbours' work (V.help, 2026-12-24) ----
+    -- S.job[zone] = { s, t, w, d, x, y, fx, fy, ... }: on its way for w seconds, then at the place (x, y; facing fx, fy) for d;
+    -- s is a number of its own for every place it goes to (the clients draw the way there: FMClient A.workTick).
+    -- S.helped[zone]: how often today; S.jobAt[zone]: not before this S.now
+    local function helpWay(S, x0, y0, x1, y1) return math.sqrt(((x1 - x0) * 32) ^ 2 + ((y1 - y0) * 23.5) ^ 2) / V.helpAt.speed end
+    local function helpGo(S, id, j, x, y, fx, fy, d, x0, y0)
+        local h = S.nb[id]; S.jobN = (S.jobN or 0) + 1
+        j.s = S.jobN; j.t = 0; j.x, j.y, j.fx, j.fy = x, y, fx, fy; j.d = d; j.w = helpWay(S, x0 or h.x, y0 or h.y, x, y); return j
+    end
+    -- where a gatherer goes: its spot's building, the spot itself, or the field beside its own house
+    function api.HelpSite(S, id, item)
+        for _, p in ipairs(S.placed or {}) do local b = V.bld[p.type]; if b and b.node == item then return p.x, p.y end end
+        for _, s in ipairs(V.spots) do if s.node == item then return s.x, s.y end end
+        local h = S.nb[id]; local f = h.x < .44 and -1 or 1
+        return h.x + f * .15, h.y + .02
+    end
+    -- the work is over without its end: what it had taken goes back
+    local function helpDrop(S, id)
+        local j = S.job[id]; S.job[id] = nil
+        if j.dish then for k, n in pairs(V.recipes[j.dish].needs) do S.inv[k] = S.inv[k] + n end end
+        if j.got then local g = findGuest(S, j.gid); if g and g.coming and g.plate then S.plates[#S.plates + 1] = g.plate; g.plate = nil; g.coming = false; g.come = nil end end
+    end
+    local function helpDone(S, id, say)
+        S.job[id] = nil; S.helped[id] = (S.helped[id] or 0) + 1; S.jobAt[id] = S.now + V.help[id].rest
+        S.helpLine = S.helpLine or {}; S.helpLine[id] = say   -- (each client says it when nothing covers the camp: FMClient A.workTick)
+    end
+    local STARTS = {}
+    function STARTS.gather(S, id, z)
+        local item = z.items[((S.helped[id] or 0) % #z.items) + 1]; local x, y = api.HelpSite(S, id, item)
+        return helpGo(S, id, { item = item }, x - .035, y + .035, x, y, z.work)
+    end
+    -- two orders or more without a plate: the one of the guest with the most time left (the player takes the urgent one)
+    function STARTS.cook(S, id, z)
+        local ready = {}; for _, p in ipairs(S.plates) do ready[p.dish] = (ready[p.dish] or 0) + 1 end
+        local pan = type(S.cooking) == "table" and S.cooking or nil; if pan then ready[pan.dish] = (ready[pan.dish] or 0) + pan.n end
+        local list = {}
+        for _, g in ipairs(S.guests) do if g.state == "sit" and not g.coming then
+            if (ready[g.dish] or 0) > 0 then ready[g.dish] = ready[g.dish] - 1 else list[#list + 1] = g end end end
+        if #list < 2 then return nil end
+        table.sort(list, function(a, b) if a.wait ~= b.wait then return a.wait > b.wait end; return a.id < b.id end)
+        for _, g in ipairs(list) do
+            if api.CanMake(S, g.dish) then
+                for k, n in pairs(V.recipes[g.dish].needs) do S.inv[k] = S.inv[k] - n end
+                local c, k = V.helpAt.counter, V.block.counter
+                return helpGo(S, id, { dish = g.dish }, c[1], c[2], k.x, k.y, z.work)
+            end
+        end
+    end
+    function STARTS.clean(S, id, z)
+        local best, bt
+        for i, t in ipairs(S.tables) do if t.dirty and (t.old or 0) > z.late and (not bt or t.old > bt) then best, bt = i, t.old end end
+        if best then local t = S.tables[best]; return helpGo(S, id, { tb = best }, t.x + .045, t.y + .03, t.x, t.y, z.work) end
+    end
+    function STARTS.serve(S, id, z)
+        local best, bt
+        for _, g in ipairs(S.guests) do
+            if g.state == "sit" and not g.coming and plateIndex(S, g.dish) then if (g.cold or 0) > z.late and (not bt or g.cold > bt) then best, bt = g, g.cold end end
+        end
+        if best then local c, k = V.helpAt.pass, V.block.counter; return helpGo(S, id, { gid = best.id }, c[1], c[2], k.x, k.y, .4) end
+    end
+    function STARTS.light(S, id) local c = V.helpAt.road; return helpGo(S, id, {}, c[1], c[2], .5, 1.1, 1e6) end
+    local ENDS = {}
+    function ENDS.gather(S, id, z, j)
+        S.inv[j.item] = (S.inv[j.item] or 0) + 1; helpDone(S, id, C.itemName[j.item] .. " 1개를 가져왔어요")
+    end
+    function ENDS.cook(S, id, z, j)
+        S.plates[#S.plates + 1] = { dish = j.dish, q = z.q }; helpDone(S, id, V.recipes[j.dish].name .. " 한 접시를 만들어 조리대에 올렸어요")
+    end
+    function ENDS.clean(S, id, z, j)
+        local ok, say = handlers.Clean(S, { table = j.tb }); if ok then helpDone(S, id, say) else helpDrop(S, id) end
+    end
+    function ENDS.serve(S, id, z, j)
+        if not j.got then
+            -- at the counter: the plate is taken, and on to the table with it
+            if not handlers.Serve(S, { guest = j.gid }) then return helpDrop(S, id) end
+            local g = findGuest(S, j.gid); local t = S.tables[g.table]; j.got = true
+            helpGo(S, id, j, t.x + .06, t.y - .02, t.x, t.y, .3, j.x, j.y); return
+        end
+        j.got = nil
+        local ok, say = handlers.Deliver(S, { guest = j.gid }); if ok then helpDone(S, id, say) else helpDrop(S, id) end
+    end
+    local function helpTick(S, dt)
+        local day, night = not S.open and not S.settle, S.open
+        local changed = false
+        S.job = S.job or {}; S.helped = S.helped or {}; S.jobAt = S.jobAt or {}
+        for _, t in ipairs(S.tables) do if t.dirty then t.old = (t.old or 0) + dt else t.old = nil end end
+        for _, g in ipairs(S.guests) do if g.state == "sit" and not g.coming and plateIndex(S, g.dish) then g.cold = (g.cold or 0) + dt end end
+        for i, id in ipairs(V.nbOrder) do
+            local z, j = V.help[id], S.job[id]
+            if z and S.nb and S.nb[id] then
+                local on = z.when == "낮" and day or z.when == "밤" and night
+                if j and not on then helpDrop(S, id); changed = true
+                elseif j then
+                    j.t = j.t + dt
+                    if j.t >= j.w + j.d then ENDS[z.k](S, id, z, j); changed = true end
+                elseif on and not (z.max and (S.helped[id] or 0) >= z.max) then
+                    -- (not all at once: the first way of the day or the night begins a little later for each)
+                    if not S.jobAt[id] then S.jobAt[id] = S.now + 2 + (z.k == "gather" and 3 * i or 0)
+                    elseif S.now >= S.jobAt[id] then
+                        S.job[id] = STARTS[z.k](S, id, z)
+                        if S.job[id] then changed = true else S.jobAt[id] = S.now + .5 end
+                    end
+                end
+            elseif j then helpDrop(S, id); changed = true end
+        end
+        return changed
+    end
+    api.HelpTick = helpTick
+    function api.Calm(S) return S.nb and S.nb.cape and V.help.cape.calm or 1 end
     function api.Tick(S, dt)
         local changed = false
         -- cheats: the clock runs at S.cheat.speed (0 pauses); endless spots and unbreakable tools are topped up here
@@ -1549,6 +1764,21 @@ function this.Create(random, tables)
         if two and guide and mendGuide(S) then changed = true end
         local gap = two and api.GapAt(S) or (S.builds.tent and C.spawnGapTent or C.spawnGap)
         -- in the guide no guest comes after its one dish is served (V2: its night has guideGuests guests)
+        -- the peak: S.peak nil = not yet tonight, 1 = its party is about to come, 2 = it is here (until S.peakAt), 3 = over
+        if two and S.open and not S.closing and not guide then
+            local K = V.peak
+            if not S.peak and S.left <= api.ShiftNow(S) * (1 - K.at) then S.peak = 1; S.peakAt = S.now; changed = true end
+            if S.peak == 1 then
+                local free = api.FreeTables(S)
+                local late = S.now - S.peakAt > K.hold
+                if free > 0 and (late or free >= math.min(K.least, #S.tables)) then
+                    local n = 0
+                    while spawnGuest(S, S.day) do n = n + 1 end
+                    S.peak = n > 0 and 2 or 3; S.peakAt = S.now + K.len; S.lastSpawn = S.now + K.rest * math.max(0, n - 1); changed = true
+                    if n > 0 then S.say = "피크 시간대예요 · 손님 무리가 한꺼번에 몰려왔어요!" end
+                elseif not late then S.lastSpawn = math.max(S.lastSpawn, S.now - gap) end   -- (seats are kept for the party)
+            elseif S.peak == 2 and S.now > S.peakAt then S.peak = 3; changed = true end
+        end
         if S.open and not S.closing and S.now - S.lastSpawn > gap and api.FreeTables(S) > 0
             and not (guide and (two and S.guestsToday >= V.guideGuests or (not two and S.did.serve))) then
             S.lastSpawn = S.now
@@ -1565,7 +1795,7 @@ function this.Create(random, tables)
                     -- the waiter never arrived (client gone): the plate goes back on the counter
                     if g.come > C.comeTimeout then S.plates[#S.plates + 1] = g.plate; g.plate = nil; g.coming = false; g.come = nil; changed = true end
                 elseif not guide and not flag(S, "patient") then
-                    g.wait = g.wait - dt
+                    g.wait = g.wait - dt * (two and api.Calm(S) or 1)
                     if g.wait <= 0 then
                         -- (2026-12-24: with the lighthouse a guest who walks off costs no rating either)
                         local lose = (two and has(S, "lighthouse")) and 0 or C.leaveRep
@@ -1596,6 +1826,7 @@ function this.Create(random, tables)
             S.closing = true; changed = true
             S.say = "재료가 다 떨어져 손님이 오지 않아요 · 영업을 마감해요"
         end
+        if two and not guide and S.nb and next(S.nb) and helpTick(S, dt) then changed = true end
         -- the closing clock stands still while the guide runs (it runs again once the guide is finished or skipped)
         if S.open and not S.closing and not guide then
             S.left = S.left - dt
@@ -1619,7 +1850,6 @@ function this.Create(random, tables)
         return changed
     end
 
-    local handlers = {}
     function handlers.Open(S)
         if S.settle then return false, "먼저 정산을 마쳐요" end
         if S.open then return false, S.closing and "남은 손님이 가고 자리를 치우면 정산해요" or (not v2(S) and ("영업 중이에요 · " .. math.ceil(S.left) .. "초 뒤에 자동으로 마감해요") or nil) end
@@ -1627,6 +1857,7 @@ function this.Create(random, tables)
             -- V2: opening is the start of the night. It lasts longer with the big fire and the festival lantern, the count
             -- of tonight's orders starts again, and with nothing to cook it stays open until it is closed by hand.
             S.open = true; S.closing = false; S.shift = 0; S.left = api.ShiftNow(S); S.lastSpawn = S.now - 4; S.openedAt = S.now; S.ordered = {}; S.did.open = true
+            S.peak = nil; S.peakAt = nil
             local dry = not api.TutOn(S) and #api.Menu(S) == 0
             S.dry = dry or nil
             return true, api.TutOn(S) and "밤이 됐어요! 가이드 중에는 마감 시간이 흐르지 않아요"
@@ -2233,6 +2464,7 @@ function this.Create(random, tables)
         if not S.settle then return false end
         -- the night keeps every spot's stock and regrowth; only the day's count of uses and the peddler's stock are new
         S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
+        S.helped = {}; S.jobAt = {}
         if v2(S) then
             -- every spot starts the day full (2026-11-27): a day's tries equal a spot's stock now, so a spot left short the
             -- evening before would otherwise make the morning a wait for regrowth
@@ -2337,6 +2569,7 @@ function this.Create(random, tables)
     function cheats.day(S)
         if S.open then return false, "영업을 마친 뒤에 넘길 수 있어요" end
         S.settle = nil; S.day = S.day + 1; S.shift = 0; S.guestsToday = 0; S.used = {}; S.riceToday = 0
+        S.helped = {}; S.jobAt = {}
         if v2(S) then fillSpots(S) end
         return true, S.day .. "일차로 넘겼어요" .. (api.Peddler(S) and " · 행상이 왔어요" or "") .. (v2(S) and (function() local was = S.party; S.party = nil; return nbArrive(S, was) end)() or "")
     end
@@ -2440,7 +2673,7 @@ function this.Create(random, tables)
             { -.85, 1.53 }, { -.6, 1.53 }, { -.3, 1.53 }, { -.05, 1.53 }, { .15, 1.53 }, { .38, 1.53 },
             { -.41, .45 }, { -.41, .7 }, { -.48, 1.2 }, { -.48, 1.4 },
             { -.95, -.1 }, { -.95, -.35 }, { -.7, -.53 }, { -.4, -.53 }, { -.1, -.53 }, { .2, -.35 }, { .08, -.23 }, { .25, -.23 },
-            { .3, .3 }, { .3, .02 }, { .5, .13 }, { .12, .97 }, { .3, .97 },
+            { .3, .3 }, { .3, .02 }, { .5, .13 }, { .12, .97 }, { .27, .97 },
             { .71, .45 }, { .6, .95 }, { .2, .52 }, { .71, .7 }, { .66, 1.12 }, { .68, 1.32 },
             { .8, -.53 }, { 1.16, -.53 } },
         grass = { { .06, -.25 }, { .24, -.3 }, { .02, -.45 }, { .2, -.62 }, { -.3, -.6 }, { -.62, -.42 }, { -.84, -.6 }, { -1.0, -.4 },
@@ -2451,7 +2684,7 @@ function this.Create(random, tables)
             { .63, .24 }, { .72, .84 }, { .6, 1.36 }, { -.99, .2 }, { -.99, 1.24 }, { -.55, 1.81 }, { .22, 1.8 } },
         stars = { { .05, 1.0 }, { .46, 1.0 }, { .46, 1.56 }, { -.48, 1.56 }, { -.9, 1.56 }, { -.48, .92 }, { -.41, .92 }, { -.9, .92 },
             { -.41, .22 }, { -.95, .22 }, { .08, .22 }, { -.16, .22 }, { -.95, -.5 }, { .2, -.5 }, { .2, -.2 }, { .03, -.2 }, { .42, -.2 },
-            { .32, .16 }, { .32, .44 }, { .62, .08 }, { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .42, .86 }, { .6, .86 },
+            { .32, .16 }, { .32, .44 }, { .62, .08 }, { .66, .4 }, { .66, .82 }, { .32, .45 }, { .68, .45 }, { .46, .86 }, { .6, .86 },
             { .02, 1.6 }, { .42, 1.6 }, { .66, 1.12 }, { .78, 1.58 } },
         props = { { k = "gate", x = .5, y = 1.2 }, { k = "gate", x = .02, y = .95, s = .8 }, { k = "gate", x = .61, y = 1.17, s = .7 }, { k = "gate", x = .32, y = .1, s = .8 },
             { k = "gate", x = .46, y = 1.5, s = .8 },
@@ -2591,6 +2824,14 @@ function this.Create(random, tables)
     -- table becomes the dish's plain price.
     -- Skipping keeps what the guide has given so far, its gold and its tools (2026-11-29: the gold was taken back), and
     -- gives nothing more: a tool it had not handed out yet is bought at the workshop.
+    -- the gramophone plays another record
+    function handlers.Tune(S, c)
+        if not v2(S) or not has(S, "gramophone") then return false, "축음기를 먼저 놓아요" end
+        for _, t in ipairs(C.tunes) do
+            if t.id == c.tune then S.tune = t.id; return true, t.id == "" and "캠핑장 기본 음악으로 돌아왔어요" or (t.name .. "을(를) 틀었어요") end
+        end
+        return false, "없는 곡이에요"
+    end
     function handlers.SkipGuide(S)
         if not api.TutOn(S) then return false end
         -- (the old one-screen camp of the rule tests, quick, still gives the guide's gold back)
@@ -2675,6 +2916,7 @@ function this.Create(random, tables)
         u.nb = {}
         for _, id in ipairs(V.nbOrder) do u.nb[id] = { open = nbOpen(S, id), home = (S.nb ~= nil and S.nb[id] ~= nil), tonight = S.party == id, why = api.NbWhy(S, id),
             lock = api.NbPrev(id) ~= nil and not (S.nb ~= nil and S.nb[api.NbPrev(id)] ~= nil) } end
+        u.calm = api.Calm(S)
         u.fin = S.fin == true
         if S.ended then u.review = api.Review(S) end
         return u

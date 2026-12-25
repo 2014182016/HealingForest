@@ -382,12 +382,14 @@ function this.Create()
             local store = newStore(); local X = server(store); X.hello(P1); X.flush()
             local m = X.last(P1); eq(m.set, nil)
             local function prefs(Z, p, s) Z.as(p); Z.T.Prefs(s) end
-            for _, bad in ipairs({ "101|0", "x|1", "5", "-1|5", "1|2|3", "" }) do prefs(X, P1, bad) end
+            for _, bad in ipairs({ "101|0", "x|1", "5", "-1|5", "1|2|3", "", "1|2|2222222222222", "1|2|22222222222224", "1|2|222222222222222" }) do prefs(X, P1, bad) end
             X.run(5, { P1 }); eq(store.data["set_1001"], nil)
             local n = store.writes; prefs(X, P1, "0|35"); prefs(X, P1, "70|35"); X.run(5, { P1 })
             eq(store.data["set_1001"], "70|35"); eq(store.writes, n + 1)
             local Y = server(store); Y.hello(P1); Y.flush(); Y.hello(P1); m = Y.last(P1); eq(m.set, "70|35")
             Y.hello(P2); Y.flush(); m = Y.last(P2); eq(m.set, nil)
+            -- (the light effects are a third part: seven by day, seven by night)
+            prefs(Y, P2, "70|35|01230120000003"); Y.run(5, { P2 }); eq(store.data["set_2002"], "70|35|01230120000003")
             -- changed and left at once: still saved; changed before the saved one was read: the change stays
             prefs(Y, P1, "100|0"); Y.left(P1); Y.flush(); eq(store.data["set_1001"], "100|0")
             local Z = server(store); Z.hello(P1); prefs(Z, P1, "35|35"); Z.run(5, { P1 }); eq(store.data["set_1001"], "35|35")
@@ -475,6 +477,22 @@ function this.Create()
             Y = server(newStore()); Y.hello(P1); Y.flush(); Y.look(P1, CAT1); Y.cmd(P1, { action = "Enter", gm = "single", how = "new" })
             local q = Y.reply(P1, Y.cmd(P1, { action = "Free", type = "table", x = -.5, y = 1.5, dx = .025, dy = 32 / 720 })); rules.Create = create
             eq(q.ok, true); assert(q.y < -.3 and q.x > .9)
+        end)
+        test("attendance: once a day into the own camp; nothing before the record is read, nothing when it cannot be kept", function()
+            local store = newStore(); local X = server(store)
+            local function enter(X, p) X.hello(p); X.flush(); X.look(p, CAT1); eq(X.reply(p, X.cmd(p, { action = "Enter", gm = "single", how = "new", sure = true })).ok, true) end
+            local function ask(X, p) return X.reply(p, X.cmd(p, { action = "Attend" })) end
+            enter(X, P1); eq(ask(X, P1).ok, false)   -- (in the guide)
+            X.cmd(P1, { action = "SkipGuide" }); local c0 = X.last(P1).s.coins
+            store.mode = "error"; eq(ask(X, P1).ok, false); eq(store.data["att_1001"], nil); X.run(5, { P1 })
+            eq(ask(X, P1).ok, false); store.mode = nil; X.run(5, { P1 }); ask(X, P1)   -- (read again, then given)
+            if not store.data["att_1001"] then eq(ask(X, P1).ok, true) end
+            X.as(P1); local s; for _, m in ipairs({ X.last(P1) }) do s = m.s or s end
+            assert(store.data["att_1001"]:match("^1|%d+|1$")); eq(ask(X, P1).ok, false); assert(store.data["att_1001"]:match("|1$"))
+            -- yesterday's record: the second present; a broken one is left alone
+            local d = tonumber(store.data["att_1001"]:match("^1|(%d+)")); store.data["att_1001"] = "1|" .. (d - 1) .. "|1"
+            X = server(store); enter(X, P1); X.cmd(P1, { action = "SkipGuide" }); eq(ask(X, P1).ok, true); eq(store.data["att_1001"], "1|" .. d .. "|2")
+            store.data["att_1001"] = "x"; X = server(store); enter(X, P1); X.cmd(P1, { action = "SkipGuide" }); eq(ask(X, P1).ok, false); eq(store.data["att_1001"], "x")
         end)
         return report
     end

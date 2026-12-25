@@ -1,5 +1,12 @@
 local this = __CREATOR__.new() function this.Create() local api = {} function api.Run(f) return harness(f,function(test)
  for _,gm in ipairs{"single"} do
+ test("the guide begins with a scene: all its shots, then the card; not twice; it can be skipped",function() for _,skip in ipairs{false,true} do local w=newWorld(f,{r3=true}); local c=w.join(1); w.step(1); KEEPSCENE=true; start(w,c); w.step(1); assert(c.V.sc and c.V.sc.which=="guide","no scene"); w.step(1.5); assert(c.V.sc.shots and #c.V.sc.shots==7); if skip then c.tap(80,30) else local seen=0; for _=1,60 do if not c.V.sc then break end; seen=math.max(seen,c.V.sc.i or 0); w.step(1) end; assert(seen==7,"shots "..seen) end; w.step(1); assert(not c.V.sc,"scene stays"); w.step(3); KEEPSCENE=nil; assert(not c.V.sc and c.A.guideOn() and c.sees("가이드 1")); noerr(w) end end)
+ test("a new game: the opening alone first and its 건너뛰기 works from the first moment, the guide's scene after it",function()
+   local w=newWorld(f,{r3=true}); local c=w.join(1); w.step(1); c.G.tex=c.G.tex or {}; c.G.tex[8]=true; KEEPSCENE=true; c.A.enter("single","new",nil,true)
+   local early; for _=1,200 do w.step(.05); early=early or c.V.sc; if c.V.intro or early then break end end
+   if early or not c.V.intro then KEEPSCENE=false end; assert(not early,"the guide's scene began before the opening")
+   assert(c.V.intro,"no opening"); assert(not c.V.sc,"a scene under the opening"); w.step(.1)
+   c.tap(W-206,47); assert(c.V.intro.out,"건너뛰기 did nothing"); w.step(1); assert(not c.V.intro,"the opening stays"); assert(w.until_(function() return c.V.sc end,3),"no guide scene"); assert(c.V.sc.which=="guide"); w.step(1); noerr(w); KEEPSCENE=false end)
  test("guide through touches "..gm,function() local w=newWorld(f,{r3=true}); local c=w.join(1); w.step(1); start(w,c,gm); guide(w,c); noerr(w) end)
  for n=1,10 do test("guide step "..n..": every window opens and closes, app killed and 이어하기, then on",function() local store={data={},queue={}}; local w=newWorld(f,{r3=true,store=store}); local c=w.join(1); w.step(1); start(w,c)
    guide(w,c,function(k) if k==n then return true end end); w.step(46)

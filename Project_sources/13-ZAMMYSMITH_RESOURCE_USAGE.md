@@ -2165,3 +2165,53 @@
 - 전후 수치와 측정: `output/studio/balance/balance-single-2026-12-24.md`.
 - 상태: 적용, 규칙 테스트·시뮬·클라이언트 완주 검사 통과. 미확인: 사람이 플레이한 시간, 휴대폰.
 - 같은 날 2차("이웃 땅이 너무 비싸고 건설 / 꾸미기 비용은 너무 싸"): 데이터테이블 `Recipes` 가격 5개, `Buildings` 비용 20개, `Decor` 비용 22개, `General` 테이블 값 4개를 다시 바꾸고 이웃 비용(`FMRules.lua`)을 내렸다. 표는 위 보고서의 "2차 조정".
+
+### 2026-12-24 빈 땅을 눌러 이동
+
+- 재미스미스 제공 원본 쓰임(기존 활용 확장, 새로 들인 것 없음): `InputService.OnActionPosition`("Touch")의 짧은 누름과 `GameCamera:ScreenPointToRay`(`FMView3D.lua` `M.Ground`)로 누른 화면 점을 땅 좌표로 바꿔 이동에 쓴다. 전에는 화면 끌기와 배치에만 썼다.
+- 직접 구현: `FMClient.lua` `A.walkGround`, `A.canStand`, `A.shutZone`, `A.onErrand`. 새 검사 `output/tools/luarun/play/walk.lua`.
+- 검증: 가짜 엔진 검사 walk 6개 통과, 에디터 Test Play에서 실제 마우스 클릭으로 땅 두 곳과 바다를 눌러 확인(`output/screens/walk_sheet.png`), 오류 0.
+- 상태: 적용, 에디터 실행 확인. 미확인: 휴대폰 손가락 터치, 두 기기에서 친구 화면에 보이는 이동.
+
+### 2026-12-24 캐릭터 목소리와 반응, 피크 시간대, 상점·출석 메뉴, 메뉴 아이콘
+
+- 재미스미스 제공 원본 쓰임(기존 활용 확장): Scene의 WorldObject + `AudioSource` 4개(`CR_Foundation/CR_Client` 아래 `CR_Voice_1`~`CR_Voice_4`, 자동 재생 끔)를 `pitch`로 캐릭터마다 다른 목소리로 쓴다. 제공 캐릭터 Pspsps·펭귄의 Animator 상태(Hi·Cute1·Yes·Victory·Jump)를 반응 동작으로, `DataStore` `hf_player_v1`을 출석 기록(키 `att_<계정>`)으로, `InputService.OnActionPosition`의 누름·끌기·뗌을 버튼 판정으로, 데이터테이블 `Features`(`GemShop`)를 보석 상점 입구 표시로 쓴다.
+- 직접 구현: `FMClient.lua`(`A.pointer`, `A.folk`·`A.meet`·`A.drawTalk`, `A.openWard`, `A.attSheet`), `FMServer.lua`(`rec.attend`), `FMRules.lua`(`V.peak`, `C.attend`, `api.Attend`). 음원 `Audio/SFX/HF_Voice_1~4.wav`는 자체 합성(`output/tools/sfx/make_voice.pl`).
+- **외부 에셋(제공 실적 아님):** 메뉴 아이콘 8개는 사용자가 지정한 tripo3d.ai(Nano Banana, 기존 `fm_s1.png`를 화풍 참고로 넣음)에서 만들었다. 원본 `output/art/tripo_ui/menu_sheet_b.png`, 자르기 `output/tools/sprites/tripo_menu_icons.ps1`, 적용 `AIGenerated/UI/FixedMap/fm_s1.png`.
+- 문서 확인: 서버의 `os.time`은 재미스미스 문서에서 찾지 못했다. 에디터 실행에서 오늘 날짜가 맞게 나온 것만 확인했다(실서버 미확인).
+- 검증: 가짜 엔진 검사 `output/tools/luarun/play/press.lua` 11개, 서버 19개, 규칙 23·45개 통과. 에디터 Test Play(마커 `FM_Demo_talk`)로 상점·출석·피크·대화 화면 확인, 오류 0.
+- 상태: 적용, 에디터 실행 확인. 미확인: 휴대폰, 두 기기, 실제로 날이 바뀐 뒤의 출석.
+
+### 2026-12-24 축음기와 배경음악 4곡, UI 원화, 길 찾기
+
+- 재미스미스 제공 원본 쓰임(기존 활용 확장): Scene의 WorldObject + `AudioSource` 4개(`CR_Foundation/CR_Client` 아래 `HF_BgmWaltz`·`HF_BgmBeach`·`HF_BgmRain`·`HF_BgmPicnic`, 반복 켬, 자동 재생 끔, 음량 0에서 시작). 고른 곡은 `DataStore`에 저장되는 캠핑장 상태(`S.tune`)에 넣어 방 사람 모두에게 같은 곡이 들린다. 제공 펭귄·Pspsps 고양이의 뼈 자리에 붙인 모자 위치를 고쳤다. 데이터테이블 `Decor`에 `gramophone` 행을 더했다.
+- 직접 구현: `FMClient.lua`(`A.route`, `A.drawWay`, `A.guideShots`, `G.gauge`, `A.plank`·`A.tabRow`, `A.tuneSheet`, `A.attDraw`), `FMRules.lua`(`handlers.Tune`, `gramophone`). 음원 4개는 자체 합성(`output/tools/sfx/make_bgm_camp.pl`).
+- **외부 에셋(제공 실적 아님):** UI 그림 `AIGenerated/UI/FixedMap/fm_ui.png`(간판·막대 틀·도토리·이동 표시·화살표·편지·축음기, 원본 `output/art/tripo_ui/`, 자르기 `output/tools/sprites/tripo_ui_atlas.ps1`)와 축음기 3D 모델(`AIGenerated/Models/Camp3D/gramophone`, 원본 `output/art/models_music/gramophone.glb`)은 사용자가 지정한 tripo3d.ai에서 만들었다. 모델에 30크레딧을 썼고 그림은 0크레딧이다.
+- 적용 위치: `Scenes/KawaiiIsland_v3.unity`(`HF3D_Sources/HF3D_gramophone`, `FM_Client`의 노출 변수 `TexUi`).
+- 검증: 12번 문서의 같은 날짜 항목과 같다. 에디터에서 네 음원의 연결과 창·축음기 화면을 확인했다.
+- 상태: 적용, 에디터 실행 확인. 미확인: 휴대폰, 두 기기, 소리를 귀로 들은 느낌.
+
+### 2026-12-24 빛 효과 7가지, 캠핑 가랜드, 머리 장식, 돌 화덕, 일하는 이웃
+
+- 재미스미스 제공 원본 쓰임(기존 활용 확장): 제공 `Light`(Directional)와 그 복제본으로 해·하늘빛을 나누고, 해 쪽 빛에만 부드러운 그림자를 켰다(Editor MCP 컴포넌트 설정, 세기는 두 빛의 밝기 비율로 조절). 캐릭터 가장자리 빛은 제공 셰이더 `ZammySmith/SimpleLit`의 Rim Light를 검은 몸체 위에 더하기 합성으로 얹어 만들었다(`Models/Characters/HF3D_rim.mat`, 색은 Lua `Material:SetColor("_RimColor")`). 출석과 설정은 기존 `DataStore` 저장을 넓혀 썼다(가랜드 순서, 빛 효과 14자리). 효과음 2개는 Scene의 WorldObject + `AudioSource`(`CR_Mini_page`·`CR_Mini_cover`). 제공 Pspsps 고양이·이웃 뼈대의 기존 동작(DigA·DigB·DigC·ATK1·MakeA·MakeB·Run)을 일하는 이웃에 썼다. 제공 고양이 프리팹의 뼈 자리에 머리 장식 8개를 붙이고, 기본 앞치마는 데님 파랑으로 다시 칠하고 옷장 그림을 더했다(`output/tools/sprites/apron_basic.ps1`, 원화는 이전에 Tripo에서 만든 것).
+- 활용 아이디어: 이웃이 정착하면 숫자만 오르는 대신 실제로 일터로 걸어가 캐고, 굽고, 나르고, 치운다. 출석 선물은 캠핑장 안의 가랜드에 걸려 눈에 보인다.
+- **Unity 기능 직접 사용(호환성 주의):** 번지는 빛·비네트·색 보정은 URP `Volume`(Scene의 `HF3D_World/HF3D_LightFX/vol_*`)이다. 재미스미스 공식 문서에서 안내를 찾지 못한 기능이라, 에디터에서만 확인했고 휴대폰·배포 빌드에서는 미확인이다. Lua에서 Volume 세기를 바꾸는 길을 찾지 못해 카메라와의 거리로 세기를 조절한다. 문제가 생기면 환경설정의 "빛 효과"에서 끌 수 있다.
+- 직접 구현: `FMView3D.lua`(빛 효과), `FMClient.lua`(`A.lightItems`, `A.lightSheet`, `A.garland`, `A.ornBoard`, `A.workTick`, `K.talkCam`, `K.talkBox`, `A.sceneClear`), `FMRules.lua`(`V.help`, `helpTick`, `C.orn`), `FMServer.lua`(설정 셋째 자리, 가랜드 상태). 빛 모양 메시·재질(`Models/LightFX`), 가랜드·장식·머리 장식 모델(`output/tools/models/make_props.ps1`, `make_light_fx.ps1`), 종이 소리 2개는 자체 제작이다.
+- **외부 에셋(제공 실적 아님):** 돌 화덕 3D 모델(`AIGenerated/Models/Camp3D/grill_stone`, 30크레딧)과 장식 그림 `fm_orn.png`(0크레딧)는 사용자가 지정한 tripo3d.ai에서 만들었다.
+- 적용 위치: `Scenes/KawaiiIsland_v3.unity`(`HF3D_Sources`, `HF3D_World/HF3D_LightFX`, `FM_Client`의 노출 변수 `TexOrn`).
+- 검증: 12번 문서의 같은 날짜 항목과 같다.
+- 상태: 적용, 에디터 실행 확인. 미확인: 휴대폰, 배포 빌드, 두 기기, 소리를 귀로 들은 느낌.
+
+### 2026-12-25 가랜드 판자 벽과 입체 장식, 이웃 재료 효과
+
+- 재미스미스 제공 원본 쓰임(기존 활용 변경): 제공 셰이더 `ZammySmith/SimpleLit`의 Rim Light(`HF3D_rim.mat`)는 이제 고양이와 이웃에게만 켠다(펭귄 손님은 `FMClient` `A.lightItems`에서 제외). 제공 고양이 프리팹의 뼈 자리에서 앞치마 2개를 뺐다(외부 생성 모델이라 제공 실적과 무관).
+- 활용 아이디어: 이웃이 일해서 주는 재료를 화면에서 눈으로 따라갈 수 있게 해, 정착한 이웃이 실제로 돕는다는 느낌을 준다.
+- 직접 구현: 가랜드의 판자 벽·나무 조각 장식·나무집게(`output/tools/models/make_props.ps1`의 `PlankTex`, `Charm`), 재료 획득 효과(`FMClient.lua` `A.gainSee`·`A.gainCell`·`A.gainFly`), 발자국 그림(`output/tools/sprites/orn_atlas.ps1`).
+- 적용 위치: `Models/Camp3D/garland`, `Models/Camp3D/garlandglow`(Scene `HF3D_Sources`에 추가), `Models/Camp3D/orn_01`~`orn_24`, `Models/Characters/HF3D_chibi_00`~`09`, `AIGenerated/UI/FixedMap/fm_orn.png`.
+- 검증: 12번 문서의 같은 날짜 항목과 같다.
+- 상태: 적용, 에디터 실행 확인. 미확인: 휴대폰, 두 기기.
+
+### 2026-12-25 출석 가랜드 위치 변경
+
+- 변경: 직접 구현한 가랜드(`Models/Camp3D/garland`, `garlandlights`, `garlandglow`, `orn_01`~`orn_24`)를 손님 입구로 옮겼다. 새로 쓴 재미스미스 제공 리소스나 새 에셋은 없다. 적용 위치는 `FMRules.lua`(`block.garland`, `garSpot`, `V.helpAt.road`)와 `FMClient.lua`(`A.garAt`, `A.guestStep`)다.
+- 검증: 12번 문서의 같은 제목 항목과 같다. 미확인: 휴대폰, 두 기기.

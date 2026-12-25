@@ -12,6 +12,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: HF3D_nb_raccoon
       objectReference: {fileID: 0}
+    - target: {fileID: 7804600445589120032, guid: 0f6275d04d0b41878a7c0e4e92d8d00c, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7804600445589120032, guid: 0f6275d04d0b41878a7c0e4e92d8d00c, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
+    - target: {fileID: -5907447540516183652, guid: 0f6275d04d0b41878a7c0e4e92d8d00c, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -5907447540516183652, guid: 0f6275d04d0b41878a7c0e4e92d8d00c, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
+    - target: {fileID: -4479176585335918684, guid: 0f6275d04d0b41878a7c0e4e92d8d00c, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -4479176585335918684, guid: 0f6275d04d0b41878a7c0e4e92d8d00c, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

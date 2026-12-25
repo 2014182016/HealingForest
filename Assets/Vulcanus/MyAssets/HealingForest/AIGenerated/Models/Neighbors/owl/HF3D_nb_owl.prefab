@@ -12,6 +12,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: HF3D_nb_owl
       objectReference: {fileID: 0}
+    - target: {fileID: -655712514023069334, guid: 7c94a3576b54497c932bb9b5244f030b, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -655712514023069334, guid: 7c94a3576b54497c932bb9b5244f030b, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
+    - target: {fileID: 1966876174189029620, guid: 7c94a3576b54497c932bb9b5244f030b, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1966876174189029620, guid: 7c94a3576b54497c932bb9b5244f030b, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
+    - target: {fileID: -7087769814471724490, guid: 7c94a3576b54497c932bb9b5244f030b, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7087769814471724490, guid: 7c94a3576b54497c932bb9b5244f030b, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value: 
+      objectReference: {fileID: 2100000, guid: e729450b10df4afc83a6875f944be69e, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
