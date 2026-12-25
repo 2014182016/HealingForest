@@ -120,16 +120,15 @@ local R = {
     u_moon = { 10, 0.83984, 0.67773, 0.15527, 0.15625, 0.9938 },
     u_tools = { 10, 0.83984, 0.5166, 0.15625, 0.15527, 1.0063 },
     u_bolt = { 10, 0.83984, 0.35352, 0.15625, 0.15625, 1 },
-    u_letter = { 10, 0.58594, 0.2998, 0.25, 0.18066, 1.3838 },
     -- the attendance garland and the head ornaments (2026-12-24, output/tools/sprites/orn_atlas.ps1 -> fm_orn.png); its charms
     -- orn_01 .. orn_24 stand in cells of an eighth, eight in a row from the top left (added below)
     orn_post = { 11, 0.00391, 0.26563, 0.25781, 0.35156, 0.73333 }, orn_tag = { 11, 0.30469, 0.3252, 0.23438, 0.29199, 0.80268 },
-    orn_bag = { 11, 0.54688, 0.34375, 0.23242, 0.27344, 0.85 }, orn_mail = { 11, 0.30469, 0.03418, 0.33203, 0.2627, 1.26394 },
+    orn_bag = { 11, 0.54688, 0.34375, 0.23242, 0.27344, 0.85 },
     ci_pin_sprout = { 11, 0.79297, 0.51563, 0.10156, 0.10156, 1 }, ci_pin_berry = { 11, 0.89648, 0.51563, 0.10156, 0.10156, 1 },
     ci_pin_cream = { 11, 0.79297, 0.41211, 0.10156, 0.10156, 1 }, ci_pin_melon = { 11, 0.89648, 0.41211, 0.10156, 0.10156, 1 },
     ci_pin_crown = { 11, 0.79297, 0.30859, 0.10156, 0.10156, 1 }, ci_pin_donut = { 11, 0.89648, 0.30859, 0.10156, 0.10156, 1 },
     ci_pin_ribbon = { 11, 0.79297, 0.20508, 0.10156, 0.10156, 1 }, ci_pin_star = { 11, 0.89648, 0.20508, 0.10156, 0.10156, 1 },
-    u_letter2 = { 10, 0.58594, 0.02734, 0.2373, 0.25391, 0.9346 },
+    u_att = { 11, 0.0293, 0.00586, 0.22656, 0.22656, 1 },   -- (the attendance calendar, drawn by orn_atlas.ps1)
     u_paw = { 11, 0.6875, 0.02344, 0.15625, 0.15625, 1 },   -- (a fat white one drawn by orn_atlas.ps1 at (704, 840), 160 px)
     u_gram = { 10, 0.83984, 0.15234, 0.1416, 0.19531, 0.725 },
     -- the round HUD buttons at (996, 268), (1260, 268), (1540, 268) and (996, 536), drawn by output/tools/sprites/hud_icons.ps1
@@ -158,8 +157,6 @@ for k, v in pairs({
     ci_glasses_sun = { 7, 0.75098, 0.87598, 0.12305, 0.12305, 1 },
     ci_glasses_heart = { 7, 0.87598, 0.87598, 0.12305, 0.12305, 1 },
 
-    ci_cloth_scarf = { 7, 0.12598, 0.75098, 0.12305, 0.12305, 1 },
-    ci_cloth_vest = { 7, 0.25098, 0.75098, 0.12305, 0.12305, 1 },
     ci_body_bag = { 7, 0.37598, 0.75098, 0.12305, 0.12305, 1 },
     ci_bag_backpack = { 7, 0.50098, 0.75098, 0.12305, 0.12305, 1 },
     ci_tool_pan = { 7, 0.62598, 0.75098, 0.12305, 0.12305, 1 },
@@ -3394,6 +3391,7 @@ function A.coverUnder(o)
 end
 -- how far to draw o off its spot so it does not stand inside other (in land units; eased, so it slides aside)
 A.CAT_S, A.GUEST_S = 1.25, 1.05   -- Chibi cat 1.68 high -> 2.1 like the old cat; the penguin rig about 1.8
+A.GAIT = 7   -- units a second at which the penguin's own run looks right at its own speed
 -- Meshy neighbours (2026-12-11): ids and model scales (rigged at 1.9 m in Meshy; tuned on the FM_Demo_nb row)
 A.NB_MESHY = { "bear", "raccoon", "owl", "cat", "fox", "squirrel" }
 A.NB_S = { bear = 1.1, raccoon = .6, owl = 1.3, cat = .6, fox = .6, squirrel = .6, rabbit = 1.3, otter = 1.3 }
@@ -3812,6 +3810,14 @@ function A.view3d()
             local want = math.deg(math.atan(-mx * 32, my * 23.5)); local d = (want - hd.yaw + 180) % 360 - 180
             hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 12)
         end
+        -- (2026-12-25 user: "펭귄 손님들 이동할때 애니메이션도 넣어줘") opt.gait: the penguins walk by the ground they really cover: units a
+        -- second, evened out; standing they breathe, each at a pace of its own
+        if opt.gait then
+            local st = V.fxStep or 0
+            if st > 0 then hd.v = (hd.v or 0) + (hypot(mx * 32, my * 23.5) / st - (hd.v or 0)) * min(1, st * 16) end
+            if (hd.v or 0) > 1.2 then hd.go = true elseif (hd.v or 0) < .5 then hd.go = false end
+            opt.flag = "isRun"; opt.on = hd.go == true; opt.rate = hd.go and clamp(floor(hd.v / A.GAIT * 10 + .5) / 10, .7, 1.5) or .85 + (opt.gait % 5) * .08
+        end
         hd.x, hd.y = o.x, o.y
         -- (2026-12-02 user: "채집을 하고 자리로 돌아오면 카메라를 바라보도록", "주변을 둘러보는 Idle 애니메이션") A cat that
         -- has come to a stop (opt.rest: standing, no mini-game or window) turns to the camera, wherever the view has been
@@ -3828,7 +3834,7 @@ function A.view3d()
         end
         if opt.yaw then local d = (opt.yaw - hd.yaw + 180) % 360 - 180; hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 10) end
         local e = add(key, model, o.x + (opt.ox or 0), o.y + (opt.oy or 0), opt.h or 0, hd.yaw, s)
-        e.anim = opt.anim; e.flag = opt.flag; e.on = opt.on; e.acc = opt.acc or ""
+        e.anim = opt.anim; e.flag = opt.flag; e.on = opt.on; e.rate = opt.rate; e.acc = opt.acc or ""
         return e
     end
     R3.wide = A.freeCam()
@@ -4086,7 +4092,7 @@ function A.view3d()
         for _, t in ipairs(S.tables) do ring(t.x, t.y, "table") end
     end
     -- guests: the provided penguin in eight looks (tint and hat, HF3D_guest_0..7), chosen by the guest's number;
-    -- walking runs the penguin's own run (isRun), sitting and eating stand idle
+    -- walking runs the penguin's own run (isRun, in step with the ground: walker's gait), sitting and eating stand idle
     for _, g in ipairs(S.guests) do
         local v = V.gv[g.id]
         if v then
@@ -4095,17 +4101,19 @@ function A.view3d()
             local seat, yw = sit and v.seated, nil
             if seat then local t = S.tables[g.table] or S.tables[1]; if t then local _, _, y2 = A.seatOf(g, t); yw = y2 end end
             local po = A.actPose("g" .. g.id, v.x, v.y)
-            walker("g" .. g.id, "guest_" .. ((g.id * 5 + 3) % 8), v, not sit, A.GUEST_S, { flag = "isRun", on = not sit, yaw0 = 180, h = (seat and A.SEAT_H or 0) + (po and po.lift or 0), yaw = yw or (sit and po and po.yaw or nil) })
+            walker("g" .. g.id, "guest_" .. ((g.id * 5 + 3) % 8), v, not sit, A.GUEST_S, { gait = g.id, yaw0 = 180, h = (seat and A.SEAT_H or 0) + (po and po.lift or 0), yaw = yw or (sit and po and po.yaw or nil) })
             -- the friend it came with, on the other stool
             local b = v.b
             if b then
                 local s2, y2 = sit and b.seated, nil
                 if s2 then local t = S.tables[g.table] or S.tables[1]; if t then local _, _, q = A.seatOf(g, t, true); y2 = q end end
                 local p2 = A.actPose("g" .. g.id .. "b", b.x, b.y)
-                walker("g" .. g.id .. "b", "guest_" .. ((g.id * 5 + 6) % 8), b, not sit, A.GUEST_S, { flag = "isRun", on = not sit, yaw0 = 180, h = (s2 and A.SEAT_H or 0) + (p2 and p2.lift or 0), yaw = y2 })
+                walker("g" .. g.id .. "b", "guest_" .. ((g.id * 5 + 6) % 8), b, not sit, A.GUEST_S, { gait = g.id + 2, yaw0 = 180, h = (s2 and A.SEAT_H or 0) + (p2 and p2.lift or 0), yaw = y2 })
             end
         end
     end
+    -- those on their way home along the road (V.out, A.tickLocal)
+    if not V.sc then for _, o in ipairs(V.out or {}) do walker(o.key, o.model, o, true, A.GUEST_S, { gait = o.id, yaw0 = 0 }) end end
     -- the cat's state: walking, busy at a mini-game or a window (MakeA), standing (IdleA)
     local function catAnim(walking) if walking then return CH.dash and "Run" or "Walk" end; if V.panel then return "MakeA" end; return "IdleA" end
     -- (2026-12-24) a cat that stands and talks: its gesture, turned to the one it talks to
@@ -4883,22 +4891,38 @@ function A.garAt()
     local K = A.v2() and C.block and C.block.garland; if not K then return nil end
     local p = K.at[S.garAt or 1] or K.at[1]; return { x = p[1], y = p[2], s = K.s, w = K.w, h = K.h }
 end
--- a step of a guest: straight on, but round the end of the garland's wall that is nearer to the road. True at tx, ty
-function A.guestStep(o, tx, ty, dt, speed)
-    local g = A.garAt(); if not g then return A.step(o, tx, ty, dt, speed) end
-    local w, h = g.w + .022, g.h + .02   -- (half the wall and half a guest)
-    local x0, y0, dx, dy = o.x - g.x, o.y - g.y, tx - o.x, ty - o.y
-    local a, b = 0, 1
-    for _, q in ipairs({ { x0, dx, w }, { y0, dy, h } }) do
-        if abs(q[2]) < 1e-9 then if abs(q[1]) >= q[3] then b = -1 end
-        else local u, v = (-q[3] - q[1]) / q[2], (q[3] - q[1]) / q[2]; a = max(a, min(u, v)); b = min(b, max(u, v)) end
+-- a step of a guest on its way to tx, ty, true when it is there (2026-12-25, user: the guests walked through the tables that stood between
+-- the road and their own): it goes the way of the cat, round the tables, the garland's wall and whatever else is placed (A.route),
+-- and from the last free place straight to its stool or down the road. o.way holds the way until the target or the camp changes.
+-- even: a guest coming in walks a longer way so much faster, so that it still sits down when the rules say so.
+-- One way is looked for in a frame (V.ways, A.tickLocal; it takes some ms on a phone): a whole party, or everybody at closing time, sets out in turn.
+function A.guestStep(o, tx, ty, dt, speed, even)
+    if not A.garAt() then return A.step(o, tx, ty, dt, speed) end
+    if o.x == tx and o.y == ty then o.way = nil; return true end
+    local w = o.way
+    if w and now - w.at > 1 then w.at = now; if w.map ~= A.landMap() then w = nil end end
+    if not w or w.tx ~= tx or w.ty ~= ty then
+        -- (every guest of a table walks the same ways, so a way once found is kept with the map of the camp)
+        local map = A.landMap(); map.ways = map.ways or {}
+        local key = string.format("%.3f %.3f %.4f %.4f", o.x, o.y, tx, ty); local f = map.ways[key]
+        if not f then
+            if (V.ways or 0) >= 1 then return false end
+            V.ways = (V.ways or 0) + 1
+            local pts = A.route(o.x, o.y, tx, ty, true); local e = pts[#pts]
+            if e[1] ~= tx or e[2] ~= ty then pts[#pts + 1] = { tx, ty } end
+            local k, x, y, l = H / W, o.x, o.y, 0
+            for _, q in ipairs(pts) do l = l + hypot(q[1] - x, (q[2] - y) * k); x, y = q[1], q[2] end
+            f = { pts = pts, k = clamp(l / max(.001, hypot(tx - o.x, (ty - o.y) * k)), 1, 1.5) }; map.ways[key] = f
+        end
+        w = { tx = tx, ty = ty, pts = f.pts, k = f.k, i = 1, at = now, map = map }; o.way = w
     end
-    if a >= b or (abs(tx - g.x) < w and abs(ty - g.y) < h) then return A.step(o, tx, ty, dt, speed) end
-    local cx = g.x + (g.x < .5 and 1 or -1) * (w + .004); h = h + .004
-    -- beside the wall: along it to the side that is wanted; else to its corner on this side first
-    local far = abs(o.x - cx) < .002
-    local up = far and ty < g.y or not far and o.y < g.y
-    A.step(o, cx, g.y + (up and -h or h), dt, speed); return false
+    local s = speed * dt * (even and w.k or 1)
+    while w.i <= #w.pts do
+        local q = w.pts[w.i]; local d = hypot(q[1] - o.x, (q[2] - o.y) * (H / W))
+        if not A.step(o, q[1], q[2], 1, s) then return false end
+        s = max(0, s - d); w.i = w.i + 1
+    end
+    o.way = nil; return true
 end
 -- (2026-12-24: the way round what stands there, A.route; pts: the corners of it, the last one is x, y)
 function A.walkTo(x, y, after)
@@ -4932,13 +4956,21 @@ local HALF = { bigfire = { 1.95, round = true }, logtable = { 1.5, .97 }, oven =
     hammock = { 1.3, .4 }, swing = { .55, 1 }, fountain = { 1, round = true }, flags = { 1.3, .15 }, gramophone = { .5, .6 } }
 A.HALF = HALF
 local THROUGH = { bulbline = true, flags = true }   -- (strung overhead)
-local function solids()
-    local t = {}
+-- slim: the map of the guests (2026-12-25): a table as it really stands, its round top and the two stools (A.seatOf), and less room
+-- kept; as boxes with the cat's room a row of tables is one wall, and the guests went a long way round gaps one can see
+-- (its cells are smaller, .4 for .64, or a gap between two tables falls between them; so it holds the land round the tables and the road only)
+local SLIM, WCS = .2, .4
+local function solids(slim)
+    local t = {}; local CATR = slim and SLIM or CATR
     local function put(x, y, a, b, r, round) t[#t + 1] = { x, y, a, b, r or 0, round } end
     local function model(x, y, ty, r, m, s)
         m = m or A.modelOf(ty); local h = HALF[m[1]]; local k = s or m[2]
         if THROUGH[m[1]] then return end
-        if h then put(x, y, h[1] * k + CATR, (h[2] or h[1]) * k + CATR, (r or 0) % 2, h.round)
+        if slim and m[1] == "logtable" then
+            local th = math.rad(180 + (r or 0) * 90); local c, s1 = cos(th), sin(th)
+            put(x, y, .95 * k + CATR, .95 * k + CATR, 0, true)
+            for e = -1, 1, 2 do local a, b = 1.3 * k * e, .6 * k * e; put(x + (a * c + b * s1) / UX, y + (a * s1 - b * c) / UY, .34 * k + CATR, .34 * k + CATR, 0, true) end
+        elseif h then put(x, y, h[1] * k + CATR, (h[2] or h[1]) * k + CATR, (r or 0) % 2, h.round)
         else local f = A.footOf(ty); put(x, y, f[1] * .8 * UX, f[2] * .8 * UY, 0) end
     end
     local K = C.block
@@ -4982,8 +5014,9 @@ function A.canStand(x, y)
 end
 -- the grid of the whole land: g[k] true where the cat may be (k = j * nx + i, from 0)
 -- It is kept until something on the land changes.
-local kept
-local function grid()
+local maps = {}
+local function grid(slim)
+    local kept = maps[slim and 2 or 1]
     local sig = (A.peddler() and 1 or 0) + #S.tables * 7 + #(S.placed or {}) * 131
     for i, t in ipairs(S.tables) do sig = sig + (t.x * 3.7 + t.y * 11.3 + (t.r or 0) * .13) * i end
     for i, p in ipairs(S.placed or {}) do sig = sig + (p.x * 5.1 + p.y * 17.9 + (p.r or 0) * .17 + (p.id or 0) * .01) * i end
@@ -4991,9 +5024,15 @@ local function grid()
     for _ in pairs(S.cut or {}) do sig = sig + .37 end
     if kept and kept.sig == sig and kept.land == V.land then return kept end
     local B = C.bounds or { x0 = .07, x1 = .93, y0 = .24, y1 = .95 }
-    local g = { x0 = B.x0, y0 = B.y0, sx = WC / UX, sy = WC / UY, q = solids() }
+    if slim then
+        local a, b, c = C.v2.guestX, C.v2.guestX, .9
+        for _, q in ipairs(S.tables) do a = min(a, q.x); b = max(b, q.x); c = min(c, q.y) end
+        B = { x0 = max(B.x0, a - .32), x1 = min(max(B.x1, B.xCape or 0), b + .32), y0 = max(B.y0, c - .25), y1 = B.y1 }
+    end
+    local wc = slim and WCS or WC
+    local g = { x0 = B.x0, y0 = B.y0, sx = wc / UX, sy = wc / UY, wc = wc, q = solids(slim) }
     g.nx = floor((max(B.x1, B.xCape or 0) - B.x0) / g.sx) + 1; g.ny = floor((B.y1 - B.y0) / g.sy) + 1
-    g.sig = sig; g.land = V.land; kept = g
+    g.sig = sig; g.land = V.land; maps[slim and 2 or 1] = g
     for j = 0, g.ny - 1 do
         local y = g.y0 + j * g.sy
         for i = 0, g.nx - 1 do local x = g.x0 + i * g.sx; g[j * g.nx + i] = onLand(x, y) and not A.shutZone(x, y) end
@@ -5008,6 +5047,7 @@ local function grid()
     end
     return g
 end
+function A.landMap() return grid(true) end   -- (the guests' map: another table when something on the land has changed)
 local function free(g, x, y)
     if not onLand(x, y) or A.shutZone(x, y) then return false end
     for _, q in ipairs(g.q) do if abs(x - q[1]) < .3 and hit(q, x, y) then return false end end
@@ -5036,7 +5076,7 @@ local function nearest(g, x, y)
         if d < bd then bk, bd = j * g.nx + i, d end
     end
     for r = 0, g.nx + g.ny do   -- ring by ring outward, until no farther ring can hold a nearer one
-        if bk and (r - 1) * WC > sqrt(bd) then break end
+        if bk and (r - 1) * g.wc > sqrt(bd) then break end
         for i = ci - r, ci + r do look(i, cj - r); if r > 0 then look(i, cj + r) end end
         for j = cj - r + 1, cj + r - 1 do look(ci - r, j); look(ci + r, j) end
     end
@@ -5090,8 +5130,8 @@ local function search(g, a, b)
 end
 -- the corners of the way from (x0, y0) to (x, y), its end last. A place inside a thing: the free place nearest to it (an
 -- errand is done from beside the thing). No way at all: straight there, as before.
-function A.route(x0, y0, x, y)
-    local g = grid(); local okGoal = free(g, x, y)
+function A.route(x0, y0, x, y, slim)
+    local g = grid(slim); local okGoal = free(g, x, y)
     if okGoal and free(g, x0, y0) and clear(g, x0, y0, x, y) then return { { x, y } } end
     local a = nearest(g, x0, y0); local b = nearest(g, x, y)
     if not a or not b then return { { x, y } } end
@@ -6114,6 +6154,7 @@ function A.sceneActors(add)
         if sc.drawn ~= sc.i then hd.yaw = yaw else local d = (yaw - hd.yaw + 180) % 360 - 180; hd.yaw = hd.yaw + d * min(1, (V.fxStep or .016) * 8) end
         hd.x, hd.y = x, y
         local o = add(a.key, a.model, x, y, a.h or 0, hd.yaw, a.s); o.anim = anim; o.acc = a.acc; o.tilt = a.tilt
+        if a.model:match("^guest_") then o.anim = nil; o.flag = "isRun"; o.on = a.from ~= nil and k < a.mv[2] and k >= a.mv[1]; o.rate = 1 end   -- (the penguins' own Animator has no state Walk)
     end
     sc.drawn = sc.i
 end
@@ -6714,13 +6755,15 @@ function A.openShop() V.shopMenu = true; V.shopSay = nil; A.gemLoad(); A.gemShee
 -- written word by word, with the sender's face, the present lies wrapped at its foot, and one button takes it. Seven paw
 -- stamps under it say how far the week is; the seventh is the big one. The senders take turns: C.attend goes by sevens, the
 -- letters by fourteens, so the second week reads differently.
+-- 2026-12-25 (user: "편지에서 출석으로 바꿔줘"): everything the player reads says 출석 now (menu, notice, titles, buttons), its picture is
+-- a calendar with a paw stamp (u_att) in place of the envelope; the sender's few lines stay as the note on the present.
 function A.cut(s, n)   -- the first n letters of s
     local i, c = 1, 0
     while i <= #s and c < n do local b = s:byte(i); i = i + (b >= 240 and 4 or (b >= 224 and 3 or (b >= 192 and 2 or 1))); c = c + 1 end
     return s:sub(1, i - 1)
 end
 A.LETTERS = {
-    { "penguin", "지난밤 손님 펭귄", "사장님, 어제 먹은 조개구이가", "자꾸 생각나서 편지를 써요.", "작은 정성이에요. 또 갈게요!" },
+    { "penguin", "지난밤 손님 펭귄", "사장님, 어제 먹은 조개구이가", "자꾸 생각나서 또 들렀어요.", "작은 정성이에요. 또 갈게요!" },
     { "otter", "샘지기 수달", "강가를 청소하다 좋은 나무와", "돌을 주웠어요. 캠핑장에 딱", "어울릴 것 같아서 보내요." },
     { "rabbit", "밭지기 토끼", "오늘은 당근 꿈을 꿨어요.", "이런 날엔 좋은 일이 생긴대요.", "행운을 나눠 드릴게요!" },
     { "fox", "약초 캐는 여우", "새벽 이슬 맺힌 허브가 제일", "향긋해요. 바구니를 채웠으니", "맛있는 국물을 부탁해요." },
@@ -6765,7 +6808,7 @@ function A.attSheet()
     local a = V.att or { state = "loading" }
     if V.letter and V.letter.got == nil and not A.attCan() then V.letter = nil end
     local L = V.letter; local items = { { h = L and 372 or 440, draw = L and A.attDraw or A.ornBoard } }
-    if a.state == "err" then items[#items + 1] = { p = "우체통을 확인할 수 없어요. 눌러서 다시 확인해 주세요." } end
+    if a.state == "err" then items[#items + 1] = { p = "출석 기록을 확인할 수 없어요. 눌러서 다시 확인해 주세요." } end
     local function open() V.letter = { at = now, n = (V.att.n or 0) + 1 }; A.sfx("whoosh", 1.3, .5); A.tone(660, .12, "triangle"); A.attSheet() end
     local function take()
         V.attWait = true; V.attSay = nil
@@ -6776,11 +6819,11 @@ function A.attSheet()
         end)
         A.attSheet()
     end
-    if A.attCan() and not L then items[#items + 1] = { btn = "편지 열기", fn = open }
+    if A.attCan() and not L then items[#items + 1] = { btn = "출석하기", fn = open }
     elseif L and L.got then items[#items + 1] = { btn = "가랜드에 걸기", fn = function() V.letter = nil; V.ornAt = now + .15; V.ornNew = A.ornCount(); A.sfx("whoosh", 1.2, .5); A.attSheet() end }
     elseif A.attCan() or a.state == "err" then items[#items + 1] = { btn = V.attWait and "받는 중…" or "선물 받기", enabled = not V.attWait, fn = take } end
     items[#items + 1] = { btn = "닫기", ghost = true, fn = function() V.attSay = nil; V.letter = nil; V.ornTip = nil; A.closeSheet() end }
-    A.openSheet(L and "오늘의 편지" or "출석 가랜드", items); V.sheet.att = true; V.sheet.wide = not L
+    A.openSheet(L and "오늘의 출석" or "출석 가랜드", items); V.sheet.att = true; V.sheet.wide = not L
 end
 -- the garland in the window
 function A.ornBoard(x, y, w, h, f)
@@ -6794,7 +6837,7 @@ function A.ornBoard(x, y, w, h, f)
     -- the count at the left, what the next full rope brings at the right
     G.pill(x + 16, y + 12, 176, 34, "#5fae3f"); G.text("모은 장식 " .. got .. " / 24", x + 104, y + 29, 17, "#ffffff", "center", 170)
     local nextRope = full and 0 or (floor(got / 8) + 1) * 8
-    local line = full and (can and "가랜드를 다 채웠어요 · 새 편지로 다음 가랜드를 시작해요" or "가랜드를 다 채웠어요! 내일부터 새 가랜드예요")
+    local line = full and (can and "가랜드를 다 채웠어요 · 오늘 출석하면 새 가랜드가 시작돼요" or "가랜드를 다 채웠어요! 내일부터 새 가랜드예요")
         or ("한 줄 완성까지 " .. (nextRope - got) .. "개 · " .. (nextRope == 8 and "리본 머리핀과 선물 꾸러미" or (nextRope == 16 and "큰 선물 꾸러미" or "별 머리핀과 가장 큰 꾸러미")))
     G.text(line, x + w - 18, y + 29, 15.5, "#7a5a34", "right", w - 220)
     -- posts and the log across the top
@@ -6845,8 +6888,8 @@ function A.ornBoard(x, y, w, h, f)
                 if gift then G.spr("orn_bag", sx, sy + s * .46, s * .8, false, sw * 2) else G.spr("orn_tag", sx, sy + s * .42, s * .84, false, sw * 2) end
                 local ty = sy + s * (gift and .56 or .5)
                 if i == today then
-                    G.spr("orn_mail", sx, ty - 2 + sin(now * 3.4) * 3, 46 * f, false, sin(now * 2.2) * 5)
-                    V.buttons[#V.buttons + 1] = { x = sx - step / 2, y = sy, w = step, h = s, fn = function() for _, it in ipairs(V.sheet and V.sheet.items or {}) do if it.btn == "편지 열기" then it.fn(); return end end end, on = true, layer = 1 }
+                    G.spr("u_att", sx, ty - 2 + sin(now * 3.4) * 3, 54 * f, false, sin(now * 2.2) * 5)
+                    V.buttons[#V.buttons + 1] = { x = sx - step / 2, y = sy, w = step, h = s, fn = function() for _, it in ipairs(V.sheet and V.sheet.items or {}) do if it.btn == "출석하기" then it.fn(); return end end end, on = true, layer = 1 }
                 else
                     G.text(tostring(i), sx, ty, 21 * f, (rare or gift) and "#c0561c" or "#7a4a22", "center", step)
                     if rare and not gift then G.shape("star", sx + s * .27, sy + s * .74, 20 * f, 20 * f, "#ffc93c", -10 + sw * 6) end
@@ -6858,17 +6901,105 @@ function A.ornBoard(x, y, w, h, f)
     -- the words at the foot: a tapped charm's name, what came today, or whose letter waits
     local tip = V.ornTip and V.ornTip <= got and A.ornId(l, V.ornTip)
     local msg = tip and (V.ornTip .. "번째 장식 · " .. (A.ORN[tip] or "") .. (tip > 17 and " (귀한 장식)" or "")) or V.attSay
-        or (can and A.LETTERS[(a.n or 0) % #A.LETTERS + 1][2] .. "에게서 편지가 왔어요") or (a.state == "ok" and "오늘 편지는 다 읽었어요 · 내일 또 편지가 와요") or (a.state == "err" and "우체통이 잠겨 있어요" or "우체통을 살펴보는 중…")
+        or (can and A.LETTERS[(a.n or 0) % #A.LETTERS + 1][2] .. "의 출석 선물이 와 있어요") or (a.state == "ok" and "오늘 출석은 마쳤어요 · 입구의 가랜드를 누르면 장식을 구경할 수 있어요") or (a.state == "err" and "출석 기록을 불러올 수 없어요" or "출석 기록을 살펴보는 중…")
     local tw = min(w - 230, ulen(msg) * 16.5 + 40); G.pill(cx - tw / 2, y + h - 36 * f, tw, 30 * f, "#5a3a22"); G.text(msg, cx, y + h - 21 * f, 16.5 * max(.85, f), "#ffe9c4", "center", tw - 16)
 end
--- the letter (A.ornBoard is what the window opens on)
+-- ---- the garland in the camp, tapped (2026-12-25, user: "가랜드를 상호작용하게 되면 지금까지 모은 장식들을 구경할 수 있는 ui가 떴으면 좋겠어"): the cat walks
+-- up to it and a showcase opens (A.ornView): the 24 charms in their own order, those not met yet as dark shapes, the picked
+-- one large on the left with its name, a line about it and the day it was hung. The charms are the camp owner's (S.orn).
+A.ORNSAY = { "타닥타닥, 캠핑장의 밤은 여기서 시작돼요.", "마시멜로를 띄우면 더 달콤해요.", "작아 보여도 주머니가 열두 개예요.", "길을 잃어도 식당은 찾아와요.", "호수 한 바퀴쯤은 거뜬해요.", "줄이 세 개뿐이지만 신나요.",
+    "물이 끓으면 새소리가 나요.", "귀에 대면 파도 소리가 들려요.", "겨울잠도 멋지게 자고 싶대요.", "밭에서 제일 먼저 뽑힌 아기예요.", "겉은 바삭, 속은 말랑해요.", "밤길을 노랗게 밝혀 줘요.",
+    "비가 와도 안은 보송보송해요.", "비린내 대신 딸기 향이 나요.", "누구 발바닥일까요?", "버섯 요정이 살지도 몰라요.", "온종일 해님만 바라봐요.", "달에서 낮잠 자는 고양이예요.",
+    "제일 아끼는 조개를 들고 있어요.", "토끼가 직접 뜬 목도리래요.", "한 숟갈만, 정말 한 숟갈만요.", "도토리는 절대 안 줘요.", "밤마다 등불을 들고 산책해요.", "소원을 들으면 눈을 찡긋해요." }
+-- what the camp's garland has given so far: place by charm (0: hung on an earlier garland), how many, whether it is the player's own
+function A.ornHave()
+    local o = S.orn or { n = A.ornCount(), l = V.att and V.att.l }
+    local have, n = {}, 0
+    if (o.c or 0) > 0 then for i = 1, 24 do have[i] = 0 end; n = 24 end
+    for i = 1, min(24, o.n or 0) do local id = A.ornId(o.l, i); if id then if not have[id] then n = n + 1 end; have[id] = i end end
+    return have, n, not (V.gm == "multi" and V.att and V.att.l and o.l and o.l ~= V.att.l)
+end
+-- is the point on the garland (its wall as it stands on the screen, or near its middle when it is seen from the side)
+function A.garTap(x, y)
+    local q = A.garAt(); if not q or A.guideOn() then return false end
+    local w, h = 2.6 * q.s / 32, 3.3 * q.s
+    local p = {}; for i, c in ipairs({ { -w, 0 }, { w, 0 }, { w, h }, { -w, h } }) do local a, b = A.px(q.x + c[1], q.y, c[2]); p[i] = { a, b } end
+    local pos, neg = false, false
+    for i = 1, 4 do
+        local a, b = p[i], p[i % 4 + 1]; local k = (b[1] - a[1]) * (y - a[2]) - (b[2] - a[2]) * (x - a[1])
+        if k > 0 then pos = true elseif k < 0 then neg = true end
+    end
+    if pos ~= neg then return true end
+    local ax, ay = A.px(q.x, q.y, 0); local bx, by = A.px(q.x, q.y, h); local dx, dy = bx - ax, by - ay
+    local t = clamp(((x - ax) * dx + (y - ay) * dy) / max(1, dx * dx + dy * dy), 0, 1)
+    return hypot(x - ax - dx * t, y - ay - dy * t) < 34
+end
+function A.garVisit()
+    if V.lock or A.onErrand() then return end
+    local q = A.garAt(); A.walkTo(q.x - .02, q.y + .055, A.ornSheet)
+end
+function A.ornSheet()
+    if V.panel or V.sheet or V.place then return end
+    local _, _, mine = A.ornHave(); local o = S.orn
+    V.ornPick = o and (o.n or 0) > 0 and A.ornId(o.l, o.n) or 1; V.ornPickAt = now
+    local items = { { h = 440, draw = A.ornView } }
+    if mine and A.attCan() then items[2] = { btn = "출석하고 장식 받기", fn = function() V.letter = nil; A.attSheet() end } end
+    items[#items + 1] = { btn = "닫기", ghost = true, fn = A.closeSheet }
+    A.openSheet(mine and "모은 장식 구경" or "친구가 모은 장식", items); V.sheet.orn = true
+    A.sfx("pluck", 1.2, .5)
+end
+function A.ornView(x, y, w, h, f)
+    local have, n = A.ornHave(); local id = V.ornPick or 1; local at = have[id]
+    G.rrs(x, y, w, h, "#e9f0d8", 18); G.rrs(x + 5, y + 5, w - 10, h - 10, "#f8f4e2", 14)
+    -- the picked one, on a wall of planks like the garland's own
+    local lx, ly, lw, lh = x + 16, y + 16, 280, h - 32
+    G.rrs(lx, ly, lw, lh, "#7a4a22", 14)
+    local ph = (lh - 12) / 6
+    for i = 0, 5 do
+        local ty = ly + 6 + i * ph; G.rect(lx + 6, ty, lw - 12, ph, ({ "#b9814c", "#c08a55", "#b57c48", "#bd8650" })[i % 4 + 1])
+        G.rect(lx + 6, ty, lw - 12, 2.5, "#d3a270"); G.rect(lx + 6, ty + ph - 3, lw - 12, 3, "#8a5a34")
+    end
+    local cx, cy = lx + lw / 2, ly + lh * .36; local t = now - (V.ornPickAt or 0)
+    local sw = sin(now * 1.5) * 4 + (t < 1.6 and sin(t * 11) * 13 * (1 - t / 1.6) or 0); local s = 172 * f * (1 + (t < .3 and sin(t / .3 * pi) * .1 or 0))
+    if at and id > 17 then G.shape("glow", cx, cy, 330 * f, 330 * f, "#ffe08acc", 0) end
+    G.shape("glow", cx, cy, 250 * f, 250 * f, "#fff3d070", 0)
+    G.line(cx, ly + 6, cx, cy - s * .44, "#6b4424", 6); G.line(cx, ly + 6, cx, cy - s * .44, "#c99a5b", 3); G.circ(cx, ly + 12, 7, "#6b4424"); G.circ(cx, ly + 12, 4.5, "#d8cfae")
+    local spr = string.format("orn_%02d", id)
+    if at then
+        G.spr(spr, cx + 3, cy + 6, s, false, sw, .28, "#2a1608"); G.spr(spr, cx, cy, s, false, sw)
+        if id > 17 then for j = 0, 3 do local a = now * .7 + j * 1.57; local k = .5 + .5 * sin(now * 3 + j * 2); G.shape("star", cx + cos(a) * 104 * f, cy + sin(a) * 84 * f, 10 + 10 * k, 10 + 10 * k, "#fff3b8", a * 40) end end
+    else G.spr(spr, cx, cy, s, false, sw * .4, .62, "#2a1608"); G.text("?", cx, cy, 64 * f, "#ffe9c4", "center") end
+    -- its name, its line, the day
+    local by = ly + lh - 142 * f; G.rrs(lx + 14, by, lw - 28, 128 * f, "#fffdf4", 12)
+    G.text(at and A.ORN[id] or "아직 못 만난 장식", cx, by + 27 * f, 22 * max(.85, f), "#5a3a22", "center", lw - 44)
+    G.text(at and A.ORNSAY[id] or "출석하면 만날 수 있어요.", cx, by + 60 * f, 15.5 * max(.85, f), "#7a5a34", "center", lw - 44)
+    local tag = id > 17 and "귀한 장식" or nil; local day = at and (at > 0 and (at .. "번째 날에 걸었어요") or "지난 가랜드에 걸었어요") or nil
+    local line = tag and day and (tag .. " · " .. day) or day or tag
+    if line then G.pill(lx + 28, by + 84 * f, lw - 56, 30 * f, id > 17 and "#ffe08a" or "#e4efd2"); G.text(line, cx, by + 99 * f, 14.5 * max(.85, f), "#5a3a22", "center", lw - 68) end
+    -- all of them
+    local gx, gw = lx + lw + 16, w - lw - 48
+    G.pill(gx, y + 16, 176, 34, "#5fae3f"); G.text("모은 장식 " .. n .. " / 24", gx + 88, y + 33, 17, "#ffffff", "center", 170)
+    G.text(n >= 24 and "모든 장식을 만났어요!" or "눌러서 자세히 볼 수 있어요", gx + gw - 4, y + 33, 15.5, "#7a5a34", "right", gw - 200)
+    local cw, ch = gw / 6, (h - 74) / 4; local k = min(cw, ch) - 8
+    for i = 1, 24 do
+        local qx, qy = gx + ((i - 1) % 6 + .5) * cw, y + 58 + (floor((i - 1) / 6) + .5) * ch; local got = have[i]; local on = i == id
+        local wd, hd = cw - 8, ch - 8
+        if on then G.rrs(qx - wd / 2 - 4, qy - hd / 2 - 4, wd + 8, hd + 8, "#f0913e", 14) end
+        G.rrs(qx - wd / 2, qy - hd / 2, wd, hd, got and (i > 17 and "#ffe9a8" or "#fffdf4") or "#d9cfae", 11)
+        local o = string.format("orn_%02d", i)
+        if got then G.spr(o, qx, qy, k * .9, false, on and sin(now * 2.4) * 7 or 0) else G.spr(o, qx, qy, k * .82, false, 0, .3, "#2a1608") end
+        if i > 17 then G.shape("star", qx + wd / 2 - 12, qy - hd / 2 + 12, 17, 17, got and "#f0a020" or "#b9ac84", 0) end
+        V.buttons[#V.buttons + 1] = { x = qx - cw / 2, y = qy - ch / 2, w = cw, h = ch, on = true, layer = 1, fn = function() V.ornPick = i; V.ornPickAt = now; if have[i] then A.tone(700 + i * 12, .1, "triangle") else A.tone(300, .08, "triangle") end end }
+    end
+end
+-- today's present with its sender's note (A.ornBoard is what the window opens on)
 function A.attDraw(x, y, w, h, f)
     local a, list = V.att or {}, C.attend or {}
     local L, cx = V.letter, x + w / 2; local top = h - 62 * f
     if L then
         local m = A.LETTERS[(L.n - 1) % #A.LETTERS + 1]; local t = now - L.at
         local up = ease(clamp((t - .25) / .5, 0, 1)); local pw, ph = min(w - 40, 560), top - 14
-        G.spr("u_letter2", cx, y + top * .62 + 60 * up, 190 * f, false, 0, 1 - up)
+        G.spr("u_att", cx, y + top * .62 + 60 * up, 190 * f, false, 0, 1 - up)
         G.alpha = up; local py = y + 4 + (1 - up) * 90
         G.rrs(cx - pw / 2 + 4, py + 6, pw, ph, "#00000030", 14); G.rrs(cx - pw / 2, py, pw, ph, "#fffdf4", 14)
         for q = 0, 3 do G.rect(cx - pw / 2 + 150, py + (74 + q * 34) * f, pw - 180, 1.5, "#ead9b8") end
@@ -7060,6 +7191,7 @@ function A.tickLocal(dt)
     for _, k in ipairs(C.nodeOrder) do
         if not A.v2() and A.spotOn({ need = C.nodeNeed[k] }) and S.nodes[k] < C.nodeMax[k] then S.regen[k] = min(C.regen, (S.regen[k] or 0) + dt) end
     end
+    V.ways = 0   -- (A.guestStep)
     local seen = {}
     for _, g in ipairs(S.guests) do
         seen[g.id] = true
@@ -7067,20 +7199,35 @@ function A.tickLocal(dt)
         if not v then v = { x = g.sx or .4, y = g.sy or 1.06, face = 1 }; V.gv[g.id] = v end
         local t = S.tables[g.table] or S.tables[1]
         local sx, sy = A.seatOf(g, t)
-        if g.state == "walk" then A.guestStep(v, sx, sy, dt, C.guestSpeed)
+        -- (2026-12-25: at the pace the rules count with (guestIn), so the guest is seen walking all the way, C.guestSpeed had it
+        -- at its table in half the time; and home the way it came, on the road to its end, not gone after a second)
+        local pace, wide = C.guestSpeed, A.v2(); if wide then pace = C.v2.guestIn * 1.12 end
+        if g.state == "walk" then A.guestStep(v, sx, sy, dt, pace, true)
         elseif g.state == "sit" or g.state == "eat" then
-            v.seated = A.guestStep(v, sx, sy, dt, 1.5)
+            v.seated = A.guestStep(v, sx, sy, dt, v.seated and 1.5 or (wide and pace * 1.7 or 1.5))
             if g.state == "sit" and not g.coming and not A.guideOn() and not (S.cheat and S.cheat.patient) then g.wait = max(0, g.wait - dt * (S.ui and S.ui.calm or 1)) end
+        elseif wide then v.home = true; A.guestStep(v, g.sx or C.v2.guestX, C.v2.guestY, dt, pace)
         else A.guestStep(v, v.x, 1.1, dt, C.guestSpeed) end
         -- the friend it came with walks a step behind and takes the other stool
         if A.duoGuest(g) then
             local b = v.b; if not b then b = { x = v.x + .02, y = v.y + .035, face = 1 }; v.b = b end
-            if g.state == "leave" then A.guestStep(b, b.x, 1.1, dt, C.guestSpeed)
-            else local bx, by = A.seatOf(g, t, true); b.seated = A.guestStep(b, bx, by, dt, g.state == "walk" and C.guestSpeed or 1.5) and g.state ~= "walk" end
+            if g.state == "leave" then if wide then A.guestStep(b, (g.sx or C.v2.guestX) + .022, C.v2.guestY, dt, pace * .95) else A.guestStep(b, b.x, 1.1, dt, C.guestSpeed) end
+            else local bx, by = A.seatOf(g, t, true); b.seated = A.guestStep(b, bx, by, dt, g.state == "walk" and pace or (b.seated or not wide) and 1.5 or pace * 1.7, g.state == "walk") and g.state ~= "walk" end
         end
     end
     A.folkTick(dt)
-    for id in pairs(V.gv) do if not seen[id] then V.gv[id] = nil end end
+    -- a guest that has left the rules' list goes on to the end of the road (V.out: only drawn)
+    V.out = V.out or {}
+    for id, v in pairs(V.gv) do
+        if not seen[id] then
+            if v.home and A.v2() then
+                V.out[#V.out + 1] = { key = "g" .. id, model = "guest_" .. ((id * 5 + 3) % 8), id = id, x = v.x, y = v.y, way = v.way, tx = v.way and v.way.tx or C.v2.guestX }
+                if v.b then V.out[#V.out + 1] = { key = "g" .. id .. "b", model = "guest_" .. ((id * 5 + 6) % 8), id = id + 2, x = v.b.x, y = v.b.y, way = v.b.way, tx = v.b.way and v.b.way.tx or C.v2.guestX + .022 } end
+            end
+            V.gv[id] = nil
+        end
+    end
+    for i = #V.out, 1, -1 do local o = V.out[i]; if A.guestStep(o, o.tx, C.v2.guestY, dt, C.v2.guestIn * 1.12) then table.remove(V.out, i) end end
     for id, pnd in pairs(V.pending) do
         -- (kept a while longer: a late yes to a start still opens its panel, A.lateReply)
         if now - pnd.at > 4 then V.pending[id] = nil; V.late[id] = pnd; if pnd.cb then pnd.cb({ ok = false }) end end
@@ -7387,7 +7534,7 @@ function A.drawMap()
     -- 2026-12-24 (user: "새게임 시작할때 나오는 상점을 인게임에서도 접속가능하게 메뉴를 오른쪽에 추가해줘"): the character screen (A.openWard)
     if A.v2() and not A.guideOn() then row[#row + 1] = { "ci_hat_straw", "옷장", false, function() if calm() then A.openWard() end end } end
     -- 2026-12-24 (user: "출석 보상 시스템을 만들어줘"): a red dot while today's present waits
-    if A.v2() and not A.guideOn() then row[#row + 1] = { "u_letter", "편지", false, function() if calm() then V.letter = nil; A.attSheet() end end, nil, A.attCan() } end
+    if A.v2() and not A.guideOn() then row[#row + 1] = { "u_att", "출석", false, function() if calm() then V.letter = nil; A.attSheet() end end, nil, A.attCan() } end
     -- 2026-12-02 (user: "\"소리 끔\" 옵션이 표시되는 대신 환경설정 창을 열어 거기에서 BGM, 효과음 등의 설정"): 설정 opens the
     -- settings window
     if A.feat("Settings") then row[#row + 1] = { "hudset", "설정", false, A.settingsSheet } end
@@ -7408,7 +7555,7 @@ function A.drawMap()
         for i, r in ipairs(row) do
             -- (same day, user: "오른쪽 아이콘의 크기를 조금 늘려줘": 50 -> 62 px, names 15 -> 17)
             local x, y = rx - 4, 104 + 34 * k + (i - 1) * st
-            local s = (r[1] == "u_letter" and 50 or r[1] == "ci_hat_straw" and 76 or 66) * k * (A.held(x - 36, y - 34 * k, 72) and .9 or 1)
+            local s = (r[1] == "ci_hat_straw" and 76 or 66) * k * (A.held(x - 36, y - 34 * k, 72) and .9 or 1)
             if r[3] then G.circ(x, y, 34 * k, "#ffd84a") end
             for q = 3, 1, -1 do G.spr(r[1], x, y + 1.5 + q, s * (1 + .035 * q), false, 0, .17, "#0d140c") end
             G.spr(r[1], x, y, s)
@@ -7443,7 +7590,7 @@ function A.sheetW(sh)
     if sh.light then return 470 end
     if sh.drawer then return 600 end
     if sh.cheat then return 680 end
-    if sh.att and sh.wide then return 880 end   -- the attendance garland
+    if sh.att and sh.wide or sh.orn then return 880 end   -- the attendance garland, its charms
     if sh.nbBook then return 1000 end   -- the neighbour notebook (2026-12-15: order strip, portrait card and map)
     for _, it in ipairs(sh.items) do if it.draw then return 680 end end
     return 560
@@ -7916,7 +8063,7 @@ function A.cheatLocal(text) A.say("치트 · " .. text); A.cheatRefresh() end
 function A.cheat(op, fields) local c = fields or {}; c.op = op; A.send("Cheat", c, A.cheatSay) end
 -- the camp was replaced (start over / load): drop the cat's errand, an open panel and a table being placed
 function A.cheatClean()
-    A.netEnd(); V.panel = nil; V.place = nil; V.lock = false; V.settleShown = nil; V.gv = {}; V.gain = nil
+    A.netEnd(); V.panel = nil; V.place = nil; V.lock = false; V.settleShown = nil; V.gv = {}; V.out = nil; V.gain = nil
     cat.path = nil; cat.after = nil; cat.carry = false; cat.x = C.home.x; cat.y = C.home.y
 end
 function A.cheatBusy() return V.panel ~= nil or V.place ~= nil or cat.path ~= nil or V.lock == true end
@@ -8198,6 +8345,7 @@ function A.tapAt(x, y, id)
     -- a character: it says something and moves (2026-12-24); a spot that is nearer to the finger goes first
     local who, wd = A.folkAt(x, y)
     if not who and not best and A.v2() and A.gramAt(x, y) then A.tuneSheet(); return end
+    if not who and not best and A.garTap(x, y) then A.garVisit(); return end
     if who and (not best or wd < bd) then A.poke(who); return end
     if best then A.useSpot(best); return end
     -- a building, decoration or table that was put down does nothing when tapped (2026-11-23 user request): it is moved or
@@ -8724,7 +8872,7 @@ function B.scriptUi()
     l[#l + 1] = { function() local q = A.gramOf(); B.log("UI gram " .. q.x .. " " .. q.y); if R3 then R3.Look(q.x, q.y, .6) end; cat.x, cat.y = q.x - .1, q.y + .02; A.send("Tune", { tune = "waltz" }); A.sfx("tap") end, wait(5), "UI it plays" }
     l[#l + 1] = { function() B.log("UI tune now " .. tostring(A.tuneNow())); if R3 then R3.Look(.5, .55, 1.1) end; V.lock = false; A.toggleOpen() end, wait(9), "UI the night" }
     show("letter", mail)
-    show("letter open", function() mail(); for _, it in ipairs(V.sheet.items) do if it.btn == "편지 열기" then it.fn(); break end end end)
+    show("letter open", function() mail(); for _, it in ipairs(V.sheet.items) do if it.btn == "출석하기" then it.fn(); break end end end)
     -- the second round's looks: the garland, the light switches by day and by night, the notebook, the neighbours at work
     l = B.looks2(l, show, wait)
 
@@ -8752,6 +8900,17 @@ function B.looks2(l, show, wait)
     end
     rounds("day")
     l[#l + 1] = { function() cat.x, cat.y = .3, .62; R3.Look(.48, .58, 1.5); B.log("UI2 walk") end, function() if not cat.path then A.walkGround(cat.x > .5 and .3 or .68, cat.x > .5 and .62 or .5) end; return now - B.at > 6 end, "UI2 walk" }
+    -- (penguins on their way out along the road, from behind and from the front; the showcase of the charms with a common and
+    -- a rare one picked, and one not met yet)
+    local function leave() V.out = {}; for i = 1, 6 do V.out[i] = { key = "gx" .. i, model = "guest_" .. (i - 1), id = i, x = .44 + (i % 3) * .03, y = .62 + i * .02, tx = .47 + (i % 3) * .02 } end end
+    look("guests walk", 3, function() leave(); R3.Look(.48, .86, 2.4) end)
+    look("guests walk, from the front", 3, function() R3.Turn(150); leave() end)
+    look("guests back", 1, function() R3.Turn(-150) end)
+    look("charms", 5, function() garland(); A.ornSheet() end)
+    look("charms, a rare one", 4, function() A.ornSheet(); V.ornPick = 18 end)
+    look("charms, not met yet", 4, function() A.ornSheet(); V.ornPick = 24 end)
+    look("wardrobe, no clothes", 5, function() A.openWard() end)
+    look("wardrobe closed", 1, function() V.ward = nil; V.wardGo = nil end)
     look("garland window", 5, function() garland(); V.letter = nil; V.att = { state = "ok", can = true, n = 14, l = S.orn.l }; A.attSheet() end)
     l[#l + 1] = { function() A.closeSheet(); R3.Look(.46, .86, 1.3); V.lock = false; A.toggleOpen() end, wait(12), "UI2 the night" }
     look("night guests", 6, function() R3.Look(.5, .62, 2.2) end)
@@ -8779,7 +8938,7 @@ function B.scriptTalk()
         { function() icon("hudshop") end, function() return V.ward and now - B.at > 5 end, "the shop opens" },
         { function() V.ward = nil end, function() return not V.wardCam and now - B.at > 1 end, "the camp is back" },
         { function() icon("hudatt") end, function() return V.sheet ~= nil and now - B.at > 3 end, "the attendance opens" },
-        { function() for _, it in ipairs(V.sheet.items) do if it.btn == "편지 열기" then it.fn(); break end end end, function() return now - B.at > 4 end, "the letter is read" },
+        { function() for _, it in ipairs(V.sheet.items) do if it.btn == "출석하기" then it.fn(); break end end end, function() return now - B.at > 4 end, "the letter is read" },
         { function() for _, it in ipairs(V.sheet.items) do if it.btn == "선물 받기" then it.fn(); break end end end, function() return not A.attCan() and now - B.at > 3 end, "today's present is taken" },
         { function() A.closeSheet() end, wait(.5), "it closes" },
         { function() local x, y = A.px(cat.x, cat.y, .9); A.tap(x, y); B.log("TALK cat " .. acts()) end, wait(3), "the cat is tapped" },
@@ -9402,9 +9561,9 @@ A.LOOK = {
     cats = { { "하양", "#f2f2ee", "#dcdcd6" }, { "크림", "#d8c4a2", "#c2ab8a" }, { "치즈", "#df9a62", "#c97c48" }, { "고등어", "#9a8664", "#6e5f46" },
         { "복숭아", "#ead6d2", "#d2c0b4" }, { "회색", "#d4c6c4", "#ada092" }, { "삼색", "#f0ece4", "#d9874a" }, { "까망", "#444040", "#2e2430" },
         { "턱시도", "#2e2430", "#e6e6e6" }, { "은빛", "#e6f2f2", "#cfd6de" } },
-    keys = { "face", "hat", "glasses", "cloth", "bag", "tool", "pin" },   -- (a new slot only at the end: a saved look counts by place)
+    keys = { "face", "hat", "glasses", "cloth", "bag", "tool", "pin" },   -- (a new slot only at the end: a saved look counts by place; cloth has been empty since 2026-12-25)
     tabs = { { key = "all", name = "전체" }, { key = "face", name = "표정", icon = "ci_face_06" }, { key = "hat", name = "모자", icon = "ci_hat_straw" },
-        { key = "pin", name = "머리 장식", icon = "ci_pin_sprout" }, { key = "glasses", name = "안경", icon = "ci_glasses_round" }, { key = "cloth", name = "옷", icon = "ci_cloth_vest" },
+        { key = "pin", name = "머리 장식", icon = "ci_pin_sprout" }, { key = "glasses", name = "안경", icon = "ci_glasses_round" },
         { key = "bag", name = "가방", icon = "ci_bag_backpack" }, { key = "tool", name = "도구", icon = "ci_tool_pan" } },
     items = {
         face = { { "03", "기본" }, { "04", "신남" }, { "06", "활짝" }, { "08", "찡긋" }, { "11", "냥" }, { "13", "반함" }, { "14", "해맑음" }, { "15", "메롱" }, { "20", "새침" }, { "22", "장난" } },
@@ -9415,13 +9574,13 @@ A.LOOK = {
         pin = { { "pin_sprout", "새싹" }, { "pin_crown", "작은 왕관" }, { "pin_berry", "딸기" }, { "pin_cream", "생크림" }, { "pin_melon", "수박" }, { "pin_donut", "도넛" },
             { "pin_ribbon", "리본 머리핀", att = 8 }, { "pin_star", "별 머리핀", att = 24 } },
         glasses = { { "glasses_red", "빨간 안경" }, { "glasses_round", "동그란 안경" }, { "glasses_sun", "선글라스" }, { "glasses_heart", "하트 안경" } },
-        cloth = { { "cloth_scarf", "스카프" }, { "cloth_vest", "조끼" } },
+        cloth = {},   -- (2026-12-25 user: "옷장에서 옷 (머플러, 조끼)는 그냥 빼줘")
         bag = { { "body_bag", "빵 가방" }, { "bag_backpack", "캠핑 배낭" } },
         tool = { { "tool_pan", "프라이팬" }, { "tool_spade", "삽" }, { "tool_baton", "나무 방망이" }, { "tool_whirligig", "바람개비" }, { "tool_fish", "말린 생선" }, { "tool_meat", "고기" } } },
     -- the items on the cat models now (make_character_prefabs.ps1 + char_acc.csv); the rest stay off the screen
     ready = { pin_sprout = true, pin_berry = true, pin_cream = true, pin_melon = true, pin_crown = true, pin_donut = true, pin_ribbon = true, pin_star = true, hat_hiking = true, glasses_red = true, body_bag = true, tool_pan = true, tool_spade = true, tool_baton = true, tool_whirligig = true, tool_fish = true, tool_meat = true,
         hat_straw = true, hat_chef = true, hat_beanie = true, glasses_round = true, glasses_sun = true, glasses_heart = true,
-        cloth_scarf = true, cloth_vest = true, bag_backpack = true, hat_butterfly = true, hat_flower = true, hat_mushroom = true } }
+        bag_backpack = true, hat_butterfly = true, hat_flower = true, hat_mushroom = true } }
 -- the gem shop's wearables have no icon in the sheet: drawn here (id -> function)
 A.GEMICON = {
     hat_butterfly = function(x, y) G.ell(x - 18, y - 8, 20, 22, "#f2a33c"); G.ell(x + 18, y - 8, 20, 22, "#f2a33c"); G.ell(x - 13, y + 18, 13, 14, "#e8873a"); G.ell(x + 13, y + 18, 13, 14, "#e8873a"); G.line(x, y - 24, x, y + 26, "#3a2718", 6) end,
@@ -9460,7 +9619,7 @@ end
 function A.wardItems(tab)
     local L = {}
     -- (2026-12-13 user: "전체에서 표정이 안나와": the faces come first in 전체 too)
-    local keys = tab == "all" and { "face", "hat", "pin", "glasses", "cloth", "bag", "tool" } or { tab }
+    local keys = tab == "all" and { "face", "hat", "pin", "glasses", "bag", "tool" } or { tab }
     for _, k in ipairs(keys) do
         if tab ~= "all" and k ~= "face" then L[#L + 1] = { k, "", "없음" } end
         for _, o in ipairs(A.LOOK.items[k]) do if (k == "face" or A.LOOK.ready[o[1]]) and (not o.gem or A.owns(o[1])) then L[#L + 1] = { k, o[1], o[2], lock = o.att and ((V.att and V.att.n or 0) < o.att) and o.att or nil } end end
@@ -9846,7 +10005,7 @@ function A.drawMenu()
         V.demoFit = now; V.demoFitN = (V.demoFitN or 0) + 1
         local FIT = { "pin_sprout", "pin_crown", "pin_berry", "pin_cream", "pin_melon", "pin_donut",
             "pin_ribbon", "pin_star", "hat_straw", "hat_chef", "hat_beanie", "hat_hiking", "hat_flower", "hat_mushroom", "hat_butterfly", "body_bag", "glasses_red,glasses_round", "glasses_red,glasses_sun",
-            "glasses_red,glasses_heart", "cloth_vest", "cloth_scarf", "bag_backpack" }
+            "glasses_red,glasses_heart", "bag_backpack" }
         local VIEWS = { { 0, "IdleA", "front" }, { 90, "IdleA", "side" } }
         local i = floor((V.demoFitN - 1) / 2) % #FIT + 1; local v = VIEWS[(V.demoFitN - 1) % 2 + 1]
         V.look = A.lookParse("2"); V.lookChosen = true; V.fitAcc = "face_03," .. FIT[i]; V.fitAnim = v[2]
@@ -10034,7 +10193,7 @@ function A.frame(dt)
     end
     -- the gem shop opened in the camp (2026-12-24): its answers, and the platform's gem display goes when the window does
     if V.shopMenu then if V.sheet and V.sheet.shop then A.gemTick() else V.shopMenu = nil; V.shopSay = nil end end
-    if A.attCan() and not V.attTold and not A.guideOn() and not S.open and not V.sheet and not V.panel and not ward and now - (V.campAt or now) > 4 then V.attTold = true; A.say("편지가 왔어요 · 오른쪽 편지를 눌러요") end
+    if A.attCan() and not V.attTold and not A.guideOn() and not S.open and not V.sheet and not V.panel and not ward and now - (V.campAt or now) > 4 then V.attTold = true; A.say("오늘의 출석 선물이 와 있어요 · 오른쪽 출석을 눌러요") end
     V.campAt = V.campAt or now
     if V.sheet and (not V.panel or V.sheet.cheat) then A.drawSheet() end
     if V.cut and not V.panel then A.drawCutscene() end

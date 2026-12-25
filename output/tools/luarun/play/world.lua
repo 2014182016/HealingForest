@@ -33,7 +33,7 @@ function newWorld(f, opt)
     X.scriptObject = { Log = function(_, s) log("C" .. id, s) end, CallServer = function(_, _, fn, ...) local a = { ... }; push(function() if c.dead then return end; T.callerPlayer = c.player; T[fn](table.unpack(a)) end) end }
     X.serviceApi = setmetatable({ uiService = { FindAll = function() return {} end, Instantiate = noop }, world = { Find = function(_, n) if n == "FM_Mark" or n == opt.marker then return mock() end end }, playerService = { localPlayer = { userId = id * 1000 } }, platformService = { isEditor = true }, dataTableService = { GetSheet = function() return false end } }, { __index = function(t, k) local v = mock(); rawset(t, k, v); return v end })
     X.OnStart(); c.A, c.V, c.P, c.G, c.cat, c.S, c.CH, c.NET = X.__X()
-    for _, k in ipairs({ "put", "shape", "spr", "line", "dash", "finish", "sprTop", "rrs", "full", "icon", "dish", "arrow", "stars", "ring", "ringE" }) do c.G[k] = noop end; c.A.view3d = noop
+    for _, k in ipairs({ "put", "shape", "spr", "line", "dash", "finish", "sprTop", "rrs", "full", "icon", "dish", "arrow", "stars", "ring", "ringE" }) do c.G[k] = noop end; c.view3d = c.A.view3d; c.A.view3d = noop
     local gb, gt, gg = c.G.button, c.G.text, c.G.begin
     c.G.button = function(x, y, ww, h, label, ...) gb(x, y, ww, h, label, ...); c.V.buttons[#c.V.buttons].label = label end
     c.G.text = function(t, ...) c.texts[#c.texts + 1] = tostring(t); return 0 end

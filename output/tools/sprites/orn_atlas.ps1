@@ -51,5 +51,23 @@ $g.SmoothingMode = "AntiAlias"; $pads = @(@(80, 106, 84, 60, 0), @(52, 119, 50, 
 foreach ($pass in @(@(7, 4, 104, 70, 38, 235), @(6, 0, 150, 104, 62, 255), @(0, 0, 255, 253, 246, 255))) {
     $br = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb($pass[5], $pass[2], $pass[3], $pass[4]))
     foreach ($p in $pads) { $st = $g.Save(); $g.TranslateTransform(704 + $p[0], 840 + $p[1] + $pass[1]); $g.RotateTransform($p[4]); $w = $p[2] + $pass[0]; $h = $p[3] + $pass[0]; $g.FillEllipse($br, [single](-$w / 2), [single](-$h / 2), [single]$w, [single]$h); $g.Restore($st) } }
+# the attendance calendar (2026-12-25, user: "편지에서 출석으로 바꿔줘"): a page with the cat's paw stamped on it, white sticker rim like the
+# others, at (30, 786), 232 x 232: u_att
+function RoundPath([single]$x, [single]$y, [single]$w, [single]$h, [single]$r) { $p = New-Object Drawing.Drawing2D.GraphicsPath; $d = 2 * $r; $p.AddArc($x, $y, $d, $d, 180, 90); $p.AddArc($x + $w - $d, $y, $d, $d, 270, 90); $p.AddArc($x + $w - $d, $y + $h - $d, $d, $d, 0, 90); $p.AddArc($x, $y + $h - $d, $d, $d, 90, 90); $p.CloseFigure(); return , $p }
+function Col([string]$h) { return [Drawing.ColorTranslator]::FromHtml($h) }
+function Grad([single]$y0, [single]$y1, [string]$a, [string]$b) { return New-Object Drawing.Drawing2D.LinearGradientBrush ((New-Object Drawing.PointF 0, ($y0 - 1)), (New-Object Drawing.PointF 0, ($y1 + 1)), (Col $a), (Col $b)) }
+$st = $g.Save(); $g.TranslateTransform(30, 786)
+$white = New-Object Drawing.SolidBrush (Col '#ffffff')
+foreach ($q in @(72, 160)) { $g.FillPath($white, (RoundPath ($q - 17) 0 34 60 17)) }
+$g.FillPath($white, (RoundPath 4 18 224 210 38))
+$g.FillPath((New-Object Drawing.SolidBrush (Col '#8a5a34')), (RoundPath 14 28 204 192 30))      # the wood behind the page
+$g.FillPath((Grad 34 208 '#fffaf0' '#f3e2bd'), (RoundPath 20 34 192 174 24))
+$g.SetClip((RoundPath 20 34 192 174 24)); $g.FillRectangle((Grad 34 86 '#f08a5a' '#d9583a'), 20, 34, 192, 52); $g.FillRectangle((New-Object Drawing.SolidBrush (Col '#b8432a')), 20, 84, 192, 5); $g.ResetClip()
+foreach ($q in @(72, 160)) { $g.FillPath((New-Object Drawing.SolidBrush (Col '#6b4424')), (RoundPath ($q - 10) 7 20 48 10)); $g.FillPath((Grad 7 50 '#d9b27a' '#a8703a'), (RoundPath ($q - 7) 10 14 42 7)) }
+foreach ($pass in @(@(8, 3, '#c0561c'), @(0, 0, '#f0913e'))) {
+    $br = New-Object Drawing.SolidBrush (Col $pass[2])
+    foreach ($p in $pads) { $s2 = $g.Save(); $g.TranslateTransform([single](116 + ($p[0] - 80) * .66), [single](149 + ($p[1] - 78) * .66 + $pass[1])); $g.RotateTransform($p[4]); $w = $p[2] * .66 + $pass[0]; $h = $p[3] * .66 + $pass[0]; $g.FillEllipse($br, [single](-$w / 2), [single](-$h / 2), [single]$w, [single]$h); $g.Restore($s2) } }
+$g.Restore($st)
+'    u_att = {{ 11, {0}, {1}, {2}, {2}, 1 }},' -f (N (30 / 1024)), (N (1 - (786 + 232) / 1024)), (N (232 / 1024))
 $g.Dispose(); $a.Save($out, [Drawing.Imaging.ImageFormat]::Png)
 if ($Preview) { $v = New-Object Drawing.Bitmap 1024, 1024; $h2 = [Drawing.Graphics]::FromImage($v); $h2.Clear([Drawing.Color]::FromArgb(60, 100, 60)); $h2.DrawImage($a, 0, 0, 1024, 1024); $h2.Dispose(); $v.Save($Preview) }

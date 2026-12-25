@@ -765,12 +765,12 @@ function this.Create(random, tables)
         for i = 1, O.count do t[i] = string.format("%02d", table.remove(rare[i] and few or many)) end
         return table.concat(t)
     end
-    -- the garland of the camp's owner, who has taken n presents: S.orn = { n = charms hung, l = OrnList }. True when it changed
+    -- the garland of the camp's owner, who has taken n presents: S.orn = { n = charms hung, l = OrnList, c = garlands filled before }. True when it changed
     function api.SetOrn(S, n, seed)
         local cyc = n > 0 and math.floor((n - 1) / C.orn.count) or 0
         local k, l = n > 0 and n - cyc * C.orn.count or 0, api.OrnList(seed, cyc)
         if S.orn and S.orn.n == k and S.orn.l == l then return false end
-        S.orn = { n = k, l = l }; S.rev = S.rev + 1
+        S.orn = { n = k, l = l, c = cyc }; S.rev = S.rev + 1   -- (c: garlands filled before this one)
         return true
     end
     function api.ShiftNow(S) return V.shift + (has(S, "bigfire") and V.shiftBigfire or 0) + (bo(S, "shift") and V.shiftBoost or 0) end

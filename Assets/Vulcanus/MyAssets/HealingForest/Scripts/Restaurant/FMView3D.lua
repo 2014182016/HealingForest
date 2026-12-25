@@ -156,11 +156,12 @@ end
 -- ---- animated characters (2026-12-01): the Pspsps cats (HF3D_chibi_*) and the penguin guests (HF3D_guest_*) carry an
 -- Animator on their root (make_character_prefabs.ps1). An item may ask for a state (it.anim: Animator:Play by state
 -- name, only when it changes), a Bool parameter (it.flag = name, it.on = value: the penguin's isRun) and accessories
--- (it.acc: "id,id,..."; the child Entities acc_<id> of the clone are switched on, every other one of ACC off).
+-- (it.acc: "id,id,..."; the child Entities acc_<id> of the clone are switched on, every other one of ACC off). it.rate: how
+-- fast its clips run (Animator.speed; the penguins' steps go with the ground they cover, FMClient walker).
 -- Docs: Animator Play / SetBool, WorldObject GetComponentByType, GameEntity Find (searches descendant Entities). ----
 -- accessories (child Entities acc_<id>) and faces (face_XX, 2026-12-01: one copy of the body renderer per face)
 M.ACC = { "rim", "pin_sprout", "pin_berry", "pin_cream", "pin_melon", "pin_crown", "pin_donut", "pin_ribbon", "pin_star", "hat_hiking", "glasses_red", "tool_pan", "tool_spade", "tool_baton", "tool_whirligig", "tool_fish", "tool_meat", "body_bag",
-    "hat_straw", "hat_chef", "hat_beanie", "glasses_round", "glasses_sun", "glasses_heart", "cloth_scarf", "cloth_vest", "bag_backpack", "hat_butterfly", "hat_flower", "hat_mushroom",
+    "hat_straw", "hat_chef", "hat_beanie", "glasses_round", "glasses_sun", "glasses_heart", "bag_backpack", "hat_butterfly", "hat_flower", "hat_mushroom",
     "face_03", "face_04", "face_06", "face_08", "face_11", "face_13", "face_14", "face_15", "face_20", "face_22" }
 local function animOf(p)
     if p.an == nil then
@@ -181,6 +182,11 @@ local function animate(p, it)
         local a = animOf(p)
         if a then pcall(function() a:SetBool(it.flag, it.on == true) end) end
         p.fl = tostring(it.on)
+    end
+    if it.rate and math.abs((p.rate or 1) - it.rate) > .06 then
+        local a = animOf(p)
+        if a then pcall(function() a.speed = it.rate end) end
+        p.rate = it.rate
     end
     local want = it.acc or ""
     if p.acc ~= want and (it.acc or p.acc) then

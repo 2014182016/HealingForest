@@ -2215,3 +2215,16 @@
 
 - 변경: 직접 구현한 가랜드(`Models/Camp3D/garland`, `garlandlights`, `garlandglow`, `orn_01`~`orn_24`)를 손님 입구로 옮겼다. 새로 쓴 재미스미스 제공 리소스나 새 에셋은 없다. 적용 위치는 `FMRules.lua`(`block.garland`, `garSpot`, `V.helpAt.road`)와 `FMClient.lua`(`A.garAt`, `A.guestStep`)다.
 - 검증: 12번 문서의 같은 제목 항목과 같다. 미확인: 휴대폰, 두 기기.
+
+### 2026-12-25 펭귄 손님 걷기 동작 살리기, 옷 2종 제거, 출석 아이콘
+
+- 재미스미스 제공 원본 쓰임(기존 활용 개선): AssetBox "Penguin Character"의 제공 동작(`Penguin_Animation.overrideController`의 `isRun` → `Party_Penguin_Run`)을 손님 걷기에 쓴다. 이 프리팹에는 같은 뼈대가 네 벌(맨 위, `BodyPart`, `HeadPart`, `FootPart`) 있고 동작은 맨 위 뼈대만 움직이는데 몸·머리·발의 겉모습은 안쪽 뼈대에 달려 있었다. 제공 캐릭터 행동을 뺀 손님용 사본에서는 둘을 이어 주는 것이 없어 동작이 재생돼도 보이지 않았다. `output/tools/models/make_character_prefabs.ps1`의 `BonePaths`가 겉모습의 뼈 28개를 맨 위 뼈대로 옮기고, 모자와 안경도 맨 위 뼈대의 `Head_Acc_Point`에 단다. 적용: `Models/Characters/HF3D_guest_0~7.prefab`.
+- 재미스미스 Lua API: `Animator:SetBool`(기존)과 `Animator.speed`(새로 씀, 문서 확인). `FMView3D.lua` `animate`가 걸음 빠르기를 넣고, `FMClient.lua` `walker`의 `gait`가 실제 이동 속도를 재서 정한다.
+- 제거(외부 생성 모델이라 제공 실적과 무관): 스카프 `cloth_scarf`, 조끼 `cloth_vest`의 모델 폴더, 고양이 프리팹 10개의 자식, Scene 등록 2줄.
+- 직접 구현: 출석 달력 그림 `u_att`(`output/tools/sprites/orn_atlas.ps1` → `fm_orn.png`), 장식 구경 창(`FMClient.lua` `A.garTap`·`A.garVisit`·`A.ornSheet`·`A.ornView`), 길 끝까지 걸어 나가는 손님(`V.out`), `FMRules.lua` `SetOrn`의 `c`(채운 가랜드 수).
+- 검증: 12번 문서의 같은 제목 항목과 같다. 미확인: 휴대폰, 두 기기.
+
+### 2026-12-25 손님 길 찾기
+
+- 변경: 직접 구현한 손님 이동(`FMClient.lua` `A.guestStep`, `A.landMap`, `A.route`)만 바꿨다. 새로 쓴 재미스미스 제공 리소스나 새 에셋은 없다. 제공 펭귄의 걷기 동작은 위 항목과 같이 쓴다.
+- 검증: 12번 문서의 "손님이 테이블을 돌아서 걷기"와 같다.

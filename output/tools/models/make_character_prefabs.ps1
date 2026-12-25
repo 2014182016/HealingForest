@@ -424,6 +424,24 @@ if (-not $GuestsOnly) {
 
 # ---- the penguin guests ----
 # colour: _BaseColor tint (the whole bird) and the dye colours; acc: a head accessory or none
+# every bone of the bird: path (from its own Bip001) by Transform id, and the ids of the top skeleton (under $mtr) by path
+function BonePaths($y, $mtr) {
+    $kidsOf = @{}; $name = @{}; $gn = @{}
+    foreach ($d in $y.docs) { if ($d.cls -eq 1 -and $d.body -match '(?m)^  m_Name: (.*)$') { $gn[$d.id] = $Matches[1] } }
+    foreach ($d in $y.docs) {
+        if ($d.cls -ne 4) { continue }
+        $name[$d.id] = $gn[(GoIdOf $d)]
+        if ($d.body -match '(?m)^  m_Father: \{fileID: (-?\d+)\}') { $p = $Matches[1]; if (-not $kidsOf[$p]) { $kidsOf[$p] = @() }; $kidsOf[$p] += $d.id }
+    }
+    $r = @{ path = @{}; top = @{} }
+    $todo = New-Object System.Collections.Queue
+    foreach ($id in @($name.Keys)) { if ($name[$id] -eq 'Bip001') { $todo.Enqueue(@($id, 'Bip001', ($kidsOf[$mtr.id] -contains $id))) } }
+    while ($todo.Count) {
+        $q = $todo.Dequeue(); $r.path[$q[0]] = $q[1]; if ($q[2]) { $r.top[$q[1]] = $q[0] }
+        foreach ($k in @($kidsOf[$q[0]])) { if ($k) { $todo.Enqueue(@($k, "$($q[1])/$($name[$k])", $q[2])) } }
+    }
+    return $r
+}
 # where the guests' hat and glasses sit, from the head point: right, up, forward, size
 $GUEST_HAT = 0.0, -0.5, 0.0, 1.05
 $GUEST_GLASSES = 0.0, -0.94, 0.2, 1.15
@@ -466,10 +484,24 @@ if (-not $CatsOnly) {
         $mtr.body = $mtr.body -replace '(?m)^  m_Father: \{fileID: -?\d+\}', '  m_Father: {fileID: 0}'
         $mgo.body = $mgo.body -replace '(?m)^  m_Name: .*$', "  m_Name: HF3D_guest_$($Gv.n)" -replace '(?m)^  m_TagString: .*$', '  m_TagString: Untagged'
         $anim.body = $anim.body -replace '(?m)^  m_CullingMode: \d', '  m_CullingMode: 0' -replace '(?m)^  m_UpdateMode: \d', '  m_UpdateMode: 0'
+        # (2026-12-25 user: "펭귄 손님들 이동할때 애니메이션도 넣어줘") The provided bird keeps four copies of its skeleton: one at the top, which its
+        # clips move (paths "Bip001/..."), and one inside each of its three parts, which the skins hang on; the provided character
+        # behaviour (dropped above) ties them together at run time. Here the skins hang on the top one for good.
+        $bones = BonePaths $y $mtr; $moved = 0
+        foreach ($d in $y.docs) {
+            if ($d.cls -ne 137 -or $d.head -match 'stripped') { continue }
+            foreach ($m in @([regex]::Matches($d.body, '(?m)^  (?:- |m_RootBone: )\{fileID: (-?\d+)\}'))) {
+                $from = $m.Groups[1].Value; $pth = $bones.path[$from]; if (-not $pth) { continue }
+                $to = $bones.top[$pth]; if (-not $to) { throw "no bone $pth in the top skeleton" }
+                if ($to -ne $from) { $d.body = $d.body.Replace("{fileID: $from}", "{fileID: $to}"); $moved++ }
+            }
+        }
+        Write-Host "bones moved to the animated skeleton: $moved"
         $rootMb = NewId "root|mb"; $kids = @()
         if ($Gv.acc) {
             $a = $ACC | Where-Object { $_.id -eq $Gv.acc }
-            $pt = GoByName $y 'Head_Acc_Point'
+            $ptTr = Doc $y ($bones.top.Keys | Where-Object { $_ -like '*/Head_Acc_Point' } | ForEach-Object { $bones.top[$_] } | Select-Object -First 1)   # (the one that nods with the clips)
+            $pt = Doc $y (GoIdOf $ptTr)
             # the penguin is about twice the cat's size (its head point is on the 1.8 m figure rig)
             # (2026-12-24 user: "모자가 붕떠있어 ... 손님 펭귄도": the point floats over the head; the hat comes down onto it and
             # the glasses down to the eyes and forward: model space, from the point)
