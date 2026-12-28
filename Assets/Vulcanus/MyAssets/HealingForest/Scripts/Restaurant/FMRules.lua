@@ -384,7 +384,10 @@ function this.Create(random, tables)
         -- name of food / veg is put before the ingredient of the day (S.ped.food / S.ped.veg), name of sturdy before the
         -- tool (S.ped.tool); veg opens at vegRep of what it is. qty: how many a day. The five peddler-only decorations
         -- (dec with ped) come after order, each qty 9, at their own cost and rep, and are put down with Place.
-        ped = { show = 4, food = { "fish", "clam", "herb" }, vegRep = { carrot = 50, mush = 150 }, sturdyUses = 8, decQty = 9,
+        -- buyRate, buyQty (2026-12-28, user: "행상한테 재료를 팔 수 있게 해줘"): what is in the bag is bought at this share of
+        -- the peddler's own price of one (api.SellPrice), so many pieces a visit, of all kinds together (6: with 8 a player
+        -- who never cooks and skips every night made more than the restaurant in the first 25 minutes, FMSimPlay farm)
+        ped = { show = 4, food = { "fish", "clam", "herb" }, vegRep = { carrot = 50, mush = 150 }, sturdyUses = 8, decQty = 9, buyRate = .5, buyQty = 6,
             rice = { name = "쌀 한 자루", cost = 10, qty = 6, rep = 0, note = "버섯 솥밥에 들어가요" },
             order = { "food", "veg", "woodp", "stonep", "whet", "sturdy", "fert", "basket", "spice", "tea", "flyer", "flantern", "invite" },
             items = {
@@ -615,6 +618,7 @@ function this.Create(random, tables)
                 tableCost5 = { V.tableCost, 5, 0, true }, tableCost6 = { V.tableCost, 6, 0, true },
                 -- the peddler
                 pedShow = { V.ped, "show", 0, true }, pedDecQty = { V.ped, "decQty", 0, true }, sturdyUses = { V.ped, "sturdyUses", 1, true },
+                pedBuyRate = { V.ped, "buyRate" }, pedBuyQty = { V.ped, "buyQty", 0, true },
                 vegRepCarrot = { V.ped.vegRep, "carrot", 0, true }, vegRepMush = { V.ped.vegRep, "mush", 0, true },
                 -- the guide
                 guidePay = { V, "guidePay", 0, true }, guideGuests = { V, "guideGuests", 1, true } }
@@ -786,8 +790,13 @@ function this.Create(random, tables)
         return n
     end
     -- What can be gathered of one ingredient in a day: the stock of every spot of it (plus dayExtra). Counted by the
-    -- ingredient, not by the spot, so taking a building down and putting it up again gives nothing more.
-    function api.DayCap(S, node) return api.SpotMax(S, node) + spotsOf(S, node) * api.SpotMax(S, node, true) + V.dayExtra end
+    -- ingredient, not by the spot, so taking a building down and putting it up again gives nothing more. What the
+    -- peddler's fertiliser filled up today comes on top (S.fed = { day, [ingredient] = tries }, 2026-12-29: before, the
+    -- spot was full again and could not be used).
+    function api.DayCap(S, node)
+        local fed = S.fed and S.fed.day == S.day and S.fed[node] or 0
+        return api.SpotMax(S, node) + spotsOf(S, node) * api.SpotMax(S, node, true) + V.dayExtra + fed
+    end
     -- seconds until the next guest may come: the camp's pace (GapNow), slower for every guest already waiting for food
     -- (2026-11-27: past four tables one cook could not keep up and guests walked off; gapWait per waiting guest)
     function api.GapAt(S)
@@ -1185,11 +1194,11 @@ function this.Create(random, tables)
         for i = 1, math.min(V.ped.show, #open) do keys[#keys + 1] = open[i] end
         return keys, food, veg, tool
     end
-    -- S.ped holds today's goods for the client (keys, food, veg, tool) and what was bought of each (b); it is drawn again
-    -- when the day or the best rating changes
+    -- S.ped holds today's goods for the client (keys, food, veg, tool), what was bought of each (b) and how many
+    -- ingredients were sold to the peddler today (sold); it is drawn again when the day or the best rating changes
     local function pedSync(S)
         local p = S.ped
-        if p.day ~= S.day then p.b = {}; p.keys = nil end
+        if p.day ~= S.day then p.b = {}; p.keys = nil; p.sold = nil end
         if p.keys and p.day == S.day and p.rb == S.repBest then return false end
         p.day = S.day; p.rb = S.repBest; p.keys, p.food, p.veg, p.tool = pedToday(S)
         return true
@@ -1206,6 +1215,17 @@ function this.Create(random, tables)
         end
         return list
     end
+
+    -- What the peddler pays for one ingredient: buyRate of its own price of one (wood and stone come in bundles of two),
+    -- whole coins. Always less than that price, whatever the tables say: nothing bought here is sold back with a gain.
+    -- 0: not taken; nil: no ingredient.
+    function api.SellPrice(k)
+        local I = V.ped.items
+        local one = ({ rice = V.ped.rice.cost, fish = I.food.cost, clam = I.food.cost, herb = I.food.cost, carrot = I.veg.cost, mush = I.veg.cost,
+            wood = I.woodp.cost / 2, stone = I.stonep.cost / 2 })[k]
+        return one and math.max(0, math.min(math.floor(one * V.ped.buyRate + 1e-9), math.ceil(one) - 1))
+    end
+    function api.SellLeft(S) pedSync(S); return math.max(0, V.ped.buyQty - (S.ped.sold or 0)) end
 
     -- First-run guide (prototype 2026-11-13): one goal at a time, in this order. While it runs, seated guests do not
     -- lose patience, so there is time to gather wood and stone and mend the workshop. The client holds the wording.
@@ -2328,7 +2348,9 @@ function this.Create(random, tables)
                 if (p.type == "garden" or p.type == "herbbed" or p.type == "mushlog") and p.stock < api.SpotMax(S, V.bld[p.type].node, true) and (not best or p.stock < best.stock) then best = p end
             end
             if not best then return false, none end
-            best.stock = api.SpotMax(S, V.bld[best.type].node, true)
+            local node = V.bld[best.type].node; local full = api.SpotMax(S, node, true)
+            if not S.fed or S.fed.day ~= S.day then S.fed = { day = S.day } end
+            S.fed[node] = (S.fed[node] or 0) + full - best.stock; best.stock = full
         elseif id == "basket" then S.basket = S.day
         elseif id == "spice" then S.boost.tip = S.day
         elseif id == "tea" then S.boost.wait = S.day
@@ -2338,6 +2360,23 @@ function this.Create(random, tables)
         else return false end
         S.coins = S.coins - o.cost; S.ped.b[id] = (S.ped.b[id] or 0) + 1
         return true, nil, { bought = id }
+    end
+    -- SellPed (2026-12-28): n pieces of an ingredient out of the bag to the peddler, by day. c = { item, n }. The coins go
+    -- into the camp's purse; they are no sales of the restaurant (S.shift, S.best: the ranking; S.tot.earned).
+    function handlers.SellPed(S, c)
+        if not v2(S) then return false end
+        if S.open then return false, "밤에는 행상에게 팔 수 없어요" end
+        if not api.Peddler(S) then return false, "오늘은 행상이 오지 않았어요" end
+        local k, n = c.item, c.n
+        if type(n) ~= "number" or n < 1 or n ~= math.floor(n) or n == math.huge then return false end
+        n = math.floor(n)
+        local price = api.SellPrice(k) or 0
+        if price < 1 then return false, "행상이 사지 않는 물건이에요" end
+        local have, left = S.inv[k] or 0, api.SellLeft(S)
+        if have < n then return false, "가진 것보다 많이 팔 수 없어요 · " .. C.itemName[k] .. " " .. have .. "개" end
+        if left < n then return false, left > 0 and ("오늘은 " .. left .. "개까지만 더 사요") or "오늘은 더 사지 않아요 · 다음에 또 팔아 주세요" end
+        S.inv[k] = have - n; S.coins = S.coins + n * price; S.ped.sold = (S.ped.sold or 0) + n
+        return true, C.itemName[k] .. " " .. n .. "개를 팔았어요 · +" .. n * price .. " G", { sold = k, n = n, got = n * price }
     end
 
     function api.CanBuyTable(S)
@@ -2852,7 +2891,7 @@ function this.Create(random, tables)
         UpTool = "workshop", Fix = "workshop", BuyTable = "workshop", MoveTable = "workshop", BuildStart = "workshop", Build = "workshop",
         -- V2 (the guide lets none of "build", "clear" and "peddler" through: they open when it ends)
         FixStart = "workshop", ConstructStart = "build", Construct = "build", Place = "build", Move = "build", Remove = "build",
-        Party = "clear", BuyPed = "peddler" }
+        Party = "clear", BuyPed = "peddler", SellPed = "peddler" }
     function api.Need(c)
         local a = c.action
         if a == "Gather" or a == "GatherStart" then return "gather", c.node end
@@ -2910,7 +2949,11 @@ function this.Create(random, tables)
         for _, t in ipairs(V.bldOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t); u.count[t] = count(S, t) end
         for _, t in ipairs(V.decOrder) do u.cost[t] = api.CostOf(S, t); u.open[t] = api.Unlocked(S, t) end
         u.cost.table = api.CostOf(S, "table") or 0
-        if u.peddler then u.ped = api.PedList(S) end
+        if u.peddler then
+            u.ped = api.PedList(S)
+            u.sell = { left = api.SellLeft(S), qty = V.ped.buyQty, price = {} }
+            for _, k in ipairs(C.items) do u.sell.price[k] = api.SellPrice(k) end
+        end
         -- neighbours: for every zone whether it is open, whether its neighbour lives there, whether the party is tonight,
         -- and why a party cannot be set now (nil: it can)
         u.nb = {}

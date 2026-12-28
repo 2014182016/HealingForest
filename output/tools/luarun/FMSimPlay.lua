@@ -11,6 +11,9 @@ function this.Create()
     local api = {}
     -- seconds a finger takes. gather / build / cook: the walk, the game's steps, its result (measured: see the balance report)
     local TIME = { gather = 11, build = 24, table = 6, cookStep = 6, cookWalk = 2, serve = 2.5, clean = 1.5, day = 45, guide = 240, scene = { mallow = 75, fin = 0 } }
+    -- sell = n: on the peddler's days all but n of each ingredient is offered; farm: gathers only to sell, no guest is ever
+    -- served; till: stops at that minute; both print what came in a minute (sales + sold - tools)
+    -- fert: buys fertiliser while the bag has room for what the emptiest building gives, and gathers from it again
     local PLAYER = { mark = 84, spread = 14, special = true, build = true, deco = false, ped = false, skip = {}, food = 16, mat = 10 }
     local ORDER = { "garden", "mushlog", "campfire", "herbbed", "tent", "clambed", "bench", "smithy", "pier", "sign", "well", "herbbed", "woodshed", "quarry", "dryrack", "oven", "deck", "garden", "mushlog",
         "dock", "stage", "bench", "herbbed", "bigfire", "lighthouse" }
@@ -74,8 +77,19 @@ function this.Create()
             else break end end
             if P.deco then for _, t in ipairs(DECO) do local d = V.dec[t]; while r.Unlocked(S, t) and not r.Locked(S, t) and r.Count(S, t) < V.moodSame and S.coins - hold >= d.cost * 2 do
                 S.coins = S.coins - d.cost; S.seq = S.seq + 1; S.placed[#S.placed + 1] = { id = S.seq, type = t, x = 5 + S.seq, y = 5 }; clock = clock + 3; o.spent.deco = (o.spent.deco or 0) + d.cost; o.deco = o.deco or {}; o.deco[t] = o.deco[t] or d.cost / wage() end end end end
+        local function sell(keep)
+            local list = {}; for _, k in ipairs(C.items) do if k ~= "rice" then list[#list + 1] = k end end
+            table.sort(list, function(a, b) local x, y = r.SellPrice(a), r.SellPrice(b); if x ~= y then return x > y end; return S.inv[a] > S.inv[b] end)
+            for _, k in ipairs(list) do local n = math.min(S.inv[k] - keep, r.SellLeft(S)); if n > 0 then local b = S.coins; if cmd{ action = "SellPed", item = k, n = n } then o.sold = (o.sold or 0) + S.coins - b; clock = clock + 2 end end end
+        end
         local function buyPed()
             if not r.Peddler(S) then return end
+            for _ = 1, P.fert and 9 or 0 do
+                local best; for _, p in ipairs(S.placed) do if (p.type == "garden" or p.type == "herbbed" or p.type == "mushlog") and p.stock < r.SpotMax(S, V.bld[p.type].node, true) and (not best or p.stock < best.stock) then best = p end end
+                if not best or S.inv[V.bld[best.type].node] >= P.food or S.coins - hold < V.ped.items.fert.cost * 3 then break end
+                local b = S.coins; if not cmd{ action = "BuyPed", key = "fert" } then break end; pay("fert", b); clock = clock + 1.5; o.ferts = (o.ferts or 0) + 1; gather()
+            end
+            if P.sell then sell(P.sell) end
             if S.star >= V.recipes.rice.star then for _ = 1, 9 do local b = S.coins; if S.inv.rice >= 6 or not cmd{ action = "BuyPed", key = "rice" } then break end; pay("rice", b); clock = clock + .5 end end
             if P.ped then for _, k in ipairs(BOOST) do for _, row in ipairs(r.PedList(S)) do if row.key == k and row.left > 0 and S.coins - hold > row.cost * 3 then local b = S.coins; if cmd{ action = "BuyPed", key = k } then pay("boost", b); clock = clock + 1.5 end end end end end end
         local function night()
@@ -111,13 +125,28 @@ function this.Create()
             o.nb[#o.nb + 1] = { id = id, t = clock, d = S.day, rep = repAt or clock, coin = coinAt or clock, left = S.coins }; new("이웃 " .. z.nbm, z.cost); S.show = nil
             if not S.ext then clock = clock + T.scene.mallow; cmd{ action = "Expand" }; S.ext = true end
             nextAt, repAt, coinAt = nextAt + 1, nil, nil end; o.done = true end
-        for _ = 1, 400 do
+        o.inc = { { T.guide, 0 } }
+        local function count() local t = (o.sold or 0) - (o.spent.tool or 0); for _, p in ipairs(pays) do t = t + p end; o.inc[#o.inc + 1] = { clock, t } end
+        while P.farm and clock < (P.till or 60) * 60 do
+            -- clams and herbs first (no tool wears out), then the rest, until the next visit's count is in the bag
+            local function bag() local n = 0; for _, k in ipairs(C.items) do n = n + S.inv[k] end; return n end
+            for _, n in ipairs({ "clam", "herb", "fish", "wood", "stone" }) do local tool = C.toolOf[n]
+                while bag() < V.ped.buyQty and S.nodes[n] > 0 and r.UsesLeft(S, n) > 0 do
+                    if tool and S.tools[tool] <= 0 then local b = S.coins; if not cmd{ action = "BuyTool", tool = tool } then break end; pay("tool", b) end
+                    if not cmd{ action = "GatherStart", node = n } then break end
+                    cmd{ action = "GatherDone", score = mark(), hits = hits() }; clock = clock + T.gather end end
+            if r.Peddler(S) then sell(0) end
+            clock = clock + T.day; cmd{ action = "Open" }; local t0 = 0; while S.open and t0 < 60 do r.Tick(S, .1); t0 = t0 + .1; if t0 > 1.2 and not S.closing then cmd{ action = "Close" } end end
+            clock = clock + t0; o.dayN = S.day; count(); cmd{ action = "NextDay" }
+        end
+        for _ = 1, P.farm and 0 or 400 do
+            if P.till and clock > P.till * 60 then break end
             local c0 = clock; S.star = S.star; neighbours(); if o.done then break end
             gather(); neighbours(); if o.done then break end; build(); buyPed(); clock = clock + T.day; if r.HelpTick then for _ = 1, clock - c0 do r.Tick(S, 1) end end; o.dayT = o.dayT + clock - c0
             local e0 = S.coins; local n = night(); clock = clock + n; o.nightT = o.nightT + n; o.guests = o.guests + (S.settle and S.settle.guests or 0)
             if log then log(string.format("%4.0fmin d%.0f day %.0fs night %.0fs guests %.0f shift %.0f coins %.0f rep %.0f stage %.0f tables %.0f inv f%.0f c%.0f h%.0f k%.0f m%.0f w%.0f s%.0f", clock / 60, S.day, clock - c0 - n, n, S.settle and S.settle.guests or 0, S.settle and S.settle.shift or 0, S.coins, S.rep, S.star, #S.tables,
                 S.inv.fish, S.inv.clam, S.inv.herb, S.inv.carrot, S.inv.mush, S.inv.wood, S.inv.stone)) end
-            pays[#pays + 1] = S.settle and S.settle.shift or 0; o.dayN = S.day; cmd{ action = "NextDay" }
+            pays[#pays + 1] = S.settle and S.settle.shift or 0; o.dayN = S.day; count(); cmd{ action = "NextDay" }
         end
         o.clock = clock; o.left = S.tot.left; o.coins = S.coins; o.rep = S.repBest; o.news = news
         return o
@@ -133,6 +162,11 @@ function this.Create()
             local wt = {}; for i = 1, 8 do local a, b = avg(function(o) return o.nb[i] and o.nb[i].rep / 60 end), avg(function(o) return o.nb[i] and o.nb[i].coin / 60 end); wt[#wt + 1] = string.format("%s%.0f", a >= b and "R" or "C", math.abs(a - b)) end
             if all[1].gate then local g = {}; for i = 1, 8 do g[i] = string.format("%s %.0f/%.0f", f.FMRules.Create(math.random).Config.v2.nbOrder[i], avg(function(o) return o.gate[i] and o.gate[i][1] end), avg(function(o) return o.gate[i] and o.gate[i][2] end)) end; log("[" .. v.name .. "] gates that fit: " .. table.concat(g, ", ")) end
             log(string.format("[%s] neighbours min %s | held by %s | days %.0f done %.0f/%.0f", v.name, table.concat(l, " "), table.concat(wt, " "), avg(function(o) return o.dayN end), (function() local n = 0; for _, o in ipairs(all) do if o.done then n = n + 1 end end; return n end)(), #all))
+            if v.player and (v.player.sell or v.player.till) then
+                local function at(o, m) local a = o.inc[1]; for _, q in ipairs(o.inc) do if q[1] <= m * 60 then a = q end end; return a end
+                local t = {}; for _, w in ipairs({ { 4, 25 }, { 25, 60 }, { 60, 120 }, { 120, 240 } }) do if (v.player.till or 999) >= w[2] then t[#t + 1] = string.format("%d-%d min %.0f", w[1], w[2], avg(function(o) local a, b = at(o, w[1]), at(o, w[2]); return b[1] > a[1] and (b[2] - a[2]) / (b[1] - a[1]) * 60 or nil end)) end end
+                log(string.format("   coins a minute: %s | sold %.0f G in all | fertiliser %.0f times", table.concat(t, ", "), avg(function(o) return o.sold or 0 end), avg(function(o) return o.ferts or 0 end)))
+            end
             if not v.short then
                 local o = all[1]; local gaps, last = {}, TIME.guide; for _, q in ipairs(o.news) do if q.t - last > 1200 then gaps[#gaps + 1] = string.format("%.0f-%.0f", last / 60, q.t / 60) end; last = q.t end
                 local n = {}; for _, q in ipairs(o.news) do n[#n + 1] = string.format("%s@%.0f", q.s, q.t / 60) .. (q.w and string.format("(%.1f)", q.w) or "") end

@@ -654,6 +654,67 @@ function this.Create()
             local _, _, extra = r.Command(S, { action = "BuyPed", key = "rug" }); eq(extra.place, "rug"); eq(S.coins, coins)
             ok, say = r.Command(S, { action = "Place", type = "rug", x = .4, y = .6 }); assert(ok); eq(say, "이국 양탄자 놓았어요 · -360 G · 분위기 3")
         end)
+        -- 2026-12-29: the fertiliser filled a spot whose tries of the day were used up, so nothing more could be gathered
+        test("10 what the fertiliser filled can be gathered the same day, that much and only that day", function()
+            local r, S = camp(); dayWith(r, S, "fert"); local bed, g = build(r, S, "herbbed"), build(r, S, "garden")
+            local function all(c) local n = 0; c.action = "Gather"; c.score = 60; while n < 50 and r.Command(S, c) do n = n + 1 end; return n end
+            local function fert() return r.Command(S, { action = "BuyPed", key = "fert" }) end
+            eq(all{ spot = g.id }, 2); eq(r.UsesLeft(S, "carrot"), 0); eq(all{ spot = bed.id }, 1 + 1); eq(r.UsesLeft(S, "herb"), 2)
+            assert(fert()); local f, o, k = g, bed, "carrot"; if bed.stock > 0 then f, o, k = bed, g, "herb" end; eq(f.stock, 2); eq(o.stock, 0)
+            eq(r.UsesLeft(S, k), k == "herb" and 4 or 2); eq(r.View(S).uses[k], r.UsesLeft(S, k)); eq(r.UsesLeft(S, k == "herb" and "carrot" or "herb"), k == "herb" and 0 or 2)
+            -- (a saved camp opened again still has it)
+            local json = require("cjson"); local q = assert(r.Restore(json.decode(json.encode(S)), "single")); eq(r.UsesLeft(q, k), r.UsesLeft(S, k))
+            eq(all{ spot = f.id }, 2); eq(f.stock, 0)
+            -- a half full one: only what was missing comes on top
+            o.stock = 1; f.stock = 2; local other = k == "herb" and "carrot" or "herb"; local left = r.UsesLeft(S, other); assert(fert()); eq(o.stock, 2); eq(r.UsesLeft(S, other), left + 1)
+            -- not used up today: the next day has its usual tries (an empty bag: no guest comes, the night ends at once)
+            for i in pairs(S.inv) do S.inv[i] = 0 end
+            assert(r.Command(S, { action = "Open" })); run(r, S, 5); assert(r.Command(S, { action = "Close" })); run(r, S, 1); assert(r.Command(S, { action = "NextDay" }), "the night is not over")
+            eq(r.UsesLeft(S, "carrot"), 2); eq(r.UsesLeft(S, "herb"), 4)
+        end)
+        test("10 a fertilised building taken down and put up again gives nothing more", function()
+            local r, S = camp(); dayWith(r, S, "fert"); local bed = build(r, S, "herbbed"); local n = 0
+            local function all(c) c.action = "Gather"; c.score = 60; while n < 50 and r.Command(S, c) do n = n + 1 end end
+            all{ spot = bed.id }; eq(n, 2); assert(r.Command(S, { action = "BuyPed", key = "fert" })); eq(bed.stock, 2)
+            for _ = 1, 3 do assert(r.Command(S, { action = "Remove", id = bed.id })); bed = build(r, S, "herbbed"); eq(bed.stock, 0); all{ spot = bed.id } end; eq(n, 2)
+            all{ node = "herb" }; eq(n, 4)
+        end)
+        -- 2026-12-28 (user: "행상한테 재료를 팔 수 있게 해줘")
+        test("10 the peddler buys ingredients at half its own price, by day, up to the visit's count; what cannot be sold changes nothing", function()
+            local r, S, V = camp(); local C = r.Config; for k in pairs(S.inv) do S.inv[k] = 0 end; S.inv.fish = 5; S.inv.mush = 9; S.coins = 100; S.day = 1; r.Tick(S, 0)
+            local function no(c, line) c.action = "SellPed"; local rev = S.rev; local fish, mush, coins = S.inv.fish, S.inv.mush, S.coins; local ok, say = r.Command(S, c); eq(ok, false); if line then eq(say, line) end; eq(S.inv.fish, fish); eq(S.inv.mush, mush); eq(S.coins, coins); eq(S.rev, rev) end
+            no({ item = "fish", n = 1 }, "오늘은 행상이 오지 않았어요"); eq(r.View(S).sell, nil)
+            S.day = 2; r.Tick(S, 0); local u = r.View(S).sell; eq(u.left, 6); eq(u.qty, 6)
+            for k, p in pairs({ fish = 6, clam = 6, herb = 6, carrot = 7, mush = 7, rice = 5, wood = 5, stone = 5 }) do eq(r.SellPrice(k), p); eq(u.price[k], p) end
+            for _, k in ipairs(C.items) do assert(r.SellPrice(k), k) end
+            local ok, say, x = r.Command(S, { action = "SellPed", item = "fish", n = 3 }); assert(ok, say); eq(say, "생선 3개를 팔았어요 · +18 G"); eq(x.got, 18); eq(S.inv.fish, 2); eq(S.coins, 118); eq(r.View(S).sell.left, 3)
+            -- (the day's sales, which the ranking counts, are the restaurant's alone)
+            eq(S.shift, 0); eq(S.best, 0); eq(S.tot.earned, 0)
+            no({ item = "fish", n = 3 }, "가진 것보다 많이 팔 수 없어요 · 생선 2개"); no({ item = "herb", n = 1 }, "가진 것보다 많이 팔 수 없어요 · 허브 0개")
+            for _, n in ipairs({ 0, -1, 1.5, "x", 0 / 0, 1 / 0, {} }) do no({ item = "fish", n = n }) end; no({ item = "fish" }); no({ n = 1 }); no({ item = "gold", n = 1 }); no({ item = {}, n = 1 })
+            no({ item = "mush", n = 4 }, "오늘은 3개까지만 더 사요")
+            assert(r.Command(S, { action = "SellPed", item = "mush", n = 3 })); eq(S.inv.mush, 6); eq(S.coins, 139); no({ item = "mush", n = 1 }, "오늘은 더 사지 않아요 · 다음에 또 팔아 주세요")
+            -- the count is of the day: it stays in a saved camp and a better rating, and is new at the next visit
+            S.repBest = S.repBest + 500; r.Tick(S, 0); eq(r.View(S).sell.left, 0)
+            local json = require("cjson"); local q = assert(r.Restore(json.decode(json.encode(S)), "single")); eq(r.View(q).sell.left, 0); eq(r.Command(q, { action = "SellPed", item = "mush", n = 1 }), false)
+            S.day = 4; r.Tick(S, 0); eq(r.View(S).sell.left, 6)
+            S.open = true; no({ item = "mush", n = 1 }, "밤에는 행상에게 팔 수 없어요"); S.open = false
+            S.tut = 6; no({ item = "mush", n = 1 }, C.guideSay)
+        end)
+        test("10 nothing bought from the peddler can be sold back for more, whatever the tables say", function()
+            local function sheet(rice, food, veg, wood, stone, rate) return { Peddler = { rows = { rice = { Cost = rice }, food = { Cost = food }, veg = { Cost = veg }, woodp = { Cost = wood }, stonep = { Cost = stone } } }, General = { rows = { pedBuyRate = { Value = rate }, pedBuyQty = { Value = 20 } } } } end
+            for _, t in ipairs({ sheet(10, 12, 15, 20, 20, .5), sheet(1, 2, 1, 1, 3, 1), sheet(7, 9, 11, 13, 15, 4), sheet(0, 0, 0, 0, 0, 9) }) do
+                local r = f.FMRules.Create(seeded(7), t); eq(#r.TableNotes, 0); local V = r.Config.v2; eq(V.ped.buyQty, 20); local unit = { rice = V.ped.rice.cost, wood = V.ped.items.woodp.cost / 2, stone = V.ped.items.stonep.cost / 2 }
+                for _, k in ipairs({ "fish", "clam", "herb" }) do unit[k] = V.ped.items.food.cost end; for _, k in ipairs({ "carrot", "mush" }) do unit[k] = V.ped.items.veg.cost end
+                for _, k in ipairs(r.Config.items) do local p = r.SellPrice(k); assert(p == 0 or p < unit[k], k .. " sold for " .. p .. ", bought for " .. unit[k]) end
+            end
+            -- all it has, bought and sold back
+            local r, S = camp(); for k in pairs(S.inv) do S.inv[k] = 0 end; S.day = 2; S.repBest = 0; r.Tick(S, 0); local coins, n = S.coins, 0
+            for _, k in ipairs({ "rice", "food", "woodp", "stonep" }) do while r.Command(S, { action = "BuyPed", key = k }) do end end
+            for _, k in ipairs(r.Config.items) do while r.Command(S, { action = "SellPed", item = k, n = 1 }) do n = n + 1 end end; eq(n, 6); assert(S.coins < coins)
+            -- a price of nothing: it is not taken
+            r = f.FMRules.Create(seeded(7), sheet(1, 1, 1, 1, 1, .5)); S = r.New("single", true); S.tut = 99; S.day = 2; S.inv.fish = 1; local ok, say = r.Command(S, { action = "SellPed", item = "fish", n = 1 }); eq(ok, false); eq(say, "행상이 사지 않는 물건이에요"); eq(S.inv.fish, 1)
+        end)
         test("11 orders are spread evenly over the menu, and a dish takes the V2 amounts of ingredients", function()
             local r, S, V = camp()
             eq(V.recipes.fish.needs.herb, 2); eq(V.recipes.soup.needs.clam, 2); eq(V.recipes.carrot.needs.carrot, 2); eq(V.recipes.skewer.needs.herb, 2); eq(V.recipes.rice.needs.clam, 2)

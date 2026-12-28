@@ -478,6 +478,28 @@ function this.Create()
             local q = Y.reply(P1, Y.cmd(P1, { action = "Free", type = "table", x = -.5, y = 1.5, dx = .025, dy = 32 / 720 })); rules.Create = create
             eq(q.ok, true); assert(q.y < -.3 and q.x > .9)
         end)
+        test("selling to the peddler: a request that comes in twice sells once; the friend sells into the camp's one purse", function()
+            local X = server(newStore()); X.hello(P1); X.flush(); X.look(P1, CAT1)
+            local _, m = X.reply(P1, X.cmd(P1, { action = "Enter", gm = "multi", how = "create" })); X.hello(P2); X.flush(); X.look(P2, CAT2)
+            X.cmd(P2, { action = "Enter", gm = "multi", how = "join", code = m.code }); X.cmd(P1, { action = "SkipGuide" })
+            X.cmd(P1, { action = "Cheat", op = "flag", key = "peddler" }); for _ = 1, 3 do X.cmd(P1, { action = "Cheat", op = "mats" }) end
+            local s = X.last(P1).s; local fish, coins = s.inv.fish, s.coins; assert(fish >= 8, "no fish")
+            -- the same words again (same number): the same answer, nothing sold
+            local function raw(p, c) X.as(p); X.T.Command(json.encode(c)); X.flush(); return X.last(p) end
+            local seq = X.cmd(P1, { action = "SellPed", item = "fish", n = 2 }); local r = X.reply(P1, seq); eq(r.ok, true); eq(r.got, 12)
+            for _ = 1, 3 do local q, a = raw(P1, { id = seq, action = "SellPed", item = "fish", n = 2 }); eq(a.id, seq); eq(a.ok, true); eq(a.got, 12); eq(q.s.inv.fish, fish - 2); eq(q.s.coins, coins + 12) end
+            -- the same number with something else in it, an older number, and none at all: refused
+            for _, c in ipairs({ { id = seq, item = "fish", n = 3 }, { id = seq - 1, item = "fish", n = 2 }, { item = "fish", n = 2 } }) do c.action = "SellPed"; local q, a = raw(P1, c); eq(a.ok, false); eq(q.s.inv.fish, fish - 2); eq(q.s.coins, coins + 12) end
+            -- a new number is a new sale; the friend's too, out of the same bag into the same purse, and both see it
+            eq(X.reply(P1, X.cmd(P1, { action = "SellPed", item = "fish", n = 1 })).ok, true)
+            -- the app started again counts its requests from 1 (another run): no old request, a new sale; again: the same answer
+            for _ = 1, 2 do local q, a = raw(P1, { id = 1, run = "b", action = "SellPed", item = "fish", n = 1 }); eq(a.ok, true); eq(q.s.inv.fish, fish - 4); eq(q.s.coins, coins + 24) end
+            eq(X.reply(P2, X.cmd(P2, { action = "SellPed", item = "fish", n = 2 })).ok, true)
+            for _, p in ipairs({ P1, P2 }) do s = X.last(p).s; eq(s.inv.fish, fish - 6); eq(s.coins, coins + 36); eq(s.ui.sell.left, 0) end
+            r = X.reply(P1, X.cmd(P1, { action = "SellPed", item = "clam", n = 1 })); eq(r.ok, false); assert(r.say:find("더 사지 않아요"))
+            -- a player who was away for a while: the old request is still known
+            X.run(40, { P1 }); X.hello(P2); X.flush(); local q, a = raw(P2, { id = seq + 2, action = "SellPed", item = "fish", n = 2 }); eq(a.ok, true); eq(q.s.inv.fish, fish - 6); eq(q.s.coins, coins + 36)
+        end)
         test("attendance: once a day into the own camp; nothing before the record is read, nothing when it cannot be kept", function()
             local store = newStore(); local X = server(store)
             local function enter(X, p) X.hello(p); X.flush(); X.look(p, CAT1); eq(X.reply(p, X.cmd(p, { action = "Enter", gm = "single", how = "new", sure = true })).ok, true) end

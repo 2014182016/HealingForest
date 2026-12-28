@@ -4854,8 +4854,38 @@ function A.shopSheetV2()
     A.toolRows(items); items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
     A.openSheet(title, items, A.shopSheetV2)
 end
+-- 2026-12-28 (user: "행상한테 재료를 팔 수 있게 해줘"): the window has two tabs, what the peddler brought and what it buys. The
+-- prices and how many more it takes today are the server's (S.ui.sell); it opens on 사기 every time (A.peddlerSheet).
+function A.pedTabs(on)
+    local function tab(i, label) return { label, function() V.pedTab = i; A.pedSheetV2() end, true, on == i and "ember" or "ghost" } end
+    return { row = "거래", tabs = 1, btns = { tab(1, "사기"), tab(2, "팔기") } }
+end
+function A.pedSell(k, n)
+    if V.selling then return end   -- (one sale at a time: a double tap sells once)
+    V.selling = true
+    -- (run: this start of the app. Its request numbers begin at 1 again, and the server must not take them for old ones)
+    V.run = V.run or now .. ":" .. tostring(S.rev)
+    A.send("SellPed", { item = k, n = n, run = V.run }, function(r) V.selling = nil; if r.ok then A.tone(880, .12, "triangle") end; A.again(r) end)
+end
+function A.pedSellSheet(u)
+    local items = { { p = (u.left > 0 and "재료를 사 가요. 오늘 " .. u.left .. "개 더 팔 수 있어요" or "오늘은 더 사지 않아요. 다음에 또 팔아 주세요") .. " · 가진 돈 " .. S.coins .. " G" }, A.pedTabs(2) }
+    for _, k in ipairs(C.items) do
+        local have, price = S.inv[k] or 0, u.price[k]
+        if have > 0 and price then
+            local n = min(have, u.left); local btns = {}
+            -- (the second button: as many as it still takes)
+            if n > 1 then btns[1] = { n .. "개 · " .. n * price .. " G", function() A.pedSell(k, n) end, true, "ember" } end
+            table.insert(btns, 1, { "1개 팔기", function() A.pedSell(k, 1) end, n > 0 })
+            items[#items + 1] = { row = C.itemName[k] .. " · 1개 " .. price .. " G", small = "가진 것 " .. have .. "개", item = k, btns = btns }
+        end
+    end
+    if #items == 2 then items[3] = { p = "팔 재료가 없어요. 채집해 오면 사 가요." } end
+    items[#items + 1] = { btn = "닫기", fn = A.closeSheet, ghost = true }
+    A.openSheet("행상", items, A.pedSheetV2)
+end
 function A.pedSheetV2()
-    local items = { { p = "행상이 오늘 가져온 물건이에요. 가진 돈 " .. S.coins .. " G" } }
+    if V.pedTab == 2 and S.ui and S.ui.sell then return A.pedSellSheet(S.ui.sell) end
+    local items = { { p = "행상이 오늘 가져온 물건이에요. 가진 돈 " .. S.coins .. " G" }, A.pedTabs(1) }
     for _, o in ipairs((S.ui and S.ui.ped) or {}) do
         items[#items + 1] = { row = o.name .. " · " .. o.cost .. " G", small = (o.note or "") .. " · 오늘 남은 수량 " .. (o.left or 0),
             btns = { { (o.left or 0) > 0 and "사기" or "다 팔렸어요", function()
@@ -5436,7 +5466,7 @@ function A.toolSheet(t)
     A.openSheet(S.tools[t] > 0 and (o.name .. " 준비 완료") or (o.name .. o.p .. " 없어요"), items, function() A.toolSheet(t) end)
 end
 function A.peddlerSheet()
-    if A.v2() then return A.pedSheetV2() end
+    if A.v2() then V.pedTab = nil; return A.pedSheetV2() end
     local left = C.riceMax - (S.riceToday or 0)
     A.openSheet("행상", { { p = "이틀에 한 번 들르고, 올 때마다 쌀을 " .. C.riceMax .. "자루까지만 팔아요. 가진 돈 " .. S.coins .. " G" },
         { row = "쌀 한 자루 · " .. C.rice .. " G", small = "가진 쌀 " .. S.inv.rice .. " · 오늘 남은 수량 " .. left .. " · 버섯 솥밥에 들어가요",
@@ -7779,11 +7809,12 @@ function A.drawSheet()
             end
             if it.check then G.shape("check", x + w - pad - 30, cy + h / 2, 28, 28, "#5fae3f") end
             if it.star then G.spr("gstar", x + w - pad - 30, cy + h / 2, 36) end
-            -- icon: a dish's picture at the left of its row (the recipes and the counter, 2026-11-29); dim: not open yet
+            -- icon: a dish's picture at the left of its row (the recipes and the counter, 2026-11-29); dim: not open yet;
+            -- item: an ingredient's (what the peddler buys, 2026-12-28)
             local tx = x + pad + (cheat and 22 or 12)
-            if it.icon then
+            if it.icon or it.item then
                 local s2 = min(42, h - 8); local ix = tx + s2 / 2
-                G.alpha = it.dim and .4 or 1; G.circ(ix, cy + h / 2, s2 / 2 + 3, "#ffffff"); G.dish(it.icon, ix, cy + h / 2, s2); G.alpha = 1
+                G.alpha = it.dim and .4 or 1; G.circ(ix, cy + h / 2, s2 / 2 + 3, "#ffffff"); if it.item then G.icon(it.item, ix, cy + h / 2, s2) else G.dish(it.icon, ix, cy + h / 2, s2) end; G.alpha = 1
                 tx = tx + s2 + 12
             end
             if it.small then
@@ -8365,7 +8396,7 @@ function A.tapAt(x, y, id)
     local PED = C.peddler
     local kx, ky = A.plotAt(PED)
     if A.peddler() and hypot(x - kx, y - ky) < 85 and not V.lock then
-        if A.dayOnly() then A.say("밤에는 행상에게서 살 수 없어요") elseif A.passOr("peddler") then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet) end
+        if A.dayOnly() then A.say("밤에는 행상이 쉬어요 · 거래는 낮에 해요") elseif A.passOr("peddler") then A.walkTo(PED.x - .075, PED.y + .07, A.peddlerSheet) end
         return
     end
     -- a character: it says something and moves (2026-12-24); a spot that is nearer to the finger goes first
@@ -8976,6 +9007,45 @@ function B.scriptTalk()
         { function() A.openShop() end, function() return V.shopMenu and now - B.at > 3 end, "the gem shop's window" },
         { function() A.closeSheet() end, function() return V.sheet == nil and not V.shopMenu end, "it closes" } }
 end
+-- ---- Selling to the peddler (Scene marker FM_Demo_ped, 2026-12-28): the peddler is tapped, the 팔기 tab, one fish by a
+-- double tap, then as many clams as it still takes, all by touches at the drawn buttons; what the server's camp has then.
+-- Then the fertiliser (2026-12-29): a used-up garden, a bag of it by a touch, and the garden is gathered from again.
+-- Logs "[FM_DEMO] PED ...". ----
+function B.scriptPed()
+    local function wait(n) return function() return now - B.at > n end end
+    local function bag(what) B.log("PED " .. what .. ": coins " .. S.coins .. " fish " .. S.inv.fish .. " clam " .. S.inv.clam .. " left " .. tostring(S.ui.sell and S.ui.sell.left)) end
+    -- the drawn button of the row of ingredient k (nil: the tab 팔기)
+    local function press(k, i, times)
+        local fn; for _, it in ipairs(V.sheet.items) do if k and (it.item == k or it.row and it.row:find(k, 1, true)) then fn = it.btns[i][2] elseif not k and it.tabs then fn = it.btns[i][2] end end
+        for _, b in ipairs(V.buttons) do if b.fn == fn and b.on then for _ = 1, times or 1 do A.tap(b.x + b.w / 2, b.y + b.h / 2) end; return end end
+        B.log("FAILED: no button " .. tostring(k) .. " " .. i)
+    end
+    local was, g, left
+    local function garden() for _, p in ipairs(S.placed) do if g and p.id == g or not g and p.type == "garden" then return p end end end
+    -- one try of the garden every .6 s until it is empty
+    local function useUp() if garden().stock > 0 and now - (B.gat or 0) > .6 then B.gat = now; A.send("GatherStart", { spot = g }, function() A.send("GatherDone", { score = 80 }) end) end; return garden().stock == 0 and now - B.gat > 1 end
+    local function plot(what) B.log("PED " .. what .. ": garden " .. garden().stock .. " tries left " .. A.usesLeft("carrot") .. " carrots " .. S.inv.carrot) end
+    return {
+        { function() A.cheat("tut") end, function() return not A.guideOn() end, "the guide is skipped" },
+        { function() for _ = 1, 3 do A.cheat("mats") end; A.cheat("lumber"); A.cheat("flag", { key = "peddler" }) end, function() return A.peddler() and S.inv.fish >= 7 and now - B.at > 1.5 end, "the peddler is here, the bag is full" },
+        { function() A.closeSheet(); if R3 then R3.Look(C.peddler.x - .05, C.peddler.y + .06, 1.4) end end, wait(2), "a look at it" },
+        { function() A.tap(A.plotAt(C.peddler)) end, function() return V.sheet and V.sheet.title == "행상" and now - B.at > 4 end, "tapped, the window opens on 사기" },
+        { function() press(nil, 2) end, function() return V.pedTab == 2 and now - B.at > 5 end, "the tab 팔기" },
+        { function() was = { S.coins, S.inv.fish }; bag("before"); press("fish", 1, 2) end, function() return S.inv.fish == was[2] - 1 and S.coins == was[1] + S.ui.sell.price.fish and now - B.at > 5 end, "one fish sold by a double tap" },
+        { function() was = { S.coins, S.inv.clam, S.ui.sell.left }; bag("one fish"); press("clam", 2) end, function() return S.inv.clam == was[2] - was[3] and S.coins == was[1] + was[3] * S.ui.sell.price.clam and S.ui.sell.left == 0 and now - B.at > 6 end, "the rest of the day in clams" },
+        { function() bag("all sold"); A.closeSheet() end, wait(2), "it closes" },
+        { function() A.cheat("pretty") end, function() return #S.tables > 1 and garden() ~= nil and now - B.at > 1.5 end, "the finished camp" },
+        { nil, function()
+            for _, o in ipairs(S.ui.ped or {}) do if o.key == "fert" then return true end end
+            if now - (B.gat or 0) > .5 then B.gat = now; A.cheat("day") end
+        end, "a day with fertiliser", 90 },
+        { function() local q = garden(); g = q.id; if R3 then R3.Look(q.x, q.y, 1.8) end end, function() return useUp() and now - B.at > 5 end, "the garden is used up" },
+        { function() left = A.usesLeft("carrot"); plot("used up"); A.peddlerSheet() end, wait(3), "the window again" },
+        { function() press("비료", 1) end, function() return garden().stock > 0 end, "fertiliser by a touch" },
+        { function() A.closeSheet() end, function() return A.usesLeft("carrot") == left + garden().stock and now - B.at > 4 end, "the garden can be gathered from again" },
+        { function() plot("fertilised") end, function() return useUp() and A.usesLeft("carrot") == left and now - B.at > 4 end, "and is used up" },
+        { function() plot("gathered") end, wait(1), "done" } }
+end
 -- ---- Two players (Scene marker FM_Demo_duofin, 2026-12-24; editor.play_test with launcherCount 1): player 1 makes the
 -- room and player 2 joins with its code (A.demoParty), then each client plays its own part: a shared mini-game, a night
 -- (1 cooks, 2 serves, cleans and starts the next day), both endings watched by both, the friend's place on the cape, and
@@ -9498,7 +9568,7 @@ function B.tick(dt)
         V.mode = name:sub(1, 2) == "co" and "bot" or "solo"
         P.start({ name }, function() B.wait = now + .3 end)
     elseif B.stage == "play" then
-        B.steps = B.steps or (V.demoTalk and B.scriptTalk() or V.demoGuide and B.scriptGuide() or V.demoUi and B.scriptUi() or V.demoDuo and B.scriptDuo() or V.demoFin and B.scriptFin() or V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
+        B.steps = B.steps or (V.demoPed and B.scriptPed() or V.demoTalk and B.scriptTalk() or V.demoGuide and B.scriptGuide() or V.demoUi and B.scriptUi() or V.demoDuo and B.scriptDuo() or V.demoFin and B.scriptFin() or V.demoNbHome and B.scriptNbHome() or V.demoLight and B.scriptLight() or V.demoDeco and B.scriptDeco() or V.demoLook and B.scriptLook() or (A.v2() and B.scriptV2() or B.script()))
         local st = B.steps[B.j]
         if st and not st[2]() then
             if now - B.at > (st[4] or 40) then B.log("FAILED: " .. st[3]); B.stage = "done" end
@@ -9533,6 +9603,7 @@ function A.setup()
     pcall(function() if this.serviceApi.world:Find("FM_Demo_fin", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoFin = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_duofin", typeof(sg.WorldObject)) ~= nil then V.demoGm = "multi"; V.demo = true; V.demoDuo = true end end)
     pcall(function() if this.serviceApi.world:Find("FM_Demo_talk", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoTalk = true end end)
+    pcall(function() if this.serviceApi.world:Find("FM_Demo_ped", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoPed = true end end)
     -- FM_Demo_ui (2026-12-24): every window and bar drawn anew, each some seconds on the screen
     pcall(function() if this.serviceApi.world:Find("FM_Demo_ui", typeof(sg.WorldObject)) ~= nil then V.demoGm = "single"; V.demo = true; V.demoUi = true end end)
     -- FM_Demo_guide (2026-12-24): a new single camp, the scene the guide begins with, then its card and arrow

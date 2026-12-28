@@ -2242,3 +2242,11 @@
 - 직접 구현: 바닥 모델 `Models/Camp3D/fx_paw`, `fx_paw2`, `fx_paw3`(`output/tools/models/make_props.ps1`, 그림은 `fm_orn.png`의 기존 발자국), `FMClient.lua` `A.layWay`·`A.WAY`(예전 `A.drawWay`와 `u_paw`를 대신함). 검사 `output/tools/luarun/play/walk.lua`에 발자국 항목 1개 추가.
 - 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 `HF3D_World/HF3D_Sources`(모델 3개 등록).
 - 검증: 12번 문서의 같은 제목 항목과 같다.
+
+### 2026-12-28 행상에게 재료 팔기
+
+- 재미스미스 제공 기능 쓰임(기존 활용 확장): `NetworkCall` 서버 호출(`FMClient` → `FMServer.Command`)과 소유자 호출(결과·캠핑장 상태), DataTable(`Gameplay/Tables/General.csv`에 `pedBuyRate`, `pedBuyQty` 두 줄), UIService 캔버스의 기존 창 그리기, 효과음 AudioSource. 새로 쓴 제공 리소스나 외부 에셋은 없다.
+- 활용 아이디어: 남는 재료가 행상 방문 날의 작은 거래거리가 된다. 값과 하루 수량은 데이터 테이블만 고쳐 바꾼다.
+- 직접 구현: `FMRules.lua`(`SellPed`, `api.SellPrice`, `api.SellLeft`, `View`의 `ui.sell`), `FMServer.lua`(같은 판매 요청 한 번만 처리), `FMClient.lua`(`A.pedTabs`, `A.pedSellSheet`, `A.pedSell`, 재료 그림 줄, 확인용 `B.scriptPed`). 재료 그림은 기존 채집 아이콘이다. 시뮬레이션 `output/tools/luarun/FMSimPlay.lua`에 `sell`, `farm`, `till`, `fert` 옵션을 더했다.
+- 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 기존 `FMServer`·`FMClient`(씬 변경 없음).
+- 검증: 12번 문서의 같은 제목 항목과 같다.

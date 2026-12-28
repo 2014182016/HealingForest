@@ -802,7 +802,7 @@ local function join(p)
         players[p.id] = pl
         local was = away[p.id]; away[p.id] = nil
         if was and rooms[was.room] and members(was.room) < CAP[rooms[was.room].gm] then
-            pl.room = was.room; pl.slot = was.slot or {}
+            pl.room = was.room; pl.slot = was.slot or {}; pl.sale = was.sale
             if rooms[was.room].owner == p.id then rooms[was.room].hostGone = nil end
         end
         this.scriptObject:Log("[FM] player joined " .. tostring(p.id))
@@ -1262,6 +1262,17 @@ function this.Command(payload)
     -- blueprint, a placed thing, a tree) travels as c.ref and is handed to the rules as c.id.
     local seq = c.id
     c.id = c.ref; c.ref = nil
+    -- a sale to the peddler is made once, however often its request comes in (2026-12-28; Project_sources/11, part 4): the
+    -- same request gets the answer it got, the same number with something else in it or an older number is refused.
+    -- pl.sale = { run, seq, what, result }: the player's last one. A client's numbers only go up, but an app started again
+    -- counts from 1: run is the client's own word for this start of the app (FMClient A.pedSell)
+    local sale = c.action == "SellPed" and tostring(c.item) .. ":" .. tostring(c.n) or nil
+    local run = tostring(c.run)
+    if sale and (type(seq) ~= "number" or (pl.sale and pl.sale.run == run and seq <= pl.sale.seq)) then
+        local was = pl.sale
+        pushRoom(room, was and was.seq == seq and was.what == sale and was.result or { id = seq, action = c.action, ok = false }, id)
+        return
+    end
     -- a decoration of the gem shop belongs to the camp's owner: only what the owner has bought (never what a client says)
     c.gem = nil
     if c.action == "Place" then c.gem = shop.has(room.owner or id, c.type) end
@@ -1280,6 +1291,7 @@ function this.Command(payload)
     -- (also when a cheat widened it: the rules say so with extra.expanded)
     if ok == true and (c.action == "Expand" or (type(extra) == "table" and extra.expanded)) then room.land = nil; room.landAll = true end
     if type(extra) == "table" then for k, v in pairs(extra) do result[k] = v end end
+    if sale then pl.sale = { run = run, seq = seq, what = sale, result = result } end
     pushRoom(room, result, id)
 end
 
@@ -1314,7 +1326,7 @@ function this.OnUpdate(deltaTime)
     for id, pl in pairs(players) do
         if clock - (pl.seen or clock) > DROP then
             if pl.room then
-                touched[pl.room] = true; away[id] = { room = pl.room, slot = pl.slot }
+                touched[pl.room] = true; away[id] = { room = pl.room, slot = pl.slot, sale = pl.sale }
                 local room = rooms[pl.room]
                 if room and room.owner == id then room.hostGone = clock; saveRoom(room, "owner dropped") end
             end
