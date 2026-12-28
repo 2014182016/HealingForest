@@ -115,7 +115,7 @@ local R = {
     u_gloss = { 10, 0.00391, 0.4043, 0.56641, 0.08008, 7.0732 },
     u_band = { 10, 0.00391, 0.30469, 0.25, 0.08203, 3.0476 },
     u_toast = { 10, 0.00391, 0.23047, 0.375, 0.0625, 6 },
-    u_arrow = { 10, 0.58594, 0.48828, 0.16797, 0.25, 0.6719 },
+    u_arrow = { 10, 0.58594, 0.48828, 0.21875, 0.25, 0.875 },   -- (2026-12-28: drawn by output/tools/sprites/guide_arrow.ps1, not on Tripo)
     u_acorn = { 10, 0.83984, 0.83984, 0.12891, 0.15625, 0.825 },
     u_moon = { 10, 0.83984, 0.67773, 0.15527, 0.15625, 0.9938 },
     u_tools = { 10, 0.83984, 0.5166, 0.15625, 0.15527, 1.0063 },
@@ -129,7 +129,7 @@ local R = {
     ci_pin_crown = { 11, 0.79297, 0.30859, 0.10156, 0.10156, 1 }, ci_pin_donut = { 11, 0.89648, 0.30859, 0.10156, 0.10156, 1 },
     ci_pin_ribbon = { 11, 0.79297, 0.20508, 0.10156, 0.10156, 1 }, ci_pin_star = { 11, 0.89648, 0.20508, 0.10156, 0.10156, 1 },
     u_att = { 11, 0.0293, 0.00586, 0.22656, 0.22656, 1 },   -- (the attendance calendar, drawn by orn_atlas.ps1)
-    u_paw = { 11, 0.6875, 0.02344, 0.15625, 0.15625, 1 },   -- (a fat white one drawn by orn_atlas.ps1 at (704, 840), 160 px)
+    -- (the fat white paw print at (704, 840), 160 px, of the same sheet is the picture of the model fx_paw, make_props.ps1)
     u_gram = { 10, 0.83984, 0.15234, 0.1416, 0.19531, 0.725 },
     -- the round HUD buttons at (996, 268), (1260, 268), (1540, 268) and (996, 536), drawn by output/tools/sprites/hud_icons.ps1
     -- (2026-12-24: chat, hudset, hudcheat, hudnb and hudbuild are Tripo pictures in the same places now, and three new ones
@@ -4158,6 +4158,7 @@ function A.view3d()
         local o = add("gl" .. i, "fx_glow", g[1], g[2], .06 + i * .0004, 0, 1); o.sx, o.sz, o.raw = d, d, true
     end
     if V.sc then A.sceneClear(it) elseif R3.fh then R3.fh = nil end
+    A.layWay(add, near)
     A.lightItems(it, add, near)
     R3.Sync(it)
 end
@@ -5153,25 +5154,52 @@ end
 -- where the cat is going (2026-12-24): paw prints left and right along the way, white, fat and with a brown edge (user, 2026-12-25: "발자국은
 -- 다시 흰색으로 바꿔주고 대신 좀 두껍게로"; thin cream ones had been taken for the flower beds, brown ones came between) and the plain yellow ring on the tapped place (user, after a leaf wreath had been tried: "나뭇잎 고리로 표시하는건 하지말고 그냥
 -- 원래 노란색 위치 찍는걸로")
-function A.drawWay()
-    local p = cat.path; if not p then return end
-    local pts = { { cat.x, cat.y } }; for _, q in ipairs(p.pts or { p }) do pts[#pts + 1] = { q.x or q[1], q.y or q[2] } end
-    local z = clamp(R3.zoom or 1, .7, 1.7)
-    -- the prints keep to the land (counted back from the far end), so they do not slide along with the cat
-    local n, side, left = 0, 1, .02
-    for i = #pts, 2, -1 do
-        local a, b = pts[i], pts[i - 1]; local dx, dy = b[1] - a[1], (b[2] - a[2]) * .734; local l = hypot(dx, dy)
-        while left < l and n < 26 do
-            local k = left / l; local x, y = a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k
-            local ox, oy = -dy / l * .0068 * side, dx / l * .0068 * side / .734
-            local qx, qy = A.px(x + ox, y + oy, .04); local fx, fy = A.px(x - dx / l * .02, y - dy / l * .02 / .734, .04)
-            local rot = math.deg(math.atan(fx - qx, -(fy - qy))); local s = 25 * z
-            G.spr("u_paw", qx, qy, s, false, rot)
-            n = n + 1; side = -side; left = left + .027
+-- 2026-12-28 (user: "발자국이 데칼 형식으로 월드에 남고, 캐릭터를 가리지 않았으면 좋겠어"): both lie on the ground of the 3D camp now (models fx_paw,
+-- fx_ring; they were pictures over the screen), so the cat and whatever else stands before them hides them. The prints the cat
+-- has come past stay A.WAY.stay seconds, then grow faint (fx_paw2, fx_paw3) and are gone, 1 second in all (user, the same day: "사라지는
+-- 시간은 1초로 해줘"; 6 before); those it never came to go with the way.
+-- cap: the most there are, the oldest go first. add, near: A.view3d's own
+A.WAY = { stay = .5, fade = .5, cap = 80, size = .8, gap = .027 }
+function A.layWay(add, near)
+    if V.sc then V.way = nil; return end
+    local K, w = A.WAY, V.way; if not w then w = { q = {}, n = 0 }; V.way = w end
+    local p, q = cat.path, w.q
+    if p ~= w.path then
+        local there = w.path and hypot(cat.x - w.path.x, (cat.y - w.path.y) * .734) < .04
+        for i = #q, 1, -1 do if not q[i].t then if there then q[i].t = now else table.remove(q, i) end end end
+        w.path = p
+        if p then
+            -- counted back from the far end; r: how far before it
+            local pts, new = { { cat.x, cat.y } }, {}; for _, e in ipairs(p.pts or { p }) do pts[#pts + 1] = { e.x or e[1], e.y or e[2] } end
+            local side, left, past = 1, .02, 0
+            for i = #pts, 2, -1 do
+                local a, b = pts[i], pts[i - 1]; local dx, dy = b[1] - a[1], (b[2] - a[2]) * .734; local l = hypot(dx, dy)
+                while left < l and #new < K.cap do
+                    local k = left / l; w.n = w.n + 1
+                    new[#new + 1] = { id = w.n, r = past + left, x = a[1] + (b[1] - a[1]) * k - dy / l * .0068 * side, y = a[2] + (b[2] - a[2]) * k + dx / l * .0068 * side / .734,
+                        yaw = math.deg((math.atan2 or math.atan)(-dx, dy)) }
+                    side = -side; left = left + K.gap
+                end
+                left = left - l; past = past + l
+            end
+            for i = #new, 1, -1 do new[i].at = now + (#new - i) * .008; q[#q + 1] = new[i] end   -- (they come up one after another, from the cat on)
+            while #q > K.cap do table.remove(q, 1) end
         end
-        left = left - l
     end
-    if p.tap then local qx, qy = A.px(p.x, p.y, .05); G.ringE(qx, qy, 34, 17, "#ffd84a") end
+    -- come past: no further from the end than the cat is
+    if p then
+        local rem, x, y = 0, cat.x, cat.y
+        for _, e in ipairs(p.pts or { p }) do local ex, ey = e.x or e[1], e.y or e[2]; rem = rem + hypot(ex - x, (ey - y) * .734); x, y = ex, ey end
+        for _, o in ipairs(q) do if not o.t and o.r >= rem then o.t = now end end
+        if p.tap and near(p.x, p.y, 0) then local o = add("wayring", "fx_ring", p.x, p.y, .06); o.sx, o.sz, o.raw = 1.7, 1.7, true end
+    end
+    for i = #q, 1, -1 do
+        local o = q[i]; local f = o.t and (now - o.t - K.stay) / K.fade or 0
+        if f >= 1 then table.remove(q, i)
+        elseif now >= o.at and near(o.x, o.y, 0) then
+            local e = add("way" .. o.id, f <= 0 and "fx_paw" or (f < .5 and "fx_paw2" or "fx_paw3"), o.x, o.y, .05, o.yaw); e.sx, e.sz, e.raw = K.size, K.size, true
+        end
+    end
 end
 -- the tap itself: to the point, or, when the cat cannot stop there (sea, shut land, a building), as near to it as it can
 -- come (A.route)
@@ -7372,11 +7400,9 @@ function A.drawMap()
     if not R3 then actors[#actors + 1] = { y = .33, fn = function() G.spr("p_counter", W * .5, H * .36, 200) end } end
     table.sort(actors, function(a, b) return a.y < b.y end)
     for _, a in ipairs(actors) do a.fn() end
-    if cat.path then
-        if R3 then A.drawWay() else
-            local dx, dy = cat.path.x - cat.x, cat.path.y - cat.y; local n = min(14, floor(hypot(dx * W, dy * H) / 26))
-            for i = 1, n do G.circ((cat.x + dx * i / n) * W, (cat.y + dy * i / n) * H + 44, 5, "#ffffffcc") end
-        end
+    if cat.path and not R3 then   -- (in the 3D camp the way lies on the ground, A.layWay)
+        local dx, dy = cat.path.x - cat.x, cat.path.y - cat.y; local n = min(14, floor(hypot(dx * W, dy * H) / 26))
+        for i = 1, n do G.circ((cat.x + dx * i / n) * W, (cat.y + dy * i / n) * H + 44, 5, "#ffffffcc") end
     end
     -- order bubbles above everything that stands on the ground
     for _, g in ipairs(S.guests) do
@@ -7950,8 +7976,8 @@ function A.drawGuideArrow()
     far = 1
     local bob = sin(now * 7) * 8
     local x, y = gx + pick[2] * far + pick[4] * bob, gy + pick[3] * far + pick[5] * bob
-    -- 2026-12-24 (user: "가이드에서 노출되는 화살표도 기존의 게임 ui와 비슷한 느낌으로"): a carved wooden arrow (Tripo) with a soft shadow, a
-    -- small stretch in its hop and a ripple on the ground under it when it points down
+    -- 2026-12-24 (user: "가이드에서 노출되는 화살표도 기존의 게임 ui와 비슷한 느낌으로"): an arrow with a white sticker line and a soft shadow, a
+    -- small stretch in its hop and a ripple on the ground under it when it points down. 2026-12-28 (user: "가이드 화살표를 좀더 캐주얼하게 바꿔줘"): a plump round yellow one instead of the wooden one
     local rot = ({ 90, -90, 180, 0 })[pick[1] + 1]; local st = 1 + .05 * sin(now * 7 + 1.2)
     if pick[1] == 3 and R3 and not onButton then local k = (now * .9) % 1; G.alpha = (1 - k) * .8; G.ringE(gx, gy + 6, 16 + 26 * k, 8 + 13 * k, "#ffe9a8"); G.alpha = 1 end
     G.spr("u_arrow", x + 3, y + 6, 88 * st, false, rot, .28, "#000000"); G.spr("u_arrow", x, y, 88 * st, false, rot)
@@ -8921,6 +8947,7 @@ end
 function B.scriptGuide()
     return { { nil, function() return V.sc ~= nil and V.sc.which == "guide" end, "the guide's scene begins", 60 }, { nil, function() return V.sc == nil end, "it is over", 90 },
         { nil, function() return now - B.at > 8 end, "the card and the arrow" }, { function() A.walkGround(.62, .5) end, function() return now - B.at > 1.4 and not cat.path end, "a walk round the fire" },
+        { function() A.walkGround(.42, .6) end, function() return now - B.at > 3 and not cat.path end, "back, till its paw prints are gone" },
         { function() P.start({ "spear" }, function() end) end, function() return now - B.at > 8 end, "the harpoon" } }
 end
 -- ---- The characters, the peak and the menu (Scene marker FM_Demo_talk, 2026-12-24): four tables, every neighbour at
@@ -9814,7 +9841,7 @@ end
 function A.canLeave() return S ~= nil and not S.open and not V.panel and not V.place and not V.sheet and not V.lock end
 function A.leave()
     if not A.canLeave() then A.say("낮에 창과 미니게임이 없을 때 메인으로 갈 수 있어요"); return end
-    cat.path = nil; cat.after = nil
+    cat.path = nil; cat.after = nil; V.way = nil
     A.send("Leave", {}, function() end)
 end
 -- ---- the main screen's picture (2026-11-27): one painted view over the camp (fm_bg3 title_bg, output/art/mainmenu),

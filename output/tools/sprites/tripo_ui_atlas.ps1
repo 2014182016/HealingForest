@@ -62,7 +62,7 @@ Lay 'u_scroll' ([TripoCut]::Cut($ba, 295, 703, 595, 144)) 4 392 580 132
 Lay 'u_gloss' ([UiMake]::Gloss($bb, (New-Object Drawing.Rectangle 275, 204, 637, 90))) 4 528 580 90
 Lay 'u_band' ([UiMake]::Band(256, 84)) 4 628 256 84
 Lay 'u_toast' ([UiMake]::Toast(384, 64)) 4 724 384 64
-Lay 'u_arrow' ([TripoCut]::Cut($ui, 440, 5, 205, 290)) 600 268 256 256
+Lay 'u_arrow' (& "$PSScriptRoot\guide_arrow.ps1" -Bitmap) 600 268 256 256   # (2026-12-28: the plump yellow arrow; the wooden one stays in ui_a.png)
 Lay 'u_acorn' ([TripoCut]::Cut($ui, 755, 15, 230, 270)) 860 4 160 160
 Lay 'u_moon' ([TripoCut]::Cut($ui, 765, 485, 255, 255)) 860 170 160 160
 Lay 'u_tools' ([TripoCut]::Cut($ui, 278, 762, 248, 245)) 860 336 160 160

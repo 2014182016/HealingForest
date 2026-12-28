@@ -2228,3 +2228,17 @@
 
 - 변경: 직접 구현한 손님 이동(`FMClient.lua` `A.guestStep`, `A.landMap`, `A.route`)만 바꿨다. 새로 쓴 재미스미스 제공 리소스나 새 에셋은 없다. 제공 펭귄의 걷기 동작은 위 항목과 같이 쓴다.
 - 검증: 12번 문서의 "손님이 테이블을 돌아서 걷기"와 같다.
+
+### 2026-12-28 가이드 화살표 그림 교체
+
+- 변경: 가이드 화살표 `u_arrow`를 외부 생성 그림(tripo3d.ai)에서 직접 그린 그림으로 바꿨다. 새로 쓴 재미스미스 제공 리소스나 외부 에셋은 없다.
+- 직접 구현: `output/tools/sprites/guide_arrow.ps1`(거리 함수로 그려 `AIGenerated/UI/FixedMap/fm_ui.png`의 (600, 268)에 224 x 256으로 넣음), `FMClient.lua`의 `R.u_arrow` 영역. `tripo_ui_atlas.ps1`로 시트를 다시 만들어도 새 화살표가 들어간다.
+- 검증: 12번 문서의 같은 날짜 항목과 같다. 미확인: 휴대폰.
+
+### 2026-12-28 발자국 바닥 데칼
+
+- 재미스미스 제공 기능 쓰임(기존 활용 확장): `World:Instantiate`로 복제한 WorldObject를 `position`·`eulerAngles`·`SetActive`로 바닥에 깔고 다시 쓴다(`FMView3D.lua` `M.Sync`의 기존 방식). 새로 쓴 제공 리소스나 외부 에셋은 없다.
+- 활용 아이디어: 이동 경로 표시가 캐릭터를 가리지 않고, 걸어온 길이 캠핑장 바닥에 잠시 남는다.
+- 직접 구현: 바닥 모델 `Models/Camp3D/fx_paw`, `fx_paw2`, `fx_paw3`(`output/tools/models/make_props.ps1`, 그림은 `fm_orn.png`의 기존 발자국), `FMClient.lua` `A.layWay`·`A.WAY`(예전 `A.drawWay`와 `u_paw`를 대신함). 검사 `output/tools/luarun/play/walk.lua`에 발자국 항목 1개 추가.
+- 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 `HF3D_World/HF3D_Sources`(모델 3개 등록).
+- 검증: 12번 문서의 같은 제목 항목과 같다.

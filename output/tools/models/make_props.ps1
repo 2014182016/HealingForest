@@ -2,7 +2,9 @@
 # 왕관같이 머리 위에 작게 악세서리류도 추가해줘"), the frame by the campfire the attendance charms hang on (garland, garlandlights) with its 24
 # charms (orn_01 .. orn_24: the Tripo picture of output/art/tripo_ui/cut as a swollen piece of painted wood with a cut edge, on a clothespin;
 # since 2026-12-25 before a wall of planks between the posts, user: "가랜드 뒤 배경이 뚫려있어서 오너먼트가 2d인게 어색해"), and the pieces of the camp's light
-# (ray_* light shafts, fx_long_* the shadow a fire throws, spark_* the floating lights).
+# (ray_* light shafts, fx_long_* the shadow a fire throws, spark_* the floating lights), and the cat's paw prints on the ground
+# (fx_paw, and fx_paw2 / fx_paw3 fainter as they fade; 2026-12-28, user: "make the footprints decals that stay in the world and do not cover the character"):
+# the picture u_paw of fm_orn.png on a flat 1 x 1 square, toes toward +z.
 # Each goes to Assets/.../Models/Camp3D/<id>/ as OBJ + MTL + PNG + a ready material and the wrapper prefab HF3D_<id>.prefab
 # (WorldObject root, the model nested in it), like make_model_prefabs.ps1 and bake_scene.ps1 do. GUIDs in .meta files are kept.
 # Usage: make_props.ps1 [-Only id1,id2]      then bring the Editor forward and put the prefabs under HF3D_World/HF3D_Sources.
@@ -159,6 +161,8 @@ public static class Props {
       foreach (int r in new[] { 0, 1 }) { m.Id(); m.RY(r * 60 - 30); int a = m.UV(-.5, 0, 0, 0, 1, 0, 0, 0), b = m.UV(.5, 0, 0, 0, 1, 0, 1, 0), c = m.UV(.5, 1, 0, 0, 1, 0, 1, 1), d = m.UV(-.5, 1, 0, 0, 1, 0, 0, 1); m.Quad(a, b, c, d); }
     } else if (id == "fx_long") {   // on the ground: starts at the thing (z 0), 1 long away from the fire (z +1), 1 wide
       int a = m.UV(-.5, 0, 0, 0, 1, 0, 0, 0), b = m.UV(.5, 0, 0, 0, 1, 0, 1, 0), c = m.UV(.5, 0, 1, 0, 1, 0, 1, 1), d = m.UV(-.5, 0, 1, 0, 1, 0, 0, 1); m.Quad(a, b, c, d);
+    } else if (id.StartsWith("fx_paw")) {   // flat on the ground, 1 x 1, the toes toward z +
+      int a = m.UV(-.5, 0, -.5, 0, 1, 0, 0, 0), b = m.UV(.5, 0, -.5, 0, 1, 0, 1, 0), c = m.UV(.5, 0, .5, 0, 1, 0, 1, 1), d = m.UV(-.5, 0, .5, 0, 1, 0, 0, 1); m.Quad(a, b, c, d);
     } else if (id == "spark") {   // a light in the air: three crossed cards of glow
       m.S(1, 1, 1); for (int r = 0; r < 3; r++) { m.Id(); if (r == 1) m.RY(90); if (r == 2) m.RX(90); int a = m.UV(-.5, -.5, 0, 0, 1, 0, 0, 0), b = m.UV(.5, -.5, 0, 0, 1, 0, 1, 0), c = m.UV(.5, .5, 0, 0, 1, 0, 1, 1), d = m.UV(-.5, .5, 0, 0, 1, 0, 0, 1); m.Quad(a, b, c, d); } }
     return m; }
@@ -211,6 +215,11 @@ public static class Props {
       sh *= .8 + .2 * Ss(0, 46, x) * Ss(624, 578, x); sh *= .84 + .16 * Ss(0, 50, y);
       b.SetPixel(400 + x, y, Color.FromArgb(255, (int)Math.Min(255, Mix(214, 226, tone) * sh), (int)Math.Min(255, Mix(150, 166, tone) * sh), (int)Math.Min(255, Mix(92, 104, tone) * sh))); }
     b.Save(file, ImageFormat.Png); }
+  // the paw print: the picture of the attendance sheet, k of its strength; what is clear is brown too, so no light edge shows when it is small
+  public static void PawTex(string sheet, string file, double k) { int W = 256; var b = new Bitmap(W, W, PixelFormat.Format32bppArgb);
+    using (var s = new Bitmap(sheet)) using (var g = Graphics.FromImage(b)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; g.DrawImage(s, new Rectangle(4, 4, W - 8, W - 8), new Rectangle(704, 840, 160, 160), GraphicsUnit.Pixel); }
+    for (int y = 0; y < W; y++) for (int x = 0; x < W; x++) { var p = b.GetPixel(x, y); b.SetPixel(x, y, p.A == 0 ? Color.FromArgb(0, 104, 70, 38) : Color.FromArgb((int)Math.Round(p.A * k), p.R, p.G, p.B)); }
+    b.Save(file, ImageFormat.Png); b.Dispose(); }
   // pictures of the light: ray (soft sides, thin streaks, gone at both ends), long (a shadow that fades), spark (a bright middle and its glow)
   public static void Tex(string id, string file) { int w = 64, h = 64; if (id == "ray") { w = 128; h = 128; } var L = new List<double[]>(); if (id == "garlandglow") { w = 512; h = 256; foreach (double y in Ropes) for (int i = 0; i <= 8; i++) { double x = 2 * (i / 8.0 * .94 + .03) - 1; L.Add(new[] { x * (GW - .12), y - SAG * (1 - x * x) - .055 }); } for (int i = 0; i < 10; i++) L.Add(new[] { (2 * i / 9.0 - 1) * (GW - .3), 3.36 - .05 * Math.Sin(i * 2.1) }); } var b = new Bitmap(w, h, PixelFormat.Format32bppArgb);
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { double u = (x + .5) / w, v = 1 - (y + .5) / h, a = 0; double[] c = { 255, 255, 255 };
@@ -230,13 +239,13 @@ $matA = [IO.File]::ReadAllText("$dst\fx_glow\Materials\HF3D_fx_glow.mat") -repla
 $matS = [IO.File]::ReadAllText("$dst\fx_shadow\Materials\HF3D_fx_shadow.mat") -replace "`r`n", "`n"  # plain see-through
 $pngMeta = [IO.File]::ReadAllText("$dst\fx_glow\HF3D_fx_glow.png.meta") -replace "`r`n", "`n"
 $tmpl = [regex]::Match([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'make_model_prefabs.ps1')), '(?s)\$prefab = @"\r?\n(.*?)\r?\n"@').Groups[1].Value -replace "`r`n", "`n"
-$ids = @('pin_sprout', 'pin_berry', 'pin_cream', 'pin_melon', 'pin_crown', 'pin_donut', 'pin_ribbon', 'pin_star', 'garland', 'garlandlights', 'garlandglow') + (1..24 | % { 'orn_{0:00}' -f $_ }) + @('ray', 'fx_long', 'spark')
+$ids = @('pin_sprout', 'pin_berry', 'pin_cream', 'pin_melon', 'pin_crown', 'pin_donut', 'pin_ribbon', 'pin_star', 'garland', 'garlandlights', 'garlandglow') + (1..24 | % { 'orn_{0:00}' -f $_ }) + @('ray', 'fx_long', 'spark', 'fx_paw', 'fx_paw2', 'fx_paw3')
 foreach ($id in $ids) {
     if ($Only -and ($Only -notcontains $id)) { continue }
     $name = "HF3D_$id"; $dir = Join-Path $dst $id; $isNew = -not (Test-Path $dir); [void](New-Item -ItemType Directory -Force "$dir\Materials")
     [void](Guid-Of $dir "folderAsset: yes`nDefaultImporter:`n  externalObjects: {}`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n"); [void](Guid-Of "$dir\Materials" "folderAsset: yes`nDefaultImporter:`n  externalObjects: {}`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n")
-    $png = Join-Path $dir "$name.png"; $m = if ($id -match "^orn_") { [Props]::Charm((Join-Path $repo "output\art\tripo_ui\cut\$id.png"), $png) } else { [Props]::Make($id) }; $kind = if ($id -match '^(ray|spark|garlandglow)') { 'add' } elseif ($id -match '^fx_long') { 'alpha' } elseif ($id -match '^orn_') { 'cut' } elseif ($id -eq 'garlandlights') { 'lamp' } else { 'solid' }
-    if ($kind -eq 'cut') { } elseif ($id -eq 'garland') { [Props]::PlankTex($png) } elseif ($kind -in 'add', 'alpha') { [Props]::Tex($id, $png) } else { [Props]::Palette($png) }
+    $png = Join-Path $dir "$name.png"; $m = if ($id -match "^orn_") { [Props]::Charm((Join-Path $repo "output\art\tripo_ui\cut\$id.png"), $png) } else { [Props]::Make($id) }; $kind = if ($id -match '^(ray|spark|garlandglow)') { 'add' } elseif ($id -match '^fx_(long|paw)') { 'alpha' } elseif ($id -match '^orn_') { 'cut' } elseif ($id -eq 'garlandlights') { 'lamp' } else { 'solid' }
+    if ($kind -eq 'cut') { } elseif ($id -eq 'garland') { [Props]::PlankTex($png) } elseif ($id -match '^fx_paw') { [Props]::PawTex((Join-Path $repo 'Assets\Vulcanus\MyAssets\HealingForest\AIGenerated\UI\FixedMap\fm_orn.png'), $png, @{ fx_paw = .96; fx_paw2 = .62; fx_paw3 = .3 }[$id]) } elseif ($kind -in 'add', 'alpha') { [Props]::Tex($id, $png) } else { [Props]::Palette($png) }
     [IO.File]::WriteAllText("$dir\$name.obj", $m.Obj($name, "$name.png"), $utf8); [IO.File]::WriteAllText("$dir\$name.mtl", "newmtl $name`nKd 1 1 1`nKa 0 0 0`nKs 0 0 0`nmap_Kd $name.png`n", $utf8)
     if (-not (Test-Path "$png.meta")) { [IO.File]::WriteAllText("$png.meta", ($pngMeta -replace '(?m)^guid: .*$', "guid: $([guid]::NewGuid().ToString('N'))"), $utf8) }
     $tg = Guid-Of $png ''; $og = Guid-Of "$dir\$name.obj" ''; [void](Guid-Of "$dir\$name.mtl" "DefaultImporter:`n  externalObjects: {}`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n")
@@ -249,6 +258,8 @@ foreach ($id in $ids) {
         if ($kind -eq 'cut') { $mt = $mt -replace '(?m)^    - _AlphaClip: .*$', '    - _AlphaClip: 1' -replace '(?m)^  m_CustomRenderQueue: .*$', '  m_CustomRenderQueue: 2450' -replace 'RenderType: Opaque', 'RenderType: TransparentCutout' }
         if ($kind -eq 'cut') { $mt = $mt -replace '(?m)^    - _EmissionColor: .*$', '    - _EmissionColor: {r: 0.26, g: 0.26, b: 0.26, a: 1}' -replace '(?m)^  m_LightmapFlags: .*$', '  m_LightmapFlags: 2'; $mt = [regex]::Replace($mt, '(?m)(^    - _EmissionMap:\n        m_Texture: )\{[^}]*\}', "`${1}{fileID: 2800000, guid: $tg, type: 3}") }   # (their own colours stay a little by night)
         if ($kind -eq 'lamp') { $mt = $mt -replace '(?m)^    - _EmissionColor: .*$', '    - _EmissionColor: {r: 2.6, g: 2.4, b: 2.1, a: 1}' -replace '(?m)^  m_LightmapFlags: .*$', '  m_LightmapFlags: 2'; $mt = [regex]::Replace($mt, '(?m)(^    - _EmissionMap:\n        m_Texture: )\{[^}]*\}', "`${1}{fileID: 2800000, guid: $tg, type: 3}") } }
+    if ($id -match '^fx_paw') {   # white, and in the shade where the ground is
+        $mt = $mt -replace '(?m)^    - (_BaseColor|_Color): .*$', '    - $1: {r: 0.95, g: 0.95, b: 0.95, a: 1}' -replace '(?m)^  - _RECEIVE_SHADOWS_OFF\n', '' -replace '(?m)^    - _ReceiveShadows: .*$', '    - _ReceiveShadows: 1' }
     if ($id -match '^spark') { $mt = $mt -replace '(?m)^    - _EmissionColor: .*$', '    - _EmissionColor: {r: 1.7, g: 1.7, b: 1.7, a: 1}' }
     if ($id -eq "garlandglow") { $mt = $mt -replace "(?m)^    - _EmissionColor: .*$", "    - _EmissionColor: {r: 1.25, g: 1.25, b: 1.25, a: 1}" }
     [IO.File]::WriteAllText("$dir\Materials\$name.mat", $mt, $utf8); [void](Guid-Of "$dir\Materials\$name.mat" "NativeFormatImporter:`n  externalObjects: {}`n  mainObjectFileID: 2100000`n  userData: `n  assetBundleName: `n  assetBundleVariant: `n")
