@@ -655,8 +655,47 @@ function A.send(action, fields, cb)
     V.seq = V.seq + 1
     -- c.id is the request number; an "id" among the fields (a blueprint, a placed thing, a tree) travels as c.ref
     local c = fields or {}; c.action = action; c.ref = c.id; c.id = V.seq
-    V.pending[V.seq] = { cb = cb, at = now }
+    V.pending[V.seq] = { cb = cb, at = now, act = action }
     this.scriptObject:CallServer(this.Server, "Command", json.encode(c))
+end
+-- ---- the connection (2026-12-30: nothing was said when it broke; the camp stood there and every press went nowhere).
+-- V.net counts real seconds, V.heard is when anything last came from the server: a snapshot about once a second in the
+-- camp, an answer to Hello every 3 seconds on the main screen. Quiet for NET_SLOW seconds a small line shows, for
+-- NET_LOST the camp stops under a window, no press passes, and Hello is sent until the server answers; then it goes on.
+local NET_SLOW, NET_LOST = 6, 10
+function A.heard()
+    if V.heard and A.netLost() then V.backAt = now; A.say("다시 연결됐어요") end
+    V.heard = V.net or 0
+end
+function A.netQuiet() return this.Server and (V.net or 0) - (V.heard or 0) or 0 end
+function A.netLost() return A.netQuiet() > NET_LOST end
+-- what the client asks by itself: no answer to these is nothing to tell the player
+A.HUSH = { Probe = true, ProbeGrid = true, Free = true, Expand = true, EndSeen = true, CookQuit = true, GatherQuit = true, BuildQuit = true }
+function A.noAnswer(pnd)
+    local was = V.toast
+    if pnd.cb then pnd.cb({ ok = false }) end
+    if V.toast == was and not A.HUSH[pnd.act] and pnd.at > (V.backAt or -1) then A.say("응답이 늦어지고 있어요 · 잠시만 기다려 주세요") end
+end
+-- over everything else, last in the frame
+function A.drawNet()
+    if A.netLost() then
+        A.hoverShow(false)
+        local pw, ph = 620, 190; local px, py = W / 2 - pw / 2, H / 2 - ph / 2
+        G.rect(0, 0, W, H, "#16261ccc")
+        G.rr(px - 5, py - 5, pw + 10, ph + 10, "#5a3a22"); G.rr(px, py, pw, ph, "#fff3d6")
+        G.text(V.heard and "서버와 연결이 끊겼어요" or "서버에 연결하지 못했어요", W / 2, py + 54, 32, "#b5532a", "center", pw - 40)
+        G.text("다시 연결하고 있어요" .. string.rep(".", floor(V.net * 2) % 4), W / 2, py + 104, 21, "#3a2718", "center", pw - 40)
+        G.text("인터넷 연결을 확인해 주세요", W / 2, py + 142, 18, "#8a6540", "center", pw - 40)
+    elseif V.heard and A.netQuiet() > NET_SLOW then A.note("연결을 확인하고 있어요…", H - 40)
+    elseif V.sv and S and A.campShown() and not V.sheet then
+        A.note(V.sv == "off" and "이번 방은 저장되지 않아요" or "저장이 안 되고 있어요 · 다시 시도하는 중", 146)
+    elseif V.sv == "fail" and V.menu and not (V.sub or V.ask or V.ward or V.rankMenu or V.shopMenu) then
+        A.note("캠핑장을 아직 저장하지 못했어요 · 다시 시도하는 중", H - 130)
+    end
+end
+function A.note(t, y)
+    local w = ulen(t) * 16 + 44
+    G.pill(W / 2 - w / 2, y, w, 34, "#8a3a22ee"); G.text(t, W / 2, y + 18, 17, "#fff3d6", "center", w)
 end
 function A.sayResult(r) if r and r.say then A.say(r.say) end end
 -- 2026-12-24 (QA): a start the server said yes to after the 4 seconds a request waits. The try and the ingredients are
@@ -7288,7 +7327,7 @@ function A.tickLocal(dt)
     for i = #V.out, 1, -1 do local o = V.out[i]; if A.guestStep(o, o.tx, C.v2.guestY, dt, C.v2.guestIn * 1.12) then table.remove(V.out, i) end end
     for id, pnd in pairs(V.pending) do
         -- (kept a while longer: a late yes to a start still opens its panel, A.lateReply)
-        if now - pnd.at > 4 then V.pending[id] = nil; V.late[id] = pnd; if pnd.cb then pnd.cb({ ok = false }) end end
+        if now - pnd.at > 4 then V.pending[id] = nil; V.late[id] = pnd; A.noAnswer(pnd) end
     end
     if V.later and now >= V.later.t then A.say(V.later.say); V.later = nil end
     if S.settle and not V.settleShown and not V.panel and not V.sheet and not cat.path and not V.lock then A.settleSheet() end
@@ -8292,6 +8331,8 @@ function A.tap(x, y) A.pointer("down", x, y, 97); A.pointer("up", x, y, 97) end
 function A.pointer(kind, x, y, id)
     if kind == "up" and V.touch then V.touch[id] = nil end
     if not C then return end
+    -- (no connection: nothing is pressed; a finger lifted still counts, so nothing stays held)
+    if kind ~= "up" and A.netLost() then return end
     if V.intro then if kind == "down" then A.introTap(x, y) end; return end   -- (first: it lies over everything)
     -- the end credits take every touch; a tap (after their first half second) ends them
     if V.credits then if kind == "down" and now - V.credits.t0 > .5 then A.endCredits() end; return end
@@ -8490,6 +8531,7 @@ __CLIENT_CALL__(this, sg.Type.string)
 function this.Co(payload)
     local ok, m = pcall(json.decode, payload)
     if not ok or type(m) ~= "table" then return end
+    A.heard()
     local ok2, why = pcall(A.netEvent, m)
     if not ok2 then this.scriptObject:Log("[FM] CO_ERROR " .. tostring(why)) end
 end
@@ -8509,7 +8551,7 @@ end
 __CLIENT_CALL__(this, sg.Type.string)
 function this.Peers(payload)
     local ok, m = pcall(json.decode, payload)
-    if ok and type(m) == "table" then A.netPeers(m.pl) end
+    if ok and type(m) == "table" then A.heard(); A.netPeers(m.pl) end
 end
 
 -- a long snapshot arrives in pieces (FMServer sendSnapshot): "sendId:index:count" and the text
@@ -8517,6 +8559,7 @@ __CLIENT_CALL__(this, sg.Type.string, sg.Type.string)
 function this.Part(head, text)
     local sid, k, n = head:match("^(%d+):(%d+):(%d+)$")
     if not sid then return end
+    A.heard()
     V.parts = V.parts or {}
     for old in pairs(V.parts) do if old ~= sid then V.parts[old] = nil end end
     V.parts[sid] = V.parts[sid] or { n = tonumber(n) }; V.parts[sid][tonumber(k)] = text
@@ -8526,6 +8569,7 @@ __CLIENT_CALL__(this, sg.Type.string, sg.Type.string)
 function this.Snapshot(payload, resultPayload)
     local ok, m = pcall(json.decode, payload)
     if not ok or type(m) ~= "table" then return end
+    A.heard()
     if m.parts then
         local list = V.parts and V.parts[tostring(m.parts)]; if V.parts then V.parts[tostring(m.parts)] = nil end
         -- a piece went missing: ask for the whole snapshot again
@@ -8564,7 +8608,13 @@ function this.Snapshot(payload, resultPayload)
             V.ext = ext; A.useCfg()
         end
     end
-    if m.s or m.menu then V.adm = m.adm == true end
+    if m.s or m.menu then
+        V.adm = m.adm == true
+        -- "fail": the camp could not be written yet (the server tries again), "off": this room is never saved
+        local at = m.s and "camp" or "menu"
+        if V.sv == "fail" and m.sv == nil and V.svAt == at then A.say("저장했어요") end
+        V.sv = m.sv; V.svAt = at
+    end
     if m.set then A.setTake(m.set) end
     if m.rec then
         -- the numbers come as floats; a failed read keeps what was shown before
@@ -8596,7 +8646,7 @@ function this.Snapshot(payload, resultPayload)
     -- the room is over (FMServer closeRoom: its owner left): told in a window on the main screen
     if r.closed then
         V.sub = nil; V.entering = nil
-        V.ask = { title = "게임이 끝났어요", lines = { r.say or "방이 닫혀 메인 화면으로 돌아왔어요", "캠핑장은 방 주인의 것으로 저장돼요" }, yes = "확인" }
+        V.ask = { title = "게임이 끝났어요", lines = { r.say or "방이 닫혀 메인 화면으로 돌아왔어요", r.moved and "가장 최근에 연 곳에서 이어서 할 수 있어요" or "캠핑장은 방 주인의 것으로 저장돼요" }, yes = "확인" }
         this.scriptObject:Log("[FM] room closed: " .. tostring(r.say))
         return
     end
@@ -10226,16 +10276,21 @@ function A.frame(dt)
             A.drawMenu()
             local toast = V.toast
             if toast and now < toast.untilAt then local w = ulen(toast.t) * 19 + 50; G.pill(W / 2 - w / 2, H - 78, w, 44, "#22382cee"); G.text(toast.t, W / 2, H - 55, 22, "#fff3d6", "center", w) end
-            G.finish(); return
+            A.drawNet(); G.finish(); return
         end
         G.rect(0, 0, W, H, "#1f3a2b"); G.text("캠핑장을 불러오는 중…", W / 2, H / 2, 28, "#fff3d6", "center")
-        G.finish(); return
+        A.drawNet(); G.finish(); return
     end
     -- Game time (the clock "now") moves here. The cheat speed runs several steps a frame, or one shorter step, so
     -- nothing is skipped at high speed; 0 pauses. The server runs its own clock at the same speed (FMRules Tick).
     local sp = S.cheat and S.cheat.speed or 1
     local reps, stepDt = 1, dt * sp
     if sp > 1 then reps = floor(sp); stepDt = dt end
+    -- no connection: the camp stands still, and the server is asked for it until it answers
+    if A.netLost() then
+        reps = 1; stepDt = 0
+        if V.net - (V.helloAt or -9) > 3 then V.helloAt = V.net; this.scriptObject:CallServer(this.Server, "Hello") end
+    end
     local run = CH.dash and 5 or 1
     for _ = 1, reps do
         now = now + stepDt
@@ -10310,6 +10365,7 @@ function A.frame(dt)
             G.pill(W / 2 - w / 2, 96, w, 44, "#22382cee"); G.text(toast.t, W / 2, 119, 22, "#fff3d6", "center", w)
         end
     end
+    A.drawNet()
     G.finish()
 end
 
@@ -10387,6 +10443,7 @@ end
 ---@param deltaTime number
 function this.OnUpdate(deltaTime)
     local dt = min(.05, deltaTime or 0)
+    V.net = (V.net or 0) + min(.5, deltaTime or 0)   -- (at most half a second a frame: an app coming back is not "no connection")
     pcall(hideMe)
     if not this.Root or not ui then return end
     local ok, why = pcall(A.frame, dt)

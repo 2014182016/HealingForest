@@ -63,12 +63,14 @@ local function store()
     return lookStore or nil
 end
 local function lookField(id) return LOOKS[id] and (',"look":' .. json.encode(LOOKS[id])) or "" end
--- CAMPS[uid] = { state = "loading" | "ok" | "none" | "err", text, day, star, slot, wait = { fn }, asked, writing, again }
+-- CAMPS[uid] = { state = "loading" | "ok" | "none" | "err", text, day, star, slot, wait = { fn }, asked, writing, again,
+--   and since 2026-12-30 what "which server a camp is open on" below describes }
 -- uid: the account (Player.userId), the same in every session; players and rooms are keyed by the connection (Player.id)
 local CAMPS = {}
 local campStore = nil
 local SAVE_EVERY, HOST_WAIT, LOAD_WAIT, WRITE_WAIT, CHUNK = 45, 30, 8, 20, 6000
-local closeRoom, pushMenu
+local closeRoom, pushMenu, loadCamp
+local rec = {}   -- (what belongs to the player, further down)
 -- ---- who may cheat (2026-12-02, user: "실제 게임에서도 치트를 쓰고 싶긴 한데, 일반 사용자한텐 노출되게 하고 싶지 않아") ----
 -- The cheat window and the test ways in (c.demo, c.ext, "auto") are for making the game. In the Creator Editor everyone
 -- has them (docs: PlatformService.isEditor, the running process). In the real game only the accounts listed here
@@ -399,17 +401,66 @@ local function adoptLook(id, entry)
         this.scriptObject:Log("[FM] LOOK from the saved camp " .. tostring(id) .. " " .. entry.look)
     end
 end
+-- ---- which server a camp is open on (2026-12-30: a player went on with the camp on another server, came back to this one
+-- and got the older camp still kept here, which was then written over the newer one) ----
+-- The key "o_<uid>" holds the claim of the server the camp was opened on last. Opening a camp puts a claim of its own there
+-- before the first write, and every write first looks whether the claim is still its own. When it is not, the camp goes on
+-- somewhere else: nothing is written from here any more (lostCamp). A camp kept from an earlier visit (entry.check) is used
+-- again only while the claim is its own or the one it was read with; otherwise it is read anew.
+-- (docs: DataStore GetAsync answers from its own cache for about 4 seconds; there is no conditional write, so this is a
+-- check before the write and not a lock.)
+-- entry.seen: the claim there was when the camp was read ("" = none, nil = not known); entry.claim, claimed: our own.
+-- entry.unsaved: the text is not in the store yet; fails, retryAt: failed writes in a row and when the next try is.
+local RETRY = { 5, 10, 20, 30 }
+local function claimKey(uid) return "o_" .. uid end
+-- fn(value) with the claim in the store ("" = none), or fn(nil, why)
+local function readClaim(st, uid, fn)
+    local okCall, why = pcall(function()
+        st:GetAsync(claimKey(uid), function(code, message, value)
+            if absent(code) then fn("")
+            elseif code == 1 then fn(tostring(value or ""))
+            else fn(nil, tostring(code) .. " " .. tostring(message)) end
+        end)
+    end)
+    if not okCall then fn(nil, tostring(why)) end
+end
+-- is the camp kept here still the newest one? (entry.checks: who waits for the answer)
+local function checkCamp(uid, entry, fn)
+    if entry.checks then entry.checks[#entry.checks + 1] = fn; return end
+    entry.checks = { fn }; entry.asked = clock
+    local function done(keep)
+        local list = entry.checks
+        if not list then return end
+        entry.checks = nil; entry.checkDone = nil; entry.check = nil
+        if not keep and CAMPS[uid] == entry then
+            this.scriptObject:Log("[FM] CAMP opened elsewhere since, read again " .. uid)
+            entry.over = true; CAMPS[uid] = nil
+        end
+        for _, f in ipairs(list) do loadCamp(uid, f) end
+    end
+    entry.checkDone = done
+    local st = cstore()
+    if not st then done(true); return end
+    -- (no answer or an error: the kept camp is used; its writes still look at the claim, so nothing newer is lost)
+    readClaim(st, uid, function(v)
+        if entry.checkDone ~= done then return end
+        done(v == nil or v == "" or v == entry.claim or v == entry.seen)
+    end)
+end
 -- fn(entry) once the player's saved camp is known (at once when it already is)
-local function loadCamp(uid, fn)
+function loadCamp(uid, fn)
     local entry = CAMPS[uid]
-    if entry and (entry.state == "ok" or entry.state == "none") then fn(entry); return end
+    if entry and (entry.state == "ok" or entry.state == "none") then
+        if entry.check then checkCamp(uid, entry, fn) else fn(entry) end
+        return
+    end
     if entry and entry.state == "loading" then entry.wait[#entry.wait + 1] = fn; return end
     entry = entry or {}; CAMPS[uid] = entry
-    entry.state = "loading"; entry.wait = { fn }; entry.asked = clock; entry.why = nil
+    entry.state = "loading"; entry.wait = { fn }; entry.asked = clock; entry.why = nil; entry.seen = nil
     local st = cstore()
     if not st then entry.why = "no store"; campDone(uid, entry, "err"); return end
     local token = {}; entry.token = token
-    local okCall, why = pcall(function()
+    local function read()
         st:GetAsync(campKeys(uid), function(code, message, value)
             if entry.token ~= token or entry.state ~= "loading" or entry.head then return end
             if absent(code) then campDone(uid, entry, "none"); return end
@@ -430,43 +481,121 @@ local function loadCamp(uid, fn)
                 end)
             end
         end)
-    end)
-    if not okCall then entry.why = tostring(why); campDone(uid, entry, "err") end
-end
--- the pieces go to the slot not in use, then the head names that slot: a write that stops half-way leaves the old camp
-local function writeCamp(uid, entry)
-    local st = cstore()
-    if not st or not entry.text then return end
-    if entry.writing and clock - entry.writing < WRITE_WAIT then entry.again = true; return end
-    entry.writing = clock; entry.again = nil
-    local text = entry.text
-    local slot = (entry.slot == 0) and 1 or 0
-    local head, parts = rules.SavePack(text, slot, CHUNK)
-    local token = {}; entry.wtoken = token
-    local left, failed = #parts, false
-    local function fail(what, code, message)
-        if failed or entry.wtoken ~= token then return end
-        failed = true; entry.writing = nil
-        this.scriptObject:Log("[FM] CAMP save FAILED " .. uid .. " " .. what .. " " .. tostring(code) .. " " .. tostring(message))
     end
-    local okCall, why = pcall(function()
+    readClaim(st, uid, function(v, why)
+        if entry.token ~= token or entry.state ~= "loading" or entry.seen then return end
+        if v == nil then entry.why = "claim " .. why; campDone(uid, entry, "err"); return end
+        entry.seen = v
+        local okCall, whyC = pcall(read)
+        if not okCall then entry.why = tostring(whyC); campDone(uid, entry, "err") end
+    end)
+end
+-- the main screen of this account shows whether its camp could be written (a room's snapshot carries it every second)
+local function tellSave(uid) for id, pl in pairs(players) do if pl.uid == uid and not pl.room then pushMenu(id) end end end
+-- the camp was opened somewhere else: what is kept here is over, and so is a room still open on it (never written)
+local function lostCamp(uid, entry)
+    entry.over = true; entry.unsaved = nil; entry.writing = nil; entry.wtoken = nil
+    if CAMPS[uid] == entry then CAMPS[uid] = nil end
+    this.scriptObject:Log("[FM] CAMP goes on elsewhere, not written " .. uid)
+    for _, room in pairs(rooms) do
+        if room.uid == uid and not room.nosave then
+            room.nosave = true
+            closeRoom(room, "opened elsewhere", "이 캠핑장을 다른 곳에서 열어서 메인 화면으로 돌아왔어요", true)
+        end
+    end
+    tellSave(uid)
+end
+-- the pieces go to a slot not in use, then the head names that slot: a write that stops half-way leaves the old camp.
+-- A failed write is tried again after RETRY seconds for as long as this server runs, also after the player has left.
+local function writeCamp(uid, entry)
+    if not entry.text or entry.over then return end
+    if entry.writing then entry.again = true; return end
+    entry.writing = clock; entry.again = nil
+    local token = {}; entry.wtoken = token
+    local text, slot = entry.text, (entry.slot == 0) and 1 or 0
+    -- a write that never answered may still arrive: its slot is left alone
+    local hung = entry.hung or {}
+    if hung[slot] then for k = 0, 3 do if k ~= entry.slot and not hung[k] then slot = k; break end end end
+    entry.wslot = slot
+    local function live() return entry.wtoken == token and not entry.over end
+    local function fail(what, code, message)
+        if not live() then return end
+        entry.wtoken = nil; entry.writing = nil; entry.writeFail = nil
+        entry.fails = (entry.fails or 0) + 1
+        entry.retryAt = clock + RETRY[math.min(entry.fails, #RETRY)]
+        this.scriptObject:Log("[FM] CAMP save FAILED " .. uid .. " " .. what .. " " .. tostring(code) .. " " .. tostring(message) .. " try=" .. entry.fails)
+        if entry.fails == 1 then tellSave(uid) end
+    end
+    entry.writeFail = fail
+    local st = cstore()
+    if not st then fail("store", "", "no store"); return end
+    -- one call to the store whose answer counts only while this write is the one going on
+    local function set(key, value, what, fn)
+        local okCall, why = pcall(function()
+            st:SetAsync(key, value, function(code, message, got)
+                if not live() then return end
+                if code ~= 1 or got ~= value then fail(what, code, message); return end
+                fn()
+            end)
+        end)
+        if not okCall then fail(what, "call", why) end
+    end
+    local function pieces()
+        local head, parts = rules.SavePack(text, slot, CHUNK)
+        local left = #parts
         for i, part in ipairs(parts) do
-            st:SetAsync(campKeys(uid, slot, i), part, function(code, message, value)
-                if entry.wtoken ~= token or failed then return end
-                if code ~= 1 or value ~= part then fail("piece " .. i, code, message); return end
+            set(campKeys(uid, slot, i), part, "piece " .. i, function()
                 left = left - 1
                 if left > 0 then return end
-                st:SetAsync(campKeys(uid), head, function(c2, m2, v2)
-                    if entry.wtoken ~= token or failed then return end
-                    if c2 ~= 1 or v2 ~= head then fail("head", c2, m2); return end
-                    entry.slot = slot; entry.writing = nil
+                set(campKeys(uid), head, "head", function()
+                    local failed = (entry.fails or 0) > 0
+                    entry.slot = slot; entry.writing = nil; entry.wtoken = nil; entry.writeFail = nil; entry.fails = 0; entry.retryAt = nil
                     this.scriptObject:Log("[FM] CAMP saved " .. uid .. " bytes=" .. #text .. " pieces=" .. #parts .. " slot=" .. slot)
-                    if entry.again then writeCamp(uid, entry) end
+                    if entry.text == text then entry.unsaved = nil end
+                    if failed then tellSave(uid) end
+                    if entry.again or entry.unsaved then writeCamp(uid, entry) end
                 end)
             end)
         end
+    end
+    readClaim(st, uid, function(v, why)
+        if not live() then return end
+        if v == nil then fail("claim", "", why); return end
+        if entry.claim and v == entry.claim then entry.claimed = true; pieces(); return end
+        -- (every claim is new, so the one from before ours can only be the store's 4 second cache)
+        if entry.claimed and v ~= "" and v == entry.seen then pieces(); return end
+        -- not ours yet: taken only when nobody else has taken it since the camp was read
+        if entry.claimed and v ~= "" or not entry.claimed and entry.seen and v ~= entry.seen then lostCamp(uid, entry); return end
+        entry.seen = v; entry.claim = entry.claim or rec.newId()
+        set(claimKey(uid), entry.claim, "claim", function() entry.claimed = true; pieces() end)
     end)
-    if not okCall then fail("call", why, "") end
+end
+-- failed writes are tried again, a write or a check without an answer ends
+local function tickCamps()
+    local list = {}
+    for uid in pairs(CAMPS) do list[#list + 1] = uid end
+    for _, uid in ipairs(list) do
+        local entry = CAMPS[uid] or {}
+        if entry.checkDone and clock - entry.asked > LOAD_WAIT then entry.checkDone(true)
+        elseif entry.writing then
+            if clock - entry.writing > WRITE_WAIT then
+                entry.hung = entry.hung or {}; entry.hung[entry.wslot] = true
+                if entry.hung[0] and entry.hung[1] and entry.hung[2] and entry.hung[3] then entry.hung = { [entry.wslot] = true } end
+                entry.writeFail("write", "", "no answer")
+            end
+        elseif entry.unsaved and entry.retryAt and clock >= entry.retryAt then entry.retryAt = nil; writeCamp(uid, entry) end
+    end
+end
+-- the player comes (back) to this server: a camp kept from before is looked at again, unless it is open here
+local function recheck(uid)
+    local entry = CAMPS[uid]
+    if not entry or entry.state ~= "ok" and entry.state ~= "none" then return end
+    for _, room in pairs(rooms) do if room.uid == uid and not room.nosave then return end end
+    entry.check = true
+end
+local function saveField(entry, room)
+    if room and room.uid and room.nosave then return ',"sv":"off"' end
+    return entry and (entry.fails or 0) > 0 and ',"sv":"fail"' or ""
 end
 -- ---- what belongs to the player and not to the camp (2026-12-02): DataStore "hf_player_v1", two keys per account.
 -- "set_<uid>" = "bgm|sfx" (loudness, 0 .. 100): written a moment after the last change.
@@ -474,7 +603,7 @@ end
 -- earlier camps and in this one, endings seen in earlier camps and in this one (0/1), and which camp "this one" is
 -- (S.campId, saved with the camp). Everything is a highest value or is counted per camp, so writing the same camp again
 -- adds nothing. Never written before it has been read (a failed read must not wipe it). A cheated camp is not recorded.
-local rec = { of = {}, set = {}, RETRY = 30, WAIT = 2, TRIES = 3 }
+rec.of = {}; rec.set = {}; rec.RETRY = 30; rec.WAIT = 2; rec.TRIES = 3
 function rec.store()
     if rec.ds == nil then
         rec.ds = false
@@ -711,7 +840,7 @@ function saveRoom(room, why)
     local entry = CAMPS[room.uid] or {}; CAMPS[room.uid] = entry
     if entry.state == "loading" then entry.token = nil; entry.head = nil end
     if entry.text == text and entry.state == "ok" then return end
-    entry.text = text; entry.day = S.day; entry.star = S.star; entry.look = LOOKS[room.owner]
+    entry.text = text; entry.day = S.day; entry.star = S.star; entry.look = LOOKS[room.owner]; entry.unsaved = true
     if entry.state == "loading" then campDone(room.uid, entry, "ok") else entry.state = "ok" end
     this.scriptObject:Log("[FM] CAMP keep " .. room.uid .. " why=" .. tostring(why) .. " bytes=" .. #text .. " day=" .. tostring(S.day))
     writeCamp(room.uid, entry)
@@ -731,7 +860,7 @@ local function pushRoom(room, result, callerId, cfgFor)
     local shared = {}
     if result then shared.say = result.shared and result.say or nil; shared.ending = result.ending end
     local sharedText = json.encode(shared)
-    local head = '{"s":' .. state .. ',"epoch":' .. room.epoch .. ',"gm":"' .. room.gm .. '"' .. (room.code and (',"code":"' .. room.code .. '"') or "")
+    local head = '{"s":' .. state .. ',"epoch":' .. room.epoch .. ',"gm":"' .. room.gm .. '"' .. (room.code and (',"code":"' .. room.code .. '"') or "") .. saveField(room.uid and CAMPS[room.uid], room)
     for id, p in pairs(players) do
         if p.room == room.key then
             local cfg = ""
@@ -760,7 +889,8 @@ function pushMenu(id, result, withCfg)
     local menu = { save = "?" }
     local entry = pl.uid and CAMPS[pl.uid] or nil
     adoptLook(id, entry)
-    if entry and entry.state == "ok" then menu.save = { day = entry.day or 1, star = entry.star or 1 }
+    if entry and entry.check then loadCamp(pl.uid, function() local q = players[id]; if q and not q.room then pushMenu(id) end end)
+    elseif entry and entry.state == "ok" then menu.save = { day = entry.day or 1, star = entry.star or 1 }
     elseif entry and entry.state == "none" then menu.save = false
     elseif pl.uid and not (entry and (entry.state == "loading" or (entry.state == "err" and clock - (entry.asked or 0) < 20))) then
         loadCamp(pl.uid, function() local q = players[id]; if q and not q.room then pushMenu(id) end end)
@@ -778,7 +908,7 @@ function pushMenu(id, result, withCfg)
         demo = ',"n":' .. tostring(pl.n) .. ',"open":' .. json.encode(open)
     end
     shop.check(id)
-    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. rec.setField(pl.uid) .. rec.attField(pl.uid) .. shop.field(id) .. admField(pl) .. demo .. cfg .. '}', json.encode(result or {}))
+    sendSnapshot(id, '{"menu":' .. json.encode(menu) .. ',"me":' .. json.encode(tostring(id)) .. lookField(id) .. rec.setField(pl.uid) .. rec.attField(pl.uid) .. shop.field(id) .. admField(pl) .. saveField(entry) .. demo .. cfg .. '}', json.encode(result or {}))
 end
 
 -- positions only, to the rest of the mover's room
@@ -805,6 +935,7 @@ local function join(p)
             pl.room = was.room; pl.slot = was.slot or {}; pl.sale = was.sale
             if rooms[was.room].owner == p.id then rooms[was.room].hostGone = nil end
         end
+        recheck(pl.uid)
         this.scriptObject:Log("[FM] player joined " .. tostring(p.id))
         rec.join(p.id, pl.uid)
         if LOOKS[p.id] == nil then
@@ -852,8 +983,9 @@ function this.OnStart()
     this.scriptObject:Log("[FM] shop: purchase callback=" .. tostring(okP) .. (okP and "" or (" " .. tostring(whyP))))
 end
 
--- The room is over: saved as its owner's camp, everyone still in it is shown the main screen (line: what they are told).
-function closeRoom(room, why, line)
+-- The room is over: saved as its owner's camp, everyone still in it is shown the main screen (line: what they are told;
+-- moved: the camp was opened somewhere else and goes on there).
+function closeRoom(room, why, line, moved)
     if not room or rooms[room.key] ~= room then return end
     saveRoom(room, why)
     rooms[room.key] = nil
@@ -862,7 +994,7 @@ function closeRoom(room, why, line)
     for id, pl in pairs(players) do
         if pl.room == room.key then
             pl.room = nil; pl.slot = {}
-            pushMenu(id, { closed = true, say = line })
+            pushMenu(id, { closed = true, moved = moved, say = line })
         end
     end
 end
@@ -1053,6 +1185,9 @@ local function enterOwn(id, pl, c, entry)
     pl.x, pl.y, pl.face, pl.carry = .44, .31, 1, false
     this.scriptObject:Log("[FM] room entered " .. room.key .. " by " .. tostring(id) .. " how=" .. tostring(how) .. " saved=" .. tostring(S ~= nil) .. " day=" .. tostring(room.S.day))
     saveRoom(room, how)
+    -- opening a camp makes it this server's from now on, also when nothing has changed yet
+    local kept = CAMPS[pl.uid]
+    if kept and not room.nosave and not kept.claimed and not kept.writing then writeCamp(pl.uid, kept) end
     return true, line, room
 end
 
@@ -1115,6 +1250,14 @@ function this.Command(payload)
             -- the saved camp is asked of the store first (answered at once when it is known already)
             if pl.entering and clock - pl.entering < LOAD_WAIT + 1 then return end
             pl.entering = clock
+            -- the camp is open in another room of this account (a second device, or the app started again before the old
+            -- connection was given up): that room is saved and ends first
+            if own and c.ask ~= true then
+                for _, r in pairs(rooms) do
+                    if r.uid == pl.uid and not r.nosave then closeRoom(r, "opened again", "이 캠핑장을 다른 곳에서 열어서 메인 화면으로 돌아왔어요", true) end
+                end
+            end
+            recheck(pl.uid)
             loadCamp(pl.uid, function(entry)
                 local q = players[id]
                 if q ~= pl or pl.room or not pl.entering then return end
@@ -1338,7 +1481,7 @@ function this.OnUpdate(deltaTime)
     for _, room in pairs(rooms) do
         if room.owner and room.hostGone and clock - room.hostGone > HOST_WAIT then closeRoom(room, "owner gone", "방 주인의 연결이 끊겨 메인 화면으로 돌아왔어요") end
     end
-    rec.tick()
+    rec.tick(); tickCamps()
     -- a saved camp the store never answered about
     for uid, entry in pairs(CAMPS) do
         if entry.state == "loading" and clock - (entry.asked or clock) > LOAD_WAIT then entry.token = nil; entry.head = nil; entry.why = "no answer"; campDone(uid, entry, "err") end

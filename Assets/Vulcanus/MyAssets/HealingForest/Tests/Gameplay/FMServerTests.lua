@@ -70,7 +70,7 @@ function this.Create()
             function X.cmd(p, c) X.as(p); X.seq = X.seq + 1; c.id = X.seq; T.Command(json.encode(c)); X.flush(); return X.seq end
             function X.move(p, x) X.as(p); T.Move(json.encode({ x = x, y = .5, face = 1, carry = false })) end
             function X.look(p, s) X.as(p); T.Look(s); X.flush() end
-            function X.run(seconds, alive) local t = 0; while t < seconds do for _, p in ipairs(alive or {}) do X.move(p, .1 + (t % 1) * .1) end; T.OnUpdate(.2); t = t + .2 end; X.flush() end
+            function X.run(seconds, alive) local t = 0; while t < seconds do for _, p in ipairs(alive or {}) do X.move(p, .1 + (t % 1) * .1) end; T.OnUpdate(.2); X.flush(); t = t + .2 end end
             function X.left(p) leaveFn(p) end
             -- a recorded Snapshot's payload, pieces put together
             local function whole(list, i)
@@ -516,6 +516,56 @@ function this.Create()
             X = server(store); enter(X, P1); X.cmd(P1, { action = "SkipGuide" }); eq(ask(X, P1).ok, true); eq(store.data["att_1001"], "1|" .. d .. "|2")
             store.data["att_1001"] = "x"; X = server(store); enter(X, P1); X.cmd(P1, { action = "SkipGuide" }); eq(ask(X, P1).ok, false); eq(store.data["att_1001"], "x")
         end)
+        -- 2026-12-30: which server a camp is open on, failed writes tried again
+        local function reach(X, how) X.hello(P1); X.flush(); return X.reply(P1, X.cmd(P1, { action = "Enter", gm = "single", how = how })) end
+        test("a camp played further on another server comes back as it is there, not as this server remembers it", function()
+            local store = newStore(); local A = server(store); reach(A, "new")
+            A.cmd(P1, { action = "Cheat", op = "lumber" }); A.cmd(P1, { action = "Leave" }); A.left(P1); A.flush()
+            local B = server(store); local _, m = reach(B, "continue"); eq(m.s.inv.wood, 10)
+            B.cmd(P1, { action = "Cheat", op = "lumber" }); B.cmd(P1, { action = "Leave" }); B.left(P1); B.flush()
+            local r; r, m = reach(A, "continue"); eq(r.ok, true); eq(m.s.inv.wood, 20)
+            A.run(60, { P1 }); A.cmd(P1, { action = "Leave" })
+            _, m = reach(server(store), "continue"); eq(m.s.inv.wood, 20)
+        end)
+        test("a room left open on another server never writes over the camp opened later; it ends and says why", function()
+            local store = newStore(); local A = server(store); reach(A, "new"); A.cmd(P1, { action = "Cheat", op = "lumber" }); A.run(50, { P1 })
+            local B = server(store); reach(B, "continue")
+            B.cmd(P1, { action = "Cheat", op = "lumber" }); B.cmd(P1, { action = "Leave" })
+            A.cmd(P1, { action = "Cheat", op = "lumber" }); A.cmd(P1, { action = "Cheat", op = "lumber" }); A.run(50, { P1 })
+            local mm, rr = A.last(P1); assert(mm.menu, "still in the old room"); assert(A.log("goes on elsewhere"))
+            local _, m = reach(server(store), "continue"); eq(m.s.inv.wood, 20)
+        end)
+        test("the same account on a second connection: the first room is saved and ends, the second goes on with it", function()
+            local store = newStore(); local X = server(store); reach(X, "new"); X.cmd(P1, { action = "Cheat", op = "lumber" })
+            local P1b = { id = 12, userId = 1001 }
+            X.hello(P1b); X.flush(); local n0 = X.count(P1)
+            local r, m = X.reply(P1b, X.cmd(P1b, { action = "Enter", gm = "single", how = "continue" }))
+            eq(r.ok, true); eq(m.s.inv.wood, 10); eq(X.closedSince(P1, n0), true)
+            local mm, rr = X.last(P1); eq(mm.menu ~= nil, true)
+        end)
+        test("a failed save is told, tried again until it works, also after the player has left", function()
+            local store = newStore(); local X = server(store); reach(X, "new"); X.run(5, { P1 })
+            eq(X.last(P1).sv, nil); store.mode = "error"
+            X.cmd(P1, { action = "Cheat", op = "lumber" }); X.run(50, { P1 }); eq(X.last(P1).sv, "fail")
+            X.cmd(P1, { action = "Leave" }); local m = X.last(P1); assert(m.menu); eq(m.sv, "fail")
+            X.left(P1); store.mode = "ok"; X.run(40)
+            local _, m2 = reach(server(store), "continue"); eq(m2.s.inv.wood, 10)
+            X.hello(P1); X.flush(); eq(X.last(P1).sv, nil)
+        end)
+        test("a save the store never answers counts as failed and is written again; nothing newer is lost", function()
+            local store = newStore(); local X = server(store); reach(X, "new"); X.run(5, { P1 })
+            store.mode = "silent"; X.cmd(P1, { action = "Cheat", op = "lumber" }); X.run(75, { P1 }); eq(X.last(P1).sv, "fail")
+            store.mode = "ok"; X.run(60, { P1 }); eq(X.last(P1).sv, nil)
+            local _, m = reach(server(store), "continue"); eq(m.s.inv.wood, 10)
+        end)
+        test("a returning player whose claim cannot be read plays on, but nothing newer is written over", function()
+            local store = newStore(); local A = server(store); reach(A, "new"); A.cmd(P1, { action = "Leave" }); A.left(P1); A.flush()
+            local B = server(store); reach(B, "continue"); B.cmd(P1, { action = "Cheat", op = "lumber" }); B.cmd(P1, { action = "Leave" })
+            store.mode = "error"; local r = reach(A, "continue"); eq(r.ok, true)
+            store.mode = "ok"; A.run(60, { P1 }); assert(A.last(P1).menu, "the old camp goes on")
+            local _, m = reach(server(store), "continue"); eq(m.s.inv.wood, 10)
+        end)
+
         return report
     end
     return api

@@ -2250,3 +2250,11 @@
 - 직접 구현: `FMRules.lua`(`SellPed`, `api.SellPrice`, `api.SellLeft`, `View`의 `ui.sell`), `FMServer.lua`(같은 판매 요청 한 번만 처리), `FMClient.lua`(`A.pedTabs`, `A.pedSellSheet`, `A.pedSell`, 재료 그림 줄, 확인용 `B.scriptPed`). 재료 그림은 기존 채집 아이콘이다. 시뮬레이션 `output/tools/luarun/FMSimPlay.lua`에 `sell`, `farm`, `till`, `fert` 옵션을 더했다.
 - 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 기존 `FMServer`·`FMClient`(씬 변경 없음).
 - 검증: 12번 문서의 같은 제목 항목과 같다.
+
+### 2026-12-30 캠핑장 저장 보호와 연결 안내
+
+- 재미스미스 제공 기능 쓰임(기존 활용 확장): DataStore `hf_camp_v1`에 계정마다 Key `o_<userId>`(캠핑장을 마지막으로 연 서버의 표시)를 더해 `GetAsync`·`SetAsync`로 읽고 쓴다. `NetworkCall`의 기존 `Hello`·`Snapshot`으로 연결을 확인한다. 새로 쓴 제공 리소스나 외부 에셋은 없다.
+- 활용 아이디어: 조건부 쓰기가 없는 저장소에서 표시 Key 하나로 옛 서버가 새 저장을 덮는 일을 막는다.
+- 직접 구현: `FMServer.lua`(`readClaim`, `checkCamp`, `loadCamp`, `lostCamp`, `writeCamp`, `tickCamps`, 상태에 `sv`), `FMClient.lua`(`A.heard`, `A.netLost`, `A.drawNet`, `A.note`, `A.noAnswer`), 검사 `FMServerTests.lua` 6개와 `output/tools/luarun/play/net.lua`.
+- 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 기존 `FMServer`·`FMClient`(씬 변경 없음).
+- 검증: 12번 문서의 같은 날짜 항목과 같다. 문서 확인은 저장소 안의 API 설명(`GetAsync` 약 4초 캐시, 조건부 갱신 없음)으로 했다. 미확인: 에디터 실행, 휴대폰, 실제 서버 두 대.
