@@ -294,7 +294,7 @@ MonoBehaviour:
       data:
         _startType: 1
         _minPlayerCount: 1
-        _maxPlayerCount: 2
+        _maxPlayerCount: 10
         _playerWaitTime: 0
     - rid: 6269752910750942019
       type: {class: GameSettingRuntimeConfig, ns: GameFramework.Runtime.Definition, asm: GameFramework.Runtime}

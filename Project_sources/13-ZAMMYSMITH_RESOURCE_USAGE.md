@@ -2266,3 +2266,4 @@
 - 직접 구현: `FMServer.lua`(`dirWrite`, `dirTick`, `dirFind`), `FMClient.lua` `A.enter`의 안내 창.
 - 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 기존 `FMServer`·`FMClient`(씬 변경 없음).
 - 검증: 12번 문서의 같은 제목 항목과 같다. 미확인: 에디터 실행, 휴대폰, 실제 서버 두 대.
+- Zone 설정: `maxPlayerCount` 2 → 10(`Room.Match.asset`, `GameFrameworkManifest.asset`). 에디터 없이 파일의 값만 바꿨으므로 에디터 Zone 설정에서 10으로 보이는지 확인이 필요하다(미확인).
