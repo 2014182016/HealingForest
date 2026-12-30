@@ -2258,3 +2258,11 @@
 - 직접 구현: `FMServer.lua`(`readClaim`, `checkCamp`, `loadCamp`, `lostCamp`, `writeCamp`, `tickCamps`, 상태에 `sv`), `FMClient.lua`(`A.heard`, `A.netLost`, `A.drawNet`, `A.note`, `A.noAnswer`), 검사 `FMServerTests.lua` 6개와 `output/tools/luarun/play/net.lua`.
 - 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 기존 `FMServer`·`FMClient`(씬 변경 없음).
 - 검증: 12번 문서의 같은 날짜 항목과 같다. 문서 확인은 저장소 안의 API 설명(`GetAsync` 약 4초 캐시, 조건부 갱신 없음)으로 했다. 미확인: 에디터 실행, 휴대폰, 실제 서버 두 대.
+
+### 2026-12-30 다른 서버의 친구 방 찾기
+
+- 재미스미스 제공 기능 쓰임(기존 활용 확장): DataStore `hf_camp_v1`에 Key `r_<방 코드>`를 더해 열린 방의 시각을 `SetAsync`·`GetAsync`로 나눈다. 새로 쓴 제공 리소스나 외부 에셋은 없다.
+- 활용 아이디어: 서버끼리 이야기하는 기능이 없어도 저장소를 게시판처럼 써서 친구 방이 열려 있는지 알려 준다.
+- 직접 구현: `FMServer.lua`(`dirWrite`, `dirTick`, `dirFind`), `FMClient.lua` `A.enter`의 안내 창.
+- 적용 위치: `Scenes/KawaiiIsland_v3.unity`의 기존 `FMServer`·`FMClient`(씬 변경 없음).
+- 검증: 12번 문서의 같은 제목 항목과 같다. 미확인: 에디터 실행, 휴대폰, 실제 서버 두 대.

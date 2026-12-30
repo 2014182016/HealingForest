@@ -566,6 +566,24 @@ function this.Create()
             local _, m = reach(server(store), "continue"); eq(m.s.inv.wood, 10)
         end)
 
+        test("a friend's code typed on another server: told that the room is open elsewhere, that there is none, or that it is not known", function()
+            local store = newStore(); local A, B = server(store), server(store)
+            local function join(X, code) return X.reply(P2, X.cmd(P2, { action = "Enter", gm = "multi", how = "join", code = code })) end
+            A.hello(P1); A.flush(); A.look(P1, CAT1)
+            local _, m = A.reply(P1, A.cmd(P1, { action = "Enter", gm = "multi", how = "create" })); A.run(2, { P1 })
+            B.hello(P2); B.flush(); B.look(P2, CAT2)
+            local r = join(B, m.code); eq(r.ok, false); eq(r.need, "elsewhere")
+            r = join(B, m.code == "1111" and "2222" or "1111"); eq(r.need, nil); assert(r.say:find("코드의 방이 없어요"), r.say)
+            r = join(B, "x"); assert(r.say:find("코드의 방이 없어요"), r.say)
+            -- a room whose server is gone is forgotten; a room still open is not
+            local key = "r_" .. m.code; store.data[key] = tostring(os.time() - 1000); eq(join(B, m.code).need, nil)
+            A.run(70, { P1 }); eq(join(B, m.code).need, "elsewhere")
+            store.mode = "error"; r = join(B, m.code); assert(r.say:find("확인하지 못했어요"), r.say)
+            store.mode = "silent"; local seq = B.cmd(P2, { action = "Enter", gm = "multi", how = "join", code = m.code }); eq(B.reply(P2, seq), nil)
+            B.run(10, { P2 }); r = B.reply(P2, seq); assert(r and r.say:find("확인하지 못했어요"), "never answered")
+            store.mode = "ok"; A.cmd(P1, { action = "Leave" }); assert(join(B, m.code).say:find("코드의 방이 없어요"))
+        end)
+
         return report
     end
     return api

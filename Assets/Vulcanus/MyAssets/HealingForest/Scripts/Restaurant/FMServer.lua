@@ -570,6 +570,41 @@ local function writeCamp(uid, entry)
         set(claimKey(uid), entry.claim, "claim", function() entry.claimed = true; pieces() end)
     end)
 end
+-- ---- friends' rooms open anywhere (2026-12-30: a code typed on another server of the game only said "not here") ----
+-- A room lives on the server its maker is on and nothing in the Lua API sends a player to another server, so a friend
+-- elsewhere cannot be let in. The key "r_<code>" holds the time the room was last known open (written every DIR_EVERY
+-- seconds, "0" when it is over), so the friend is told whether the code is wrong or the room is on another server.
+local DIR_EVERY, DIR_OLD = 60, 180
+local asks = {}   -- lookups waiting for the store: { at, fn }
+local function dirNow() local t; pcall(function() t = os.time() end); return math.floor(tonumber(t) or 0) end
+local function dirWrite(code, value)
+    local st = cstore(); if not st then return end
+    pcall(function() st:SetAsync("r_" .. code, value, function() end) end)
+end
+local function dirTick()
+    for _, room in pairs(rooms) do
+        if room.code and room.uid and clock - (room.dirAt or -DIR_EVERY) >= DIR_EVERY then room.dirAt = clock; dirWrite(room.code, tostring(dirNow())) end
+    end
+    for i = #asks, 1, -1 do if clock - asks[i].at > LOAD_WAIT then asks[i].fn(nil) end end
+end
+-- fn(true) the room is open on another server, fn(false) there is none, fn(nil) not known (asked once, answered once)
+local function dirFind(code, fn)
+    if not code:match("^%d%d%d%d$") then fn(false); return end
+    local ask = { at = clock }
+    function ask.fn(v)
+        for i, a in ipairs(asks) do if a == ask then table.remove(asks, i); fn(v); return end end
+    end
+    asks[#asks + 1] = ask
+    local st = cstore()
+    if not st then ask.fn(nil); return end
+    local okCall = pcall(function()
+        st:GetAsync("r_" .. code, function(c, _, value)
+            if absent(c) then ask.fn(false) elseif c ~= 1 then ask.fn(nil)
+            else ask.fn(math.abs(dirNow() - (tonumber(value) or 0)) < DIR_OLD) end
+        end)
+    end)
+    if not okCall then ask.fn(nil) end
+end
 -- failed writes are tried again, a write or a check without an answer ends
 local function tickCamps()
     local list = {}
@@ -989,6 +1024,7 @@ function closeRoom(room, why, line, moved)
     if not room or rooms[room.key] ~= room then return end
     saveRoom(room, why)
     rooms[room.key] = nil
+    if room.code and room.uid then dirWrite(room.code, "0") end
     for id, a in pairs(away) do if a.room == room.key then away[id] = nil end end
     this.scriptObject:Log("[FM] room closed " .. room.key .. " why=" .. tostring(why))
     for id, pl in pairs(players) do
@@ -1220,7 +1256,8 @@ local function enter(id, pl, c)
         local key = how == "resume" and pl.last[gm] or (gm .. ":" .. tostring(c.code or ""))
         room = key and rooms[key] or nil
         -- rooms live on this server only: a friend on another server of the game cannot see the code (the platform
-        -- decides which server a player lands on; Bubblyz "함께하기" groups are the documented way to play together)
+        -- decides which server a player lands on; Bubblyz "함께하기" groups are the documented way to play together).
+        -- The main screen's 입장 is answered before this when the room is not here (dirFind)
         if not room or room.gm ~= gm then return false, "이 서버에 그 코드의 방이 없어요 · 코드와 모드를 확인해 주세요" end
         if members(room.key) >= CAP[gm] then return false, "방이 가득 찼어요" end
     end
@@ -1257,7 +1294,7 @@ function this.Command(payload)
                     if r.uid == pl.uid and not r.nosave then closeRoom(r, "opened again", "이 캠핑장을 다른 곳에서 열어서 메인 화면으로 돌아왔어요", true) end
                 end
             end
-            recheck(pl.uid)
+            if own then recheck(pl.uid) end
             loadCamp(pl.uid, function(entry)
                 local q = players[id]
                 if q ~= pl or pl.room or not pl.entering then return end
@@ -1267,6 +1304,18 @@ function this.Command(payload)
                 adoptLook(id, entry)
                 if c.gm == "multi" and LOOKS[id] == nil then pushMenu(id, { id = c.id, ok = false, need = "look" }); return end
                 local ok, say, room
+                local code = tostring(c.code or "")
+                if friend and not rooms["multi:" .. code] then
+                    pl.entering = clock
+                    dirFind(code, function(open)
+                        if players[id] ~= pl or pl.room then return end
+                        pl.entering = nil
+                        this.scriptObject:Log("[FM] room not here code=" .. code:sub(1, 4) .. " elsewhere=" .. tostring(open))
+                        pushMenu(id, { id = c.id, ok = false, need = open and "elsewhere" or nil,
+                            say = open == false and "그 코드의 방이 없어요 · 코드를 다시 확인해 주세요" or (open == nil and "방을 확인하지 못했어요 · 잠시 뒤 다시 눌러 주세요" or nil) })
+                    end)
+                    return
+                end
                 if friend then ok, say, room = enter(id, pl, c) else ok, say, room = enterOwn(id, pl, c, entry) end
                 if not ok then
                     local r = type(say) == "table" and say or { say = say }
@@ -1481,7 +1530,7 @@ function this.OnUpdate(deltaTime)
     for _, room in pairs(rooms) do
         if room.owner and room.hostGone and clock - room.hostGone > HOST_WAIT then closeRoom(room, "owner gone", "방 주인의 연결이 끊겨 메인 화면으로 돌아왔어요") end
     end
-    rec.tick(); tickCamps()
+    rec.tick(); tickCamps(); dirTick()
     -- a saved camp the store never answered about
     for uid, entry in pairs(CAMPS) do
         if entry.state == "loading" and clock - (entry.asked or clock) > LOAD_WAIT then entry.token = nil; entry.head = nil; entry.why = "no answer"; campDone(uid, entry, "err") end

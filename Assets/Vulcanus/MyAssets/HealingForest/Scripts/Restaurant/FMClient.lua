@@ -9933,6 +9933,9 @@ function A.enter(gm, how, code, sure)
             V.ask = { title = "이어하기", lines = { "저장된 캠핑장이 없어요", "새 게임으로 시작해요" }, yes = "새 게임 시작", no = "취소", fn = fresh }
         elseif r.need == "broken" then
             V.ask = { title = "이어하기", lines = { "저장된 캠핑장을 읽지 못했어요", "새 게임으로 시작할까요?" }, yes = "새 게임 시작", no = "취소", fn = fresh }
+        elseif r.need == "elsewhere" then
+            -- the friend's room is open, on another server of the game (FMServer dirFind)
+            V.ask = { title = "친구 방이 다른 서버에 있어요", lines = { "코드는 맞아요 · 게임을 나갔다가 다시 들어와 코드를 넣어 주세요", "계속 안 되면 둘 다 나가서 '함께하기' 그룹으로 같이 들어와 보세요" }, yes = "확인" }
         else A.say(r.say or "들어가지 못했어요") end
     end)
 end

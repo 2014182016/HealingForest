@@ -34,4 +34,8 @@ local this = __CREATOR__.new() function this.Create() local api = {} function ap
    for _,b in ipairs(c.V.buttons) do assert(not (b.label and b.x<800 and b.x+b.w>480 and b.y<180 and b.y+b.h>146),"button under the line: "..tostring(b.label)) end
    c.A.send("Leave",{}); w.step(2); assert(c.V.menu); assert(c.sees("아직 저장하지 못했어요"),"menu silent")
    w.bad=nil; w.until_(function() return not c.sees("아직 저장하지 못했어요") end,40); assert(not c.sees("아직 저장하지 못했어요")); assert(c.toast()=="저장했어요",tostring(c.toast())); noerr(w) end)
+ test("a friend's room on another server: a window says so, and the way in works again after it",function()
+   local w,c=world(); c.A.lookRandom(); c.A.lookSend(); w.step(.5); w.store.data["r_4321"]=tostring(os.time()); c.V.sub={gm="multi",name="같이하기",code="4321"}; w.step(.2)
+   assert(c.press("입장")); w.step(1); assert(c.sees("친구 방이 다른 서버에 있어요"),table.concat(c.texts,"|")); assert(c.press("확인")); w.step(.2); assert(not c.V.ask)
+   c.V.sub={gm="multi",name="같이하기",code="1234"}; w.step(2.5); assert(c.press("입장")); w.step(1); assert(c.toast():find("코드의 방이 없어요"),tostring(c.toast())); noerr(w) end)
 end) end return api end
